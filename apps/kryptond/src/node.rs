@@ -62,6 +62,19 @@ const SYNC_TIE_WINDOW: u64 = 100;
 /// first ask, and retries in case a request was lost).
 const SYNC_TIE_ASKS: u8 = 3;
 
+/// The locator for asking a peer for hashes: our main chain's, led by the last block of
+/// that peer's previous batch that we hold together with everything before it in the batch,
+/// when that block is on a side branch. The peer answers from the first entry it has on its
+/// main chain: with that block first, a branch longer than one batch comes in batch after
+/// batch, instead of the same first batch again and again while the branch is still lighter
+/// than ours.
+fn sync_locator(main: Vec<Hash32>, after: Option<Hash32>) -> Vec<Hash32> {
+    match after {
+        Some(h) if !main.contains(&h) => std::iter::once(h).chain(main).collect(),
+        _ => main,
+    }
+}
+
 /// Whether a peer's chain is worth asking for: it is higher than ours, or its tip is a
 /// block we neither have nor dropped as cheap and it is at most [`SYNC_TIE_WINDOW`] below
 /// ours. Which chain is followed is still decided by work when its blocks arrive.
@@ -99,7 +112,10 @@ impl Ask {
 }
 
 /// A peer's turn to be served, and how many of its requests wait for it.
-type Turn = (Arc<tokio::sync::Mutex<()>>, usize);
+/// A request of a peer waiting to be served.
+type Request = Box<dyn FnOnce(&Node) + Send>;
+/// Per peer: its requests waiting, in the order they came, and whether a task serves them.
+type Turn = (VecDeque<Request>, bool);
 
 /// Blocks waiting for their parent; they are tried again when it connects.
 #[derive(Default)]
@@ -264,6 +280,8 @@ pub struct Node {
     peer_best: Mutex<HashMap<PeerId, Hash32>>,
     /// Per peer: how often it was asked for its tip while that tip was not above ours.
     tie_asks: Mutex<HashMap<PeerId, (Hash32, u8)>>,
+    /// Per peer: the batch of hashes it sent us last (see [`sync_locator`]).
+    sync_batch: Mutex<HashMap<PeerId, Vec<Hash32>>>,
     /// Blocks requested and not yet received: who was asked and when.
     in_flight: Mutex<HashMap<Hash32, (PeerId, Instant)>>,
     /// When we last asked each peer for hashes; unsolicited `Hashes` are ignored.
@@ -319,6 +337,7 @@ impl Node {
             peer_heights: Mutex::new(HashMap::new()),
             peer_best: Mutex::new(HashMap::new()),
             tie_asks: Mutex::new(HashMap::new()),
+            sync_batch: Mutex::new(HashMap::new()),
             in_flight: Mutex::new(HashMap::new()),
             hash_requests: Mutex::new(HashMap::new()),
             share_counts: Mutex::new(HashMap::new()),
@@ -352,24 +371,36 @@ impl Node {
     /// Runs a peer's request on the blocking pool, after its earlier ones: one peer's
     /// requests never hold up the messages of the others. Beyond a few waiting, dropped.
     fn serve(self: &Arc<Self>, p: PeerId, job: impl FnOnce(&Node) + Send + 'static) {
-        let turn = {
+        // One task per peer takes its requests one after another, in the order they came:
+        // blocks asked for in order go out in order.
+        let start = {
             let mut m = self.serving.lock();
-            let e = m
-                .entry(p)
-                .or_insert_with(|| (Arc::new(tokio::sync::Mutex::new(())), 0));
-            if e.1 >= MAX_SERVING_EACH {
+            let e = m.entry(p).or_insert_with(|| (VecDeque::new(), false));
+            if e.0.len() >= MAX_SERVING_EACH {
                 return;
             }
-            e.1 += 1;
-            e.0.clone()
+            e.0.push_back(Box::new(job));
+            !std::mem::replace(&mut e.1, true)
         };
+        if !start {
+            return;
+        }
         let me = self.clone();
         tokio::spawn(async move {
-            let _turn = turn.lock().await;
-            let n = me.clone();
-            let _ = tokio::task::spawn_blocking(move || job(&n)).await;
-            if let Some(e) = me.serving.lock().get_mut(&p) {
-                e.1 = e.1.saturating_sub(1);
+            loop {
+                let job = {
+                    let mut m = me.serving.lock();
+                    let Some(e) = m.get_mut(&p) else { return };
+                    match e.0.pop_front() {
+                        Some(j) => j,
+                        None => {
+                            e.1 = false;
+                            return;
+                        }
+                    }
+                };
+                let n = me.clone();
+                let _ = tokio::task::spawn_blocking(move || job(&n)).await;
             }
         });
     }
@@ -534,7 +565,22 @@ impl Node {
     }
 
     fn request_hashes(&self, peer: PeerId) {
-        if let Ok(locator) = self.chain.locator() {
+        // Only a block we stored on a side branch leads the locator: one on our main chain
+        // is in it already, and one we do not have (dropped as cheap, still on its way)
+        // would only bring blocks without a parent.
+        let after = self
+            .sync_batch
+            .lock()
+            .get(&peer)
+            .and_then(|v| {
+                v.iter()
+                    .take_while(|h| self.chain.has_block(h).unwrap_or(false))
+                    .last()
+                    .copied()
+            })
+            .filter(|h| !self.chain.is_main(h).unwrap_or(true));
+        if let Ok(main) = self.chain.locator() {
+            let locator = sync_locator(main, after);
             self.hash_requests.lock().insert(peer, Instant::now());
             self.net
                 .send(peer, &Message::GetHashes { locator, max: 500 });
@@ -611,6 +657,7 @@ impl Node {
                     self.peer_heights.lock().remove(&p);
                     self.peer_best.lock().remove(&p);
                     self.tie_asks.lock().remove(&p);
+                    self.sync_batch.lock().remove(&p);
                     self.hash_requests.lock().remove(&p);
                     self.share_counts.lock().remove(&p);
                     self.addr_from.lock().remove(&p);
@@ -647,8 +694,14 @@ impl Node {
                 .lock()
                 .retain(|_, (_, t)| t.elapsed() < IN_FLIGHT_TTL);
             if let Some(p) = behind.first() {
-                self.in_flight.lock().clear();
-                self.request_hashes(*p);
+                // Blocks this peer is sending now (asked for within the last half minute)
+                // would only be asked for twice, and arrive twice: it is asked again once
+                // they are in, or once they are overdue.
+                let busy = self.in_flight.lock().values().any(|(q, _)| q == p);
+                if !busy {
+                    self.in_flight.lock().clear();
+                    self.request_hashes(*p);
+                }
             } else if let Some(p) = self.tie_peer() {
                 self.request_hashes(p);
             }
@@ -823,8 +876,10 @@ impl Node {
                 if !asked {
                     return Ok(());
                 }
+                let v: Vec<Hash32> = v.into_iter().take(2000).collect();
+                self.sync_batch.lock().insert(p, v.clone());
                 let mut want = Vec::new();
-                for h in v.into_iter().take(2000) {
+                for h in v {
                     if !self.chain.has_block(&h)? && self.claim_block(h, p) {
                         want.push(h);
                     }
@@ -863,12 +918,16 @@ impl Node {
                     }
                 };
                 let hash = block.hash();
-                self.in_flight.lock().remove(&hash);
+                let asked = self
+                    .in_flight
+                    .lock()
+                    .remove(&hash)
+                    .is_some_and(|(q, _)| q == p);
                 if self.was_dropped(&hash) {
                     self.useless(p);
                     return Ok(());
                 }
-                self.block_from(p, block, raw.len()).await;
+                self.block_from(p, block, raw.len(), asked).await;
             }
             Message::Inv { blocks, txs } => {
                 if !self.allow(p, Ask::Inv) {
@@ -944,16 +1003,19 @@ impl Node {
         Ok(())
     }
 
-    /// A block from peer `p`, and then any waiting blocks it is the parent of.
-    async fn block_from(self: &Arc<Self>, p: PeerId, block: Block, size: usize) {
-        let mut queue = vec![(block, p, size)];
-        while let Some((block, from, size)) = queue.pop() {
+    /// A block from peer `p`, and then any waiting blocks it is the parent of. `asked`: we
+    /// asked `p` for this block. A block asked for that arrives known already (asked twice)
+    /// or before its parent (the peer skipped blocks while its send queue was full) is our
+    /// request's doing, not the peer's, and is not counted against it.
+    async fn block_from(self: &Arc<Self>, p: PeerId, block: Block, size: usize, asked: bool) {
+        let mut queue = vec![(block, p, size, asked)];
+        while let Some((block, from, size, asked)) = queue.pop() {
             let hash = block.hash();
             let height = block.header.height;
-            let ready = |q: &mut Vec<(Block, PeerId, usize)>| {
+            let ready = |q: &mut Vec<(Block, PeerId, usize, bool)>| {
                 for (b, f) in self.orphans.lock().children(&hash) {
                     let n = b.to_bytes().len();
-                    q.push((b, f, n));
+                    q.push((b, f, n, false));
                 }
             };
             match self.submit_block(block.clone()).await {
@@ -971,9 +1033,18 @@ impl Node {
                         self.request_hashes(from);
                     }
                 }
-                Ok(Outcome::Orphan { .. }) => {
-                    if !self.orphans.lock().add(block, from, size) {
+                Ok(Outcome::Orphan { missing }) => {
+                    if !self.orphans.lock().add(block, from, size) && !asked {
+                        tracing::debug!("peer {from}: a block without its parent, not kept");
                         self.useless(from);
+                    }
+                    // A peer sends what it is asked for in order: a parent asked from it and
+                    // not here was skipped. It is asked for again with the next hashes.
+                    if asked {
+                        let mut f = self.in_flight.lock();
+                        if f.get(&missing).is_some_and(|(q, _)| *q == from) {
+                            f.remove(&missing);
+                        }
                     }
                     // Ask for what leads to it, at most every few seconds.
                     let recent = self
@@ -989,12 +1060,29 @@ impl Node {
                     if self.chain.has_block(&hash).unwrap_or(false) {
                         // A branch with real work, kept: what builds on it may follow.
                         ready(&mut queue);
+                        // The batch from this peer is in: its branch may go on.
+                        if queue.is_empty()
+                            && !self.in_flight.lock().values().any(|(q, _)| *q == from)
+                            && self
+                                .sync_batch
+                                .lock()
+                                .get(&from)
+                                .is_some_and(|v| v.contains(&hash))
+                        {
+                            self.request_hashes(from);
+                        }
                     } else {
                         self.remember_dropped(hash);
+                        tracing::debug!("peer {from}: a block of a cheap branch, dropped");
                         self.useless(from);
                     }
                 }
-                Ok(Outcome::AlreadyKnown) => self.useless(from),
+                Ok(Outcome::AlreadyKnown) => {
+                    if !asked {
+                        tracing::debug!("peer {from}: a block known already");
+                        self.useless(from);
+                    }
+                }
                 Err(ChainError::Invalid(CoreError::Future)) => {}
                 Err(ChainError::Invalid(e)) => {
                     tracing::warn!("invalid block from peer {from}: {e}");
@@ -1257,6 +1345,22 @@ mod sync_tests {
             false,
             false
         ));
+    }
+
+    #[test]
+    fn a_long_branch_is_asked_for_after_the_part_we_hold() {
+        let h = |b: u8| [b; 32];
+        let main = vec![h(9), h(8), h(1), h(0)];
+        // Nothing of the peer's branch held yet: our main chain's locator, as before.
+        assert_eq!(sync_locator(main.clone(), None), main);
+        // Part of its branch held on a side branch: that block leads, so the peer answers
+        // from there on (the first entry it has on its main chain).
+        assert_eq!(
+            sync_locator(main.clone(), Some(h(77))),
+            vec![h(77), h(9), h(8), h(1), h(0)]
+        );
+        // A block that is on our main chain is in the locator already: nothing is added.
+        assert_eq!(sync_locator(main.clone(), Some(h(8))), main);
     }
 
     #[test]

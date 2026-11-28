@@ -35,5 +35,13 @@ work can have as many blocks as the node's own, or fewer, when it ran at a highe
 difficulty. Such a request is repeated at most three times for the same tip. The blocks
 that arrive are judged by fork choice as always (the most cumulative work; equal work keeps
 the chain the node already has). Before 1.0.60 such a branch was found with the next block
-announced on it. Your own transactions go first to one random peer and are
+announced on it.
+
+A peer answers GetHashes with at most a batch of hashes (500 are asked for). From 1.0.61 the
+next request for a branch that is not yet heavier starts after the last block of the previous
+batch that the node holds together with everything before it, by putting that block first in
+the locator; before, the same first batch came again and a branch more than one batch deep
+was never downloaded to the point where it is heavier. A node serves a peer's requests one
+at a time in the order they came, and blocks it asked for that arrive twice or before their
+parent are not counted against the peer. Your own transactions go first to one random peer and are
 announced to everyone after 20 seconds (stem/fluff).

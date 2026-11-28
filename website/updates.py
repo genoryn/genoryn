@@ -17,6 +17,14 @@ SITE = "https://genoryn.io"
 RELEASES = "https://github.com/genoryn/genoryn/releases/tag/v"
 
 UPDATES = [
+    {"v": "1.0.61", "date": "2026-11-28", "title": "A network split for hours heals by itself",
+     "tags": ["Node", "Network"],
+     "items": [
+         "No change to the rules of the chain: which chain counts is decided exactly as before, by the most work. Nodes, wallets and miners on older versions keep working with this one. Coins, wallets, offers and swaps in progress carry over.",
+         ("Fixed", "When the network was split for more than about 500 blocks (eight hours or more) and both parts kept mining, a node on the lighter part could stay on it after the parts met again: it downloaded the first 500 blocks of the heavier branch, and asked for the same 500 again and again instead of the rest. Its miners went on mining a branch that could not win. A node now asks for the next blocks after the ones it already holds, and moves to the heavier chain once it has enough of it. In a test, a split of 1,500 against 1,600 blocks healed by itself within about three minutes; with older nodes it did not heal."),
+         ("Fixed", "A node sends the blocks a peer asks for in the order it asked for them. They could leave out of order, arrive before their parents and be fetched twice; while catching up on a long branch, the peer could even be disconnected for it. Blocks a node asked for are no longer held against the peer that sends them."),
+         ("Changed", "To heal such a split, the lighter part needs nodes of 1.0.61. A node of 1.0.61 on the lighter part also heals with older nodes on the heavier part."),
+     ]},
     {"v": "1.0.60", "date": "2026-11-28", "title": "Nodes on different branches agree at once, also at the same height",
      "tags": ["Node", "Network"],
      "items": [
