@@ -56,6 +56,10 @@ pub struct Entry {
     /// work even while the recipient is locked and its short form is unpublished.
     #[serde(default)]
     pub addr: String,
+    /// The wallet had a swap or offer that is not finished when it was last open: kept
+    /// while it is locked, so the app can say so and does not update itself meanwhile.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub work: bool,
 }
 
 /// Stores the public address of the registered wallet with fingerprint `fp`.
@@ -141,6 +145,7 @@ impl Registry {
                     created: 0,
                     fp: String::new(),
                     addr: String::new(),
+                    work: false,
                 }],
             };
         }
@@ -183,6 +188,8 @@ pub struct Vault {
     /// Wallets with coins in a swap contract that only they can finish: the 24-hour lock
     /// waits for the swap (up to [`STAKE_TTL`]).
     pub stake: Mutex<HashSet<String>>,
+    /// What [`Entry::work`] should say, by wallet, until [`save_work`] writes it.
+    pub work: Mutex<HashMap<String, bool>>,
 }
 
 impl Vault {
@@ -220,6 +227,9 @@ impl Vault {
     /// Records what a wallet has going on after a round of its swaps and offers.
     pub fn note_work(&self, id: &str, w: &Wallet) {
         self.set_hold(id, crate::swaps::busy(w));
+        self.work
+            .lock()
+            .insert(id.to_string(), crate::swaps::has_work(w));
         let mut s = self.stake.lock();
         if crate::swaps::at_stake(w) {
             s.insert(id.to_string());
@@ -261,6 +271,34 @@ fn valid_name(n: &str) -> Result<String> {
     Ok(n.to_string())
 }
 
+/// Writes down which wallets have swap work ([`Entry::work`]), where it changed. Called
+/// with no wallet lock held (the registry comes first in the lock order).
+pub fn save_work(app: &App) {
+    let seen: Vec<(String, bool)> = app.vault.work.lock().drain().collect();
+    if seen.is_empty() {
+        return;
+    }
+    let mut reg = app.vault.reg.lock();
+    let mut changed = false;
+    for (id, work) in seen {
+        if let Some(e) = reg.wallets.iter_mut().find(|e| e.id == id)
+            && e.work != work
+        {
+            e.work = work;
+            changed = true;
+        }
+    }
+    if changed {
+        let _ = reg.save(&app.dir);
+    }
+}
+
+/// Whether any wallet of this app, open or locked, has a swap or offer not finished.
+pub fn any_work(app: &App) -> bool {
+    app.vault.reg.lock().wallets.iter().any(|e| e.work)
+        || app.vault.work.lock().values().any(|w| *w)
+}
+
 /// Locks one wallet (active or not). The miner keeps running.
 pub fn lock_wallet(app: &App, id: &str) {
     if app.vault.active_id() == id {
@@ -275,6 +313,7 @@ pub fn lock_wallet(app: &App, id: &str) {
         // `put_back` checks the record, so it goes first here.
         app.vault.unlocked.lock().remove(id);
         app.vault.others.lock().remove(id);
+        app.vault.set_hold(id, false);
         app.vault.stake.lock().remove(id);
     }
 }
@@ -398,6 +437,7 @@ pub fn sync_others(app: &App, src: &Multi, pool: Option<&Pool>) {
         crate::snapshot(&w);
         put_back(app, &id, w);
     }
+    save_work(app);
 }
 
 /// The quick board round for the other unlocked wallets.
@@ -562,6 +602,7 @@ pub async fn add(State(app): S, h: HeaderMap, Json(r): Json<AddReq>) -> Response
                 created: krypton_core::now(),
                 fp,
                 addr: me.encode(),
+                work: false,
             });
             if first {
                 reg.active = id.clone();
@@ -971,11 +1012,14 @@ mod tests {
             created: 1,
             fp: String::new(),
             addr: String::new(),
+            work: true,
         });
         r2.save(&d).unwrap();
         let r3 = Registry::load(&d);
         assert_eq!(r3.wallets.len(), 2);
         assert_eq!(r3.get("abcd").unwrap().name, "Savings");
+        assert!(r3.get("abcd").unwrap().work);
+        assert!(!r3.get("main").unwrap().work);
         let _ = std::fs::remove_dir_all(&d);
     }
     #[test]

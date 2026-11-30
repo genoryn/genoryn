@@ -664,6 +664,214 @@ fn atomic_swap_lock_claim_and_refund() {
     );
 }
 
+/// 1.0.62: the other side of a swap, or anyone with the help, finishes a lock spend for
+/// its owner: the seller claims for the buyer with the secret, the buyer refunds for the
+/// seller. The GNR goes only to the outputs the terms fix, and the owner's wallet finds
+/// them by their commitment, even when the spend's ciphertext is not readable by it.
+#[test]
+fn a_lock_spend_finished_by_someone_else_pays_only_its_owner() {
+    use krypton_core::lock::{LockMode, sha256};
+    let dir = tempfile::tempdir().unwrap();
+    let chain = Chain::open(&dir.path().join("chain"), Network::Devnet).unwrap();
+    let src = Local {
+        chain: &chain,
+        pool: RefCell::new(vec![]),
+    };
+    let mut a = new_wallet(dir.path(), "seller.wallet", &keys::new_mnemonic());
+    let mut b = new_wallet(dir.path(), "buyer.wallet", &keys::new_mnemonic());
+    let c = new_wallet(dir.path(), "third.wallet", &keys::new_mnemonic());
+    let addr_a = a.address();
+    for _ in 0..12 {
+        mine(&src, &addr_a);
+    }
+    a.sync(&src, |_, _| {}).unwrap();
+    b.sync(&src, |_, _| {}).unwrap();
+    let value = 2_000_000;
+    let fee = DEFAULT_FEE;
+
+    // Swap 1: the seller locks for the buyer; the buyer's claim help comes with its request.
+    let secret = [0x31; 32];
+    let claim_outputs = b.claim_outputs(1, value, fee).unwrap();
+    let help = b.claim_help(1, value, fee).unwrap();
+    help.check(Network::Devnet, value, &claim_outputs).unwrap();
+    // Help that opens other outputs, or names another owner, or another network, is refused.
+    let mut wrong = help.clone();
+    wrong.rcm0[0] ^= 1;
+    assert!(wrong.check(Network::Devnet, value, &claim_outputs).is_err());
+    let mut wrong = help.clone();
+    wrong.address = c.address().encode();
+    assert!(wrong.check(Network::Devnet, value, &claim_outputs).is_err());
+    assert!(help.check(Network::Mainnet, value, &claim_outputs).is_err());
+    assert!(
+        help.check(Network::Devnet, value + 1, &claim_outputs)
+            .is_err()
+    );
+    let refund_height = chain.tip().height() + 60;
+    let (_, terms) = a
+        .lock_funds(
+            &src,
+            1,
+            sha256(&secret),
+            refund_height,
+            claim_outputs,
+            value,
+            fee,
+            DEFAULT_FEE,
+            None,
+        )
+        .unwrap();
+    let cm = b.watch_lock(1, terms.clone(), value, fee).unwrap();
+    mine(&src, &addr_a);
+    a.sync(&src, |_, _| {}).unwrap();
+    b.sync(&src, |_, _| {}).unwrap();
+    let a_before = a.balance().total;
+    let b_before = b.balance().total;
+    // Without the secret no claim can be made; with the wrong help none is sent.
+    assert!(
+        a.help_spend_lock(&src, &cm, LockMode::Claim { secret: [9; 32] }, &help)
+            .is_err()
+    );
+    assert!(
+        a.help_spend_lock(&src, &cm, LockMode::Claim { secret }, &wrong)
+            .is_err()
+    );
+    assert!(
+        a.help_spend_lock(&src, &cm, LockMode::Refund, &help)
+            .is_err(),
+        "no refund before its height, and not with the buyer's outputs"
+    );
+    // The seller's wallet claims for the buyer, who is not running.
+    let (txid, expiry) = a
+        .help_spend_lock(&src, &cm, LockMode::Claim { secret }, &help)
+        .unwrap();
+    assert!(expiry < refund_height);
+    mine(&src, &addr_a);
+    a.sync(&src, |_, _| {}).unwrap();
+    b.sync(&src, |_, _| {}).unwrap();
+    assert!(chain.tx_height(&txid).unwrap().is_some());
+    assert_eq!(
+        b.balance().total,
+        b_before + value - fee,
+        "the buyer got it"
+    );
+    assert!(
+        a.balance().total >= a_before,
+        "nothing of the seller's own moved"
+    );
+    assert!(a.locks()[0].spent_height.is_some() && b.locks()[0].spent_height.is_some());
+
+    // Swap 2: a claim whose ciphertext the buyer cannot read (sent by a careless or
+    // spiteful helper) is still the buyer's: its wallet knows the commitments it waits for.
+    let secret2 = [0x32; 32];
+    let claim_outputs = b.claim_outputs(2, value, fee).unwrap();
+    let (_, terms2) = a
+        .lock_funds(
+            &src,
+            2,
+            sha256(&secret2),
+            chain.tip().height() + 60,
+            claim_outputs,
+            value,
+            fee,
+            DEFAULT_FEE,
+            None,
+        )
+        .unwrap();
+    let cm2 = b.watch_lock(2, terms2.clone(), value, fee).unwrap();
+    mine(&src, &addr_a);
+    b.sync(&src, |_, _| {}).unwrap();
+    let pos = b
+        .locks()
+        .iter()
+        .find(|l| l.cm == cm2)
+        .unwrap()
+        .position
+        .unwrap();
+    let mut blind = b.claim_help(2, value, fee).unwrap();
+    let mut to = Address::decode(&blind.address).unwrap();
+    to.kem = c.address().kem;
+    blind.address = to.encode();
+    blind.check(Network::Devnet, value, &claim_outputs).unwrap();
+    let (path, root) = src.witness(pos).unwrap();
+    let tx = swap::build_lock_spend(
+        &terms2,
+        value,
+        pos,
+        path,
+        root,
+        LockMode::Claim { secret: secret2 },
+        &blind,
+        chain.tip().height(),
+        "",
+    )
+    .unwrap();
+    src.submit(&tx).unwrap();
+    let b_before = b.balance().total;
+    mine(&src, &addr_a);
+    b.sync(&src, |_, _| {}).unwrap();
+    assert_eq!(b.balance().total, b_before + value - fee);
+    assert!(
+        b.notes()
+            .iter()
+            .any(|n| n.value == value - fee && n.memo == "swap 2: GNR received")
+    );
+
+    // Swap 3: nobody claims; after the refund height the buyer's wallet refunds the
+    // seller's GNR with the seller's help, and the seller's wallet sees it come back.
+    a.sync(&src, |_, _| {}).unwrap();
+    let claim_outputs = b.claim_outputs(3, value, fee).unwrap();
+    let refund_height = chain.tip().height() + 25;
+    let (_, terms3) = a
+        .lock_funds(
+            &src,
+            3,
+            sha256(&[0x33; 32]),
+            refund_height,
+            claim_outputs,
+            value,
+            fee,
+            DEFAULT_FEE,
+            None,
+        )
+        .unwrap();
+    let cm3 = b.watch_lock(3, terms3.clone(), value, fee).unwrap();
+    let refund_help = a.refund_help(3, value, fee).unwrap();
+    refund_help
+        .check(Network::Devnet, value, &terms3.refund_outputs)
+        .unwrap();
+    mine(&src, &addr_a);
+    b.sync(&src, |_, _| {}).unwrap();
+    assert!(
+        b.help_spend_lock(&src, &cm3, LockMode::Refund, &refund_help)
+            .is_err(),
+        "not before the refund height"
+    );
+    mine_until(&src, &addr_a, refund_height);
+    a.sync(&src, |_, _| {}).unwrap();
+    b.sync(&src, |_, _| {}).unwrap();
+    let a_before = a.balance().total;
+    b.help_spend_lock(&src, &cm3, LockMode::Refund, &refund_help)
+        .unwrap();
+    let c_addr = c.address();
+    mine(&src, &c_addr);
+    a.sync(&src, |_, _| {}).unwrap();
+    b.sync(&src, |_, _| {}).unwrap();
+    assert_eq!(
+        a.balance().total,
+        a_before + value - fee,
+        "the seller got it back"
+    );
+    assert!(
+        a.locks()
+            .iter()
+            .find(|l| l.cm == cm3)
+            .unwrap()
+            .spent_height
+            .is_some()
+    );
+    assert_eq!(a.locked_balance(), 0);
+}
+
 /// About one swap in 256 has a claim output whose byte lands on the coin marker inside
 /// the lock memo; such a lock is created, recovered from the phrase and claimed like any other.
 #[test]

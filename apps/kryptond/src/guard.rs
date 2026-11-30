@@ -82,7 +82,8 @@ impl Class {
             | (true, "/v1/swap/coins")
             | (true, "/v1/swap/coin-trade")
             | (true, "/v1/swap/promise")
-            | (true, "/v1/swap/promise/release") => Class::Board,
+            | (true, "/v1/swap/promise/release")
+            | (true, "/v1/swap/watch") => Class::Board,
             (true, "/v1/mining/template") => Class::Template,
             (true, "/v1/mining/submit") => Class::Submit,
             (true, _) => Class::Rpc,
@@ -413,6 +414,7 @@ mod tests {
             "/v1/swap/coin-trade",
             "/v1/swap/promise",
             "/v1/swap/promise/release",
+            "/v1/swap/watch",
         ] {
             assert!(matches!(Class::of(&post, p), Class::Board), "{p}");
         }

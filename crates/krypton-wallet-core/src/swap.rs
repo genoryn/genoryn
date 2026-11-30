@@ -75,6 +75,186 @@ fn cms(o: &[OutputWitness; 2]) -> [HexCm; 2] {
     [0, 1].map(|i| HexCm(digest_to_bytes(&o[i].commitment())))
 }
 
+/// What another wallet, or a node watching the swap, needs to finish a lock spend for the
+/// owner of its outputs (1.0.62): the owner's address and the randomness of the two
+/// outputs the lock pays, which open the commitments the terms fix. With it, anyone who may
+/// make the spend (a claim needs the secret, a refund the refund height) can prove it, and
+/// the GNR still goes nowhere but to those two outputs. It cannot spend them: that takes the
+/// owner's spending key, which this does not hold, and it tells nothing of the owner's other
+/// notes.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct SpendHelp {
+    /// The full address of the owner of the outputs: they are encrypted to it, so its
+    /// wallet sees them as any payment.
+    pub address: String,
+    #[serde(with = "hex::serde")]
+    pub rcm0: [u8; 32],
+    #[serde(with = "hex::serde")]
+    pub rcm1: [u8; 32],
+    /// The fee the spend pays, out of the locked amount.
+    pub fee: u64,
+}
+
+impl SpendHelp {
+    /// The two outputs a spend of a lock of `value` makes with this help: `value - fee`
+    /// and a zero-value note, both to the address's owner.
+    pub fn outputs(&self, value: u64) -> Result<[OutputWitness; 2]> {
+        let to = Address::decode(&self.address)?;
+        ensure!(
+            (MIN_FEE..=MAX_FEE).contains(&self.fee) && value > self.fee,
+            "unusual fee in the swap's help"
+        );
+        Ok([
+            OutputWitness {
+                owner: to.owner,
+                value: value - self.fee,
+                rcm: digest_from_bytes(&self.rcm0)?,
+            },
+            OutputWitness {
+                owner: to.owner,
+                value: 0,
+                rcm: digest_from_bytes(&self.rcm1)?,
+            },
+        ])
+    }
+
+    /// Checks the help against what the lock pays: an address of `network`, outputs that
+    /// open exactly `pinned`. Returns the address.
+    pub fn check(&self, network: Network, value: u64, pinned: &[HexCm; 2]) -> Result<Address> {
+        ensure!(self.address.len() <= 4096, "the swap's help is too long");
+        let to = Address::decode(&self.address)?;
+        ensure!(
+            to.network == network,
+            "the swap's help is for {}",
+            to.network.as_str()
+        );
+        ensure!(
+            cms(&self.outputs(value)?) == *pinned,
+            "the swap's help does not open the outputs the lock pays"
+        );
+        Ok(to)
+    }
+}
+
+/// A claim (with the secret) or a refund of a lock note, proven and ready to submit. `help`
+/// names the outputs the terms fix (the owner's own, or another wallet's, see
+/// [`SpendHelp`]); `path` and `root` are the note tree's witness of the lock note at `pos`.
+/// Nothing in it needs a key of the wallet that builds it.
+#[allow(clippy::too_many_arguments)]
+pub fn build_lock_spend(
+    terms: &LockTerms,
+    value: u64,
+    pos: u64,
+    path: Vec<Digest>,
+    root: Digest,
+    mode: LockMode,
+    help: &SpendHelp,
+    tip: u64,
+    memo: &str,
+) -> Result<Transaction> {
+    let (pinned, expiry) = match &mode {
+        LockMode::Claim { secret } => {
+            ensure!(
+                sha256(secret) == terms.hash,
+                "this secret does not open the lock"
+            );
+            ensure!(
+                tip + 1 < terms.refund_height,
+                "too late to claim: the lock refunds from block {}",
+                terms.refund_height
+            );
+            (
+                &terms.claim_outputs,
+                (tip + 120).min(terms.refund_height - 1),
+            )
+        }
+        LockMode::Refund => {
+            ensure!(
+                tip + 1 >= terms.refund_height,
+                "the refund is possible from block {} (now {})",
+                terms.refund_height,
+                tip
+            );
+            (&terms.refund_outputs, tip + 120)
+        }
+    };
+    let input = InputWitness {
+        sk: terms.keys().sk,
+        value,
+        rcm: terms.rcm(),
+        pos,
+        path,
+        dummy: false,
+        lock: true,
+    };
+    ensure!(
+        digest_to_bytes(&input.commitment()) == terms.commitment(value),
+        "lock commitment mismatch"
+    );
+    let outs = help.outputs(value)?;
+    ensure!(
+        cms(&outs) == *pinned,
+        "the lock pays other outputs than these"
+    );
+    let to = Address::decode(&help.address)?;
+    let (cm0, ct0) = encrypt_note(
+        &to,
+        &NotePlain {
+            value: outs[0].value,
+            rcm: outs[0].rcm,
+            memo: memo_from_str(memo),
+        },
+    )?;
+    let (cm1, ct1) = encrypt_note(
+        &to,
+        &NotePlain {
+            value: 0,
+            rcm: outs[1].rcm,
+            memo: memo_from_str(""),
+        },
+    )?;
+    let dummy = InputWitness::dummy();
+    let mut tx = Transaction {
+        version: TX_VERSION_LOCK,
+        kind: TxKind::Transfer,
+        anchor: digest_to_bytes(&root),
+        nullifiers: [
+            HexHash(digest_to_bytes(&input.nullifier())),
+            HexHash(digest_to_bytes(&dummy.nullifier())),
+        ],
+        outputs: [
+            Output {
+                cm: cm0,
+                ciphertext: ct0,
+            },
+            Output {
+                cm: cm1,
+                ciphertext: ct1,
+            },
+        ],
+        fee: help.fee,
+        mint: 0,
+        expiry_height: expiry,
+        lock: Some(LockSpend {
+            terms: terms.clone(),
+            mode,
+        }),
+        proof: vec![],
+        asset: None,
+    };
+    let w = SpendWitness {
+        inputs: [input, dummy],
+        outputs: outs,
+        root,
+        fee: help.fee,
+        mint: 0,
+        sighash: tx.sighash(),
+        asset: None,
+    };
+    tx.proof = krypton_zk::prove(&w).map_err(|e| anyhow::anyhow!("{e}"))?.1;
+    Ok(tx)
+}
+
 impl Wallet {
     /// Seed of this wallet's swap keys (Bitcoin keys and secrets use it too).
     pub fn swap_seed(&self) -> &[u8; 64] {
@@ -83,6 +263,107 @@ impl Wallet {
 
     pub fn locks(&self) -> &[LockRecord] {
         &self.state.locks
+    }
+
+    fn own_help(&self, swap: u32, kind: Kind, value: u64, fee: u64) -> Result<SpendHelp> {
+        let outs = self.own_outputs(swap, kind, value, fee)?;
+        Ok(SpendHelp {
+            address: self.address().encode(),
+            rcm0: digest_to_bytes(&outs[0].rcm),
+            rcm1: digest_to_bytes(&outs[1].rcm),
+            fee,
+        })
+    }
+
+    /// The help another wallet or a watching node needs to finish this wallet's claim of
+    /// swap `swap` ([`Wallet::claim_outputs`]) for it.
+    pub fn claim_help(&self, swap: u32, value: u64, fee: u64) -> Result<SpendHelp> {
+        self.own_help(swap, Kind::Claim, value, fee)
+    }
+
+    /// The same for this wallet's refund of swap `swap` ([`Wallet::refund_outputs`]).
+    pub fn refund_help(&self, swap: u32, value: u64, fee: u64) -> Result<SpendHelp> {
+        self.own_help(swap, Kind::Refund, value, fee)
+    }
+
+    /// Finishes the other side's spend of a lock this wallet knows (it locked the GNR, or
+    /// waits to claim it): the claim with the secret for the buyer, or the refund for the
+    /// seller, paying only the outputs the terms fix. Nothing of this wallet's moves and
+    /// nothing is written down: the lock is marked spent when the spend is in a block.
+    /// Returns the transaction id and the block it expires after.
+    pub fn help_spend_lock(
+        &mut self,
+        src: &impl ChainSource,
+        cm: &Hash32,
+        mode: LockMode,
+        help: &SpendHelp,
+    ) -> Result<(Hash32, u64)> {
+        let tip = self.lock_active()?;
+        let rec = self
+            .state
+            .locks
+            .iter()
+            .find(|l| l.cm == *cm)
+            .cloned()
+            .context("no such lock in this wallet")?;
+        ensure!(
+            rec.spent_height.is_none(),
+            "this lock has already been spent"
+        );
+        let pos = rec.position.context("the lock is not in a block yet")?;
+        help.check(
+            self.network(),
+            rec.value,
+            match &mode {
+                LockMode::Claim { .. } => &rec.terms.claim_outputs,
+                LockMode::Refund => &rec.terms.refund_outputs,
+            },
+        )?;
+        let (path, root) = src.witness(pos)?;
+        ensure!(
+            digest_to_bytes(&root) == self.verifier.as_ref().expect("synced").last.note_root,
+            "the node's tree root differs from our verified chain; sync and retry"
+        );
+        let memo = match &mode {
+            LockMode::Claim { .. } => "GNR received in a swap",
+            LockMode::Refund => "GNR back from a swap",
+        };
+        let tx = build_lock_spend(
+            &rec.terms, rec.value, pos, path, root, mode, help, tip, memo,
+        )?;
+        let expiry = tx.expiry_height;
+        Ok((src.submit(&tx)?, expiry))
+    }
+
+    /// One of the outputs a claim or refund of this wallet's locks pays this wallet, by its
+    /// commitment: its value, randomness and label. Found this way the note is the wallet's
+    /// whoever sent the spend and whatever its ciphertext says.
+    pub(crate) fn swap_output(&self, cm: &Hash32) -> Option<(u64, [u8; 32], String)> {
+        for l in &self.state.locks {
+            let (kind, pinned, label) = match l.role {
+                LockRole::Claimer => (
+                    Kind::Claim,
+                    &l.terms.claim_outputs,
+                    format!("swap {}: GNR received", l.swap),
+                ),
+                LockRole::Refunder => (
+                    Kind::Refund,
+                    &l.terms.refund_outputs,
+                    format!("swap {}: GNR refunded", l.swap),
+                ),
+            };
+            let Some(i) = pinned.iter().position(|c| c.0 == *cm) else {
+                continue;
+            };
+            let Ok(outs) = self.own_outputs(l.swap, kind, l.value, l.fee) else {
+                continue;
+            };
+            if cms(&outs) != *pinned {
+                continue;
+            }
+            return Some((outs[i].value, digest_to_bytes(&outs[i].rcm), label));
+        }
+        None
     }
 
     /// GNR this wallet has locked in swaps that are neither refunded nor claimed.
@@ -409,35 +690,20 @@ impl Wallet {
         );
         let pos = rec.position.context("the lock is not in a block yet")?;
         let t = &rec.terms;
-        let (kind, expiry) = match &mode {
-            LockMode::Claim { secret } => {
+        let kind = match &mode {
+            LockMode::Claim { .. } => {
                 ensure!(
                     rec.role == LockRole::Claimer,
                     "only the claimer can claim this lock"
                 );
-                ensure!(
-                    sha256(secret) == t.hash,
-                    "this secret does not open the lock"
-                );
-                ensure!(
-                    tip + 1 < t.refund_height,
-                    "too late to claim: the lock refunds from block {}",
-                    t.refund_height
-                );
-                (Kind::Claim, (tip + 120).min(t.refund_height - 1))
+                Kind::Claim
             }
             LockMode::Refund => {
                 ensure!(
                     rec.role == LockRole::Refunder,
                     "only the refunder can refund this lock"
                 );
-                ensure!(
-                    tip + 1 >= t.refund_height,
-                    "the refund is possible from block {} (now {})",
-                    t.refund_height,
-                    tip
-                );
-                (Kind::Refund, tip + 120)
+                Kind::Refund
             }
         };
         let (path, root) = src.witness(pos)?;
@@ -445,88 +711,18 @@ impl Wallet {
             digest_to_bytes(&root) == self.verifier.as_ref().expect("synced").last.note_root,
             "the node's tree root differs from our verified chain; sync and retry"
         );
-        let input = InputWitness {
-            sk: t.keys().sk,
-            value: rec.value,
-            rcm: t.rcm(),
-            pos,
-            path,
-            dummy: false,
-            lock: true,
-        };
         ensure!(
-            digest_to_bytes(&input.commitment()) == rec.cm,
+            t.commitment(rec.value) == rec.cm,
             "lock commitment mismatch"
         );
-        let outs = self.own_outputs(rec.swap, kind, rec.value, rec.fee)?;
-        let pinned = match kind {
-            Kind::Claim => &t.claim_outputs,
-            Kind::Refund => &t.refund_outputs,
-        };
-        ensure!(
-            cms(&outs) == *pinned,
-            "the lock pays other outputs than this wallet's"
-        );
-        let me = self.address();
+        let help = self.own_help(rec.swap, kind, rec.value, rec.fee)?;
         let label = match kind {
             Kind::Claim => format!("swap {}: GNR received", rec.swap),
             Kind::Refund => format!("swap {}: GNR refunded", rec.swap),
         };
-        let (cm0, ct0) = encrypt_note(
-            &me,
-            &NotePlain {
-                value: outs[0].value,
-                rcm: outs[0].rcm,
-                memo: memo_from_str(&label),
-            },
-        )?;
-        let (cm1, ct1) = encrypt_note(
-            &me,
-            &NotePlain {
-                value: 0,
-                rcm: outs[1].rcm,
-                memo: memo_from_str(""),
-            },
-        )?;
-        let dummy = InputWitness::dummy();
-        let mut tx = Transaction {
-            version: TX_VERSION_LOCK,
-            kind: TxKind::Transfer,
-            anchor: digest_to_bytes(&root),
-            nullifiers: [
-                HexHash(digest_to_bytes(&input.nullifier())),
-                HexHash(digest_to_bytes(&dummy.nullifier())),
-            ],
-            outputs: [
-                Output {
-                    cm: cm0,
-                    ciphertext: ct0,
-                },
-                Output {
-                    cm: cm1,
-                    ciphertext: ct1,
-                },
-            ],
-            fee: rec.fee,
-            mint: 0,
-            expiry_height: expiry,
-            lock: Some(LockSpend {
-                terms: t.clone(),
-                mode,
-            }),
-            proof: vec![],
-            asset: None,
-        };
-        let w = SpendWitness {
-            inputs: [input, dummy],
-            outputs: outs,
-            root,
-            fee: rec.fee,
-            mint: 0,
-            sighash: tx.sighash(),
-            asset: None,
-        };
-        tx.proof = krypton_zk::prove(&w).map_err(|e| anyhow::anyhow!("{e}"))?.1;
+        let tx = build_lock_spend(t, rec.value, pos, path, root, mode, &help, tip, &label)?;
+        let expiry = tx.expiry_height;
+        let cm0 = tx.outputs[0].cm;
         let txid = src.submit(&tx)?;
         let id = hex::encode(txid);
         if let Some(l) = self.state.locks.iter_mut().find(|l| l.cm == *cm) {

@@ -216,6 +216,32 @@ impl Htlc {
         self.spend(funding, dest, rate, key, Path::Claim(secret))
     }
 
+    /// Whether input 0 of `tx` carries a valid signature of the refund key over `tx`, spending
+    /// `value` from this contract (`SIGHASH_ALL`, the witness's first item).
+    pub fn refund_signed(&self, tx: &Transaction, value: Amount) -> bool {
+        let Some(raw) = tx.input.first().and_then(|i| i.witness.nth(0)) else {
+            return false;
+        };
+        let Ok(sig) = bitcoin::ecdsa::Signature::from_slice(raw) else {
+            return false;
+        };
+        if sig.sighash_type != EcdsaSighashType::All {
+            return false;
+        }
+        let Ok(sighash) =
+            SighashCache::new(tx).p2wsh_signature_hash(0, &self.script(), value, sig.sighash_type)
+        else {
+            return false;
+        };
+        Secp256k1::verification_only()
+            .verify_ecdsa(
+                &Message::from_digest(sighash.to_byte_array()),
+                &sig.signature,
+                &self.refund.inner,
+            )
+            .is_ok()
+    }
+
     /// The BTC seller takes the bitcoin back. Final (minable) once the chain is at
     /// `refund_height`, i.e. in blocks above it.
     pub fn refund(
@@ -542,6 +568,7 @@ pub mod btc;
 pub mod deposit;
 pub mod engine;
 pub mod price;
+pub mod watch;
 
 #[cfg(test)]
 mod tests;

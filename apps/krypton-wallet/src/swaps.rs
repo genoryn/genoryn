@@ -454,11 +454,60 @@ pub fn busy(w: &Wallet) -> bool {
 pub fn at_stake(w: &Wallet) -> bool {
     engine::load(w)
         .iter()
-        .any(|s| !s.stage.finished() && !s.cancellable())
+        .any(|s| (!s.stage.finished() && !s.cancellable()) || engine::lingering(w, s))
 }
 
 pub fn has_work(w: &Wallet) -> bool {
-    !engine::load(w).iter().all(|s| s.stage.finished()) || crate::board::has_work(w)
+    !engine::load(w).iter().all(|s| s.stage.finished())
+        || engine::lingering_any(w)
+        || crate::board::has_work(w)
+}
+
+/// Seconds between two tries to hand one swap to the watching nodes.
+const WATCH_RETRY_SECS: u64 = 600;
+
+/// Hands every swap that may need finishing to the nodes this wallet uses (each one that
+/// watches swaps takes it): they finish it for either side while this wallet is closed.
+/// What a node took is not sent again; a swap no node took is tried again every few
+/// minutes.
+fn hand_to_watchers<G: krypton_wallet_core::ChainSource>(a: &App, e: &mut Engine<'_, G>) {
+    use std::collections::HashMap;
+    use std::sync::{Mutex, OnceLock};
+    static TRIED: OnceLock<Mutex<HashMap<String, u64>>> = OnceLock::new();
+    let tried = TRIED.get_or_init(Default::default);
+    let t = krypton_core::now();
+    let list: Vec<_> = {
+        let mut m = tried.lock().unwrap_or_else(|p| p.into_inner());
+        m.retain(|_, at| *at + WATCH_RETRY_SECS > t);
+        e.watches()
+            .into_iter()
+            .filter(|(id, level, _)| !m.contains_key(&format!("{id}:{level}")))
+            .collect()
+    };
+    if list.is_empty() {
+        return;
+    }
+    // What some node took: the whole watch, or (its bitcoin side left out) the first level.
+    let mut taken = vec![0u8; list.len()];
+    for u in a.publish_targets() {
+        for (n, part) in list.chunks(8).enumerate() {
+            let body: Vec<_> = part.iter().map(|(_, _, w)| w).collect();
+            if let Ok(v) = crate::board::post_json(&u, "/v1/swap/watch", &body) {
+                let whole = v["without_bitcoin"].as_u64().unwrap_or(0) == 0;
+                for (i, x) in taken[n * 8..n * 8 + part.len()].iter_mut().enumerate() {
+                    let level = part[i].1;
+                    *x = (*x).max(if whole { level } else { level.min(1) });
+                }
+            }
+        }
+    }
+    let mut m = tried.lock().unwrap_or_else(|p| p.into_inner());
+    for ((id, level, _), got) in list.iter().zip(taken) {
+        m.insert(format!("{id}:{level}"), t);
+        if got > 0 {
+            let _ = e.mark_watched(id, got);
+        }
+    }
 }
 
 pub fn tick(a: &App, w: &mut Wallet, src: &Multi, mempool: &[krypton_core::types::Transaction]) {
@@ -493,6 +542,7 @@ pub fn tick(a: &App, w: &mut Wallet, src: &Multi, mempool: &[krypton_core::types
     if !stray.is_empty() {
         e.refund_elsewhere();
     }
+    hand_to_watchers(a, &mut e);
     crate::board::tick(a, &mut e);
 }
 

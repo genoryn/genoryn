@@ -328,7 +328,7 @@ Removing a wallet only moves its file to a `removed` folder; its 24 words bring 
 |---|---|
 | Password for anything that moves coins | Sending, publishing or taking an offer and starting or accepting a swap ask for the wallet's password every time; the session token alone cannot spend |
 | Guessing | After 5 wrong passwords the wallet refuses for 5 minutes |
-| Auto-lock | An unlocked wallet locks itself after 24 hours; the miner keeps running, swaps wait |
+| Auto-lock | An unlocked wallet locks itself after 24 hours, or once its swap is done (up to a week); the miner keeps running, and a locked wallet's swap is finished by the other side and the nodes that watch swaps |
 | Local only | The wallet's server listens on `127.0.0.1`, checks a random token on every request and refuses other host names (DNS rebinding) |
 | Nothing reaches your computer | The wallet's full node only connects out by default; its API listens only on your computer |
 | Signed updates | Installed only if the post-quantum release signature verifies |
@@ -591,9 +591,21 @@ has seen itself. The seller cannot take the bitcoin without releasing the GNR to
 **If something stops:** a buyer who never pays ends the swap and the seller's GNR returns after
 its timelock; a seller who never claims lets the buyer's bitcoin return after its timelock; a
 side that cancels before anything of its own is locked tells the other side, whose swap ends
-too. Keep the wallet running (the window may be closed) and unlocked until your swaps are done:
-only your wallet holds the keys that lock, claim and refund your coins, which is also why
-nobody else can take them. Specification: [docs/spec/atomic-swaps.md](docs/spec/atomic-swaps.md).
+too.
+
+**A swap finishes even when a wallet is closed (1.0.62).** Each wallet hands the other one, and
+the nodes that watch swaps, what finishes its step:
+
+* once the seller's wallet has taken the bitcoin, it sends the buyer's GNR itself;
+* if it did not take the bitcoin in time, it sends the buyer's own signed refund;
+* when the GNR lock ended unclaimed and no secret appeared, the buyer's wallet sends the
+  seller's GNR back.
+
+Any node with a Bitcoin server can do these steps too (genoryn.io is one of them), and wallets
+hand their swaps to every node they use. Every step can only pay the address the swap fixed,
+and no key ever leaves a wallet, so nobody can take the coins. Swaps run only between wallets
+of 1.0.62 or later. Keep the wallet running anyway (the window may be closed): it finishes your
+swaps soonest. Specification: [docs/spec/atomic-swaps.md](docs/spec/atomic-swaps.md).
 
 ## The offer board
 

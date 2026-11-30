@@ -413,7 +413,7 @@
  "36e5d124cc": "Bitcoin refund after block",
  "15e1a59df1": "You have paid nothing yet.",
  "575a25f79a": "Nothing is locked yet.",
- "847011ebba": "Keep this wallet open and unlocked until this swap is done: only it can lock, take or refund these coins.",
+ "2e8016c0fc": "Keep this wallet open and unlocked until this swap is done: it finishes the swap soonest. If it closes, the other side's wallet and the nodes that watch swaps can finish it for you, and they can only pay you.",
  "b6150a5c59": "Nothing to do.",
  "86b7ca106c": "The seller's GNR is locked for you on chain, and your wallet pays the swap contract by itself, from its own bitcoin. Do not pay anything by hand.",
  "4aa5f4cd7e": "Show payment details",
@@ -1014,10 +1014,14 @@
  "4d5cbc6af6": "pending · in the mempool",
  "93ada57e1e": "Opened the release page",
  "467ee1d488": "Installing {version}… the wallet restarts in a moment",
+ "01d64dee76": "This wallet has a swap that is not finished. Unlock it and leave it open until the swap is done. Your coins are safe meanwhile: the other side's wallet and the nodes that watch swaps can finish it too.",
+ "e569fb01cc": "Also locked with a swap that is not finished: {names}. Unlock it so it finishes the swap.",
+ "7ec6dbee4c": "{names}: unlock it and leave it open until the swap is done. Its coins are safe meanwhile; the other side's wallet and the nodes that watch swaps can finish it too.",
  "0ad658e605": "Genoryn Krypton {version} is available",
  "3ecc971100": "Install now",
  "cd6c9851e9": "Open release page",
  "fa046dd6b7": "You have {version}. The update was signed with the project's post-quantum release key, and the installer is checked against that signature before it runs. The wallet restarts for a moment; a running miner resumes by itself.",
+ "de65274142": "A wallet here has a swap that is not finished. After the update the wallet starts locked: unlock that wallet again right away, so it finishes the swap. Automatic updates wait until every swap is finished.",
  "0f21e6fccc": "Install future updates automatically",
  "135e912e89": "What's new",
  "6f9fbf44af": "Updates install automatically",
@@ -1208,6 +1212,10 @@
  "90afad1967": {
   "one": "{n} confirmations",
   "other": "{n} confirmations"
+ },
+ "88bcb581cc": {
+  "one": "A locked wallet has a swap that is not finished",
+  "other": "{n} locked wallets have a swap that is not finished"
  },
  "6497e4b3d7": "never",
  "fcae70b5e3": "Now ({year})",

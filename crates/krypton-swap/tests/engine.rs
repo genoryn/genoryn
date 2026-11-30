@@ -891,6 +891,8 @@ fn old_requests_and_unsafe_terms_are_refused() {
             krypton_core::lock::HexCm([2; 32]),
         ],
         refund_fee: krypton_wallet_core::DEFAULT_FEE,
+        v: krypton_swap::engine::PROTOCOL,
+        help: None,
     };
     let e = b
         .engine(&src, &btc, &chain)
@@ -984,17 +986,19 @@ fn the_lock_follows_the_buyers_wallet_and_a_deposit_can_be_proven() {
         .receive(s.code.as_ref().unwrap())
         .unwrap();
 
-    // The same request as a wallet before 1.0.43 would send it: no version. It would
-    // refuse a lock shorter than the old one, so it gets the old one.
+    // The same request as a wallet before 1.0.62 would send it: no help for its claim. It
+    // is refused, nothing is locked for it.
     let mut old: serde_json::Value = serde_json::to_value(Msg::decode(&code).unwrap()).unwrap();
     old.as_object_mut().unwrap().remove("v");
+    old.as_object_mut().unwrap().remove("help");
     old["id"] = "11".repeat(16).into();
     let old: Msg = serde_json::from_value(old).unwrap();
-    let s = a
+    let e = a
         .engine(&src, &btc, &chain)
         .accept(&old.encode(), &btc_addr(1).to_string())
-        .unwrap();
-    assert_eq!(s.gnr_refund_height, Some(tip + t.gnr_lock2_blocks));
+        .unwrap_err();
+    assert!(e.to_string().contains("older than 1.0.62"), "{e}");
+    assert_eq!(load(&a.wallet).len(), 1, "no swap kept for it");
 
     // A buyer whose bitcoin waits at deposit address 3 of its wallet says so, signed by
     // that address's key. The proof names the address and fits this request only.
@@ -1030,6 +1034,7 @@ fn codes_roundtrip_and_reject_garbage() {
         btc_refund_height: 7,
         txid: "00".repeat(32),
         vout: 1,
+        refunds: vec![],
     };
     let code = m.encode();
     assert!(code.starts_with("gks1"));
@@ -1750,6 +1755,16 @@ fn paid_sats(
     htlc
 }
 
+/// The GNR of the seller's refund, once it is in the seller's wallet.
+fn refunded(a: &Side) -> Option<u64> {
+    let r = a.swap().refund_outputs?;
+    a.wallet
+        .notes()
+        .iter()
+        .find(|n| n.cm == r[0].0 && n.spent_height.is_none())
+        .map(|n| n.value)
+}
+
 fn funding_of(s: &Swap) -> krypton_swap::Funding {
     let d = s.deposit.clone().unwrap();
     krypton_swap::Funding {
@@ -1899,8 +1914,9 @@ fn the_secret_is_found_in_a_claim_with_a_non_minimal_branch_argument() {
     );
 }
 
-/// The seller took the bitcoin, but the buyer's wallet never claimed the GNR: once the
-/// lock ends the seller's wallet takes it back, even though its swap is done.
+/// The seller took the bitcoin, and the GNR was never claimed (the seller's wallet was
+/// closed too, until after the lock ended): the seller's wallet takes it back and sends it
+/// on to the buyer, who paid for it. Once only.
 #[test]
 fn a_done_sellers_gnr_comes_back_when_the_buyer_never_claims() {
     let dir = tempfile::tempdir().unwrap();
@@ -1933,7 +1949,34 @@ fn a_done_sellers_gnr_comes_back_when_the_buyer_never_claims() {
         "the refund is sent: {}",
         a.swap().status
     );
-    assert!(a.swap().status.contains("refunded"), "{}", a.swap().status);
+    assert!(
+        a.swap().status.contains("comes back"),
+        "{}",
+        a.swap().status
+    );
+    let b_before = b.wallet.balance().total;
+    mine(&src, &miner);
+    a.wallet.sync(&src, |_, _| {}).unwrap();
+    assert!(engine::lingering(&a.wallet, &a.swap()), "owed to the buyer");
+    a.engine(&src, &btc, &chain).step(&[]).unwrap();
+    assert!(a.swap().made_whole.is_some(), "{}", a.swap().status);
+    assert!(
+        a.swap().status.contains("Sent the buyer"),
+        "{}",
+        a.swap().status
+    );
+    mine(&src, &miner);
+    sync(&src, &mut [&mut a, &mut b]);
+    assert_eq!(
+        b.wallet.balance().total,
+        b_before + GNR - b.swap().claim_fee,
+        "the buyer has what it paid for"
+    );
+    let pool = src.pool.borrow().len();
+    a.engine(&src, &btc, &chain).step(&[]).unwrap();
+    a.engine(&src, &btc, &chain).step(&[]).unwrap();
+    assert_eq!(src.pool.borrow().len(), pool, "sent once");
+    assert!(!engine::lingering(&a.wallet, &a.swap()));
 }
 
 /// A swap record this version cannot read is kept as it was when the others are saved,
@@ -2336,4 +2379,380 @@ fn a_seller_locks_only_for_bitcoin_it_can_see() {
         1,
         "only the one swap whose bitcoin was seen"
     );
+}
+
+/// The buyer paid and its wallet closed for good. The seller's wallet takes the bitcoin
+/// and sends the buyer's GNR to the buyer: the buyer has it without ever opening its
+/// wallet again (it only syncs).
+#[test]
+fn a_closed_buyer_still_gets_its_gnr() {
+    let dir = tempfile::tempdir().unwrap();
+    let chain = new_chain(dir.path());
+    let src = Local {
+        chain: &chain,
+        pool: RefCell::new(vec![]),
+    };
+    let btc = MockBtc::default();
+    let (mut a, mut b) = setup(dir.path(), &chain, &src);
+    let miner = a.wallet.address();
+    let b_before = b.wallet.balance().total;
+    paid(&mut a, &mut b, &src, &btc, &chain);
+    assert!(
+        !a.swap().btc_refunds.is_empty(),
+        "the buyer's refunds came along"
+    );
+    btc.mine();
+    a.engine(&src, &btc, &chain).step(&[]).unwrap();
+    assert_eq!(a.swap().stage, Stage::Claiming, "{}", a.swap().status);
+    btc.mine();
+    a.engine(&src, &btc, &chain).step(&[]).unwrap();
+    assert_eq!(a.swap().stage, Stage::Done, "{}", a.swap().status);
+    let pool = src.pool.borrow().len();
+    a.engine(&src, &btc, &chain).step(&[]).unwrap();
+    assert_eq!(src.pool.borrow().len(), pool + 1, "{}", a.swap().status);
+    assert!(a.swap().helped.is_some());
+    assert!(
+        a.swap().status.contains("sent the buyer's GNR"),
+        "{}",
+        a.swap().status
+    );
+    // Not sent twice while the first one may still be mined.
+    a.engine(&src, &btc, &chain).step(&[]).unwrap();
+    assert_eq!(src.pool.borrow().len(), pool + 1);
+    mine(&src, &miner);
+    b.wallet.sync(&src, |_, _| {}).unwrap();
+    assert_eq!(
+        b.wallet.balance().total,
+        b_before + GNR - b.swap().claim_fee,
+        "the buyer's wallet found its GNR by itself"
+    );
+    assert!(
+        b.wallet
+            .history()
+            .iter()
+            .any(|h| h.memo.contains("GNR received")),
+        "and shows where it came from"
+    );
+    a.wallet.sync(&src, |_, _| {}).unwrap();
+    a.engine(&src, &btc, &chain).step(&[]).unwrap();
+    assert!(!engine::lingering(&a.wallet, &a.swap()));
+    assert_eq!(a.wallet.locked_balance(), 0);
+    // When the buyer's wallet opens again, its swap is done.
+    b.engine(&src, &btc, &chain).step(&[]).unwrap();
+    assert_eq!(b.swap().stage, Stage::Done, "{}", b.swap().status);
+}
+
+/// The buyer never paid and the seller's wallet closed for good. Once the lock ended (and
+/// a few blocks more, the seller's own wallet goes first), the buyer's wallet refunds the
+/// seller: the GNR is back without the seller opening its wallet again.
+#[test]
+fn a_closed_seller_gets_its_gnr_back_from_the_buyer() {
+    let dir = tempfile::tempdir().unwrap();
+    let chain = new_chain(dir.path());
+    let src = Local {
+        chain: &chain,
+        pool: RefCell::new(vec![]),
+    };
+    let btc = MockBtc::default();
+    let (mut a, mut b) = setup(dir.path(), &chain, &src);
+    let miner = b.wallet.address();
+    locked(&mut a, &mut b, &src, &btc, &chain);
+    let refund_at = b.swap().gnr_refund_height.unwrap();
+    let fee = a.swap().refund_fee.unwrap();
+    while chain.tip().height() < refund_at + 7 {
+        mine(&src, &miner);
+    }
+    b.wallet.sync(&src, |_, _| {}).unwrap();
+    let pool = src.pool.borrow().len();
+    b.engine(&src, &btc, &chain).step(&[]).unwrap();
+    assert_eq!(
+        src.pool.borrow().len(),
+        pool,
+        "the seller's own wallet goes first"
+    );
+    while chain.tip().height() < refund_at + 9 {
+        mine(&src, &miner);
+    }
+    b.wallet.sync(&src, |_, _| {}).unwrap();
+    b.engine(&src, &btc, &chain).step(&[]).unwrap();
+    assert_eq!(src.pool.borrow().len(), pool + 1, "{}", b.swap().status);
+    assert!(b.swap().helped.is_some(), "{}", b.swap().status);
+    mine(&src, &miner);
+    a.wallet.sync(&src, |_, _| {}).unwrap();
+    assert_eq!(refunded(&a), Some(GNR - fee), "the GNR is back");
+    assert_eq!(a.wallet.locked_balance(), 0);
+    a.engine(&src, &btc, &chain).step(&[]).unwrap();
+    assert_eq!(a.swap().stage, Stage::Refunded, "{}", a.swap().status);
+    b.wallet.sync(&src, |_, _| {}).unwrap();
+    b.engine(&src, &btc, &chain).step(&[]).unwrap();
+    assert!(!engine::lingering(&b.wallet, &b.swap()));
+}
+
+/// The buyer paid, the seller never took the bitcoin and its wallet stays closed: the buyer
+/// takes its bitcoin back at the bitcoin lock, and then refunds the seller's GNR too.
+#[test]
+fn a_closed_seller_is_refunded_after_the_buyer_takes_its_bitcoin_back() {
+    let dir = tempfile::tempdir().unwrap();
+    let chain = new_chain(dir.path());
+    let src = Local {
+        chain: &chain,
+        pool: RefCell::new(vec![]),
+    };
+    let btc = MockBtc::default();
+    let (mut a, mut b) = setup(dir.path(), &chain, &src);
+    let miner = b.wallet.address();
+    paid(&mut a, &mut b, &src, &btc, &chain);
+    let fee = a.swap().refund_fee.unwrap();
+    btc.mine();
+    let refund_btc = b.swap().btc_refund_height.unwrap();
+    while btc.tip().unwrap() < refund_btc {
+        btc.mine();
+    }
+    b.engine(&src, &btc, &chain).step(&[]).unwrap();
+    assert_eq!(b.swap().stage, Stage::Refunding, "{}", b.swap().status);
+    btc.mine();
+    b.engine(&src, &btc, &chain).step(&[]).unwrap();
+    assert_eq!(b.swap().stage, Stage::Refunded, "{}", b.swap().status);
+    assert!(btc.received(&btc_addr(2)) > SATS - 2_000);
+    let refund_at = b.swap().gnr_refund_height.unwrap();
+    while chain.tip().height() < refund_at + 9 {
+        mine(&src, &miner);
+    }
+    b.wallet.sync(&src, |_, _| {}).unwrap();
+    let pool = src.pool.borrow().len();
+    b.engine(&src, &btc, &chain).step(&[]).unwrap();
+    assert_eq!(src.pool.borrow().len(), pool + 1, "{}", b.swap().status);
+    mine(&src, &miner);
+    a.wallet.sync(&src, |_, _| {}).unwrap();
+    assert_eq!(refunded(&a), Some(GNR - fee), "the GNR is back");
+}
+
+/// The seller took the bitcoin (its secret is out) but sent nothing more, and the GNR lock
+/// ended unclaimed. The buyer's wallet does not refund that GNR to the seller; the seller's
+/// wallet, back again, takes it back and sends it to the buyer.
+#[test]
+fn a_buyer_never_refunds_the_seller_once_the_secret_is_out() {
+    let dir = tempfile::tempdir().unwrap();
+    let chain = new_chain(dir.path());
+    let src = Local {
+        chain: &chain,
+        pool: RefCell::new(vec![]),
+    };
+    let btc = MockBtc::default();
+    let (mut a, mut b) = setup(dir.path(), &chain, &src);
+    let miner = a.wallet.address();
+    paid(&mut a, &mut b, &src, &btc, &chain);
+    btc.mine();
+    a.engine(&src, &btc, &chain).step(&[]).unwrap();
+    assert_eq!(a.swap().stage, Stage::Claiming, "{}", a.swap().status);
+    btc.mine();
+    let b_before = b.wallet.balance().total;
+    let refund_at = b.swap().gnr_refund_height.unwrap();
+    while chain.tip().height() < refund_at + 12 {
+        mine(&src, &miner);
+    }
+    b.wallet.sync(&src, |_, _| {}).unwrap();
+    let pool = src.pool.borrow().len();
+    b.engine(&src, &btc, &chain).step(&[]).unwrap();
+    b.engine(&src, &btc, &chain).step(&[]).unwrap();
+    assert_eq!(src.pool.borrow().len(), pool, "{}", b.swap().status);
+    assert!(b.swap().learned.is_some(), "{}", b.swap().status);
+    assert!(b.swap().helped.is_none());
+    // The seller's wallet again.
+    a.wallet.sync(&src, |_, _| {}).unwrap();
+    a.engine(&src, &btc, &chain).step(&[]).unwrap();
+    assert_eq!(a.swap().stage, Stage::Done, "{}", a.swap().status);
+    a.engine(&src, &btc, &chain).step(&[]).unwrap();
+    assert!(a.swap().gave_back, "{}", a.swap().status);
+    mine(&src, &miner);
+    a.wallet.sync(&src, |_, _| {}).unwrap();
+    a.engine(&src, &btc, &chain).step(&[]).unwrap();
+    assert!(a.swap().made_whole.is_some(), "{}", a.swap().status);
+    mine(&src, &miner);
+    b.wallet.sync(&src, |_, _| {}).unwrap();
+    assert_eq!(
+        b.wallet.balance().total,
+        b_before + GNR - b.swap().claim_fee
+    );
+}
+
+/// The buyer paid and its wallet closed for good; the seller's wallet did not take the
+/// bitcoin in time. It sends the buyer's own signed refund: the bitcoin goes back to the
+/// buyer's address, and the seller's GNR comes back to the seller.
+#[test]
+fn a_closed_buyers_bitcoin_goes_back_through_the_seller() {
+    let dir = tempfile::tempdir().unwrap();
+    let chain = new_chain(dir.path());
+    let src = Local {
+        chain: &chain,
+        pool: RefCell::new(vec![]),
+    };
+    let btc = MockBtc::default();
+    let (mut a, mut b) = setup(dir.path(), &chain, &src);
+    let miner = b.wallet.address();
+    paid(&mut a, &mut b, &src, &btc, &chain);
+    btc.mine();
+    let refund_btc = a.swap().btc_refund_height.unwrap();
+    while btc.tip().unwrap() + 1 < refund_btc {
+        btc.mine();
+    }
+    let sent = btc.broadcasts();
+    a.engine(&src, &btc, &chain).step(&[]).unwrap();
+    assert_eq!(btc.broadcasts(), sent, "not before the bitcoin lock ends");
+    btc.mine();
+    a.engine(&src, &btc, &chain).step(&[]).unwrap();
+    assert_eq!(btc.broadcasts(), sent + 1, "{}", a.swap().status);
+    assert!(
+        a.swap().status.contains("buyer's own refund"),
+        "{}",
+        a.swap().status
+    );
+    btc.mine();
+    assert!(
+        btc.received(&btc_addr(2)) > SATS - 2_000,
+        "the buyer has it back"
+    );
+    a.engine(&src, &btc, &chain).step(&[]).unwrap();
+    assert!(a.swap().btc_refunds_done);
+    // The seller's GNR comes back at its lock's end, as when nobody paid.
+    let refund_at = a.swap().gnr_refund_height.unwrap();
+    while chain.tip().height() + 1 < refund_at {
+        mine(&src, &miner);
+    }
+    a.wallet.sync(&src, |_, _| {}).unwrap();
+    a.engine(&src, &btc, &chain).step(&[]).unwrap();
+    assert_eq!(a.swap().stage, Stage::Refunding, "{}", a.swap().status);
+    // The buyer's wallet, opened again, sees its bitcoin back.
+    b.engine(&src, &btc, &chain).step(&[]).unwrap();
+    assert_eq!(b.swap().stage, Stage::Refunding, "{}", b.swap().status);
+    b.engine(&src, &btc, &chain).step(&[]).unwrap();
+    assert_eq!(b.swap().stage, Stage::Refunded, "{}", b.swap().status);
+    assert_eq!(btc.broadcasts(), sent + 1, "no second refund of its own");
+}
+
+/// Help that does not open the agreed outputs is refused on both sides, and so is a seller
+/// that sends none (a wallet before 1.0.62): nothing is locked or paid for it.
+#[test]
+fn false_help_and_old_sellers_are_refused() {
+    use krypton_swap::engine::Msg;
+    let dir = tempfile::tempdir().unwrap();
+    let chain = new_chain(dir.path());
+    let src = Local {
+        chain: &chain,
+        pool: RefCell::new(vec![]),
+    };
+    let btc = MockBtc::default();
+    let (mut a, mut b) = setup(dir.path(), &chain, &src);
+    let req = b
+        .engine(&src, &btc, &chain)
+        .request(GNR, SATS, &btc_addr(2).to_string())
+        .unwrap();
+    let code = req.code.clone().unwrap();
+    let json: serde_json::Value = serde_json::to_value(Msg::decode(&code).unwrap()).unwrap();
+    let bad = |f: &dyn Fn(&mut serde_json::Value)| {
+        let mut v = json.clone();
+        f(&mut v);
+        serde_json::from_value::<Msg>(v).unwrap().encode()
+    };
+    // Another address (whoever made the code would take the GNR), another fee, another
+    // opening: none matches the outputs the request pins.
+    let other = a.wallet.address().encode();
+    for c in [
+        bad(&|v| v["help"]["address"] = other.clone().into()),
+        bad(&|v| v["help"]["fee"] = (v["help"]["fee"].as_u64().unwrap() + 1).into()),
+        bad(&|v| v["help"]["rcm0"] = "00".repeat(32).into()),
+    ] {
+        let e = a
+            .engine(&src, &btc, &chain)
+            .accept(&c, &btc_addr(1).to_string())
+            .unwrap_err();
+        assert!(e.to_string().contains("help"), "{e}");
+    }
+    assert!(load(&a.wallet).is_empty());
+    let acc = a
+        .engine(&src, &btc, &chain)
+        .accept(&code, &btc_addr(1).to_string())
+        .unwrap();
+    let ajson: serde_json::Value =
+        serde_json::to_value(Msg::decode(acc.code.as_ref().unwrap()).unwrap()).unwrap();
+    let mut v = ajson.clone();
+    v["help"]["rcm1"] = "11".repeat(32).into();
+    let e = b
+        .engine(&src, &btc, &chain)
+        .receive(&serde_json::from_value::<Msg>(v).unwrap().encode())
+        .unwrap_err();
+    assert!(e.to_string().contains("help"), "{e}");
+    assert_eq!(b.swap().stage, Stage::Requested);
+    // A seller without help: the buyer's swap ends, before anything was paid.
+    let mut v = ajson.clone();
+    v.as_object_mut().unwrap().remove("help");
+    v.as_object_mut().unwrap().remove("v");
+    let e = b
+        .engine(&src, &btc, &chain)
+        .receive(&serde_json::from_value::<Msg>(v).unwrap().encode())
+        .unwrap_err();
+    assert!(e.to_string().contains("older than 1.0.62"), "{e}");
+    assert_eq!(b.swap().stage, Stage::Failed, "{}", b.swap().status);
+    assert!(b.swap().htlc_address().is_err() || b.swap().code.is_none());
+}
+
+/// What the wallets hand to the nodes that watch swaps: both sides the same lock, each its
+/// own help and the other's; once paid also the bitcoin side. Each part checks, and what
+/// was handed over is not handed over again.
+#[test]
+fn both_wallets_hand_the_same_swap_to_the_watchers() {
+    let dir = tempfile::tempdir().unwrap();
+    let chain = new_chain(dir.path());
+    let src = Local {
+        chain: &chain,
+        pool: RefCell::new(vec![]),
+    };
+    let btc = MockBtc::default();
+    let (mut a, mut b) = setup(dir.path(), &chain, &src);
+    locked(&mut a, &mut b, &src, &btc, &chain);
+    let wa = a.engine(&src, &btc, &chain).watches();
+    let wb = b.engine(&src, &btc, &chain).watches();
+    assert_eq!((wa.len(), wb.len()), (1, 1));
+    assert_eq!((wa[0].1, wb[0].1), (1, 1));
+    assert_eq!(wa[0].2, wb[0].2, "the same watch from both sides");
+    wa[0].2.check().unwrap();
+    assert_eq!(wa[0].2.key(), a.swap().lock_cm.unwrap());
+    a.engine(&src, &btc, &chain)
+        .mark_watched(&wa[0].0, 1)
+        .unwrap();
+    assert!(a.engine(&src, &btc, &chain).watches().is_empty());
+    let htlc = b.swap().htlc_address().unwrap();
+    btc.pay(&htlc, SATS);
+    let s = b
+        .engine(&src, &btc, &chain)
+        .step(&[])
+        .unwrap()
+        .pop()
+        .unwrap();
+    a.engine(&src, &btc, &chain)
+        .receive(s.code.as_ref().unwrap())
+        .unwrap();
+    let wa = a.engine(&src, &btc, &chain).watches();
+    let wb = b.engine(&src, &btc, &chain).watches();
+    assert_eq!((wa[0].1, wb[0].1), (2, 2));
+    assert_eq!(wa[0].2, wb[0].2);
+    let w = &wa[0].2;
+    w.check().unwrap();
+    let bw = w.btc.as_ref().unwrap();
+    assert!(!bw.refunds.is_empty());
+    // A changed refund is refused: it must spend this payment through the refund branch.
+    let mut bad = w.clone();
+    bad.btc.as_mut().unwrap().vout ^= 1;
+    assert!(bad.check().is_err());
+    let mut bad = w.clone();
+    bad.claim.as_mut().unwrap().fee += 1;
+    assert!(bad.check().is_err());
+    // A refund changed after the buyer signed it (here: paying one sat less) is refused.
+    let mut bad = w.clone();
+    let r = &mut bad.btc.as_mut().unwrap().refunds[0];
+    let mut tx: Transaction = bitcoin::consensus::encode::deserialize_hex(r).unwrap();
+    tx.output[0].value -= Amount::from_sat(1);
+    *r = bitcoin::consensus::encode::serialize_hex(&tx);
+    let e = bad.check().unwrap_err();
+    assert!(e.to_string().contains("not signed by the buyer"), "{e}");
 }

@@ -1175,6 +1175,11 @@ html.sect #splash{transition:opacity .16s ease,visibility .16s}
     <div><b id="updTitle"></b><span id="updText" class="muted"></span></div>
     <button class="btn btn-primary" id="updBtn" onclick="installUpdate()">Install update</button>
   </div>
+  <div id="workBar" class="glass update-bar hidden" role="alert">
+    <svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg>
+    <div><b id="workTitle"></b><span id="workText" class="muted"></span></div>
+    <button class="btn btn-primary" id="workBtn" onclick="unlockWorkWallet()">Unlock it</button>
+  </div>
   <section id="onboard" class="center hidden">
     <div class="glass card">
       <h2 id="onbTitle">Welcome</h2>
@@ -1204,6 +1209,7 @@ html.sect #splash{transition:opacity .16s ease,visibility .16s}
   </section>
   <section id="unlockBox" class="center hidden">
     <div class="glass card"><h2><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>Unlock <span id="uName"></span></h2>
+      <p id="uWork" class="warn hidden" role="alert"></p>
       <div id="uPick" class="hidden"><label for="uSel">Wallet</label><select id="uSel" onchange="useWallet(this.value)"></select></div>
       <label for="unlockPass" class="sr-only">Wallet password</label><input id="unlockPass" type="password" placeholder="Password of this wallet" autocomplete="current-password" onkeydown="if(event.key==='Enter')unlock()">
       <div class="row-flex"><button class="btn btn-primary" onclick="unlock()">Unlock</button><button class="btn" onclick="startAdding()">Add another wallet</button></div>
@@ -1594,7 +1600,7 @@ html.sect #splash{transition:opacity .16s ease,visibility .16s}
       <section class="glass tbar coin-free" aria-label="Your balances for trading"><div class="tb-c tb-gnr"><svg class="coin coin-gnr" aria-hidden="true"><use href="#c-gnr"/></svg><div><span>GNR to trade</span><b data-tb="gnr">-</b><em data-tb="gnru">&nbsp;</em></div></div><div class="tb-c tb-btc"><svg class="coin coin-btc" aria-hidden="true"><use href="#c-btc"/></svg><div><span>Bitcoin balance</span><b data-tb="btc">-</b><em data-tb="btcu">&nbsp;</em><div class="btcp btcp-s hidden" data-btcp="bar" aria-hidden="true"></div></div></div><div class="tb-acts"><button class="btn btn-primary" type="button" onclick="btcAdd()"><svg class="coin coin-btc" aria-hidden="true"><use href="#c-btc"/></svg>Add bitcoin</button><button class="btn" type="button" onclick="btcSend()">Send out</button></div></section>
       <section class="glass card sw-mine">
         <div class="bd-head"><h2><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg>Your swaps</h2><span class="muted" id="swCount"></span></div>
-        <div class="sw-keep"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><div><b>Keep this wallet open (running and unlocked) until your swaps are done.</b> Only your wallet holds the keys that lock, take and refund your coins, so only it can do these steps; genoryn.io never has your keys, which is also why nobody can take your coins. You do not need to watch: closing the window keeps the wallet working in the background. If the wallet locks itself (after 24 hours), unlock it again: the swap waits, and the timelocks give hours of room.</div></div>
+        <div class="sw-keep"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><div><b>Keep this wallet open (running and unlocked) until your swaps are done.</b> It finishes them soonest. If it closes anyway, the other side's wallet and the nodes that watch swaps (genoryn.io is one of them) can finish the swap for you: they send you the GNR you bought, your bitcoin back or your GNR back, and every one of these steps can only pay the address the swap fixed. Nobody else holds your keys, so nobody can take your coins. You do not need to watch: closing the window keeps the wallet working in the background. If the wallet locks itself (after 24 hours), unlock it again.</div></div>
         <div id="swElse"></div>
         <div id="swTakes"></div>
         <div id="swapList"><p class="muted">No swaps yet.</p></div>
@@ -2906,7 +2912,7 @@ function swapCard2(s){
   return `<div class="swc"><div class="swc-head"><span class="swc-pair">${coin(buy?'btc':'gnr','coin-pair')}${coin(buy?'gnr':'btc','coin-pair')}</span><b>${buy?TE("Buy {amount} GNR", {amount: s.gnr_text}):TE("Sell {amount} GNR", {amount: s.gnr_text})}</b><span>${TE("for {coin}{amount} BTC", {amount: s.btc_text}).replace('{coin}', ()=>coin('btc','coin-sm'))}</span><span class="pill">${esc(swLabel2(s))}</span></div>
     <div class="swc-steps">${SW_STEPS2.map((n,i)=>`<i class="${i<at?'on':''}">${n}</i>`).join('')}</div>
     <p class="swc-status">${esc(TR(s.status))}</p>
-    ${!s.finished?'<p class="swc-keep">'+TE("Keep this wallet open and unlocked until this swap is done: only it can lock, take or refund these coins.")+'</p>':''}
+    ${!s.finished?'<p class="swc-keep">'+TE("Keep this wallet open and unlocked until this swap is done: it finishes the swap soonest. If it closes, the other side's wallet and the nodes that watch swaps can finish it for you, and they can only pay you.")+'</p>':''}
     ${s.code?`<label>${TE("Send this code to the other person")}</label><div class="mono addr inset">${esc(s.code)}</div><button class="btn" data-c="${esc(s.code)}" onclick="copyText(this.dataset.c)">${TE("Copy code")}</button>`:''}
     ${pay&&swAuto(s)?'<div class="swc-safe"><b>'+TE("Nothing to do.")+'</b> '+TE("The seller's GNR is locked for you on chain, and your wallet pays the swap contract by itself, from its own bitcoin. Do not pay anything by hand.")+'</div>':''}
     ${pay&&!swAuto(s)?`<button class="btn btn-primary" type="button" onclick="showPayId(${jsq(s.id)})">${TE("Show payment details")}</button><div class="swc-safe"><b>${TE("The seller's GNR is locked for you on chain.")}</b> ${TE("Only you can claim it, with the secret the seller reveals when taking your bitcoin.")}</div><label>${s.pay_in!=null?TE("Pay exactly {amount} BTC to this contract address within {time}", {amount: s.btc_text, time: swLeft(s.pay_in)}):TE("Pay exactly {amount} BTC to this contract address", {amount: s.btc_text})}</label><div class="mono addr inset">${esc(s.htlc_address)}</div><button class="btn" data-c="${esc(s.htlc_address)}" onclick="copyText(this.dataset.c)">${TE("Copy address")}</button>`:''}
@@ -3924,11 +3930,26 @@ setInterval(()=>{ if(netDash && !document.hidden && !$('tab-network').classList.
 async function installUpdate(skipAsk){ const u=S.update; if(!u) return;
   if(u.can_install && !skipAsk && !await offerUpdate(u, true)) return;
   try{ const r=await api('/api/update',{}); toast(r.opened?T("Opened the release page"):T("Installing {version}… the wallet restarts in a moment", {version: u.version})); }catch(e){ toast(e.message,true) } }
+/* Locked wallets of this computer with a swap or offer not finished. Their coins are safe:
+   the other side's wallet and the nodes that watch swaps finish it too; unlocked, the wallet
+   finishes it at once. */
+function workWallets(){ return (S.wallet_names||[]).filter(w=>w.work&&!w.unlocked); }
+function workNames(ws){ return ws.map(w=>'“'+w.name+'”').join(', '); }
+function renderWork(){
+  const ws=workWallets(), act=(S.active||{}).id;
+  if(!S.unlocked && ws.some(w=>w.id===act)){ $('uWork').textContent=T("This wallet has a swap that is not finished. Unlock it and leave it open until the swap is done. Your coins are safe meanwhile: the other side's wallet and the nodes that watch swaps can finish it too."); show('uWork'); }
+  else if(!S.unlocked && ws.length){ $('uWork').textContent=T("Also locked with a swap that is not finished: {names}. Unlock it so it finishes the swap.", {names: workNames(ws)}); show('uWork'); }
+  else hide('uWork');
+  if(S.unlocked && ws.length){ $('workTitle').textContent=Tn(ws.length, "A locked wallet has a swap that is not finished", "{n} locked wallets have a swap that is not finished"); $('workText').textContent=T("{names}: unlock it and leave it open until the swap is done. Its coins are safe meanwhile; the other side's wallet and the nodes that watch swaps can finish it too.", {names: workNames(ws)}); show('workBar'); }
+  else hide('workBar');
+}
+async function unlockWorkWallet(){ const w=workWallets()[0]; if(!w) return; try{ await useWallet(w.id); }catch(e){ toast(e.message,true); } }
 /* Offer a found update once per version: install now, later, or always automatically. */
 async function offerUpdate(u, fromButton){
   const auto=!!(S.settings&&S.settings.auto_update);
   const v=await ask({title:T("Genoryn Krypton {version} is available", {version: u.version}), icon:'download', ok:u.can_install?T("Install now"):T("Open release page"), cancel:T("Later"),
     body:`<p class="mtext">${TE("You have {version}. The update was signed with the project's post-quantum release key, and the installer is checked against that signature before it runs. The wallet restarts for a moment; a running miner resumes by itself.", {version: S.version})}</p>
+      ${(S.wallet_names||[]).some(w=>w.work)?'<p class="mtext warn">'+TE("A wallet here has a swap that is not finished. After the update the wallet starts locked: unlock that wallet again right away, so it finishes the swap. Automatic updates wait until every swap is finished.")+'</p>':''}
       <label class="mcheck"><input type="checkbox" id="mAuto" ${auto?'checked':''}> ${TE("Install future updates automatically")}</label>
       <p class="mtext"><a href="#" data-link="releases" onclick="openLink('releases');return false">${TE("What's new")}</a></p>`});
   const want=$('mAuto')?$('mAuto').checked:auto;
@@ -4026,6 +4047,7 @@ async function refresh(){
   ['onboard','unlockBox','app'].forEach(hide); if(!S.unlocked) $('proofIn').value=''; $('lockBtn').classList.toggle('hidden', !S.unlocked); $('cmdBtn').classList.toggle('hidden', !S.unlocked);
   if(!$('mnemonicBox').classList.contains('hidden')) return;
   if(adding || !S.exists){ $('onbTitle').textContent=adding?T("Add a wallet"):T("Welcome"); $('onbText').classList.toggle('hidden',adding); $('onbBack').classList.toggle('hidden',!adding); show('onboard'); return; }
+  renderWork();
   if(!S.unlocked){ $('uName').textContent=act.name?'“'+act.name+'”':''; const ws=S.wallet_names||[];
     if(ws.length>1){ if(document.activeElement!==$('uSel')) $('uSel').innerHTML=ws.map(w=>`<option value="${esc(w.id)}"${w.id===act.id?' selected':''}>${esc(w.name)}${w.unlocked?' ('+TE("unlocked")+')':''}</option>`).join(''); show('uPick'); } else hide('uPick');
     show('unlockBox'); return; }

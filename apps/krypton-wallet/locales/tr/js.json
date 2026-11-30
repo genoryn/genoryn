@@ -365,7 +365,7 @@
  "36e5d124cc": "Bitcoin iadesi şu bloktan sonra",
  "15e1a59df1": "Henüz hiçbir şey ödemediniz.",
  "575a25f79a": "Henüz hiçbir şey kilitlenmedi.",
- "847011ebba": "Bu takas bitene kadar bu cüzdanı açık ve kilidi açık tutun: bu coinleri yalnızca o kilitleyebilir, alabilir veya iade edebilir.",
+ "2e8016c0fc": "Bu takas bitene kadar bu cüzdanı açık ve kilidi açık tutun: takası en çabuk o bitirir. Kapanırsa karşı tarafın cüzdanı ve takasları izleyen düğümler onu sizin için bitirebilir ve yalnızca size ödeme yapabilirler.",
  "b6150a5c59": "Yapılacak bir şey yok.",
  "86b7ca106c": "Satıcının GNR'si sizin için zincir üzerinde kilitlendi ve cüzdanınız takas sözleşmesine kendi bitcoininden kendiliğinden öder. Elle hiçbir şey ödemeyin.",
  "4aa5f4cd7e": "Ödeme ayrıntılarını göster",
@@ -902,10 +902,14 @@
  "4d5cbc6af6": "beklemede · mempool'da",
  "93ada57e1e": "Sürüm sayfası açıldı",
  "467ee1d488": "{version} yükleniyor… cüzdan birazdan yeniden başlayacak",
+ "01d64dee76": "Bu cüzdanın bitmemiş bir takası var. Kilidini açın ve takas bitene kadar açık bırakın. Bu arada coinleriniz güvende: karşı tarafın cüzdanı ve takasları izleyen düğümler de onu bitirebilir.",
+ "e569fb01cc": "Ayrıca bitmemiş bir takasla kilitli: {names}. Takası bitirmesi için kilidini açın.",
+ "7ec6dbee4c": "{names}: kilidini açın ve takas bitene kadar açık bırakın. Bu arada coinleri güvende; karşı tarafın cüzdanı ve takasları izleyen düğümler de onu bitirebilir.",
  "0ad658e605": "Genoryn Krypton {version} kullanılabilir",
  "3ecc971100": "Şimdi yükle",
  "cd6c9851e9": "Sürüm sayfasını aç",
  "fa046dd6b7": "Sizdeki sürüm {version}. Güncelleme, projenin kuantum sonrası sürüm anahtarıyla imzalandı ve yükleyici çalışmadan önce bu imzaya göre kontrol edilir. Cüzdan kısa bir süreliğine yeniden başlar; çalışan bir madenci kendiliğinden devam eder.",
+ "de65274142": "Buradaki bir cüzdanın bitmemiş bir takası var. Güncellemeden sonra cüzdan kilitli başlar: takası bitirmesi için o cüzdanın kilidini hemen yeniden açın. Otomatik güncellemeler her takas bitene kadar bekler.",
  "0f21e6fccc": "Gelecekteki güncellemeleri otomatik yükle",
  "135e912e89": "Yenilikler",
  "6f9fbf44af": "Güncellemeler otomatik yüklenir",
@@ -1069,6 +1073,10 @@
  "90afad1967": {
   "one": "{n} onay",
   "other": "{n} onay"
+ },
+ "88bcb581cc": {
+  "one": "Kilitli bir cüzdanın bitmemiş bir takası var",
+  "other": "{n} kilitli cüzdanın bitmemiş bir takası var"
  },
  "99539c53cb": "Bir {gpu} şu anda kazıyor",
  "61052389d9": "1 GNR için bir {gpu} gereken süre",

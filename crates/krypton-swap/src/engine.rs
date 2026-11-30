@@ -17,6 +17,14 @@
 //! that bitcoin transaction to claim the GNR. Timeouts refund both: the bitcoin after
 //! about 6 hours, the GNR after about 32. No swap may last longer than a week.
 //!
+//! **Insured** (from 1.0.62, protocol 3): the request carries the buyer's help for its
+//! claim, the accept the seller's help for its refund, the funded code the buyer's signed
+//! bitcoin refunds ([`SpendHelp`], [`crate::watch`]). So each side's spend can be finished
+//! by the other side's wallet, or by a node watching the swap, while its own wallet is
+//! closed: the seller claims the buyer's GNR when it takes the bitcoin, the buyer refunds
+//! the seller's GNR when the swap did not happen, and the seller sends the buyer's refund
+//! when it did not take the bitcoin. None of them can pay anybody but the owner.
+//!
 //! Swaps started before 1.0.23 (flow 0: bitcoin first, the buyer holds the secret) finish
 //! as they began; new ones are never started that way.
 
@@ -27,17 +35,30 @@ use crate::{
 use anyhow::{Context, Result, anyhow, bail, ensure};
 use bitcoin::{Address, Amount, OutPoint, PublicKey, Txid};
 use krypton_core::Network;
+use krypton_core::lock::LockMode;
 use krypton_core::lock::{HexCm, LockTerms};
 use krypton_core::types::Transaction;
-use krypton_wallet_core::swap::{LockRecord, LockRole};
+use krypton_wallet_core::swap::{LockRecord, LockRole, SpendHelp};
 use krypton_wallet_core::{ChainSource, DEFAULT_FEE, Wallet};
 use serde::{Deserialize, Serialize};
 use std::str::FromStr;
 
 pub const CODE_PREFIX: &str = "gks1";
-/// What a buyer's wallet says of itself in its request. From 2 (release 1.0.43) it works
-/// with the shorter locks (`Timing::gnr_lock2_fast_blocks`).
-pub const PROTOCOL: u8 = 2;
+/// What a wallet says of itself in its request (the buyer) or its accept (the seller).
+/// From 2 (release 1.0.43) a buyer works with the shorter locks
+/// (`Timing::gnr_lock2_fast_blocks`); from 3 (release 1.0.62) both sides hand over their
+/// help, and a swap is made only between wallets that do.
+pub const PROTOCOL: u8 = 3;
+/// The buyer's protocol from which the shorter GNR lock is used.
+const FAST_LOCKS: u8 = 2;
+/// Said to a wallet whose counterpart is older than 1.0.62.
+pub const OLD_BUYER: &str = "the buyer's wallet is older than 1.0.62, and since 1.0.62 a swap is made only between wallets that can finish it for each other. Ask the buyer to update. Nothing was locked";
+pub const OLD_SELLER: &str = "the seller's wallet is older than 1.0.62, and since 1.0.62 a swap is made only between wallets that can finish it for each other. Ask the seller to update. Nothing was paid";
+/// Blocks after the GNR refund height before the buyer's wallet refunds the seller's GNR
+/// for it: the seller's own wallet goes first.
+const HELP_REFUND_DELAY: u64 = 10;
+/// Bitcoin blocks between two sends of the buyer's signed refunds by the seller's wallet.
+const RESEND_BTC_REFUND_BLOCKS: u32 = 6;
 /// A seller's wallet locks GNR for at most this many buyers at a time whose bitcoin it
 /// could not see beforehand. A taker who never pays can hold up this many of a seller's
 /// offers, not all of them.
@@ -342,6 +363,37 @@ pub struct Swap {
     /// second payment, or one short of the amount) has been looked for and taken back.
     #[serde(default)]
     pub extras_done: bool,
+    /// The other side's help (protocol 3): the buyer's claim (kept by the seller), the
+    /// seller's refund (kept by the buyer).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub peer_help: Option<SpendHelp>,
+    /// The buyer's signed bitcoin refunds: made by the buyer's wallet, kept by both.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub btc_refunds: Vec<String>,
+    /// A spend this wallet sent for the other side (its transaction and the GNR block it
+    /// expires after).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub helped: Option<(String, u64)>,
+    /// Seller: the GNR was refunded to this wallet after it had taken the bitcoin (the
+    /// buyer's claim never came); it is owed to the buyer.
+    #[serde(default)]
+    pub gave_back: bool,
+    /// Seller: what it sent the buyer for that.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub made_whole: Option<String>,
+    /// Seller: the bitcoin block of the last send of the buyer's signed refunds, how many
+    /// sends there were (each one the next dearer refund), and whether that is over (the
+    /// contract's payment is spent).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub btc_refund_sent: Option<u32>,
+    #[serde(default)]
+    pub btc_refund_tries: u8,
+    #[serde(default)]
+    pub btc_refunds_done: bool,
+    /// How much of this swap the watching nodes have: 1 the lock and both helps, 2 also
+    /// the bitcoin payment and its signed refunds.
+    #[serde(default)]
+    pub watched: u8,
 }
 
 /// How long after the bitcoin lock ends a buyer's wallet still looks for bitcoin left in
@@ -389,6 +441,9 @@ pub enum Msg {
         /// The bitcoin waits at an address of the buyer's wallet.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         prepaid: Option<Prepaid>,
+        /// The buyer's help for its claim (protocol 3).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        help: Option<SpendHelp>,
     },
     /// GNR first: the seller's hash lock, bitcoin claim key and GNR lock terms.
     Accept2 {
@@ -399,6 +454,12 @@ pub enum Msg {
         gnr_refund_height: u64,
         refund_outputs: [HexCm; 2],
         refund_fee: u64,
+        /// The seller's wallet: [`PROTOCOL`] (0 before 1.0.62).
+        #[serde(default)]
+        v: u8,
+        /// The seller's help for its refund (protocol 3).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        help: Option<SpendHelp>,
     },
     Request {
         id: String,
@@ -424,6 +485,9 @@ pub enum Msg {
         btc_refund_height: u32,
         txid: String,
         vout: u32,
+        /// The buyer's signed bitcoin refunds, final at `btc_refund_height` (protocol 3).
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        refunds: Vec<String>,
     },
 }
 
@@ -639,6 +703,53 @@ fn orphan(l: &LockRecord, swaps: &[Swap]) -> bool {
             .any(|s| s.index == l.swap && s.role == Role::GnrSeller)
 }
 
+/// A swap that ended but may still owe something, looked at until it does not: the
+/// seller's lock its buyer did not claim yet, GNR a seller owes its buyer, the buyer's
+/// refund a seller sends, the seller's GNR a buyer refunds.
+pub fn lingering(w: &Wallet, s: &Swap) -> bool {
+    if !s.gnr_first() {
+        return false;
+    }
+    let lock = s
+        .lock_cm
+        .as_deref()
+        .and_then(|cm| w.locks().iter().find(|l| hex::encode(l.cm) == cm));
+    let unspent = lock.is_some_and(|l| l.spent_height.is_none());
+    match s.role {
+        Role::GnrSeller => {
+            (s.stage == Stage::Done && unspent)
+                || (s.stage == Stage::Done && owes_gnr(w, s))
+                || (s.btc_spend.is_none()
+                    && s.deposit.is_some()
+                    && !s.btc_refunds.is_empty()
+                    && !s.btc_refunds_done)
+        }
+        Role::BtcSeller => {
+            s.peer_help.is_some()
+                && s.learned.is_none()
+                && unspent
+                && lock.is_some_and(|l| l.position.is_some())
+        }
+    }
+}
+
+/// Seller: the GNR this wallet's buyer paid for came back here (its lock was refunded,
+/// by this wallet or anyone) and is not sent on to the buyer yet. Only once this wallet
+/// took the bitcoin, which is what its swap's `Done` stage means.
+fn owes_gnr(w: &Wallet, s: &Swap) -> bool {
+    s.role == Role::GnrSeller
+        && s.peer_help.is_some()
+        && s.made_whole.is_none()
+        && (s.gave_back
+            || s.refund_outputs
+                .is_some_and(|r| w.notes().iter().any(|n| n.cm == r[0].0)))
+}
+
+/// Whether any swap of `w` ended but may still owe something ([`lingering`]).
+pub fn lingering_any(w: &Wallet) -> bool {
+    load(w).iter().any(|s| lingering(w, s))
+}
+
 /// GNR of `w` that is locked in swaps this copy of the wallet has no record of.
 pub fn elsewhere(w: &Wallet, swaps: &[Swap]) -> Vec<Elsewhere> {
     w.locks()
@@ -768,13 +879,9 @@ impl<G: ChainSource> Engine<'_, G> {
         new_index(swaps.iter().map(|s| s.index))
     }
 
-    /// A seller whose buyer never claimed the GNR is done but still has it locked: the
-    /// swap keeps being looked at until the lock is refunded.
+    /// A swap that ended but may still owe something: see [`lingering`].
     fn lock_left(&self, s: &Swap) -> bool {
-        s.stage == Stage::Done
-            && s.role == Role::GnrSeller
-            && s.gnr_first()
-            && self.lock(s).is_some_and(|l| l.spent_height.is_none())
+        lingering(self.wallet, s)
     }
 
     fn lock(&self, s: &Swap) -> Option<LockRecord> {
@@ -784,6 +891,268 @@ impl<G: ChainSource> Engine<'_, G> {
             .iter()
             .find(|l| hex::encode(l.cm) == cm)
             .cloned()
+    }
+
+    /// Buyer: the refunds of this swap's payment, signed now at rising fees. They are final
+    /// only from the bitcoin lock's end and pay only this wallet's refund address.
+    fn signed_refunds(&self, s: &Swap) -> Result<Vec<String>> {
+        let htlc = s.htlc()?;
+        let f = s.funding()?;
+        let dest = btc_address(&s.btc_address, self.btc_network)?.script_pubkey();
+        let key = derive_key(self.wallet.swap_seed(), s.index);
+        let base = self
+            .btc
+            .fee_rate()
+            .map(|r| r.to_sat_per_vb_ceil())
+            .unwrap_or(4)
+            .max(2);
+        let mut out = Vec::new();
+        for times in [1u64, 3, 10] {
+            let r = (base * times).min(crate::btc::MAX_FEE_RATE as u64);
+            let rate = bitcoin::FeeRate::from_sat_per_vb(r).context("fee rate")?;
+            // Too high a fee for the amount: that one is left out.
+            if let Ok(tx) = htlc.refund(f, &dest, rate, &key) {
+                let h = bitcoin::consensus::encode::serialize_hex(&tx);
+                if !out.contains(&h) {
+                    out.push(h);
+                }
+            }
+        }
+        Ok(out)
+    }
+
+    /// Buyer: the seller's GNR goes back to the seller when the swap did not happen, also
+    /// while the seller's wallet is closed: this wallet sends the refund with the seller's
+    /// help, a few blocks after the seller's own wallet could. Never when a secret was
+    /// revealed: when the bitcoin was paid, its contract is looked at first, and the seller's
+    /// claim there gives this wallet the secret instead.
+    fn refund_for_seller(
+        &mut self,
+        s: &mut Swap,
+        lock: Option<&LockRecord>,
+        gnr_tip: u64,
+        gnr_refund: u64,
+    ) -> Result<()> {
+        let (Some(help), Some(l)) = (s.peer_help.clone(), lock) else {
+            return Ok(());
+        };
+        if s.learned.is_some()
+            || l.spent_height.is_some()
+            || l.pending_spend.is_some()
+            || l.position.is_none()
+            || gnr_tip + 1 < gnr_refund + HELP_REFUND_DELAY
+            || s.helped.as_ref().is_some_and(|(_, e)| *e >= gnr_tip)
+        {
+            return Ok(());
+        }
+        // Every payment into the contract is looked at, also one this wallet never wrote
+        // down (paid from elsewhere): who spent it must be known, and a claim there means
+        // the seller was paid. Without an answer from the Bitcoin server nothing is sent.
+        if let Ok(htlc) = s.htlc() {
+            let mut paid: Vec<(OutPoint, Option<u32>)> = self
+                .btc
+                .outputs(&s.htlc_address()?)?
+                .into_iter()
+                .map(|u| (u.outpoint, u.height))
+                .collect();
+            if let Some(d) = &s.deposit {
+                let op = s.funding()?.outpoint;
+                if !paid.iter().any(|(o, _)| *o == op) {
+                    paid.push((op, d.height));
+                }
+            }
+            let from = s
+                .btc_refund_height
+                .map(|r| r.saturating_sub(self.timing.btc_lock2_blocks + 10))
+                .unwrap_or(0);
+            for (op, height) in paid {
+                if !self.btc.is_spent(&op)? {
+                    continue;
+                }
+                let Some(tx) = self.btc.spender(&op, height.unwrap_or(from).min(from))? else {
+                    return Ok(());
+                };
+                if let Some(secret) = htlc.find_secret(&tx) {
+                    s.learned = Some(hex::encode(secret.as_bytes()));
+                    return Ok(());
+                }
+            }
+        }
+        let (id, expiry) = self
+            .wallet
+            .help_spend_lock(self.gnr, &l.cm, LockMode::Refund, &help)?;
+        s.helped = Some((hex::encode(id), expiry));
+        s.say("The swap did not happen. Your wallet sent the seller's GNR back to the seller, so the seller has it even while their wallet is closed.");
+        Ok(())
+    }
+
+    /// Seller: the buyer's bitcoin goes back to the buyer when this wallet did not take it,
+    /// also while the buyer's wallet is closed: once the bitcoin lock has ended this wallet
+    /// sends the buyer's own signed refund, the cheapest first and a dearer one every few
+    /// blocks while the payment is still in the contract.
+    fn refund_for_buyer(&mut self, s: &mut Swap, btc_tip: u32) {
+        if s.btc_spend.is_some()
+            || s.btc_refunds.is_empty()
+            || s.btc_refunds_done
+            || s.deposit.is_none()
+            || matches!(s.stage, Stage::Claiming | Stage::Done)
+        {
+            return;
+        }
+        let Some(r) = s.btc_refund_height else { return };
+        if btc_tip < r {
+            return;
+        }
+        let Ok(f) = s.funding() else { return };
+        let spent = match self.btc.is_spent(&f.outpoint) {
+            Ok(x) => x,
+            Err(_) => return,
+        };
+        if spent {
+            // Over, unless what spends it is one of these refunds still waiting for a block
+            // (it is then replaced by a dearer one, while there is one).
+            let from = r.saturating_sub(self.timing.btc_lock2_blocks + 10);
+            let Ok(Some(tx)) = self.btc.spender(&f.outpoint, from) else {
+                return;
+            };
+            let id = tx.compute_txid();
+            let ours = s.btc_refunds.iter().any(|h| {
+                bitcoin::consensus::encode::deserialize_hex::<bitcoin::Transaction>(h)
+                    .is_ok_and(|t| t.compute_txid() == id)
+            });
+            if !ours || !matches!(self.btc.unconfirmed(&id), Ok(Some(_))) {
+                s.btc_refunds_done = true;
+                return;
+            }
+            if usize::from(s.btc_refund_tries) >= s.btc_refunds.len() {
+                return;
+            }
+        }
+        if s.btc_refund_sent
+            .is_some_and(|h| btc_tip < h.saturating_add(RESEND_BTC_REFUND_BLOCKS))
+        {
+            return;
+        }
+        let pick = usize::from(s.btc_refund_tries).min(s.btc_refunds.len() - 1);
+        let Ok(tx) = bitcoin::consensus::encode::deserialize_hex::<bitcoin::Transaction>(
+            &s.btc_refunds[pick],
+        ) else {
+            s.btc_refunds_done = true;
+            return;
+        };
+        s.btc_refund_sent = Some(btc_tip);
+        s.btc_refund_tries = s.btc_refund_tries.saturating_add(1);
+        if let Ok(id) = self.btc.broadcast(&tx) {
+            s.say(format!(
+                "Your wallet did not take the bitcoin in time, so it sent the buyer's own refund ({id}): the bitcoin goes back to the buyer, and your GNR comes back to you."
+            ));
+        }
+    }
+
+    /// Seller: sends the buyer the GNR it paid for, when the lock ended without the claim and
+    /// came back to this wallet ([`Swap::gave_back`]). Tried again with every step until it
+    /// is sent; a payment already in the wallet's history is not sent a second time.
+    fn make_whole(&mut self, s: &mut Swap) {
+        let Some(help) = s.peer_help.clone() else {
+            return;
+        };
+        let Ok(to) = krypton_core::address::Address::decode(&help.address) else {
+            return;
+        };
+        let memo = format!("swap {}: GNR you paid for", &s.id[..8.min(s.id.len())]);
+        if let Some(h) = self.wallet.history().iter().find(|h| h.memo == memo) {
+            s.made_whole = Some(h.txid.clone());
+            return;
+        }
+        let amount = s.gnr.saturating_sub(s.claim_fee);
+        match self.wallet.send(self.gnr, &to, amount, DEFAULT_FEE, &memo) {
+            Ok(id) => {
+                s.made_whole = Some(hex::encode(id));
+                s.say(format!(
+                    "Sent the buyer the {} GNR they paid for ({}).",
+                    krypton_core::emission::format_amount(amount),
+                    hex::encode(id)
+                ));
+            }
+            Err(_) => s.say("The buyer's GNR is back in this wallet; it is sent to the buyer as soon as it can be spent."),
+        }
+    }
+
+    /// What the nodes that watch swaps should be given: of each swap whose lock is in a
+    /// block and unspent, the lock and both helps, and once the bitcoin is paid also the
+    /// payment and the buyer's signed refunds. Only what is more than they were given
+    /// ([`Swap::watched`]): (swap id, level, watch).
+    pub fn watches(&self) -> Vec<(String, u8, crate::watch::Watch)> {
+        let mut out = vec![];
+        for s in load(self.wallet) {
+            if !s.gnr_first() {
+                continue;
+            }
+            let Some(l) = self.lock(&s) else { continue };
+            let (Some(pos), None) = (l.position, l.spent_height) else {
+                continue;
+            };
+            let (claim, refund) = match s.role {
+                Role::GnrSeller => (
+                    s.peer_help.clone(),
+                    self.wallet
+                        .refund_help(s.index, s.gnr, s.refund_fee.unwrap_or(DEFAULT_FEE))
+                        .ok(),
+                ),
+                Role::BtcSeller => (
+                    self.wallet.claim_help(s.index, s.gnr, s.claim_fee).ok(),
+                    s.peer_help.clone(),
+                ),
+            };
+            if claim.is_none() || refund.is_none() {
+                continue;
+            }
+            let btc = match (&s.deposit, &s.btc_claim_pub, s.btc_refund_height) {
+                (Some(d), Some(c), Some(r)) if !s.btc_refunds.is_empty() => {
+                    Some(crate::watch::BtcWatch {
+                        network: s.btc_network.clone(),
+                        claim_pub: c.clone(),
+                        refund_pub: s.btc_refund_pub.clone(),
+                        refund_height: r,
+                        txid: d.txid.clone(),
+                        vout: d.vout,
+                        sats: d.sats,
+                        refunds: s.btc_refunds.clone(),
+                    })
+                }
+                _ => None,
+            };
+            let level = if btc.is_some() { 2 } else { 1 };
+            if level <= s.watched {
+                continue;
+            }
+            out.push((
+                s.id.clone(),
+                level,
+                crate::watch::Watch {
+                    network: s.gnr_network,
+                    terms: l.terms.clone(),
+                    value: l.value,
+                    pos,
+                    claim,
+                    refund,
+                    btc,
+                },
+            ));
+        }
+        out
+    }
+
+    /// The watching nodes have this much of swap `id` ([`Engine::watches`]).
+    pub fn mark_watched(&mut self, id: &str, level: u8) -> Result<()> {
+        let mut swaps = load(self.wallet);
+        if let Some(s) = swaps.iter_mut().find(|s| s.id == id)
+            && s.watched < level
+        {
+            s.watched = level;
+            save(self.wallet, &swaps)?;
+        }
+        Ok(())
     }
 
     /// BTC seller: starts a swap of `sats` bitcoin for `gnr` GNR (krypton). Refunds go to
@@ -828,6 +1197,7 @@ impl<G: ChainSource> Engine<'_, G> {
         let refund_pub = public_key(&derive_key(&*seed, index));
         let claim_fee = DEFAULT_FEE;
         let claim_outputs = self.wallet.claim_outputs(index, gnr, claim_fee)?;
+        let help = self.wallet.claim_help(index, gnr, claim_fee)?;
         let id = hex::encode(rand::random::<[u8; 16]>());
         let prepaid = fund.map(|d| {
             sign_prepaid(
@@ -852,6 +1222,7 @@ impl<G: ChainSource> Engine<'_, G> {
             refund_pub: refund_pub.to_string(),
             v: PROTOCOL,
             prepaid,
+            help: Some(help),
         };
         let mut s = Swap {
             id,
@@ -889,6 +1260,15 @@ impl<G: ChainSource> Engine<'_, G> {
             prepaid: fund.is_some(),
             change_to,
             extras_done: false,
+            peer_help: None,
+            btc_refunds: vec![],
+            helped: None,
+            gave_back: false,
+            made_whole: None,
+            btc_refund_sent: None,
+            btc_refund_tries: 0,
+            btc_refunds_done: false,
+            watched: 0,
         };
         s.say("Send the request code to the GNR seller and paste their answer here. You pay nothing until their GNR is locked for you.");
         swaps.push(s.clone());
@@ -947,33 +1327,45 @@ impl<G: ChainSource> Engine<'_, G> {
         prepaid: bool,
     ) -> Result<Swap> {
         self.check_active()?;
-        let (id, gnr_network, btc_network, gnr, sats, claim_fee, claim_outputs, refund_pub, v) =
-            match Msg::decode(code)? {
-                Msg::Request2 {
-                    id,
-                    gnr_network,
-                    btc_network,
-                    gnr,
-                    sats,
-                    claim_fee,
-                    claim_outputs,
-                    refund_pub,
-                    v,
-                    ..
-                } => (
-                    id,
-                    gnr_network,
-                    btc_network,
-                    gnr,
-                    sats,
-                    claim_fee,
-                    claim_outputs,
-                    refund_pub,
-                    v,
-                ),
-                Msg::Request { .. } => bail!(UPDATE_HINT),
-                _ => bail!("this is not a swap request"),
-            };
+        let (
+            id,
+            gnr_network,
+            btc_network,
+            gnr,
+            sats,
+            claim_fee,
+            claim_outputs,
+            refund_pub,
+            v,
+            help,
+        ) = match Msg::decode(code)? {
+            Msg::Request2 {
+                id,
+                gnr_network,
+                btc_network,
+                gnr,
+                sats,
+                claim_fee,
+                claim_outputs,
+                refund_pub,
+                v,
+                help,
+                ..
+            } => (
+                id,
+                gnr_network,
+                btc_network,
+                gnr,
+                sats,
+                claim_fee,
+                claim_outputs,
+                refund_pub,
+                v,
+                help,
+            ),
+            Msg::Request { .. } => bail!(UPDATE_HINT),
+            _ => bail!("this is not a swap request"),
+        };
         // The id comes from the other wallet and is shown and acted on by this one: only the
         // form every wallet makes (32 hexadecimal digits) is taken.
         ensure!(
@@ -998,6 +1390,14 @@ impl<G: ChainSource> Engine<'_, G> {
             (krypton_wallet_core::MIN_FEE..=krypton_wallet_core::MAX_FEE).contains(&claim_fee),
             "unusual claim fee in the request"
         );
+        // A swap is made only with a wallet that hands over its help: its claim can then be
+        // finished while it is closed. Checked before anything is locked.
+        let help = match help {
+            Some(h) if v >= PROTOCOL => h,
+            _ => bail!(OLD_BUYER),
+        };
+        help.check(gnr_network, gnr, &claim_outputs)
+            .context("the request's help for its claim is not valid. Nothing was locked")?;
         let mut swaps = load(self.wallet);
         ensure!(
             !swaps.iter().any(|s| s.id == id),
@@ -1039,7 +1439,7 @@ impl<G: ChainSource> Engine<'_, G> {
         let hash = derive_secret(&*seed, index).hash();
         // A buyer's wallet from 1.0.43 works with the shorter lock; an older one would
         // refuse to pay into it.
-        let lock_blocks = if v >= PROTOCOL {
+        let lock_blocks = if v >= FAST_LOCKS {
             self.timing.gnr_lock2_fast_blocks
         } else {
             self.timing.gnr_lock2_blocks
@@ -1052,6 +1452,8 @@ impl<G: ChainSource> Engine<'_, G> {
             gnr_refund_height,
             refund_outputs,
             refund_fee,
+            v: PROTOCOL,
+            help: Some(self.wallet.refund_help(index, gnr, refund_fee)?),
         };
         let mut s = Swap {
             id,
@@ -1089,6 +1491,15 @@ impl<G: ChainSource> Engine<'_, G> {
             prepaid,
             change_to: None,
             extras_done: false,
+            peer_help: Some(help),
+            btc_refunds: vec![],
+            helped: None,
+            gave_back: false,
+            made_whole: None,
+            btc_refund_sent: None,
+            btc_refund_tries: 0,
+            btc_refunds_done: false,
+            watched: 0,
         };
         s.say("Locking the GNR for the buyer. Send them the accept code; they pay once the lock has confirmed.");
         swaps.push(s.clone());
@@ -1115,6 +1526,8 @@ impl<G: ChainSource> Engine<'_, G> {
                 gnr_refund_height,
                 refund_outputs,
                 refund_fee,
+                v,
+                help,
                 ..
             } => {
                 ensure!(
@@ -1143,6 +1556,21 @@ impl<G: ChainSource> Engine<'_, G> {
                     !refund_outputs.iter().any(|c| s.claim_outputs.contains(c)),
                     "the accept code's refund outputs are invalid"
                 );
+                // Only a seller that hands over its help: its refund can then be finished
+                // while it is closed. Nothing is paid otherwise.
+                let help = match help {
+                    Some(h) if v >= PROTOCOL => h,
+                    _ => {
+                        s.stage = Stage::Failed;
+                        s.code = None;
+                        s.say(format!("Ended: {OLD_SELLER}."));
+                        swaps[i] = s;
+                        save(self.wallet, &swaps)?;
+                        bail!(OLD_SELLER);
+                    }
+                };
+                help.check(s.gnr_network, s.gnr, &refund_outputs)
+                    .context("the accept code's help for the refund is not valid")?;
                 let terms = LockTerms {
                     hash,
                     refund_height: gnr_refund_height,
@@ -1157,6 +1585,7 @@ impl<G: ChainSource> Engine<'_, G> {
                 s.refund_outputs = Some(refund_outputs);
                 s.refund_fee = Some(refund_fee);
                 s.lock_cm = Some(hex::encode(cm));
+                s.peer_help = Some(help);
                 s.stage = Stage::Accepted;
                 s.code = None;
                 s.say("Waiting for the seller to lock the GNR for you. You pay nothing before it is locked on chain.");
@@ -1166,20 +1595,39 @@ impl<G: ChainSource> Engine<'_, G> {
                 btc_refund_height,
                 txid,
                 vout,
+                refunds,
                 ..
             } if s.gnr_first() => {
                 ensure!(
                     s.role == Role::GnrSeller && matches!(s.stage, Stage::Accepted | Stage::Locked),
                     "this swap does not expect a deposit code"
                 );
-                Txid::from_str(&txid).context("bad deposit txid")?;
+                let id = Txid::from_str(&txid).context("bad deposit txid")?;
                 let btc_tip = self.btc.tip()?;
                 ensure!(
                     u64::from(btc_refund_height.saturating_sub(btc_tip)) * 600 <= MAX_SWAP_SECS,
                     "the bitcoin lock lasts longer than a week"
                 );
                 s.btc_refund_height = Some(btc_refund_height);
-                s.htlc()?;
+                let htlc = s.htlc()?;
+                // The buyer's own refunds, sent by this wallet if it does not take the
+                // bitcoin in time: each must spend exactly this payment, signed by the
+                // buyer. Broken ones are left out; the buyer's wallet still refunds by itself.
+                // A payment of more than the price is signed for what it pays.
+                let op = OutPoint::new(id, vout);
+                let value = self
+                    .btc
+                    .outputs(&s.htlc_address()?)
+                    .ok()
+                    .and_then(|v| v.into_iter().find(|u| u.outpoint == op))
+                    .map_or(Amount::from_sat(s.sats), |u| u.value);
+                let funding = Funding {
+                    outpoint: op,
+                    value,
+                };
+                s.btc_refunds = crate::watch::refund_txs(&htlc, funding, &refunds)
+                    .map(|_| refunds)
+                    .unwrap_or_default();
                 s.deposit = Some(Deposit {
                     txid,
                     vout,
@@ -1325,6 +1773,9 @@ impl<G: ChainSource> Engine<'_, G> {
         let mut changed = false;
         for s in swaps.iter_mut() {
             let before = (s.stage, s.status.clone());
+            // Any change is kept, also of what no status tells (a refund sent for the other
+            // side, the watchers' share).
+            let snap = serde_json::to_vec(&*s).unwrap_or_default();
             // Nothing locked and no deposit for hours: give up (the GNR seller's lock window
             // would run out anyway).
             // The GNR seller waits an hour longer, so a deposit made at the last minute still
@@ -1398,7 +1849,7 @@ impl<G: ChainSource> Engine<'_, G> {
                     s.stage = ended;
                     changed = true;
                 }
-                changed |= before != (s.stage, s.status.clone());
+                changed |= serde_json::to_vec(&*s).unwrap_or_default() != snap;
                 continue;
             }
             let (btc_tip, gnr_tip) = match &tips {
@@ -1407,7 +1858,7 @@ impl<G: ChainSource> Engine<'_, G> {
                     s.say(format!(
                         "Waiting: {e}. The swap carries on by itself as soon as that works again."
                     ));
-                    changed |= before != (s.stage, s.status.clone());
+                    changed |= serde_json::to_vec(&*s).unwrap_or_default() != snap;
                     continue;
                 }
             };
@@ -1425,7 +1876,7 @@ impl<G: ChainSource> Engine<'_, G> {
                     s.say(format!("Waiting: {e}"));
                 }
             }
-            changed |= before != (s.stage, s.status.clone());
+            changed |= serde_json::to_vec(&*s).unwrap_or_default() != snap;
         }
         if changed {
             save(self.wallet, &swaps)?;
@@ -1471,6 +1922,7 @@ impl<G: ChainSource> Engine<'_, G> {
                             btc_refund_height: tl.btc_refund_height,
                             txid: u.outpoint.txid.to_string(),
                             vout: u.outpoint.vout,
+                            refunds: vec![],
                         }
                         .encode(),
                     );
@@ -2232,6 +2684,8 @@ impl<G: ChainSource> Engine<'_, G> {
         let Some(gnr_refund) = s.gnr_refund_height else {
             return Ok(()); // Requested: waiting for the accept code.
         };
+        // Retried with every step; the rest of the step goes on regardless.
+        let _ = self.refund_for_seller(s, lock.as_ref(), gnr_tip, gnr_refund);
         match s.stage {
             Stage::Accepted => {
                 let Some(l) = &lock else { return Ok(()) };
@@ -2300,12 +2754,17 @@ impl<G: ChainSource> Engine<'_, G> {
                         sats: u.value.to_sat(),
                         height: u.height,
                     });
+                    // Signed now, final only at the bitcoin lock's end, and paying only
+                    // this wallet: the seller's wallet and the watching nodes send one if
+                    // the bitcoin is not taken in time and this wallet is closed.
+                    s.btc_refunds = self.signed_refunds(s).unwrap_or_default();
                     s.code = Some(
                         Msg::Funded {
                             id: s.id.clone(),
                             btc_refund_height: tl.btc_refund_height,
                             txid: u.outpoint.txid.to_string(),
                             vout: u.outpoint.vout,
+                            refunds: s.btc_refunds.clone(),
                         }
                         .encode(),
                     );
@@ -2349,6 +2808,20 @@ impl<G: ChainSource> Engine<'_, G> {
                             Some(secret) => s.learned = Some(hex::encode(secret.as_bytes())),
                             None if s.btc_spend.is_some() => {
                                 s.stage = Stage::Refunding;
+                                return Ok(());
+                            }
+                            // One of the refunds this wallet signed, sent by the seller's
+                            // wallet (or a watching node) while this one was closed.
+                            None if s.btc_refunds.iter().any(|h| {
+                                bitcoin::consensus::encode::deserialize_hex::<bitcoin::Transaction>(
+                                    h,
+                                )
+                                .is_ok_and(|t| t.compute_txid() == tx.compute_txid())
+                            }) =>
+                            {
+                                s.btc_spend = Some(tx.compute_txid().to_string());
+                                s.stage = Stage::Refunding;
+                                s.say("Your bitcoin is on its way back: the refund your wallet signed was sent while it was closed.");
                                 return Ok(());
                             }
                             None => {}
@@ -2480,6 +2953,7 @@ impl<G: ChainSource> Engine<'_, G> {
             return Ok(());
         }
         let lock = self.lock(s);
+        self.refund_for_buyer(s, btc_tip);
         // The buyer never paid (or we could not take the bitcoin in time): refund the GNR.
         let refund_due = |l: &LockRecord| {
             l.spent_height.is_none() && l.pending_spend.is_none() && gnr_tip + 1 >= gnr_refund
@@ -2577,9 +3051,15 @@ impl<G: ChainSource> Engine<'_, G> {
                             ));
                             false
                         } else if !t.may_claim_btc(&tl, btc_tip) {
-                            s.say(format!(
-                                "Too late to take the bitcoin safely; the GNR refunds after block {gnr_refund}."
-                            ));
+                            s.say(if s.btc_refund_sent.is_some() {
+                                format!(
+                                    "Too late to take the bitcoin safely: your wallet sent the buyer's own refund, so the bitcoin goes back to the buyer. Your GNR refunds after block {gnr_refund}."
+                                )
+                            } else {
+                                format!(
+                                    "Too late to take the bitcoin safely; the GNR refunds after block {gnr_refund}."
+                                )
+                            });
                             false
                         } else {
                             true
@@ -2673,13 +3153,47 @@ impl<G: ChainSource> Engine<'_, G> {
                 }
             }
             Stage::Done => {
-                // The buyer never claimed before the lock ended: only a refund can move it.
-                if let Some(l) = &lock
-                    && refund_due(l)
-                {
-                    let cm = l.cm;
-                    self.wallet.refund_lock(self.gnr, &cm)?;
-                    s.say("The buyer did not claim the GNR before its lock ended; refunded it to you.");
+                let Some(l) = &lock else { return Ok(()) };
+                if l.spent_height.is_none() {
+                    // This wallet took the bitcoin: the buyer's GNR is the buyer's now. Its
+                    // claim is sent from here too, so it arrives also while the buyer's
+                    // wallet is closed (the buyer's own claim, or a watcher's, is the same).
+                    if let Some(help) = s.peer_help.clone()
+                        && l.pending_spend.is_none()
+                        && gnr_tip + 3 < gnr_refund
+                    {
+                        if !s.helped.as_ref().is_some_and(|(_, e)| *e >= gnr_tip) {
+                            let secret =
+                                *derive_secret(self.wallet.swap_seed(), s.index).as_bytes();
+                            if let Ok((id, expiry)) = self.wallet.help_spend_lock(
+                                self.gnr,
+                                &l.cm,
+                                LockMode::Claim { secret },
+                                &help,
+                            ) {
+                                s.helped = Some((hex::encode(id), expiry));
+                                s.say(format!(
+                                    "Done: received {} BTC. Your wallet also sent the buyer's GNR to the buyer, so it arrives even if their wallet is closed.",
+                                    Amount::from_sat(s.sats).to_btc()
+                                ));
+                            }
+                        }
+                    } else if refund_due(l) {
+                        // The lock ended unclaimed (the GNR chain did not take any claim in
+                        // time): only a refund can move it. It is the buyer's, paid for: it
+                        // is sent on to the buyer once it is back.
+                        let cm = l.cm;
+                        self.wallet.refund_lock(self.gnr, &cm)?;
+                        s.gave_back = s.peer_help.is_some();
+                        s.say(if s.gave_back {
+                            "The buyer's GNR could not be claimed before its lock ended. It comes back here first and your wallet then sends it to the buyer, who paid for it."
+                        } else {
+                            "The buyer did not claim the GNR before its lock ended; refunded it to you."
+                        });
+                    }
+                } else if owes_gnr(self.wallet, s) {
+                    s.gave_back = true;
+                    self.make_whole(s);
                 }
             }
             Stage::Refunding => {
@@ -2915,6 +3429,7 @@ mod tests {
             refund_pub: refund,
             v: PROTOCOL,
             prepaid: Some(p),
+            help: None,
         }
         .encode();
         let promise = promise_of(&code, "ab".repeat(32)).unwrap().unwrap();
@@ -2949,6 +3464,7 @@ mod tests {
             refund_pub: public_key(&derive_key(&seed, 9)).to_string(),
             v: PROTOCOL,
             prepaid: None,
+            help: None,
         }
         .encode();
         assert!(promise_of(&bare, String::new()).unwrap().is_none());

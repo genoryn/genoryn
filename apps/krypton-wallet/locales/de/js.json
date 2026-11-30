@@ -365,7 +365,7 @@
  "36e5d124cc": "Erstattung der Bitcoin nach Block",
  "15e1a59df1": "Du hast noch nichts gezahlt.",
  "575a25f79a": "Noch ist nichts gesperrt.",
- "847011ebba": "Lass diese Wallet geöffnet und entsperrt, bis dieser Swap abgeschlossen ist: Nur sie kann diese Coins sperren, einlösen oder erstatten.",
+ "2e8016c0fc": "Lass diese Wallet geöffnet und entsperrt, bis dieser Swap fertig ist: So wird der Swap am schnellsten abgeschlossen. Schließt sie sich, können die Wallet der Gegenseite und die Nodes, die Swaps überwachen, ihn für dich abschließen, und sie können nur an dich zahlen.",
  "b6150a5c59": "Nichts zu tun.",
  "86b7ca106c": "Die GNR des Verkäufers sind on-chain für dich gesperrt, und deine Wallet zahlt von selbst in den Swap-Vertrag, aus ihren eigenen Bitcoin. Zahle nichts von Hand.",
  "4aa5f4cd7e": "Zahlungsdetails anzeigen",
@@ -902,10 +902,14 @@
  "4d5cbc6af6": "ausstehend · im Mempool",
  "93ada57e1e": "Release-Seite geöffnet",
  "467ee1d488": "{version} wird installiert… die Wallet startet gleich neu",
+ "01d64dee76": "Diese Wallet hat einen Swap, der nicht fertig ist. Entsperre sie und lass sie geöffnet, bis der Swap fertig ist. Deine Coins sind in der Zwischenzeit sicher: Die Wallet der Gegenseite und die Nodes, die Swaps überwachen, können ihn ebenfalls abschließen.",
+ "e569fb01cc": "Ebenfalls gesperrt mit einem Swap, der nicht fertig ist: {names}. Entsperre sie, damit sie den Swap abschließt.",
+ "7ec6dbee4c": "{names}: Entsperre sie und lass sie geöffnet, bis der Swap fertig ist. Ihre Coins sind in der Zwischenzeit sicher; die Wallet der Gegenseite und die Nodes, die Swaps überwachen, können ihn ebenfalls abschließen.",
  "0ad658e605": "Genoryn Krypton {version} ist verfügbar",
  "3ecc971100": "Jetzt installieren",
  "cd6c9851e9": "Release-Seite öffnen",
  "fa046dd6b7": "Du hast {version}. Das Update wurde mit dem Post-Quanten-Release-Schlüssel des Projekts signiert, und der Installer wird vor dem Start gegen diese Signatur geprüft. Die Wallet startet kurz neu; ein laufender Miner läuft von selbst weiter.",
+ "de65274142": "Eine Wallet hier hat einen Swap, der nicht fertig ist. Nach dem Update startet die Wallet gesperrt: Entsperre diese Wallet sofort wieder, damit sie den Swap abschließt. Automatische Updates warten, bis jeder Swap fertig ist.",
  "0f21e6fccc": "Künftige Updates automatisch installieren",
  "135e912e89": "Neuigkeiten",
  "6f9fbf44af": "Updates werden automatisch installiert",
@@ -1069,6 +1073,10 @@
  "90afad1967": {
   "one": "{n} Bestätigung",
   "other": "{n} Bestätigungen"
+ },
+ "88bcb581cc": {
+  "one": "Eine gesperrte Wallet hat einen Swap, der nicht fertig ist",
+  "other": "{n} gesperrte Wallets haben einen Swap, der nicht fertig ist"
  },
  "99539c53cb": "Eine {gpu} schürft jetzt",
  "61052389d9": "1 GNR braucht eine {gpu}",

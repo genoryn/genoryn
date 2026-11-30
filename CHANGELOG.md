@@ -4,6 +4,27 @@ Everything that changed in Genoryn Krypton, newest first. The same list, with a 
 [genoryn.io/updates](https://genoryn.io/updates). This file is written by `website/build.py` from
 `website/updates.py`; edit that file, not this one.
 
+## [1.0.62](https://github.com/genoryn/genoryn/releases/tag/v1.0.62) · 2026-11-30: A swap finishes even when a wallet is closed
+
+- No change to the rules of the chain: nodes and miners on older versions keep working with this one. Coins, wallets and offers carry over.
+
+### Added
+
+- Once the seller's wallet has taken the bitcoin, it sends the buyer's GNR to the buyer itself. The buyer's wallet finds it by itself when it opens again.
+- If the seller's wallet did not take the bitcoin in time, it sends the buyer's own signed refund, so the buyer's bitcoin comes back while the buyer's wallet is closed.
+- When a GNR lock has ended unclaimed and the secret never appeared, the buyer's wallet sends the seller's GNR back, so the seller has it while the seller's wallet is closed.
+- Nodes that watch swaps: a node with a Bitcoin server finishes these steps for wallets that are away. Wallets hand their swaps to genoryn.io and to every node they use, so a swap never depends on one server. Every step can only pay the address the swap fixed, and no key leaves a wallet.
+- If the GNR of a swap comes back to a seller that already took the bitcoin, the seller's wallet sends it to the buyer, who paid for it.
+
+### Changed
+
+- Swaps run only between wallets of 1.0.62 or later, since an older wallet cannot finish a swap for the other side. A request or accept from an older wallet is refused before anything is locked or paid.
+- A locked wallet with a swap that is not finished says so, on the unlock screen and inside the app, and automatic updates wait until every swap of every wallet is finished.
+
+### Fixed
+
+- A buyer whose wallet was closed when the seller took the bitcoin, and stayed closed until the GNR lock ended, could lose the GNR: only the buyer's own wallet could claim it, and after the lock ended the seller's wallet refunded it. Now each wallet hands the other one what finishes its step, and the swap finishes even while one of them, or both, are closed.
+
 ## [1.0.61](https://github.com/genoryn/genoryn/releases/tag/v1.0.61) · 2026-11-28: A network split for hours heals by itself
 
 - No change to the rules of the chain: which chain counts is decided exactly as before, by the most work. Nodes, wallets and miners on older versions keep working with this one. Coins, wallets, offers and swaps in progress carry over.

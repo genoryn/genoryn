@@ -1151,6 +1151,48 @@ impl Wallet {
             if self.state.notes.iter().any(|n| n.cm == o.cm) {
                 continue;
             }
+            // A claim or refund of one of our swaps pays us by its commitment: the note is
+            // ours whoever sent the spend (the other side's wallet, a watching node) and
+            // whatever its ciphertext says.
+            if let Some((value, rcm, label)) = self.swap_output(&o.cm) {
+                let cm_hex = hex::encode(o.cm);
+                let is_change = self
+                    .state
+                    .history
+                    .iter()
+                    .any(|h| h.change_cm.as_deref() == Some(cm_hex.as_str()));
+                self.state.notes.push(OwnedNote {
+                    cm: o.cm,
+                    value,
+                    rcm,
+                    memo: label.clone(),
+                    height,
+                    coinbase: false,
+                    position: None,
+                    spent_height: None,
+                    pending_spend: None,
+                    coin: None,
+                });
+                if value > 0 {
+                    report.new_notes += 1;
+                }
+                if value > 0 && !is_change {
+                    self.state.history.push(HistoryEntry {
+                        txid: format!("note:{cm_hex}"),
+                        height: Some(height),
+                        amount: value as i128,
+                        fee: 0,
+                        memo: label,
+                        to: None,
+                        time: b.header.timestamp,
+                        change_cm: None,
+                        disclosure: None,
+                        expiry: None,
+                        coin: None,
+                    });
+                }
+                continue;
+            }
             let Some(mut note) = decrypt_note_unchecked(&self.keys.kem, &o.cm, &o.ciphertext)
             else {
                 continue;

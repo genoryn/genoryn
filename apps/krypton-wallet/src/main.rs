@@ -697,7 +697,7 @@ async fn state(State(app): S, h: HeaderMap) -> Response {
                 "held": a.vault.held(&reg.active),
             },
             "wallet_count": reg.wallets.len(),
-            "wallet_names": reg.wallets.iter().map(|e| json!({"id": e.id, "name": e.name, "unlocked": a.vault.locks_in(&e.id).is_some()})).collect::<Vec<_>>(),
+            "wallet_names": reg.wallets.iter().map(|e| json!({"id": e.id, "name": e.name, "unlocked": a.vault.locks_in(&e.id).is_some(), "work": e.work})).collect::<Vec<_>>(),
             "address": address,
             "short": wv["short"],
             "owner": wv["owner"],
@@ -2638,12 +2638,16 @@ async fn serve(
             };
             let ready = up.update.lock().as_ref().is_some_and(|u| u.can_install);
             if auto && ready {
-                // Never while a swap runs or an offer is open: the wallet restarts locked,
-                // and only an unlocked wallet can carry them on. Looked at every five
-                // minutes for an hour; one attempt.
+                // Never while a swap runs or an offer is open, in any wallet, even a
+                // locked one: the wallet restarts locked, and only an unlocked wallet can
+                // carry them on. Looked at every five minutes for an hour; one attempt.
                 let mut tried = false;
                 for _ in 0..12 {
-                    if !tried && up.busy.lock().is_empty() && up.vault.hold.lock().is_empty() {
+                    if !tried
+                        && up.busy.lock().is_empty()
+                        && up.vault.hold.lock().is_empty()
+                        && !vault::any_work(&up)
+                    {
                         tried = true;
                         let _ = start_install(&up).await;
                     }
@@ -2726,6 +2730,7 @@ async fn serve(
                     let owner = krypton_crypto::field::digest_to_bytes(&w.address().owner);
                     let encoded = w.address().encode();
                     drop(g);
+                    vault::save_work(&a);
                     vault::remember_addr(&a, &fp, &encoded);
                     if let Some(c) = src.0.first() {
                         *a.account.lock() = c.miner_account(&owner).ok();

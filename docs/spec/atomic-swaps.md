@@ -52,6 +52,102 @@ bitcoin: see [The market's rules](#the-markets-rules-from-1056).
 Swaps started before 1.0.23 used the bitcoin-first flow (the buyer held `s` and paid first);
 they finish as they began. A 1.0.23 wallet answers only GNR-first requests: older wallets
 are told to update.
+
+## A swap finishes while a wallet is closed (from 1.0.62)
+
+Until 1.0.62 each step could be taken only by the wallet whose coins it moved, so a swap
+needed both wallets running at the right times. A buyer whose wallet was closed when the
+seller took the bitcoin, and stayed closed until the GNR lock ended, lost the GNR: the
+seller's wallet refunded it. From 1.0.62 each wallet gives the other one, and the nodes that
+watch swaps, what finishes its step. The rules of the chain are unchanged, and nodes on older
+versions keep working.
+
+**What a third party can do with a lock.** A lock spend needs no signature from the owner: its
+key follows from the terms, and consensus fixes the outputs. A third party lacks only the
+openings of those outputs (address, amount, randomness), without which neither the outputs nor
+the proof can be built. A *help* (`SpendHelp`) carries them for one side: the address, the two
+randomness values and the fee. `SpendHelp::check` tests it against the lock: it must open
+exactly the outputs the terms pin. Whoever holds it can then build that claim (with the
+secret) or that refund (from `T_gnr`), and that spend pays only the owner. Other outputs do not
+match the terms, and consensus refuses them.
+
+**Codes (protocol 3).**
+
+| Code | Adds |
+|---|---|
+| Request | the buyer's help for its claim |
+| Accept | the seller's help for its refund, and the protocol version |
+| Deposit | the buyer's bitcoin refunds, signed at three fee rates and final from `T_btc` |
+
+Each side checks what it receives. A help that does not open the pinned outputs is refused.
+So is a refund that does not spend the swap's payment through the refund branch with the
+buyer's signature. A wallet before 1.0.62 sends no help: its request or accept is refused, and
+nothing is locked or paid.
+
+**What each wallet does for the other.**
+
+* **The seller took the bitcoin:** it claims the GNR for the buyer with its own secret, at
+  once. The buyer has the GNR even if its wallet never opens again. The buyer's wallet finds
+  the GNR by itself: it recognizes its claim outputs by their commitments, whoever made them.
+* **The seller did not take the bitcoin in time:** after `T_btc` it sends the buyer's own
+  signed refund, the cheapest first, then a dearer one every 6 bitcoin blocks while the
+  first waits.
+* **The lock ended unclaimed:** 10 blocks after `T_gnr` the buyer's wallet refunds the
+  seller's GNR, unless the bitcoin contract shows the secret. In that case the seller was
+  paid, and the GNR is the buyer's (see the next case).
+* **The GNR came back to a seller that took the bitcoin:** the seller's wallet sends the
+  buyer the GNR it paid for (the amount minus the claim fee), once.
+
+**Nodes that watch swaps.** A node with a Bitcoin server (`KRYPTON_BTC_API`) accepts watches at
+`POST /v1/swap/watch` (`apps/kryptond/src/watcher.rs`). A watch (`krypton_swap::watch`) holds:
+
+* the lock: its terms, amount and position;
+* both helps;
+* once the buyer has paid, the bitcoin payment and the buyer's signed refunds.
+
+The node checks that the lock is in its note tree and that every help opens the pinned
+outputs. It also checks that the payment is on the Bitcoin chain and pays the contract, and
+that every refund is signed by the buyer. Then it looks at each watch about once a minute (at most
+300 Bitcoin lookups every 30 seconds):
+
+* when the secret appears on the Bitcoin chain (the seller's claim), it claims the GNR for the
+  buyer;
+* when the bitcoin lock has ended and nobody took the bitcoin, it sends the buyer's signed
+  refund;
+* when the GNR lock ended 20 blocks ago and no secret appeared, it refunds the GNR to the
+  seller.
+
+Every wallet hands its swaps to every node it uses: genoryn.io on mainnet, the nodes set under
+Network, and the computer's own node when it runs. genoryn.io is one watcher among any number,
+and a swap does not depend on it. A watcher holds no key and no secret, so at worst it does
+nothing. It does learn which addresses a swap pays, as the other side does, so a node keeps its
+watches to itself and shows them to nobody. A node keeps at most 5,000 watches and takes at most 240 requests an
+hour from one address. It keeps a watch until both chains are settled, at most about two
+weeks after the locks end.
+
+**On the desktop.** A locked wallet with a swap or offer that is not finished says so (the
+registry keeps a `work` flag), on the unlock screen and in a bar inside the app. Automatic
+updates wait until no wallet, locked or not, has such work.
+
+**What remains.** A seller running modified software could skip the claim for the buyer and
+refund the GNR itself after `T_gnr`. That works only if nobody claimed the GNR in the hours
+between the seller's bitcoin claim and `T_gnr`: neither the buyer's wallet nor any watching
+node, and both see the secret on the Bitcoin chain.
+
+**Tests:**
+
+* `crates/krypton-swap/tests/engine.rs`:
+  * a closed buyer still gets its GNR;
+  * a closed seller gets its GNR back from the buyer, also after the buyer took its bitcoin back;
+  * the buyer never refunds once the secret is out;
+  * a closed buyer's bitcoin goes back through the seller;
+  * GNR that came back to a done seller is sent on, once;
+  * false help and old sellers are refused;
+  * both wallets hand over the same watch.
+* `crates/krypton-wallet-core/src/tests.rs`: a lock spend finished by someone else pays only
+  its owner, who finds it by its commitment.
+* `genoryn-ref/qa/insure_e2e.ps1`: real wallets that are killed in the middle of swaps, a
+  watching node and Bitcoin Core regtest.
 ## Bitcoin side (implemented)
 
 `crates/krypton-swap` builds a standard HTLC as a P2WSH output:
@@ -138,10 +234,13 @@ lock: { terms, mode: Claim { secret: s } | Refund }
   same nullifier, and at most one of them can ever be mined.
 * **Nobody else can redirect the coins.** Anyone who learns the terms could build the key, but
   the outputs are fixed by consensus, and only their creator knows how to open them. A third
-  party cannot even build a valid proof.
+  party can build a valid spend only with those openings, and then it pays exactly those
+  outputs: from 1.0.62 the wallets hand them over on purpose, so that others can finish a swap
+  ([below](#a-swap-finishes-while-a-wallet-is-closed-from-1062)).
 * **What becomes public:** the terms and `s` of the swap input, which link the GNR spend to the
   Bitcoin HTLC (the Bitcoin side is public anyway). The amount and both parties' GNR addresses
-  stay private.
+  stay private on the chain. From 1.0.62 the other side of a swap, and the nodes it is handed
+  to, learn the GNR address that side's claim or refund pays (it is in the help).
 * **Activation:** `lock_height` is 0 on devnet, 3,300 on mainnet (announced with 1.0.13) and
   not set (`u64::MAX`) on testnet. Mainnet activation is a hard fork. The in-app updater
   ships it, and nodes that do not upgrade reject blocks with lock spends from that height. The

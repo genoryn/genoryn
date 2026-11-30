@@ -190,6 +190,7 @@ pub fn router(node: Arc<Node>) -> Router {
             post(crate::swapboard::cancel_offer),
         )
         .route("/v1/swap/progress", post(crate::swapboard::post_progress))
+        .route("/v1/swap/watch", post(crate::watcher::post_watch))
         .route("/v1/swap/offers/ping", post(crate::swapboard::ping))
         .route("/v1/swap/inbox", post(crate::swapboard::post_message))
         .route("/v1/swap/inbox/{id}", get(crate::swapboard::inbox))
