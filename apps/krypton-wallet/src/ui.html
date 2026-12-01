@@ -264,6 +264,57 @@ pre.mono{white-space:pre-wrap;margin:10px 0 0}
 .unit-in input:focus{outline:none;box-shadow:none}
 .unit-in span{padding:0 14px;color:var(--text-tertiary);font-size:12.5px;font-weight:600;letter-spacing:.5px}
 .linkbtn{background:none;border:0;padding:6px 0 0;color:var(--text-secondary);font:500 12.5px var(--font-sans);cursor:pointer;text-decoration:underline;text-underline-offset:3px}.linkbtn:hover{color:var(--text-primary)}
+.pub-step{display:flex;align-items:center;gap:9px;margin:22px 0 8px;padding-top:16px;border-top:1px solid var(--line)}.pub-step:first-of-type{margin-top:6px;padding-top:0;border-top:0}
+.pub-step b{font:600 14px var(--font-sans);color:var(--text-primary)}.pub-n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--bg-inset);border:1px solid var(--line-strong);font:600 12px var(--font-mono);color:var(--text-secondary)}
+.pub-mode{display:grid;grid-template-columns:1fr 1fr;width:100%}.pub-mode button{padding:10px 6px;white-space:normal}
+.bd-find{display:flex;gap:8px;margin:2px 0 14px}.bd-find input{flex:1;min-width:0}
+.bd-code{font:600 11px var(--font-mono);color:var(--text-tertiary);margin-right:6px}.bd-code:hover{color:var(--text-primary)}
+.of-card{display:grid;gap:6px;margin-top:6px}.of-card .row{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--text-secondary)}.of-card .row b{color:var(--text-primary);font-family:var(--font-mono);text-align:right}
+.wl-map{display:flex;flex-direction:column;gap:8px;padding:16px 16px 12px;cursor:pointer;min-width:0}
+.wl-map-h{display:flex;align-items:center;gap:8px;font-size:13px}.wl-map-h .muted{margin-left:auto;font:12px var(--font-mono)}
+.wl-map-v{flex:1;min-height:170px;border-radius:12px}
+.wl-map-f{font-style:normal;font-size:11.5px;color:var(--text-tertiary)}
+.nmw{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px}
+.nmw-map{padding:0;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.nmw-v{height:min(70vh,760px);min-height:420px}
+.nmw-bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:10px 14px;border-top:1px solid var(--line);font-size:12px}.nmw-mode{margin-left:auto}
+.nmw-con{display:flex;flex-direction:column;gap:10px;padding:14px;background:#070a08;border-color:rgba(80,200,120,.25);min-width:0;max-height:calc(min(70vh,760px) + 46px)}
+.nmw-con .mono,.nmw-con{font-size:12px;color:#bfe6c8}
+.nmw-h{display:flex;gap:4px;color:#4dff90}.nmw-cur::after{content:"_";animation:nmblink 1s steps(1) infinite;margin-left:2px}
+@keyframes nmblink{50%{opacity:0}}
+.nmw-kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px}.nmw-kv span{color:#6f9a7a}.nmw-kv b{color:#e3f5e7;font-weight:600;text-align:right;overflow-wrap:anywhere}
+.nmw-sel{padding:8px 10px;border:1px dashed rgba(80,200,120,.3);border-radius:8px;min-height:64px}.nmw-sel b{color:#7dffa8}
+.nmw-log{flex:1;overflow:auto;display:flex;flex-direction:column;gap:2px;min-height:120px;border-top:1px solid rgba(80,200,120,.18);padding-top:8px}
+.tkw{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.tkw-chat{display:flex;flex-direction:column;padding:0;height:min(72vh,820px);min-height:420px;overflow:hidden}
+.tkw-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}.tkw-h div{display:flex;flex-direction:column;gap:2px;min-width:0}.tkw-h b{font-size:15px}.tkw-h .muted{font-size:12.5px}
+.tkw-on{display:flex;align-items:center;gap:6px;font-size:12.5px;white-space:nowrap}
+.tkw-list{flex:1;overflow:auto;padding:10px 18px;display:flex;flex-direction:column;gap:2px}
+.tkw-empty{margin:auto;text-align:center}
+.tkm{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;padding:6px 0}.tkm.cont{padding-top:0}.tkm.cont .tkm-av{visibility:hidden;height:0}.tkm.cont .tkm-h{display:none}
+.tkm-av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--font-display);color:#fff;background:var(--c,#5b6b7a)}
+.tkm-h{display:flex;align-items:baseline;gap:8px;min-width:0}.tkm-h b{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tkm-h small{font-size:11.5px;color:var(--text-tertiary)}.tkm-h em{font-style:normal;font-size:10.5px;padding:1px 6px;border-radius:99px;border:1px solid var(--line-strong);color:var(--text-secondary)}
+.tkm.creator .tkm-h em{background:var(--text-primary);color:var(--bg);border-color:transparent}.tkm.me .tkm-h b{color:var(--ok,#1f9d55)}
+.tkm-b{font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+.tkm-q{font-size:12.5px;color:var(--text-secondary);border-left:2px solid var(--line-strong);padding:1px 8px;margin:2px 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tkm-tools{grid-column:2;display:none;gap:6px}.tkm:hover .tkm-tools{display:flex}.tkm-tools button{font-size:11.5px;padding:1px 8px}
+.tkw-day{align-self:center;font-size:11.5px;color:var(--text-tertiary);padding:8px 0 4px}
+.tkw-form{border-top:1px solid var(--line);padding:12px 18px;display:flex;flex-direction:column;gap:8px}.tkw-form textarea{width:100%;resize:none;min-height:44px;max-height:140px}
+.tkw-row{display:flex;align-items:center;gap:10px}.tkw-row #tkErr{flex:1;min-width:0;font-size:12.5px}.tkw-row #tkErr.bad{color:var(--bad,#c0392b)}
+.tkw-re{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--text-secondary)}
+.tkw-signin{border-top:1px solid var(--line);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.tkw-signin p{margin:0;font-size:13.5px}
+.tkw-side{display:flex;flex-direction:column;gap:16px;padding:16px}.tkw-side b{font-size:13.5px}.tkw-side p,.tkw-side li{font-size:13px;line-height:1.5}.tkw-side ul{margin:6px 0 10px;padding-left:18px}
+.tkw-warn{padding:12px 14px;border-radius:10px;border:1px solid rgba(200,140,0,.45);background:rgba(255,190,40,.08)}.tkw-warn p{margin:6px 0 0}
+.tkw-btns{display:flex;gap:8px;flex-wrap:wrap}.tkw-code{font:700 30px/1.1 var(--font-mono);letter-spacing:.16em;text-align:center;padding:12px;border-radius:10px;background:var(--bg-inset,rgba(0,0,0,.04));margin:8px 0}
+@media (max-width:1100px){.tkw{grid-template-columns:minmax(0,1fr)}.tkw-chat{height:68vh}}
+.nmw-log div{white-space:pre-wrap;overflow-wrap:anywhere}.nmw-log i{font-style:normal;color:#5d8a68}.nmw-log .blk{color:#f2c27a}.nmw-log .you{color:#4dff90}.nmw-log .out{color:#9aa49c}
+@media (max-width:1100px){.nmw{grid-template-columns:minmax(0,1fr)}.nmw-con{max-height:420px}}
+.mn-map{margin-bottom:18px}.mn-map-row{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:14px}
+.mn-map-v{height:320px;border-radius:12px}
+.mn-map-top{margin:0;padding:0 0 0 18px;display:grid;gap:4px;font-size:12px;align-content:start;max-height:320px;overflow:auto}.mn-map-top li{color:var(--text-secondary)}.mn-map-top li.you{color:#2fd36f;font-weight:600}
+@media (max-width:900px){.mn-map-row{grid-template-columns:minmax(0,1fr)}}
+.pub-hint{margin:7px 0 0;font-size:12.5px;color:var(--text-tertiary)}
+.pub-sum{margin:18px 0 10px;padding:12px 14px;border-radius:var(--radius-sm);background:var(--bg-inset);border:1px solid var(--line);font-size:13px;color:var(--text-secondary);display:grid;gap:4px}.pub-sum:empty{display:none}.pub-sum b{color:var(--text-primary);font-weight:600}
 .bd-preview{margin:14px 0 4px;padding:12px 14px;border-radius:var(--radius-sm);border:1px dashed var(--line-strong);display:grid;gap:3px}
 .bd-preview span{font-size:11.5px;color:var(--text-tertiary);letter-spacing:.3px}.bd-preview b{font:600 18px var(--font-mono)}.bd-preview em{font-style:normal;font-size:12.5px;color:var(--text-secondary)}
 .bd-preview.far{border-color:var(--status-warning);border-style:solid}.bd-preview.far em{color:var(--status-warning)}
@@ -564,6 +615,7 @@ header{padding:14px 30px}
 .mk-hero>.mk-stat{border-left:1px solid var(--line);padding:18px 24px}
 .mk-hero>.mk-stat:nth-child(n+4){border-top:1px solid var(--line)}
 .mk-stat b{font-size:19px;font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+.mk-stat small{font-size:11.5px;color:var(--text-tertiary);min-height:1em;overflow-wrap:anywhere}
 .bd-two{display:flex;flex-direction:column;gap:0}
 .bd-half td.p{width:54%}.bd-table td.p span span{display:inline;margin:0;font-size:inherit}
 .bd-mid{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:10px 0;padding:11px 16px;border-radius:var(--radius-sm);border:1px dashed var(--line-strong);font-size:12.5px;color:var(--text-tertiary)}
@@ -608,7 +660,8 @@ header{padding:14px 30px}
 .pub-side .bd-trade{padding:24px 26px}
 @media (max-width:1180px){.pub-layout{grid-template-columns:1fr}}
 /* Wallet tab (1.0.52) */
-.wl-top{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:18px;margin-bottom:18px}
+.wl-top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr) minmax(220px,.85fr);gap:18px;margin-bottom:18px}
+@media (max-width:1400px){.wl-top{grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr)}.wl-map{grid-column:1/-1}.wl-map-v{min-height:200px}}
 .wl-io{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;margin-bottom:18px;align-items:start}
 .wl-bal{position:relative;overflow:hidden}.wl-bal::after{content:"";position:absolute;right:-90px;top:-90px;width:260px;height:260px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--text-primary) 9%,transparent),transparent);pointer-events:none}
 .wl-bal .bal-main .coin{filter:drop-shadow(0 0 18px color-mix(in srgb,var(--text-primary) 45%,transparent))}
@@ -1135,7 +1188,8 @@ html.sect #splash{transition:opacity .16s ease,visibility .16s}
   <symbol id="i-security" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol>
   <symbol id="i-coins" viewBox="0 0 24 24"><ellipse cx="9" cy="7" rx="6" ry="3"/><path d="M3 7v4c0 1.7 2.7 3 6 3s6-1.3 6-3V7"/><path d="M3 11v4c0 1.7 2.7 3 6 3 1.1 0 2.1-.1 3-.4"/><ellipse cx="16" cy="15" rx="5" ry="2.5"/><path d="M11 15v3c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5v-3"/></symbol>
 <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h14.5"/><path d="m15 4.5 3.5 3.5-3.5 3.5"/><path d="M20 16H5.5"/><path d="M9 12.5 5.5 16 9 19.5"/></symbol>
-  <symbol id="i-console" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="m7.5 10 3 2.5-3 2.5M13 15h3.5"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"/></symbol>
+<symbol id="i-console" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="m7.5 10 3 2.5-3 2.5M13 15h3.5"/></symbol>
   <symbol id="i-about" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6v.2"/></symbol>
 <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol>
   <symbol id="i-explorer" viewBox="0 0 24 24"><path d="M12 2.8 20 7.3v9.4L12 21.2 4 16.7V7.3Z"/><path d="M4 7.3 12 12l8-4.7M12 12v9.2"/></symbol>
@@ -1231,6 +1285,8 @@ html.sect #splash{transition:opacity .16s ease,visibility .16s}
       <button class="rail" data-tab="coins"><svg class="ic" aria-hidden="true"><use href="#i-coins"/></svg><span>Tokens</span><em class="tab-soon">soon</em></button>
       <button class="rail" data-tab="mining"><svg class="ic" aria-hidden="true"><use href="#i-mining"/></svg><span>Mining</span></button>
       <button class="rail" data-tab="network"><svg class="ic" aria-hidden="true"><use href="#i-network"/></svg><span>Network</span></button>
+      <button class="rail" data-tab="netmap"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg><span>Network map</span></button>
+      <button class="rail" data-tab="talks"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span>Talks</span><em class="tab-badge hidden" id="tkBadge"></em></button>
       <button class="rail" data-tab="console"><svg class="ic" aria-hidden="true"><use href="#i-console"/></svg><span>Console</span></button>
       <button class="rail" data-tab="security"><svg class="ic" aria-hidden="true"><use href="#i-security"/></svg><span>Security</span></button>
       <button class="rail" data-tab="settings"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg><span>Settings</span></button>
@@ -1308,6 +1364,11 @@ html.sect #splash{transition:opacity .16s ease,visibility .16s}
         <div class="btca hidden" data-btca data-nocoin></div>
         <p class="muted">For Swap and Market: buy GNR in one click, and receive the bitcoin of what you sell. An address of this wallet's own, from your 24 words.</p>
         <div class="row-flex"><button class="btn btn-primary" type="button" onclick="btcAdd()">Add bitcoin</button><button class="btn" type="button" onclick="goTab('swap')"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg>Trade</button></div>
+      </div>
+      <div class="glass card wl-map" role="button" tabindex="0" onclick="goTab('netmap')" onkeydown="if(event.key==='Enter')goTab('netmap')" title="Open the network map">
+        <div class="wl-map-h"><span class="mk-dot"></span><b>Network map</b><span class="muted" id="wlMapN"></span></div>
+        <div class="wl-map-v" id="wlMap"></div>
+        <em class="wl-map-f">You are the bright green point · about 1 minute late</em>
       </div>
     </div>
     <div class="wl-io">
@@ -1502,10 +1563,10 @@ html.sect #splash{transition:opacity .16s ease,visibility .16s}
           <div class="mk-conf" id="bdConfBox" title="How far the market price can be trusted: the bitcoin, the number of swaps and their agreement behind it, and how fresh they are (0 to 100)."><span>Price confidence <b id="bdDepth">-</b></span><i><s id="bdConf" style="width:0"></s></i><span class="muted" id="bdIdx"></span></div>
           <button type="button" class="btn mk-go" onclick="goTab('swap')"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg>Swap in one click</button>
         </div>
-        <div class="mk-stat"><span>Best buy offer <em id="bdBidN"></em></span><b id="bdBid">-</b></div>
-        <div class="mk-stat"><span>Best sell offer <em id="bdAskN"></em></span><b id="bdAsk">-</b></div>
-        <div class="mk-stat"><span>Spread</span><b id="bdSpread">-</b></div>
-        <div class="mk-stat"><span>Swaps, 24 h</span><b id="bdVol">-</b></div>
+        <div class="mk-stat"><span>Sell now · best buy offer <em id="bdBidN"></em></span><b id="bdBid">-</b><small id="bdBidU"></small></div>
+        <div class="mk-stat"><span>Buy now · best sell offer <em id="bdAskN"></em></span><b id="bdAsk">-</b><small id="bdAskU"></small></div>
+        <div class="mk-stat"><span>Last swap</span><b id="bdLast">-</b><small id="bdLastU"></small></div>
+        <div class="mk-stat"><span>Swaps, 24 h</span><b id="bdVol">-</b><small id="bdSpread"></small></div>
       </section>
       <section class="glass card sw-totals" aria-label="The bitcoin price and the totals on the board">
         <div class="swt"><span class="swt-k"><svg class="coin coin-btc" aria-hidden="true"><use href="#c-btc"/></svg>Bitcoin price</span><b id="swtBtc">-</b><em id="swtBtcN">per bitcoin</em></div>
@@ -1522,6 +1583,7 @@ html.sect #splash{transition:opacity .16s ease,visibility .16s}
             <h2><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg>Offer board</h2>
             <span class="muted mono bd-host" id="bdBoard"></span>
           </div>
+          <form class="bd-find" onsubmit="bdFind($('bdFindIn').value);return false"><label for="bdFindIn" class="sr-only">Find an offer by its code</label><input id="bdFindIn" class="mono" placeholder="Find an offer by its code: GNR-7F3A-92D0-11BC" spellcheck="false" autocomplete="off" maxlength="120"><button class="btn" type="submit">Find</button></form>
           <div class="bd-tools">
             <div class="seg" id="bdTab" role="group" aria-label="Offers"><button type="button" data-t="book" class="on">Order book</button><button type="button" data-t="pending">In progress <em id="bdTabP">0</em></button><button type="button" data-t="mine">Mine <em id="bdTabM">0</em></button></div>
             <div class="bd-filters">
@@ -1560,13 +1622,17 @@ html.sect #splash{transition:opacity .16s ease,visibility .16s}
         <div class="pub-side">
           <section class="glass card bd-trade">
             <h2><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg>Publish an offer</h2>
+            <div class="pub-step"><span class="pub-n">1</span><b>What you trade</b></div>
             <div class="seg bd-sideseg" id="bdSide" role="group" aria-label="Side"><button type="button" data-s="buy_gnr" class="on">Buy GNR</button><button type="button" data-s="sell_gnr">Sell GNR</button></div>
             <label for="bdGnr" id="bdGnrL">Amount</label>
             <div class="unit-in" id="bdGnrBox"><input id="bdGnr" inputmode="decimal" placeholder="0.00" autocomplete="off"><button type="button" class="linkbtn unit-max hidden" id="bdGnrMax" onclick="bdMaxFill()" title="All the GNR this wallet can put up for sale now">Max</button><span><svg class="coin coin-gnr coin-sm" aria-hidden="true"><use href="#c-gnr"/></svg>GNR</span></div>
             <label for="bdBtc" id="bdBtcL">For</label>
             <div class="unit-in"><input id="bdBtc" inputmode="decimal" placeholder="0.000" autocomplete="off"><button type="button" class="linkbtn unit-max" id="bdBtcMax" onclick="bdMaxFill()" title="All the bitcoin in your balance that is free, less the network fee">Max</button><span><svg class="coin coin-btc coin-sm" aria-hidden="true"><use href="#c-btc"/></svg>BTC</span></div>
+            <div class="pub-step"><span class="pub-n">2</span><b>Price</b></div>
+            <div class="seg pub-mode" id="bdPriceMode" role="group" aria-label="Price"><button type="button" data-m="fixed" class="on">My own price</button><button type="button" data-m="follow">Follow the market</button></div>
+            <input type="checkbox" id="bdFol" class="hidden" tabindex="-1" aria-hidden="true">
+            <p class="pub-hint" id="bdPriceHint">The price stays exactly as you set it.</p>
             <button type="button" class="linkbtn" id="bdUseMkt" onclick="bdUseMarket()">Use the market price</button>
-            <label class="mcheck"><input type="checkbox" id="bdFol" onchange="bdFolSet(true)"> <span id="bdFolT">Follow the market price: the offer's price moves with the market by itself</span></label>
             <div class="bd-fol hidden" id="bdFolBox">
               <label for="bdLim" id="bdLimL">Never sell below (per GNR)</label>
               <div class="unit-in"><input id="bdLim" inputmode="decimal" placeholder="0.00000000" autocomplete="off"><span><svg class="coin coin-btc coin-sm" aria-hidden="true"><use href="#c-btc"/></svg>BTC</span></div>
@@ -1577,16 +1643,21 @@ html.sect #splash{transition:opacity .16s ease,visibility .16s}
               <p id="bdFolNote"></p>
             </div>
             <div class="bd-preview" id="bdPreview"><span>Price per GNR</span><b id="bdPerP">-</b><em id="bdPer">Set any price you like: your offer can set the first market price.</em></div>
-            <label class="bd-bal" id="bdBalRow"><input type="checkbox" id="bdBal" checked onchange="bdBalSet()"><span class="bd-bal-ic"><svg class="coin coin-btc" aria-hidden="true"><use href="#c-btc"/></svg></span><span><b id="bdBalT">Receive the bitcoin into my Bitcoin balance</b><em id="bdBalN">&nbsp;</em></span></label>
-            <button type="button" class="btn bd-baladd hidden" id="bdBalAdd" onclick="btcAdd()"><svg class="coin coin-btc" aria-hidden="true"><use href="#c-btc"/></svg>Add bitcoin</button>
-            <div id="bdAddrBox" class="hidden"><label for="bdAddr" id="bdAddrL">Your Bitcoin address to receive the bitcoin</label><input id="bdAddr" class="mono" placeholder="bc1q…" spellcheck="false" autocomplete="off"></div>
-            <label class="mcheck qs-auto" id="bdAutoRow"><input type="checkbox" id="bdAuto" onchange="bdAutoSet()"> <span><b>Quick Swap</b>: swap it in parts with anyone, by itself. People buy (or sell) exactly the amount they want from it in one click.</span></label>
+            <div class="pub-step"><span class="pub-n">3</span><b>How it sells</b></div>
+            <div class="seg pub-mode" id="bdSellMode" role="group" aria-label="How it sells"><button type="button" data-m="whole" class="on">To one buyer, all at once</button><button type="button" data-m="quick">Quick Swap, in parts</button></div>
+            <input type="checkbox" id="bdAuto" class="hidden" tabindex="-1" aria-hidden="true">
+            <p class="pub-hint" id="bdSellHint">One person takes the whole offer.</p>
             <div class="bd-fol hidden" id="bdAutoBox">
               <label for="bdAutoMin">Smallest part</label>
               <div class="unit-in"><input id="bdAutoMin" inputmode="decimal" placeholder="automatic" autocomplete="off"><span><svg class="coin coin-gnr coin-sm" aria-hidden="true"><use href="#c-gnr"/></svg>GNR</span></div>
               <p id="bdAutoNote"></p>
             </div>
+            <div class="pub-step"><span class="pub-n">4</span><b>Payment and time</b></div>
+            <label class="bd-bal" id="bdBalRow"><input type="checkbox" id="bdBal" checked onchange="bdBalSet()"><span class="bd-bal-ic"><svg class="coin coin-btc" aria-hidden="true"><use href="#c-btc"/></svg></span><span><b id="bdBalT">Receive the bitcoin into my Bitcoin balance</b><em id="bdBalN">&nbsp;</em></span></label>
+            <button type="button" class="btn bd-baladd hidden" id="bdBalAdd" onclick="btcAdd()"><svg class="coin coin-btc" aria-hidden="true"><use href="#c-btc"/></svg>Add bitcoin</button>
+            <div id="bdAddrBox" class="hidden"><label for="bdAddr" id="bdAddrL">Your Bitcoin address to receive the bitcoin</label><input id="bdAddr" class="mono" placeholder="bc1q…" spellcheck="false" autocomplete="off"></div>
             <label for="bdDur">Keep it on the board for</label><select id="bdDur" aria-label="How long the offer stays on the board"><option value="1">1 hour</option><option value="6">6 hours</option><option value="24" selected>24 hours</option><option value="72">3 days</option><option value="168">1 week</option><option value="720">1 month</option><option value="8760">1 year</option></select>
+            <div class="pub-sum" id="bdSum" aria-live="polite"></div>
             <button class="btn btn-primary bdpub" id="bdPubBtn" onclick="boardPublish()">Publish for 24 hours</button>
           </section>
         </div>
@@ -1782,6 +1853,10 @@ html.sect #splash{transition:opacity .16s ease,visibility .16s}
         <div class="glass mn-kpi mn-tilt"><span class="mn-l">Accruing, next payout</span><b><svg class="coin coin-gnr coin-kpi"><use href="#c-gnr"/></svg><span id="mnAcc">-</span></b><em id="mnAccSub">&nbsp;</em><div class="ov-bar"><i id="mnAccBar"></i></div></div>
         <div class="glass mn-kpi mn-tilt"><span class="mn-l">Blocks you found</span><b id="mnBlk">-</b><em id="mnBlkSub">&nbsp;</em></div>
       </div>
+      <div class="glass card mn-map">
+        <div class="gk-card-head"><h3>Miners, live</h3><span class="muted">the most active miners are the biggest · you are bright green · about 1 minute late</span></div>
+        <div class="mn-map-row"><div class="mn-map-v" id="mnMap"></div><ol class="mn-map-top mono" id="mnMapTop"></ol></div>
+      </div>
       <div class="mn-grid">
         <div class="glass card mn-wide"><div class="gk-card-head"><h3>Your hashrate</h3><b id="mnRateNow">-</b></div><div id="mnRateChart"></div><p class="hero-note">Sampled by this wallet once a minute while it runs (kept on this computer only).</p></div>
         <div class="glass card"><div class="gk-card-head"><h3>Mining payouts</h3><b id="mnPayN">-</b></div><div id="mnPayChart"></div></div>
@@ -1823,6 +1898,40 @@ html.sect #splash{transition:opacity .16s ease,visibility .16s}
         <table class="btable"><thead><tr><th>Block</th><th>Time</th><th>Shares</th><th>Txs</th><th>Reward</th><th>Found by</th></tr></thead><tbody id="mnRows"></tbody></table>
         <div class="pager" id="mnPager"></div>
         <p class="hero-note">Every block's reward is shared by all miners in proportion to their shares, so you earn from blocks others find too. Blocks marked <b>yours</b> were found by this wallet.</p>
+      </div>
+    </div>
+    <div id="tab-netmap" class="hidden">
+      <div class="nmw">
+        <div class="glass nmw-map"><div class="nmw-v" id="nmMain"></div>
+          <div class="nmw-bar"><span class="mk-dot"></span><span id="nmUpd" class="mono">loading…</span><span class="muted">updated every minute · about 1 minute late</span>
+            <span class="seg nmw-mode" id="nmMode" role="group" aria-label="Map"><button type="button" data-m="network" class="on">Network</button><button type="button" data-m="miners">Miners</button></span></div>
+        </div>
+        <aside class="glass nmw-con" aria-label="Network console">
+          <div class="nmw-h mono"><span>genoryn@netmap</span><span>:~$</span><span class="nmw-cur">watch --every 60s</span></div>
+          <div class="nmw-kv mono" id="nmKv"></div>
+          <div class="nmw-sel mono" id="nmSel"><span class="muted">Point at the map or click a point to read it here.</span></div>
+          <div class="nmw-log mono" id="nmLog" aria-live="polite"></div>
+        </aside>
+      </div>
+      <p class="hero-note">The latest block sits in the middle, the miners of the last hour around it (bigger the more they mined), the addresses the block paid further out, and the node this wallet reads from with the nodes connected to it. <b>You</b> are bright green: this wallet, and your mining address when it mined lately. Nodes are shown without their address. The node is asked for the same map as everyone, never for anything about this wallet.</p>
+    </div>
+    <div id="tab-talks" class="hidden">
+      <div class="tkw">
+        <section class="glass tkw-chat" aria-label="Live chat">
+          <header class="tkw-h"><div><b>#General</b><span class="muted">Talk about anything Genoryn Krypton</span></div><span class="tkw-on"><span class="mk-dot"></span><span id="tkOnline">0</span> <span class="muted">online</span></span></header>
+          <div class="tkw-list" id="tkList" aria-live="polite" translate="no"><p class="muted tkw-empty">Loading the chat…</p></div>
+          <form class="tkw-form hidden" id="tkForm" onsubmit="event.preventDefault();tkSend()">
+            <div class="tkw-re hidden" id="tkRe"><span id="tkReT"></span><button type="button" class="btn sm" onclick="tkReply(0)">Cancel</button></div>
+            <textarea id="tkText" rows="2" maxlength="1000" placeholder="Write to #General. No links: they are not sent." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();tkSend()}"></textarea>
+            <div class="tkw-row"><span class="muted" id="tkAs"></span><span class="muted" id="tkErr" role="status"></span><button class="btn primary" type="submit" id="tkGo">Send</button></div>
+          </form>
+          <div class="tkw-signin" id="tkSignin"><p>Reading needs no account. To write, link this wallet to your Genoryn Talks account.</p><button class="btn primary" type="button" onclick="tkStart()">Sign in to write</button></div>
+        </section>
+        <aside class="glass tkw-side">
+          <div id="tkAcct"></div>
+          <div class="tkw-warn"><b>Safety</b><p>This sign-in has nothing to do with your wallet or its coins. Never share your recovery phrase (secret words) with anyone, here or anywhere.</p><p class="muted">Nobody from Genoryn will ever ask for it, nor for your password or your wallet file. Anyone who does wants to steal from you.</p></div>
+          <div class="tkw-rules"><b>House rules</b><ul><li>No links of any kind: they are never sent, also written apart.</li><li>No advertising, no begging, no price promises.</li><li>Flooding mutes the writer for a while.</li></ul><button class="btn sm" type="button" onclick="openLink('talks')">Open the forum in the browser</button></div>
+        </aside>
       </div>
     </div>
     <div id="tab-network" class="hidden">
@@ -2026,8 +2135,9 @@ html.sect #splash{transition:opacity .16s ease,visibility .16s}
       <div class="glass card">
         <h2><svg class="ic" aria-hidden="true"><use href="#i-security"/></svg>Security audits</h2>
         <p class="muted">The whole system is reviewed end to end: the wallet and its Bitcoin side, swaps and the offer board, the node, consensus and the cryptography, updates, the website and Talks. What was checked, what was found and how it was fixed is public.</p>
-        <div class="row">Latest review<b>26 November 2026 · version 1.0.52</b></div>
-        <div class="row">Earlier reviews<b>5 November 2026 · version 1.0.7</b></div>
+        <div class="row">Latest review<b>1 December 2026 · version 1.0.63</b></div>
+        <div class="row">Found and fixed<b>26 findings · none critical or high</b></div>
+        <div class="row">Earlier reviews<b>26 November 2026 · 1.0.52, 1.0.53</b></div>
         <div class="row-flex" style="margin-top:14px"><button class="btn btn-primary" type="button" onclick="openLink('audits')"><svg class="ic" aria-hidden="true"><use href="#i-external"/></svg>Read the audits</button></div>
       </div>
       <div class="glass card">
@@ -2063,6 +2173,7 @@ html.sect #splash{transition:opacity .16s ease,visibility .16s}
 <script src="/assets/fx.js" data-base="/assets/"></script>
 <script src="/assets/charts.js"></script>
 <script src="/assets/value.js"></script>
+<script src="/assets/netmap3d.js"></script>
 <script>
 // The page in the wallet's language, before anything is drawn (the catalog is in the page).
 GKI18N.translatePage(document.body);
@@ -2084,9 +2195,9 @@ let S = {};
    not), and a window that was just told keeps quiet for a moment: two windows never keep
    each other busy. */
 const BC=('BroadcastChannel' in window)?new BroadcastChannel('gk-wallet'):null; let bcTold=0, bcTimer=0;
-const BC_QUIET=/^\/api\/(password\/strength|reveal|window|open|proof|address\/check|update\/check|verify-proof|swap\/decode|quick\/quote|console|trades\/export|coin\/preview|quit|language)$/;
+const BC_QUIET=/^\/api\/(password\/strength|reveal|window|open|proof|address\/check|update\/check|verify-proof|swap\/decode|quick\/quote|console|trades\/export|coin\/preview|quit|language|talks\/(start|poll|send|signout|open))$/;
 function tellWindows(what){ if(!BC||Date.now()-bcTold<800) return; try{ BC.postMessage(what||'changed'); }catch(e){} }
-async function api(p, body){ const r = await fetch(p,{method: body?'POST':'GET', headers:{'x-token':token,'content-type':'application/json'}, body: body?JSON.stringify(body):undefined}); const j = await r.json().catch(()=>({})); if(!r.ok){ const e=new Error(TR(j.error)||r.statusText); e.raw=j.error||''; throw e; } if(body&&!BC_QUIET.test(p)) tellWindows(); return j; }
+async function api(p, body){ const r = await fetch(p,{method: body?'POST':'GET', headers:{'x-token':token,'content-type':'application/json'}, body: body?JSON.stringify(body):undefined}); const j = await r.json().catch(()=>({})); if(!r.ok){ const e=new Error(TR(j.error)||r.statusText); e.raw=j.error||''; e.data=j; e.status=r.status; throw e; } if(body&&!BC_QUIET.test(p)) tellWindows(); return j; }
 /* The language is saved with the settings and the page reloads in it; the wallet itself keeps
    running (sync, mining and swaps are not interrupted). */
 async function setLanguage(l){ try{ await api('/api/language',{language:l}); bcTold=0; tellWindows('lang'); location.reload(); }catch(e){ toast(e.message,true); } }
@@ -2777,8 +2888,8 @@ async function quitApp(){ if(!await ask({title:T("Quit Genoryn Krypton?"), icon:
 function copy(id){ copyText(id==='full'?S.address:S.short); }
 const tabOn=t=>{ const e=$('tab-'+t); return !!e&&!e.classList.contains('hidden'); };
 const TRADE=['swap','market','publish','swaps'];
-const TABS=['wallet','history','swap','market','publish','swaps','trades','coins','mining','network','settings','console','security','about'];
-const PG={wallet:[T("Wallet"),T("Your balance, sending and receiving, and the network at a glance.")],history:[T("History"),T("Every payment, with proofs you can share.")],swap:[T("Swap"),T("Trade GNR and bitcoin directly between two wallets. No exchange, no custody.")],market:[T("Market"),T("The GNR price, every offer on the board, and your own offers.")],publish:[T("Publish an offer"),T("Sell or buy GNR at a price of your own, paid from or into your Bitcoin balance.")],swaps:[T("Your swaps"),T("Every swap of this wallet: running, completed and refunded.")],trades:[T("Trade history"),T("Every completed GNR swap with its price, in charts and in full, and your own trades.")],coins:[T("Quantum tokens"),T("Planned for a future release. Not available yet.")],mining:[T("Mining"),T("Earn GNR with your GPU or CPU, in proportion to your work.")],network:[T("Network"),T("Live charts, peers and the latest blocks.")],settings:[T("Settings"),T("Language, display and how this wallet connects.")],console:[T("Console"),T("Ask the chain and this wallet by command. It only reads.")],security:[T("Security"),T("Passwords and locks of your wallets.")],about:[T("About"),T("Version, updates and links.")]};
+const TABS=['wallet','history','swap','market','publish','swaps','trades','coins','mining','network','netmap','talks','settings','console','security','about'];
+const PG={netmap:[T("Network map"),T("The network, live in 3D: blocks, miners, nodes, and you.")],talks:[T("Talks"),T("The live chat of Genoryn Talks. Reading needs no account.")],wallet:[T("Wallet"),T("Your balance, sending and receiving, and the network at a glance.")],history:[T("History"),T("Every payment, with proofs you can share.")],swap:[T("Swap"),T("Trade GNR and bitcoin directly between two wallets. No exchange, no custody.")],market:[T("Market"),T("The GNR price, every offer on the board, and your own offers.")],publish:[T("Publish an offer"),T("Sell or buy GNR at a price of your own, paid from or into your Bitcoin balance.")],swaps:[T("Your swaps"),T("Every swap of this wallet: running, completed and refunded.")],trades:[T("Trade history"),T("Every completed GNR swap with its price, in charts and in full, and your own trades.")],coins:[T("Quantum tokens"),T("Planned for a future release. Not available yet.")],mining:[T("Mining"),T("Earn GNR with your GPU or CPU, in proportion to your work.")],network:[T("Network"),T("Live charts, peers and the latest blocks.")],settings:[T("Settings"),T("Language, display and how this wallet connects.")],console:[T("Console"),T("Ask the chain and this wallet by command. It only reads.")],security:[T("Security"),T("Passwords and locks of your wallets.")],about:[T("About"),T("Version, updates and links.")]};
 /* Sections in windows of their own. The page asks the wallet for a native window; a wallet
    that runs in a browser has none, and the browser opens one. Every window is the same live
    wallet. */
@@ -2795,7 +2906,7 @@ function winButtons(){ const solo=document.documentElement.classList.contains('s
 function winNav(on){ document.documentElement.classList.toggle('solo', !on); try{ sessionStorage.setItem('gk-nav', on?'1':'0'); }catch(e){} winButtons(); }
 function goTab(t){ CUR=t; closeNavMenu(); closeSwitcher(); try{ sessionStorage.setItem('gk-tab', t); }catch(e){} document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.toggle('on', x.dataset.tab===t)); TABS.forEach(x=>hide('tab-'+x)); show('tab-'+t); const pg=PG[t]||[t,'']; $('pgTitle').textContent=pg[0]; $('pgSub').textContent=pg[1]; winTitle(pg[0]);
   const el=$('tab-'+t); el.classList.remove('tab-in'); void el.offsetWidth; el.classList.add('tab-in');
-  if(t==='network'){ initNetDash(); loadNetExtras(); } if(t==='history') loadHistory(); if(TRADE.includes(t)){ loadSwaps(true); btcLoad(true); renderTradeBars(); } if(t==='publish') bdBalSet(); if(t==='trades') loadTrades(); if(t==='coins') loadCoins(); if(t==='wallet'){ fitBig($('bal')); if(S.unlocked) btcLoad(); renderTradeBars(); } if(t==='mining') loadMining(); if(t==='console') loadConsole(); }
+  if(t==='network'){ initNetDash(); loadNetExtras(); } if(t==='history') loadHistory(); if(TRADE.includes(t)){ loadSwaps(true); btcLoad(true); renderTradeBars(); } if(t==='publish') bdBalSet(); if(t==='trades') loadTrades(); if(t==='coins') loadCoins(); if(t==='wallet'){ fitBig($('bal')); if(S.unlocked) btcLoad(); renderTradeBars(); } if(t==='mining') loadMining(); if(t==='console') loadConsole(); nmTab(t); if(t==='talks') tkLoad(true); }
 /* Atomic swaps (BTC ⇄ GNR). The wallet advances swaps in the background; this tab shows them. */
 let SW={swaps:[]}, swInit=false;
 const SW_STEPS=[TE("Request"),TE("Accept"),TE("Deposit"),TE("Lock"),TE("Claim"),TE("Done")];
@@ -3168,9 +3279,16 @@ async function loadBoard(){
   $('bdConf').style.width=Math.max(2,Math.round(conf*100))+'%';
   $('bdIdx').textContent=m.last_price!=null?T("Last swap {price}", {price: fmtPx(m.last_price)})+(m.trades?' · '+T("{n} in 24 h", {n: m.trades}):'')+(m.change_24h!=null?' · '+T("24 h: {pct} %", {pct: (m.change_24h>0?'+':'')+GKI18N.num(m.change_24h,{maximumFractionDigits:1})}):'')+(m.freshness_secs!=null?' · '+T("newest verified swap {t} ago", {t: bdAgo(m.freshness_secs)}):''):T("No swap yet: the price comes from the offers.");
   depthChart($('bdDepthChart'), BD.offers||[], m.price);
-  $('bdAsk').textContent=fmtPx(m.best_ask); $('bdAskN').textContent=m.asks?'('+m.asks+')':'';
-  $('bdBid').textContent=fmtPx(m.best_bid); $('bdBidN').textContent=m.bids?'('+m.bids+')':'';
-  $('bdSpread').textContent=m.best_ask&&m.best_bid?((m.best_ask/m.best_bid-1)*100).toFixed(1)+'%':'-';
+  // What you can sell at right now (the best buy offer) and buy at (the best sell offer), and
+  // the last swap with what changed hands.
+  const pxU=p=>p&&u?GKValue.usd(p*u/1e8):'';
+  $('bdAsk').textContent=fmtPx(m.best_ask); $('bdAskN').textContent=m.asks?'('+m.asks+')':''; $('bdAskU').textContent=pxU(m.best_ask);
+  $('bdBid').textContent=fmtPx(m.best_bid); $('bdBidN').textContent=m.bids?'('+m.bids+')':''; $('bdBidU').textContent=pxU(m.best_bid);
+  const lastAt=x=>(x.claim&&x.claim.time)||x.at||0, last=((BD.market&&BD.market.recent)||[]).slice().sort((a,b)=>lastAt(b)-lastAt(a))[0];
+  const lp=last?Number(last.price)||0:m.last_price;
+  $('bdLast').textContent=lp?fmtPx(lp)+(u?' ('+GKValue.usd(lp*u/1e8)+')':''):T("No swap yet");
+  $('bdLastU').textContent=last?T("{gnr} GNR for {btc} BTC", {gnr: gnrShort(Number(last.gnr)||0), btc: btcFmt((Number(last.sats)||0)/1e8)})+(u?' ≈ '+GKValue.usd((Number(last.sats)||0)/1e8*u):''):'';
+  $('bdSpread').textContent=m.best_ask&&m.best_bid?T("spread {pct}", {pct: ((m.best_ask/m.best_bid-1)*100).toFixed(1)+'%'}):'';
   $('bdVol').textContent=T("{n} done", {n: m.trades||0})+' · '+T("{n} in progress", {n: m.pending||0});
   renderBook(); renderMine(); bdPer(); swTotals(); qsBoard(); qsOrders(); btcLoad();
   $('swTakes').innerHTML=(BD.my_takes||[]).map(o=>`<div class="swc swc-else"><div class="swc-head"><span class="swc-pair">${coin('btc','coin-pair')}${coin('gnr','coin-pair')}</span><b>${o.sell?TE("Sell {amount} GNR", {amount: o.gnr_text}):TE("Buy {amount} GNR", {amount: o.gnr_text})}</b><span>${TE("for {coin}{amount} BTC", {amount: o.btc_text}).replace('{coin}', ()=>coin('btc','coin-sm'))}</span><span class="pill">${o.waiting?(o.fund?TE("Waiting for your bitcoin"):TE("Waiting for an answer")):TE("Ended")}</span></div>
@@ -3239,12 +3357,12 @@ function renderBook(){
   const act=o=>{
     if(o.pending) return o.funded?'<span class="pill ok" title="'+TE("The bitcoin is in its contract: the swap is running")+'">'+TE("bitcoin paid")+'</span>':'<span class="pill" title="'+TE("The offer was taken and the GNR is locked, but no bitcoin has been paid yet")+'">'+TE("taken, not paid yet")+'</span>';
     if(BDV.tab==='mine'&&((o.fund&&o.fund.closed)||(o.stopped&&o.cancelled))) return '<span class="pill">'+TE("ended")+'</span>';
-    if(BDV.tab==='mine') return o.taken?'<span class="pill">'+TE("taken")+'</span>':o.expired?'<span class="pill">'+TE("expired")+'</span>':`${o.fund&&!o.fund.posted&&!o.fund.from_balance&&!o.fund.seen?'<button class="btn" onclick="showDepositId(\''+esc(o.id)+'\')">'+TE("Deposit address")+'</button> ':''}${o.follow?'<span class="pill" title="'+(o.side==='sell_gnr'?TE("Its price follows the market price, never below {price}", {price: fmtPx(o.follow.limit)}):TE("Its price follows the market price, never above {price}", {price: fmtPx(o.follow.limit)}))+'">'+TE("follows market")+'</span> ':''}${o.preparing?'<span class="pill" title="'+esc(TR(o.status)||'')+'">'+TE("preparing")+'</span> ':''}<button class="btn" onclick="boardCancel(${jsq(o.id)})">${TE("Cancel")}</button>`;
-    if(o.mine) return '<span class="pill">'+TE("yours")+'</span>';
+    if(BDV.tab==='mine') return o.taken?'<span class="pill">'+TE("taken")+'</span>':o.expired?'<span class="pill">'+TE("expired")+'</span>':`${o.fund&&!o.fund.posted&&!o.fund.from_balance&&!o.fund.seen?'<button class="btn" onclick="showDepositId('+jsq(o.id)+')">'+TE("Deposit address")+'</button> ':''}${o.follow?'<span class="pill" title="'+(o.side==='sell_gnr'?TE("Its price follows the market price, never below {price}", {price: fmtPx(o.follow.limit)}):TE("Its price follows the market price, never above {price}", {price: fmtPx(o.follow.limit)}))+'">'+TE("follows market")+'</span> ':''}${o.preparing?'<span class="pill" title="'+esc(TR(o.status)||'')+'">'+TE("preparing")+'</span> ':''}${bdCodeBtn(o)}<button class="btn" onclick="boardCancel(${jsq(o.id)})">${TE("Cancel")}</button>`;
+    if(o.mine) return bdCodeBtn(o)+'<span class="pill">'+TE("yours")+'</span>';
     if(o.online===false) return '<span class="pill" title="'+TE("The maker's wallet is not online right now, so the swap could not start at once")+'">'+TE("offline")+'</span>';
     const label=o.side==='sell_gnr'?TE("Buy"):TE("Sell");
     if(!SW.active) return `<button class="btn" title="${TE("Swaps start at the network upgrade")}" onclick="bdNotYet()">${label}</button>`;
-    return `<button class="btn ${o.side==='sell_gnr'?'btn-primary':''}" onclick="boardTake(${jsq(o.id)},${jsq(o.side)},${jsq(o.gnr_text)},${jsq(o.btc_text)})">${label}</button>`;
+    return bdCodeBtn(o)+`<button class="btn ${o.side==='sell_gnr'?'btn-primary':''}" onclick="boardTake(${jsq(o.id)},${jsq(o.side)},${jsq(o.gnr_text)},${jsq(o.btc_text)})">${label}</button>`;
   };
   const big=Math.max(1,...rows.map(o=>o.gnr)), usd=p=>{ const u=btcUsd(); return u?GKValue.usd(p*u/1e8):''; };
   const live=o=>o.pending?'':`<span class="bd-live${o.online===false?' off':''}" title="${o.online===false?TE("Maker offline"):TE("Maker online: the swap starts within seconds")}"></span>`;
@@ -3268,7 +3386,7 @@ function renderMine(){
   const stopped=(BD.my_offers||[]).filter(o=>o.stopped&&o.cancelled&&!o.taken&&!o.expired).slice(0,3);
   const cool=S.cooling||[];
   $('bdMineMini').innerHTML=open.length?`<div class="bd-mini"><span class="bd-live"></span><span>${TE("Your open offers")}: <b>${open.length}</b></span><button type="button" class="linkbtn" onclick="goTab('publish')">${TE("See them")}</button></div>`:'';
-  $('bdMine').innerHTML=(open.length?`<label>${TE("Your open offers")}</label>`+open.slice(0,8).map(o=>`<div class="bd-mine"><span>${o.side==='sell_gnr'?TE("Selling {amount} GNR", {amount: o.gnr_text}):TE("Buying {amount} GNR", {amount: o.gnr_text})} · ${fmtPx(o.price)}${o.follow?'<em>'+(o.side==='sell_gnr'?TE("Follows the market, never below {price}", {price: fmtPx(o.follow.limit)}):TE("Follows the market, never above {price}", {price: fmtPx(o.follow.limit)}))+(o.follow.moves?' · '+esc(Tn(o.follow.moves, "price moved {n} time", "price moved {n} times", {n: o.follow.moves})):'')+'</em>':''}${o.preparing?'<em>'+esc(TR(o.status)||T("Preparing."))+'</em>':''}</span><button class="btn" onclick="boardCancel(${jsq(o.id)})">${TE("Cancel")}</button></div>`).join('')+(open.length>8?`<button type="button" class="linkbtn" onclick="goTab('market');document.querySelector('#bdTab [data-t=mine]').click()">${TE("and {n} more under Mine", {n: open.length-8})}</button>`:''):`<p class="muted">${TE("No open offers yet. The form on the left publishes one.")}</p>`)
+  $('bdMine').innerHTML=(open.length?`<label>${TE("Your open offers")}</label>`+open.slice(0,8).map(o=>`<div class="bd-mine"><span>${o.side==='sell_gnr'?TE("Selling {amount} GNR", {amount: o.gnr_text}):TE("Buying {amount} GNR", {amount: o.gnr_text})} · ${fmtPx(o.price)}${o.follow?'<em>'+(o.side==='sell_gnr'?TE("Follows the market, never below {price}", {price: fmtPx(o.follow.limit)}):TE("Follows the market, never above {price}", {price: fmtPx(o.follow.limit)}))+(o.follow.moves?' · '+esc(Tn(o.follow.moves, "price moved {n} time", "price moved {n} times", {n: o.follow.moves})):'')+'</em>':''}${o.preparing?'<em>'+esc(TR(o.status)||T("Preparing."))+'</em>':''}</span><button class="btn" title="${TE("Copy this offer's code to share it")}" onclick="bdShare(${jsq(o.id)})">${TE("Share")}</button><button class="btn" onclick="boardCancel(${jsq(o.id)})">${TE("Cancel")}</button></div>`).join('')+(open.length>8?`<button type="button" class="linkbtn" onclick="goTab('market');document.querySelector('#bdTab [data-t=mine]').click()">${TE("and {n} more under Mine", {n: open.length-8})}</button>`:''):`<p class="muted">${TE("No open offers yet. The form on the left publishes one.")}</p>`)
     +stopped.map(o=>`<div class="bd-cool"><b>${o.side==='sell_gnr'?TE("Selling {amount} GNR", {amount: o.gnr_text}):TE("Buying {amount} GNR", {amount: o.gnr_text})}</b><em>${esc(TR(o.stopped))}</em></div>`).join('')
     +(cool.length?`<div class="bd-cool"><b>${TE("{amount} GNR committed by ended offers", {amount: gnrShort(cool.reduce((a,c)=>a+Number(c.value||0),0))})}</b>${cool.slice(0,3).map(c=>`<span>${gnrShort(c.value)} GNR · ${TE("free {time}", {time: fmtTime(c.until)})}</span>`).join('')}<em>${TE("You can put it into a new offer now.")}</em></div>`:'');
 }
@@ -3276,7 +3394,7 @@ document.querySelectorAll('#bdTab button').forEach(b=>b.onclick=()=>{ BDV.tab=b.
 $('bdSort').onchange=e=>{ BDV.sort=e.target.value; BDV.page=0; renderBook(); };
 $('bdPerPage').onchange=e=>{ BDV.per=Number(e.target.value); BDV.page=0; renderBook(); };
 const durText=h=>h>=8760?T("1 year"):h>=720?T("1 month"):h>=168?T("1 week"):h>=48?Tn(h/24, "{n} days", "{n} days", {n: h/24}):Tn(h, "{n} hour", "{n} hours", {n: h});
-$('bdDur').onchange=e=>{ $('bdPubBtn').textContent=T("Publish for {time}", {time: durText(Number(e.target.value))}); };
+$('bdDur').onchange=e=>{ $('bdPubBtn').textContent=T("Publish for {time}", {time: durText(Number(e.target.value))}); bdSum(); };
 $('bdMin').oninput=e=>{ BDV.min=e.target.value; BDV.page=0; renderBook(); };
 $('bdMax').oninput=e=>{ BDV.max=e.target.value; BDV.page=0; renderBook(); };
 $('bdMaxBtc').oninput=e=>{ BDV.maxBtc=String(e.target.value).replace(',','.'); BDV.page=0; renderBook(); };
@@ -3304,6 +3422,7 @@ function bdBalSet(quiet){ const sell=bdSide==='sell_gnr', b=QS.bal, chg=btcChg(b
     :T("{btc} BTC free and confirmed; bitcoin that is not spent comes back to the balance.", {btc: btcFmt(free/1e8)});
   $('bdBalRow').classList.toggle('short', !!short); $('bdBalAdd').classList.toggle('hidden', sell||!(short||free===0));
   $('bdAddrBox').classList.toggle('hidden', bdBal());
+  bdSum();
   if(!b&&!quiet) btcLoad(true); }
 function bdPer(){
   const g=Number($('bdGnr').value), b=Number($('bdBtc').value), mp=bdMkt().price;
@@ -3314,6 +3433,7 @@ function bdPer(){
   $('bdPer').textContent=(d!=null?T("{pct}% vs the market price ({price}).", {pct: (d>=0?'+':'')+(Math.abs(d)>=1000?GKI18N.num(Math.round(d)):d.toFixed(1)), price: fmtPx(mp)})+' ':T("No market price yet: yours will be the first.")+' ')+total;
   $('bdPreview').classList.toggle('far', !!far);
   if(bdSide!=='sell_gnr') bdBalSet(true);
+  bdSum();
 }
 /* An offer far from the market (3× above or below) is most likely a typo. */
 function bdFar(p){ const mp=bdMkt().price; if(!mp||!p) return null; const r=p/mp; return r>=3||r<=1/3 ? r : null; }
@@ -3326,7 +3446,7 @@ const bdMargin=()=>{ const m=Number(String($('bdMar').value).replace(',','.'))/1
 const bdFol=()=>$('bdFol').checked;
 const btcIn=v=>v.toFixed(8).replace(/0+$/,'').replace(/\.$/,'');
 function bdFolSet(fresh){ const on=bdFol(), sell=bdSide==='sell_gnr', mp=bdMkt().price, f=BD.follow||{};
-  if(on&&!(mp&&Number(bdMkt().priced)>=(f.min_swaps||1))){ $('bdFol').checked=false; $('bdFolBox').classList.add('hidden'); $('bdGnr').disabled=$('bdBtc').disabled=false; return toast(T("There is no market price to follow yet: no swap has completed lately. Publish at a price of your own."),true); }
+  if(on&&!(mp&&Number(bdMkt().priced)>=(f.min_swaps||1))){ $('bdFol').checked=false; $('bdFolBox').classList.add('hidden'); $('bdGnr').disabled=$('bdBtc').disabled=false; bdModes(); return toast(T("There is no market price to follow yet: no swap has completed lately. Publish at a price of your own."),true); }
   $('bdFolBox').classList.toggle('hidden', !on); $('bdUseMkt').classList.toggle('hidden', on);
   $('bdGnr').disabled=on&&!sell; $('bdBtc').disabled=on&&sell;
   /* Buying at the market price: only the bitcoin is yours to set; the GNR follows from it. */
@@ -3336,7 +3456,7 @@ function bdFolSet(fresh){ const on=bdFol(), sell=bdSide==='sell_gnr', mp=bdMkt()
   $('bdMarL').textContent=sell?T("Above the market price by (negative: below)"):T("Below the market price by (negative: above)");
   $('bdTrigL').textContent=sell?T("Take it down if the market price falls to (optional)"):T("Take it down if the market price rises to (optional)");
   if(on&&(fresh||!$('bdLim').value)) $('bdLim').value=btcIn(mp*(sell?0.9:1.1)/1e8);
-  bdFolFill(); }
+  bdFolFill(); bdModes(); }
 function bdFolPrice(){ const mp=bdMkt().price, l=Number($('bdLim').value)*1e8, sell=bdSide==='sell_gnr'; if(!mp) return null;
   const at=mp*(1+(sell?1:-1)*bdMargin()); if(!(l>0)) return at; return sell?Math.max(at,l):Math.min(at,l); }
 function bdFolFill(){ if(!bdFol()) return; const p=bdFolPrice(), sell=bdSide==='sell_gnr', f=BD.follow||{}, mp=bdMkt().price, l=Number($('bdLim').value)*1e8;
@@ -3357,13 +3477,28 @@ function bdFolMore(sell, mp){ const mg=bdMargin(), tr=Number($('bdTrig').value)*
 const bdAuto=()=>$('bdAuto').checked;
 function bdAutoSet(){ const on=bdAuto(), sell=bdSide==='sell_gnr';
   $('bdAutoBox').classList.toggle('hidden', !on);
-  // A Quick Swap offer follows the market by default, so it stays near the price people swap at.
-  const mp=bdMkt().price, f=BD.follow||{};
-  if(on&&!bdFol()&&mp&&Number(bdMkt().priced)>=(f.min_swaps||1)){ $('bdFol').checked=true; bdFolSet(true); }
   const b=QS.bal, free=b?Math.max(0,(b.confirmed||0)-(b.committed||0)):0;
   $('bdAutoNote').textContent=on?(sell?T("Listed as up to three lots, so several people can buy at once. Each lot sets its GNR aside and proves it, like any sell offer; it is sold only to buyers whose bitcoin is already there. After a part is sold, the rest is listed again by itself after the next block. Leave the smallest part empty for the least that 10,000 sat buy.")
     :T("Paid from your Bitcoin balance ({btc} BTC free and confirmed), in up to three lots so several people can sell to you at once. A seller's GNR is always locked for you before your wallet pays. After a part, the rest is listed again once its change has one confirmation.", {btc: btcFmt(free/1e8)})):'';
-  if(on&&!sell) btcLoad(true); }
+  if(on&&!sell) btcLoad(true); bdModes(); }
+/* The price and how the offer sells are chosen apart: either price works either way. */
+function bdModes(){ const fol=bdFol(), auto=bdAuto(), sell=bdSide==='sell_gnr';
+  document.querySelectorAll('#bdPriceMode button').forEach(b=>b.classList.toggle('on', (b.dataset.m==='follow')===fol));
+  document.querySelectorAll('#bdSellMode button').forEach(b=>b.classList.toggle('on', (b.dataset.m==='quick')===auto));
+  $('bdPriceHint').textContent=fol?(sell?T("The price moves with the market by itself, never below your limit."):T("The price moves with the market by itself, never above your limit.")):T("The price stays exactly as you set it.");
+  $('bdSellHint').textContent=auto?(sell?T("Anyone can buy any part of it in one click; the rest stays on the board."):T("Anyone can sell you any part of it in one click; the rest stays on the board.")):(sell?T("One buyer takes the whole offer."):T("One seller takes the whole offer."));
+  bdSum(); }
+/* What will be published, in one place, before the button. */
+function bdSum(){ const g=Number($('bdGnr').value), b=Number($('bdBtc').value), sell=bdSide==='sell_gnr', fol=bdFol(), auto=bdAuto(), hours=Number($('bdDur').value)||24;
+  if(!(g>0&&b>0)){ $('bdSum').innerHTML=''; return; }
+  const per=b*1e8/g, u=btcUsd();
+  const what=sell?TE("Sell {gnr} GNR for {btc} BTC{usd}", {gnr: btcIn(g), btc: btcIn(b), usd: u?' ≈ '+GKValue.usd(b*u):''}):TE("Buy {gnr} GNR for {btc} BTC{usd}", {gnr: btcIn(g), btc: btcIn(b), usd: u?' ≈ '+GKValue.usd(b*u):''});
+  const price=fol?TE("follows the market, now {price}", {price: fmtPx(per)}):TE("fixed at {price}", {price: fmtPx(per)});
+  const how=auto?TE("Quick Swap, in parts"):TE("one taker, all at once");
+  const pay=sell?(bdBal()?TE("paid into your Bitcoin balance"):TE("paid to the address you name")):TE("paid from your Bitcoin balance");
+  $('bdSum').innerHTML=`<span><b>${TE("You publish")}</b> ${what}</span><span>${TE("Price")}: ${price} · ${how}</span><span>${pay} · ${TE("on the board for {time}", {time: esc(durText(hours))})}</span>`; }
+document.querySelectorAll('#bdPriceMode button').forEach(b=>b.onclick=()=>{ const want=b.dataset.m==='follow'; if(want===bdFol()) return; $('bdFol').checked=want; bdFolSet(true); bdModes(); });
+document.querySelectorAll('#bdSellMode button').forEach(b=>b.onclick=()=>{ const want=b.dataset.m==='quick'; if(want===bdAuto()) return; $('bdAuto').checked=want; bdAutoSet(); });
 async function boardPublish(){
   const sell=bdSide==='sell_gnr', bal=!sell||bdBal(), g=$('bdGnr').value.trim(), b=$('bdBtc').value.trim(), a=bal?'':$('bdAddr').value.trim();
   const auto=bdAuto(), fol=bdFol(), lim=Number($('bdLim').value)*1e8;
@@ -3450,6 +3585,112 @@ function swapSummary(buy, gnrK, sats, price, feeSats){
     ${row(TE("Network fees"), (feeSats?'≈ '+esc(btcFmt(feeSats/1e8))+' BTC · ':'')+TE("plus a small GNR fee for the lock and the claim"), true)}
     ${row(TE("Bitcoin confirmations"), esc(Tn(conf, "the seller waits for {n} before taking the bitcoin", "the seller waits for {n} before taking the bitcoin", {n: conf})), true)}
     ${row(TE("If it does not complete"), TE("each side gets its coins back when the time locks end (the GNR in about 21 hours)"), true)}</div>`; }
+/* The network map (1.0.63): one snapshot a minute from the node this wallet reads from,
+   drawn small on the Wallet page, whole on its own page with a console, and as the miners on
+   Mining. "You" is marked here only: the node is asked for the same map as everyone. */
+const NM={data:null, me:null, maps:{}, at:0, log:[], sel:null};
+const nmMe=()=>({owner: NM.me&&NM.me.owner, node:true, nodeLabel: (NM.me&&NM.me.node_label)||T("your node"), you: T("You"), youMining: T("You, mining"), youPaid: T("You, paid")});
+function nmDescribe(i, kind){ if(!i) return '';
+  if(i.what==='you') return '<b>'+TE("You")+'</b><br>'+TE("This wallet, reading from {node}", {node: (NM.me&&NM.me.node_label)||T("your node")});
+  if(i.what==='miner') return '<b>'+(NM.me&&i.id===NM.me.owner?TE("You, mining"):TE("Miner"))+'</b> '+esc(i.id)+'<br>'+esc(Tn(i.shares, "{n} share", "{n} shares"))+' · '+esc(Tn(i.blocks, "{n} block found", "{n} blocks found"))+'<br>'+TE("last seen in block {h}", {h: i.last});
+  if(i.what==='paid') return '<b>'+(NM.me&&i.id===NM.me.owner?TE("You, paid"):TE("Paid by the latest block"))+'</b> '+esc(i.id)+(i.value?'<br>'+esc(gnrShort(i.value))+' GNR':'');
+  if(i.what==='peer') return '<b>'+TE("Node")+'</b> '+esc(i.id)+'<br>'+esc(i.agent||'')+'<br>'+TE("at block {h}", {h: i.height});
+  if(i.what==='node') return '<b>'+esc((NM.me&&NM.me.node_label)||T("your node"))+'</b><br>'+esc(i.agent||'')+'<br>'+esc(Tn(i.peers||0, "{n} node connected", "{n} nodes connected"));
+  if(kind==='tip') return '<b>'+TE("Block {h}", {h: i.height})+'</b><br>'+esc(Tn(i.payouts_total||0, "paid {n} address", "paid {n} addresses"))+'<br>'+esc(Tn((i.shares||[]).length, "{n} miner sent shares", "{n} miners sent shares"));
+  return ''; }
+const nmClock=t=>new Date(t).toLocaleTimeString(GKI18N.lang,{hour12:false});
+function nmLine(cls, text){ NM.log.unshift({t: Date.now(), cls, text}); NM.log.length=Math.min(NM.log.length, 200);
+  const el=$('nmLog'); if(el) el.innerHTML=NM.log.map(l=>`<div class="${l.cls}"><i>[${esc(nmClock(l.t))}]</i> ${esc(l.text)}</div>`).join(''); }
+function nmEvent(e){ const me=NM.me&&NM.me.owner;
+  if(e.kind==='block') nmLine('blk', T("block {h} · found by {m} · {s} miners sent shares · paid {p} addresses", {h: e.height, m: e.miner, s: e.shares||0, p: e.payouts||0})+(me&&e.miner===me?' · '+T("found by you"):''));
+  else if(e.kind==='peer-join') nmLine('', T("node {id} connected · {agent}", {id: e.id, agent: e.agent||''}));
+  else if(e.kind==='peer-leave') nmLine('out', T("node {id} left", {id: e.id}));
+  else if(e.kind==='miner') nmLine(me&&e.id===me?'you':'', me&&e.id===me?T("you are mining: {n} shares in the last hour", {n: e.shares}):T("miner {id} is mining · {n} shares", {id: e.id, n: e.shares})); }
+function nmSelect(x){ const el=$('nmSel'); if(!el) return; el.innerHTML=x?nmDescribe(x.info, x.kind):'<span class="muted">'+TE("Point at the map or click a point to read it here.")+'</span>'; }
+function nmRender(d){ const t=d.tip||{}, me=NM.me&&NM.me.owner, mine=me&&(d.miners||[]).find(m=>m.id===me), paid=me&&t.payouts&&t.payouts.find(x=>x.to===me);
+  if($('wlMapN')) $('wlMapN').textContent=T("{n} nodes", {n: GKI18N.num(d.peers_total||0)})+' · '+T("{n} miners", {n: GKI18N.num(d.miners_total||0)});
+  const kv=(k,v)=>`<span>${esc(k)}</span><b>${esc(v)}</b>`;
+  if($('nmKv')) $('nmKv').innerHTML=kv(T("node"), (NM.me&&NM.me.node_label)||'-')+kv(T("version"), (d.node&&d.node.agent)||'-')+kv(T("latest block"), t.height!=null?'#'+t.height:'-')+kv(T("nodes connected"), String(d.peers_total||0))+kv(T("miners, last hour"), String(d.miners_total||0))+kv(T("paid by the latest block"), String(t.payouts_total||0))+kv(T("you"), mine?T("mining: {n} shares", {n: mine.shares}):paid?T("paid by the latest block"):T("connected, not mining"));
+  const top=$('mnMapTop'); if(top) top.innerHTML=(d.miners||[]).slice(0,12).map(m=>`<li class="${m.id===me?'you':''}">${esc(m.id)} · ${esc(Tn(m.shares, "{n} share", "{n} shares"))}${m.blocks?' · '+esc(Tn(m.blocks, "{n} block", "{n} blocks")):''}${m.id===me?' · '+TE("you"):''}</li>`).join('')||`<li>${TE("No miner in the last hour.")}</li>`;
+  if(!NM.logged){ NM.logged=true; nmLine('', T("connected to {node} · {n} nodes · {m} miners in the last {w} blocks", {node: (NM.me&&NM.me.node_label)||T("your node"), n: d.peers_total||0, m: d.miners_total||0, w: d.window||60})); if(t.height!=null) nmEvent({kind:'block', height:t.height, miner:t.miner, shares:(t.shares||[]).length, payouts:t.payouts_total}); } }
+function nmMount(key, id, opts){ if(NM.maps[key]||!window.GKNetMap) return; const el=$(id); if(!el) return;
+  NM.maps[key]=GKNetMap.mount(el, Object.assign({me: nmMe(), describe: nmDescribe, aria: T("Live map of the Genoryn network")}, opts||{})); if(NM.data) NM.maps[key].update(NM.data); }
+async function nmLoad(force){ if(!force&&NM.at&&Date.now()-NM.at<55000) return; NM.at=Date.now();
+  try{ const d=await api('/api/netmap'); NM.me=d.me||null; NM.data=d; Object.values(NM.maps).forEach(m=>{ m.setMe(nmMe()); m.update(d); }); nmRender(d); }
+  catch(e){ if($('nmUpd')) $('nmUpd').textContent=TR(e.message)||e.message; } }
+function nmTab(t){ if(!window.GKNetMap) return;
+  if(t==='wallet') nmMount('wl','wlMap',{mini:true, labels:false});
+  if(t==='netmap') nmMount('main','nmMain',{onEvent: nmEvent, onSelect: nmSelect});
+  if(t==='mining') nmMount('mn','mnMap',{mode:'miners', onSelect: x=>{ if(x) toast(String((x.info&&x.info.id)||'')); }});
+  if(t==='wallet'||t==='netmap'||t==='mining') nmLoad(); }
+setInterval(()=>{ if(document.hidden||!['wallet','netmap','mining'].includes(CUR)) return; nmTab(CUR); if($('nmUpd')&&NM.at) $('nmUpd').textContent=T("live · next update in {n} s", {n: Math.max(0, 60-Math.round((Date.now()-NM.at)/1000))}); }, 1000);
+/* Genoryn Talks: #General, read from genoryn.io/talks through this wallet's own server (as
+   plain text: nothing a member writes is ever put in as HTML), and written in once the
+   wallet is linked by a code confirmed on the site. */
+const TK={msgs:[], at:0, me:null, signed:false, pending:null, polling:0, reply:0, seen:0, busy:false};
+function tkColor(n){ let h=0; for(const c of String(n)) h=(h*31+c.charCodeAt(0))>>>0; return `hsl(${h%360} 42% 42%)`; }
+function tkInitials(n){ const w=String(n).trim().split(/\s+/); return ((w[0]||'?')[0]+(w[1]?w[1][0]:'')).toUpperCase(); }
+function tkTime(t){ return new Date(t*1000).toLocaleTimeString(GKI18N.lang,{hour:'2-digit',minute:'2-digit',hour12:false}); }
+function tkDay(t){ return new Date(t*1000).toLocaleDateString(GKI18N.lang,{day:'numeric',month:'long',year:'numeric'}); }
+function tkRender(){ const box=$('tkList'); if(!box) return; const stick=box.scrollHeight-box.scrollTop-box.clientHeight<80;
+  if(!TK.msgs.length){ box.innerHTML=`<p class="muted tkw-empty">${TE("Quiet right now. Say hello.")}</p>`; return; }
+  let html='', prev=null, day='';
+  for(const m of TK.msgs){ const d=tkDay(m.t); if(d!==day){ html+=`<div class="tkw-day">${esc(d)}</div>`; day=d; prev=null; }
+    const cont=prev&&prev.uid===m.uid&&m.t-prev.t<300&&!m.reply; const mine=TK.me&&m.name===TK.me;
+    html+=`<div class="tkm${cont?' cont':''}${m.creator?' creator':''}${mine?' me':''}" data-id="${m.id}"><span class="tkm-av" style="--c:${tkColor(m.name)}" aria-hidden="true">${esc(tkInitials(m.name))}</span><div><div class="tkm-h"><b>${esc(m.name)}</b>${m.creator?`<em>${TE("Creator")}</em>`:(m.rank?`<em>${esc(m.rank)}</em>`:'')}<small>${esc(tkTime(m.t))}</small></div>${m.reply?`<div class="tkm-q">↳ <b>${esc(m.reply.name)}</b> ${esc(m.reply.text)}</div>`:''}<div class="tkm-b">${esc(m.text)}</div></div>${TK.signed?`<div class="tkm-tools"><button type="button" class="btn sm" onclick="tkReply(${m.id})">${TE("Reply")}</button></div>`:''}</div>`;
+    prev=m; }
+  box.innerHTML=html; if(stick||!TK.seen) box.scrollTop=box.scrollHeight; TK.seen=TK.msgs[TK.msgs.length-1].id; }
+function tkAcct(){ const a=$('tkAcct'); if(!a) return;
+  if(TK.signed) a.innerHTML=`<b>${TE("Signed in to Talks")}</b><p>${TH("This wallet writes in the chat as **{name}**.", {name: TK.me})}</p><p class="muted">${TE("It can only write in the chat: it cannot post in the forum or change your profile. End it here or on your Talks profile.")}</p><button class="btn sm" type="button" onclick="tkSignout()">${TE("Sign out of Talks")}</button>`;
+  else if(TK.pending) a.innerHTML=`<b>${TE("Confirm in your browser")}</b><p>${TE("Your browser opened genoryn.io/talks. Log in there and type this code:")}</p><div class="tkw-code mono">${esc(TK.pending)}</div>${TK.url?`<p class="muted">${TE("The wallet uses a proxy, so it did not open your browser (it would go around the proxy). Open this address in a browser that uses it, for example Tor Browser:")}</p><p class="mono" translate="no">${esc(TK.url)}</p>`:''}<p class="muted">${TE("The code works for 5 minutes and only for this wallet.")}</p><div class="tkw-btns"><button class="btn sm" type="button" onclick="api('/api/talks/open',{}).catch(e=>toast(e.message,true))">${TE("Open the page again")}</button><button class="btn sm" type="button" onclick="tkCancel()">${TE("Cancel")}</button></div>`;
+  else a.innerHTML=`<b>${TE("Not signed in")}</b><p class="muted">${TE("Reading the chat needs no account. Writing needs a Genoryn Talks account: a name and a password, no e-mail.")}</p>`;
+  $('tkForm').classList.toggle('hidden', !TK.signed); $('tkSignin').classList.toggle('hidden', TK.signed||!!TK.pending);
+  if(TK.signed) $('tkAs').textContent=T("as {name}", {name: TK.me}); }
+async function tkLoad(force){ if(TK.busy||(!force&&Date.now()-TK.at<3500)) return; TK.busy=true;
+  try{ if(force||!TK.at){ const st=await api('/api/talks'); TK.signed=!!st.signed_in; TK.me=st.name||null; if(st.pending&&!TK.pending){ TK.pending=st.pending; tkPoll(); } tkAcct(); }
+    const d=await api('/api/talks/feed'); TK.at=Date.now(); TK.msgs=d.msgs||[]; $('tkOnline').textContent=GKI18N.num(d.online||0); document.querySelector('.tkw-on').classList.toggle('hidden', !d.online); tkRender(); }
+  catch(e){ const box=$('tkList'); if(box&&!TK.msgs.length) box.innerHTML=`<p class="muted tkw-empty">${esc(e.message)}</p>`; }
+  finally{ TK.busy=false; } }
+function tkReply(id){ TK.reply=id||0; const m=TK.msgs.find(x=>x.id===id); $('tkRe').classList.toggle('hidden', !m); if(m) $('tkReT').textContent=T("Replying to {name}", {name: m.name}); if(m) $('tkText').focus(); }
+async function tkSend(){ const ta=$('tkText'), er=$('tkErr'); const text=ta.value.trim(); if(!text) return; er.textContent=''; er.classList.remove('bad'); $('tkGo').disabled=true;
+  try{ await api('/api/talks/send',{text, reply_to: TK.reply}); ta.value=''; tkReply(0); TK.at=0; await tkLoad(false); }
+  catch(e){ er.textContent=e.message; er.classList.add('bad'); if(e.data&&e.data.signed_out){ TK.signed=false; TK.me=null; tkAcct(); tkRender(); } }
+  finally{ $('tkGo').disabled=false; } }
+async function tkStart(){ try{ const r=await api('/api/talks/start',{}); TK.pending=r.code; TK.url=r.opened?'':(r.url||''); tkAcct(); tkPoll(); }catch(e){ toast(e.message,true); } }
+function tkPoll(){ clearTimeout(TK.polling); TK.polling=setTimeout(async()=>{ if(!TK.pending) return;
+  try{ const r=await api('/api/talks/poll',{});
+    if(r.state==='done'){ TK.pending=null; TK.signed=true; TK.me=r.name; tkAcct(); tkRender(); toast(T("This wallet can now write in the chat as {name}.", {name: r.name})); return; }
+    if(r.state!=='pending'){ TK.pending=null; tkAcct(); toast(r.state==='denied'?T("The sign-in was cancelled on the site."):T("The code ended. Ask for a new one."), true); return; } }
+  catch(e){}
+  tkPoll(); }, 3000); }
+function tkCancel(){ TK.pending=null; clearTimeout(TK.polling); api('/api/talks/signout',{}).catch(()=>{}); tkAcct(); }
+async function tkSignout(){ if(!await ask({title: T("Sign out of Talks?"), body: esc(T("This wallet will no longer write in the chat. Reading stays open.")), ok: T("Sign out")})) return;
+  try{ await api('/api/talks/signout',{}); TK.signed=false; TK.me=null; tkAcct(); tkRender(); }catch(e){ toast(e.message,true); } }
+setInterval(()=>{ if(!document.hidden&&CUR==='talks') tkLoad(false); }, 4000);
+document.querySelectorAll('#nmMode button').forEach(b=>b.onclick=()=>{ document.querySelectorAll('#nmMode button').forEach(x=>x.classList.toggle('on', x===b)); if(NM.maps.main) NM.maps.main.setMode(b.dataset.m); });
+/* An offer's code: the first 12 hex digits of its id, in groups. It finds the offer on the
+   board and nothing more: taking it goes through every check a take always has. */
+const offerCode=id=>{ const h=String(id||'').slice(0,12).toUpperCase(); return 'GNR-'+h.slice(0,4)+'-'+h.slice(4,8)+'-'+h.slice(8,12); };
+const offerHex=t=>{ let x=String(t||'').trim(); x=x.split(/[=\/#]/).pop(); x=x.replace(/^gnr-/i,'').replace(/-/g,'').toLowerCase(); return /^[0-9a-f]{12,32}$/.test(x)?x:null; };
+function bdCodeBtn(o){ return `<button type="button" class="linkbtn bd-code" title="${TE("Copy this offer's code to share it")}" onclick="bdShare(${jsq(o.id)})">${esc(offerCode(o.id))}</button>`; }
+function bdShare(id){ const h=String(id).toLowerCase().replace(/[^0-9a-f]/g,'').slice(0,32); copyText(offerCode(h)+'  https://genoryn.io/market#offer='+h); }
+async function bdFind(text){ const h=offerHex(text);
+  if(!h) return toast(T("That is not an offer code: it looks like GNR-7F3A-92D0-11BC"), true);
+  if(!BD.offers) await loadBoard();
+  const all=BD.offers||[], hits=all.filter(o=>String(o.id).startsWith(h));
+  const run=(BD.in_progress||[]).some(o=>String(o.id).startsWith(h));
+  if(!hits.length) return ask({title:T("Not on the board"), icon:'globe', ok:T("OK"), hideCancel:true, body:`<p class="mtext">${run?TE("A swap of this offer is already running: someone took it."):TE("No offer on the board has this code. It may have been taken, cancelled or expired, or the code is mistyped.")}</p>`});
+  if(hits.length>1) return ask({title:T("Several offers have this code"), icon:'globe', ok:T("OK"), hideCancel:true, body:`<p class="mtext warn">${TE("More than one offer matches. Someone may be copying a code: take an offer only from a link with its whole id, or compare amount and price with what its maker told you.")}</p>${hits.map(o=>`<div class="of-card"><div class="row"><span>${TE("Code")}</span><b>${esc(String(o.id))}</b></div><div class="row"><span>${o.side==='sell_gnr'?TE("Sells"):TE("Buys")}</span><b>${esc(o.gnr_text)} GNR · ${esc(o.btc_text)} BTC</b></div><div class="row"><span>${TE("Price per GNR")}</span><b>${esc(fmtPx(o.price))}</b></div></div>`).join('')}`});
+  const o=hits[0], sell=o.side==='sell_gnr', mp=bdMkt().price, d=mp?(o.price/mp-1)*100:null, u=btcUsd();
+  const row=(k,v)=>`<div class="row"><span>${k}</span><b>${v}</b></div>`;
+  const checks=sell?(o.backed?TE("its GNR is proven"):TE("its GNR is not proven yet")):(o.deposited?TE("its bitcoin is deposited"):TE("its bitcoin is not deposited yet"));
+  const body=`<div class="of-card">${row(TE("Code"), esc(offerCode(o.id)))}${row(sell?TE("Sells"):TE("Buys"), esc(o.gnr_text)+' GNR')}${row(sell?TE("For"):TE("Pays"), esc(o.btc_text)+' BTC'+(u?' ≈ '+esc(GKValue.usd(o.sats/1e8*u)):''))}${row(TE("Price per GNR"), esc(fmtPx(o.price))+(d!=null?' · '+(d>=0?'+':'')+d.toFixed(1)+'% '+TE("vs market"):''))}${row(TE("Backing"), checks)}${row(TE("Maker"), o.online===false?TE("offline"):TE("online"))}${o.auto?row(TE("Kind"), TE("Quick Swap: any part of it")):''}</div>
+    ${d!=null&&Math.abs(d)>25?'<p class="mtext warn">'+TE("This price is more than 25 % from the market price. Check it before you take the offer.")+'</p>':''}
+    <p class="mtext muted">${TE("A code only finds an offer. Taking it asks for your password and shows every rule again before anything is locked or paid.")}</p>`;
+  if(o.mine) return ask({title:T("Your own offer"), icon:'globe', ok:T("Copy its code"), body}).then(v=>{ if(v) bdShare(o.id); });
+  const take=o.online!==false&&SW.active;
+  const v=await ask({title:sell?T("Buy {gnr} GNR from this offer?", {gnr: o.gnr_text}):T("Sell {gnr} GNR to this offer?", {gnr: o.gnr_text}), icon:'swap', ok:take?(sell?T("Buy"):T("Sell")):T("OK"), hideCancel:!take, body});
+  if(v&&take) boardTake(o.id, o.side, o.gnr_text, o.btc_text); }
 async function boardTake(id, side, g, b){
   const buy=side==='sell_gnr', of=(BD.offers||[]).find(x=>x.id===id)||{};
   if(buy&&!QS.bal) await btcLoad(true);

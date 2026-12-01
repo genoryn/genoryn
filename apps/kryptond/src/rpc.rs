@@ -170,6 +170,7 @@ pub fn router(node: Arc<Node>) -> Router {
         .route("/v1/fee", get(fee_estimate))
         .route("/v1/rawtx/{txid}", get(raw_pending_tx))
         .route("/v1/peers", get(peers))
+        .route("/v1/netmap", get(crate::netmap::netmap))
         .route("/v1/address", post(publish_address))
         .route("/v1/address/{short}", get(resolve_address))
         .route("/v1/validate/{address}", get(validate_address))
@@ -189,6 +190,7 @@ pub fn router(node: Arc<Node>) -> Router {
             "/v1/swap/offers/cancel",
             post(crate::swapboard::cancel_offer),
         )
+        .route("/v1/swap/offer/{code}", get(crate::swapboard::offer))
         .route("/v1/swap/progress", post(crate::swapboard::post_progress))
         .route("/v1/swap/watch", post(crate::watcher::post_watch))
         .route("/v1/swap/offers/ping", post(crate::swapboard::ping))
@@ -782,7 +784,9 @@ async fn peers(State(n): S) -> Json<Value> {
         .iter()
         .filter_map(|p| {
             let h = p.hello.as_ref()?;
-            Some(json!({"inbound": p.inbound, "height": h.height, "agent": h.user_agent, "since": p.since}))
+            // To the hour (1.0.63): exact seconds would let anyone who reads several nodes
+            // match the two ends of a connection.
+            Some(json!({"inbound": p.inbound, "height": h.height, "agent": h.user_agent, "since": p.since - p.since % 3600}))
         })
         .collect();
     Json(json!(v))

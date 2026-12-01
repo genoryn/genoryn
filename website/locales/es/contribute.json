@@ -28,7 +28,6 @@
  "df3a66f391": "Lógica de la billetera, intercambios atómicos y el tablón de ofertas",
  "9f5cd0886a": "Nodo, minero, billetera de escritorio, billetera de línea de comandos",
  "015b4e0a76": "Especificaciones",
- "1432925b33": "genoryn.io",
  "3ab031500c": "Un buen pull request",
  "a9ec043530": "<0>Un solo cambio</0>, con unas frases sobre lo que hace y por qué.",
  "9a4c253f76": "<0>Pruebas</0> para el comportamiento que cambia. El código de consenso, de pruebas criptográficas y de la billetera no se fusiona sin ellas.",

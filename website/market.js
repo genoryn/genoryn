@@ -31,12 +31,58 @@
       (Math.abs(d) > 25 ? "<i class=\"mk-far\" title=\"" + e(T("More than 25 % from the market price: Quick Swap never takes it, and it is not counted as ready to swap")) + "\">" + e(T("far from market")) + "</i>" : "");
   }
 
+  // An offer's code: the first 12 hex digits of its id, in groups. It only finds the offer;
+  // taking it is done in the wallet, with every check a take always has.
+  function code(id) { var h = String(id || "").slice(0, 12).toUpperCase(); return "GNR-" + h.slice(0, 4) + "-" + h.slice(4, 8) + "-" + h.slice(8, 12); }
+  function hexOf(t) {
+    var x = String(t || "").trim().split(/[=\/#]/).pop().replace(/^gnr-/i, "").replace(/-/g, "").toLowerCase();
+    return /^[0-9a-f]{12,32}$/.test(x) ? x : null;
+  }
+  function codeBtn(o) { return "<button type=\"button\" class=\"mk-code\" data-code=\"" + e(String(o.id).toLowerCase().replace(/[^0-9a-f]/g, "").slice(0, 32)) + "\" title=\"" + e(T("Copy this offer's code to share it")) + "\">" + e(code(o.id)) + "</button>"; }
+  var found = null;
+  function show(hex, list, running) {
+    var host = $("mkFound"); if (!host) return;
+    found = hex;
+    document.querySelectorAll(".mk-table tr.mk-hit").forEach(function (r) { r.classList.remove("mk-hit"); });
+    var o = list[0];
+    if (list.length > 1) {
+      host.innerHTML = "<div class=\"glass mk-found\"><h3>" + e(T("Several offers have this code")) + "</h3><p class=\"muted\">" + e(T("More than one offer matches. Someone may be copying a code: take an offer only from a link with its whole id, or compare amount and price with what its maker told you.")) + "</p>" +
+        list.map(function (x) { return "<div class=\"row\"><span>" + e(String(x.id)) + "</span><b>" + e((x.side === "sell_gnr" ? T("Sells {gnr} GNR", { gnr: gnr(x.gnr) }) : T("Buys {gnr} GNR", { gnr: gnr(x.gnr) })) + " · " + sat(price(x))) + "</b></div>"; }).join("") + "</div>";
+      return;
+    }
+    if (!o) {
+      host.innerHTML = "<div class=\"glass mk-found\"><h3>" + e(T("Not on the board")) + "</h3><p class=\"muted\">" + e(running ? T("A swap of this offer is already running: someone took it.") : T("No offer on the board has this code. It may have been taken, cancelled or expired, or the code is mistyped.")) + "</p></div>";
+      return;
+    }
+    var sell = o.side === "sell_gnr", p = price(o), mp = Number((data.market || {}).price) || 0, d = mp ? (p / mp - 1) * 100 : null;
+    var row = function (k, v) { return "<div class=\"row\"><span>" + e(k) + "</span><b>" + v + "</b></div>"; };
+    host.innerHTML = "<div class=\"glass mk-found\"><h3>" + e(sell ? T("Sells {gnr} GNR", { gnr: gnr(o.gnr) }) : T("Buys {gnr} GNR", { gnr: gnr(o.gnr) })) + "</h3>" +
+      row(T("Code"), e(code(o.id))) +
+      row(sell ? T("For") : T("Pays"), e(btc(o.sats) + " BTC") + e(dollars(o.sats) ? " ≈ " + dollars(o.sats) : "")) +
+      row(T("Price per GNR"), e(sat(p)) + (d != null ? " · " + e((d >= 0 ? "+" : "") + GKI18N.num(d, { maximumFractionDigits: 1 }) + " % " + T("vs market")) : "")) +
+      row(T("Backing"), e(sell ? T("its GNR is proven") : T("its bitcoin is deposited"))) +
+      row(T("Maker"), e(o.online === false ? T("offline") : T("online"))) +
+      (d != null && Math.abs(d) > 25 ? "<p class=\"warn\">" + e(T("This price is more than 25 % from the market price. Check it before you take the offer.")) + "</p>" : "") +
+      "<p class=\"muted\">" + e(T("To take it, open the wallet: Market, Find an offer by its code, and paste the code. The wallet asks for your password and shows every rule again before anything is locked or paid.")) + "</p></div>";
+    var r = document.querySelector(".mk-table tr[data-id=\"" + String(o.id).replace(/[^0-9a-f]/g, "") + "\"]");
+    if (r) r.classList.add("mk-hit");
+  }
+  function find(t) {
+    var hex = hexOf(t);
+    if (!hex) { var host = $("mkFound"); if (host) host.innerHTML = "<div class=\"glass mk-found\"><p class=\"muted\">" + e(T("That is not an offer code: it looks like GNR-7F3A-92D0-11BC")) + "</p></div>"; return; }
+    var box = $("mkFindIn");
+    if (box && !box.value) box.value = code(hex);
+    var hits = (data.offers || []).filter(function (o) { return String(o.id).indexOf(hex) === 0; });
+    if (hits.length) return show(hex, hits, false);
+    gk.api("/v1/swap/offer/" + encodeURIComponent(hex)).then(function (r) { show(hex, [], !!(r && r.in_progress)); }).catch(function () { show(hex, [], false); });
+  }
+
   function rows(list, kind, when) {
     var big = Math.max.apply(null, list.map(function (o) { return o.gnr; }).concat([1]));
     return list.map(function (o) {
       var p = price(o), off = o.online === false, w = Math.max(2, Math.round(o.gnr / big * 100));
-      return "<tr class=\"" + (off ? "mk-off" : "") + "\" style=\"--depth:" + w + "%\">" +
-        "<td class=\"mk-px\"><div class=\"mk-pxw\"><span class=\"mk-live" + (off ? " off" : "") + "\" title=\"" + e(off ? T("Maker offline: it cannot be taken until the maker's wallet is back") : T("Maker online: the swap starts within seconds")) + "\"></span><div>" + cell(sat(p) + (o.auto ? "<span class=\"mk-qtag\" title=\"" + e(T("Quick Swap: anyone can swap any part of it, in one click")) + "\">Quick</span>" : ""), usd(p) + (kind === "pend" ? "" : vsMarket(p))) + "</div></div></td>" +
+      return "<tr class=\"" + (off ? "mk-off" : "") + (found && String(o.id).indexOf(found) === 0 ? " mk-hit" : "") + "\" data-id=\"" + e(String(o.id).replace(/[^0-9a-f]/g, "")) + "\" style=\"--depth:" + w + "%\">" +
+        "<td class=\"mk-px\"><div class=\"mk-pxw\"><span class=\"mk-live" + (off ? " off" : "") + "\" title=\"" + e(off ? T("Maker offline: it cannot be taken until the maker's wallet is back") : T("Maker online: the swap starts within seconds")) + "\"></span><div>" + cell(sat(p) + (o.auto ? "<span class=\"mk-qtag\" title=\"" + e(T("Quick Swap: anyone can swap any part of it, in one click")) + "\">Quick</span>" : ""), usd(p) + (kind === "pend" ? "" : vsMarket(p))) + (kind === "pend" ? "" : codeBtn(o)) + "</div></div></td>" +
         "<td class=\"num\">" + cell(gnr(o.gnr) + (o.backed ? "<i class=\"mk-ok\" title=\"" + e(T("The seller's GNR is set aside and proven to the board")) + "\">✓</i>" : ""), kind === "pend" ? e(o.funded ? T("bitcoin paid") : T("taken, not paid yet")) : "") + "</td>" +
         "<td class=\"num\">" + cell(btc(o.sats) + " BTC" + (o.deposited ? "<i class=\"mk-ok\" title=\"" + e(T("The buyer's bitcoin is deposited: the board found it on the Bitcoin chain, and the buyer's wallet pays the swap by itself")) + "\">✓</i>" : ""), dollars(o.sats)) + "</td>" +
         "<td class=\"num\">" + e(when(o)) + "</td></tr>";
@@ -365,9 +411,22 @@
       data.btc = Number(r[2].USD) || 0;
       render();
       quick();
+      // A shared link (market#offer=<code>) opens the offer once the board is in.
+      if (!found) { var m = /offer=([0-9a-fA-F-]{12,40})/.exec(location.hash); if (m) find(m[1]); }
     });
   }
+  window.addEventListener("hashchange", function () { var m = /offer=([0-9a-fA-F-]{12,40})/.exec(location.hash); if (m) find(m[1]); });
+  var ff = $("mkFind");
+  if (ff) ff.addEventListener("submit", function (ev) { ev.preventDefault(); find($("mkFindIn").value); });
   document.addEventListener("click", function (ev) {
+    var cb = ev.target.closest ? ev.target.closest("[data-code]") : null;
+    if (cb) {
+      var hx = cb.getAttribute("data-code");
+      navigator.clipboard && navigator.clipboard.writeText(code(hx) + "  https://genoryn.io/market#offer=" + hx.toLowerCase().replace(/[^0-9a-f]/g, "")).then(function () {
+        var was = cb.textContent; cb.textContent = T("Copied"); setTimeout(function () { cb.textContent = was; }, 1400);
+      });
+      return;
+    }
     var cp = ev.target.closest ? ev.target.closest("[data-copy]") : null;
     if (cp) {
       navigator.clipboard && navigator.clipboard.writeText(cp.getAttribute("data-copy")).then(function () {

@@ -114,12 +114,18 @@
           <span class="hp-top"><span class="hp-coins" aria-hidden="true"><svg class="coin"><use href="#c-gnr"/></svg><svg class="coin"><use href="#c-btc"/></svg></span><span class="eyebrow-s">GNR price</span><span class="hp-live"><span class="dot live ok"></span>live</span></span>
           <b data-mk-usd>—</b>
           <span class="hp-sub"><span data-mk-sat>—</span><span class="hp-sep">·</span><span data-mk-src>set by people on the offer board</span></span>
-          <span class="hp-break">
-            <span><em>Best sell offer</em><b data-mk-ask>—</b></span>
-            <span><em>Last swap</em><b data-mk-last>—</b></span>
+          <span class="hp-break mk-break">
+            <span><em>Sell now · best buy offer</em><b data-mk-bid-full>—</b><small data-mk-bid-amt></small></span>
+            <span><em>Buy now · best sell offer</em><b data-mk-ask-full>—</b><small data-mk-ask-amt></small></span>
+            <span><em>Last swap</em><b data-mk-last-full>—</b><small data-mk-last-amt></small></span>
             <span><em>Market depth</em><b data-ix-conf>—</b></span>
           </span>
           <span class="hp-bar" aria-hidden="true"><s data-ix-bar></s></span>
+          <span class="hp-note">You can sell GNR right now at the best buy offer, and buy it right now at the best sell offer.</span>
+        </a>
+        <a class="glass nm-home reveal" href="/network-map" aria-label="Open the network map">
+          <div class="nm-home-map" id="homeMap"></div>
+          <div class="nm-home-txt"><span class="eyebrow-s"><span class="dot live ok"></span>Network map · live</span><b id="homeMapN">—</b><span id="homeMapT">nodes and miners right now</span><em>Updated every minute · about 1 minute late</em><span class="btn btn-primary">Open the network map</span></div>
         </a>
         <div class="stats ob-stats">
           <div class="glass stat reveal"><svg class="ic st-ic" aria-hidden="true"><use href="#n-explorer"/></svg><b id="sHeight">—</b><span>Block height</span></div>
@@ -381,6 +387,7 @@
 <script src="/assets/fx.js" data-base="/assets/" defer></script>
 <script src="/assets/charts.js" defer></script>
 <script src="/assets/coin3d.js" defer></script>
+<script src="/assets/netmap3d.js" defer></script>
 <script src="/assets/value.js" defer></script>
 <script src="/site.js" defer></script>
 </body>

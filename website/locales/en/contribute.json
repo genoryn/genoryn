@@ -27,7 +27,6 @@
  "df3a66f391": "Wallet logic, atomic swaps and the offer board",
  "9f5cd0886a": "Node, miner, desktop wallet, command-line wallet",
  "015b4e0a76": "Specifications",
- "1432925b33": "genoryn.io",
  "3ab031500c": "A good pull request",
  "a9ec043530": "<0>One change</0>, with a few sentences on what it does and why.",
  "9a4c253f76": "<0>Tests</0> for the behaviour it changes. Consensus, proof and wallet code is not merged without them.",

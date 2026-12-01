@@ -226,6 +226,9 @@ const DEPOSIT_LOOKUPS_A_MINUTE_EACH: u32 = 6;
 const DEPOSIT_LOOKUP_SECS: u64 = 25;
 /// What a wallet is told when the same bitcoin is offered twice.
 const DEPOSIT_TAKEN: &str = "this bitcoin deposit already stands behind another offer on the board";
+/// Hex digits of an offer id that make its code (`GNR-7F3A-92D0-11BC`).
+pub const CODE_DIGITS: usize = 12;
+const CODE_TAKEN: &str = "another offer on the board has this offer's code; publish it again (a new offer gets a new code)";
 
 /// What is kept on disk of the swaps whose bitcoin was found.
 #[derive(serde::Serialize, Deserialize, Default)]
@@ -419,6 +422,14 @@ impl Inner {
         {
             return Err("an offer with this id exists");
         }
+        // An offer's code is the first 12 digits of its id (1.0.63): one code, one offer,
+        // first come first served, so nobody can list an offer under a code that is shared.
+        if o.id.bytes().any(|b| b.is_ascii_uppercase()) {
+            return Err("bad offer id");
+        }
+        if self.code_taken(&o.id) {
+            return Err(CODE_TAKEN);
+        }
         match o.side {
             Side::SellGnr => {
                 let Some(b) = backing else {
@@ -444,6 +455,20 @@ impl Inner {
         self.seen.insert(o.id.clone(), t);
         self.offers.insert(o.id.clone(), o);
         Ok(())
+    }
+
+    /// Whether an offer or swap on the board already has the code of offer id `id`.
+    fn code_taken(&self, id: &str) -> bool {
+        let Some(code) = id.get(..CODE_DIGITS) else {
+            return false;
+        };
+        let same = |k: &String| {
+            k.get(..CODE_DIGITS)
+                .is_some_and(|p| p.eq_ignore_ascii_case(code))
+        };
+        self.offers.keys().any(same)
+            || self.pending.keys().any(same)
+            || self.coin_offers.keys().any(same)
     }
 
     /// Moves a taken offer to "in progress". Its coins now back that swap: they stay
@@ -1221,6 +1246,64 @@ pub async fn offers(State(node): S) -> Response {
             node.board
                 .snapshot(&node.board.offers_snap, OFFERS_TTL, || offers_body(&node)),
         )
+    })
+}
+
+/// The hex an offer code stands for: `GNR-7F3A-92D0-11BC`, a link that ends with it, or the
+/// offer's id; at least 12 hex digits (the code), at most the 32 of an id.
+pub fn offer_code(code: &str) -> Option<String> {
+    let s = code.trim();
+    let s = s.rsplit(['=', '/', '#']).next().unwrap_or(s);
+    let s = s
+        .strip_prefix("GNR-")
+        .or_else(|| s.strip_prefix("gnr-"))
+        .unwrap_or(s);
+    let hex: String = s
+        .chars()
+        .filter(|c| *c != '-')
+        .collect::<String>()
+        .to_ascii_lowercase();
+    (hex.len() >= 12 && hex.len() <= 32 && hex.chars().all(|c| c.is_ascii_hexdigit()))
+        .then_some(hex)
+}
+
+/// One offer by its code (`GET /v1/swap/offer/{code}`), read from the same snapshot as the
+/// whole board: the offers whose id starts with the code (at most 3), and whether a swap
+/// of it is running.
+pub async fn offer(State(node): S, Path(code): Path<String>) -> Response {
+    let Some(hex) = offer_code(&code) else {
+        return bad("not an offer code");
+    };
+    // The snapshot read once per snapshot, not once per request: it can be megabytes.
+    // Kept with the snapshot it was read from, which stays alive with it, so the same
+    // address always means the same snapshot.
+    static PARSED: Mutex<Option<(Bytes, std::sync::Arc<Value>)>> = Mutex::new(None);
+    off_runtime(|| {
+        let body = node
+            .board
+            .snapshot(&node.board.offers_snap, OFFERS_TTL, || offers_body(&node));
+        let v = {
+            let mut p = PARSED.lock();
+            match p.as_ref() {
+                Some((b, v)) if b.as_ptr() == body.as_ptr() && b.len() == body.len() => v.clone(),
+                _ => {
+                    let v = std::sync::Arc::new(
+                        serde_json::from_slice::<Value>(&body).unwrap_or_default(),
+                    );
+                    *p = Some((body.clone(), v.clone()));
+                    v
+                }
+            }
+        };
+        let hit = |x: &&Value| x["id"].as_str().is_some_and(|id| id.starts_with(&hex));
+        let found: Vec<Value> = v["offers"]
+            .as_array()
+            .map(|a| a.iter().filter(hit).take(3).cloned().collect())
+            .unwrap_or_default();
+        let running = v["in_progress"]
+            .as_array()
+            .is_some_and(|a| a.iter().any(|x| hit(&x)));
+        Json(json!({"offers": found, "in_progress": running, "now": v["now"]})).into_response()
     })
 }
 
@@ -2672,6 +2755,30 @@ mod tests {
         Some(a.to_string())
     }
 
+    #[test]
+    fn offer_codes_are_read_in_every_form() {
+        let id = "7f3a92d011bc4e5f8a9b0c1d2e3f4a5b";
+        for c in [
+            "GNR-7F3A-92D0-11BC",
+            "gnr-7f3a-92d0-11bc",
+            " 7f3a92d011bc ",
+            "https://genoryn.io/market#offer=7f3a92d011bc",
+            id,
+        ] {
+            let h = offer_code(c).unwrap_or_else(|| panic!("{c}"));
+            assert!(id.starts_with(&h), "{c}");
+        }
+        for c in [
+            "",
+            "GNR-7F3A",
+            "zz3a92d011bc",
+            &"a".repeat(33),
+            "7f3a 92d0 11bc",
+        ] {
+            assert_eq!(offer_code(c), None, "{c}");
+        }
+    }
+
     fn coin(sats: u64, height: Option<u32>) -> krypton_swap::btc::Utxo {
         use krypton_swap::bitcoin::{Amount, OutPoint};
         krypton_swap::btc::Utxo {
@@ -2766,6 +2873,49 @@ mod tests {
         i2.paid.insert(hash.clone(), (1, "k".into()));
         Board::expire(&mut i2, T);
         assert!(i2.btc.is_empty());
+    }
+
+    /// One code, one offer: an offer whose code an offer or swap on the board already has
+    /// is not listed, in capitals or not, so a shared code always finds the offer it named.
+    #[test]
+    fn an_offer_code_belongs_to_the_first_offer_that_has_it() {
+        let mut i = Inner::default();
+        let first = "7f3a92d011bc00000000000000000001";
+        assert_eq!(
+            i.list(offer(first, Side::BuyGnr), None, at("addr1"), T),
+            Ok(())
+        );
+        for copy in [
+            "7f3a92d011bcffffffffffffffffffff",
+            "7F3A92D011BCffffffffffffffffffff",
+        ] {
+            assert!(
+                i.list(offer(copy, Side::BuyGnr), None, at("addr2"), T)
+                    .is_err(),
+                "{copy}"
+            );
+        }
+        // Also while the first offer is in progress.
+        i.start(first, T);
+        assert_eq!(
+            i.list(
+                offer("7f3a92d011bc0000000000000000ffff", Side::BuyGnr),
+                None,
+                at("addr3"),
+                T
+            ),
+            Err(CODE_TAKEN)
+        );
+        assert_eq!(
+            i.list(
+                offer("7f3a92d011bd0000000000000000ffff", Side::BuyGnr),
+                None,
+                at("addr3"),
+                T
+            ),
+            Ok(())
+        );
+        assert_eq!(i.offers.len(), 1);
     }
 
     /// The one way onto the board: a sell offer with its proven GNR, a buy offer with its

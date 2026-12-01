@@ -3,6 +3,7 @@
 mod guard;
 mod history;
 mod mempool;
+mod netmap;
 mod node;
 mod rpc;
 mod stats;

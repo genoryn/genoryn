@@ -241,6 +241,8 @@ in its own window. Keys, scanning and proving never leave your computer.
 | **Tokens** | Quantum tokens: planned for a future release (the tab explains them and turns on by itself once the network activates them) |
 | **Mining** | Automatic, NVIDIA (CUDA), AMD / Intel (OpenCL) or CPU with a CPU cap; hashrate, share of the network, expected GNR per day, shares, accruing rewards, payouts, the miner's error if it stops, and the mining and price calculator |
 | **Network** | Charts of hashrate, supply, difficulty, issuance, block time, shares and transactions per block (1 hour to all time), block finders, peers, and the connection mode |
+| **Network map** | The network live in 3D: the latest block, the miners of the last hour, the addresses it paid and the nodes, about a minute late, with a console of what happens. This wallet and your mining address are bright green. Small on the Wallet page and on the Mining page with the most active miners |
+| **Talks** | The live #General chat of Genoryn Talks, to read without an account. To write, the wallet is linked with a code you confirm on genoryn.io; the link can only write in the chat and has nothing to do with the wallet or its coins |
 | **Console** | A terminal for the chain and the wallet, as in Bitcoin's wallet: completion as you type, the most used commands one click away, and the node it asks named at the top. The chain (`getblockchaininfo`, `getblock`, `gettransaction`, `getpeerinfo`, `validateaddress`, ...) and the open wallet (`getbalance`, `getaddress`, `listtransactions`). It only reads: no command can send, reveal a phrase or key, or change a setting |
 | **Security** | Change a wallet's password, lock wallets, and **delete a wallet** from this computer (with its password; refused while a swap or an offer of it is open; keep a copy or erase it for good) |
 | **About** | Version, update check, automatic updates, what the wallet does, Genoryn Talks (the forum and live chat), and the security audits |
@@ -649,6 +651,11 @@ and swaps exactly that amount.
 | Time | About 10 to 20 minutes for a small part, mostly the bitcoin confirmation |
 | Older versions | See Quick Swap offers as ordinary offers and can take them whole. No change to the rules of the chain |
 
+
+**Offer codes (1.0.63).** Every offer has a code, such as `GNR-7F3A-92D0-11BC` (the first 12
+hexadecimal digits of its id), and a link to share, `genoryn.io/market#offer=7f3a92d011bc`.
+Paste either into *Find an offer by its code* in the Market, in the wallet or on genoryn.io, and
+the offer opens. A code only finds an offer; what you take is what the offer itself shows.
 ## Market price
 
 The GNR price shown by the wallet and genoryn.io is the board's market price and nothing else:
@@ -836,12 +843,12 @@ prices in sat per GNR.
 
 | Group | Endpoints |
 |---|---|
-| Chain | `GET /v1/info` · `/v1/supply` · `/v1/stats?range=…` · `/v1/blocks` · `/v1/block/{height\|hash}` · `/v1/header/{h}` · `/v1/rawblock/{h}` · `/v1/peers` |
+| Chain | `GET /v1/info` · `/v1/supply` · `/v1/stats?range=…` · `/v1/blocks` · `/v1/block/{height\|hash}` · `/v1/header/{h}` · `/v1/rawblock/{h}` · `/v1/peers` · `/v1/netmap` (the network map, once a minute) |
 | Transactions | `GET /v1/tx/{txid}` · `POST /v1/tx` · `GET /v1/mempool` · `/v1/fee` · `/v1/rawtx/{txid}` · `/v1/nullifier/{hex}` · `POST /v1/verify-payment` |
 | Light wallets | `GET /v1/compact` · `/v1/frontier/{h}` · `/v1/subtree/{chunk}` · `/v1/witness/{pos}` · `/v1/mmrproof` · `/v1/flyclient` |
 | Addresses | `GET /v1/validate/{address}` · `POST /v1/address` · `GET /v1/address/{short}` · `/v1/address-info/{address}` |
 | Mining | `POST /v1/mining/template` · `POST /v1/mining/submit` · `GET /v1/miner/{address}` · `/v1/shares` |
-| Swap board | `GET/POST /v1/swap/offers` · `POST /v1/swap/offers/cancel` · `/v1/swap/offers/ping` · `/v1/swap/progress` · `/v1/swap/inbox` · `GET /v1/swap/inbox/{id}` · `POST /v1/swap/trade` · `GET /v1/swap/market` · `GET /v1/swap/history` (pages of every completed swap) · `GET /v1/swap/history/summary` |
+| Swap board | `GET/POST /v1/swap/offers` · `POST /v1/swap/offers/cancel` · `/v1/swap/offers/ping` · `/v1/swap/progress` · `/v1/swap/inbox` · `GET /v1/swap/inbox/{id}` · `POST /v1/swap/trade` · `GET /v1/swap/offer/{code}` (find an offer by its code) · `GET /v1/swap/market` · `GET /v1/swap/history` (pages of every completed swap) · `GET /v1/swap/history/summary` |
 | JSON-RPC 2.0 | `POST /rpc`: `getinfo`, `getblockcount`, `getbestblockhash`, `getblockhash`, `getblock`, `getblockheader`, `gettransaction`, `sendrawtransaction`, `getmempoolinfo`, `getpeerinfo`, `getnetworkhashps`, `getsupply`, `validateaddress`, `resolveaddress`, `getblocktemplate`, `submitwork` |
 | WebSocket | `wss://genoryn.io/v1/ws`: node info, then `{"type":"block",…}` and `{"type":"tx",…}` events |
 
@@ -929,6 +936,13 @@ withdrawal is disputed. Guides: [docs/integration](docs/integration).
 
 ## Security and audits
 
+* **1 December 2026, 1.0.63 audit** ([full report](docs/audit/2026-12-01-system-audit-1.0.63.md),
+  [summary on genoryn.io](https://genoryn.io/audits)): three reviewers covered everything 1.0.63
+  adds: the network map and offer codes in the node, Genoryn Talks with signing a wallet in to
+  the chat and the link filter, and the wallet and website. Nothing touches the chain or a
+  wallet's keys. 26 findings, none critical or high, are fixed in 1.0.63 and Talks 1.2; among
+  them, an offer's code now belongs to the first offer that has it, and a wallet's chat code is
+  always typed by the member, never filled in from a link.
 * **26 November 2026, 1.0.53 audit** ([full report](docs/audit/2026-11-26-system-audit-1.0.53.md),
   [summary on genoryn.io](https://genoryn.io/audits)): four reviewers covered the swaps with
   bitcoin, the node and its network, the desktop wallet, and cryptography with the light client.
@@ -1071,9 +1085,10 @@ genoryn.io itself:
 
 - **Boards** for development, mining, wallets and nodes, atomic swaps and the market, quantum
   security and cryptography, ideas, and boards by language, with announcements from Zarazi Sokani.
-- **Live chat** like a messenger: rooms by theme (General, Mining, Swaps & Market, Development)
-  with what is new in each, messages with their authors' pictures, answers shown with what they
-  answer, members named with `@`, and who is in the room right now.
+- **Live chat** like a messenger, in one room, #General, for anything Genoryn Krypton: messages
+  with their authors' pictures, answers shown with what they answer, members named with `@`, and
+  who is in the room right now. It is in the wallet too (Talks): anyone reads it, and a wallet
+  linked with a code confirmed on the site writes in it; the link can do nothing else.
 - **A picture for every member**, drawn by the server from the account (monochrome, one of eight
   to pick). Nothing is uploaded.
 - **Notifications**: a bell tells you when someone answers you, names you, or posts in a topic
@@ -1082,8 +1097,10 @@ genoryn.io itself:
   one place at the top of the rooms; his messages carry a *Creator* badge wherever they appear.
 - **Ranks and merit** as on the oldest Bitcoin forum: good posts earn merit, and merit and
   activity raise a member from Newbie to Legendary.
-- **No advertising**: links to other sites, contact details, promotions and referral codes are
-  blocked by themselves. Signing up takes a name and a password: no e-mail, no phone number.
+- **No links at all, no advertising**: a link of any kind, to any site, also written apart or
+  spelled out, is never posted, so nobody is led away to a scam. Contact details, promotions and
+  referral codes are blocked too, and flooding the chat mutes the writer for a while. Signing up
+  takes a name and a password: no e-mail, no phone number.
 
 Nobody on Talks will ever need your recovery phrase, your password or your wallet file. Bugs and
 feature requests still belong in [GitHub issues](https://github.com/genoryn/genoryn/issues/new/choose);

@@ -26,6 +26,7 @@
  "6377a06e81": "Evet, tıpkı GNR gibi: token, miktar, gönderici ve alıcı bir sıfır bilgi kanıtıyla gizlenecek. Yalnızca tokenlerin oluşturulması ve yok edilmesi herkese açık olacak.",
  "377ed0c796": "Hayır. Hiçbir ihraççı token alamayacak, bakiyeleri göremeyecek veya tek bir sahibin varlıklarını donduramayacak; bir ihraççının yapabileceği her şey token var olmadan önce beyan edilecek.",
  "c914a0c430": "Hayır. Cüzdanınızı güncel tutun; Tokenler sekmesi, tokenler etkinleştirildiğinde kendiliğinden açılır.",
+ "b00c4de14b": "Genoryn Krypton 1.0.63: 3B canlı ağ, teklif kodları ve cüzdanda Genoryn Talks",
  "31bab5e1db": "Genoryn Krypton 1.0.62: Bir cüzdan kapalıyken bile takas tamamlanır",
  "60470f55bf": "Genoryn Krypton 1.0.61: Saatlerce süren bir ağ bölünmesi kendiliğinden düzelir",
  "698db439ad": "Genoryn Krypton 1.0.60: Farklı dallardaki düğümler, aynı yükseklikte olsalar bile hemen uzlaşır",
@@ -43,6 +44,5 @@
  "31285111a0": "Genoryn Krypton 1.0.48: Quick Swap piyasa fiyatına yakın kalır ve bir takas dalgası fiyatı sıçratamaz",
  "5571f9479e": "Genoryn Krypton 1.0.47: Cüzdan ve genoryn.io on dilde, madencilik rigleri için Hive OS",
  "6fcd32855d": "Genoryn Krypton 1.0.46: Quick Swap: istediğiniz miktarda GNR'yi tek tıkla alın veya satın",
- "93a46c858e": "Genoryn Krypton 1.0.45: Eski 24 kelimelik kurtarma ifadeleri, insanların yazdığı şekliyle geri yüklenir",
- "0e9d7447da": "Genoryn Krypton 1.0.44: Cüzdanda bir konsol, piyasayı takip eden teklifler, gerçekten ödenmiş bitcoine dayanan bir piyasa fiyatı"
+ "93a46c858e": "Genoryn Krypton 1.0.45: Eski 24 kelimelik kurtarma ifadeleri, insanların yazdığı şekliyle geri yüklenir"
 }

@@ -260,6 +260,20 @@
     put("[data-mk-ask]", mk.best_ask ? sat(mk.best_ask) : "—");
     put("[data-mk-bid]", mk.best_bid ? sat(mk.best_bid) : "—");
     put("[data-mk-last]", mk.last_price ? sat(mk.last_price) : T("no swap yet"));
+    // What you can sell at right now (the best buy offer) and buy at (the best sell offer),
+    // and the last swap: its price and what changed hands, in bitcoin and in dollars.
+    put("[data-mk-bid-full]", mk.best_bid ? sat(mk.best_bid) + dollars(mk.best_bid) : "—");
+    put("[data-mk-ask-full]", mk.best_ask ? sat(mk.best_ask) + dollars(mk.best_ask) : "—");
+    put("[data-mk-bid-amt]", mk.bids ? Tn(mk.bids, "{n} buy offer", "{n} buy offers") : T("no buy offer yet"));
+    put("[data-mk-ask-amt]", mk.asks ? Tn(mk.asks, "{n} sell offer", "{n} sell offers") : T("no sell offer yet"));
+    var lastAt = function (x) { return (x.claim && x.claim.time) || x.at || 0; };
+    var last = (gk.mkRecent || []).slice().sort(function (a, b) { return lastAt(b) - lastAt(a); })[0];
+    var lp = last ? Number(last.price) || 0 : mk.last_price;
+    put("[data-mk-last-full]", lp ? sat(lp) + dollars(lp) : T("no swap yet"));
+    if (last) {
+      var sv = (Number(last.sats) || 0) / 1e8, uv = btc ? sv * btc : null;
+      put("[data-mk-last-amt]", T("{gnr} GNR for {btc} BTC", { gnr: GKI18N.num((Number(last.gnr) || 0) / 1e8, { maximumFractionDigits: 2 }), btc: GKI18N.num(sv, { maximumFractionDigits: 8 }) }) + (uv != null ? " ≈ " + GKValue.usd(uv) : ""));
+    } else put("[data-mk-last-amt]", "");
     put("[data-mk-swaps]", T("{done} done · {running} in progress", { done: GKI18N.num(mk.trades || 0), running: GKI18N.num(mk.pending || 0) }));
     put("[data-mk-usd]", usd != null ? GKValue.usd(usd) : mk.price ? sat(mk.price) : T("no swaps yet"));
     put("[data-mk-sat]", mk.price ? T("{price} per GNR", { price: sat(mk.price) }) : T("be the first to make an offer"));
@@ -341,6 +355,21 @@
         "</li>";
     }).join("") : "<li class=\"hs-empty muted\">" + e(T("No completed swaps yet.")) + "</li>";
   };
+  // Home: the network map, small and live (genoryn.io/network-map has it whole).
+  var homeMap = document.getElementById("homeMap");
+  if (homeMap && window.GKNetMap) {
+    var hm = GKNetMap.mount(homeMap, { mini: true, labels: false, me: { nodeLabel: "genoryn.io" }, aria: T("Live map of the Genoryn network") });
+    var loadMap = function () {
+      gk.api("/v1/netmap").then(function (d) {
+        hm.update(d);
+        var n = document.getElementById("homeMapN"), t = document.getElementById("homeMapT");
+        if (n) n.textContent = Tn(d.peers_total || 0, "{n} node", "{n} nodes") + " · " + Tn(d.miners_total || 0, "{n} miner", "{n} miners");
+        if (t) t.textContent = d.tip ? Tn(d.tip.payouts_total || 0, "block {h} paid {n} address", "block {h} paid {n} addresses", { h: GKI18N.num(d.tip.height) }) : "";
+      }).catch(function () {});
+    };
+    loadMap();
+    setInterval(function () { if (!document.hidden) loadMap(); }, 60000);
+  }
   if (document.querySelector("[data-mk-usd], [data-main], [data-mk-price]")) {
     var loadMarket = function () {
       var info = gk.api("/v1/info").catch(function () { return null; });

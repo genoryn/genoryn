@@ -33,6 +33,7 @@ mod console;
 mod i18n;
 mod proxy;
 mod swaps;
+mod talks;
 mod trades;
 mod update;
 mod vault;
@@ -185,9 +186,9 @@ pub(crate) enum UiCmd {
 type UiHook = Box<dyn Fn(UiCmd) -> bool + Send + Sync>;
 
 /// The sections a window can be opened for: the page's tabs.
-const WINDOW_TABS: [&str; 14] = [
+const WINDOW_TABS: [&str; 16] = [
     "wallet", "history", "swap", "market", "publish", "swaps", "trades", "coins", "mining",
-    "network", "settings", "console", "security", "about",
+    "network", "netmap", "talks", "settings", "console", "security", "about",
 ];
 
 /// Where a window was, so that it opens there again: its outer position and inner size
@@ -1632,6 +1633,54 @@ async fn chain_info(
     }
 }
 
+/// The network map from the first data source, with what marks this wallet on it: the first
+/// digits of its owner (as the map names miners and paid addresses) and the node it reads
+/// from. Both stay on this computer; the node is asked for nothing about this wallet.
+async fn netmap(State(app): S, h: HeaderMap) -> Response {
+    if let Err(x) = check(&app, &h) {
+        return x;
+    }
+    let a = app.clone();
+    match blocking(move || {
+        let url = {
+            let s = a.settings.lock().clone();
+            if s.mode == "full" {
+                a.local_node()
+            } else {
+                s.nodes
+                    .first()
+                    .cloned()
+                    .unwrap_or_else(|| PUBLIC_NODE.to_string())
+            }
+        };
+        let c = a
+            .sources()?
+            .into_iter()
+            .next()
+            .context("no node configured")?;
+        let mut v = c.netmap().map_err(|_| {
+            anyhow!("this node does not draw the network map yet (it needs version 1.0.63)")
+        })?;
+        let owner = a
+            .wallet
+            .try_lock_for(std::time::Duration::from_secs(2))
+            .and_then(|g| {
+                g.as_ref().map(|w| {
+                    hex::encode(krypton_crypto::field::digest_to_bytes(&w.address().owner))[..12]
+                        .to_string()
+                })
+            });
+        anyhow::ensure!(v.is_object(), "not a network map");
+        v["me"] = json!({"owner": owner, "node_label": a.node_label(&url)});
+        Ok::<_, anyhow::Error>(v)
+    })
+    .await
+    {
+        Ok(v) => Json(v).into_response(),
+        Err(e) => err(e),
+    }
+}
+
 /// Where the active wallet's short address resolves (cached for ten minutes).
 async fn published(State(app): S, h: HeaderMap) -> Response {
     if let Err(x) = check_open(&app, &h) {
@@ -2801,6 +2850,14 @@ async fn serve(
         .route("/api/update/check", post(check_update))
         .route("/api/update/auto", post(auto_update))
         .route("/api/chain", get(chain_info))
+        .route("/api/netmap", get(netmap))
+        .route("/api/talks", get(talks::state))
+        .route("/api/talks/feed", get(talks::feed))
+        .route("/api/talks/start", post(talks::start))
+        .route("/api/talks/poll", post(talks::poll))
+        .route("/api/talks/open", post(talks::reopen))
+        .route("/api/talks/send", post(talks::send))
+        .route("/api/talks/signout", post(talks::signout))
         .route("/api/update", post(install_update))
         .route("/api/verify-proof", post(verify_proof))
         .route("/api/swaps", get(swaps::list))

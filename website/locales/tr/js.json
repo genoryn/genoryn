@@ -28,6 +28,9 @@
  "7360388ba4": "Piyasa derinliği",
  "7fa43eaab4": "henüz takas yok",
  "b1044df319": "henüz takas yok",
+ "cba68bc00e": "henüz alış teklifi yok",
+ "f25bcbef75": "henüz satış teklifi yok",
+ "c6293c99ba": "{btc} BTC karşılığında {gnr} GNR",
  "e902d132ca": "{done} tamamlandı · {running} sürüyor",
  "e447e548d1": "GNR başına {price}",
  "66faaac11f": "ilk teklifi siz verin",
@@ -47,6 +50,7 @@
  "a634606cba": "Takaslar, 24 sa",
  "34540bb7b0": "Bildirildi",
  "7bb6a93903": "Henüz tamamlanan takas yok.",
+ "db9f2d62dd": "Genoryn ağının canlı haritası",
  "96992f05dd": "şu anda blok başına rakam yok",
  "ec4d862fdf": "{a} ile {b} arası bloklar",
  "692d71f893": "ortalama {n}",
@@ -58,6 +62,14 @@
  "c002fa6699": "Ana ağ yayında · blok {h}",
  "bb71a4a58c": "Test ağı yayında · blok {h}",
  "f1d87efb64": "Ağ durumu alınamıyor",
+ "0a6801b507": {
+  "one": "{n} alış teklifi",
+  "other": "{n} alış teklifi"
+ },
+ "c92ce4e982": {
+  "one": "{n} satış teklifi",
+  "other": "{n} satış teklifi"
+ },
  "b0cffb0ac1": {
   "one": "tamamlanan {n} takasın ortalaması",
   "other": "tamamlanan {n} takasın ortalaması"
@@ -65,6 +77,18 @@
  "18c80a2d0a": {
   "one": "{n} gün",
   "other": "{n} gün"
+ },
+ "437c4c4f73": {
+  "one": "{n} düğüm",
+  "other": "{n} düğüm"
+ },
+ "8e1b6137b0": {
+  "one": "{n} madenci",
+  "other": "{n} madenci"
+ },
+ "f782836e25": {
+  "one": "blok {h}, {n} adrese ödeme yaptı",
+  "other": "blok {h}, {n} adrese ödeme yaptı"
  },
  "2912967a35": {
   "one": "{n} adres",
@@ -207,6 +231,28 @@
  "91647badc3": "1 yıl",
  "d4056c9c4e": "Piyasa fiyatından %25'ten fazla uzak: Quick Swap onu asla almaz ve takasa hazır sayılmaz",
  "b0c6a6075a": "piyasadan uzak",
+ "34c71c776b": "Paylaşmak için bu teklifin kodunu kopyalayın",
+ "b484256dba": "Bu koda sahip birden fazla teklif var",
+ "2237c3d381": "Birden fazla teklif eşleşiyor. Biri bir kodu kopyalıyor olabilir: bir teklifi yalnızca kimliğinin tamamını içeren bir bağlantıdan alın ya da miktarı ve fiyatı, teklif sahibinin size söyledikleriyle karşılaştırın.",
+ "b92ae7501a": "{gnr} GNR satıyor",
+ "b985b0162f": "{gnr} GNR alıyor",
+ "c54fe316f1": "Panoda değil",
+ "2a9e75708a": "Bu teklifin bir takası zaten sürüyor: biri onu aldı.",
+ "5135870973": "Panodaki hiçbir teklif bu koda sahip değil. Alınmış, iptal edilmiş ya da süresi dolmuş olabilir veya kod yanlış yazılmıştır.",
+ "340f463033": "Kod",
+ "ca15ebc05a": "Karşılığında",
+ "fe753ffb9b": "Ödüyor",
+ "0e800e235d": "GNR başına fiyat",
+ "804a248f93": "piyasaya göre",
+ "bf1366396a": "Karşılık",
+ "d526e332ea": "GNR'si kanıtlandı",
+ "bf23a6eeae": "bitcoini yatırıldı",
+ "287f49559f": "Teklif sahibi",
+ "8e2c7ac508": "çevrimdışı",
+ "f6fc84c9f2": "çevrimiçi",
+ "61901467e7": "Bu fiyat piyasa fiyatından %25'ten fazla uzak. Teklifi almadan önce kontrol edin.",
+ "75a20e9b0a": "Almak için cüzdanı açın: Piyasa, Teklifi koduyla bul; ardından kodu yapıştırın. Cüzdan parolanızı ister ve herhangi bir şey kilitlenmeden veya ödenmeden önce her kuralı yeniden gösterir.",
+ "5e223d0731": "Bu bir teklif kodu değil; teklif kodu GNR-7F3A-92D0-11BC gibi görünür",
  "7365075e93": "Teklif sahibi çevrimdışı: teklif sahibinin cüzdanı geri gelene kadar alınamaz",
  "bc79e086c0": "Teklif sahibi çevrimiçi: takas saniyeler içinde başlar",
  "09247d9fe7": "Quick Swap: herkes herhangi bir kısmını tek tıkla takas edebilir",
@@ -310,14 +356,6 @@
   "one": "{n} takas",
   "other": "{n} takas"
  },
- "c92ce4e982": {
-  "one": "{n} satış teklifi",
-  "other": "{n} satış teklifi"
- },
- "0a6801b507": {
-  "one": "{n} alış teklifi",
-  "other": "{n} alış teklifi"
- },
  "9f108be4d8": {
   "one": "{n} piyasadan uzak, dışarıda bırakıldı",
   "other": "{n} piyasadan uzak, dışarıda bırakıldı"
@@ -414,6 +452,45 @@
  "595d8acf3b": {
   "one": "{n} share (bir sonraki blokla hesaba yazılır)",
   "other": "{n} share (bir sonraki blokla hesaba yazılır)"
+ },
+ "0fb9374f32": "en son görüldüğü blok: {h}",
+ "2f64baa363": "En son blok tarafından ödendi",
+ "e93372533f": "Düğüm",
+ "cc870740f2": "{h} numaralı blokta",
+ "0798d96b11": "genoryn.io'ya bağlı",
+ "d6f0bd24ae": "genoryn.io ona bağlı",
+ "8cb57dc2d8": "{n} tanesi en son sürümde",
+ "3d9fa3d650": "son {n} blokta",
+ "fd77e4a350": "Son bir saatte madenci yok.",
+ "c00e66b8b5": "Düğüm yanıt vermedi; bir dakika içinde yeniden denenecek.",
+ "98f67bc297": "canlı · sonraki güncelleme {n} sn içinde",
+ "988d93fb4e": {
+  "one": "{n} blok bulundu",
+  "other": "{n} blok bulundu"
+ },
+ "458b376d55": {
+  "one": "{n} düğüm bağlı",
+  "other": "{n} düğüm bağlı"
+ },
+ "fb91d4d93b": {
+  "one": "{n} adrese ödeme yaptı",
+  "other": "{n} adrese ödeme yaptı"
+ },
+ "fa0e052cd0": {
+  "one": "{n} madenci share gönderdi",
+  "other": "{n} madenci share gönderdi"
+ },
+ "7fab903e06": {
+  "one": "adres",
+  "other": "adres"
+ },
+ "7e2379a8f2": {
+  "one": "{n} blok",
+  "other": "{n} blok"
+ },
+ "24b5d48d6f": {
+  "one": "{n} ödeme",
+  "other": "{n} ödeme"
  },
  "6497e4b3d7": "hiçbir zaman",
  "fcae70b5e3": "Şimdi ({year})",

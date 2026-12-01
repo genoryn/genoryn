@@ -28,6 +28,9 @@
  "7360388ba4": "Profondeur du marché",
  "7fa43eaab4": "aucun échange pour l'instant",
  "b1044df319": "aucun échange pour l'instant",
+ "cba68bc00e": "aucune offre d'achat pour l'instant",
+ "f25bcbef75": "aucune offre de vente pour l'instant",
+ "c6293c99ba": "{gnr} GNR pour {btc} BTC",
  "e902d132ca": "{done} terminés · {running} en cours",
  "e447e548d1": "{price} par GNR",
  "66faaac11f": "soyez le premier à faire une offre",
@@ -47,6 +50,7 @@
  "a634606cba": "Échanges, 24 h",
  "34540bb7b0": "Signalé",
  "7bb6a93903": "Aucun échange conclu pour l'instant.",
+ "db9f2d62dd": "Carte en direct du réseau Genoryn",
  "96992f05dd": "pas de chiffre par bloc pour le moment",
  "ec4d862fdf": "blocs {a} à {b}",
  "692d71f893": "moyenne {n}",
@@ -58,6 +62,16 @@
  "c002fa6699": "Le mainnet est en ligne · bloc {h}",
  "bb71a4a58c": "Le testnet est en ligne · bloc {h}",
  "f1d87efb64": "État du réseau indisponible",
+ "0a6801b507": {
+  "one": "{n} offre d'achat",
+  "many": "{n} d'offres d'achat",
+  "other": "{n} offres d'achat"
+ },
+ "c92ce4e982": {
+  "one": "{n} offre de vente",
+  "many": "{n} d'offres de vente",
+  "other": "{n} offres de vente"
+ },
  "b0cffb0ac1": {
   "one": "moyenne de {n} échange conclu",
   "many": "moyenne de {n} d'échanges conclus",
@@ -67,6 +81,21 @@
   "one": "{n} jour",
   "many": "{n} de jours",
   "other": "{n} jours"
+ },
+ "437c4c4f73": {
+  "one": "{n} nœud",
+  "many": "{n} de nœuds",
+  "other": "{n} nœuds"
+ },
+ "8e1b6137b0": {
+  "one": "{n} mineur",
+  "many": "{n} de mineurs",
+  "other": "{n} mineurs"
+ },
+ "f782836e25": {
+  "one": "le bloc {h} a payé {n} adresse",
+  "many": "le bloc {h} a payé {n} d'adresses",
+  "other": "le bloc {h} a payé {n} adresses"
  },
  "2912967a35": {
   "one": "{n} adresse",
@@ -215,6 +244,28 @@
  "91647badc3": "1 an",
  "d4056c9c4e": "À plus de 25 % du prix du marché : Quick Swap ne la prend jamais, et elle n'est pas comptée comme prête à l'échange",
  "b0c6a6075a": "loin du marché",
+ "34c71c776b": "Copier le code de cette offre pour la partager",
+ "b484256dba": "Plusieurs offres ont ce code",
+ "2237c3d381": "Plus d'une offre correspond. Quelqu'un copie peut-être un code : ne prenez une offre qu'à partir d'un lien contenant son identifiant complet, ou comparez le montant et le prix avec ce que son créateur vous a indiqué.",
+ "b92ae7501a": "Vend {gnr} GNR",
+ "b985b0162f": "Achète {gnr} GNR",
+ "c54fe316f1": "Pas sur le tableau",
+ "2a9e75708a": "Un échange de cette offre est déjà en cours : quelqu'un l'a prise.",
+ "5135870973": "Aucune offre du tableau n'a ce code. Elle a peut-être été prise, annulée ou a expiré, ou le code est mal saisi.",
+ "340f463033": "Code",
+ "ca15ebc05a": "Contre",
+ "fe753ffb9b": "Paie",
+ "0e800e235d": "Prix par GNR",
+ "804a248f93": "vs marché",
+ "bf1366396a": "Garantie",
+ "d526e332ea": "ses GNR sont prouvés",
+ "bf23a6eeae": "ses bitcoins sont déposés",
+ "287f49559f": "Créateur",
+ "8e2c7ac508": "hors ligne",
+ "f6fc84c9f2": "en ligne",
+ "61901467e7": "Ce prix s'écarte de plus de 25 % du prix du marché. Vérifiez-le avant de prendre l'offre.",
+ "75a20e9b0a": "Pour la prendre, ouvrez le portefeuille : Marché, Trouver une offre par son code, et collez le code. Le portefeuille demande votre mot de passe et rappelle chaque règle avant que quoi que ce soit ne soit verrouillé ou payé.",
+ "5e223d0731": "Ce n'est pas un code d'offre : il ressemble à GNR-7F3A-92D0-11BC",
  "7365075e93": "Créateur hors ligne : l'offre ne peut pas être prise tant que son portefeuille n'est pas de retour",
  "bc79e086c0": "Créateur en ligne : l'échange démarre en quelques secondes",
  "09247d9fe7": "Quick Swap : n'importe qui peut en échanger n'importe quelle partie, en un clic",
@@ -323,16 +374,6 @@
   "many": "{n} d'échanges",
   "other": "{n} échanges"
  },
- "c92ce4e982": {
-  "one": "{n} offre de vente",
-  "many": "{n} d'offres de vente",
-  "other": "{n} offres de vente"
- },
- "0a6801b507": {
-  "one": "{n} offre d'achat",
-  "many": "{n} d'offres d'achat",
-  "other": "{n} offres d'achat"
- },
  "9f108be4d8": {
   "one": "{n} loin du marché, laissée de côté",
   "many": "{n} loin du marché, laissées de côté",
@@ -434,6 +475,52 @@
   "one": "{n} share (crédité par le prochain bloc)",
   "many": "{n} de shares (crédités par le prochain bloc)",
   "other": "{n} shares (crédités par le prochain bloc)"
+ },
+ "0fb9374f32": "vu pour la dernière fois dans le bloc {h}",
+ "2f64baa363": "Payé par le dernier bloc",
+ "e93372533f": "Nœud",
+ "cc870740f2": "au bloc {h}",
+ "0798d96b11": "connecté à genoryn.io",
+ "d6f0bd24ae": "genoryn.io s'y est connecté",
+ "8cb57dc2d8": "{n} sur la dernière version",
+ "3d9fa3d650": "dans les {n} derniers blocs",
+ "fd77e4a350": "Aucun mineur dans la dernière heure.",
+ "c00e66b8b5": "Le nœud n'a pas répondu ; nouvel essai dans une minute.",
+ "98f67bc297": "en direct · prochaine mise à jour dans {n} s",
+ "988d93fb4e": {
+  "one": "{n} bloc trouvé",
+  "many": "{n} de blocs trouvés",
+  "other": "{n} blocs trouvés"
+ },
+ "458b376d55": {
+  "one": "{n} nœud connecté",
+  "many": "{n} de nœuds connectés",
+  "other": "{n} nœuds connectés"
+ },
+ "fb91d4d93b": {
+  "one": "a payé {n} adresse",
+  "many": "a payé {n} d'adresses",
+  "other": "a payé {n} adresses"
+ },
+ "fa0e052cd0": {
+  "one": "{n} mineur a envoyé des shares",
+  "many": "{n} de mineurs ont envoyé des shares",
+  "other": "{n} mineurs ont envoyé des shares"
+ },
+ "7fab903e06": {
+  "one": "adresse",
+  "many": "adresses",
+  "other": "adresses"
+ },
+ "7e2379a8f2": {
+  "one": "{n} bloc",
+  "many": "{n} de blocs",
+  "other": "{n} blocs"
+ },
+ "24b5d48d6f": {
+  "one": "{n} paiement",
+  "many": "{n} de paiements",
+  "other": "{n} paiements"
  },
  "6497e4b3d7": "jamais",
  "fcae70b5e3": "Maintenant ({year})",

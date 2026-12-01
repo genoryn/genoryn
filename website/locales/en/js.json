@@ -27,6 +27,9 @@
  "7360388ba4": "Market depth",
  "7fa43eaab4": "no swaps yet",
  "b1044df319": "no swap yet",
+ "cba68bc00e": "no buy offer yet",
+ "f25bcbef75": "no sell offer yet",
+ "c6293c99ba": "{gnr} GNR for {btc} BTC",
  "e902d132ca": "{done} done · {running} in progress",
  "e447e548d1": "{price} per GNR",
  "66faaac11f": "be the first to make an offer",
@@ -46,6 +49,7 @@
  "a634606cba": "Swaps, 24 h",
  "34540bb7b0": "Reported",
  "7bb6a93903": "No completed swaps yet.",
+ "db9f2d62dd": "Live map of the Genoryn network",
  "96992f05dd": "no figure per block right now",
  "ec4d862fdf": "blocks {a} to {b}",
  "692d71f893": "average {n}",
@@ -57,6 +61,14 @@
  "c002fa6699": "Mainnet is live · block {h}",
  "bb71a4a58c": "Testnet is live · block {h}",
  "f1d87efb64": "Network status unavailable",
+ "0a6801b507": {
+  "one": "{n} buy offer",
+  "other": "{n} buy offers"
+ },
+ "c92ce4e982": {
+  "one": "{n} sell offer",
+  "other": "{n} sell offers"
+ },
  "b0cffb0ac1": {
   "one": "average of {n} completed swap",
   "other": "average of {n} completed swaps"
@@ -64,6 +76,18 @@
  "18c80a2d0a": {
   "one": "{n} day",
   "other": "{n} days"
+ },
+ "437c4c4f73": {
+  "one": "{n} node",
+  "other": "{n} nodes"
+ },
+ "8e1b6137b0": {
+  "one": "{n} miner",
+  "other": "{n} miners"
+ },
+ "f782836e25": {
+  "one": "block {h} paid {n} address",
+  "other": "block {h} paid {n} addresses"
  },
  "2912967a35": {
   "one": "{n} address",
@@ -206,6 +230,28 @@
  "91647badc3": "1 year",
  "d4056c9c4e": "More than 25 % from the market price: Quick Swap never takes it, and it is not counted as ready to swap",
  "b0c6a6075a": "far from market",
+ "34c71c776b": "Copy this offer's code to share it",
+ "b484256dba": "Several offers have this code",
+ "2237c3d381": "More than one offer matches. Someone may be copying a code: take an offer only from a link with its whole id, or compare amount and price with what its maker told you.",
+ "b92ae7501a": "Sells {gnr} GNR",
+ "b985b0162f": "Buys {gnr} GNR",
+ "c54fe316f1": "Not on the board",
+ "2a9e75708a": "A swap of this offer is already running: someone took it.",
+ "5135870973": "No offer on the board has this code. It may have been taken, cancelled or expired, or the code is mistyped.",
+ "340f463033": "Code",
+ "ca15ebc05a": "For",
+ "fe753ffb9b": "Pays",
+ "0e800e235d": "Price per GNR",
+ "804a248f93": "vs market",
+ "bf1366396a": "Backing",
+ "d526e332ea": "its GNR is proven",
+ "bf23a6eeae": "its bitcoin is deposited",
+ "287f49559f": "Maker",
+ "8e2c7ac508": "offline",
+ "f6fc84c9f2": "online",
+ "61901467e7": "This price is more than 25 % from the market price. Check it before you take the offer.",
+ "75a20e9b0a": "To take it, open the wallet: Market, Find an offer by its code, and paste the code. The wallet asks for your password and shows every rule again before anything is locked or paid.",
+ "5e223d0731": "That is not an offer code: it looks like GNR-7F3A-92D0-11BC",
  "7365075e93": "Maker offline: it cannot be taken until the maker's wallet is back",
  "bc79e086c0": "Maker online: the swap starts within seconds",
  "09247d9fe7": "Quick Swap: anyone can swap any part of it, in one click",
@@ -309,14 +355,6 @@
   "one": "{n} swap",
   "other": "{n} swaps"
  },
- "c92ce4e982": {
-  "one": "{n} sell offer",
-  "other": "{n} sell offers"
- },
- "0a6801b507": {
-  "one": "{n} buy offer",
-  "other": "{n} buy offers"
- },
  "9f108be4d8": {
   "one": "{n} far from the market, left out",
   "other": "{n} far from the market, left out"
@@ -413,6 +451,45 @@
  "595d8acf3b": {
   "one": "{n} share (credited by the next block)",
   "other": "{n} shares (credited by the next block)"
+ },
+ "0fb9374f32": "last seen in block {h}",
+ "2f64baa363": "Paid by the latest block",
+ "e93372533f": "Node",
+ "cc870740f2": "at block {h}",
+ "0798d96b11": "connected to genoryn.io",
+ "d6f0bd24ae": "genoryn.io connected to it",
+ "8cb57dc2d8": "{n} on the latest version",
+ "3d9fa3d650": "in the last {n} blocks",
+ "fd77e4a350": "No miner in the last hour.",
+ "c00e66b8b5": "The node did not answer; trying again in a minute.",
+ "98f67bc297": "live · next update in {n} s",
+ "988d93fb4e": {
+  "one": "{n} block found",
+  "other": "{n} blocks found"
+ },
+ "458b376d55": {
+  "one": "{n} node connected",
+  "other": "{n} nodes connected"
+ },
+ "fb91d4d93b": {
+  "one": "paid {n} address",
+  "other": "paid {n} addresses"
+ },
+ "fa0e052cd0": {
+  "one": "{n} miner sent shares",
+  "other": "{n} miners sent shares"
+ },
+ "7fab903e06": {
+  "one": "address",
+  "other": "addresses"
+ },
+ "7e2379a8f2": {
+  "one": "{n} block",
+  "other": "{n} blocks"
+ },
+ "24b5d48d6f": {
+  "one": "{n} payout",
+  "other": "{n} payouts"
  },
  "6497e4b3d7": "never",
  "fcae70b5e3": "Now ({year})",

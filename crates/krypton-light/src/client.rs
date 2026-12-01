@@ -494,6 +494,23 @@ impl NodeClient {
     pub fn supply(&self) -> Result<serde_json::Value> {
         self.get("/v1/supply")?.json()
     }
+    /// The network map's snapshot (nodes from 1.0.63).
+    /// The network map (1.0.63). An honest node's is about 100 KB: more is refused.
+    pub fn netmap(&self) -> Result<serde_json::Value> {
+        let r = self
+            .http
+            .get(format!("{}/v1/netmap", self.base))
+            .send()
+            .context("GET /v1/netmap")?;
+        anyhow::ensure!(
+            r.status().is_success(),
+            "HTTP {}, /v1/netmap",
+            r.status().as_u16()
+        );
+        let v: serde_json::Value = serde_json::from_slice(&read_limited(r, 1 << 20)?)?;
+        anyhow::ensure!(v.is_object(), "not a network map");
+        Ok(v)
+    }
 
     /// Every Krypton coin on chain (summaries, as the node reports them).
     pub fn assets(&self) -> Result<serde_json::Value> {

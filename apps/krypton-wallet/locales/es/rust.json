@@ -174,6 +174,8 @@
  "050a4b73a5": "la billetera está ocupada sincronizando; inténtalo de nuevo en unos segundos",
  "7f07b910a0": "no se pudo publicar en ningún nodo ({1})",
  "c46f95764b": "solicitud desconocida",
+ "301411fef6": "este nodo aún no genera el mapa de la red (necesita la versión 1.0.63)",
+ "7d220c96ca": "no es un mapa de la red",
  "9be1a6aec1": "la billetera está ocupada; inténtalo de nuevo",
  "5ca568fafc": "error interno",
  "63714569a4": "no se pudo iniciar kryptond: {1}",

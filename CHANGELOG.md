@@ -4,6 +4,23 @@ Everything that changed in Genoryn Krypton, newest first. The same list, with a 
 [genoryn.io/updates](https://genoryn.io/updates). This file is written by `website/build.py` from
 `website/updates.py`; edit that file, not this one.
 
+## [1.0.63](https://github.com/genoryn/genoryn/releases/tag/v1.0.63) · 2026-12-01: The network live in 3D, offer codes, and Genoryn Talks in the wallet
+
+- No change to the rules of the chain: nodes and miners on older versions keep working with this one. Coins, wallets and offers carry over.
+
+### Added
+
+- The network map: the latest block, the miners of the last hour, the addresses the block paid and the nodes, live in 3D and about a minute late. On genoryn.io/network-map, small on the home page, and in the wallet: next to the Bitcoin balance, as a section of its own with a console of what happens, and on the Mining page with the most active miners. In the wallet, your own wallet and node are bright green; the website shows nobody's.
+- Nodes answer GET /v1/netmap: one snapshot a minute, the same for every visitor, with nodes named without their address.
+- Offer codes: every offer has a code like GNR-7F3A-92D0-11BC and a link to share. Paste a code into the Market, on the website or in the wallet, to find the offer. Nodes answer GET /v1/swap/offer/{code}.
+- The market shows what you can sell for right now (the best buy offer), what you can buy for right now (the best sell offer), and the last swap with its amounts, in dollars and in bitcoin.
+- Genoryn Talks in the wallet: the live #General chat, to read without an account. To write, link the wallet with a code you confirm on genoryn.io. The link can only write in the chat; it has nothing to do with the wallet or its coins.
+
+### Changed
+
+- Publishing an offer takes four clear steps, and the price and Quick Swap are chosen separately: ticking Quick Swap no longer switches on Follow the market.
+- Genoryn Talks: one chat room, #General, with every message of the old rooms in it. Links of any kind are never posted, also written apart, so nobody is led away to a scam. Flooding mutes the writer for a while. The forum's front page uses the whole screen.
+
 ## [1.0.62](https://github.com/genoryn/genoryn/releases/tag/v1.0.62) · 2026-11-30: A swap finishes even when a wallet is closed
 
 - No change to the rules of the chain: nodes and miners on older versions keep working with this one. Coins, wallets and offers carry over.

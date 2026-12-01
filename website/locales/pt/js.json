@@ -28,6 +28,9 @@
  "7360388ba4": "Profundidade de mercado",
  "7fa43eaab4": "nenhuma troca ainda",
  "b1044df319": "nenhuma troca ainda",
+ "cba68bc00e": "ainda não há oferta de compra",
+ "f25bcbef75": "ainda não há oferta de venda",
+ "c6293c99ba": "{gnr} GNR por {btc} BTC",
  "e902d132ca": "{done} concluídas · {running} em andamento",
  "e447e548d1": "{price} por GNR",
  "66faaac11f": "seja o primeiro a fazer uma oferta",
@@ -47,6 +50,7 @@
  "a634606cba": "Trocas, 24 h",
  "34540bb7b0": "Registrada",
  "7bb6a93903": "Ainda não há trocas concluídas.",
+ "db9f2d62dd": "Mapa ao vivo da rede Genoryn",
  "96992f05dd": "sem número por bloco no momento",
  "ec4d862fdf": "blocos {a} a {b}",
  "692d71f893": "média de {n}",
@@ -58,6 +62,16 @@
  "c002fa6699": "Mainnet no ar · bloco {h}",
  "bb71a4a58c": "Testnet no ar · bloco {h}",
  "f1d87efb64": "Status da rede indisponível",
+ "0a6801b507": {
+  "one": "{n} oferta de compra",
+  "many": "{n} ofertas de compra",
+  "other": "{n} ofertas de compra"
+ },
+ "c92ce4e982": {
+  "one": "{n} oferta de venda",
+  "many": "{n} ofertas de venda",
+  "other": "{n} ofertas de venda"
+ },
  "b0cffb0ac1": {
   "one": "média de {n} troca concluída",
   "many": "média de {n} trocas concluídas",
@@ -67,6 +81,21 @@
   "one": "{n} dia",
   "many": "{n} dias",
   "other": "{n} dias"
+ },
+ "437c4c4f73": {
+  "one": "{n} nó",
+  "many": "{n} nós",
+  "other": "{n} nós"
+ },
+ "8e1b6137b0": {
+  "one": "{n} minerador",
+  "many": "{n} mineradores",
+  "other": "{n} mineradores"
+ },
+ "f782836e25": {
+  "one": "o bloco {h} pagou {n} endereço",
+  "many": "o bloco {h} pagou {n} endereços",
+  "other": "o bloco {h} pagou {n} endereços"
  },
  "2912967a35": {
   "one": "{n} endereço",
@@ -215,6 +244,28 @@
  "91647badc3": "1 ano",
  "d4056c9c4e": "A mais de 25 % do preço de mercado: o Quick Swap nunca a usa, e ela não conta como pronta para troca",
  "b0c6a6075a": "longe do mercado",
+ "34c71c776b": "Copie o código desta oferta para compartilhá-la",
+ "b484256dba": "Várias ofertas têm este código",
+ "2237c3d381": "Mais de uma oferta corresponde. Alguém pode estar copiando um código: aceite uma oferta só a partir de um link com o id inteiro, ou compare o valor e o preço com o que o criador dela lhe disse.",
+ "b92ae7501a": "Vende {gnr} GNR",
+ "b985b0162f": "Compra {gnr} GNR",
+ "c54fe316f1": "Não está no quadro",
+ "2a9e75708a": "Uma troca desta oferta já está em andamento: alguém a aceitou.",
+ "5135870973": "Nenhuma oferta no quadro tem este código. Ela pode ter sido aceita ou cancelada, ou ter expirado, ou o código foi digitado errado.",
+ "340f463033": "Código",
+ "ca15ebc05a": "Por",
+ "fe753ffb9b": "Paga",
+ "0e800e235d": "Preço por GNR",
+ "804a248f93": "vs. mercado",
+ "bf1366396a": "Garantia",
+ "d526e332ea": "os GNR dela estão comprovados",
+ "bf23a6eeae": "o bitcoin dela está depositado",
+ "287f49559f": "Criador",
+ "8e2c7ac508": "offline",
+ "f6fc84c9f2": "online",
+ "61901467e7": "Este preço está a mais de 25 % do preço de mercado. Confira-o antes de aceitar a oferta.",
+ "75a20e9b0a": "Para aceitá-la, abra a carteira: Mercado, Encontrar uma oferta pelo código, e cole o código. A carteira pede a sua senha e mostra todas as regras de novo antes que qualquer coisa seja bloqueada ou paga.",
+ "5e223d0731": "Isso não é um código de oferta: um código se parece com GNR-7F3A-92D0-11BC",
  "7365075e93": "Ofertante offline: a oferta não pode ser aceita até a carteira do ofertante voltar",
  "bc79e086c0": "Ofertante online: a troca começa em segundos",
  "09247d9fe7": "Quick Swap: qualquer pessoa pode trocar qualquer parte dela, com um clique",
@@ -323,16 +374,6 @@
   "many": "{n} trocas",
   "other": "{n} trocas"
  },
- "c92ce4e982": {
-  "one": "{n} oferta de venda",
-  "many": "{n} ofertas de venda",
-  "other": "{n} ofertas de venda"
- },
- "0a6801b507": {
-  "one": "{n} oferta de compra",
-  "many": "{n} ofertas de compra",
-  "other": "{n} ofertas de compra"
- },
  "9f108be4d8": {
   "one": "{n} longe do mercado, deixada de fora",
   "many": "{n} longe do mercado, deixadas de fora",
@@ -434,6 +475,52 @@
   "one": "{n} share (creditado pelo próximo bloco)",
   "many": "{n} shares (creditados pelo próximo bloco)",
   "other": "{n} shares (creditados pelo próximo bloco)"
+ },
+ "0fb9374f32": "visto pela última vez no bloco {h}",
+ "2f64baa363": "Pago pelo bloco mais recente",
+ "e93372533f": "Nó",
+ "cc870740f2": "no bloco {h}",
+ "0798d96b11": "conectado a genoryn.io",
+ "d6f0bd24ae": "genoryn.io se conectou a ele",
+ "8cb57dc2d8": "{n} na versão mais recente",
+ "3d9fa3d650": "nos últimos {n} blocos",
+ "fd77e4a350": "Nenhum minerador na última hora.",
+ "c00e66b8b5": "O nó não respondeu; tentando de novo em um minuto.",
+ "98f67bc297": "ao vivo · próxima atualização em {n} s",
+ "988d93fb4e": {
+  "one": "{n} bloco encontrado",
+  "many": "{n} blocos encontrados",
+  "other": "{n} blocos encontrados"
+ },
+ "458b376d55": {
+  "one": "{n} nó conectado",
+  "many": "{n} nós conectados",
+  "other": "{n} nós conectados"
+ },
+ "fb91d4d93b": {
+  "one": "pagou {n} endereço",
+  "many": "pagou {n} endereços",
+  "other": "pagou {n} endereços"
+ },
+ "fa0e052cd0": {
+  "one": "{n} minerador enviou shares",
+  "many": "{n} mineradores enviaram shares",
+  "other": "{n} mineradores enviaram shares"
+ },
+ "7fab903e06": {
+  "one": "endereço",
+  "many": "endereços",
+  "other": "endereços"
+ },
+ "7e2379a8f2": {
+  "one": "{n} bloco",
+  "many": "{n} blocos",
+  "other": "{n} blocos"
+ },
+ "24b5d48d6f": {
+  "one": "{n} pagamento",
+  "many": "{n} pagamentos",
+  "other": "{n} pagamentos"
  },
  "6497e4b3d7": "nunca",
  "fcae70b5e3": "Agora ({year})",

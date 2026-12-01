@@ -24,12 +24,14 @@
     <b data-mk-usd>—</b>
     <span class="hp-sub"><span data-mk-sat>—</span><span class="hp-sep">·</span><span id="mkPriceL">after the first completed swap</span></span>
     <span class="hp-break mk-break">
-      <span><em>Best buy offer <i id="mkBidN"></i></em><b id="mkBid">—</b><small id="mkBidU"></small></span>
-      <span><em>Best sell offer <i id="mkAskN"></i></em><b id="mkAsk">—</b><small id="mkAskU"></small></span>
+      <span><em>Sell now · best buy offer <i id="mkBidN"></i></em><b id="mkBid">—</b><small id="mkBidU"></small></span>
+      <span><em>Buy now · best sell offer <i id="mkAskN"></i></em><b id="mkAsk">—</b><small id="mkAskU"></small></span>
+      <span><em>Last swap</em><b data-mk-last-full>—</b><small data-mk-last-amt></small></span>
       <span><em>Last 24 hours</em><b id="mkVol">—</b><small id="mkVolU"></small></span>
       <span><em>Price confidence</em><b data-ix-conf>—</b></span>
     </span>
     <span class="hp-bar" aria-hidden="true"><s data-ix-bar></s></span>
+    <span class="hp-note">You can sell GNR right now at the best buy offer, and buy it right now at the best sell offer.</span>
   </a>
 
   <section class="glass mk-totals" aria-label="The bitcoin price and the totals on the board">
@@ -57,7 +59,9 @@
     <p class="muted mk-fine mk-hist-note">The hashrate shows how much work is competing for each new GNR: the other way to get GNR is to <a href="/mining">mine it</a>.</p>
   </section>
 
-  <div class="mk-sec"><span class="eyebrow">Order book</span><h2 class="h3">Open offers</h2><p class="muted">Anyone may offer any price, for an hour up to a year. A green dot means the maker's wallet is online: taking the offer starts the swap within seconds.</p></div>
+  <div class="mk-sec"><span class="eyebrow">Order book</span><h2 class="h3">Open offers</h2><p class="muted">Anyone may offer any price, for an hour up to a year. A green dot means the maker's wallet is online: taking the offer starts the swap within seconds. Every offer has a code: share it, and anyone finds the offer by it.</p></div>
+  <form class="glass mk-find" id="mkFind"><label for="mkFindIn">Find an offer by its code</label><div class="mk-find-row"><input id="mkFindIn" class="mono" placeholder="GNR-7F3A-92D0-11BC" spellcheck="false" autocomplete="off" maxlength="120"><button class="btn" type="submit">Find</button></div></form>
+  <div id="mkFound" aria-live="polite"></div>
   <section class="mk-book">
     <div class="glass card mk-side mk-buy">
       <div class="mk-head"><h3>Buy offers <small>people buying GNR</small></h3><span class="mk-tot" id="mkBuyN"></span></div>

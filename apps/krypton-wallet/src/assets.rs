@@ -20,6 +20,7 @@ const FILES: &[(&str, &[u8])] = &[
     asset!("theme-init.js"),
     asset!("i18n.js"),
     asset!("value.js"),
+    asset!("netmap3d.js"),
     asset!("noise.webp"),
     asset!("genoryn-mark-dark.svg"),
     asset!("genoryn-mark-light.svg"),
