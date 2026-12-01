@@ -14,7 +14,7 @@
  "7b000247d0": "Absender, Empfänger und Betrag jeder Überweisung werden durch einen Zero-Knowledge-Beweis verborgen. Sieh genau, was die Chain zeigt, was ein Node über dich erfahren kann und was absichtlich öffentlich bleibt.",
  "8cf721a922": "Ausgaben werden mit einem hashbasierten zk-STARK-Beweis getätigt, und Zahlungsdaten werden mit ML-KEM verschlüsselt, dem Post-Quanten-Standard des NIST. Nichts, was Coins oder Privatsphäre schützt, lässt sich mit Shors Algorithmus brechen.",
  "72d3b123c6": "Was Quantencomputer brechen",
- "ee04ef75db": "Die Light-Wallet läuft auf einem gewöhnlichen Computer und braucht keinen Chain-Download. Ein Full Node braucht heute etwa 0.5 GB Speicherplatz. Mining läuft am besten auf einer Grafikkarte und funktioniert auch auf einem Prozessor.",
+ "14eb75d076": "Die Light-Wallet läuft auf einem gewöhnlichen Computer und braucht keinen Chain-Download. Ein Full Node braucht heute etwa 1 GB Speicherplatz. Mining läuft am besten mit einer Grafikkarte und funktioniert auch auf einem Prozessor.",
  "386289a5b4": "Eine Desktop-Wallet mit integriertem Miner, Swap-Tafel und Konsole; eine Kommandozeilen-Wallet; ein Node mit REST-API, JSON-RPC und WebSocket; SDKs für TypeScript, Rust und C.",
  "4c55a33495": "Alle Wege, es zu nutzen",
  "d8cf7aa2c0": "Jeder Full Node leitet Blöcke und Transaktionen über Verbindungen, die gegen Quantencomputer verschlüsselt sind, an andere weiter und macht das Netzwerk schwerer zu spalten, zu zensieren oder zu belügen.",

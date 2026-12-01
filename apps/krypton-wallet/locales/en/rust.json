@@ -195,6 +195,7 @@
  "923a47635f": "Proving a zero-knowledge transfer...",
  "9ea8f68930": "The miner stopped by itself; restarted it.",
  "d4b5fcdf8d": "Installing the update; the wallet restarts in a moment",
+ "aeb390fa5c": "no light-mode node is set",
  "9ed46bda89": "use socks5h://host:port (Tor: socks5h://127.0.0.1:9050, Tor Browser: socks5h://127.0.0.1:9150), or leave it empty",
  "21bf907ea1": "cannot write the file",
  "3747ec140a": "release tag",

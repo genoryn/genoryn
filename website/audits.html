@@ -25,26 +25,26 @@
   <section class="pg-sec" id="latest">
     <div class="glass au-hero reveal">
       <div class="au-hero-main">
-        <span class="au-date">1 December 2026 · <span translate="no">1.0.63</span> · <span translate="no">Talks 1.2</span></span>
-        <h2>Everything new in 1.0.63, reviewed before release</h2>
-        <p>Three reviewers, each in one area in depth: the node with the network map and offer codes, Genoryn Talks with signing a wallet in to the chat and the link filter, and the desktop wallet with the website. Every finding was checked against the code and fixed with a test before 1.0.63 was released.</p>
+        <span class="au-date">1 December 2026 · <span translate="no">1.0.65</span></span>
+        <h2>Everything new in 1.0.65, reviewed before release</h2>
+        <p>Three reviewers, each in one area in depth: the peer-to-peer layer with the router port mapping, the new check of whether a node can be reached, and the wallet's own node, now on in every wallet. Every finding was checked against the code and fixed before 1.0.65 was released.</p>
         <ul class="au-verdict">
-          <li><svg class="ni" aria-hidden="true"><use href="#n-check"/></svg>No consensus rule changed</li>
+          <li><svg class="ni" aria-hidden="true"><use href="#n-check"/></svg>No consensus rule changed: one network</li>
           <li><svg class="ni" aria-hidden="true"><use href="#n-check"/></svg>No way to spend someone else's GNR</li>
-          <li><svg class="ni" aria-hidden="true"><use href="#n-check"/></svg>No peer's address in the network map</li>
-          <li><svg class="ni" aria-hidden="true"><use href="#n-check"/></svg>The chat sign-in never reaches a wallet's keys or coins</li>
+          <li><svg class="ni" aria-hidden="true"><use href="#n-check"/></svg>Only the node's own port is ever opened, only on the router toward the internet</li>
+          <li><svg class="ni" aria-hidden="true"><use href="#n-check"/></svg>Behind Tor the wallet keeps reading and sending through Tor</li>
         </ul>
-        <div class="row-btns"><a class="btn btn-primary" href="https://github.com/genoryn/genoryn/blob/main/docs/audit/2026-12-01-system-audit-1.0.63.md" rel="noopener"><svg class="ni" aria-hidden="true"><use href="#n-docs"/></svg>Read the full report</a><a class="btn" href="/download"><svg class="ni" aria-hidden="true"><use href="#n-download"/></svg>Get 1.0.63</a></div>
+        <div class="row-btns"><a class="btn btn-primary" href="https://github.com/genoryn/genoryn/blob/main/docs/audit/2026-12-01-security-review-1.0.65.md" rel="noopener"><svg class="ni" aria-hidden="true"><use href="#n-docs"/></svg>Read the full report</a><a class="btn" href="/download"><svg class="ni" aria-hidden="true"><use href="#n-download"/></svg>Get 1.0.65</a></div>
       </div>
       <div class="au-hero-side">
-        <div class="au-big"><b>26</b><span>findings fixed in 1.0.63 and Talks 1.2</span></div>
+        <div class="au-big"><b>27</b><span>findings handled in 1.0.65</span></div>
         <div class="au-sev">
           <span class="au-pill crit">Critical <b>0</b></span>
-          <span class="au-pill high">High <b>0</b></span>
-          <span class="au-pill med">Medium <b>4</b></span>
-          <span class="au-pill low">Low <b>10</b></span>
+          <span class="au-pill high">High <b>2</b></span>
+          <span class="au-pill med">Medium <b>6</b></span>
+          <span class="au-pill low">Low <b>13</b></span>
         </div>
-        <p class="muted">And 12 notes of information, fixed as well. No consensus rule changed: every node and wallet keeps working with every other, and no coin or balance moves.</p>
+        <p class="muted">And 6 notes of information. 26 were fixed; one, every wallet helping the network by default, is the project's decision and is now told plainly, with a switch for each part. No consensus rule changed: every node and wallet keeps working with every other.</p>
       </div>
     </div>
   </section>
@@ -53,9 +53,9 @@
     <span class="eyebrow">What was checked</span>
     <h2>Three areas, each read line by line</h2>
     <div class="pg-grid">
-      <div class="glass pg-card"><span class="pg-ic"><svg aria-hidden="true"><use href="#n-node"/></svg></span><h3>The node</h3><p>The network map every node serves (what it shows, what it must never show, what it costs), offer codes and looking an offer up by its code, and the offer board's rules for listing.</p></div>
-      <div class="glass pg-card"><span class="pg-ic"><svg aria-hidden="true"><use href="#n-check"/></svg></span><h3>Genoryn Talks</h3><p>Signing a wallet in to the chat with a code, what its token can and cannot do, the link filter against every way of writing a link, flood control, and the merge of the chat rooms into #General.</p></div>
-      <div class="glass pg-card"><span class="pg-ic"><svg aria-hidden="true"><use href="#n-wallet"/></svg></span><h3>The wallet and the website</h3><p>Every value from the network that reaches a page (chat messages, the map, the board), the wallet's Talks client and where it keeps its link, and what a dishonest node or server can make a page do.</p></div>
+      <div class="glass pg-card"><span class="pg-ic"><svg aria-hidden="true"><use href="#n-node"/></svg></span><h3>Nodes and routers</h3><p>One connection out to each address and the seeds, the limits on connections and handshakes, opening the node's port on a home router (NAT-PMP and UPnP), and what the public network map shows.</p></div>
+      <div class="glass pg-card"><span class="pg-ic"><svg aria-hidden="true"><use href="#n-check"/></svg></span><h3>Can my node be reached?</h3><p>A public node connecting back to the node that asks: whom it may dial, on which port, how often, who may ask, and what the wallet does with the answer.</p></div>
+      <div class="glass pg-card"><span class="pg-ic"><svg aria-hidden="true"><use href="#n-wallet"/></svg></span><h3>The wallet's own node</h3><p>Turning every wallet into a full node, the switches without a password, Tor, when the wallet reads from its node, starting it again, and every value that reaches the Your node page.</p></div>
     </div>
   </section>
 
@@ -64,22 +64,25 @@
     <h2>Every finding, and what changed</h2>
     <p>The full report on GitHub has each finding with its fix and its test. In short:</p>
     <div class="table-wrap"><table class="data au-table">
-      <thead><tr><th>Area</th><th>Severity</th><th>What was wrong</th><th>What 1.0.63 does</th></tr></thead>
+      <thead><tr><th>Area</th><th>Severity</th><th>What was wrong</th><th>What 1.0.65 does</th></tr></thead>
       <tbody>
-        <tr><td data-label="Area">Offer board</td><td data-label="Severity"><span class="au-pill med">Medium</span></td><td data-label="What was wrong">Someone could list an offer under the code another person had shared, at a worse price.</td><td data-label="What 1.0.63 does">A code belongs to the first offer that has it; share links carry the whole id; a code that matches several offers shows them all, with a warning and nothing to take.</td></tr>
-        <tr><td data-label="Area">Node</td><td data-label="Severity"><span class="au-pill med">Medium</span></td><td data-label="What was wrong">Looking an offer up by its code read the whole board every time.</td><td data-label="What 1.0.63 does">The board is read once per snapshot.</td></tr>
-        <tr><td data-label="Area">Talks</td><td data-label="Severity"><span class="au-pill med">Medium</span></td><td data-label="What was wrong">A link someone sent could get a member to sign a stranger's wallet in to the chat.</td><td data-label="What 1.0.63 does">The member types the code their own wallet shows; the page never fills it in and warns against codes others send; every linked wallet is listed on the profile and ends on its own.</td></tr>
-        <tr><td data-label="Area">Talks</td><td data-label="Severity"><span class="au-pill med">Medium</span></td><td data-label="What was wrong">Some ways of writing a link still got through: other dots, a space on one side of the dot, short-link services, some endings and IP addresses.</td><td data-label="What 1.0.63 does">The filter reads text as a browser does, and all of these are refused.</td></tr>
-        <tr><td data-label="Area">All areas</td><td data-label="Severity"><span class="au-pill low">Low</span></td><td data-label="What was wrong">Ten smaller issues: limits on what a node or Talks may send the wallet, connection times in the map, names that read as links, how codes and floods are counted.</td><td data-label="What 1.0.63 does">All fixed; each one is in the full report.</td></tr>
+        <tr><td data-label="Area">Nodes</td><td data-label="Severity"><span class="au-pill high">High</span></td><td data-label="What was wrong">The two built-in seeds lead to one node. While the first was being tried, the second was turned away, so if the first failed, the second was never tried.</td><td data-label="What 1.0.65 does">The second waits for the first and is tried if it failed; a node keeps one connection out to each address either way.</td></tr>
+        <tr><td data-label="Area">Wallet</td><td data-label="Severity"><span class="au-pill high">High</span></td><td data-label="What was wrong">Behind Tor, the wallet's own node would have relayed its transactions from the computer's real address.</td><td data-label="What 1.0.65 does">Behind a proxy the node is never switched on by itself, asks for the password after a warning, lets nobody in and asks the router for nothing; the wallet reads and sends through the proxy.</td></tr>
+        <tr><td data-label="Area">Reachability</td><td data-label="Severity"><span class="au-pill med">Medium</span></td><td data-label="What was wrong">The check believed a proxy's header from any program on the node's computer, could be asked from any website, and a wallet asked again and again.</td><td data-label="What 1.0.65 does">Only public nodes run with <code>--reach</code> answer, only the wallet's own requests, with limits per address and per network; the wallet asks every 15 minutes.</td></tr>
+        <tr><td data-label="Area">Wallet</td><td data-label="Severity"><span class="au-pill med">Medium</span></td><td data-label="What was wrong">A peer claiming a false height could keep a wallet away from its own node.</td><td data-label="What 1.0.65 does">Peers' claims are not used; without genoryn.io the wallet reads from its own node rather than from nothing.</td></tr>
+        <tr><td data-label="Area">Nodes</td><td data-label="Severity"><span class="au-pill med">Medium</span></td><td data-label="What was wrong">An address skipped because the node was already connected to it was forgotten.</td><td data-label="What 1.0.65 does">Only an address that fails is forgotten.</td></tr>
+        <tr><td data-label="Area">Wallet</td><td data-label="Severity"><span class="au-pill med">Medium</span></td><td data-label="What was wrong">Every wallet now lets other nodes in and asks its router, and the notice did not say so.</td><td data-label="What 1.0.65 does">Kept, so every wallet helps the network; the notice says it on every wallet, with a switch for the node, for letting nodes in and for the router.</td></tr>
+        <tr><td data-label="Area">All areas</td><td data-label="Severity"><span class="au-pill low">Low</span></td><td data-label="What was wrong">Thirteen smaller issues: when and where the router is asked, how long a port stays open, what the public map tells, how often a stopped node is started again, the settings file, limits on answers.</td><td data-label="What 1.0.65 does">All fixed; each one is in the full report.</td></tr>
       </tbody>
     </table></div>
-    <p class="muted">Findings that are still being worked on are not described until they are fixed, so that nobody can use them first. The findings of the 1.0.53 audit are in <a href="https://github.com/genoryn/genoryn/blob/main/docs/audit/2026-11-26-system-audit-1.0.53.md" rel="noopener">its report</a>.</p>
+    <p class="muted">Findings that are still being worked on are not described until they are fixed, so that nobody can use them first. The findings of the 1.0.63 audit are in <a href="https://github.com/genoryn/genoryn/blob/main/docs/audit/2026-12-01-system-audit-1.0.63.md" rel="noopener">its report</a>.</p>
   </section>
 
   <section class="pg-sec" id="history">
     <span class="eyebrow">Every review</span>
     <h2>The record</h2>
     <ol class="au-tl">
+      <li class="glass"><span class="au-date">1 December 2026 · <span translate="no">1.0.65</span></span><h3>Everything new in 1.0.65, reviewed before release</h3><p>One connection out to each address, router port mapping, the reachability check and every wallet's own node. 27 findings handled in 1.0.65, two of them high, none critical.</p><a href="https://github.com/genoryn/genoryn/blob/main/docs/audit/2026-12-01-security-review-1.0.65.md" rel="noopener">Full report ↗</a></li>
       <li class="glass"><span class="au-date">1 December 2026 · <span translate="no">1.0.63</span> · <span translate="no">Talks 1.2</span></span><h3>Everything new in 1.0.63, reviewed before release</h3><p>The network map, offer codes, Genoryn Talks in the wallet and the link filter. 26 findings fixed in 1.0.63 and Talks 1.2, none critical or high.</p><a href="https://github.com/genoryn/genoryn/blob/main/docs/audit/2026-12-01-system-audit-1.0.63.md" rel="noopener">Full report ↗</a></li>
       <li class="glass"><span class="au-date">26 November 2026 · <span translate="no">1.0.52 → 1.0.53</span></span><h3>The whole system, reviewed again</h3><p>Swaps, node and network, desktop wallet, cryptography and the light client. 27 findings fixed in 1.0.53.</p><a href="https://github.com/genoryn/genoryn/blob/main/docs/audit/2026-11-26-system-audit-1.0.53.md" rel="noopener">Full report ↗</a></li>
       <li class="glass"><span class="au-date">26 November 2026 · <span translate="no">1.0.51 → 1.0.52</span></span><h3>Full audit of the whole system</h3><p>Wallet, swaps, Bitcoin signing, node and updates, consensus, website and forum. 30 findings fixed in 1.0.52.</p><a href="https://github.com/genoryn/genoryn/blob/main/docs/audit/2026-11-26-full-audit.md" rel="noopener">Full report ↗</a></li>

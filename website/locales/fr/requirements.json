@@ -5,8 +5,8 @@
  "4680f65c92": "Genoryn Krypton a été conçu pour que vérifier votre propre argent n'exige pas un centre de données. Le portefeuille léger ne télécharge aucune chaîne. Un nœud complet, qui vérifie chaque règle depuis le premier bloc, tient aujourd'hui sur n'importe quel disque. Les chiffres ci-dessous ont été mesurés, et ils indiquent à quelle date.",
  "baee91d803": "0 GB",
  "edf32d5b72": "de chaîne pour le portefeuille léger : il vérifie sans télécharger l'historique",
- "28a31df154": "≈ 0.5 GB",
- "8dc7abfb78": "de disque pour un nœud complet au bloc 21,800 (19 novembre 2026)",
+ "18babd3a4b": "≈ 1.1 GB",
+ "d7ab0c3eca": "de disque pour un nœud complet au bloc 39,500 (1er décembre 2026)",
  "aa0ee8270f": "pour prouver un paiement sur un processeur de bureau",
  "368cd540e8": "≈ 2 ms",
  "640c4d19e7": "pour qu'un nœud en vérifie un",
@@ -14,7 +14,7 @@
  "eb11b3183d": "Trois façons de participer",
  "340e0cf3bf": "Disque",
  "5df1369cd4": "Environ 100 MB pour les programmes. Un fichier de portefeuille pèse quelques mégaoctets.",
- "728e7a4208": "environ 0.5 GB aujourd'hui ; prévoyez 20 GB pour avoir de la marge pendant des années.",
+ "b62c84a699": "environ 1 GB aujourd'hui ; prévoyez 20 GB pour avoir de la place pendant des années.",
  "a4a07cedf6": "Rien de plus.",
  "c3963aedaa": "Mémoire",
  "d51d422f6f": "4 GB dans l'ordinateur. Le déverrouillage d'un portefeuille utilise 256 MiB pendant environ une seconde, à dessein : c'est ce qui rend coûteuse toute tentative de deviner un mot de passe.",
@@ -58,7 +58,7 @@
  "bacf6db0a1": "<0>Antivirus.</0> Un mineur utilise votre carte graphique à pleine puissance, et certains antivirus n'apprécient pas ce comportement. Les fichiers de version sont signés ; <1>vérifiez ce que vous avez téléchargé</1> plutôt que de désactiver la protection.",
  "eb2d929f4d": "<0>Chaleur et consommation.</0> Le minage consomme une électricité bien réelle. Le portefeuille vous permet de plafonner l'utilisation du processeur ; rien ne limite une carte graphique, hormis la carte elle-même.",
  "802fad4c42": "<0>La loi.</0> L'utilisation, le minage ou l'exploitation d'un nœud d'une cryptomonnaie sont restreints dans certains pays. Vérifiez ce qui s'applique là où vous vivez.",
- "aa74fc1a27": "Configuration requise pour Genoryn Krypton : le portefeuille léger ne télécharge aucune chaîne, un nœud complet nécessite environ 0.5 GB de disque aujourd'hui, le minage demande une carte graphique. Disque, mémoire, réseau et systèmes d'exploitation, avec des chiffres mesurés.",
+ "0d20591717": "Configuration requise pour Genoryn Krypton : le portefeuille léger ne télécharge aucune chaîne, un nœud complet nécessite environ 1 GB de disque aujourd'hui, le minage demande une carte graphique. Disque, mémoire, réseau et systèmes d'exploitation, avec des chiffres mesurés.",
  "19d7ad1a3c": "Configuration requise pour le portefeuille Genoryn Krypton, un nœud complet et le minage",
  "a4459b551a": "Le portefeuille léger ne télécharge aucune chaîne ; un nœud complet nécessite environ 0.5 GB de disque aujourd'hui ; le minage demande une carte graphique. Chiffres mesurés pour le disque, la mémoire et le réseau."
 }

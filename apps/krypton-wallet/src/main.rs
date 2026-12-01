@@ -31,6 +31,7 @@ mod board;
 mod coins;
 mod console;
 mod i18n;
+mod node;
 mod proxy;
 mod swaps;
 mod talks;
@@ -76,6 +77,36 @@ mod page_tests {
         assert!(v.contains(&format!("/assets/netmap3d.js{want}\"")));
         assert!(v.contains(r#"/assets/a.svg""#) && v.contains(r#"/assets/x.js?v=1""#));
         assert!(super::versioned(super::UI).contains(&format!("/assets/netmap3d.js{want}")));
+    }
+
+    #[test]
+    fn every_wallet_turns_its_node_on_once() {
+        use super::{full_default, node};
+        let load = |j: &str| -> super::Settings { serde_json::from_str(j).unwrap() };
+        const M: super::Network = super::Network::Mainnet;
+        let plenty = 100 << 30;
+        let mut s = load(r#"{"mode":"light","nodes":["https://genoryn.io"]}"#);
+        assert_eq!(full_default(&mut s, plenty, M), node::NOTICE_FULL);
+        assert!(s.mode == "full" && s.full_default_applied);
+        // Once: an owner who went back to light mode stays there.
+        s.mode = "light".into();
+        assert_eq!(full_default(&mut s, plenty, M), 0);
+        assert_eq!(s.mode, "light");
+        // Too little disk for the chain: light, and the page says why.
+        let mut s = load(r#"{"mode":"light","nodes":[]}"#);
+        assert_eq!(full_default(&mut s, 1 << 30, M), node::NOTICE_NO_ROOM);
+        assert!(s.mode == "light" && s.full_default_applied);
+        // Behind Tor the node would show this computer's address: left alone.
+        let mut s = load(r#"{"mode":"light","nodes":[],"proxy":"socks5h://127.0.0.1:9050"}"#);
+        assert_eq!(full_default(&mut s, plenty, M), 0);
+        assert!(s.mode == "light" && s.full_default_applied);
+        let mut s = load(r#"{"mode":"light","nodes":[],"proxy":"  "}"#);
+        assert_eq!(full_default(&mut s, plenty, M), node::NOTICE_FULL);
+        // A devnet (a private chain on this computer) is left as it is.
+        let mut s = load(r#"{"mode":"light","nodes":[]}"#);
+        assert_eq!(full_default(&mut s, plenty, super::Network::Devnet), 0);
+        assert!(s.mode == "light" && s.full_default_applied);
+        assert!(super::helps(super::Network::Testnet) && !super::helps(super::Network::Devnet));
     }
 }
 
@@ -131,10 +162,16 @@ struct Settings {
     /// Report completed swaps (amounts, hash lock and the bitcoin contract) for the market price.
     #[serde(default)]
     share_prices: Option<bool>,
-    /// Let other nodes connect to our own node (helps the network). Off by default: the
-    /// node then only connects out, so nothing on the internet can reach this computer.
+    /// Let other nodes connect to our own node (helps the network). On unless the owner
+    /// turned it off (1.0.65; before, off unless turned on).
     #[serde(default)]
     accept_peers: Option<bool>,
+    /// Open the node's port on the home router (NAT-PMP or UPnP). On unless turned off.
+    #[serde(default)]
+    portmap: Option<bool>,
+    /// 1.0.65 turned this wallet's own full node on once (or found too little disk for it).
+    #[serde(default)]
+    full_default_applied: bool,
     /// Language of the page ("en", "de", ...); None until the first start has chosen one.
     #[serde(default)]
     language: Option<String>,
@@ -221,9 +258,9 @@ pub(crate) enum UiCmd {
 type UiHook = Box<dyn Fn(UiCmd) -> bool + Send + Sync>;
 
 /// The sections a window can be opened for: the page's tabs.
-const WINDOW_TABS: [&str; 16] = [
+const WINDOW_TABS: [&str; 17] = [
     "wallet", "history", "swap", "market", "publish", "swaps", "trades", "coins", "mining",
-    "network", "netmap", "talks", "settings", "console", "security", "about",
+    "network", "netmap", "node", "talks", "settings", "console", "security", "about",
 ];
 
 /// Where a window was, so that it opens there again: its outer position and inner size
@@ -355,7 +392,11 @@ impl App {
     }
     fn sources(&self) -> Result<Vec<NodeClient>> {
         let s = self.settings.lock().clone();
-        let urls = if s.mode == "full" {
+        // Full-node mode reads from the own node once it has caught up; until then (a new
+        // node syncs for a while) from the light-mode nodes, so the wallet keeps working.
+        // Behind a proxy (Tor) it keeps reading and sending through the light-mode nodes over
+        // it: the own node would relay its transactions from this computer's address.
+        let urls = if s.mode == "full" && node::synced() && !proxied(&s) {
             vec![self.local_node()]
         } else {
             s.nodes
@@ -403,12 +444,31 @@ impl App {
         }
     }
     fn save_settings(&self) -> Result<()> {
-        std::fs::write(
-            self.settings_path(),
-            serde_json::to_vec_pretty(&*self.settings.lock())?,
-        )?;
-        Ok(())
+        write_settings(
+            &self.settings_path(),
+            &serde_json::to_vec_pretty(&*self.settings.lock())?,
+        )
     }
+}
+
+/// The settings file, replaced whole: a full disk or a crash never leaves half a file (the
+/// wallet would start with the defaults, without the owner's proxy).
+fn write_settings(path: &std::path::Path, b: &[u8]) -> Result<()> {
+    let tmp = path.with_extension("json.tmp");
+    std::fs::write(&tmp, b)?;
+    std::fs::rename(&tmp, path)?;
+    Ok(())
+}
+
+/// A wallet of this network runs a node that helps it by default (lets other nodes in, asks
+/// the router). Not on a devnet: a private chain on one computer.
+pub(crate) fn helps(network: Network) -> bool {
+    network != Network::Devnet
+}
+
+/// The wallet's connections go through a proxy (Tor), or will from the next start.
+pub(crate) fn proxied(s: &Settings) -> bool {
+    proxy::active() || s.proxy.as_deref().is_some_and(|p| !p.trim().is_empty())
 }
 
 struct Multi(Vec<NodeClient>);
@@ -1901,16 +1961,19 @@ async fn save_settings(State(app): S, h: HeaderMap, Json(r): Json<SaveSettingsRe
         return err(e);
     }
     s.proxy = (!new_proxy.is_empty()).then(|| new_proxy.clone());
-    // Which nodes are read, the path to them, light or full mode and whether other nodes
-    // may connect are confirmed with the password.
-    let changed = {
+    // Which nodes are read and the path to them are confirmed with the password; so is a
+    // full node behind a proxy, which connects to other nodes from this computer's address.
+    let changed = app.settings.lock().nodes != s.nodes;
+    let (was_full, was_open, was_mapped) = {
         let cur = app.settings.lock();
-        cur.nodes != s.nodes
-            || cur.mode != s.mode
-            || s.accept_peers
-                .is_some_and(|a| Some(a) != cur.accept_peers && (a || cur.accept_peers.is_some()))
+        (
+            cur.mode == "full",
+            cur.accept_peers.unwrap_or(helps(app.network)),
+            cur.portmap.unwrap_or(helps(app.network)),
+        )
     };
-    if changed || cur_proxy != new_proxy {
+    let full_behind_proxy = s.mode == "full" && !was_full && proxied(&s);
+    if changed || cur_proxy != new_proxy || full_behind_proxy {
         let (a, password) = (app.clone(), zeroize::Zeroizing::new(r.password.clone()));
         if let Err(e) = blocking(move || confirm_source_change(&a, &password)).await {
             return err(e);
@@ -1929,27 +1992,61 @@ async fn save_settings(State(app): S, h: HeaderMap, Json(r): Json<SaveSettingsRe
         if s.accept_peers.is_none() {
             s.accept_peers = cur.accept_peers;
         }
+        if s.portmap.is_none() {
+            s.portmap = cur.portmap;
+        }
+        s.full_default_applied = true;
     }
+    let (full, open, mapped) = (
+        s.mode == "full",
+        s.accept_peers.unwrap_or(helps(app.network)),
+        s.portmap.unwrap_or(helps(app.network)),
+    );
     *app.settings.lock() = s;
-    match app.save_settings() {
-        Ok(()) => Json(json!({"ok": true, "restart": cur_proxy != new_proxy})).into_response(),
-        Err(e) => err(e),
+    if let Err(e) = app.save_settings() {
+        return err(e);
     }
+    // Full-node mode starts the own node and keeps it running; light mode stops it. A node
+    // that runs starts again when other nodes may now connect, or no longer may.
+    if full != was_full {
+        node::WANTED.store(full, std::sync::atomic::Ordering::Relaxed);
+        if !full {
+            node::forget();
+            if let Some(mut c) = app.node.lock().take() {
+                let _ = c.kill();
+            }
+        }
+    }
+    if full
+        && (open != was_open || mapped != was_mapped)
+        && let Some(mut c) = app.node.lock().take()
+    {
+        let _ = c.kill();
+    }
+    if full {
+        let _ = spawn_node(&app);
+    }
+    Json(json!({"ok": true, "restart": cur_proxy != new_proxy})).into_response()
 }
 
 async fn node_start(State(app): S, h: HeaderMap) -> Response {
     if let Err(x) = check(&app, &h) {
         return x;
     }
+    node::WANTED.store(true, std::sync::atomic::Ordering::Relaxed);
     match spawn_node(&app) {
         Ok(()) => Json(json!({"ok": true})).into_response(),
         Err(e) => err(e),
     }
 }
 
-/// Starts our own full node unless it already runs.
+/// Starts our own full node unless it already runs, or the owner no longer wants it (a
+/// Stop that came while the watchdog was about to start it).
 fn spawn_node(app: &App) -> Result<()> {
     let mut n = app.node.lock();
+    if !node::WANTED.load(std::sync::atomic::Ordering::Relaxed) {
+        return Ok(());
+    }
     if n.as_mut()
         .is_some_and(|c| c.try_wait().ok().flatten().is_none())
     {
@@ -1957,8 +2054,15 @@ fn spawn_node(app: &App) -> Result<()> {
     }
     let mut cmd = Command::new(sibling("kryptond"));
     cmd.args(["--network", app.network.as_str()]);
-    if !app.settings.lock().accept_peers.unwrap_or(false) {
-        cmd.arg("--no-listen");
+    {
+        let s = app.settings.lock();
+        // Behind a proxy (Tor) the node keeps its address to itself as far as it can: nobody
+        // is let in and the router is asked for nothing.
+        if !s.accept_peers.unwrap_or(helps(app.network)) || proxied(&s) {
+            cmd.arg("--no-listen");
+        } else if s.portmap.unwrap_or(helps(app.network)) {
+            cmd.arg("--portmap");
+        }
     }
     let c = hidden(&mut cmd)
         .stdout(Stdio::null())
@@ -1973,6 +2077,8 @@ async fn node_stop(State(app): S, h: HeaderMap) -> Response {
     if let Err(x) = check(&app, &h) {
         return x;
     }
+    node::WANTED.store(false, std::sync::atomic::Ordering::Relaxed);
+    node::forget();
     if let Some(mut c) = app.node.lock().take() {
         let _ = c.kill();
     }
@@ -2052,7 +2158,8 @@ fn spawn_miner(app: &App, addr: &str, backend: &str, max_cpu: u32) -> Result<()>
     }
     let node = {
         let s = app.settings.lock();
-        if s.mode == "full" {
+        // Mining on a node that has not caught up would be work on an old chain.
+        if s.mode == "full" && node::synced() {
             app.local_node()
         } else {
             s.nodes.first().cloned().unwrap_or_else(|| app.local_node())
@@ -2641,6 +2748,28 @@ fn open_browser(url: &str) {
 }
 
 /// Runs the local wallet server. Sends (url, app) once listening; returns after shutdown.
+/// From 1.0.65 every wallet runs its own full node and helps the network, switched on once
+/// here; the owner can go back to light mode with one switch. Not behind a proxy (Tor): that
+/// node would connect to other nodes from this computer's own address. Not without `room`
+/// for the chain either. Returns the notice the page shows once.
+fn full_default(s: &mut Settings, room: u64, network: Network) -> u8 {
+    if s.full_default_applied {
+        return 0;
+    }
+    s.full_default_applied = true;
+    if !helps(network) {
+        return 0;
+    }
+    if s.proxy.as_deref().is_some_and(|p| !p.trim().is_empty()) {
+        return 0;
+    }
+    if room < node::MIN_FREE_DISK {
+        return node::NOTICE_NO_ROOM;
+    }
+    s.mode = "full".into();
+    node::NOTICE_FULL
+}
+
 async fn serve(
     port: u16,
     network: Network,
@@ -2659,10 +2788,21 @@ async fn serve(
             btc_network: None,
             share_prices: None,
             accept_peers: None,
+            portmap: None,
+            full_default_applied: false,
             language: None,
             proxy: None,
         });
     settings.language = settings.language.filter(|l| i18n::known(l));
+    if !settings.full_default_applied {
+        // Free space unknown: no node by itself (the owner can still switch it on).
+        let room = fs4::available_space(&dir).unwrap_or(0);
+        let notice = full_default(&mut settings, room, network);
+        node::NOTICE.store(notice, std::sync::atomic::Ordering::Relaxed);
+        if let Ok(b) = serde_json::to_vec_pretty(&settings) {
+            let _ = write_settings(&dir.join("wallet-settings.json"), &b);
+        }
+    }
     let token = hex::encode(rand::random::<[u8; 24]>());
     let vault = vault::Vault::new(&dir);
     let app = Arc::new(App {
@@ -2688,10 +2828,12 @@ async fn serve(
         ui: Mutex::new(None),
     });
 
-    // Full-node mode: our node starts with the wallet.
+    // Full-node mode: our node starts with the wallet, and is watched from then on.
     if app.settings.lock().mode == "full" {
+        node::WANTED.store(true, std::sync::atomic::Ordering::Relaxed);
         let _ = spawn_node(&app);
     }
+    tokio::spawn(node::watch(app.clone()));
     // After an in-app update, resume the miner that was running before it.
     let resume = app.dir.join("resume-mining.json");
     if let Ok(b) = std::fs::read(&resume) {
@@ -2886,6 +3028,10 @@ async fn serve(
         .route("/api/update/auto", post(auto_update))
         .route("/api/chain", get(chain_info))
         .route("/api/netmap", get(netmap))
+        .route("/api/node", get(node::status))
+        .route("/api/node/peers", get(node::peers))
+        .route("/api/node/netmap", get(node::netmap))
+        .route("/api/node/notice", post(node::notice_seen))
         .route("/api/talks", get(talks::state))
         .route("/api/talks/feed", get(talks::feed))
         .route("/api/talks/start", post(talks::start))
@@ -2965,6 +3111,8 @@ async fn serve(
         let _ =
             tokio::task::spawn_blocking(move || stop_miner_process(c, MINER_STOP_PATIENCE)).await;
     }
+    // The watchdog must not start the node again while the wallet closes.
+    node::WANTED.store(false, std::sync::atomic::Ordering::Relaxed);
     if let Some(mut c) = app.node.lock().take() {
         let _ = c.kill();
     }

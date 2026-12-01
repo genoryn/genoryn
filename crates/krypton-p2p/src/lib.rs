@@ -23,6 +23,9 @@ pub const MAX_QUEUED_BYTES: usize = 128 * 1024 * 1024;
 pub const SOFT_QUEUED_BYTES: usize = 32 * 1024 * 1024;
 /// Inbound connections still in the handshake, in total.
 const MAX_PENDING_HANDSHAKES: usize = 64;
+/// ...and from one public address: a home's nodes connect one after another, while a few
+/// addresses cannot hold every handshake slot.
+const MAX_PENDING_PER_IP: usize = 2;
 
 pub type PeerId = u64;
 
@@ -99,6 +102,22 @@ const MAX_ADDR_BOOK: usize = 5000;
 /// Addresses kept from one network group (IPv4 /16, IPv6 /32), so one provider's range
 /// cannot fill the book and surround a node with its own peers.
 const MAX_PER_GROUP: usize = 16;
+
+#[cfg(test)]
+thread_local! {
+    /// Tests: this computer's addresses count as public ones for the one-per-address rules.
+    static LOCAL_AS_PUBLIC: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// The rules for public addresses (one connection out to each, few pending handshakes)
+/// apply to `ip`.
+fn one_per_ip(ip: IpAddr) -> bool {
+    #[cfg(test)]
+    if LOCAL_AS_PUBLIC.with(|c| c.get()) {
+        return true;
+    }
+    routable(ip)
+}
 
 /// Whether `ip` is a public internet address. Peers may only point a node at those: never
 /// at this computer, its local network or special ranges, where a node's connection
@@ -223,6 +242,25 @@ struct Inner {
     pending: Mutex<HashMap<IpAddr, usize>>,
     /// Outbound targets being dialed right now.
     dialing: Mutex<HashSet<String>>,
+    /// One turn per public address (see [`ip_key`]) for dialing out: a node keeps one
+    /// connection out to each address, and a second target on an address waits for the
+    /// first attempt to end.
+    dial_turns: Mutex<HashMap<IpAddr, Arc<tokio::sync::Mutex<()>>>>,
+    /// The listening socket is bound.
+    bound: std::sync::atomic::AtomicBool,
+}
+
+/// What dialing a target came to.
+enum Dialed {
+    Session(
+        SocketAddr,
+        session::SendHalf,
+        session::RecvHalf,
+        Option<tokio::sync::OwnedMutexGuard<()>>,
+    ),
+    /// This node already has a connection out to that address: the target is kept.
+    Skipped,
+    Failed,
 }
 
 #[derive(Clone)]
@@ -248,6 +286,8 @@ impl Net {
                 handshakes: Arc::new(Semaphore::new(MAX_PENDING_HANDSHAKES)),
                 pending: Mutex::new(HashMap::new()),
                 dialing: Mutex::new(HashSet::new()),
+                dial_turns: Mutex::new(HashMap::new()),
+                bound: std::sync::atomic::AtomicBool::new(false),
             }),
         };
         if let Some(l) = net.inner.cfg.listen {
@@ -265,6 +305,7 @@ impl Net {
 
     async fn listen(&self, addr: SocketAddr) -> anyhow::Result<()> {
         let l = TcpListener::bind(addr).await?;
+        self.inner.bound.store(true, Ordering::Relaxed);
         tracing::info!("p2p listening on {addr}");
         loop {
             let (s, peer) = match l.accept().await {
@@ -306,9 +347,14 @@ impl Net {
                 continue;
             };
             {
+                let cap = if one_per_ip(peer.ip()) {
+                    MAX_PENDING_PER_IP.min(self.inner.cfg.max_per_ip)
+                } else {
+                    self.inner.cfg.max_per_ip
+                };
                 let mut p = self.inner.pending.lock();
                 let c = p.entry(key).or_insert(0);
-                if *c >= self.inner.cfg.max_per_ip {
+                if *c >= cap {
                     continue;
                 }
                 *c += 1;
@@ -331,7 +377,7 @@ impl Net {
                 match hs {
                     Ok(Ok((send, recv))) => {
                         if n.make_room() {
-                            n.run_peer(peer, true, None, send, recv).await
+                            n.run_peer(peer, true, None, send, recv, None).await
                         }
                     }
                     _ => tracing::debug!("inbound handshake with {peer} failed"),
@@ -370,6 +416,16 @@ impl Net {
             }
             None => false,
         }
+    }
+
+    /// How many nodes' addresses this node knows (its address book).
+    pub fn known(&self) -> usize {
+        self.inner.addrs.lock().len()
+    }
+
+    /// Whether other nodes can connect to this one: it listens, and its port is bound.
+    pub fn listening(&self) -> bool {
+        self.inner.cfg.listen.is_some() && self.inner.bound.load(Ordering::Relaxed)
     }
 
     /// Whether `peer` is still connected (messages it queued before it was dropped or
@@ -420,6 +476,11 @@ impl Net {
                     tokio::spawn(async move { n.dial(a).await });
                 }
             }
+            // Turns nobody holds or waits for.
+            self.inner
+                .dial_turns
+                .lock()
+                .retain(|_, t| Arc::strong_count(t) > 1);
             tokio::time::sleep(Duration::from_secs(8)).await;
         }
     }
@@ -431,28 +492,66 @@ impl Net {
         let session = self.handshake_with(&target).await;
         self.inner.dialing.lock().remove(&target);
         match session {
-            Some((addr, send, recv)) => self.run_peer(addr, false, Some(target), send, recv).await,
+            Dialed::Session(addr, send, recv, turn) => {
+                self.run_peer(addr, false, Some(target), send, recv, turn)
+                    .await
+            }
             // Unreachable addresses are forgotten (seeds are always kept).
-            None if !self.inner.cfg.seeds.contains(&target) => {
+            Dialed::Failed if !self.inner.cfg.seeds.contains(&target) => {
                 self.inner.addrs.lock().remove(&target);
             }
-            None => {}
+            Dialed::Failed | Dialed::Skipped => {}
         }
     }
 
-    async fn handshake_with(
-        &self,
-        target: &str,
-    ) -> Option<(SocketAddr, session::SendHalf, session::RecvHalf)> {
+    async fn handshake_with(&self, target: &str) -> Dialed {
         let Ok(Ok(mut addrs)) =
             tokio::time::timeout(Duration::from_secs(10), tokio::net::lookup_host(target)).await
         else {
-            return None;
+            return Dialed::Failed;
         };
-        let addr = addrs.next()?;
+        let Some(addr) = addrs.next() else {
+            return Dialed::Failed;
+        };
         if self.is_banned(&addr.ip()) || Some(addr) == self.inner.cfg.listen {
-            return None;
+            return Dialed::Failed;
         }
+        // One connection out to each public address: two names of one node (the seeds) took
+        // two of its slots for the same address, and a node takes only so many from one
+        // address, so the other computers of a home could not connect. A second target on
+        // the address waits for the first attempt, and is tried if that one failed. The turn
+        // is held until the peer is in the table, and given back however the attempt ends.
+        // Nodes on one computer or local network (tests, a home lab) are dialed one by one.
+        if !one_per_ip(addr.ip()) {
+            return match self.connect_to(addr).await {
+                Some((a, send, recv)) => Dialed::Session(a, send, recv, None),
+                None => Dialed::Failed,
+            };
+        }
+        let key = ip_key(addr.ip());
+        let turn = self.inner.dial_turns.lock().entry(key).or_default().clone();
+        let turn = turn.lock_owned().await;
+        if self.has_outbound_to(key) {
+            return Dialed::Skipped;
+        }
+        match self.connect_to(addr).await {
+            Some((a, send, recv)) => Dialed::Session(a, send, recv, Some(turn)),
+            None => Dialed::Failed,
+        }
+    }
+
+    fn has_outbound_to(&self, key: IpAddr) -> bool {
+        self.inner
+            .peers
+            .lock()
+            .values()
+            .any(|x| !x.info.inbound && ip_key(x.info.addr.ip()) == key)
+    }
+
+    async fn connect_to(
+        &self,
+        addr: SocketAddr,
+    ) -> Option<(SocketAddr, session::SendHalf, session::RecvHalf)> {
         let Ok(Ok(s)) =
             tokio::time::timeout(Duration::from_secs(10), TcpStream::connect(addr)).await
         else {
@@ -480,6 +579,7 @@ impl Net {
         dial: Option<String>,
         mut send: session::SendHalf,
         mut recv: session::RecvHalf,
+        turn: Option<tokio::sync::OwnedMutexGuard<()>>,
     ) {
         let id = self.inner.next.fetch_add(1, Ordering::Relaxed);
         let (tx, mut rx) = mpsc::channel::<Vec<u8>>(1024);
@@ -503,6 +603,7 @@ impl Net {
                 useful_tx: None,
             },
         );
+        drop(turn);
         let _ = self.inner.events.send(Event::Connected(id)).await;
         // Signals the reader once the peer is dropped or its socket stops accepting data.
         let closed = Arc::new(tokio::sync::Notify::new());
@@ -909,5 +1010,63 @@ mod tests {
         });
         c.dial(la.to_string()).await;
         assert!(c.peers().is_empty());
+    }
+
+    #[tokio::test]
+    async fn one_connection_out_to_an_address_and_the_second_name_still_tried() {
+        LOCAL_AS_PUBLIC.with(|c| c.set(true));
+        let la: SocketAddr = "127.0.0.1:38721".parse().unwrap();
+        let (_a, _ea) = Net::start(Config {
+            magic: *b"TEST",
+            listen: Some(la),
+            seeds: vec![],
+            max_outbound: 8,
+            max_inbound: 8,
+            max_per_ip: 8,
+        });
+        tokio::time::sleep(Duration::from_millis(200)).await;
+        // Two seeds on one address: the first refuses (nothing listens there), so the second
+        // must still be dialed rather than turned away while the first is tried.
+        let closed = "127.0.0.1:38722".to_string();
+        let open = la.to_string();
+        let (b, _eb) = Net::start(Config {
+            magic: *b"TEST",
+            listen: None,
+            seeds: vec![closed.clone(), open.clone()],
+            max_outbound: 0,
+            max_inbound: 0,
+            max_per_ip: 8,
+        });
+        let (b1, b2) = (b.clone(), b.clone());
+        let (c1, c2) = (closed.clone(), open.clone());
+        let t1 = tokio::spawn(async move { b1.dial(c1).await });
+        let t2 = tokio::spawn(async move { b2.dial(c2).await });
+        for _ in 0..50 {
+            if !b.peers().is_empty() {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(100)).await;
+        }
+        assert_eq!(b.peers().len(), 1, "connected through the second name");
+        // A third target on the same address is skipped, not dialed, and not forgotten.
+        let other = "127.0.0.1:38723".to_string();
+        b.inner.addrs.lock().insert(other.clone());
+        b.dial(other.clone()).await;
+        assert_eq!(b.peers().len(), 1);
+        assert!(
+            b.inner.addrs.lock().contains(&other),
+            "a skipped address is kept"
+        );
+        // Every turn was given back: nobody holds one once the dials are done.
+        assert!(
+            b.inner
+                .dial_turns
+                .lock()
+                .values()
+                .all(|t| t.try_lock().is_ok())
+        );
+        t1.abort();
+        t2.abort();
+        LOCAL_AS_PUBLIC.with(|c| c.set(false));
     }
 }

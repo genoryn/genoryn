@@ -5,8 +5,8 @@
  "4680f65c92": "Genoryn Krypton, kendi paranızı kontrol etmek için bir veri merkezi gerekmesin diye tasarlandı. Hafif cüzdan hiç zincir indirmez. İlk bloktan bu yana her kuralı kontrol eden bir tam düğüm, bugün her diske sığar. Aşağıdaki rakamlar ölçülmüştür ve ne zaman ölçüldükleri belirtilmiştir.",
  "baee91d803": "0 GB",
  "edf32d5b72": "hafif cüzdan için zincir verisi: geçmişi indirmeden doğrular",
- "28a31df154": "≈ 0.5 GB",
- "8dc7abfb78": "bir tam düğümün disk kullanımı, blok yüksekliği 21,800 iken (19 Kasım 2026)",
+ "18babd3a4b": "≈ 1.1 GB",
+ "d7ab0c3eca": "39,500. blokta bir tam düğüm için disk alanı (1 Aralık 2026)",
  "aa0ee8270f": "bir masaüstü işlemcide bir ödemeyi kanıtlamak için",
  "368cd540e8": "≈ 2 ms",
  "640c4d19e7": "bir düğümün bir kanıtı doğrulaması için",
@@ -14,7 +14,7 @@
  "eb11b3183d": "Katılmanın üç yolu",
  "340e0cf3bf": "Disk",
  "5df1369cd4": "Programlar için yaklaşık 100 MB. Bir cüzdan dosyası birkaç megabayttır.",
- "728e7a4208": "bugün yaklaşık 0.5 GB; yıllarca yer kalması için 20 GB ayırın.",
+ "b62c84a699": "bugün yaklaşık 1 GB; yıllarca yer olsun diye 20 GB ayırın.",
  "a4a07cedf6": "Ek bir şey gerekmez.",
  "c3963aedaa": "Bellek",
  "d51d422f6f": "Bilgisayarda 4 GB. Bir cüzdanın kilidini açmak, bilerek yaklaşık bir saniye boyunca 256 MiB kullanır: parola tahmin etmeyi pahalı kılan budur.",
@@ -58,7 +58,7 @@
  "bacf6db0a1": "<0>Antivirüs.</0> Bir madenci ekran kartınızı tam güçte kullanır ve bazı antivirüs programları bundan hoşlanmaz. Sürüm dosyaları imzalıdır; korumayı kapatmak yerine <1>indirdiğiniz dosyayı doğrulayın</1>.",
  "eb2d929f4d": "<0>Isı ve güç.</0> Madencilik ciddi miktarda elektrik tüketir. Cüzdan işlemci kullanımını sınırlamanıza izin verir; ekran kartını ise kartın kendisinden başka hiçbir şey sınırlamaz.",
  "802fad4c42": "<0>Yasalar.</0> Bir kripto parayı kullanmak, madenciliğini yapmak veya onun için düğüm çalıştırmak bazı ülkelerde kısıtlanmıştır. Yaşadığınız yerde hangi kuralların geçerli olduğunu kontrol edin.",
- "aa74fc1a27": "Genoryn Krypton sistem gereksinimleri: hafif cüzdan zincir indirmeye ihtiyaç duymaz, tam düğüm bugün yaklaşık 0.5 GB disk alanı ister, madencilik için ekran kartı tercih edilir. Ölçülmüş rakamlarla disk, bellek, ağ ve işletim sistemleri.",
+ "0d20591717": "Genoryn Krypton sistem gereksinimleri: hafif cüzdan zincir indirmeye ihtiyaç duymaz, tam düğüm bugün yaklaşık 1 GB disk alanı ister, madencilik için ekran kartı tercih edilir. Ölçülmüş rakamlarla disk, bellek, ağ ve işletim sistemleri.",
  "19d7ad1a3c": "Genoryn Krypton cüzdanı, tam düğüm ve madencilik için gereksinimler",
  "a4459b551a": "Hafif cüzdan zincir indirmeye ihtiyaç duymaz; tam düğüm bugün yaklaşık 0.5 GB disk alanı ister; madencilik için ekran kartı tercih edilir. Disk, bellek ve ağ için ölçülmüş rakamlar."
 }

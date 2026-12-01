@@ -14,7 +14,7 @@
  "7b000247d0": "L'expéditeur, le destinataire et le montant de chaque transfert sont cachés par une preuve à divulgation nulle de connaissance. Découvrez exactement ce que montre la chaîne, ce qu'un nœud peut apprendre sur vous, et ce qui reste public à dessein.",
  "8cf721a922": "Les dépenses reposent sur une preuve zk-STARK fondée sur le hachage, et les données de paiement sont chiffrées avec ML-KEM, la norme post-quantique du NIST. Rien de ce qui protège les pièces ou la confidentialité ne peut être cassé par l'algorithme de Shor.",
  "72d3b123c6": "Ce que cassent les ordinateurs quantiques",
- "ee04ef75db": "Le portefeuille léger fonctionne sur un ordinateur ordinaire et ne télécharge aucune chaîne. Un nœud complet nécessite environ 0.5 GB de disque aujourd'hui. Le minage demande une carte graphique, et fonctionne aussi sur un processeur.",
+ "14eb75d076": "Le portefeuille léger fonctionne sur un ordinateur ordinaire et ne télécharge aucune chaîne. Un nœud complet nécessite environ 1 GB de disque aujourd'hui. Le minage demande une carte graphique, et fonctionne aussi sur un processeur.",
  "386289a5b4": "Un portefeuille de bureau avec mineur, tableau des offres et console intégrés ; un portefeuille en ligne de commande ; un nœud avec une API REST, JSON-RPC et un WebSocket ; des SDK pour TypeScript, Rust et C.",
  "4c55a33495": "Toutes les façons de l'utiliser",
  "d8cf7aa2c0": "Chaque nœud complet achemine blocs et transactions vers les autres sur des liaisons chiffrées contre les ordinateurs quantiques, et rend le réseau plus difficile à diviser, à censurer ou à tromper.",

@@ -195,6 +195,7 @@
  "923a47635f": "Preuve d'un transfert à divulgation nulle de connaissance...",
  "9ea8f68930": "Le mineur s'est arrêté de lui-même ; il a été relancé.",
  "d4b5fcdf8d": "Installation de la mise à jour ; le portefeuille redémarre dans un instant",
+ "aeb390fa5c": "aucun nœud n'est défini pour le mode léger",
  "9ed46bda89": "utilisez socks5h://host:port (Tor : socks5h://127.0.0.1:9050, Tor Browser : socks5h://127.0.0.1:9150), ou laissez vide",
  "21bf907ea1": "impossible d'écrire le fichier",
  "3747ec140a": "tag de version",

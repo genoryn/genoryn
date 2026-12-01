@@ -73,7 +73,7 @@
         edges.push({ a: "tip", b: id, w: 0.35, pulse: true });
       });
       var hc = [-1.25, 0.1, 0.25];
-      add({ id: "hub", kind: "hub", label: me && me.nodeLabel ? me.nodeLabel : "node", size: 12, pos: hc, info: { what: "node", agent: d.node && d.node.agent, peers: d.peers_total, height: d.node && d.node.height } });
+      add({ id: "hub", kind: me && me.hubIsMe ? "me" : "hub", label: me && me.nodeLabel ? me.nodeLabel : "node", size: 12, pos: hc, info: { what: "node", agent: d.node && d.node.agent, peers: d.peers_total, height: d.node && d.node.height } });
       edges.push({ a: "hub", b: "tip", w: 0.7, pulse: false });
       (d.peers || []).forEach(function (p) {
         var old = hubV && verNum(p.agent) && verNum(p.agent) < hubV;

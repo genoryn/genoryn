@@ -5,8 +5,8 @@
  "4680f65c92": "Genoryn Krypton wurde so gebaut, dass du für die Prüfung deines eigenen Geldes kein Rechenzentrum brauchst. Die Light-Wallet lädt überhaupt keine Chain herunter. Ein Full Node, der jede Regel seit dem ersten Block prüft, passt heute auf jede Festplatte. Die Zahlen unten wurden gemessen, und es steht dabei, wann.",
  "baee91d803": "0 GB",
  "edf32d5b72": "Chain für die Light-Wallet: Sie verifiziert, ohne den Verlauf herunterzuladen",
- "28a31df154": "≈ 0.5 GB",
- "8dc7abfb78": "Speicherplatz für einen Full Node bei Block 21,800 (19. November 2026)",
+ "18babd3a4b": "≈ 1.1 GB",
+ "d7ab0c3eca": "Speicherplatz für einen Full Node bei Block 39,500 (1. Dezember 2026)",
  "aa0ee8270f": "um auf einem Desktop-Prozessor eine Zahlung zu beweisen",
  "368cd540e8": "≈ 2 ms",
  "640c4d19e7": "damit ein Node einen solchen Beweis verifiziert",
@@ -14,7 +14,7 @@
  "eb11b3183d": "Drei Arten, mitzumachen",
  "340e0cf3bf": "Speicherplatz",
  "5df1369cd4": "Etwa 100 MB für die Programme. Eine Wallet-Datei ist wenige Megabyte groß.",
- "728e7a4208": "heute etwa 0.5 GB; plane 20 GB ein, damit für Jahre Platz ist.",
+ "b62c84a699": "heute etwa 1 GB; plane 20 GB ein, damit für Jahre Platz ist.",
  "a4a07cedf6": "Nichts Zusätzliches.",
  "c3963aedaa": "Arbeitsspeicher",
  "d51d422f6f": "4 GB im Computer. Das Entsperren einer Wallet belegt etwa eine Sekunde lang 256 MiB, und zwar absichtlich: Das macht das Erraten eines Passworts teuer.",
@@ -58,7 +58,7 @@
  "bacf6db0a1": "<0>Antivirus.</0> Ein Miner nutzt deine Grafikkarte mit voller Leistung, und manchen Antivirenprogrammen gefällt das nicht. Die Release-Dateien sind signiert; <1>verifiziere, was du heruntergeladen hast</1>, statt den Schutz abzuschalten.",
  "eb2d929f4d": "<0>Wärme und Strom.</0> Mining verbraucht echten Strom. In der Wallet kannst du die Prozessorauslastung begrenzen; eine Grafikkarte wird durch nichts begrenzt als durch die Karte selbst.",
  "802fad4c42": "<0>Das Gesetz.</0> Die Nutzung, das Mining oder der Betrieb eines Nodes für eine Kryptowährung ist in manchen Ländern eingeschränkt. Prüfe, was dort gilt, wo du lebst.",
- "aa74fc1a27": "Systemanforderungen für Genoryn Krypton: Die Light-Wallet braucht keinen Chain-Download, ein Full Node heute etwa 0.5 GB Speicherplatz, Mining am besten eine Grafikkarte. Speicherplatz, Arbeitsspeicher, Netzwerk und Betriebssysteme, mit gemessenen Zahlen.",
+ "0d20591717": "Systemanforderungen für Genoryn Krypton: Die Light-Wallet braucht keinen Chain-Download, ein Full Node heute etwa 1 GB Speicherplatz, Mining am besten eine Grafikkarte. Speicherplatz, Arbeitsspeicher, Netzwerk und Betriebssysteme, mit gemessenen Zahlen.",
  "19d7ad1a3c": "Anforderungen für die Wallet, einen Full Node und Mining mit Genoryn Krypton",
  "a4459b551a": "Die Light-Wallet braucht keinen Chain-Download, ein Full Node heute etwa 0.5 GB Speicherplatz, Mining am besten eine Grafikkarte. Gemessene Zahlen für Speicherplatz, Arbeitsspeicher und Netzwerk."
 }

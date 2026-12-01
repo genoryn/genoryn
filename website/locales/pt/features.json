@@ -14,7 +14,7 @@
  "7b000247d0": "Remetente, destinatário e valor de cada transferência são ocultados por uma prova de conhecimento zero. Veja exatamente o que a cadeia mostra, o que um nó pode saber sobre você e o que permanece público de propósito.",
  "8cf721a922": "O gasto é uma prova zk-STARK baseada em hash, e os dados de pagamento são criptografados com ML-KEM, o padrão pós-quântico do NIST. Nada do que protege moedas ou privacidade pode ser quebrado pelo algoritmo de Shor.",
  "72d3b123c6": "O que os computadores quânticos quebram",
- "ee04ef75db": "A carteira leve roda em um computador comum e não precisa baixar a cadeia. Um nó completo precisa de cerca de 0.5 GB de disco hoje. A mineração pede uma placa de vídeo, e funciona em um processador.",
+ "14eb75d076": "A carteira leve roda em um computador comum e não precisa baixar a cadeia. Um nó completo precisa de cerca de 1 GB de disco hoje. A mineração pede uma placa de vídeo, mas funciona em um processador.",
  "386289a5b4": "Uma carteira para desktop com minerador, quadro de trocas e console integrados; uma carteira de linha de comando; um nó com API REST, JSON-RPC e WebSocket; SDKs para TypeScript, Rust e C.",
  "4c55a33495": "Todas as formas de usar",
  "d8cf7aa2c0": "Cada nó completo leva blocos e transações a outros por conexões criptografadas contra computadores quânticos, e torna a rede mais difícil de dividir, censurar ou enganar.",

@@ -140,6 +140,25 @@ fn origin_ok(o: &[u8]) -> bool {
     matches!(host, "127.0.0.1" | "localhost" | "[::1]")
 }
 
+/// `GET /v1/node/self` (1.0.65), for this computer's own software only (the wallet): how many
+/// nodes this node knows, whether it listens, and what the router did with its port. Not in
+/// the public map: how a node sits behind its router is nobody else's business.
+async fn node_self(
+    State(node): State<Arc<Node>>,
+    axum::extract::ConnectInfo(peer): axum::extract::ConnectInfo<std::net::SocketAddr>,
+    h: axum::http::HeaderMap,
+) -> Response {
+    if !peer.ip().to_canonical().is_loopback() || h.contains_key("x-real-ip") {
+        return ApiError(StatusCode::NOT_FOUND, "not found".into()).into_response();
+    }
+    Json(json!({
+        "known": node.net.known(),
+        "listening": node.net.listening(),
+        "portmap": crate::portmap::status(),
+    }))
+    .into_response()
+}
+
 fn parse_hash(s: &str) -> R<Hash32> {
     hex::decode(s)
         .ok()
@@ -171,6 +190,8 @@ pub fn router(node: Arc<Node>) -> Router {
         .route("/v1/rawtx/{txid}", get(raw_pending_tx))
         .route("/v1/peers", get(peers))
         .route("/v1/netmap", get(crate::netmap::netmap))
+        .route("/v1/reach", get(crate::reach::reach))
+        .route("/v1/node/self", get(node_self))
         .route("/v1/address", post(publish_address))
         .route("/v1/address/{short}", get(resolve_address))
         .route("/v1/validate/{address}", get(validate_address))

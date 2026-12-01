@@ -31,6 +31,9 @@ parking_lot.workspace = true
 redb.workspace = true
 rand.workspace = true
 futures.workspace = true
+# Opening the P2P port on a home router (--portmap): UPnP, and the router's address for NAT-PMP.
+igd-next = { version = "0.18", default-features = false, features = ["aio_tokio"] }
+netdev = { version = "0.48", default-features = false, features = ["gateway"] }
 
 [dev-dependencies]
 tempfile.workspace = true

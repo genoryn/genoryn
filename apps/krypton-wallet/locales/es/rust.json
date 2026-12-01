@@ -195,6 +195,7 @@
  "923a47635f": "Probando una transferencia de conocimiento cero...",
  "9ea8f68930": "El minero se detuvo solo; se reinició.",
  "d4b5fcdf8d": "Instalando la actualización; la billetera se reinicia en un momento",
+ "aeb390fa5c": "no hay ningún nodo configurado para el modo ligero",
  "9ed46bda89": "usa socks5h://host:port (Tor: socks5h://127.0.0.1:9050, Tor Browser: socks5h://127.0.0.1:9150), o déjalo vacío",
  "21bf907ea1": "no se puede escribir el archivo",
  "3747ec140a": "etiqueta de versión",

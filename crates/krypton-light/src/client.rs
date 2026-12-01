@@ -102,8 +102,18 @@ impl Body {
 
 impl NodeClient {
     pub fn new(base: &str) -> Result<Self> {
+        Self::with_timeout(base, Duration::from_secs(60))
+    }
+
+    /// For quick looks (a node's height now and then): a node that does not answer within a
+    /// few seconds is skipped rather than waited for.
+    pub fn quick(base: &str) -> Result<Self> {
+        Self::with_timeout(base, Duration::from_secs(5))
+    }
+
+    fn with_timeout(base: &str, t: Duration) -> Result<Self> {
         let http = reqwest::blocking::Client::builder()
-            .timeout(Duration::from_secs(60))
+            .timeout(t)
             .user_agent(concat!("krypton-light/", env!("CARGO_PKG_VERSION")))
             .build()?;
         Ok(Self {
@@ -487,6 +497,34 @@ impl NodeClient {
     /// Peers, mempool and supply summaries for dashboards; informational.
     pub fn peers(&self) -> Result<serde_json::Value> {
         self.get("/v1/peers")?.json()
+    }
+    /// Whether this public node can connect back to the asker's node (1.0.65, nodes run with
+    /// `--reach`). Asked over IPv4 (only IPv4 addresses are dialed back) and without any
+    /// proxy (the answer is about this computer's address); the answer is a few bytes.
+    pub fn reach(&self) -> Result<serde_json::Value> {
+        let http = reqwest::blocking::Client::builder()
+            .timeout(Duration::from_secs(20))
+            .no_proxy()
+            .local_address(std::net::IpAddr::V4(std::net::Ipv4Addr::UNSPECIFIED))
+            .user_agent(concat!("krypton-light/", env!("CARGO_PKG_VERSION")))
+            .build()?;
+        let r = http
+            .get(format!("{}/v1/reach", self.base))
+            .header("x-krypton-reach", "1")
+            .send()
+            .context("GET /v1/reach")?;
+        anyhow::ensure!(
+            r.status().is_success(),
+            "HTTP {}, /v1/reach",
+            r.status().as_u16()
+        );
+        Ok(serde_json::from_slice(&read_limited(r, 4096)?)?)
+    }
+
+    /// The own node about itself (1.0.65): how many nodes it knows, whether it listens, what
+    /// the router did. Only a node on this computer answers.
+    pub fn node_self(&self) -> Result<serde_json::Value> {
+        self.get("/v1/node/self")?.json()
     }
     pub fn mempool(&self) -> Result<serde_json::Value> {
         self.get("/v1/mempool")?.json()

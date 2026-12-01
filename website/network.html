@@ -37,10 +37,10 @@
     <span class="eyebrow">Incoming connections</span>
     <h2>Listening is what helps most</h2>
     <p>Every node connects out to up to 8 others. A node that also <b>accepts</b> connections, up to 64, is where those outgoing connections land. Without enough listening nodes, new nodes have nobody to connect to.</p>
-    <p>The node the wallet starts does <b>not</b> listen unless you tell it to: nothing on the internet can then open a connection to your computer. That is the right default for a laptop. If your computer is on most of the time and your connection has room, switch it on:</p>
+    <p>From 1.0.65 every wallet runs its own node, and it listens: other nodes may connect to it, and it asks your home router to let them in (NAT-PMP or UPnP). On a metered line, or on a laptop that is rarely on, switch it off under <b>Your node</b>; then nothing on the internet can open a connection to your computer.</p>
     <ol class="pg-steps">
-      <li><h3>Let nodes in</h3><p>In the wallet: <b>Network → Let other nodes connect to my full node</b>, then restart the node. On a server, <code>kryptond</code> listens by default on port 30333.</p></li>
-      <li><h3>Open the door</h3><p>On a home connection, tell your router to forward TCP port <b>30333</b> to the computer that runs the node, and allow it through that computer's firewall. The <a href="/full-node#network">full-node guide</a> shows how.</p></li>
+      <li><h3>Let nodes in</h3><p>In the wallet: <b>Your node → Let other nodes connect to it</b>, on by default. On a server, <code>kryptond</code> listens by default on port 30333.</p></li>
+      <li><h3>Open the door</h3><p>The wallet's node asks your router for TCP port <b>30333</b> by itself (<b>Open its port on my router</b>), and <b>Your node</b> shows whether the router agreed and whether genoryn.io could reach your node. If the router does not allow it, forward the port by hand and allow it through the computer's firewall. The <a href="/full-node#network">full-node guide</a> shows how.</p></li>
       <li><h3>See that it works</h3><p>After a while, <code>getpeerinfo</code> in the wallet's console shows peers with <code>"inbound": true</code>.</p></li>
     </ol>
   </section>
@@ -52,7 +52,7 @@
       <tbody>
         <tr><td data-label=""><b>Encrypted links</b></td><td data-label="">Every connection begins with an X25519 + ML-KEM-768 handshake and runs in ChaCha20-Poly1305 frames. Whoever records the traffic today cannot read it later with a quantum computer.</td></tr>
         <tr><td data-label=""><b>Nothing to break into</b></td><td data-label="">The networking code is memory-safe Rust with no <code>unsafe</code> code. A peer can send protocol messages and nothing else: a node never runs commands, opens files or reaches its own API for a peer.</td></tr>
-        <tr><td data-label=""><b>Strict limits</b></td><td data-label="">Messages of at most 8 MiB, with the length checked before memory is set aside; a cap on every list; 10 seconds for a handshake; at most 4 connections from one address; a cap on what is queued for a slow peer.</td></tr>
+        <tr><td data-label=""><b>Strict limits</b></td><td data-label="">Messages of at most 8 MiB, with the length checked before memory is set aside; a cap on every list; 10 seconds for a handshake; at most 8 connections from one address, and one connection out to each; a cap on what is queued for a slow peer.</td></tr>
         <tr><td data-label=""><b>A careful address book</b></td><td data-label="">Peers can point your node only at public internet addresses, never at your own computer or your home network. No single part of the internet can fill more than 16 places in it.</td></tr>
         <tr><td data-label=""><b>An API for you alone</b></td><td data-label="">The node's API listens on this computer only. It has no wallet and no administrative functions. To offer it to others, put it behind a web server with limits, as genoryn.io does.</td></tr>
       </tbody>
@@ -62,7 +62,7 @@
   <section class="pg-sec" id="cost">
     <span class="eyebrow">What it costs you</span>
     <h2>Disk, a little memory, and bandwidth when others sync</h2>
-    <p>A node keeps the whole chain, about 0.5 GB today, and uses well under a gigabyte of memory. Day to day it sends and receives one small block a minute. The larger cost is serving a node that is syncing from scratch: the whole chain, once, to each. You can bound all of it: fewer peers, no incoming connections, or simply switching the node off when you need the line. See <a href="/requirements">Requirements</a> and <a href="/full-node#tuning">tuning</a>.</p>
+    <p>A node keeps the whole chain, about 1 GB today, and uses well under a gigabyte of memory. Day to day it sends and receives one small block a minute. The larger cost is serving a node that is syncing from scratch: the whole chain, once, to each. You can bound all of it: fewer peers, no incoming connections, or simply switching the node off when you need the line. See <a href="/requirements">Requirements</a> and <a href="/full-node#tuning">tuning</a>.</p>
   </section>
 
   <section class="pg-sec" id="supports">

@@ -21,7 +21,7 @@ measurements come from the public chain with the read-only tool in
   parallel rounds, one block per round. On a quiet chain the transactions of a round are
   probably one owner's. The amounts and addresses stay hidden.
 * **The network layer** is where an observer learns most. In 1.0.53 the wallet can send all its
-  connections through Tor (see the README, Connection mode).
+  connections through Tor (see the README, Your node).
 
 ## Measurements (mainnet, heights 0 to 31,907)
 

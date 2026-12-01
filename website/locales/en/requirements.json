@@ -4,8 +4,8 @@
  "4680f65c92": "Genoryn Krypton was built so that checking your own money does not take a data centre. The light wallet downloads no chain at all. A full node, which checks every rule since the first block, fits on any disk today. The numbers below were measured, and they say when.",
  "baee91d803": "0 GB",
  "edf32d5b72": "of chain for the light wallet: it verifies without downloading history",
- "28a31df154": "≈ 0.5 GB",
- "8dc7abfb78": "of disk for a full node at block 21,800 (19 November 2026)",
+ "18babd3a4b": "≈ 1.1 GB",
+ "d7ab0c3eca": "of disk for a full node at block 39,500 (1 December 2026)",
  "aa0ee8270f": "to prove a payment on a desktop processor",
  "368cd540e8": "≈ 2 ms",
  "640c4d19e7": "for a node to verify one",
@@ -13,7 +13,7 @@
  "eb11b3183d": "Three ways to take part",
  "340e0cf3bf": "Disk",
  "5df1369cd4": "About 100 MB for the programs. A wallet file is a few megabytes.",
- "728e7a4208": "about 0.5 GB today; allow 20 GB so it has room for years.",
+ "b62c84a699": "about 1 GB today; allow 20 GB so it has room for years.",
  "a4a07cedf6": "Nothing extra.",
  "c3963aedaa": "Memory",
  "d51d422f6f": "4 GB in the computer. Unlocking a wallet uses 256 MiB for about a second, on purpose: it is what makes guessing a password expensive.",
@@ -57,7 +57,7 @@
  "bacf6db0a1": "<0>Antivirus.</0> A miner uses your graphics card at full power, and some antivirus programs do not like the look of that. The release files are signed; <1>verify what you downloaded</1> rather than switching protection off.",
  "eb2d929f4d": "<0>Heat and power.</0> Mining draws real electricity. The wallet lets you cap processor use; nothing limits a graphics card but the card.",
  "802fad4c42": "<0>The law.</0> Using, mining or running a node for a cryptocurrency is restricted in some countries. Check what applies where you live.",
- "aa74fc1a27": "System requirements for Genoryn Krypton: the light wallet needs no chain download, a full node needs about 0.5 GB of disk today, mining wants a graphics card. Disk, memory, network and operating systems, with measured numbers.",
+ "0d20591717": "System requirements for Genoryn Krypton: the light wallet needs no chain download, a full node needs about 1 GB of disk today, mining wants a graphics card. Disk, memory, network and operating systems, with measured numbers.",
  "19d7ad1a3c": "Requirements for the Genoryn Krypton wallet, a full node and mining",
  "a4459b551a": "The light wallet needs no chain download; a full node needs about 0.5 GB of disk today; mining wants a graphics card. Measured numbers for disk, memory and network."
 }

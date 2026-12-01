@@ -5,6 +5,8 @@ mod history;
 mod mempool;
 mod netmap;
 mod node;
+mod portmap;
+mod reach;
 mod rpc;
 mod stats;
 mod swapboard;
@@ -18,6 +20,32 @@ use krypton_store::Chain;
 use std::net::SocketAddr;
 use std::path::PathBuf;
 use std::sync::Arc;
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn the_address_book_is_kept_for_the_next_start() {
+        let d = std::env::temp_dir().join(format!("krypton-book-{}", std::process::id()));
+        std::fs::create_dir_all(&d).unwrap();
+        let f = d.join("peers.txt");
+        assert!(super::load_book(&f).is_empty(), "no file yet");
+        super::save_book(
+            &f,
+            &["203.0.113.5:30333".into(), "198.51.100.7:30333".into()],
+        );
+        assert_eq!(
+            super::load_book(&f),
+            vec!["203.0.113.5:30333", "198.51.100.7:30333"]
+        );
+        // An empty book never replaces a full one.
+        super::save_book(&f, &[]);
+        assert_eq!(super::load_book(&f).len(), 2);
+        // A huge file is read only so far.
+        std::fs::write(&f, "203.0.113.9:30333\n".repeat(100_000)).unwrap();
+        assert!(super::load_book(&f).len() <= 1000);
+        let _ = std::fs::remove_dir_all(&d);
+    }
+}
 
 #[derive(Parser, Debug)]
 #[command(name = "kryptond", version, about = "Genoryn Krypton full node")]
@@ -34,6 +62,14 @@ struct Args {
     /// Do not accept inbound peers
     #[arg(long)]
     no_listen: bool,
+    /// Open the P2P port on the home router (NAT-PMP, then UPnP), so other nodes can connect
+    /// to this node behind it. For a node at home; a server has its port open already.
+    #[arg(long)]
+    portmap: bool,
+    /// Answer GET /v1/reach: try to connect back to the asking node and say whether that
+    /// worked. For a public node behind a proxy that sets X-Real-IP to the client's address.
+    #[arg(long)]
+    reach: bool,
     /// API listen address (default 127.0.0.1:<network rpc port>)
     #[arg(long)]
     rpc: Option<SocketAddr>,
@@ -83,10 +119,21 @@ async fn main() -> Result<()> {
         dir.display()
     );
     let trades = dir.join("swap-trades.json");
+    let book = dir.join("peers.txt");
     watcher::set_path(dir.join("swap-watch.json"));
     let chain = Arc::new(tokio::task::spawn_blocking(move || Chain::open(&dir, network)).await??);
     let tip = chain.tip();
     tracing::info!(height = tip.height(), tip = %hex::encode(tip.hash), genesis = %hex::encode(chain.genesis.hash()), "chain loaded");
+
+    // The API first: a node whose port is taken ends here, before it dials anyone or asks the
+    // router for anything.
+    let rpc_addr = a
+        .rpc
+        .unwrap_or_else(|| SocketAddr::from(([127, 0, 0, 1], p.rpc_port)));
+    let listener = tokio::net::TcpListener::bind(rpc_addr)
+        .await
+        .context("bind API")?;
+    reach::ON.store(a.reach, std::sync::atomic::Ordering::Relaxed);
 
     let listen = if a.no_listen {
         None
@@ -106,8 +153,29 @@ async fn main() -> Result<()> {
         seeds,
         max_outbound: a.max_outbound,
         max_inbound: a.max_inbound,
-        max_per_ip: 4,
+        // A home or an office has one address for all its computers: room for eight of them.
+        max_per_ip: 8,
     });
+    // Only for a node listening on this computer's network address (all of them, or one),
+    // never on loopback: nobody outside could reach it there.
+    if a.portmap
+        && let Some(l) = listen
+        && l.port() != 0
+        && !l.ip().is_loopback()
+    {
+        tokio::spawn(portmap::run(l.port(), net.clone()));
+    }
+    if !a.no_seeds {
+        net.add_addrs(load_book(&book));
+        let (n, f) = (net.clone(), book.clone());
+        tokio::spawn(async move {
+            loop {
+                tokio::time::sleep(std::time::Duration::from_secs(600)).await;
+                save_book(&f, &n.addrs());
+            }
+        });
+    }
+    let book_net = (!a.no_seeds).then(|| (net.clone(), book.clone()));
     let node = node::Node::new(chain, net, listen.map(|l| l.port()).unwrap_or(0));
     node.board.set_path(trades);
     let n2 = node.clone();
@@ -131,12 +199,6 @@ async fn main() -> Result<()> {
             .filter(|h| !h.is_empty())
             .collect(),
     );
-    let rpc_addr = a
-        .rpc
-        .unwrap_or_else(|| SocketAddr::from(([127, 0, 0, 1], p.rpc_port)));
-    let listener = tokio::net::TcpListener::bind(rpc_addr)
-        .await
-        .context("bind API")?;
     tracing::info!("API on http://{rpc_addr} (REST /v1, JSON-RPC /rpc, WebSocket /v1/ws)");
     axum::serve(
         listener,
@@ -145,6 +207,10 @@ async fn main() -> Result<()> {
     .with_graceful_shutdown(async move {
         stop_signal().await;
         tracing::info!("shutting down");
+        portmap::release().await;
+        if let Some((n, f)) = &book_net {
+            save_book(f, &n.addrs());
+        }
         let n = last.clone();
         let _ = tokio::task::spawn_blocking(move || n.board.flush()).await;
         // Open subscriptions do not hold the node up for long.
@@ -156,6 +222,33 @@ async fn main() -> Result<()> {
     })
     .await?;
     Ok(())
+}
+
+/// The address book as the node left it: at most 1,000 lines of a small file, each checked
+/// again as any peer's list is (public addresses on unprivileged ports, few per network).
+fn load_book(f: &std::path::Path) -> Vec<String> {
+    use std::io::Read;
+    let mut s = String::new();
+    if let Ok(file) = std::fs::File::open(f) {
+        let _ = file.take(64 * 1024).read_to_string(&mut s);
+    }
+    s.lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .take(1000)
+        .map(str::to_string)
+        .collect()
+}
+
+/// Keeps the address book for the next start (replaced whole, never half written).
+fn save_book(f: &std::path::Path, list: &[String]) {
+    if list.is_empty() {
+        return;
+    }
+    let tmp = f.with_extension("txt.tmp");
+    if std::fs::write(&tmp, list.join("\n") + "\n").is_ok() {
+        let _ = std::fs::rename(&tmp, f);
+    }
 }
 
 /// Ctrl-C, or (on Unix) the service manager's stop.

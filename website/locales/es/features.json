@@ -14,7 +14,7 @@
  "7b000247d0": "El remitente, el destinatario y el importe de cada transferencia quedan ocultos mediante una prueba de conocimiento cero. Descubre exactamente qué muestra la cadena, qué puede saber un nodo sobre ti y qué sigue siendo público a propósito.",
  "8cf721a922": "El gasto es una prueba zk-STARK basada en hashes y los datos de pago se cifran con ML-KEM, el estándar poscuántico del NIST. Nada de lo que protege las monedas o la privacidad puede romperse con el algoritmo de Shor.",
  "72d3b123c6": "Qué rompen los ordenadores cuánticos",
- "ee04ef75db": "La billetera ligera funciona en un ordenador corriente y no necesita descargar la cadena. Un nodo completo necesita hoy unos 0.5 GB de disco. La minería requiere una tarjeta gráfica, y funciona en un procesador.",
+ "14eb75d076": "La billetera ligera funciona en un ordenador corriente y no necesita descargar la cadena. Un nodo completo necesita hoy alrededor de 1 GB de disco. La minería requiere una tarjeta gráfica, y también funciona en un procesador.",
  "386289a5b4": "Una billetera de escritorio con minero, tablón de intercambios y consola integrados; una billetera de línea de comandos; un nodo con una API REST, JSON-RPC y un WebSocket; SDK para TypeScript, Rust y C.",
  "4c55a33495": "Todas las formas de usarlo",
  "d8cf7aa2c0": "Cada nodo completo lleva bloques y transacciones a los demás por enlaces cifrados frente a ordenadores cuánticos, y hace que la red sea más difícil de dividir, censurar o engañar.",

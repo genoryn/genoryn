@@ -5,8 +5,8 @@
  "4680f65c92": "O Genoryn Krypton foi feito para que verificar o seu próprio dinheiro não exija um data center. A carteira leve não baixa cadeia nenhuma. Um nó completo, que verifica todas as regras desde o primeiro bloco, cabe em qualquer disco atual. Os números abaixo foram medidos, e dizem quando.",
  "baee91d803": "0 GB",
  "edf32d5b72": "de cadeia para a carteira leve: ela verifica sem baixar o histórico",
- "28a31df154": "≈ 0.5 GB",
- "8dc7abfb78": "de disco para um nó completo no bloco 21,800 (19 de novembro de 2026)",
+ "18babd3a4b": "≈ 1.1 GB",
+ "d7ab0c3eca": "de disco para um nó completo no bloco 39,500 (1 de dezembro de 2026)",
  "aa0ee8270f": "para provar um pagamento em um processador de desktop",
  "368cd540e8": "≈ 2 ms",
  "640c4d19e7": "para um nó verificá-lo",
@@ -14,7 +14,7 @@
  "eb11b3183d": "Três formas de participar",
  "340e0cf3bf": "Disco",
  "5df1369cd4": "Cerca de 100 MB para os programas. Um arquivo de carteira tem poucos megabytes.",
- "728e7a4208": "cerca de 0.5 GB hoje; reserve 20 GB para ter espaço por anos.",
+ "b62c84a699": "cerca de 1 GB hoje; reserve 20 GB para ter espaço por anos.",
  "a4a07cedf6": "Nada além disso.",
  "c3963aedaa": "Memória",
  "d51d422f6f": "4 GB no computador. Desbloquear uma carteira usa 256 MiB por cerca de um segundo, de propósito: é isso que torna caro adivinhar uma senha.",
@@ -58,7 +58,7 @@
  "bacf6db0a1": "<0>Antivírus.</0> Um minerador usa sua placa de vídeo na potência máxima, e alguns antivírus não gostam disso. Os arquivos das versões são assinados; <1>verifique o que você baixou</1> em vez de desligar a proteção.",
  "eb2d929f4d": "<0>Calor e energia.</0> Minerar consome eletricidade de verdade. A carteira permite limitar o uso do processador; nada limita uma placa de vídeo além da própria placa.",
  "802fad4c42": "<0>A lei.</0> Usar, minerar ou rodar um nó de uma criptomoeda é restrito em alguns países. Verifique o que se aplica onde você mora.",
- "aa74fc1a27": "Requisitos de sistema do Genoryn Krypton: a carteira leve não precisa baixar a cadeia, um nó completo precisa de cerca de 0.5 GB de disco hoje, a mineração pede uma placa de vídeo. Disco, memória, rede e sistemas operacionais, com números medidos.",
+ "0d20591717": "Requisitos de sistema do Genoryn Krypton: a carteira leve não precisa baixar a cadeia, um nó completo precisa de cerca de 1 GB de disco hoje, a mineração pede uma placa de vídeo. Disco, memória, rede e sistemas operacionais, com números medidos.",
  "19d7ad1a3c": "Requisitos para a carteira Genoryn Krypton, um nó completo e a mineração",
  "a4459b551a": "A carteira leve não precisa baixar a cadeia; um nó completo precisa de cerca de 0.5 GB de disco hoje; a mineração pede uma placa de vídeo. Números medidos de disco, memória e rede."
 }

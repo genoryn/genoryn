@@ -195,6 +195,7 @@
  "923a47635f": "Zero-Knowledge-Überweisung wird bewiesen...",
  "9ea8f68930": "Der Miner hat von selbst gestoppt; neu gestartet.",
  "d4b5fcdf8d": "Update wird installiert; die Wallet startet gleich neu",
+ "aeb390fa5c": "kein Node für den Light-Modus festgelegt",
  "9ed46bda89": "verwende socks5h://host:port (Tor: socks5h://127.0.0.1:9050, Tor Browser: socks5h://127.0.0.1:9150) oder lass das Feld leer",
  "21bf907ea1": "die Datei kann nicht geschrieben werden",
  "3747ec140a": "Release-Tag",

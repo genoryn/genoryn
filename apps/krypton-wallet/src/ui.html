@@ -285,6 +285,25 @@ pre.mono{white-space:pre-wrap;margin:10px 0 0}
 .nmw-kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px}.nmw-kv span{color:#8a8a8a}.nmw-kv b{color:#f5f5f5;font-weight:600;text-align:right;overflow-wrap:anywhere}.nmw-kv b.you{color:#4dff90}
 .nmw-sel{padding:8px 10px;border:1px dashed rgba(255,255,255,.2);border-radius:8px;min-height:64px}.nmw-sel b{color:#fff}
 .nmw-log{flex:1;overflow:auto;display:flex;flex-direction:column;gap:2px;min-height:120px;border-top:1px solid rgba(255,255,255,.1);padding-top:8px}
+.nd-sw:has(input:disabled){opacity:.5}.nd-sw:has(input:disabled) input{cursor:not-allowed}
+.nd-chip{cursor:pointer;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit}.nd-chip .nd-dot{width:8px;height:8px}#ndChipS{display:none}@media (max-width:1200px){#ndChipT{display:none}#ndChipS{display:inline}}
+.wl-node{display:block;font-size:12px;color:var(--text-secondary);cursor:pointer}.wl-node b{color:var(--text-primary);font-weight:600}
+.nd-mode{position:absolute;right:14px;top:12px;z-index:2}.nd-map .nd-mode{background:rgba(0,0,0,.6);border-color:rgba(255,255,255,.16);backdrop-filter:blur(6px)}.nd-map .nd-mode button{color:rgba(255,255,255,.66)}.nd-map .nd-mode button:hover{color:#fff}.nd-map .nd-mode button.on{background:rgba(255,255,255,.14);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}.nd-chip .nd-dot.wait{background:currentColor}
+.nd-badges{position:absolute;left:16px;bottom:16px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+.nd-badge{font:600 11.5px var(--font-mono);padding:4px 9px;border-radius:99px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.6);color:#e6e6e6}.nd-badge:empty{display:none}.nd-badge.ok{border-color:rgba(63,220,126,.55);color:#9ff5c3}
+.nd{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;margin-bottom:16px}
+.nd-map{position:relative;padding:0;overflow:hidden;min-height:440px}.nd-map>.nd-v{position:absolute;inset:0}
+.nd-over{position:absolute;left:16px;top:14px;right:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;pointer-events:none;color:#fff;text-shadow:0 0 8px #000}
+.nd-over b{font:600 15px var(--font-mono)}.nd-over .muted{color:rgba(255,255,255,.65);font-size:12.5px}
+.nd-dot{width:10px;height:10px;border-radius:50%;background:#666;flex:none}.nd-dot.on{background:#3fdc7e;box-shadow:0 0 10px rgba(63,220,126,.7)}.nd-dot.wait{background:#fff;animation:ndpulse 1.4s ease-in-out infinite}
+@keyframes ndpulse{50%{opacity:.25}}
+.nd-bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.08)}.nd-bar i{display:block;height:100%;width:0;background:#fff;box-shadow:0 0 10px rgba(255,255,255,.6);transition:width .6s}
+.nd-side{display:flex;flex-direction:column;gap:14px;padding:18px}.nd-side h2{margin:0}
+.nd-sw{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;padding:12px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.nd-sw input{width:18px;height:18px;margin-top:2px;accent-color:#3fdc7e}.nd-sw b{display:block;font-size:14px}.nd-sw em{display:block;font-style:normal;font-size:12.5px;line-height:1.45;color:var(--text-secondary);margin-top:3px}
+.nd-kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px}.nd-kv span{color:var(--text-secondary)}.nd-kv b{text-align:right;font-family:var(--font-mono);font-weight:600;overflow-wrap:anywhere}
+@media (max-width:1100px){.nd{grid-template-columns:minmax(0,1fr)}.nd-map{min-height:360px}}
+@media (max-width:640px){.nd-mode{left:12px;right:auto}.nd-over{top:60px}}
 .tkw{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
 .tkw-chat{display:flex;flex-direction:column;padding:0;height:min(72vh,820px);min-height:420px;overflow:hidden}
 .tkw-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}.tkw-h div{display:flex;flex-direction:column;gap:2px;min-width:0}.tkw-h b{font-size:15px}.tkw-h .muted{font-size:12.5px}
@@ -1188,7 +1207,8 @@ html.sect #splash{transition:opacity .16s ease,visibility .16s}
   <symbol id="i-security" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol>
   <symbol id="i-coins" viewBox="0 0 24 24"><ellipse cx="9" cy="7" rx="6" ry="3"/><path d="M3 7v4c0 1.7 2.7 3 6 3s6-1.3 6-3V7"/><path d="M3 11v4c0 1.7 2.7 3 6 3 1.1 0 2.1-.1 3-.4"/><ellipse cx="16" cy="15" rx="5" ry="2.5"/><path d="M11 15v3c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5v-3"/></symbol>
 <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h14.5"/><path d="m15 4.5 3.5 3.5-3.5 3.5"/><path d="M20 16H5.5"/><path d="M9 12.5 5.5 16 9 19.5"/></symbol>
-  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"/></symbol>
+  <symbol id="i-node" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"/></symbol>
 <symbol id="i-console" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="m7.5 10 3 2.5-3 2.5M13 15h3.5"/></symbol>
   <symbol id="i-about" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6v.2"/></symbol>
 <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol>
@@ -1216,6 +1236,7 @@ html.sect #splash{transition:opacity .16s ease,visibility .16s}
   <span class="spacer"></span>
   <span id="netBadge" class="badge net-badge hidden" title="Network hashrate, measured from the shares of every block, and the difficulty of the next block"><svg class="ic" aria-hidden="true"><use href="#i-mining"/></svg><span id="netBadgeText"></span></span>
   <span id="sync" class="badge">connecting…</span>
+  <button type="button" id="ndChip" class="badge nd-chip hidden" onclick="goTab('node')" title="Your node"><span class="nd-dot"></span><span id="ndChipT"></span><span id="ndChipS"></span></button>
   <button id="cmdBtn" class="nav-search hidden" type="button" data-cmdk-open aria-label="Search" aria-keyshortcuts="Control+K"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span>Search</span><span class="kbd" id="cmdKey" aria-hidden="true"></span></button>
   <button id="rfBtn" class="btn icon-only" type="button" onclick="refreshAll()" aria-label="Refresh" title="Refresh: loads everything again. You stay where you are."><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg></button>
   <button id="exBtn" class="btn" onclick="openLink('explorer')" title="Open the block explorer on genoryn.io"><svg class="ic" aria-hidden="true"><use href="#i-explorer"/></svg><span class="lbl">Explorer</span></button>
@@ -1286,6 +1307,7 @@ html.sect #splash{transition:opacity .16s ease,visibility .16s}
       <button class="rail" data-tab="mining"><svg class="ic" aria-hidden="true"><use href="#i-mining"/></svg><span>Mining</span></button>
       <button class="rail" data-tab="network"><svg class="ic" aria-hidden="true"><use href="#i-network"/></svg><span>Network</span></button>
       <button class="rail" data-tab="netmap"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg><span>Network map</span></button>
+      <button class="rail" data-tab="node"><svg class="ic" aria-hidden="true"><use href="#i-node"/></svg><span>Your node</span><em class="tab-badge hidden" id="ndBadge"></em></button>
       <button class="rail" data-tab="talks"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span>Talks</span><em class="tab-badge hidden" id="tkBadge"></em></button>
       <button class="rail" data-tab="console"><svg class="ic" aria-hidden="true"><use href="#i-console"/></svg><span>Console</span></button>
       <button class="rail" data-tab="security"><svg class="ic" aria-hidden="true"><use href="#i-security"/></svg><span>Security</span></button>
@@ -1369,6 +1391,7 @@ html.sect #splash{transition:opacity .16s ease,visibility .16s}
         <div class="wl-map-h"><span class="mk-dot"></span><b>Network map</b><span class="muted" id="wlMapN"></span></div>
         <div class="wl-map-v" id="wlMap"></div>
         <em class="wl-map-f">You are the bright green point · about 1 minute late</em>
+        <span class="wl-node" id="wlNode" onclick="event.stopPropagation();goTab('node')"></span>
       </div>
     </div>
     <div class="wl-io">
@@ -1915,6 +1938,35 @@ html.sect #splash{transition:opacity .16s ease,visibility .16s}
       </div>
       <p class="hero-note">The latest block sits in the middle, the miners of the last hour around it (bigger the more they mined), the addresses the block paid further out, and the node this wallet reads from with the nodes connected to it. <b>You</b> are bright green: this wallet, and your mining address when it mined lately. Nodes are shown without their address. The node is asked for the same map as everyone, never for anything about this wallet.</p>
     </div>
+    <div id="tab-node" class="hidden">
+      <div class="nd">
+        <section class="glass nd-map" aria-label="Your node on the map">
+          <div class="nd-v" id="ndMap"></div>
+          <div class="nd-over"><span class="nd-dot" id="ndDot"></span><b id="ndState">…</b><span class="muted" id="ndSub"></span></div>
+          <span class="seg nd-mode" id="ndMode" role="group" aria-label="Map"><button type="button" data-m="mine" class="on">My node</button><button type="button" data-m="all">Whole network</button></span>
+          <div class="nd-badges"><span class="nd-badge" id="ndReach"></span><span class="nd-badge" id="ndKnown"></span></div>
+          <div class="nd-bar"><i id="ndBar"></i></div>
+        </section>
+        <aside class="glass nd-side">
+          <h2><svg class="ic" aria-hidden="true"><use href="#i-node"/></svg>How your node runs</h2>
+          <label class="nd-sw"><input type="checkbox" id="ndFull" onchange="ndSet({full:this.checked})"><span><b>Run my own full node</b><em>Downloads and checks the whole chain on this computer, and this wallet then reads from it. The first time takes about a quarter of an hour; meanwhile the wallet reads from genoryn.io as before.</em></span></label>
+          <label class="nd-sw"><input type="checkbox" id="ndOpen" onchange="ndSet({open:this.checked})"><span><b>Let other nodes connect to it</b><em>Helps the network grow: new nodes can sync from yours. Your node never runs commands or reads files for others, and refuses invalid data. Windows may ask once whether kryptond may use the network.</em></span></label>
+          <label class="nd-sw"><input type="checkbox" id="ndPort" onchange="ndSet({port:this.checked})"><span><b>Open its port on my router</b><em>Asks your router (NAT-PMP or UPnP) to pass your node's port to it, so nodes on the internet can reach it too. Only this port, for 20 minutes at a time, renewed while the node runs. Not used behind a proxy such as Tor.</em></span></label>
+          <div class="nd-kv" id="ndKv"></div>
+          <div class="row-flex"><button class="btn" type="button" id="ndStart" onclick="ndRun(true)">Start the node</button><button class="btn" type="button" id="ndStop" onclick="ndRun(false)">Stop the node</button><button class="btn" type="button" onclick="openLink('node-guide')">How full nodes work</button></div>
+        </aside>
+      </div>
+      <div class="glass card nd-peers"><h2><svg class="ic" aria-hidden="true"><use href="#i-network"/></svg>Connected nodes <span class="muted" id="ndPeersN"></span></h2>
+        <div class="table-wrap"><table class="btable"><thead><tr><th>Node</th><th>Version</th><th>Its height then</th><th>Direction</th><th>Connected</th></tr></thead><tbody id="ndPeers"><tr><td colspan="5" class="muted">Your node is not running.</td></tr></tbody></table></div>
+        <p class="hero-note">Nodes are shown without their address, as on the network map. Your node finds others through genoryn.io first, then through the nodes it meets.</p>
+      </div>
+      <div class="glass card"><h2><svg class="ic" aria-hidden="true"><use href="#i-network"/></svg>Nodes this wallet reads from</h2>
+        <label for="nodes" style="margin-top:0">Nodes for light mode, and while your own node catches up (one per line; several are cross-checked)</label><textarea id="nodes"></textarea>
+        <label for="proxyUrl" style="margin-top:14px">Proxy for this wallet's connections (optional, for example Tor)</label><input id="proxyUrl" placeholder="socks5h://127.0.0.1:9050" spellcheck="false" autocomplete="off">
+        <p class="hero-note">With a proxy, the nodes, the offer board, the Bitcoin service and the update server see the proxy's address instead of this computer's. Tor: socks5h://127.0.0.1:9050 (Tor Browser: socks5h://127.0.0.1:9150). It is used from the next start of the wallet; a node or Bitcoin Core on this computer is reached directly. <b id="proxyState"></b></p>
+        <div class="row-flex"><button class="btn btn-primary" onclick="saveSettings()">Save</button></div>
+      </div>
+    </div>
     <div id="tab-talks" class="hidden">
       <div class="tkw">
         <section class="glass tkw-chat" aria-label="Live chat">
@@ -1993,15 +2045,9 @@ html.sect #splash{transition:opacity .16s ease,visibility .16s}
         <label class="mcheck" style="margin-top:0"><input type="checkbox" id="showVal" onchange="setShowVal(this.checked)"> Show the market value next to balances and mining earnings</label>
         <p class="hero-note"><b>Market price:</b> set by the people who trade GNR on the offer board. It comes from completed swaps only: each one's claim is on the GNR chain and its bitcoin on the Bitcoin chain, and the price is where half of that bitcoin changed hands below and half above. Offers never move it, so you may offer at any price. Converted to dollars with the BTC price, which arrives through genoryn.io so no third party sees this wallet. Before the first completed swap, no value is shown.</p>
       </div>
-      <div class="glass card"><h2><svg class="ic" aria-hidden="true"><use href="#i-network"/></svg>Connection mode</h2>
-        <label><input type="radio" name="mode" value="light"> Light (recommended): remote nodes provide data, everything is verified on this device</label>
-        <label><input type="radio" name="mode" value="full"> Full node: download and validate the whole chain on this computer (<button type="button" class="hlink" onclick="openLink('node-guide')">why and how</button>)</label>
-        <label class="mcheck"><input type="checkbox" id="acceptPeers"> Let other nodes connect to my full node (helps the network; needs a restart of the node)</label>
-        <p class="hero-note">Off by default: your node then only connects out to other nodes, so nothing on the internet can open a connection to this computer. Either way the node never runs commands or reads files for other nodes, and refuses invalid data from them.</p>
-        <label for="nodes" style="margin-top:14px">Nodes for light mode (one per line; several are cross-checked)</label><textarea id="nodes"></textarea>
-        <label for="proxyUrl" style="margin-top:14px">Proxy for this wallet's connections (optional, for example Tor)</label><input id="proxyUrl" placeholder="socks5h://127.0.0.1:9050" spellcheck="false" autocomplete="off">
-        <p class="hero-note">With a proxy, the nodes, the offer board, the Bitcoin service and the update server see the proxy's address instead of this computer's. Tor: socks5h://127.0.0.1:9050 (Tor Browser: socks5h://127.0.0.1:9150). It is used from the next start of the wallet; a node or Bitcoin Core on this computer is reached directly. <b id="proxyState"></b></p>
-        <div class="row-flex"><button class="btn btn-primary" onclick="saveSettings()">Save</button><button class="btn" onclick="api('/api/node/start',{}).then(refresh)">Start my full node</button><button class="btn" onclick="api('/api/node/stop',{}).then(refresh)">Stop node</button></div>
+      <div class="glass card"><h2><svg class="ic" aria-hidden="true"><use href="#i-node"/></svg>Your node and connections</h2>
+        <p class="muted">Running your own full node, letting other nodes connect to it, the nodes this wallet reads from and the proxy are in their own section.</p>
+        <div class="row-flex"><button class="btn btn-primary" type="button" onclick="goTab('node')">Open Your node</button></div>
       </div>
     </div>
     </div>
@@ -2135,9 +2181,9 @@ html.sect #splash{transition:opacity .16s ease,visibility .16s}
       <div class="glass card">
         <h2><svg class="ic" aria-hidden="true"><use href="#i-security"/></svg>Security audits</h2>
         <p class="muted">The whole system is reviewed end to end: the wallet and its Bitcoin side, swaps and the offer board, the node, consensus and the cryptography, updates, the website and Talks. What was checked, what was found and how it was fixed is public.</p>
-        <div class="row">Latest review<b>1 December 2026 · version 1.0.63</b></div>
-        <div class="row">Found and fixed<b>26 findings · none critical or high</b></div>
-        <div class="row">Earlier reviews<b>26 November 2026 · 1.0.52, 1.0.53</b></div>
+        <div class="row">Latest review<b>1 December 2026 · version 1.0.65</b></div>
+        <div class="row">Found and handled<b>27 findings · none critical, 2 high fixed before release</b></div>
+        <div class="row">Earlier reviews<b>1 December 2026 · 1.0.63 · 26 November 2026 · 1.0.52, 1.0.53</b></div>
         <div class="row-flex" style="margin-top:14px"><button class="btn btn-primary" type="button" onclick="openLink('audits')"><svg class="ic" aria-hidden="true"><use href="#i-external"/></svg>Read the audits</button></div>
       </div>
       <div class="glass card">
@@ -2855,12 +2901,12 @@ setInterval(()=>{ if(!document.hidden && !$('tab-mining').classList.contains('hi
 async function confirmSource(title){ if(!await ask({pass:true, title, icon:'globe', ok:T("Save"),
     body:`<p class="mtext">${TE("What this source reports decides which payments the wallet sees. Use only sources you trust.")}</p>`})) return null;
   return takePass(); }
-async function saveSettings(){ const mode=[...document.getElementsByName('mode')].find(x=>x.checked)?.value||'light';
+async function saveSettings(){ const mode=$('ndFull').checked?'full':'light';
   const nodes=$('nodes').value.split('\n').map(s=>s.trim()).filter(Boolean), cur=(S.settings&&S.settings.nodes)||[];
   const proxy=$('proxyUrl').value.trim(), curProxy=(S.settings&&S.settings.proxy)||'';
-  const peers=$('acceptPeers').checked, curPeers=!!(S.settings&&S.settings.accept_peers), curMode=(S.settings&&S.settings.mode)||'light';
+  const peers=$('ndOpen').checked;
   let password='';
-  if(nodes.join('\n')!==cur.join('\n') || proxy!==curProxy || mode!==curMode || peers!==curPeers){ password=await confirmSource(proxy!==curProxy?T("Change how this wallet connects?"):T("Change the nodes this wallet reads from?")); if(password==null) return; }
+  if(nodes.join('\n')!==cur.join('\n') || proxy!==curProxy){ password=await confirmSource(proxy!==curProxy?T("Change how this wallet connects?"):T("Change the nodes this wallet reads from?")); if(password==null) return; }
   try{ const r=await api('/api/settings',{mode, nodes, accept_peers:peers, proxy, password});
     if(S.settings){ S.settings.nodes=nodes; S.settings.proxy=proxy||null; S.settings.mode=mode; S.settings.accept_peers=peers; } proxyState();
     toast(r.restart?T("Saved. The proxy setting is used from the next start of the wallet."):T("Saved")); }catch(e){ toast(e.message,true) } }
@@ -2888,8 +2934,8 @@ async function quitApp(){ if(!await ask({title:T("Quit Genoryn Krypton?"), icon:
 function copy(id){ copyText(id==='full'?S.address:S.short); }
 const tabOn=t=>{ const e=$('tab-'+t); return !!e&&!e.classList.contains('hidden'); };
 const TRADE=['swap','market','publish','swaps'];
-const TABS=['wallet','history','swap','market','publish','swaps','trades','coins','mining','network','netmap','talks','settings','console','security','about'];
-const PG={netmap:[T("Network map"),T("The network, live in 3D: blocks, miners, nodes, and you.")],talks:[T("Talks"),T("The live chat of Genoryn Talks. Reading needs no account.")],wallet:[T("Wallet"),T("Your balance, sending and receiving, and the network at a glance.")],history:[T("History"),T("Every payment, with proofs you can share.")],swap:[T("Swap"),T("Trade GNR and bitcoin directly between two wallets. No exchange, no custody.")],market:[T("Market"),T("The GNR price, every offer on the board, and your own offers.")],publish:[T("Publish an offer"),T("Sell or buy GNR at a price of your own, paid from or into your Bitcoin balance.")],swaps:[T("Your swaps"),T("Every swap of this wallet: running, completed and refunded.")],trades:[T("Trade history"),T("Every completed GNR swap with its price, in charts and in full, and your own trades.")],coins:[T("Quantum tokens"),T("Planned for a future release. Not available yet.")],mining:[T("Mining"),T("Earn GNR with your GPU or CPU, in proportion to your work.")],network:[T("Network"),T("Live charts, peers and the latest blocks.")],settings:[T("Settings"),T("Language, display and how this wallet connects.")],console:[T("Console"),T("Ask the chain and this wallet by command. It only reads.")],security:[T("Security"),T("Passwords and locks of your wallets.")],about:[T("About"),T("Version, updates and links.")]};
+const TABS=['wallet','history','swap','market','publish','swaps','trades','coins','mining','network','netmap','node','talks','settings','console','security','about'];
+const PG={netmap:[T("Network map"),T("The network, live in 3D: blocks, miners, nodes, and you.")],talks:[T("Talks"),T("The live chat of Genoryn Talks. Reading needs no account.")],node:[T("Your node"),T("Run a full node on this computer and help the network grow.")],wallet:[T("Wallet"),T("Your balance, sending and receiving, and the network at a glance.")],history:[T("History"),T("Every payment, with proofs you can share.")],swap:[T("Swap"),T("Trade GNR and bitcoin directly between two wallets. No exchange, no custody.")],market:[T("Market"),T("The GNR price, every offer on the board, and your own offers.")],publish:[T("Publish an offer"),T("Sell or buy GNR at a price of your own, paid from or into your Bitcoin balance.")],swaps:[T("Your swaps"),T("Every swap of this wallet: running, completed and refunded.")],trades:[T("Trade history"),T("Every completed GNR swap with its price, in charts and in full, and your own trades.")],coins:[T("Quantum tokens"),T("Planned for a future release. Not available yet.")],mining:[T("Mining"),T("Earn GNR with your GPU or CPU, in proportion to your work.")],network:[T("Network"),T("Live charts, peers and the latest blocks.")],settings:[T("Settings"),T("Language, display and how this wallet connects.")],console:[T("Console"),T("Ask the chain and this wallet by command. It only reads.")],security:[T("Security"),T("Passwords and locks of your wallets.")],about:[T("About"),T("Version, updates and links.")]};
 /* Sections in windows of their own. The page asks the wallet for a native window; a wallet
    that runs in a browser has none, and the browser opens one. Every window is the same live
    wallet. */
@@ -2906,7 +2952,7 @@ function winButtons(){ const solo=document.documentElement.classList.contains('s
 function winNav(on){ document.documentElement.classList.toggle('solo', !on); try{ sessionStorage.setItem('gk-nav', on?'1':'0'); }catch(e){} winButtons(); }
 function goTab(t){ CUR=t; closeNavMenu(); closeSwitcher(); try{ sessionStorage.setItem('gk-tab', t); }catch(e){} document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.toggle('on', x.dataset.tab===t)); TABS.forEach(x=>hide('tab-'+x)); show('tab-'+t); const pg=PG[t]||[t,'']; $('pgTitle').textContent=pg[0]; $('pgSub').textContent=pg[1]; winTitle(pg[0]);
   const el=$('tab-'+t); el.classList.remove('tab-in'); void el.offsetWidth; el.classList.add('tab-in');
-  if(t==='network'){ initNetDash(); loadNetExtras(); } if(t==='history') loadHistory(); if(TRADE.includes(t)){ loadSwaps(true); btcLoad(true); renderTradeBars(); } if(t==='publish') bdBalSet(); if(t==='trades') loadTrades(); if(t==='coins') loadCoins(); if(t==='wallet'){ fitBig($('bal')); if(S.unlocked) btcLoad(); renderTradeBars(); } if(t==='mining') loadMining(); if(t==='console') loadConsole(); nmTab(t); if(t==='talks') tkLoad(true); }
+  if(t==='network'){ initNetDash(); loadNetExtras(); } if(t==='history') loadHistory(); if(TRADE.includes(t)){ loadSwaps(true); btcLoad(true); renderTradeBars(); } if(t==='publish') bdBalSet(); if(t==='trades') loadTrades(); if(t==='coins') loadCoins(); if(t==='wallet'){ fitBig($('bal')); if(S.unlocked) btcLoad(); renderTradeBars(); } if(t==='mining') loadMining(); if(t==='console') loadConsole(); nmTab(t); if(t==='talks') tkLoad(true); if(t==='node') ndLoad(true); }
 /* Atomic swaps (BTC ⇄ GNR). The wallet advances swaps in the background; this tab shows them. */
 let SW={swaps:[]}, swInit=false;
 const SW_STEPS=[TE("Request"),TE("Accept"),TE("Deposit"),TE("Lock"),TE("Claim"),TE("Done")];
@@ -3624,6 +3670,66 @@ function nmTab(t){ if(!window.GKNetMap) return;
   if(t==='mining') nmMount('mn','mnMap',{mode:'miners', onSelect: x=>{ if(x) toast(String((x.info&&x.info.id)||'')); }});
   if(t==='wallet'||t==='netmap'||t==='mining') nmLoad(); }
 setInterval(()=>{ if(document.hidden||!['wallet','netmap','mining'].includes(CUR)) return; nmTab(CUR); if($('nmUpd')&&NM.at) $('nmUpd').textContent=T("live · next update in {n} s", {n: Math.max(0, 60-Math.round((Date.now()-NM.at)/1000))}); }, 1000);
+/* Your node: whether it runs, how far it has synced and whom it is connected to, on a map of
+   its own. The wallet reads from it once it has caught up, and from genoryn.io until then. */
+const ND={at:0, busy:false, map:null, last:null};
+function ndAgo(secs){ if(secs==null) return '–'; return secs<90?T("{n} s", {n: secs}):secs<5400?T("{n} min", {n: Math.round(secs/60)}):T("{n} h", {n: Math.round(secs/3600)}); }
+function ndRender(n){ ND.last=n; const st=n.state, net=n.network||0, pct=net?Math.min(100, Math.floor(n.height/net*100)):0;
+  const label={off:T("Not running"), starting:T("Starting…"), connecting:T("Looking for other nodes…"), syncing:T("Syncing: block {h} of {n}", {h: GKI18N.num(n.height), n: GKI18N.num(net)}), synced:T("Running, in sync")}[st]||st;
+  $('ndState').textContent=label;
+  $('ndSub').textContent=st==='synced'?(n.mode==='full'?T("{n} nodes connected · this wallet reads from it", {n: GKI18N.num(n.inbound+n.outbound)}):T("{n} nodes connected · light mode: the wallet reads from {src}", {n: GKI18N.num(n.inbound+n.outbound), src: n.reading})):st==='syncing'?pct+' % · '+T("the wallet reads from {src} meanwhile", {src: n.reading}):st==='off'?T("This wallet reads from {src}.", {src: n.reading}):'';
+  $('ndDot').className='nd-dot'+(st==='synced'?' on':st==='off'?'':' wait');
+  $('ndBar').style.width=(st==='syncing'?pct:0)+'%';
+  const kv=(k,v)=>`<span>${esc(k)}</span><b>${esc(v)}</b>`;
+  $('ndKv').innerHTML=kv(T("Network height"), net?GKI18N.num(net):'–')+kv(T("Your node's height"), n.running||n.height?GKI18N.num(n.height):'–')+kv(T("Connected nodes"), n.running?T("{o} out · {i} in", {o: n.outbound, i: n.inbound}):'–')+kv(T("Open to other nodes"), n.proxied?T("no: behind the proxy"):n.accept_peers?T("yes, port {p}", {p: n.port}):T("no"))+kv(T("Router"), ndRouter(n))+kv(T("Version"), n.agent||'–')+kv(T("Running for"), ndAgo(n.up_secs))+kv(T("This wallet reads from"), n.reading||'–');
+  $('ndStart').classList.toggle('hidden', n.running); $('ndStop').classList.toggle('hidden', !n.running);
+  $('ndReach').textContent=!n.listening?T("connects out only"):n.reachable===true?T("reachable from the internet"):n.reachable===false?T("not reachable from the internet yet"):'';
+  $('ndReach').classList.toggle('ok', n.reachable===true);
+  $('ndKnown').textContent=n.known?T("{n} nodes known", {n: GKI18N.num(n.known)}):'';
+  const full=n.mode==='full'; $('ndFull').checked=full; $('ndOpen').checked=n.accept_peers!==false; $('ndPort').checked=n.portmap_on!==false;
+  $('ndOpen').disabled=!full||n.proxied; $('ndPort').disabled=!full||n.accept_peers===false||n.proxied;
+  ndChip(n);
+  if(n.notice&&!ND.told&&S.unlocked){ ND.told=true; ndNotice(n.notice); }
+  const b=$('ndBadge'); if(b){ b.classList.toggle('hidden', st!=='syncing'); b.textContent=st==='syncing'?pct+'%':''; } }
+function ndRouter(n){ const pm=n.portmap||{};
+  if(n.mode!=='full'||!n.accept_peers||n.proxied) return '–'; if(!n.portmap_on) return T("not asked");
+  if(pm.mapped) return T("port opened by {m}", {m: pm.method}); if(!pm.note||pm.note==='looking for the router') return T("asking the router…");
+  return T("no router opened it"); }
+function ndChip(n){ const c=$('ndChip'); if(!c) return; c.classList.remove('hidden');
+  const st=n.state, full=n.mode==='full', peers=GKI18N.num(n.inbound+n.outbound), pct=n.network?Math.min(100, Math.floor(n.height/n.network*100)):0;
+  $('ndChipT').textContent=!full?T("Light · {src}", {src: n.reading||'genoryn.io'}):{synced:T("Full node · {n} nodes", {n: peers}), syncing:T("Full node · syncing {p} %", {p: pct}), connecting:T("Full node · looking for nodes"), off:T("Full node · stopped")}[st]||T("Full node · starting");
+  c.querySelector('.nd-dot').className='nd-dot'+(full&&st==='synced'?' on':full&&st!=='off'?' wait':'');
+  $('ndChipS').textContent=!full?T("Light"):st==='syncing'?pct+' %':T("Full node"); c.title=$('ndChipT').textContent;
+  const w=$('wlNode'); if(w) w.innerHTML=!full?TH("Light mode: reading from **{src}**", {src: n.reading||'genoryn.io'}):TH("Your node: **{s}**", {s: {synced:T("in sync, {n} nodes connected", {n: peers}), syncing:T("syncing {p} %", {p: pct}), connecting:T("looking for other nodes"), off:T("stopped")}[st]||T("starting")}); }
+async function ndNotice(kind){ api('/api/node/notice',{}).catch(()=>{});
+  if(kind===1){ await ask({title:T("This wallet runs its own node"), icon:'globe', ok:T("Got it"), hideCancel:true, body:`<p class="mtext">${TE("Every wallet is a full node and helps the network: it checks the whole chain itself, other nodes can connect to it and sync from it, and it asks your router to open its port (NAT-PMP or UPnP) so nodes on the internet can reach it too. It needs about 1 GB of disk. Until it has caught up, the wallet reads from genoryn.io.")}</p><p class="mtext muted">${TE("Each of these is one switch under Your node: the node itself, letting other nodes in, and the router.")}</p>`}); }
+  else if(kind===2){ ask({title:T("Not enough disk space for a node"), icon:'globe', ok:T("OK"), hideCancel:true, body:`<p class="mtext">${TE("This wallet stays in light mode: a full node needs at least 5 GB free. Free some space and switch it on under Your node.")}</p>`}); } }
+async function ndLoad(force){ if(ND.busy||(!force&&Date.now()-ND.at<4000)) return; ND.busy=true;
+  try{ const n=await api('/api/node'); ND.at=Date.now(); ndRender(n);
+    if(CUR==='node'&&window.GKNetMap){ if(!ND.map){ ND.map=GKNetMap.mount($('ndMap'), {me: nmMe(), describe: nmDescribe, aria: T("Your node and the nodes it is connected to")}); }
+      const mine=ND.mode!=='all'&&n.state!=='off'&&n.state!=='starting';
+      if(mine){ try{ const m=await api('/api/node/netmap'); ND.map.setMe(Object.assign(nmMe(), {owner: (m.me&&m.me.owner)||nmMe().owner, nodeLabel: T("Your node"), node: false, hubIsMe: true})); ND.map.update(m); }catch(e){} }
+      else if(force||Date.now()-(ND.netAt||0)>30000){ ND.netAt=Date.now(); try{ const m=await api('/api/node/netmap?scope=network'); ND.map.setMe(Object.assign(nmMe(), {owner: (m.me&&m.me.owner)||nmMe().owner, nodeLabel: (m.me&&m.me.node_label)||'genoryn.io', node: !(n.mode==='full'&&n.synced), hubIsMe: false})); ND.map.update(m); }catch(e){} }
+      const ps=await api('/api/node/peers').catch(()=>[]); $('ndPeersN').textContent=ps.length?'· '+GKI18N.num(ps.length):'';
+      $('ndPeers').innerHTML=ps.length?ps.map((p,i)=>`<tr><td class="mono">${esc(T("node {n}", {n: i+1}))}</td><td class="mono">${esc(p.agent||'')}</td><td class="mono">${esc(GKI18N.num(p.height||0))}</td><td>${p.inbound?TE("in (it connected to yours)"):TE("out (yours connected to it)")}</td><td>${p.since?esc(new Date(p.since*1000).toLocaleString(GKI18N.lang,{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'})):''}</td></tr>`).join(''):`<tr><td colspan="5" class="muted">${n.running?TE("No node connected yet. Your node keeps looking."):TE("Your node is not running.")}</td></tr>`; } }
+  catch(e){ $('ndState').textContent=e.message; }
+  finally{ ND.busy=false; } }
+async function ndSet(o){ const full=o.full!=null?o.full:$('ndFull').checked, open=o.open!=null?o.open:$('ndOpen').checked, port=o.port!=null?o.port:$('ndPort').checked;
+  let password='';
+  // A full node behind the proxy (Tor) talks to other nodes from this computer's address.
+  if(o.full===true&&S.settings&&S.settings.mode!=='full'&&(S.settings.proxy||S.proxy_active)){
+    if(!await ask({pass:true, title:T("Run a full node behind the proxy?"), icon:'globe', ok:T("Run it"),
+      body:`<p class="mtext">${TE("Your node connects to other nodes from this computer's own address, not through the proxy, so they learn that this address runs a node. Nobody is let in and the router is asked for nothing, and the wallet keeps reading and sending through the proxy.")}</p>`})){ $('ndFull').checked=false; return; }
+    password=takePass(); if(password==null){ $('ndFull').checked=false; return; } }
+  try{ await api('/api/settings',{mode: full?'full':'light', nodes: (S.settings&&S.settings.nodes)||[], accept_peers: open, portmap: port, proxy: (S.settings&&S.settings.proxy)||'', password});
+    if(S.settings){ S.settings.mode=full?'full':'light'; S.settings.accept_peers=open; S.settings.portmap=port; } $('ndFull').checked=full;
+    if(o.port!=null){ toast(port?T("Your node asks the router to open its port."):T("Your node no longer asks the router.")); ND.at=0; setTimeout(()=>ndLoad(true), 800); return; }
+    toast(o.full!=null?(full?T("Your node is starting. The wallet switches to it once it has caught up."):T("Light mode: this wallet reads from {src}.", {src: (S.settings&&S.settings.nodes||[])[0]||'genoryn.io'})):(open?T("Other nodes may now connect to yours."):T("Your node now only connects out.")));
+    ND.at=0; setTimeout(()=>ndLoad(true), 800); }
+  catch(e){ toast(e.message,true); $('ndFull').checked=(S.settings&&S.settings.mode)==='full'; $('ndOpen').checked=!S.settings||S.settings.accept_peers!==false; } }
+async function ndRun(on){ try{ await api(on?'/api/node/start':'/api/node/stop',{}); toast(on?T("Your node is starting."):T("Your node is stopped.")); ND.at=0; setTimeout(()=>ndLoad(true), 1200); }catch(e){ toast(e.message,true); } }
+setInterval(()=>{ if(document.hidden) return; if(CUR==='node') ndLoad(false); else if(Date.now()-ND.at>20000) ndLoad(false); }, 5000);
+document.querySelectorAll('#ndMode button').forEach(b=>b.onclick=()=>{ document.querySelectorAll('#ndMode button').forEach(x=>x.classList.toggle('on', x===b)); ND.mode=b.dataset.m; ND.at=0; ndLoad(true); });
 /* Genoryn Talks: #General, read from genoryn.io/talks through this wallet's own server (as
    plain text: nothing a member writes is ever put in as HTML), and written in once the
    wallet is linked by a code confirmed on the site. */
@@ -4346,7 +4452,7 @@ async function refresh(){
   mnSample(); renderMining();
   renderValue();
   if(!settingsLoaded && S.settings){ $('showVal').checked=VAL.show; }
-  if(!settingsLoaded && S.settings){ settingsLoaded=true; $('nodes').value=S.settings.nodes.join('\n'); [...document.getElementsByName('mode')].forEach(x=>x.checked = x.value===S.settings.mode); $('acceptPeers').checked=!!S.settings.accept_peers; $('proxyUrl').value=S.settings.proxy||''; proxyState();
+  if(!settingsLoaded && S.settings){ settingsLoaded=true; $('nodes').value=S.settings.nodes.join('\n'); $('ndFull').checked=S.settings.mode==='full'; $('ndOpen').checked=S.settings.accept_peers!==false; $('ndPort').checked=S.settings.portmap!==false; $('proxyUrl').value=S.settings.proxy||''; proxyState();
     $('uiLang').value=S.settings.language||'en';
     // First start: the system's language, once; the choice in Settings always wins.
     if(S.settings.language==null){ const l=firstLanguage(); if(l!=='en') setLanguage(l); else api('/api/language',{language:'en'}).catch(()=>{}); } }

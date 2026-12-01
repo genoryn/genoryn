@@ -56,11 +56,11 @@
     <ul>
       <li><b>Keep your wallet safe as always.</b> A node holds no keys and no coins. Your wallet does: write the 24 words on paper, and never type them into a website or give them to a person.</li>
       <li><b>Bandwidth.</b> Day to day a node moves one small block a minute. If it accepts incoming connections, it also sends the chain to nodes that are syncing. On a metered connection, keep it outbound-only or lower its peer limits (<a href="#tuning">tuning</a>).</li>
-      <li><b>Disk.</b> about 0.5 GB at block 21,800, growing with use. A node cannot discard old blocks yet.</li>
+      <li><b>Disk.</b> about 1.1 GB at block 39,500, growing with use. A node cannot discard old blocks yet.</li>
       <li><b>The first sync takes a while</b> and keeps the processor busy: every proof since the first block is verified. On a fast desktop processor (Intel Core Ultra 9 285K) it took 32 minutes at block 21,800, on 19 November 2026; a slower computer needs longer, and the time grows with the chain.</li>
       <li><b>Antivirus.</b> Some programs distrust anything that talks to many computers or uses a graphics card. Verify your download instead of switching protection off.</li>
       <li><b>The law.</b> Cryptocurrencies are restricted in some countries. Find out what applies where you live.</li>
-      <li><b>Being a target.</b> A listening node is a computer on the internet, like a web server. The node is written to give peers nothing to hold on to (<a href="/network#safe">how</a>), and the wallet's own node accepts no incoming connections unless you say so.</li>
+      <li><b>Being a target.</b> A listening node is a computer on the internet, like a web server. The node is written to give peers nothing to hold on to (<a href="/network#safe">how</a>), and from 1.0.65 the wallet's own node accepts incoming connections and asks the router to let them in unless you switch that off under <b>Your node</b> (behind a proxy such as Tor it never does).</li>
     </ul>
   </section>
 
@@ -68,7 +68,7 @@
     <span class="eyebrow">What you need</span>
     <h2>Minimum requirements</h2>
     <div class="pg-facts">
-      <div class="glass pg-fact"><b>20 GB</b><span>of free disk: about 0.5 GB today, with room for years</span></div>
+      <div class="glass pg-fact"><b>20 GB</b><span>of free disk: about 1 GB today, with room for years</span></div>
       <div class="glass pg-fact"><b>2 GB</b><span>of free memory</span></div>
       <div class="glass pg-fact"><b>2 cores</b><span>64-bit x86 processor; more cores sync faster</span></div>
       <div class="glass pg-fact"><b>TCP 30333</b><span>open to the internet only if you want to accept other nodes</span></div>
@@ -136,9 +136,9 @@ cargo build --release -p kryptond
     <ol class="pg-steps">
       <li><h3>Install the wallet</h3><p>Download <b>GenorynKrypton-<!--VERSION-->-Windows-x64-Setup.exe</b> from <a href="/download">Download</a> and run it. It installs for you alone and asks for no administrator rights. The node comes with it.</p></li>
       <li><h3>Create or open a wallet</h3><p>Choose a password, write the 24 words on paper.</p></li>
-      <li><h3>Switch to full node</h3><p>Open <b>Network</b>. Under <b>Connection mode</b> choose <b>Full node: download and validate the whole chain on this computer</b> and press <b>Save</b>. The wallet starts the node and, from now on, asks only it.</p></li>
-      <li><h3>Watch it sync</h3><p>The <b>Chain</b> card on the same page shows the height your node has reached; <b>Own node</b> says <i>running</i>. You can use the wallet meanwhile.</p></li>
-      <li><h3>Optional: accept other nodes</h3><p>Tick <b>Let other nodes connect to my full node</b>, press <b>Save</b>, then <b>Stop node</b> and <b>Start my full node</b>. Windows asks once whether the node may accept connections: allow it. Then forward port 30333 on your router (<a href="#network">below</a>).</p></li>
+      <li><h3>Your node is on</h3><p>From 1.0.65 every wallet runs its own node: the first start switches it on once (with at least 5 GB of free disk, and not behind a proxy such as Tor). Otherwise open <b>Your node</b> and switch on <b>Run my own full node</b>. No password is needed: your own node checks everything itself. The wallet starts it, and starts it again whenever it stops while the wallet runs.</p></li>
+      <li><h3>Watch it sync</h3><p>The section shows your node on a map of its own with the nodes it is connected to, the block it has reached of the network's, and a bar until it has caught up (about a quarter of an hour the first time). Meanwhile the wallet reads from genoryn.io as before; once your node is at the tip, the wallet reads from it by itself.</p></li>
+      <li><h3>Other nodes connect to it</h3><p><b>Let other nodes connect to it</b> is on from 1.0.65: new nodes can sync from yours, which is how the network grows. Windows asks once whether the node may use the network: allow it. <b>Open its port on my router</b> asks your router to let nodes on the internet in too; the section shows whether that worked and whether genoryn.io could reach your node. If your router does not allow it, forward port 30333 by hand (<a href="#network">below</a>).</p></li>
     </ol>
     <p>The node runs while the wallet runs. Closing the wallet's window keeps both running while the miner is on; <b>Quit</b> stops everything. The chain is stored in <code>%APPDATA%\GenorynKrypton\mainnet</code> and is kept when you update or remove the program.</p>
 
@@ -196,9 +196,9 @@ curl -s http://127.0.0.1:30334/rpc -H 'content-type: application/json' \
     <p>Ask the node for its peers, in the wallet's console (<code>getpeerinfo</code>) or with <code>curl -s http://127.0.0.1:30334/v1/peers</code>. If some of them show <code>"inbound": true</code> after an hour or so, other nodes are reaching you and there is nothing to do.</p>
     <h3>If not: the three doors</h3>
     <ol class="pg-steps">
-      <li><h3>The node itself</h3><p><code>kryptond</code> listens unless it is started with <code>--no-listen</code>. The wallet's node listens only when <b>Let other nodes connect to my full node</b> is ticked.</p></li>
+      <li><h3>The node itself</h3><p><code>kryptond</code> listens unless it is started with <code>--no-listen</code>. The wallet's node listens unless <b>Let other nodes connect to it</b> is switched off under <b>Your node</b>.</p></li>
       <li><h3>The computer's firewall</h3><p>Allow incoming TCP on port 30333. On Ubuntu with ufw: <code>sudo ufw allow 30333/tcp</code>. On Windows, allow <code>kryptond.exe</code> when Windows asks, or add an inbound rule for TCP 30333 in <b>Windows Defender Firewall</b>.</p></li>
-      <li><h3>The router</h3><p>At home your computer sits behind a router. Give the computer a fixed address on your home network (in the router's settings, often called a DHCP reservation), then add a <b>port forwarding</b> rule: TCP, port 30333, to that address. Routers differ; the manual of yours says where.</p></li>
+      <li><h3>The router</h3><p>At home your computer sits behind a router. The wallet's node asks it to open port 30333 by itself (NAT-PMP or UPnP; <code>kryptond --portmap</code> does the same), and <b>Your node</b> says whether the router agreed. If it did not, or UPnP is off on the router: give the computer a fixed address on your home network (in the router's settings, often called a DHCP reservation), then add a <b>port forwarding</b> rule: TCP, port 30333, to that address. Routers differ; the manual of yours says where.</p></li>
     </ol>
     <div class="pg-note"><svg aria-hidden="true"><use href="#n-check"/></svg><div><p><b>Forward 30333 only.</b> Never forward port 30334: that is the node's API, meant for your own computer. To offer the API to others, put it behind a web server with limits; the project's own configuration is in <code>deploy/caddy</code>.</p></div></div>
   </section>
@@ -213,6 +213,8 @@ curl -s http://127.0.0.1:30334/rpc -H 'content-type: application/json' \
         <tr><td data-label="Option"><code>--network</code></td><td data-label="Default">mainnet</td><td data-label="Does"><code>mainnet</code>, <code>testnet</code> or <code>devnet</code> (a private chain on your computer). Also <code>KRYPTON_NETWORK</code>.</td></tr>
         <tr><td data-label="Option"><code>--data-dir</code></td><td data-label="Default"><code>~/.genoryn-krypton/&lt;network&gt;</code><br><code>%APPDATA%\GenorynKrypton\&lt;network&gt;</code></td><td data-label="Does">Where the chain is stored. Put it on another disk if the first is small. Also <code>KRYPTON_DATA_DIR</code>.</td></tr>
         <tr><td data-label="Option"><code>--no-listen</code></td><td data-label="Default">off</td><td data-label="Does">Accept no incoming connections: the node only connects out. <b>The setting for a metered line.</b></td></tr>
+        <tr><td data-label="Option"><code>--portmap</code></td><td data-label="Default">off (on for the wallet's node)</td><td data-label="Does">Ask the home router (NAT-PMP, then UPnP) to pass the P2P port to this node, for 20 minutes at a time while it runs.</td></tr>
+        <tr><td data-label="Option"><code>--reach</code></td><td data-label="Default">off</td><td data-label="Does">Answer <code>/v1/reach</code>: try to connect back to the node that asks, and say whether that worked. For a public node behind a web server that sets <code>X-Real-IP</code>.</td></tr>
         <tr><td data-label="Option"><code>--max-inbound</code></td><td data-label="Default">64</td><td data-label="Does">How many nodes may connect to yours. Lower it to send less.</td></tr>
         <tr><td data-label="Option"><code>--max-outbound</code></td><td data-label="Default">8</td><td data-label="Does">How many nodes yours connects to.</td></tr>
         <tr><td data-label="Option"><code>--listen</code></td><td data-label="Default"><code>0.0.0.0:30333</code></td><td data-label="Does">The address and port other nodes connect to.</td></tr>

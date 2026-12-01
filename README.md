@@ -240,7 +240,8 @@ in its own window. Keys, scanning and proving never leave your computer.
 | **Trade** | One group with the GNR and Bitcoin balances on top of every page: **Swap** (Quick Swap: buy or sell any amount in one click), **Market** (the price, the offer board: buy, sell, in progress, yours), **Publish an offer** (1 hour to 1 year), **Your swaps** with their progress, and **Trade history** (every completed swap, in figures and charts: verified swaps first, the ones whose bitcoin the board found on the Bitcoin chain, with every other report one switch away; each swap opens to its proof: the GNR claim, the hash lock, the secret and the two Bitcoin transactions, with the secret checked against the lock in the window). Buying is paid from the wallet's own Bitcoin balance and selling can be paid into it, so trading needs no transfer each time and nothing is paid by hand |
 | **Tokens** | Quantum tokens: planned for a future release (the tab explains them and turns on by itself once the network activates them) |
 | **Mining** | Automatic, NVIDIA (CUDA), AMD / Intel (OpenCL) or CPU with a CPU cap; hashrate, share of the network, expected GNR per day, shares, accruing rewards, payouts, the miner's error if it stops, and the mining and price calculator |
-| **Network** | Charts of hashrate, supply, difficulty, issuance, block time, shares and transactions per block (1 hour to all time), block finders, peers, and the connection mode |
+| **Network** | Charts of hashrate, supply, difficulty, issuance, block time, shares and transactions per block (1 hour to all time), block finders and peers |
+| **Your node** | Run a full node on this computer with one switch, let other nodes connect to it (on by default), and watch it on a map of its own: its state, its sync, the nodes it is connected to. The nodes this wallet reads from and the proxy |
 | **Network map** | The network live in 3D: the latest block, the miners of the last hour, the addresses it paid and the nodes, about a minute late, with a console of what happens. This wallet and your mining address are bright green. Small on the Wallet page and on the Mining page with the most active miners |
 | **Talks** | The live #General chat of Genoryn Talks, to read without an account. To write, the wallet is linked with a code you confirm on genoryn.io; the link can only write in the chat and has nothing to do with the wallet or its coins |
 | **Console** | A terminal for the chain and the wallet, as in Bitcoin's wallet: completion as you type, the most used commands one click away, and the node it asks named at the top. The chain (`getblockchaininfo`, `getblock`, `gettransaction`, `getpeerinfo`, `validateaddress`, ...) and the open wallet (`getbalance`, `getaddress`, `listtransactions`). It only reads: no command can send, reveal a phrase or key, or change a setting |
@@ -251,13 +252,19 @@ in its own window. Keys, scanning and proving never leave your computer.
 wallet, switches the theme or opens the explorer. It only moves around: it never sends, swaps or
 signs, and it stays shut while the wallet is locked.
 
-**Connection mode** (Settings tab):
+**Your node** (its own section, from 1.0.65). Every wallet runs its own node: the first start of
+1.0.65 switches it on once and says so, except with less than 5 GB of free disk or behind a proxy.
+The header and the Wallet page show which node the wallet reads from.
 
-* **Light** (recommended): remote nodes provide data; headers, outputs and tree updates are
-  verified on your computer. Several nodes can be configured and are cross-checked.
-* **Full node**: one click starts `kryptond`, which downloads and validates the whole chain;
-  the wallet then uses only your own node. It connects only out to other nodes unless you
-  enable **Let other nodes connect to my full node**.
+* **Run my own full node**, a switch: starts `kryptond`, which downloads and validates the whole
+  chain, and starts it again if it stops. Until it has caught up (about a quarter of an hour the
+  first time) the wallet reads from genoryn.io, then from your node by itself.
+* **Let other nodes connect to it**, on by default, so new nodes can sync from yours.
+* **Open its port on my router**, on by default: the node asks the home router (NAT-PMP, then
+  UPnP) for its own TCP port, for 20 minutes at a time while it runs; never behind a proxy. The
+  section shows what the router did and whether genoryn.io could reach the node (`/v1/reach`).
+* **Light** mode, with the switch off: remote nodes provide data; headers, outputs and tree
+  updates are verified on your computer. Several nodes can be configured and are cross-checked.
 * **Proxy (Tor)**, optional: the wallet's own connections (the nodes it reads, the offer board,
   the Bitcoin service, the BTC price and updates) go through a SOCKS5 proxy, so those servers
   see the proxy's address instead of yours. Use `socks5h://127.0.0.1:9050` for Tor or
@@ -369,7 +376,9 @@ the board carry one-time keys, never your address, and the board cannot read the
 passes.
 
 **Your IP address** is not on chain, but the servers a light wallet talks to see it. Set a Tor
-proxy in Settings → Connection mode to hide it from them. The full node (`kryptond`) has no
+proxy under Your node to hide it from them. Behind the proxy the wallet does not switch its own
+node on by itself, keeps reading and sending through the proxy even when the node runs, lets
+nobody in and asks the router for nothing. The full node (`kryptond`) has no
 proxy setting: its peers see its address. If that matters, use the light wallet over Tor, or
 run the node with `--no-listen` so nothing can connect to it.
 
@@ -774,10 +783,11 @@ A node is built so that other nodes can never use it against the computer it run
 |---|---|
 | Encryption | Every link: X25519 + ML-KEM-768 handshake, ChaCha20-Poly1305 frames |
 | Memory safety | Networking code in Rust with **no `unsafe` code**; peers can only send protocol messages, never commands or file access |
-| Limits | Frames ≤ 8 MiB (checked before allocating), caps on every list, 10 s handshakes, ≤ 64 handshakes at once, 30 s to introduce itself, ≤ 4 connections per IP (IPv6 /64), 64 inbound and 8 outbound peers, bounded send queues |
+| Limits | Frames ≤ 8 MiB (checked before allocating), caps on every list, 10 s handshakes, ≤ 64 handshakes at once, 30 s to introduce itself, ≤ 8 connections per IP (IPv6 /64; one address serves a whole home or office), one connection out to each public address, 64 inbound and 8 outbound peers, bounded send queues |
 | Bans | Malformed messages, invalid blocks or transactions, shares without work: disconnect and refuse the IP for 24 hours |
-| Address book | Only public internet addresses on unprivileged ports (never this computer, its local network or special ranges), at most 16 per network group (IPv4 /16, IPv6 /32), one list per peer every 10 minutes, seeds first when a node has few peers |
-| Wallet's node | **Outbound-only by default**: nothing on the internet can open a connection to your computer unless you allow it |
+| Address book | Only public internet addresses on unprivileged ports (never this computer, its local network or special ranges), at most 16 per network group (IPv4 /16, IPv6 /32), one list per peer every 10 minutes, seeds first when a node has few peers; kept on disk (`peers.txt`, from 1.0.65), so a node that starts again also tries the nodes it knew and finds the network while the seeds are away |
+| Wallet's node | **Open to other nodes by default** (from 1.0.65), so the network can grow, and it asks the home router for its own port (NAT-PMP or UPnP). Switch either off under Your node; with the first off, nothing on the internet can open a connection to your computer |
+| Growth | No server holds the network together: each node connects out to 8 others and takes up to 64 in, and nodes pass on the addresses they know, so a new node needs genoryn.io only for its first contact |
 | API | Listens on `127.0.0.1` by default; no administrative or wallet functions |
 
 Specification: [docs/spec/addresses-and-p2p.md](docs/spec/addresses-and-p2p.md).
@@ -800,7 +810,9 @@ sudo bash /usr/lib/genoryn-krypton/deploy/setup-server.sh mainnet   # the same a
 | `--network` | mainnet | mainnet, testnet or devnet |
 | `--data-dir` | `%APPDATA%\GenorynKrypton` or `~/.genoryn-krypton` | Chain database |
 | `--listen` | `0.0.0.0:30333` | P2P listen address |
-| `--no-listen` | off (on for the wallet's node) | Accept no incoming peers |
+| `--no-listen` | off (the wallet's node too, unless switched off) | Accept no incoming peers |
+| `--portmap` | off (on for the wallet's node) | Ask the home router (NAT-PMP or UPnP) to pass the P2P port to this node |
+| `--reach` | off | Answer `/v1/reach` (connect back to the asking node); for a public node behind a proxy that sets `X-Real-IP` |
 | `--rpc` | `127.0.0.1:30334` | API listen address |
 | `--peer` | – | Extra peer (host:port), repeatable |
 | `--no-seeds` | off | Do not use the built-in seeds |
@@ -843,7 +855,7 @@ prices in sat per GNR.
 
 | Group | Endpoints |
 |---|---|
-| Chain | `GET /v1/info` · `/v1/supply` · `/v1/stats?range=…` · `/v1/blocks` · `/v1/block/{height\|hash}` · `/v1/header/{h}` · `/v1/rawblock/{h}` · `/v1/peers` · `/v1/netmap` (the network map, once a minute) |
+| Chain | `GET /v1/info` · `/v1/supply` · `/v1/stats?range=…` · `/v1/blocks` · `/v1/block/{height\|hash}` · `/v1/header/{h}` · `/v1/rawblock/{h}` · `/v1/peers` · `/v1/netmap` (the network map, once a minute) · `/v1/reach` (whether the asker's node can be reached, once a minute per address) |
 | Transactions | `GET /v1/tx/{txid}` · `POST /v1/tx` · `GET /v1/mempool` · `/v1/fee` · `/v1/rawtx/{txid}` · `/v1/nullifier/{hex}` · `POST /v1/verify-payment` |
 | Light wallets | `GET /v1/compact` · `/v1/frontier/{h}` · `/v1/subtree/{chunk}` · `/v1/witness/{pos}` · `/v1/mmrproof` · `/v1/flyclient` |
 | Addresses | `GET /v1/validate/{address}` · `POST /v1/address` · `GET /v1/address/{short}` · `/v1/address-info/{address}` |
@@ -998,7 +1010,7 @@ reason when the miner stops.
 <details><summary><b>The wallet does not sync, or a node "shows a chain with less proof of work"</b></summary>
 
 A light wallet refuses a node that is behind or shows a lighter chain than one it already
-verified. Wait a few minutes, add another node in Settings → Connection mode, or start your own
+verified. Wait a few minutes, add another node under Your node, or start your own
 full node. "The node's chain ends before this release's checkpoint" means the node is far behind
 or on another network.
 </details>

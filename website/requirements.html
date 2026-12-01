@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Requirements: What You Need to Run the Genoryn Krypton Wallet, a Full Node or a Miner</title>
-<meta name="description" content="System requirements for Genoryn Krypton: the light wallet needs no chain download, a full node needs about 0.5 GB of disk today, mining wants a graphics card. Disk, memory, network and operating systems, with measured numbers.">
+<meta name="description" content="System requirements for Genoryn Krypton: the light wallet needs no chain download, a full node needs about 1 GB of disk today, mining wants a graphics card. Disk, memory, network and operating systems, with measured numbers.">
 <!--SEO:requirements-->
 <link rel="icon" href="/assets/genoryn-mark-dark.svg" type="image/svg+xml">
 <!--FX_HEAD-->
@@ -24,7 +24,7 @@
   <nav class="pg-tabs" aria-label="Features"><a href="/features">Overview</a><a href="/validation">Validation</a><a href="/privacy">Privacy</a><a href="/quantum">Quantum security</a><a href="/requirements" aria-current="page">Requirements</a><a href="/interface">User interface</a><a href="/network">Network support</a></nav>
   <div class="pg-facts">
     <div class="glass pg-fact"><b>0 GB</b><span>of chain for the light wallet: it verifies without downloading history</span></div>
-    <div class="glass pg-fact"><b>≈ 0.5 GB</b><span>of disk for a full node at block 21,800 (19 November 2026)</span></div>
+    <div class="glass pg-fact"><b>≈ 1.1 GB</b><span>of disk for a full node at block 39,500 (1 December 2026)</span></div>
     <div class="glass pg-fact"><b>≈ 0.5 s</b><span>to prove a payment on a desktop processor</span></div>
     <div class="glass pg-fact"><b>≈ 2 ms</b><span>for a node to verify one</span></div>
   </div>
@@ -35,7 +35,7 @@
     <div class="table-wrap"><table class="data">
       <thead><tr><th></th><th>Light wallet</th><th>Full node</th><th>Mining</th></tr></thead>
       <tbody>
-        <tr><td data-label=""><b>Disk</b></td><td data-label="Light wallet">About 100 MB for the programs. A wallet file is a few megabytes.</td><td data-label="Full node">about 0.5 GB today; allow 20 GB so it has room for years.</td><td data-label="Mining">Nothing extra.</td></tr>
+        <tr><td data-label=""><b>Disk</b></td><td data-label="Light wallet">About 100 MB for the programs. A wallet file is a few megabytes.</td><td data-label="Full node">about 1 GB today; allow 20 GB so it has room for years.</td><td data-label="Mining">Nothing extra.</td></tr>
         <tr><td data-label=""><b>Memory</b></td><td data-label="Light wallet">4 GB in the computer. Unlocking a wallet uses 256 MiB for about a second, on purpose: it is what makes guessing a password expensive.</td><td data-label="Full node">2 GB free. A busy public node with 40 peers uses about 0.7 GB; a first sync peaked at 0.5 GB.</td><td data-label="Mining">The mining dataset: 2 GiB today, growing slowly. On a graphics card it lives in the card's memory, so the card needs more than that.</td></tr>
         <tr><td data-label=""><b>Processor</b></td><td data-label="Light wallet">Any 64-bit x86 processor of the last ten years.</td><td data-label="Full node">Two cores or more. The first sync verifies every proof since the first block: on a fast desktop processor (Intel Core Ultra 9 285K) it took 32 minutes at block 21,800, on 19 November 2026; a slower computer needs longer, and the time grows with the chain.</td><td data-label="Mining">A graphics card is many times faster (an RTX 5090 does about 74 MH/s, a 24-thread desktop processor about 1.4 MH/s), but a processor works.</td></tr>
         <tr><td data-label=""><b>Internet</b></td><td data-label="Light wallet">Any connection.</td><td data-label="Full node">A connection without a tight data cap. A block arrives every 60 seconds.</td><td data-label="Mining">Stay online: a share counts once it reaches the network.</td></tr>

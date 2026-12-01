@@ -993,7 +993,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d045de693cb712d0b22c6a64be5b953f67b3ce00ab5ad3dd5d8b441886ab8e1a"
 dependencies = [
  "quote",
- "syn 2.0.119",
+ "syn 3.0.9",
 ]
 
 [[package]]
@@ -1536,6 +1536,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs4"
+version = "1.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7e72ed92b67c146290f88e9c89d60ca163ea417a446f61ffd7b72df3e7f1dfd5"
+dependencies = [
+ "rustix 1.1.6",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
 name = "futures"
 version = "0.3.34"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2013,6 +2023,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "h2"
+version = "0.4.21"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b634322c4924093fe6a6e05ecbe5717cd3c6014934455f4ae8e5cf14ba3264a8"
+dependencies = [
+ "atomic-waker",
+ "bytes",
+ "fnv",
+ "futures-core",
+ "futures-sink",
+ "http",
+ "indexmap",
+ "slab",
+ "tokio",
+ "tokio-util",
+ "tracing",
+]
+
+[[package]]
 name = "hashbrown"
 version = "0.17.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2132,7 +2161,9 @@ checksum = "2c3e324da4c95177d6291d4c8730197c0d1822f8a9766814a4a44fa5ab797c9c"
 dependencies = [
  "atomic-waker",
  "bytes",
+ "futures-channel",
  "futures-core",
+ "h2",
  "http",
  "http-body",
  "httparse",
@@ -2286,6 +2317,27 @@ checksum = "cb68373c0d6620ef8105e855e7745e18b0d00d3bdb07fb532e434244cdb9a714"
 dependencies = [
  "icu_normalizer",
  "icu_properties",
+]
+
+[[package]]
+name = "igd-next"
+version = "0.18.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c71312255fdc5364bff7eec0adf68146bc4e72aba85075261af40d234c11be99"
+dependencies = [
+ "bytes",
+ "futures",
+ "http",
+ "http-body-util",
+ "hyper",
+ "hyper-util",
+ "log",
+ "rand 0.10.3",
+ "thiserror 2.0.21",
+ "tokio",
+ "url",
+ "xml-rs",
+ "xmltree",
 ]
 
 [[package]]
@@ -2473,7 +2525,7 @@ checksum = "e2db585e1d738fc771bf08a151420d3ed193d9d895a36df7f6f8a9456b911ddc"
 
 [[package]]
 name = "krypton-assets"
-version = "1.0.64"
+version = "1.0.65"
 dependencies = [
  "hex",
  "krypton-crypto",
@@ -2483,7 +2535,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-core"
-version = "1.0.64"
+version = "1.0.65"
 dependencies = [
  "hex",
  "krypton-assets",
@@ -2503,7 +2555,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-crypto"
-version = "1.0.64"
+version = "1.0.65"
 dependencies = [
  "anyhow",
  "argon2",
@@ -2526,7 +2578,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-light"
-version = "1.0.64"
+version = "1.0.65"
 dependencies = [
  "anyhow",
  "hex",
@@ -2541,7 +2593,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-miner"
-version = "1.0.64"
+version = "1.0.65"
 dependencies = [
  "anyhow",
  "clap",
@@ -2558,7 +2610,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-p2p"
-version = "1.0.64"
+version = "1.0.65"
 dependencies = [
  "anyhow",
  "chacha20poly1305",
@@ -2576,7 +2628,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-pow"
-version = "1.0.64"
+version = "1.0.65"
 dependencies = [
  "blake3",
  "cudarc",
@@ -2591,7 +2643,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-release"
-version = "1.0.64"
+version = "1.0.65"
 dependencies = [
  "anyhow",
  "hex",
@@ -2604,7 +2656,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-sdk"
-version = "1.0.64"
+version = "1.0.65"
 dependencies = [
  "krypton-core",
  "krypton-crypto",
@@ -2614,7 +2666,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-setup"
-version = "1.0.64"
+version = "1.0.65"
 dependencies = [
  "anyhow",
  "eframe",
@@ -2627,7 +2679,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-store"
-version = "1.0.64"
+version = "1.0.65"
 dependencies = [
  "anyhow",
  "hex",
@@ -2645,7 +2697,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-swap"
-version = "1.0.64"
+version = "1.0.65"
 dependencies = [
  "anyhow",
  "bitcoin",
@@ -2670,11 +2722,12 @@ dependencies = [
 
 [[package]]
 name = "krypton-wallet"
-version = "1.0.64"
+version = "1.0.65"
 dependencies = [
  "anyhow",
  "axum",
  "clap",
+ "fs4",
  "hex",
  "krypton-assets",
  "krypton-core",
@@ -2700,7 +2753,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-wallet-cli"
-version = "1.0.64"
+version = "1.0.65"
 dependencies = [
  "anyhow",
  "clap",
@@ -2718,7 +2771,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-wallet-core"
-version = "1.0.64"
+version = "1.0.65"
 dependencies = [
  "anyhow",
  "bip39",
@@ -2739,7 +2792,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-zk"
-version = "1.0.64"
+version = "1.0.65"
 dependencies = [
  "krypton-crypto",
  "proptest",
@@ -2751,13 +2804,14 @@ dependencies = [
 
 [[package]]
 name = "kryptond"
-version = "1.0.64"
+version = "1.0.65"
 dependencies = [
  "anyhow",
  "axum",
  "clap",
  "futures",
  "hex",
+ "igd-next",
  "krypton-core",
  "krypton-crypto",
  "krypton-light",
@@ -2767,6 +2821,7 @@ dependencies = [
  "krypton-swap",
  "krypton-wallet-core",
  "krypton-zk",
+ "netdev",
  "parking_lot",
  "rand 0.8.8",
  "redb",
@@ -2882,6 +2937,12 @@ name = "lru-slab"
 version = "0.1.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4050469837a6ff301cd14c1f8f24f88549e6d548f24f64e2148eb0f72cebc51f"
+
+[[package]]
+name = "mac-addr"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d3d25b0e0b648a86960ac23b7ad4abb9717601dec6f66c165f5b037f3f03065f"
 
 [[package]]
 name = "markup5ever"
@@ -3019,6 +3080,58 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ee6cda3051665f1fb8d9e08fc35c96d5a244fb1be711a03b71118828afc9a873"
 dependencies = [
  "jni-sys 0.3.1",
+]
+
+[[package]]
+name = "netdev"
+version = "0.48.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f5d2d03a8549713c9017d647eeb25c7e472c3fdb5ee35da3c2060c1b604b8ae8"
+dependencies = [
+ "block2 0.6.2",
+ "dispatch2",
+ "dlopen2 0.8.2",
+ "ipnet",
+ "libc",
+ "mac-addr",
+ "netlink-packet-core",
+ "netlink-packet-route",
+ "netlink-sys",
+ "objc2-core-foundation",
+ "objc2-system-configuration",
+ "once_cell",
+ "plist",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "netlink-packet-core"
+version = "0.9.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2d6e2daf9a8c2e21302714706860a0e6be02e03d17294ecc66b354ea7d4059dd"
+
+[[package]]
+name = "netlink-packet-route"
+version = "0.33.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "59d48ffc8b73a506e1ff0878528c72668f2bfbc3d875b6be890a96be5d0d5576"
+dependencies = [
+ "bitflags 2.13.2",
+ "libc",
+ "log",
+ "netlink-packet-core",
+ "zerocopy",
+]
+
+[[package]]
+name = "netlink-sys"
+version = "0.9.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c99d38e00b420df49e940fe0826e667c3dad82ac68eb4c2bbf754c1c14a83a10"
+dependencies = [
+ "bytes",
+ "libc",
+ "log",
 ]
 
 [[package]]
@@ -3220,7 +3333,9 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2a180dd8642fa45cdb7dd721cd4c11b1cadd4929ce112ebd8b9f5803cc79d536"
 dependencies = [
  "bitflags 2.13.2",
+ "block2 0.6.2",
  "dispatch2",
+ "libc",
  "objc2 0.6.5",
 ]
 
@@ -3401,6 +3516,15 @@ checksum = "0a684efe3dec1b305badae1a28f6555f6ddd3bb2c2267896782858d5a78404dc"
 dependencies = [
  "objc2 0.5.3",
  "objc2-foundation 0.2.2",
+]
+
+[[package]]
+name = "objc2-system-configuration"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7216bd11cbda54ccabcab84d523dc93b858ec75ecfb3a7d89513fa22464da396"
+dependencies = [
+ "objc2-core-foundation",
 ]
 
 [[package]]
@@ -3712,6 +3836,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b4596b6d070b27117e987119b4dac604f3c58cfb0b191112e24771b2faeac1a6"
 
 [[package]]
+name = "plist"
+version = "1.10.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cb7a42747bbcc4374e6922a15040dccacf720e4ce48a77e668f7116b9aa19a0a"
+dependencies = [
+ "base64 0.23.1",
+ "indexmap",
+ "quick-xml 0.42.0",
+ "serde",
+ "time",
+]
+
+[[package]]
 name = "png"
 version = "0.17.16"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3897,6 +4034,15 @@ name = "quick-xml"
 version = "0.41.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e660451e55124f798a69a5af3f49ccfbefbd41910eefd25caf2393e1f3473ec1"
+dependencies = [
+ "memchr",
+]
+
+[[package]]
+name = "quick-xml"
+version = "0.42.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "41b1177fdf999d2321d3fb46ff47159d9c1fb9ad66a4879f8c50a0b504615e9b"
 dependencies = [
  "memchr",
 ]
@@ -5046,6 +5192,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "tokio-util"
+version = "0.7.20"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e464cf451ba96ebfc6f9b6542f17ee8b8956e33f1e40d9690624e59d7a7f8a4b"
+dependencies = [
+ "bytes",
+ "futures-core",
+ "futures-sink",
+ "libc",
+ "pin-project-lite",
+ "tokio",
+]
+
+[[package]]
 name = "toml"
 version = "0.8.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5602,7 +5762,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "338e30461b3a2b67d70eb30a6d89f8e0c93a833e07d2ae89085cd070c4a00ac0"
 dependencies = [
  "proc-macro2",
- "quick-xml",
+ "quick-xml 0.41.0",
  "quote",
 ]
 
@@ -6445,6 +6605,15 @@ name = "xml-rs"
 version = "0.8.29"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
+
+[[package]]
+name = "xmltree"
+version = "0.10.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d7d8a75eaf6557bb84a65ace8609883db44a29951042ada9b393151532e41fcb"
+dependencies = [
+ "xml-rs",
+]
 
 [[package]]
 name = "yoke"

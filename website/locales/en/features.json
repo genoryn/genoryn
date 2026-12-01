@@ -13,7 +13,7 @@
  "7b000247d0": "Sender, recipient and amount of every transfer are hidden by a zero-knowledge proof. See exactly what the chain shows, what a node can learn about you, and what stays public on purpose.",
  "8cf721a922": "Spending is a hash-based zk-STARK proof and payment data is encrypted with ML-KEM, NIST's post-quantum standard. Nothing that guards coins or privacy can be broken by Shor's algorithm.",
  "72d3b123c6": "What quantum computers break",
- "ee04ef75db": "The light wallet runs on an ordinary computer and needs no chain download. A full node needs about 0.5 GB of disk today. Mining wants a graphics card, and works on a processor.",
+ "14eb75d076": "The light wallet runs on an ordinary computer and needs no chain download. A full node needs about 1 GB of disk today. Mining wants a graphics card, and works on a processor.",
  "386289a5b4": "A desktop wallet with a built-in miner, swap board and console; a command-line wallet; a node with a REST API, JSON-RPC and a WebSocket; SDKs for TypeScript, Rust and C.",
  "4c55a33495": "Every way to use it",
  "d8cf7aa2c0": "Every full node carries blocks and transactions to others over links encrypted against quantum computers, and makes the network harder to split, censor or lie to.",

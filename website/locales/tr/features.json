@@ -14,7 +14,7 @@
  "7b000247d0": "Her transferin göndericisi, alıcısı ve tutarı bir sıfır bilgi kanıtıyla gizlenir. Zincirin tam olarak neyi gösterdiğini, bir düğümün sizin hakkınızda neler öğrenebileceğini ve neyin bilerek herkese açık kaldığını görün.",
  "8cf721a922": "Harcama, hash tabanlı bir zk-STARK kanıtıdır ve ödeme verileri NIST'in kuantum sonrası standardı ML-KEM ile şifrelenir. Coinleri veya gizliliği koruyan hiçbir şey Shor algoritmasıyla kırılamaz.",
  "72d3b123c6": "Kuantum bilgisayarlar neyi kırar",
- "ee04ef75db": "Hafif cüzdan sıradan bir bilgisayarda çalışır ve zincir indirmeye ihtiyaç duymaz. Bir tam düğüm bugün yaklaşık 0.5 GB disk alanı gerektirir. Madencilik için ekran kartı tercih edilir, ama işlemcide de çalışır.",
+ "14eb75d076": "Hafif cüzdan sıradan bir bilgisayarda çalışır ve zincir indirmeye ihtiyaç duymaz. Tam düğüm bugün yaklaşık 1 GB disk alanı ister. Madencilik için ekran kartı tercih edilir, ama işlemcide de çalışır.",
  "386289a5b4": "Yerleşik madenci, takas panosu ve konsola sahip bir masaüstü cüzdan; bir komut satırı cüzdanı; REST API, JSON-RPC ve WebSocket sunan bir düğüm; TypeScript, Rust ve C için SDK'lar.",
  "4c55a33495": "Kullanmanın tüm yolları",
  "d8cf7aa2c0": "Her tam düğüm, blokları ve işlemleri kuantum bilgisayarlara karşı şifrelenmiş bağlantılar üzerinden diğerlerine taşır ve ağı bölmeyi, sansürlemeyi veya ona yalan söylemeyi zorlaştırır.",

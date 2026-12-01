@@ -4,6 +4,26 @@ Everything that changed in Genoryn Krypton, newest first. The same list, with a 
 [genoryn.io/updates](https://genoryn.io/updates). This file is written by `website/build.py` from
 `website/updates.py`; edit that file, not this one.
 
+## [1.0.65](https://github.com/genoryn/genoryn/releases/tag/v1.0.65) · 2026-12-01: Every wallet is a node, and every node joins the one network
+
+- No change to the rules of the chain: nodes and miners on older versions keep working with this one. Coins, wallets and offers carry over.
+
+### Added
+
+- Your node, a section of its own: watch your node on a map of its own with the nodes it is connected to, or the whole network around genoryn.io; see whether it is starting, looking for nodes, syncing (with its progress) or in sync, and which node the wallet reads from. The header and the Wallet page show it too. The nodes this wallet reads from and the proxy moved there from Settings.
+- Your node asks your home router to open its port (NAT-PMP or UPnP), so nodes on the internet can connect to it too: only the node's own port, for 20 minutes at a time and renewed while it runs, only on the router on the way to the internet, never behind a proxy. One switch turns it off.
+- Your node finds out whether the internet can reach it: when the wallet asks, genoryn.io tries to connect back to the wallet's own address on the node port (GET /v1/reach, on nodes run with --reach), at most once a minute for each address.
+
+### Changed
+
+- Every wallet runs its own full node and helps the network. At the first start of this version the wallet switches its node on once and says so; one switch under Your node goes back to light mode. It stays in light mode with less than 5 GB of free disk (the chain is about 1 GB today), and behind a proxy such as Tor, where a node would show this computer's address.
+- Other nodes may connect to the wallet's node unless you switch it off, so new nodes can sync from yours and the network grows through its nodes. A node that stops while the wallet runs is started again.
+
+### Fixed
+
+- A new node in a home or an office where other nodes already ran could not connect to genoryn.io and stayed at block 0. A node took two of the public node's places for one address, because both built-in seed names lead to it, and the public node took four connections from one address at most. Now a node opens one connection to each public address, and a node takes eight from one address.
+- A wallet in full-node mode whose own node had not caught up said the node's chain ends before the release's checkpoint. Until your node is at the tip, the wallet reads from genoryn.io, then from your node by itself; the miner too uses your node only once it is at the tip.
+
 ## [1.0.64](https://github.com/genoryn/genoryn/releases/tag/v1.0.64) · 2026-12-01: The network map glows in black and white, and Talks is one big chat
 
 - No change to the rules of the chain: nodes and miners on older versions keep working with this one. Coins, wallets and offers carry over.
