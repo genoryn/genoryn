@@ -123,10 +123,6 @@
           <span class="hp-bar" aria-hidden="true"><s data-ix-bar></s></span>
           <span class="hp-note">You can sell GNR right now at the best buy offer, and buy it right now at the best sell offer.</span>
         </a>
-        <a class="glass nm-home reveal" href="/network-map" aria-label="Open the network map">
-          <div class="nm-home-map" id="homeMap"></div>
-          <div class="nm-home-txt"><span class="eyebrow-s"><span class="dot live ok"></span>Network map · live</span><b id="homeMapN">—</b><span id="homeMapT">nodes and miners right now</span><em>Updated every minute · about 1 minute late</em><span class="btn btn-primary">Open the network map</span></div>
-        </a>
         <div class="stats ob-stats">
           <div class="glass stat reveal"><svg class="ic st-ic" aria-hidden="true"><use href="#n-explorer"/></svg><b id="sHeight">—</b><span>Block height</span></div>
           <div class="glass stat reveal"><svg class="ic st-ic" aria-hidden="true"><use href="#i-layers"/></svg><b id="sSupply">—</b><span>GNR issued of 21,000,000</span></div>
@@ -151,6 +147,20 @@
         </div>
         <div class="row-btns lp-center"><a class="btn" href="/explorer#dash"><svg class="ic" aria-hidden="true"><use href="#n-explorer"/></svg>Full network dashboard</a><a class="btn" href="/mining#calc"><svg class="ic" aria-hidden="true"><use href="#i-gauge"/></svg>Mining calculator</a></div>
       </div>
+    </div>
+  </section>
+
+  <section class="block nm-sec" aria-labelledby="nm-h">
+    <div class="wrap">
+      <div class="section-head"><div class="pool" aria-hidden="true"></div><span class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-pulse"/></svg>Network map</span><h2 id="nm-h" class="h2 glow">The network, alive.</h2><p class="lead">Every node, the miners of the last hour and the addresses the latest block paid, as one living network. It moves with the chain, about a minute behind.</p></div>
+      <a class="nm-show reveal" href="/network-map" aria-label="Open the network map">
+        <div class="nm-show-map" id="homeMap"></div>
+        <div class="nm-show-bar">
+          <span class="nm-show-live"><span class="dot live ok"></span>Live</span>
+          <span class="nm-show-n"><b id="homeMapN">—</b><span id="homeMapT">nodes and miners right now</span></span>
+          <span class="btn btn-primary">Open the network map</span>
+        </div>
+      </a>
     </div>
   </section>
 

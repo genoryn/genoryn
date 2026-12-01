@@ -26,6 +26,7 @@
  "6377a06e81": "Ja, genau wie bei GNR: Token, Betrag, Absender und Empfänger werden durch einen Zero-Knowledge-Beweis verborgen. Nur das Erzeugen und Vernichten von Token wird öffentlich sein.",
  "377ed0c796": "Nein. Kein Herausgeber wird Token wegnehmen, Guthaben einsehen oder auch nur einen einzigen Inhaber sperren können; alles, was ein Herausgeber tun darf, wird erklärt, bevor der Token existiert.",
  "c914a0c430": "Nein. Halte deine Wallet aktuell; ihr Token-Tab schaltet sich von selbst ein, wenn Token aktiviert werden.",
+ "c236f52029": "Genoryn Krypton 1.0.64: Die Netzwerkkarte leuchtet in Schwarz und Weiß, und Talks ist ein großer Chat",
  "b00c4de14b": "Genoryn Krypton 1.0.63: Das Netzwerk live in 3D, Angebotscodes und Genoryn Talks in der Wallet",
  "31bab5e1db": "Genoryn Krypton 1.0.62: Ein Swap läuft zu Ende, auch wenn eine Wallet geschlossen ist",
  "60470f55bf": "Genoryn Krypton 1.0.61: Eine stundenlange Netzwerkspaltung heilt von selbst",
@@ -43,6 +44,5 @@
  "910087c4ff": "Genoryn Krypton 1.0.49: Die Verkaufs- und Kauftabellen der Angebotstafel überlappen sich nicht mehr",
  "31285111a0": "Genoryn Krypton 1.0.48: Quick Swap bleibt nahe am Marktpreis, und ein Schwall von Swaps kann den Preis nicht springen lassen",
  "5571f9479e": "Genoryn Krypton 1.0.47: Die Wallet und genoryn.io in zehn Sprachen, Hive OS für Mining-Rigs",
- "6fcd32855d": "Genoryn Krypton 1.0.46: Quick Swap: Kaufe oder verkaufe jede beliebige Menge GNR mit einem Klick",
- "93a46c858e": "Genoryn Krypton 1.0.45: Alte Wiederherstellungsphrasen aus 24 Wörtern lassen sich so wiederherstellen, wie sie aufgeschrieben wurden"
+ "6fcd32855d": "Genoryn Krypton 1.0.46: Quick Swap: Kaufe oder verkaufe jede beliebige Menge GNR mit einem Klick"
 }

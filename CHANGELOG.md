@@ -4,6 +4,24 @@ Everything that changed in Genoryn Krypton, newest first. The same list, with a 
 [genoryn.io/updates](https://genoryn.io/updates). This file is written by `website/build.py` from
 `website/updates.py`; edit that file, not this one.
 
+## [1.0.64](https://github.com/genoryn/genoryn/releases/tag/v1.0.64) · 2026-12-01: The network map glows in black and white, and Talks is one big chat
+
+- No change to the rules of the chain: nodes and miners on older versions keep working with this one. Coins, wallets and offers carry over.
+
+### Added
+
+- Point at anything on the map and a card beside the pointer says what it is: a block, a miner, a node, an address it paid. In the wallet the console beside the map shows it too.
+
+### Changed
+
+- The network map in the black and white of genoryn.io: every point glows softly and signals run along its lines, like between neurons, and a new block sends a burst out of the middle. In the wallet, only you are green.
+- On genoryn.io the network map has a section of its own on the home page, large.
+- Genoryn Talks: the live chat is one big chat. Beside it, the people who take part, with when each was last active, and who is here now. The forum's boards carry genoryn.io's own icons.
+
+### Fixed
+
+- In the wallet's Talks, the Creator badge was white on white.
+
 ## [1.0.63](https://github.com/genoryn/genoryn/releases/tag/v1.0.63) · 2026-12-01: The network live in 3D, offer codes, and Genoryn Talks in the wallet
 
 - No change to the rules of the chain: nodes and miners on older versions keep working with this one. Coins, wallets and offers carry over.

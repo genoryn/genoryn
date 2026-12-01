@@ -17,6 +17,16 @@ SITE = "https://genoryn.io"
 RELEASES = "https://github.com/genoryn/genoryn/releases/tag/v"
 
 UPDATES = [
+    {"v": "1.0.64", "date": "2026-12-01", "title": "The network map glows in black and white, and Talks is one big chat",
+     "tags": ["Wallet", "Website", "Talks"],
+     "items": [
+         "No change to the rules of the chain: nodes and miners on older versions keep working with this one. Coins, wallets and offers carry over.",
+         ("Changed", "The network map in the black and white of genoryn.io: every point glows softly and signals run along its lines, like between neurons, and a new block sends a burst out of the middle. In the wallet, only you are green."),
+         ("Added", "Point at anything on the map and a card beside the pointer says what it is: a block, a miner, a node, an address it paid. In the wallet the console beside the map shows it too."),
+         ("Changed", "On genoryn.io the network map has a section of its own on the home page, large."),
+         ("Changed", "Genoryn Talks: the live chat is one big chat. Beside it, the people who take part, with when each was last active, and who is here now. The forum's boards carry genoryn.io's own icons."),
+         ("Fixed", "In the wallet's Talks, the Creator badge was white on white."),
+     ]},
     {"v": "1.0.63", "date": "2026-12-01", "title": "The network live in 3D, offer codes, and Genoryn Talks in the wallet",
      "tags": ["Wallet", "Website", "Market", "Talks", "Node"],
      "items": [

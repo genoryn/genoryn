@@ -44,6 +44,41 @@ const PUBLIC_NODE: &str = "https://genoryn.io";
 
 const UI: &str = include_str!("ui.html");
 
+/// The page's scripts and style sheets with this version in their address: the window keeps
+/// them for a day, and after an update it must load the new ones at once.
+fn versioned(page: &str) -> String {
+    let mut out = String::with_capacity(page.len() + 512);
+    let mut rest = page;
+    while let Some(i) = rest.find("=\"/assets/") {
+        let (head, tail) = rest.split_at(i + 2);
+        out.push_str(head);
+        let end = tail.find('"').unwrap_or(tail.len());
+        let path = &tail[..end];
+        out.push_str(path);
+        if (path.ends_with(".js") || path.ends_with(".css")) && !path.contains('?') {
+            out.push_str(concat!("?v=", env!("CARGO_PKG_VERSION")));
+        }
+        rest = &tail[end..];
+    }
+    out.push_str(rest);
+    out
+}
+
+#[cfg(test)]
+mod page_tests {
+    #[test]
+    fn scripts_and_style_sheets_carry_the_version() {
+        let v = super::versioned(
+            r#"<link href="/assets/fx.css"><script src="/assets/netmap3d.js"></script><img src="/assets/a.svg"><a href="/assets/x.js?v=1">"#,
+        );
+        let want = concat!("?v=", env!("CARGO_PKG_VERSION"));
+        assert!(v.contains(&format!("/assets/fx.css{want}\"")));
+        assert!(v.contains(&format!("/assets/netmap3d.js{want}\"")));
+        assert!(v.contains(r#"/assets/a.svg""#) && v.contains(r#"/assets/x.js?v=1""#));
+        assert!(super::versioned(super::UI).contains(&format!("/assets/netmap3d.js{want}")));
+    }
+}
+
 async fn asset(axum::extract::Path(p): axum::extract::Path<String>) -> Response {
     match assets::get(&p) {
         Some((b, ct)) => (
@@ -2792,7 +2827,7 @@ async fn serve(
     });
 
     let page: &'static str = Box::leak(
-        UI.replace("<!--FX_HEAD-->", &format!("<!--I18N-->{}", assets::FX_HEAD))
+        versioned(&UI.replace("<!--FX_HEAD-->", &format!("<!--I18N-->{}", assets::FX_HEAD)))
             .into_boxed_str(),
     );
     let router = Router::new()

@@ -26,6 +26,7 @@
  "6377a06e81": "Oui, exactement comme GNR : le jeton, le montant, l'expéditeur et le destinataire seront cachés par une preuve à divulgation nulle de connaissance. Seules la création et la destruction de jetons seront publiques.",
  "377ed0c796": "Non. Aucun émetteur ne pourra prendre de jetons, voir les soldes ou geler un détenteur en particulier ; tout ce qu'un émetteur pourra faire sera déclaré avant que le jeton n'existe.",
  "c914a0c430": "Non. Gardez votre portefeuille à jour ; son onglet Jetons s'activera de lui-même lorsque les jetons seront activés.",
+ "c236f52029": "Genoryn Krypton 1.0.64 : la carte du réseau brille en noir et blanc, et Talks est un seul grand chat",
  "b00c4de14b": "Genoryn Krypton 1.0.63 : le réseau en direct en 3D, les codes d'offre et Genoryn Talks dans le portefeuille",
  "31bab5e1db": "Genoryn Krypton 1.0.62 : Un échange se termine même lorsqu'un portefeuille est fermé",
  "60470f55bf": "Genoryn Krypton 1.0.61 : Une scission du réseau de plusieurs heures se résorbe d'elle-même",
@@ -43,6 +44,5 @@
  "910087c4ff": "Genoryn Krypton 1.0.49: Les tableaux de vente et d'achat du tableau des offres ne se chevauchent plus",
  "31285111a0": "Genoryn Krypton 1.0.48: Quick Swap reste près du prix du marché, et une rafale d'échanges ne peut pas faire sauter le prix",
  "5571f9479e": "Genoryn Krypton 1.0.47: Le portefeuille et genoryn.io en dix langues, Hive OS pour les rigs de minage",
- "6fcd32855d": "Genoryn Krypton 1.0.46 : Quick Swap, achetez ou vendez n'importe quel montant de GNR en un clic",
- "93a46c858e": "Genoryn Krypton 1.0.45 : les anciennes phrases de récupération de 24 mots se restaurent telles que les gens les ont notées"
+ "6fcd32855d": "Genoryn Krypton 1.0.46 : Quick Swap, achetez ou vendez n'importe quel montant de GNR en un clic"
 }

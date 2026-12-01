@@ -2,16 +2,20 @@
    /v1/netmap snapshot. The latest block sits in the middle; the miners of the last blocks
    around it (bigger the more they mined), the addresses the block paid further out, and the
    node with its peers beside it. A new snapshot comes once a minute: points that join light
-   up, points that leave fade, and payouts run along their lines as pulses.
+   up, points that leave fade. In the site's black and white, every point glows softly and
+   sparks run along the lines like signals between neurons; a new block sends a burst out of
+   the middle. Only you are green.
 
-   GKNetMap.mount(el, {mini, mode: "network" | "miners", me: {owner, node}, labels, onSelect,
+   GKNetMap.mount(el, {mini, zoom, mode: "network" | "miners", me: {owner, node}, labels, onSelect, onHover,
    onEvent}) returns {update(data), setMode(m), destroy()}. Without WebGL it draws in 2D. */
 (function () {
   "use strict";
+  // Shades of white, as genoryn.io; green is kept for you alone.
   var COL = {
-    tip: [0.91, 0.71, 0.39], hub: [0.16, 0.34, 0.86], peer: [0.09, 0.62, 0.23], old: [0.36, 0.48, 0.38],
-    miner: [0.65, 0.79, 0.48], top: [0.80, 0.93, 0.56], payee: [0.62, 0.64, 0.66], me: [0.22, 1.0, 0.53]
+    tip: [1, 1, 1], hub: [0.92, 0.92, 0.92], peer: [0.72, 0.72, 0.72], old: [0.42, 0.42, 0.42],
+    miner: [0.80, 0.80, 0.80], top: [0.97, 0.97, 0.97], payee: [0.55, 0.55, 0.55], me: [0.24, 1.0, 0.52]
   };
+  var GREEN = COL.me, WHITE = [1, 1, 1];
   var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -107,24 +111,26 @@
     gl.linkProgram(p);
     return gl.getProgramParameter(p, gl.LINK_STATUS) ? p : null;
   }
+  // A point is a bright core in a soft halo (its sprite is about twice the core).
   var PV = "attribute vec3 p;attribute float s;attribute vec4 c;uniform mat4 m;uniform float k;varying vec4 v;" +
-    "void main(){vec4 q=m*vec4(p,1.0);gl_Position=q;gl_PointSize=max(2.0,s*k/q.w);v=c;}";
-  var PF = "precision mediump float;varying vec4 v;void main(){vec2 d=gl_PointCoord-0.5;float r=length(d);if(r>0.5)discard;" +
-    "float core=smoothstep(0.5,0.40,r);float rim=smoothstep(0.30,0.46,r)*core*0.35;gl_FragColor=vec4(v.rgb*(1.0+rim*0.6),v.a*core);}";
+    "void main(){vec4 q=m*vec4(p,1.0);gl_Position=q;gl_PointSize=max(3.0,1.9*s*k/q.w);v=c;}";
+  var PF = "precision mediump float;varying vec4 v;void main(){float r=length(gl_PointCoord-0.5)*2.0;if(r>1.0)discard;" +
+    "float core=smoothstep(0.30,0.20,r);float glow=exp(-r*r*4.5)*0.62;float a=max(core,glow)*v.a;" +
+    "gl_FragColor=vec4(mix(v.rgb,vec3(1.0),core*0.25)*a,a);}";
   var LV = "attribute vec3 p;attribute vec4 c;uniform mat4 m;varying vec4 v;void main(){gl_Position=m*vec4(p,1.0);v=c;}";
-  var LF = "precision mediump float;varying vec4 v;void main(){gl_FragColor=v;}";
+  var LF = "precision mediump float;varying vec4 v;void main(){gl_FragColor=vec4(v.rgb*v.a,v.a);}";
 
   /* The map's own styles: a dark sky in both themes, labels and the hover card. */
   function style() {
     if (document.getElementById("nm-style")) return;
     var st = document.createElement("style"); st.id = "nm-style";
-    st.textContent = ".nm-host{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 50% 45%,#141a16 0%,#0b0e0c 60%,#070908 100%);border-radius:inherit;touch-action:none}" +
+    st.textContent = ".nm-host{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 50% 45%,#151515 0%,#0a0a0a 55%,#000 100%);border-radius:inherit;touch-action:none}" +
       ".nm-canvas{position:absolute;inset:0;display:block;cursor:grab}.nm-canvas:active{cursor:grabbing}" +
       ".nm-labels{position:absolute;inset:0;pointer-events:none}" +
-      ".nm-l{position:absolute;left:0;top:0;margin:-24px 0 0 -40px;width:80px;text-align:center;font:600 10.5px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#cfe8d4;text-shadow:0 0 6px #000,0 0 2px #000;white-space:nowrap;letter-spacing:.02em}" +
-      ".nm-l.nm-me{color:#4dff90;font-size:12px}.nm-l.nm-tip{color:#f2c27a}.nm-l.nm-hub{color:#8fb0ff}" +
-      ".nm-card{position:absolute;left:0;top:0;max-width:260px;padding:8px 10px;border-radius:8px;background:rgba(8,12,10,.92);border:1px solid rgba(120,200,140,.35);color:#d8eadb;font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;pointer-events:none;z-index:2;box-shadow:0 6px 24px rgba(0,0,0,.5)}" +
-      ".nm-card b{color:#7dffa8;font-weight:600}";
+      ".nm-l{position:absolute;left:0;top:0;margin:-24px 0 0 -40px;width:80px;text-align:center;font:600 10.5px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#d6d6d6;text-shadow:0 0 8px #000,0 0 2px #000;white-space:nowrap;letter-spacing:.02em}" +
+      ".nm-l.nm-me{color:#4dff90;font-size:12px;text-shadow:0 0 10px rgba(77,255,144,.45),0 0 2px #000}.nm-l.nm-tip,.nm-l.nm-hub{color:#fff}" +
+      ".nm-card{position:absolute;left:0;top:0;max-width:280px;padding:9px 12px;border-radius:10px;background:rgba(0,0,0,.9);border:1px solid rgba(255,255,255,.16);color:#e6e6e6;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;pointer-events:none;z-index:3;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 10px 30px rgba(0,0,0,.6),0 0 24px rgba(255,255,255,.05);backdrop-filter:blur(6px)}" +
+      ".nm-card b{color:#fff;font-weight:600}.nm-card .you,.nm-card.me b{color:#4dff90}";
     document.head.appendChild(st);
   }
 
@@ -141,7 +147,7 @@
     el.classList.add("nm-host");
     el.appendChild(canvas); el.appendChild(labels); el.appendChild(tipEl);
     var gl = null;
-    try { gl = canvas.getContext("webgl", { antialias: true, premultipliedAlpha: false }) || null; } catch (e) { gl = null; }
+    try { gl = canvas.getContext("webgl", { antialias: true, premultipliedAlpha: true }) || null; } catch (e) { gl = null; }
     var ctx2 = gl ? null : canvas.getContext("2d");
     var pp, lp, buf = {};
     if (gl) {
@@ -149,7 +155,7 @@
       if (!pp || !lp) { gl = null; ctx2 = canvas.getContext("2d"); }
       else ["pp", "pc", "ps", "lp", "lc"].forEach(function (k) { buf[k] = gl.createBuffer(); });
     }
-    var state = { nodes: [], edges: [], byId: {} };
+    var state = { nodes: [], edges: [], byId: {}, sparks: [] };
     var yaw = 0.6, pitch = 0.32, dist = mini ? 3.6 : 3.3, t0 = performance.now(), last = t0, raf = 0, visible = true, hover = null;
     var drag = null, W = 0, H = 0, dpr = 1, lastData = null;
 
@@ -191,12 +197,43 @@
       if (data.tip && data.tip.height !== prevTip) {
         events.push({ kind: "block", height: data.tip.height, miner: data.tip.miner, payouts: data.tip.payouts_total, shares: (data.tip.shares || []).length });
         state.burst = now;
+        // A new block: a burst of signals out of the middle.
+        state.edges.forEach(function (e) { if (e.a === "tip" && Math.random() < 0.6) spark(e, now, Math.random() * 600); });
       }
       if (opts.onEvent) events.forEach(function (e) { try { opts.onEvent(e, data); } catch (x) {} });
       kick();
     }
 
     function colorOf(n, alpha) { var c = COL[n.kind] || COL.payee; return [c[0], c[1], c[2], alpha]; }
+    // A signal running along a line, from one end to the other, like between two neurons.
+    function spark(e, now, delay) {
+      if (state.sparks.length >= (mini ? 40 : 140)) return;
+      var a = state.byId[e.a], b = state.byId[e.b];
+      var green = (a && a.kind === "me") || (b && b.kind === "me");
+      state.sparks.push({ a: e.a, b: e.b, t0: now + (delay || 0), dur: 900 + Math.random() * 1300, back: Math.random() < 0.35, green: green });
+    }
+    function sparks(now, dt) {
+      if (reduced || !state.edges.length) return [];
+      // Lines carry signals now and then; payouts and you more often.
+      var rate = (mini ? 1.6 : 4.5) * dt, n = 0;
+      while (Math.random() < rate - n && n < 6) {
+        var e = state.edges[Math.floor(Math.random() * state.edges.length)];
+        if (e && (Math.random() < 0.45 || e.pulse)) spark(e, now, 0);
+        n++;
+      }
+      var out = [];
+      state.sparks = state.sparks.filter(function (s) {
+        var f = (now - s.t0) / s.dur; if (f < 0) return true; if (f >= 1) return false;
+        var a = state.byId[s.a], b = state.byId[s.b]; if (!a || !b || !a.draw || !b.draw) return false;
+        var at = function (g) { g = s.back ? 1 - g : g; return [a.draw[0] + (b.draw[0] - a.draw[0]) * g, a.draw[1] + (b.draw[1] - a.draw[1]) * g, a.draw[2] + (b.draw[2] - a.draw[2]) * g]; };
+        var al = Math.sin(Math.PI * f) * Math.min(a.alpha, b.alpha), col = s.green ? GREEN : WHITE;
+        out.push({ p: at(f), a: al, s: 3.0, c: col });
+        if (f > 0.05) out.push({ p: at(f - 0.04), a: al * 0.45, s: 2.4, c: col });
+        if (f > 0.1) out.push({ p: at(f - 0.08), a: al * 0.2, s: 1.9, c: col });
+        return true;
+      });
+      return out;
+    }
 
     function frame(now) {
       raf = 0;
@@ -209,6 +246,8 @@
         if (gone >= 1) { delete state.byId[n.id]; return; }
         for (var i = 0; i < 3; i++) n.cur[i] += (n.target[i] - n.cur[i]) * k;
         var a = Math.min(1, (now - n.born) / 900) * (1 - gone);
+        // Every point breathes a little, each at its own pace.
+        if (!reduced && n.kind !== "me") a *= 0.8 + 0.2 * Math.sin(t * (0.9 + (n.phase % 1) * 0.8) + n.phase * 3);
         var wob = reduced || n.kind === "tip" ? 0 : 0.012;
         n.draw = [n.cur[0] + Math.sin(t * 0.7 + n.phase) * wob, n.cur[1] + Math.cos(t * 0.6 + n.phase * 1.3) * wob, n.cur[2] + Math.sin(t * 0.5 + n.phase * 0.7) * wob];
         n.alpha = a;
@@ -216,16 +255,7 @@
       });
       state.nodes = live;
       var asp = W / H, M = mul(persp(0.9, asp, 0.1, 50), view(yaw, pitch, dist));
-      var pulses = [];
-      if (!reduced) {
-        var burst = state.burst ? Math.max(0, 1 - (now - state.burst) / 4000) : 0;
-        state.edges.forEach(function (e, i) {
-          if (!e.pulse) return;
-          var a = state.byId[e.a], b = state.byId[e.b]; if (!a || !b || !a.draw || !b.draw) return;
-          var f = ((t * 0.35 + (i * 0.137) % 1) % 1);
-          pulses.push({ p: [a.draw[0] + (b.draw[0] - a.draw[0]) * f, a.draw[1] + (b.draw[1] - a.draw[1]) * f, a.draw[2] + (b.draw[2] - a.draw[2]) * f], a: 0.55 + burst * 0.45 });
-        });
-      }
+      var pulses = sparks(now, dt);
       if (gl) drawGL(M, pulses); else draw2D(M, pulses);
       placeLabels(M);
       var moving = !reduced || state.nodes.some(function (n) { return n.alpha < 1 || Math.abs(n.cur[0] - n.target[0]) > 1e-3; });
@@ -236,13 +266,14 @@
     function drawGL(M, pulses) {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+      gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       var L = [], LC = [];
       state.edges.forEach(function (e) {
         var a = state.byId[e.a], b = state.byId[e.b]; if (!a || !b || !a.draw || !b.draw) return;
-        var al = Math.min(a.alpha, b.alpha) * (mini ? 0.16 : 0.22) * (0.5 + e.w), hot = hover && (hover === a || hover === b);
+        var al = Math.min(a.alpha, b.alpha) * (mini ? 0.12 : 0.16) * (0.5 + e.w), hot = hover && (hover === a || hover === b);
         L.push(a.draw[0], a.draw[1], a.draw[2], b.draw[0], b.draw[1], b.draw[2]);
-        var c = hot ? [0.6, 1, 0.7, 0.7] : [0.55, 0.7, 0.6, al];
+        var mine = a.kind === "me" || b.kind === "me";
+        var c = hot ? [1, 1, 1, 0.55] : mine ? [GREEN[0], GREEN[1], GREEN[2], al * 2.2] : [1, 1, 1, al];
         LC.push(c[0], c[1], c[2], c[3], c[0], c[1], c[2], c[3]);
       });
       gl.useProgram(lp);
@@ -250,12 +281,12 @@
       bind(lp, "p", buf.lp, L, 3); bind(lp, "c", buf.lc, LC, 4);
       gl.drawArrays(gl.LINES, 0, L.length / 3);
       var P = [], C = [], S = [], sc = mini ? 0.75 : 1;
-      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-      state.nodes.map(function (n) { return [apply(M, n.draw)[2], n]; }).sort(function (a, b) { return b[0] - a[0]; }).forEach(function (x) {
-        var n = x[1];
-        var big = n === hover ? 1.35 : 1;
+      // Light adds up on black, as glowing cells do.
+      gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      state.nodes.forEach(function (n) {
+        var big = n === hover ? 1.4 : n.kind === "tip" ? 1 + 0.06 * Math.sin((performance.now() - t0) / 380) : 1;
         P.push(n.draw[0], n.draw[1], n.draw[2]); S.push(n.size * sc * big);
-        var c = colorOf(n, n.alpha); C.push(c[0], c[1], c[2], c[3]);
+        var c = colorOf(n, n.alpha * (n.kind === "tip" || n.kind === "me" ? 1 : 0.85)); C.push(c[0], c[1], c[2], c[3]);
       });
       gl.useProgram(pp);
       gl.uniformMatrix4fv(gl.getUniformLocation(pp, "m"), false, new Float32Array(M));
@@ -264,8 +295,8 @@
       gl.drawArrays(gl.POINTS, 0, P.length / 3);
       if (pulses.length) {
         var Q = [], QC = [], QS = [];
-        pulses.forEach(function (q) { Q.push(q.p[0], q.p[1], q.p[2]); QS.push(3.2 * sc); QC.push(0.9, 1, 0.8, q.a); });
-        gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+        pulses.forEach(function (q) { Q.push(q.p[0], q.p[1], q.p[2]); QS.push(q.s * sc); QC.push(q.c[0], q.c[1], q.c[2], q.a); });
+        gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
         bind(pp, "p", buf.pp, Q, 3); bind(pp, "c", buf.pc, QC, 4); bind(pp, "s", buf.ps, QS, 1);
         gl.drawArrays(gl.POINTS, 0, Q.length / 3);
       }
@@ -284,7 +315,7 @@
       state.edges.forEach(function (e) {
         var a = state.byId[e.a], b = state.byId[e.b]; if (!a || !b || !a.draw || !b.draw) return;
         var p = screen(M, a.draw), q = screen(M, b.draw);
-        c.strokeStyle = "rgba(140,180,150," + (Math.min(a.alpha, b.alpha) * 0.2) + ")"; c.lineWidth = 1;
+        c.strokeStyle = "rgba(255,255,255," + (Math.min(a.alpha, b.alpha) * 0.12) + ")"; c.lineWidth = 1;
         c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); c.stroke();
       });
       var dot = function (p, r, col, a) {
@@ -295,7 +326,7 @@
         c.fillStyle = g; c.beginPath(); c.arc(s[0], s[1], rr, 0, 7); c.fill();
       };
       state.nodes.forEach(function (n) { dot(n.draw, n.size, COL[n.kind] || COL.payee, n.alpha); });
-      pulses.forEach(function (q) { dot(q.p, 3, [0.9, 1, 0.8], q.a); });
+      pulses.forEach(function (q) { dot(q.p, q.s, q.c, q.a); });
       c.globalCompositeOperation = "source-over";
     }
     function placeLabels(M) {
@@ -310,8 +341,13 @@
     }
     function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]; }); }
     function pick(x, y) {
-      var asp = W / H, M = mul(persp(0.9, asp, 0.1, 50), view(yaw, pitch, dist)), best = null, bd = 18 * 18;
-      state.nodes.forEach(function (n) { if (!n.draw) return; var s = screen(M, n.draw), d = (s[0] - x) * (s[0] - x) + (s[1] - y) * (s[1] - y); if (d < bd) { bd = d; best = n; } });
+      var asp = W / H, M = mul(persp(0.9, asp, 0.1, 50), view(yaw, pitch, dist)), best = null, bd = Infinity;
+      state.nodes.forEach(function (n) {
+        if (!n.draw || n.dying) return;
+        var s = screen(M, n.draw), d = (s[0] - x) * (s[0] - x) + (s[1] - y) * (s[1] - y);
+        var reach = Math.max(14, n.size * (mini ? 0.75 : 1) * (mini ? 4.2 : 6) / Math.max(0.5, s[2]) * 0.6);
+        if (d < reach * reach && d < bd) { bd = d; best = n; }
+      });
       return best;
     }
     function describe(n) { return opts.describe ? opts.describe(n.info, n.kind) : esc(n.info && (n.info.id || n.info.what || "")); }
@@ -323,12 +359,21 @@
         if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
         yaw = drag.yaw + dx * 0.006; pitch = Math.max(-1.2, Math.min(1.2, drag.pitch + dy * 0.006)); kick(); return;
       }
-      var n = pick(e.clientX - r.left, e.clientY - r.top);
-      if (n !== hover) { hover = n; kick(); }
-      if (n && !mini) { tipEl.hidden = false; tipEl.innerHTML = describe(n); tipEl.style.transform = "translate(" + Math.round(e.clientX - r.left + 14) + "px," + Math.round(e.clientY - r.top + 10) + "px)"; }
-      else tipEl.hidden = true;
+      var x = e.clientX - r.left, y = e.clientY - r.top, n = pick(x, y);
+      if (n !== hover) {
+        hover = n; kick();
+        canvas.style.cursor = n ? "pointer" : "";
+        if (opts.onHover) { try { opts.onHover(n ? { kind: n.kind, info: n.info } : null); } catch (er) {} }
+        if (n && !mini) { tipEl.innerHTML = describe(n); tipEl.classList.toggle("me", n.kind === "me"); }
+      }
+      if (n && !mini) {
+        tipEl.hidden = false;
+        var cw = tipEl.offsetWidth || 200, ch = tipEl.offsetHeight || 60;
+        var tx = x + 16 + cw > W ? x - cw - 12 : x + 16, ty = y + 14 + ch > H ? y - ch - 10 : y + 14;
+        tipEl.style.transform = "translate(" + Math.round(Math.max(4, tx)) + "px," + Math.round(Math.max(4, ty)) + "px)";
+      } else tipEl.hidden = true;
     });
-    canvas.addEventListener("pointerleave", function () { hover = null; tipEl.hidden = true; kick(); });
+    canvas.addEventListener("pointerleave", function () { hover = null; tipEl.hidden = true; canvas.style.cursor = ""; if (opts.onHover) { try { opts.onHover(null); } catch (er) {} } kick(); });
     canvas.addEventListener("pointerup", function (e) {
       var was = drag; drag = null;
       if (was && !was.moved) {
@@ -336,7 +381,7 @@
         if (opts.onSelect) opts.onSelect(n ? { kind: n.kind, info: n.info } : null);
       }
     });
-    if (!mini) canvas.addEventListener("wheel", function (e) { e.preventDefault(); dist = Math.max(1.6, Math.min(7, dist * (e.deltaY > 0 ? 1.08 : 0.93))); kick(); }, { passive: false });
+    if (!mini && opts.zoom !== false) canvas.addEventListener("wheel", function (e) { e.preventDefault(); dist = Math.max(1.6, Math.min(7, dist * (e.deltaY > 0 ? 1.08 : 0.93))); kick(); }, { passive: false });
     document.addEventListener("visibilitychange", function () { if (!document.hidden) kick(); });
     canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); });
     canvas.addEventListener("webglcontextrestored", function () { el.innerHTML = ""; var m = mount(el, opts); if (lastData) m.update(lastData); });

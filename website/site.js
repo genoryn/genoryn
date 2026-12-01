@@ -358,7 +358,7 @@
   // Home: the network map, small and live (genoryn.io/network-map has it whole).
   var homeMap = document.getElementById("homeMap");
   if (homeMap && window.GKNetMap) {
-    var hm = GKNetMap.mount(homeMap, { mini: true, labels: false, me: { nodeLabel: "genoryn.io" }, aria: T("Live map of the Genoryn network") });
+    var hm = GKNetMap.mount(homeMap, { zoom: false, labels: false, me: { nodeLabel: "genoryn.io" }, aria: T("Live map of the Genoryn network") });
     var loadMap = function () {
       gk.api("/v1/netmap").then(function (d) {
         hm.update(d);

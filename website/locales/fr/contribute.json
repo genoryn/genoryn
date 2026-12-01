@@ -28,6 +28,7 @@
  "df3a66f391": "Logique du portefeuille, échanges atomiques et tableau des offres",
  "9f5cd0886a": "Nœud, mineur, portefeuille de bureau, portefeuille en ligne de commande",
  "015b4e0a76": "Spécifications",
+ "1432925b33": "genoryn.io",
  "3ab031500c": "Une bonne pull request",
  "a9ec043530": "<0>Une seule modification</0>, avec quelques phrases expliquant ce qu'elle fait et pourquoi.",
  "9a4c253f76": "<0>Des tests</0> pour le comportement qu'elle modifie. Le code du consensus, des preuves et du portefeuille n'est pas fusionné sans tests.",
