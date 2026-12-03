@@ -18,7 +18,9 @@
     return "";
   };
   var map = GKNetMap.mount(host, { me: { nodeLabel: "genoryn.io" }, describe: describe, aria: T("Live map of the Genoryn network") });
-  var at = 0;
+  var at = 0, miners = 0;
+  // The computers and servers of the network, estimated from its hashrate, kept live.
+  gk.liveComputers("nmComp", function () { return miners; });
   function load() {
     Promise.all([gk.api("/v1/netmap"), gk.api("/v1/info").catch(function () { return null; })]).then(function (r) {
       var d = r[0], info = r[1];
@@ -27,9 +29,7 @@
       var t = d.tip || {};
       $("nmTip").textContent = t.height != null ? "#" + num(t.height) : "—";
       $("nmTipT").textContent = t.time ? ago(Date.now() / 1000 - t.time) : "";
-      // The computers and servers of the network, estimated from its hashrate (gk.computers).
-      var comp = gk.computers(info && info.hashrate, d.miners_total);
-      $("nmComp").textContent = comp ? "\u2248 " + num(comp) : "\u2014";
+      miners = d.miners_total || 0;
       $("nmMiners").textContent = num(d.miners_total || 0);
       $("nmMinersT").textContent = T("in the last {n} blocks", { n: num(d.window || 60) });
       $("nmPaid").textContent = num(t.payouts_total || 0);
