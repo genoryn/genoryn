@@ -51,7 +51,6 @@
  "34540bb7b0": "Signalé",
  "7bb6a93903": "Aucun échange conclu pour l'instant.",
  "db9f2d62dd": "Carte en direct du réseau Genoryn",
- "f1cdc2400e": "nœuds des {h} dernières heures · {c} connectés à genoryn.io en ce moment",
  "96992f05dd": "pas de chiffre par bloc pour le moment",
  "ec4d862fdf": "blocs {a} à {b}",
  "692d71f893": "moyenne {n}",
@@ -82,21 +81,6 @@
   "one": "{n} jour",
   "many": "{n} de jours",
   "other": "{n} jours"
- },
- "437c4c4f73": {
-  "one": "{n} nœud",
-  "many": "{n} de nœuds",
-  "other": "{n} nœuds"
- },
- "8e1b6137b0": {
-  "one": "{n} mineur",
-  "many": "{n} de mineurs",
-  "other": "{n} mineurs"
- },
- "f782836e25": {
-  "one": "le bloc {h} a payé {n} adresse",
-  "many": "le bloc {h} a payé {n} d'adresses",
-  "other": "le bloc {h} a payé {n} adresses"
  },
  "2912967a35": {
   "one": "{n} adresse",
@@ -483,8 +467,6 @@
  "cc870740f2": "au bloc {h}",
  "0798d96b11": "connecté à genoryn.io",
  "d6f0bd24ae": "genoryn.io s'y est connecté",
- "8cb57dc2d8": "{n} sur la dernière version",
- "3649b90533": "dans les {h} dernières heures",
  "3d9fa3d650": "dans les {n} derniers blocs",
  "fd77e4a350": "Aucun mineur dans la dernière heure.",
  "c00e66b8b5": "Le nœud n'a pas répondu ; nouvel essai dans une minute.",

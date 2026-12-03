@@ -50,7 +50,6 @@
  "34540bb7b0": "Reported",
  "7bb6a93903": "No completed swaps yet.",
  "db9f2d62dd": "Live map of the Genoryn network",
- "f1cdc2400e": "nodes of the last {h} hours · {c} connected to genoryn.io right now",
  "96992f05dd": "no figure per block right now",
  "ec4d862fdf": "blocks {a} to {b}",
  "692d71f893": "average {n}",
@@ -77,18 +76,6 @@
  "18c80a2d0a": {
   "one": "{n} day",
   "other": "{n} days"
- },
- "437c4c4f73": {
-  "one": "{n} node",
-  "other": "{n} nodes"
- },
- "8e1b6137b0": {
-  "one": "{n} miner",
-  "other": "{n} miners"
- },
- "f782836e25": {
-  "one": "block {h} paid {n} address",
-  "other": "block {h} paid {n} addresses"
  },
  "2912967a35": {
   "one": "{n} address",
@@ -459,8 +446,6 @@
  "cc870740f2": "at block {h}",
  "0798d96b11": "connected to genoryn.io",
  "d6f0bd24ae": "genoryn.io connected to it",
- "8cb57dc2d8": "{n} on the latest version",
- "3649b90533": "in the last {h} hours",
  "3d9fa3d650": "in the last {n} blocks",
  "fd77e4a350": "No miner in the last hour.",
  "c00e66b8b5": "The node did not answer; trying again in a minute.",

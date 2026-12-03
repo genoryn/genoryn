@@ -10,7 +10,7 @@ Everything that changed in Genoryn Krypton, newest first. The same list, with a 
 
 ### Added
 
-- How many nodes there are: a node counts the addresses whose nodes introduced themselves to it in the last 24 hours, and genoryn.io shows that number beside the nodes connected to it right now. No node can count the whole network; this is the part of it that met genoryn.io.
+- How many nodes there are: a node counts the addresses whose nodes introduced themselves to it in the last 24 hours (nodes_24h in /v1/netmap). No node can count the whole network; this is the part of it that met that node. genoryn.io shows an estimate of the computers and servers in the network instead, worked out from its hashrate.
 
 ### Changed
 

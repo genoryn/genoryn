@@ -181,8 +181,19 @@
       var s = Math.max(0, Math.floor(Date.now() / 1000 - t));
       return s < 60 ? T("{n} s ago", { n: s }) : s < 3600 ? T("{n} min ago", { n: Math.floor(s / 60) }) : T("{n} h ago", { n: Math.floor(s / 3600) });
     },
-    // The difficulty of the next block. How many computers mine is known to nobody, so it
-    // is never shown: the hashrate and the difficulty measure the work itself.
+    // How many computers and servers the network has, roughly. Nobody can count them, so the
+    // network's hashrate is divided by what one does on average. That is taken as 10 MH/s:
+    // halfway between a desktop processor (about 1.4 MH/s) and a mid-range graphics card
+    // (about 18.5 MH/s), not a top card (74 MH/s and more). Never fewer than the addresses
+    // that mined in the last hour, each of which is one computer at least. Rounded to tens:
+    // it is an estimate. 0 while the hashrate is not known.
+    computers: function (hashrate, miners) {
+      var est = Number(hashrate || 0) / 10e6;
+      if (!(est > 0)) return 0;
+      var c = Math.max(est, Number(miners || 0));
+      return c >= 100 ? Math.round(c / 10) * 10 : Math.max(1, Math.round(c));
+    },
+    // The difficulty of the next block: with the hashrate, the measure of the work itself.
     difficulty: function (info) {
       var d = document.getElementById("sDiff");
       if (d && info && info.difficulty && window.GKCharts) d.textContent = GKCharts.fmtNum(Number(info.difficulty));
@@ -360,15 +371,12 @@
   if (homeMap && window.GKNetMap) {
     var hm = GKNetMap.mount(homeMap, { zoom: false, labels: false, center: true, dist: homeMap.clientWidth < 560 ? 3.9 : 2.45, me: { nodeLabel: "genoryn.io" }, aria: T("Live map of the Genoryn network") });
     var loadMap = function () {
-      gk.api("/v1/netmap").then(function (d) {
+      Promise.all([gk.api("/v1/netmap"), gk.api("/v1/info").catch(function () { return null; })]).then(function (r) {
+        var d = r[0];
         hm.update(d);
-        var n = document.getElementById("homeMapN"), t = document.getElementById("homeMapT");
-        // Nodes: those that met genoryn.io's node in the last 24 hours (nodes from 1.0.66 count
-        // them), with those connected to it right now beside it.
-        var met = Math.max(d.nodes_24h || 0, d.peers_total || 0);
-        if (n) n.textContent = Tn(met, "{n} node", "{n} nodes") + " · " + Tn(d.miners_total || 0, "{n} miner", "{n} miners");
-        if (t) t.textContent = d.nodes_24h ? T("nodes of the last {h} hours · {c} connected to genoryn.io right now", { h: GKI18N.num(d.nodes_hours || 24), c: GKI18N.num(d.peers_total || 0) })
-          : d.tip ? Tn(d.tip.payouts_total || 0, "block {h} paid {n} address", "block {h} paid {n} addresses", { h: GKI18N.num(d.tip.height) }) : "";
+        // The computers and servers of the network, estimated from its hashrate (gk.computers).
+        var n = document.getElementById("homeMapN"), c = gk.computers(r[1] && r[1].hashrate, d.miners_total);
+        if (n) n.textContent = c ? "\u2248 " + GKI18N.num(c) : "\u2014";
       }).catch(function () {});
     };
     loadMap();

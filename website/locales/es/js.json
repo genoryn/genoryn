@@ -51,7 +51,6 @@
  "34540bb7b0": "Notificado",
  "7bb6a93903": "Aún no hay intercambios completados.",
  "db9f2d62dd": "Mapa en directo de la red Genoryn",
- "f1cdc2400e": "nodos de las últimas {h} horas · {c} conectados a genoryn.io ahora mismo",
  "96992f05dd": "sin cifra por bloque ahora mismo",
  "ec4d862fdf": "bloques {a} a {b}",
  "692d71f893": "promedio {n}",
@@ -82,21 +81,6 @@
   "one": "{n} día",
   "many": "{n} días",
   "other": "{n} días"
- },
- "437c4c4f73": {
-  "one": "{n} nodo",
-  "many": "{n} nodos",
-  "other": "{n} nodos"
- },
- "8e1b6137b0": {
-  "one": "{n} minero",
-  "many": "{n} mineros",
-  "other": "{n} mineros"
- },
- "f782836e25": {
-  "one": "el bloque {h} pagó a {n} dirección",
-  "many": "el bloque {h} pagó a {n} direcciones",
-  "other": "el bloque {h} pagó a {n} direcciones"
  },
  "2912967a35": {
   "one": "{n} dirección",
@@ -483,8 +467,6 @@
  "cc870740f2": "en el bloque {h}",
  "0798d96b11": "conectado a genoryn.io",
  "d6f0bd24ae": "genoryn.io se conectó a él",
- "8cb57dc2d8": "{n} en la última versión",
- "3649b90533": "en las últimas {h} horas",
  "3d9fa3d650": "en los últimos {n} bloques",
  "fd77e4a350": "Ningún minero en la última hora.",
  "c00e66b8b5": "El nodo no respondió; se volverá a intentar en un minuto.",

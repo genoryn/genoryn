@@ -51,7 +51,6 @@
  "34540bb7b0": "Bildirildi",
  "7bb6a93903": "Henüz tamamlanan takas yok.",
  "db9f2d62dd": "Genoryn ağının canlı haritası",
- "f1cdc2400e": "son {h} saatin düğümleri · {c} tanesi şu anda genoryn.io'ya bağlı",
  "96992f05dd": "şu anda blok başına rakam yok",
  "ec4d862fdf": "{a} ile {b} arası bloklar",
  "692d71f893": "ortalama {n}",
@@ -78,18 +77,6 @@
  "18c80a2d0a": {
   "one": "{n} gün",
   "other": "{n} gün"
- },
- "437c4c4f73": {
-  "one": "{n} düğüm",
-  "other": "{n} düğüm"
- },
- "8e1b6137b0": {
-  "one": "{n} madenci",
-  "other": "{n} madenci"
- },
- "f782836e25": {
-  "one": "blok {h}, {n} adrese ödeme yaptı",
-  "other": "blok {h}, {n} adrese ödeme yaptı"
  },
  "2912967a35": {
   "one": "{n} adres",
@@ -460,8 +447,6 @@
  "cc870740f2": "{h} numaralı blokta",
  "0798d96b11": "genoryn.io'ya bağlı",
  "d6f0bd24ae": "genoryn.io ona bağlı",
- "8cb57dc2d8": "{n} tanesi en son sürümde",
- "3649b90533": "son {h} saatte",
  "3d9fa3d650": "son {n} blokta",
  "fd77e4a350": "Son bir saatte madenci yok.",
  "c00e66b8b5": "Düğüm yanıt vermedi; bir dakika içinde yeniden denenecek.",

@@ -27,11 +27,9 @@
       var t = d.tip || {};
       $("nmTip").textContent = t.height != null ? "#" + num(t.height) : "—";
       $("nmTipT").textContent = t.time ? ago(Date.now() / 1000 - t.time) : "";
-      $("nmPeers").textContent = num(d.peers_total || 0);
-      var newer = (d.peers || []).filter(function (p) { return p.agent === (d.node && d.node.agent); }).length;
-      $("nmPeersT").textContent = T("{n} on the latest version", { n: num(newer) });
-      // Nodes that met this node in the last 24 hours (nodes from 1.0.66 count them).
-      if ($("nmMet")) { $("nmMet").textContent = d.nodes_24h ? num(Math.max(d.nodes_24h, d.peers_total || 0)) : "—"; $("nmMetT").textContent = d.nodes_24h ? T("in the last {h} hours", { h: num(d.nodes_hours || 24) }) : ""; }
+      // The computers and servers of the network, estimated from its hashrate (gk.computers).
+      var comp = gk.computers(info && info.hashrate, d.miners_total);
+      $("nmComp").textContent = comp ? "\u2248 " + num(comp) : "\u2014";
       $("nmMiners").textContent = num(d.miners_total || 0);
       $("nmMinersT").textContent = T("in the last {n} blocks", { n: num(d.window || 60) });
       $("nmPaid").textContent = num(t.payouts_total || 0);
