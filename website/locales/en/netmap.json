@@ -15,7 +15,7 @@
  "204b4c026d": "Signal along a line",
  "1888129d73": "What you are looking at",
  "2e0c245196": "Every point is public already: blocks, the miners who sent shares for them and the addresses they paid are on the chain, and the explorer shows them. Miners and addresses are named by the first digits of their owner, as in the explorer. Nodes are shown without their address: each has a name that changes whenever genoryn.io restarts, so the map says how many there are and which version they run, never where they are.",
- "b4eb77f9d2": "The number of computers and servers is an estimate. Nobody can count them, so the network's hashrate is divided by what one computer does on average, taken as 10 MH/s: halfway between a desktop processor (about 1.4 MH/s) and a mid-range graphics card (about 18.5 MH/s).",
+ "677c159ac3": "The number of computers and servers is an estimate. Nobody can count them, so the network's hashrate is divided by what one computer does on average, taken as 7 MH/s: two computers or servers that mine on their processor (about 1.4 MH/s each) for every one with a mid-range graphics card (about 18.5 MH/s).",
  "942f5b94ce": "The map comes from one snapshot a minute, the same for every visitor, so it never slows the network or the site down, however many people watch. In the wallet the same map marks your own wallet and node in bright green.",
  "9e8738cf0c": "The Genoryn Krypton network as a live 3D graph: the latest block, the miners of the last hour, the addresses each block paid, and the nodes connected right now. Updated every minute.",
  "254846d73c": "Genoryn Krypton network map: the network, live in 3D",
