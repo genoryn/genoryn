@@ -182,14 +182,14 @@
       return s < 60 ? T("{n} s ago", { n: s }) : s < 3600 ? T("{n} min ago", { n: Math.floor(s / 60) }) : T("{n} h ago", { n: Math.floor(s / 3600) });
     },
     // How many computers and servers the network has, roughly. Nobody can count them, so the
-    // network's hashrate is divided by what one does on average. That is taken as 7 MH/s:
-    // two computers or servers that mine on their processor (about 1.4 MH/s each) for every
+    // network's hashrate is divided by what one does on average. That is taken as 5 MH/s:
+    // four computers or servers that mine on their processor (about 1.4 MH/s each) for every
     // one with a mid-range graphics card (about 18.5 MH/s); most are not top cards (74 MH/s
     // and more). Never fewer than the addresses
     // that mined in the last hour, each of which is one computer at least. Rounded to tens:
     // it is an estimate. 0 while the hashrate is not known.
     computers: function (hashrate, miners) {
-      var est = Number(hashrate || 0) / 7e6;
+      var est = Number(hashrate || 0) / 5e6;
       if (!(est > 0)) return 0;
       var c = Math.max(est, Number(miners || 0));
       return c >= 100 ? Math.round(c / 10) * 10 : Math.max(1, Math.round(c));
