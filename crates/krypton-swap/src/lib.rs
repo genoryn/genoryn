@@ -398,6 +398,9 @@ pub struct Timing {
     pub btc_claim_margin: u32,
     /// The buyer pays within this long after the GNR lock has confirmed.
     pub pay_window_secs: u64,
+    /// How long the Bitcoin server (or the GNR node) may be away before a swap says so: a
+    /// server that misses one answer is nothing its owner needs to read about.
+    pub server_grace_secs: u64,
 }
 
 /// No swap may run longer than a week, whatever the other side proposes.
@@ -431,6 +434,7 @@ impl Timing {
         // claim that waits in a busy mempool has time to be bumped and mined.
         btc_claim_margin: 10,
         pay_window_secs: 2 * 3600,
+        server_grace_secs: 120,
     };
     /// Short locks for test networks (signet, regtest, GNR devnet).
     pub const TEST: Self = Self {
@@ -450,6 +454,7 @@ impl Timing {
         min_window2_secs: 120,
         btc_claim_margin: 1,
         pay_window_secs: 120,
+        server_grace_secs: 0,
     };
 
     pub fn for_network(n: Network) -> Self {

@@ -159,10 +159,76 @@ fn unspent_of<C: BtcChain + ?Sized>(chain: &C, address: &Address) -> Result<Vec<
 
 fn http() -> Result<reqwest::blocking::Client> {
     Ok(reqwest::blocking::Client::builder()
+        .connect_timeout(Duration::from_secs(8))
         .timeout(Duration::from_secs(20))
         .user_agent("genoryn-krypton-wallet")
         .build()?)
 }
+
+/// No Bitcoin server answered (no connection, a timeout, an error of the server itself, or
+/// its refusal of too many requests): nothing about the chain was learned, and asking again
+/// later is all there is to do. It names the servers that were tried.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Away(pub String);
+
+impl std::fmt::Display for Away {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "no Bitcoin server answered ({} tried)", self.0)
+    }
+}
+
+impl std::error::Error for Away {}
+
+/// Whether `e` says that the Bitcoin server was away (see [`Away`]).
+pub fn away(e: &anyhow::Error) -> Option<&Away> {
+    e.chain().find_map(|c| c.downcast_ref::<Away>())
+}
+
+/// The public servers that stand in for a public one that does not answer. Each speaks the
+/// same API and follows the same chain. The two stand in for each other whichever of them
+/// the setting names; any other server (the owner's own) has none, so the wallet's
+/// addresses are shown to no server but that one.
+fn stand_ins(base: &str) -> &'static [&'static str] {
+    match base {
+        "https://mempool.space/api" => &["https://blockstream.info/api"],
+        "https://blockstream.info/api" => &["https://mempool.space/api"],
+        "https://mempool.space/testnet/api" => &["https://blockstream.info/testnet/api"],
+        "https://blockstream.info/testnet/api" => &["https://mempool.space/testnet/api"],
+        _ => &[],
+    }
+}
+
+/// Which server of a group answered last, and whether the whole group was just found away.
+#[derive(Clone, Copy)]
+struct Seen {
+    /// The server to ask first, and since when (the first one again after [`RETURN`]).
+    first: usize,
+    since: std::time::Instant,
+    /// Until then requests fail at once: no server could be reached a moment ago.
+    away_until: Option<std::time::Instant>,
+    /// The highest block any server of the group told of, and when: a server that is
+    /// blocks behind it is not believed (see [`TIP_SLACK`]).
+    tip: Option<(u32, std::time::Instant)>,
+}
+
+static SEEN: std::sync::LazyLock<std::sync::Mutex<std::collections::HashMap<String, Seen>>> =
+    std::sync::LazyLock::new(Default::default);
+/// A stand-in is asked first for this long, then the server of the setting again.
+const RETURN: Duration = Duration::from_secs(300);
+/// After no server could be reached at all, further requests fail at once for this long.
+/// A server that was reached and refused (an error of its own, too many requests) does
+/// not start the pause: it may refuse one kind of request and answer every other.
+const AWAY_PAUSE: Duration = Duration::from_secs(20);
+/// A server that tells of a tip more than this many blocks below the highest one a server
+/// of the group told of is behind the chain: its tip is not taken. Swaps decide by the tip
+/// whether a lock has ended, and one server standing in for another must not turn the
+/// clock back. Two servers that follow the same chain differ by a block for moments.
+const TIP_SLACK: u32 = 2;
+/// For how long the highest tip is remembered (a chain does not shrink; a test network
+/// that was started again does).
+const TIP_MEMORY: Duration = Duration::from_secs(1800);
+/// Between the two rounds through the servers.
+const ROUND_PAUSE: Duration = Duration::from_millis(400);
 
 /// The highest fee rate (sat/vB) taken from a Bitcoin server: above any rate the network has
 /// needed to confirm within hours, so a broken or hostile server cannot make a payment burn its
@@ -230,7 +296,8 @@ pub fn connect(spec: &str) -> Result<Box<dyn BtcChain + Send + Sync>> {
 }
 
 pub struct Esplora {
-    base: String,
+    /// The server of the setting, then its stand-ins.
+    bases: Vec<String>,
     http: reqwest::blocking::Client,
 }
 
@@ -257,15 +324,120 @@ impl Esplora {
             is_remote_https(&base) || is_local_http(&base),
             "the Bitcoin API must use https (or run on this computer)"
         );
+        let mut bases = vec![base];
+        bases.extend(stand_ins(&bases[0]).iter().map(|s| s.to_string()));
         Ok(Self {
-            base,
+            bases,
             http: http()?,
         })
     }
+
+    /// A server with the stand-ins named here (tests: servers on this computer).
+    pub fn with_stand_ins(base: &str, others: &[&str]) -> Result<Self> {
+        let mut e = Self::new(base)?;
+        e.bases.truncate(1);
+        for o in others {
+            let o = o.trim().trim_end_matches('/').to_string();
+            anyhow::ensure!(
+                is_remote_https(&o) || is_local_http(&o),
+                "the Bitcoin API must use https (or run on this computer)"
+            );
+            e.bases.push(o);
+        }
+        Ok(e)
+    }
+
+    /// The servers by name, as an error tells them.
+    fn names(&self) -> String {
+        self.bases
+            .iter()
+            .map(|b| {
+                reqwest::Url::parse(b)
+                    .ok()
+                    .and_then(|u| u.host_str().map(str::to_string))
+                    .unwrap_or_else(|| b.clone())
+            })
+            .collect::<Vec<_>>()
+            .join(", ")
+    }
+
+    /// One request, to the server that answered last and, when it does not answer, to the
+    /// others, twice round. An answer is any reply but an error of the server itself (5xx)
+    /// or its refusal of too many requests (429): "not found" is an answer.
+    fn ask(
+        &self,
+        what: &dyn Fn(&str) -> reqwest::blocking::RequestBuilder,
+    ) -> Result<(reqwest::StatusCode, String)> {
+        let now = std::time::Instant::now();
+        let key = &self.bases[0];
+        let first = {
+            let mut m = SEEN.lock().unwrap_or_else(|p| p.into_inner());
+            let s = m.entry(key.clone()).or_insert(Seen {
+                first: 0,
+                since: now,
+                away_until: None,
+                tip: None,
+            });
+            if s.away_until.is_some_and(|t| now < t) {
+                return Err(Away(self.names()).into());
+            }
+            if s.first != 0 && now.duration_since(s.since) >= RETURN {
+                s.first = 0;
+                s.since = now;
+            }
+            s.first.min(self.bases.len() - 1)
+        };
+        let n = self.bases.len();
+        // Whether any server was reached (and refused): then the others are not kept from
+        // being asked the next thing.
+        let mut reached = false;
+        for round in 0..2 {
+            for k in 0..n {
+                let i = (first + k) % n;
+                let got = what(&self.bases[i]).send().ok().and_then(|r| {
+                    reached = true;
+                    let status = r.status();
+                    (!status.is_server_error() && status != reqwest::StatusCode::TOO_MANY_REQUESTS)
+                        .then(|| body(r).ok().map(|b| (status, b)))
+                        .flatten()
+                });
+                if let Some(answer) = got {
+                    let mut m = SEEN.lock().unwrap_or_else(|p| p.into_inner());
+                    if let Some(s) = m.get_mut(key) {
+                        if s.first != i {
+                            s.first = i;
+                            s.since = std::time::Instant::now();
+                        }
+                        s.away_until = None;
+                    }
+                    return Ok(answer);
+                }
+            }
+            if round == 0 {
+                std::thread::sleep(ROUND_PAUSE);
+            }
+        }
+        if !reached && let Some(s) = SEEN.lock().unwrap_or_else(|p| p.into_inner()).get_mut(key) {
+            s.away_until = Some(std::time::Instant::now() + AWAY_PAUSE);
+        }
+        Err(Away(self.names()).into())
+    }
+
+    /// The tip one server tells of, asked once (`None`: it did not answer with a height).
+    fn tip_of(&self, i: usize) -> Option<u32> {
+        let r = self
+            .http
+            .get(format!("{}/blocks/tip/height", self.bases[i]))
+            .send()
+            .ok()?;
+        if !r.status().is_success() {
+            return None;
+        }
+        body(r).ok()?.trim().parse().ok()
+    }
+
     fn get(&self, path: &str) -> Result<String> {
-        let r = self.http.get(format!("{}{path}", self.base)).send()?;
-        let status = r.status();
-        let body = body(r)?;
+        let (status, body) = self.ask(&|base| self.http.get(format!("{base}{path}")))?;
         if !status.is_success() {
             bail!(
                 "Bitcoin API {path}: {status} {}",
@@ -297,7 +469,45 @@ impl Esplora {
 
 impl BtcChain for Esplora {
     fn tip(&self) -> Result<u32> {
-        Ok(self.get("/blocks/tip/height")?.trim().parse()?)
+        let mut h: u32 = self.get("/blocks/tip/height")?.trim().parse()?;
+        // One server alone is taken at its word, as it always was.
+        if self.bases.len() == 1 {
+            return Ok(h);
+        }
+        let key = &self.bases[0];
+        let known = SEEN
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .get(key)
+            .and_then(|s| s.tip)
+            .filter(|(_, at)| at.elapsed() < TIP_MEMORY)
+            .map(|(t, _)| t);
+        if let Some(top) = known.filter(|top| h.saturating_add(TIP_SLACK) < *top) {
+            // The server that answered is blocks behind what another one told of: the
+            // others are asked, and the one furthest ahead is asked first from now on.
+            let mut best = None;
+            for i in 0..self.bases.len() {
+                if let Some(t) = self.tip_of(i).filter(|t| best.is_none_or(|(b, _)| *t > b)) {
+                    best = Some((t, i));
+                }
+            }
+            match best.filter(|(t, _)| t.saturating_add(TIP_SLACK) >= top) {
+                Some((t, i)) => {
+                    h = t;
+                    if let Some(s) = SEEN.lock().unwrap_or_else(|p| p.into_inner()).get_mut(key) {
+                        s.first = i;
+                        s.since = std::time::Instant::now();
+                    }
+                }
+                // Every server that answers is behind: nothing is known of the tip.
+                None => return Err(Away(self.names()).into()),
+            }
+        }
+        if let Some(s) = SEEN.lock().unwrap_or_else(|p| p.into_inner()).get_mut(key) {
+            let top = known.map_or(h, |k| k.max(h));
+            s.tip = Some((top, std::time::Instant::now()));
+        }
+        Ok(h)
     }
     fn outputs(&self, address: &Address) -> Result<Vec<Utxo>> {
         let txs: Value = serde_json::from_str(&self.get(&format!("/address/{address}/txs"))?)?;
@@ -349,14 +559,15 @@ impl BtcChain for Esplora {
         Ok(Some(tx))
     }
     fn broadcast(&self, tx: &Transaction) -> Result<Txid> {
-        let r = self
-            .http
-            .post(format!("{}/tx", self.base))
-            .body(serialize_hex(tx))
-            .send()?;
-        let status = r.status();
-        let body = body(r)?;
+        let hex = serialize_hex(tx);
+        let (status, body) =
+            self.ask(&|base| self.http.post(format!("{base}/tx")).body(hex.clone()))?;
         if !status.is_success() {
+            // A server that has it already (a send whose answer was lost, or sent through
+            // the other server a moment ago): it is sent.
+            if already_known(&body) {
+                return Ok(tx.compute_txid());
+            }
             bail!(
                 "Bitcoin broadcast refused: {}",
                 body.chars().take(300).collect::<String>()
@@ -438,6 +649,16 @@ impl BtcChain for Esplora {
         );
         Ok(Some(tx))
     }
+}
+
+/// What a server says to a transaction it has in its mempool or in a block already.
+fn already_known(body: &str) -> bool {
+    let b = body.to_ascii_lowercase();
+    b.contains("txn-already-known")
+        || b.contains("txn-already-in-mempool")
+        || b.contains("already in block chain")
+        || b.contains("transaction already in")
+        || b.contains("already in utxo set")
 }
 
 /// What Bitcoin Core answers to a `scantxoutset` while another one runs, and how long a
@@ -665,6 +886,223 @@ mod tests {
         assert!(Esplora::new("http://127.0.0.1.example.com/api").is_err());
         assert!(CoreRpc::new("http://u:p@example.com:8332").is_err());
         assert!(CoreRpc::new("http://u:p@127.0.0.1:8332").is_ok());
+    }
+
+    /// A server on this computer that gives every request the same answer; its address.
+    fn server(status: u16, body: &'static str) -> String {
+        use std::io::{Read, Write};
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let at = format!("http://{}", l.local_addr().unwrap());
+        std::thread::spawn(move || {
+            for s in l.incoming() {
+                let Ok(mut s) = s else { continue };
+                let mut b = [0u8; 2048];
+                let mut seen = Vec::new();
+                while !seen.windows(4).any(|w| w == b"\r\n\r\n") {
+                    match s.read(&mut b) {
+                        Ok(0) | Err(_) => break,
+                        Ok(n) => seen.extend_from_slice(&b[..n]),
+                    }
+                }
+                let _ = write!(
+                    s,
+                    "HTTP/1.1 {status} X\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}",
+                    body.len()
+                );
+            }
+        });
+        at
+    }
+
+    /// An address on this computer where nothing listens.
+    fn nobody() -> String {
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        format!("http://{}", l.local_addr().unwrap())
+    }
+
+    #[test]
+    fn another_server_stands_in_for_one_that_does_not_answer() {
+        // No connection at all, an error of the server itself, too many requests: each time
+        // the stand-in is asked, and its answer is the answer.
+        for bad in [nobody(), server(503, "busy"), server(429, "slow down")] {
+            let good = server(200, "978622");
+            let e = Esplora::with_stand_ins(&bad, &[&good]).unwrap();
+            assert_eq!(e.tip().unwrap(), 978_622);
+            // The one that answered is asked first from now on.
+            assert_eq!(SEEN.lock().unwrap().get(&bad).unwrap().first, 1);
+            assert_eq!(e.tip().unwrap(), 978_622);
+        }
+        // The public servers stand in for each other; a server of the owner's has nobody.
+        let e = Esplora::new("https://mempool.space/api").unwrap();
+        assert_eq!(
+            e.bases,
+            ["https://mempool.space/api", "https://blockstream.info/api"]
+        );
+        assert_eq!(
+            Esplora::new("https://btc.example.org/api")
+                .unwrap()
+                .bases
+                .len(),
+            1
+        );
+        assert_eq!(
+            Esplora::new("http://127.0.0.1:3002").unwrap().bases.len(),
+            1
+        );
+    }
+
+    #[test]
+    fn not_found_is_an_answer_and_nobody_answering_is_away() {
+        // "Not found" comes from a server that works: the stand-in is not asked.
+        let (a, b) = (server(404, "Transaction not found"), server(200, "978622"));
+        let e = Esplora::with_stand_ins(&a, &[&b]).unwrap();
+        let err = e.tip().unwrap_err();
+        assert!(away(&err).is_none(), "{err:#}");
+        assert!(format!("{err:#}").contains("404"), "{err:#}");
+        // Nobody answers: the error says so and names the servers, with any context around it.
+        let (a, b) = (nobody(), nobody());
+        let e = Esplora::with_stand_ins(&a, &[&b]).unwrap();
+        let t = std::time::Instant::now();
+        let err = e.tip().context("looking at the chain").unwrap_err();
+        assert_eq!(away(&err), Some(&Away("127.0.0.1, 127.0.0.1".into())));
+        assert_eq!(
+            away(&err).unwrap().to_string(),
+            "no Bitcoin server answered (127.0.0.1, 127.0.0.1 tried)"
+        );
+        assert!(t.elapsed() >= ROUND_PAUSE, "asked twice round");
+        // Asked again at once, it fails at once instead of trying everything again.
+        let t = std::time::Instant::now();
+        assert!(away(&e.tip().unwrap_err()).is_some());
+        assert!(t.elapsed() < ROUND_PAUSE);
+        // Servers that are reached and refuse are away as well, but are asked again the
+        // next time: one that refuses one thing may answer the next.
+        let (a, b) = (server(503, "busy"), server(429, "slow down"));
+        let e = Esplora::with_stand_ins(&a, &[&b]).unwrap();
+        assert!(away(&e.tip().unwrap_err()).is_some());
+        assert!(SEEN.lock().unwrap().get(&a).unwrap().away_until.is_none());
+        let t = std::time::Instant::now();
+        assert!(away(&e.tip().unwrap_err()).is_some());
+        assert!(t.elapsed() >= ROUND_PAUSE, "asked again, twice round");
+    }
+
+    /// A server on this computer whose answer the test changes as it goes; its address.
+    fn changing(answer: std::sync::Arc<std::sync::Mutex<(u16, String)>>) -> String {
+        use std::io::{Read, Write};
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let at = format!("http://{}", l.local_addr().unwrap());
+        std::thread::spawn(move || {
+            for s in l.incoming() {
+                let Ok(mut s) = s else { continue };
+                let mut b = [0u8; 2048];
+                let mut seen = Vec::new();
+                while !seen.windows(4).any(|w| w == b"\r\n\r\n") {
+                    match s.read(&mut b) {
+                        Ok(0) | Err(_) => break,
+                        Ok(n) => seen.extend_from_slice(&b[..n]),
+                    }
+                }
+                let (status, body) = answer.lock().unwrap().clone();
+                let _ = write!(
+                    s,
+                    "HTTP/1.1 {status} X\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}",
+                    body.len()
+                );
+            }
+        });
+        at
+    }
+
+    #[test]
+    fn a_server_that_is_blocks_behind_does_not_turn_the_clock_back() {
+        use std::sync::{Arc, Mutex};
+        let say = |n: u32| (200u16, n.to_string());
+        let (sa, sb) = (
+            Arc::new(Mutex::new((503u16, String::new()))),
+            Arc::new(Mutex::new(say(1000))),
+        );
+        let (a, b) = (changing(sa.clone()), changing(sb.clone()));
+        let e = Esplora::with_stand_ins(&a, &[&b]).unwrap();
+        // The first server is away: the stand-in tells of block 1000.
+        assert_eq!(e.tip().unwrap(), 1000);
+        // A block or two of difference is two servers following one chain.
+        *sb.lock().unwrap() = say(999);
+        assert_eq!(e.tip().unwrap(), 999);
+        // The stand-in goes away, and the first server is back, ten blocks behind: a swap
+        // would take a lock that has ended for one that has not. Its tip is not taken.
+        *sb.lock().unwrap() = (503, String::new());
+        *sa.lock().unwrap() = say(990);
+        let err = e.tip().unwrap_err();
+        assert!(away(&err).is_some(), "{err:#}");
+        // With the stand-in back, the server that is ahead is the one believed, and the
+        // one asked first from then on.
+        *sb.lock().unwrap() = say(1001);
+        SEEN.lock().unwrap().get_mut(&a).unwrap().first = 0;
+        assert_eq!(e.tip().unwrap(), 1001);
+        assert_eq!(SEEN.lock().unwrap().get(&a).unwrap().first, 1);
+        // The first server caught up: it is believed again.
+        *sa.lock().unwrap() = say(1001);
+        *sb.lock().unwrap() = (503, String::new());
+        assert_eq!(e.tip().unwrap(), 1001);
+        // A server the owner set has no stand-in and is taken at its word, as before.
+        let sc = Arc::new(Mutex::new(say(500)));
+        let one = Esplora::with_stand_ins(&changing(sc.clone()), &[]).unwrap();
+        assert_eq!(one.tip().unwrap(), 500);
+        *sc.lock().unwrap() = say(400);
+        assert_eq!(one.tip().unwrap(), 400);
+    }
+
+    /// On the internet (run by hand with --ignored): the stand-in answers everything a swap
+    /// asks, the same as the first server does.
+    #[test]
+    #[ignore]
+    fn the_public_servers_answer_alike() {
+        let first = Esplora::with_stand_ins("https://mempool.space/api", &[]).unwrap();
+        let other = Esplora::with_stand_ins(&nobody(), &["https://blockstream.info/api"]).unwrap();
+        let (a, b) = (first.tip().unwrap(), other.tip().unwrap());
+        assert!(a.abs_diff(b) <= 2, "{a} {b}");
+        // The first transaction between two people (block 170), long since spent.
+        let id = Txid::from_str("f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16")
+            .unwrap();
+        let op = OutPoint::new(id, 1);
+        for e in [&first, &other] {
+            assert_eq!(e.tx(&id).unwrap().unwrap().compute_txid(), id);
+            assert_eq!(e.in_block(&id, 170).unwrap(), Some(true));
+            assert!(e.is_spent(&op).unwrap());
+            assert!(e.spender(&op, 0).unwrap().is_some());
+            assert!(e.unconfirmed(&id).unwrap().is_none(), "confirmed long ago");
+            assert!(e.fee_rate().is_ok());
+            assert!(!e.fee_estimates().unwrap().is_empty());
+        }
+        let addr = Address::from_str("bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4")
+            .unwrap()
+            .assume_checked();
+        // A busy address: the servers page its history differently (a swap's addresses see
+        // one or two payments), so the shorter list is part of the longer one.
+        let (x, y) = (first.outputs(&addr).unwrap(), other.outputs(&addr).unwrap());
+        let (long, short) = if x.len() >= y.len() {
+            (&x, &y)
+        } else {
+            (&y, &x)
+        };
+        assert!(!short.is_empty());
+        assert!(short.iter().filter(|u| u.height.is_some()).all(|u| {
+            long.iter()
+                .any(|v| v.outpoint == u.outpoint && v.value == u.value)
+        }));
+    }
+
+    #[test]
+    fn a_transaction_the_network_has_already_counts_as_sent() {
+        assert!(already_known(
+            "sendrawtransaction RPC error: {\"code\":-27,\"message\":\"Transaction already in block chain\"}"
+        ));
+        assert!(already_known(
+            "sendrawtransaction RPC error: {\"code\":-27,\"message\":\"txn-already-known\"}"
+        ));
+        assert!(!already_known(
+            "sendrawtransaction RPC error: {\"code\":-26,\"message\":\"min relay fee not met\"}"
+        ));
+        assert!(!already_known("bad-txns-inputs-missingorspent"));
     }
 
     #[test]

@@ -394,6 +394,9 @@ pub struct Swap {
     /// the bitcoin payment and its signed refunds.
     #[serde(default)]
     pub watched: u8,
+    /// Since when the Bitcoin server (or the GNR node) has not answered, while it does not.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub away_since: Option<u64>,
 }
 
 /// How long after the bitcoin lock ends a buyer's wallet still looks for bitcoin left in
@@ -763,6 +766,18 @@ pub fn elsewhere(w: &Wallet, swaps: &[Swap]) -> Vec<Elsewhere> {
             refunding: l.pending_spend.is_some(),
         })
         .collect()
+}
+
+/// What a swap says while the Bitcoin server does not answer.
+fn btc_away(e: &anyhow::Error) -> String {
+    let why = match crate::btc::away(e) {
+        Some(a) => format!("{} tried", a.0),
+        None => e.to_string(),
+    };
+    let text = format!(
+        "Waiting: the Bitcoin server does not answer right now ({why}). Nothing is lost: the swap carries on by itself as soon as it answers. If this lasts, see Swap, Bitcoin connection."
+    );
+    text
 }
 
 fn now() -> u64 {
@@ -1269,6 +1284,7 @@ impl<G: ChainSource> Engine<'_, G> {
             btc_refund_tries: 0,
             btc_refunds_done: false,
             watched: 0,
+            away_since: None,
         };
         s.say("Send the request code to the GNR seller and paste their answer here. You pay nothing until their GNR is locked for you.");
         swaps.push(s.clone());
@@ -1500,6 +1516,7 @@ impl<G: ChainSource> Engine<'_, G> {
             btc_refund_tries: 0,
             btc_refunds_done: false,
             watched: 0,
+            away_since: None,
         };
         s.say("Locking the GNR for the buyer. Send them the accept code; they pay once the lock has confirmed.");
         swaps.push(s.clone());
@@ -1762,13 +1779,18 @@ impl<G: ChainSource> Engine<'_, G> {
         // The chains may be out of reach (a Bitcoin server that does not answer, a wallet
         // that is not synced). What depends only on the clock still happens: a swap that
         // ran out ends, instead of staying open for as long as the server is away.
-        let tips = self
-            .btc
-            .tip()
-            .map_err(|e| {
-                format!("the Bitcoin server did not answer ({e}); see Swap, Bitcoin connection")
-            })
-            .and_then(|b| Ok((b, self.gnr_tip().map_err(|e| e.to_string())?)));
+        let tips = self.btc.tip().map_err(|e| btc_away(&e)).and_then(|b| {
+            Ok((
+                b,
+                self.gnr_tip().map_err(|e| {
+                    let text = format!(
+                        "Waiting: {e}. The swap carries on by itself as soon as that works again."
+                    );
+                    text
+                })?,
+            ))
+        });
+        let grace = self.timing.server_grace_secs;
         let t = now();
         let mut changed = false;
         for s in swaps.iter_mut() {
@@ -1849,15 +1871,18 @@ impl<G: ChainSource> Engine<'_, G> {
                     s.stage = ended;
                     changed = true;
                 }
+                s.away_since = None;
                 changed |= serde_json::to_vec(&*s).unwrap_or_default() != snap;
                 continue;
             }
             let (btc_tip, gnr_tip) = match &tips {
                 Ok(x) => *x,
                 Err(e) => {
-                    s.say(format!(
-                        "Waiting: {e}. The swap carries on by itself as soon as that works again."
-                    ));
+                    // A server that misses an answer or two is not told: the status stays
+                    // as it was until it has been away for a while.
+                    if t.saturating_sub(*s.away_since.get_or_insert(t)) >= grace {
+                        s.say(e.clone());
+                    }
                     changed |= serde_json::to_vec(&*s).unwrap_or_default() != snap;
                     continue;
                 }
@@ -1868,13 +1893,23 @@ impl<G: ChainSource> Engine<'_, G> {
                 (Role::BtcSeller, false) => self.step_btc_seller(s, btc_tip, gnr_tip),
                 (Role::GnrSeller, false) => self.step_gnr_seller(s, btc_tip, gnr_tip),
             };
-            if let Err(e) = r {
-                // Said as it is, not as a wait for something that is broken.
-                if e.to_string() == SHORT_NOW {
-                    s.say(SHORT_NOW);
-                } else {
-                    s.say(format!("Waiting: {e}"));
+            match r {
+                // The Bitcoin server went away in the middle of the round: as above.
+                Err(e) if crate::btc::away(&e).is_some() => {
+                    if t.saturating_sub(*s.away_since.get_or_insert(t)) >= grace {
+                        s.say(btc_away(&e));
+                    }
                 }
+                Err(e) => {
+                    s.away_since = None;
+                    // Said as it is, not as a wait for something that is broken.
+                    if e.to_string() == SHORT_NOW {
+                        s.say(SHORT_NOW);
+                    } else {
+                        s.say(format!("Waiting: {e}"));
+                    }
+                }
+                Ok(()) => s.away_since = None,
             }
             changed |= serde_json::to_vec(&*s).unwrap_or_default() != snap;
         }
@@ -3275,7 +3310,10 @@ impl<G: ChainSource> Engine<'_, G> {
                     u.value.to_sat() >= s.sats,
                     "the deposit is smaller than agreed"
                 );
-                let confs = u.height.map(|h| btc_tip + 1 - h).unwrap_or(0);
+                let confs = u
+                    .height
+                    .map(|h| (btc_tip + 1).saturating_sub(h))
+                    .unwrap_or(0);
                 if confs < t.btc_confirmations {
                     s.say(format!(
                         "Bitcoin deposit seen, {confs} of {} confirmations.",

@@ -690,6 +690,7 @@ fn main() -> eframe::Result<()> {
     let uninstall = std::env::args().any(|a| a == "--uninstall");
     // Unattended mode for automation and in-app updates:
     // --silent [--dir PATH] [--no-shortcuts] [--launch]
+    // --silent --node-only --dir PATH   only the node and the miner of that installation
     if std::env::args().any(|a| a == "--silent") {
         let args: Vec<String> = std::env::args().collect();
         let dir = args
@@ -698,6 +699,22 @@ fn main() -> eframe::Result<()> {
             .and_then(|i| args.get(i + 1))
             .map(PathBuf::from)
             .unwrap_or_else(install::default_dir);
+        if args.iter().any(|a| a == "--node-only") {
+            let r = if uninstall {
+                Err(anyhow::anyhow!("--node-only does not go with --uninstall"))
+            } else {
+                install::install_programs(&dir)
+            };
+            let log = std::env::temp_dir().join("genoryn-krypton-setup.log");
+            let _ = std::fs::write(
+                &log,
+                match &r {
+                    Ok(()) => format!("ok node and miner {}\n", dir.display()),
+                    Err(e) => format!("error {e:#}\n"),
+                },
+            );
+            std::process::exit(if r.is_ok() { 0 } else { 1 });
+        }
         let dir = if uninstall {
             dir
         } else {

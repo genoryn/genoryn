@@ -363,8 +363,12 @@
       gk.api("/v1/netmap").then(function (d) {
         hm.update(d);
         var n = document.getElementById("homeMapN"), t = document.getElementById("homeMapT");
-        if (n) n.textContent = Tn(d.peers_total || 0, "{n} node", "{n} nodes") + " · " + Tn(d.miners_total || 0, "{n} miner", "{n} miners");
-        if (t) t.textContent = d.tip ? Tn(d.tip.payouts_total || 0, "block {h} paid {n} address", "block {h} paid {n} addresses", { h: GKI18N.num(d.tip.height) }) : "";
+        // Nodes: those that met genoryn.io's node in the last 24 hours (nodes from 1.0.66 count
+        // them), with those connected to it right now beside it.
+        var met = Math.max(d.nodes_24h || 0, d.peers_total || 0);
+        if (n) n.textContent = Tn(met, "{n} node", "{n} nodes") + " · " + Tn(d.miners_total || 0, "{n} miner", "{n} miners");
+        if (t) t.textContent = d.nodes_24h ? T("nodes of the last {h} hours · {c} connected to genoryn.io right now", { h: GKI18N.num(d.nodes_hours || 24), c: GKI18N.num(d.peers_total || 0) })
+          : d.tip ? Tn(d.tip.payouts_total || 0, "block {h} paid {n} address", "block {h} paid {n} addresses", { h: GKI18N.num(d.tip.height) }) : "";
       }).catch(function () {});
     };
     loadMap();

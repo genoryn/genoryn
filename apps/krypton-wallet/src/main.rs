@@ -818,6 +818,7 @@ async fn state(State(app): S, h: HeaderMap) -> Response {
             "progress": a.progress.lock().clone(),
             "error": a.last_error.lock().clone(),
             "maturity": a.network.params().coinbase_maturity,
+            "min_fee": krypton_wallet_core::MIN_FEE,
             "version": env!("CARGO_PKG_VERSION"),
             "update": a.update.lock().clone(),
             "update_status": a.update_status.lock().clone(),
@@ -2043,6 +2044,12 @@ async fn node_start(State(app): S, h: HeaderMap) -> Response {
 /// Starts our own full node unless it already runs, or the owner no longer wants it (a
 /// Stop that came while the watchdog was about to start it).
 fn spawn_node(app: &App) -> Result<()> {
+    wait_programs();
+    start_node(app)
+}
+
+/// [`spawn_node`], also while the programs are being replaced (the update's own start).
+fn start_node(app: &App) -> Result<()> {
     let mut n = app.node.lock();
     if !node::WANTED.load(std::sync::atomic::Ordering::Relaxed) {
         return Ok(());
@@ -2153,6 +2160,12 @@ fn miner_progress(line: &str) -> bool {
 
 /// Starts krypton-miner paying `addr` and follows its JSON status lines.
 fn spawn_miner(app: &App, addr: &str, backend: &str, max_cpu: u32) -> Result<()> {
+    wait_programs();
+    start_miner(app, addr, backend, max_cpu)
+}
+
+/// [`spawn_miner`], also while the programs are being replaced (the update's own start).
+fn start_miner(app: &App, addr: &str, backend: &str, max_cpu: u32) -> Result<()> {
     if !["auto", "cpu", "cuda", "opencl"].contains(&backend) {
         anyhow::bail!("unknown backend");
     }
@@ -2257,6 +2270,10 @@ fn spawn_miner(app: &App, addr: &str, backend: &str, max_cpu: u32) -> Result<()>
 /// Restarts the miner the user asked for if its process has ended, at most every 30 s.
 fn miner_watchdog(app: &App) {
     static LAST: Mutex<Option<std::time::Instant>> = Mutex::new(None);
+    // Stopped for an update of the programs: the update starts it again itself.
+    if PROGRAMS_UPDATING.load(std::sync::atomic::Ordering::Acquire) {
+        return;
+    }
     let Some((addr, backend, max_cpu)) = app.miner_want.lock().clone() else {
         return;
     };
@@ -2439,6 +2456,205 @@ async fn auto_update(State(app): S, h: HeaderMap, Json(r): Json<AutoReq>) -> Res
     }
 }
 
+/// How often the wallet looks for a newer release, and how often it looks whether it is free
+/// to install one it has found.
+const UPDATE_CHECK_SECS: u64 = 600;
+const UPDATE_LOOK_SECS: u64 = 30;
+
+/// The node and the miner are being replaced (see [`update_programs_with`]): nothing else
+/// starts either meanwhile, and the watchdogs leave them alone.
+pub static PROGRAMS_UPDATING: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(false);
+/// How long the installer may take over the two programs before it is ended (it takes a
+/// few seconds; one that hangs must not keep the node and the miner stopped).
+const INSTALLER_PATIENCE: std::time::Duration = std::time::Duration::from_secs(120);
+
+/// Waits while the node and the miner are being replaced (some seconds; never longer than
+/// the replacing may take at most).
+fn wait_programs() {
+    let t = std::time::Instant::now();
+    while PROGRAMS_UPDATING.load(std::sync::atomic::Ordering::Acquire)
+        && t.elapsed() < std::time::Duration::from_secs(240)
+    {
+        std::thread::sleep(std::time::Duration::from_millis(200));
+    }
+}
+
+/// What `--version` of an installed program says ("1.0.66"), if it runs.
+fn program_version(name: &str) -> Option<String> {
+    let out = hidden(&mut Command::new(sibling(name)))
+        .arg("--version")
+        .stdin(Stdio::null())
+        .stderr(Stdio::null())
+        .output()
+        .ok()?;
+    let s = String::from_utf8_lossy(&out.stdout);
+    Some(s.split_whitespace().last()?.to_string())
+}
+
+/// The wallet is busy (a swap runs or an offer is open) and cannot restart for the found
+/// release: its node and miner are updated on their own, so that no node stays behind
+/// because its owner trades. The wallet follows when it is free. Nothing happens when both
+/// are that release already, or when anything fails: then all stays as it was.
+async fn update_programs(app: &Arc<App>) {
+    let Some(av) = app.update.lock().clone().filter(|a| a.can_install) else {
+        return;
+    };
+    // One attempt an hour for a release: a download that keeps failing is not fetched again
+    // every ten minutes.
+    {
+        static TRIED: Mutex<Option<(String, std::time::Instant)>> = Mutex::new(None);
+        let mut t = TRIED.lock();
+        if t.as_ref()
+            .is_some_and(|(v, at)| *v == av.version && at.elapsed().as_secs() < 3600)
+        {
+            return;
+        }
+        *t = Some((av.version.clone(), std::time::Instant::now()));
+    }
+    let a = app.clone();
+    let r = blocking(move || {
+        let current =
+            |name: &str| program_version(name).is_some_and(|v| !update::newer(&av.version, &v));
+        if current("kryptond") && current("krypton-miner") {
+            return Ok(None);
+        }
+        let dir = std::env::temp_dir().join(format!("genoryn-update-{}", av.version));
+        let installer = update::download_verified(&av, &dir)?;
+        let done = update_programs_with(&a, &installer);
+        // The download is not kept: the wallet's own update fetches and checks it again.
+        if let Some(folder) = installer.parent() {
+            let _ = std::fs::remove_dir_all(folder);
+        }
+        done?;
+        Ok(Some(av.version))
+    })
+    .await;
+    match r {
+        Ok(Some(v)) => {
+            let text = format!(
+                "The node and the miner were updated to {v}. The wallet itself updates as soon as no swap runs and no offer is open."
+            );
+            *app.update_status.lock() = text;
+        }
+        Ok(None) => {}
+        Err(e) => {
+            let text = format!("The node could not be updated yet ({e}); the wallet tries again.");
+            *app.update_status.lock() = text;
+        }
+    }
+}
+
+/// Runs a verified installer over the node and the miner only (`--node-only`): both are
+/// stopped in order, replaced and started again as their owner wants them at that moment.
+/// The wallet keeps running.
+fn update_programs_with(a: &App, installer: &std::path::Path) -> Result<()> {
+    use std::sync::atomic::Ordering;
+    let install_dir = std::env::current_exe()?
+        .parent()
+        .context("install directory")?
+        .to_path_buf();
+    // From here to the end nothing else starts the node or the miner, and the watchdogs
+    // leave them alone; one update at a time.
+    if PROGRAMS_UPDATING.swap(true, Ordering::AcqRel) {
+        return Ok(());
+    }
+    struct Done;
+    impl Drop for Done {
+        fn drop(&mut self) {
+            PROGRAMS_UPDATING.store(false, Ordering::Release);
+        }
+    }
+    let _done = Done;
+    // The miner ends in order (see `start_install`). What its owner wants stays as it is:
+    // whoever stops or starts mining meanwhile is heard.
+    let child = a.miner.lock().take();
+    if let Some(c) = child {
+        stop_miner_process(c, MINER_STOP_PATIENCE);
+    }
+    {
+        // No payment and no round of a swap is in the middle of using the node (they hold
+        // the wallet; waited for, half a minute at most), and from here on the wallet reads
+        // from the other nodes until its own is back at the tip.
+        let _quiet = a.wallet.try_lock_for(std::time::Duration::from_secs(30));
+        node::forget();
+        let node = a.node.lock().take();
+        if let Some(mut c) = node {
+            let _ = c.kill();
+            let _ = c.wait();
+        }
+    }
+    let done = run_node_installer(installer, &install_dir);
+    // Whatever happened, the node and the miner run again. The miner waits for the node
+    // to be back at the tip (a minute at most), so it mines on it as before.
+    node::forget();
+    if node::WANTED.load(Ordering::Relaxed) {
+        let _ = start_node(a);
+        if a.miner_want.lock().is_some() {
+            for _ in 0..30 {
+                if node::synced() {
+                    break;
+                }
+                std::thread::sleep(std::time::Duration::from_secs(2));
+            }
+        }
+    }
+    // As its owner wants it now. If it does not start, the wish stays, and the miner's
+    // watchdog tries again.
+    let want = a.miner_want.lock().clone();
+    if let Some((addr, backend, max_cpu)) = want
+        && !a.miner_running()
+    {
+        let _ = start_miner(a, &addr, &backend, max_cpu);
+    }
+    done
+}
+
+/// The installer over the two programs, waited for at most [`INSTALLER_PATIENCE`].
+fn run_node_installer(installer: &std::path::Path, install_dir: &std::path::Path) -> Result<()> {
+    let mut c = hidden(&mut Command::new(installer))
+        .args(["--silent", "--node-only", "--dir"])
+        .arg(install_dir)
+        .stdin(Stdio::null())
+        .spawn()
+        .context("start the installer")?;
+    let t = std::time::Instant::now();
+    let status = loop {
+        if let Some(s) = c.try_wait()? {
+            break Some(s);
+        }
+        if t.elapsed() >= INSTALLER_PATIENCE {
+            let _ = c.kill();
+            let _ = c.wait();
+            break None;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    };
+    anyhow::ensure!(
+        status.is_some_and(|s| s.success()),
+        "the installer did not replace the node"
+    );
+    Ok(())
+}
+
+/// Debug builds only (never in a release): runs the installer named by
+/// `GENORYN_TEST_NODE_INSTALLER` over the node and the miner, as an update would, so the
+/// whole step can be tried on a test network without a release.
+#[cfg(debug_assertions)]
+async fn debug_update_programs(State(app): S, h: HeaderMap) -> Response {
+    if let Err(x) = check(&app, &h) {
+        return x;
+    }
+    let Some(p) = std::env::var_os("GENORYN_TEST_NODE_INSTALLER") else {
+        return err("GENORYN_TEST_NODE_INSTALLER is not set");
+    };
+    let a = app.clone();
+    match blocking(move || update_programs_with(&a, std::path::Path::new(&p))).await {
+        Ok(()) => Json(json!({"ok": true, "node": program_version("kryptond")})).into_response(),
+        Err(e) => err(e),
+    }
+}
+
 /// Downloads and verifies the found release, then hands over to its installer, which
 /// replaces the programs and starts the wallet again (a running miner resumes).
 async fn start_install(app: &Arc<App>) -> Result<()> {
@@ -2484,7 +2700,11 @@ async fn start_install(app: &Arc<App>) -> Result<()> {
             Ok(())
         })();
         if started.is_err() {
-            // Nothing is being installed: mining goes on as it was.
+            // Nothing is being installed: mining goes on as it was, and the download is
+            // not kept (the next attempt fetches and checks it again).
+            if let Some(folder) = installer.parent() {
+                let _ = std::fs::remove_dir_all(folder);
+            }
             let _ = std::fs::remove_file(&resume);
             if let Some((addr, backend, max_cpu)) = want {
                 let _ = spawn_miner(&a, &addr, &backend, max_cpu);
@@ -2849,14 +3069,29 @@ async fn serve(
             }
         });
     }
-    // Look for a newer signed release shortly after start and then every hour; with
-    // automatic updates on, install it as soon as the wallet is idle.
+    // Look for a newer signed release shortly after start and then every ten minutes; with
+    // automatic updates on, install it the moment the wallet is free.
     let up = app.clone();
     tokio::spawn(async move {
         tokio::time::sleep(std::time::Duration::from_secs(20)).await;
+        // When GitHub's API was last asked although the release page could not be read.
+        let mut asked: Option<std::time::Instant> = None;
         loop {
-            if let Ok(Ok(found)) = tokio::task::spawn_blocking(update::check).await {
-                *up.update.lock() = found;
+            // The look itself is one small request to the release page. GitHub's API (sixty
+            // requests an hour for everyone behind one address) is asked only for a release
+            // this wallet does not know yet, or once an hour if the page cannot be read.
+            let known = up.update.lock().as_ref().map(|u| u.version.clone());
+            let ask = match tokio::task::spawn_blocking(update::latest_version).await {
+                Ok(Some(v)) => {
+                    update::newer(&v, env!("CARGO_PKG_VERSION")) && known.as_deref() != Some(&v)
+                }
+                _ => asked.is_none_or(|t| t.elapsed().as_secs() >= 3600),
+            };
+            if ask {
+                asked = Some(std::time::Instant::now());
+                if let Ok(Ok(found)) = tokio::task::spawn_blocking(update::check).await {
+                    *up.update.lock() = found;
+                }
             }
             let auto = {
                 let s = up.settings.lock();
@@ -2864,23 +3099,35 @@ async fn serve(
             };
             let ready = up.update.lock().as_ref().is_some_and(|u| u.can_install);
             if auto && ready {
-                // Never while a swap runs or an offer is open, in any wallet, even a
-                // locked one: the wallet restarts locked, and only an unlocked wallet can
-                // carry them on. Looked at every five minutes for an hour; one attempt.
-                let mut tried = false;
-                for _ in 0..12 {
-                    if !tried
-                        && up.busy.lock().is_empty()
-                        && up.vault.hold.lock().is_empty()
-                        && !vault::any_work(&up)
-                    {
-                        tried = true;
-                        let _ = start_install(&up).await;
+                // The wallet itself: never while a swap runs or an offer is open, in any
+                // wallet, even a locked one (the wallet restarts locked, and only an
+                // unlocked wallet can carry them on). Looked at every 30 seconds for ten
+                // minutes; an attempt that failed is made again after five minutes.
+                // The node and the miner: at once, also while the wallet is busy, but not
+                // in the middle of a payment being made.
+                let mut wait = 0u32;
+                let mut programs = false;
+                for _ in 0..UPDATE_CHECK_SECS / UPDATE_LOOK_SECS {
+                    let working = !up.busy.lock().is_empty();
+                    let free = !working && up.vault.hold.lock().is_empty() && !vault::any_work(&up);
+                    if free && wait == 0 {
+                        if start_install(&up).await.is_ok() {
+                            // The installer ends this wallet within moments. If it is still
+                            // here after ten minutes, the installer failed: look again.
+                            tokio::time::sleep(std::time::Duration::from_secs(UPDATE_CHECK_SECS))
+                                .await;
+                            break;
+                        }
+                        wait = 300 / UPDATE_LOOK_SECS as u32;
+                    } else if !free && !working && !programs {
+                        programs = true;
+                        update_programs(&up).await;
                     }
-                    tokio::time::sleep(std::time::Duration::from_secs(300)).await;
+                    wait = wait.saturating_sub(1);
+                    tokio::time::sleep(std::time::Duration::from_secs(UPDATE_LOOK_SECS)).await;
                 }
             } else {
-                tokio::time::sleep(std::time::Duration::from_secs(3600)).await;
+                tokio::time::sleep(std::time::Duration::from_secs(UPDATE_CHECK_SECS)).await;
             }
         }
     });
@@ -3025,7 +3272,10 @@ async fn serve(
         .route("/api/address/check", post(address_check_api))
         .route("/api/qr", get(qr))
         .route("/api/update/check", post(check_update))
-        .route("/api/update/auto", post(auto_update))
+        .route("/api/update/auto", post(auto_update));
+    #[cfg(debug_assertions)]
+    let router = router.route("/api/debug/update-programs", post(debug_update_programs));
+    let router = router
         .route("/api/chain", get(chain_info))
         .route("/api/netmap", get(netmap))
         .route("/api/node", get(node::status))

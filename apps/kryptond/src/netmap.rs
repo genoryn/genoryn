@@ -5,7 +5,8 @@
 //! minute. It holds this node's peers without their addresses (each is named by a keyed hash
 //! that changes when the node restarts), the miners of the last blocks by the first digits
 //! of their owner (as the explorer shows them), and who the latest block paid. Nothing in it
-//! is not public already, except that peers exist and run some version.
+//! is not public already, except that peers exist and run some version, and how many
+//! addresses' nodes this node has met in the last 24 hours (the number only).
 
 use crate::node::{Node, USER_AGENT};
 use axum::body::Bytes;
@@ -192,6 +193,9 @@ fn build(node: &Node) -> Value {
     list.sort_by_key(|(_, (s, b, _))| std::cmp::Reverse(s + 32 * b));
     list.truncate(MAX_MINERS);
     let inbound = node.net.peers().iter().filter(|p| p.inbound).count();
+    // How many nodes there are, as far as this node has met them: the addresses whose nodes
+    // introduced themselves in the last 24 hours (or since this node started, if later).
+    let (met, counting) = node.net.seen_nodes(krypton_p2p::SEEN_FOR);
     json!({
         "at": krypton_core::now(),
         "every_secs": EVERY.as_secs(),
@@ -199,6 +203,8 @@ fn build(node: &Node) -> Value {
         "node": {"agent": USER_AGENT, "height": height, "peers": peers_total, "inbound": inbound},
         "peers": peers,
         "peers_total": peers_total,
+        "nodes_24h": met,
+        "nodes_hours": counting.div_ceil(3600).clamp(1, 24),
         "miners": list.iter().map(|(o, (s, b, at))| json!({"id": owner_id(o), "shares": s, "blocks": b, "last": at})).collect::<Vec<_>>(),
         "miners_total": miners_total,
         "window": WINDOW,

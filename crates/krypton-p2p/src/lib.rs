@@ -248,6 +248,63 @@ struct Inner {
     dial_turns: Mutex<HashMap<IpAddr, Arc<tokio::sync::Mutex<()>>>>,
     /// The listening socket is bound.
     bound: std::sync::atomic::AtomicBool,
+    /// When a node of each address (see [`ip_key`]) last introduced itself on this network:
+    /// how many nodes there are, as far as this one has met them. Only the number is told.
+    seen: Mutex<Seen>,
+    started: Instant,
+}
+
+/// The most addresses remembered for the count of nodes.
+const MAX_SEEN: usize = 200_000;
+/// The most of them from one network group (IPv4 /16, IPv6 /32): one provider's range,
+/// handed out prefix by prefix, cannot fill the count with nodes that are one computer.
+const MAX_SEEN_PER_GROUP: u32 = 8_192;
+/// How long an address counts.
+pub const SEEN_FOR: Duration = Duration::from_secs(24 * 3600);
+/// The addresses that no longer count are dropped this often at most (a walk through all
+/// of them), however many nodes introduce themselves meanwhile.
+const SEEN_PRUNE_EVERY: Duration = Duration::from_secs(60);
+
+/// The addresses met (see `Inner::seen`), how many of them each network group has, and
+/// when those that no longer count were last dropped.
+#[derive(Default)]
+struct Seen {
+    at: HashMap<IpAddr, Instant>,
+    groups: HashMap<(u8, u32), u32>,
+    pruned: Option<Instant>,
+}
+
+impl Seen {
+    fn note(&mut self, ip: IpAddr, now: Instant) {
+        let key = ip_key(ip);
+        if let Some(t) = self.at.get_mut(&key) {
+            *t = now;
+            return;
+        }
+        let g = group(key);
+        let full = |s: &Self| {
+            s.at.len() >= MAX_SEEN || s.groups.get(&g).copied().unwrap_or(0) >= MAX_SEEN_PER_GROUP
+        };
+        if full(self) {
+            if self
+                .pruned
+                .is_some_and(|p| now.duration_since(p) < SEEN_PRUNE_EVERY)
+            {
+                return;
+            }
+            self.pruned = Some(now);
+            self.at.retain(|_, t| now.duration_since(*t) < SEEN_FOR);
+            self.groups.clear();
+            for k in self.at.keys() {
+                *self.groups.entry(group(*k)).or_insert(0) += 1;
+            }
+            if full(self) {
+                return;
+            }
+        }
+        self.at.insert(key, now);
+        *self.groups.entry(g).or_insert(0) += 1;
+    }
 }
 
 /// What dialing a target came to.
@@ -288,6 +345,8 @@ impl Net {
                 dialing: Mutex::new(HashSet::new()),
                 dial_turns: Mutex::new(HashMap::new()),
                 bound: std::sync::atomic::AtomicBool::new(false),
+                seen: Mutex::new(Seen::default()),
+                started: Instant::now(),
             }),
         };
         if let Some(l) = net.inner.cfg.listen {
@@ -701,9 +760,31 @@ impl Net {
             .unwrap_or(0)
     }
 
+    /// A node at `ip` introduced itself (the caller has checked that it is of this network).
+    fn note_seen(&self, ip: IpAddr) {
+        self.inner.seen.lock().note(ip, Instant::now());
+    }
+
+    /// How many addresses' nodes this node has met within `within` (connected now or
+    /// before), and for how many seconds it has been counting.
+    pub fn seen_nodes(&self, within: Duration) -> (usize, u64) {
+        let now = Instant::now();
+        let s = self.inner.seen.lock();
+        (
+            s.at.values()
+                .filter(|t| now.duration_since(**t) < within)
+                .count(),
+            self.inner.started.elapsed().as_secs(),
+        )
+    }
+
     pub fn set_hello(&self, peer: PeerId, h: Hello) {
         let mut ps = self.inner.peers.lock();
+        let mut met = None;
         if let Some(p) = ps.get_mut(&peer) {
+            if p.info.hello.is_none() {
+                met = Some(p.info.addr.ip());
+            }
             // Only a peer's first Hello may add its listening address to the book.
             if p.info.hello.is_none() && p.info.inbound && h.listen_port != 0 {
                 let a = SocketAddr::new(p.info.addr.ip(), h.listen_port);
@@ -711,6 +792,10 @@ impl Net {
                 self.insert_addr(&mut book, a);
             }
             p.info.hello = Some(h);
+        }
+        drop(ps);
+        if let Some(ip) = met {
+            self.note_seen(ip);
         }
     }
 
@@ -894,6 +979,67 @@ mod tests {
         let same = n.addrs().iter().filter(|a| a.starts_with("5.6.")).count();
         assert_eq!(same, MAX_PER_GROUP);
     }
+    #[tokio::test]
+    async fn nodes_met_are_counted_by_address() {
+        let (n, _rx) = Net::start(Config {
+            magic: *b"TEST",
+            listen: None,
+            seeds: vec![],
+            max_outbound: 0,
+            max_inbound: 0,
+            max_per_ip: 4,
+        });
+        assert_eq!(n.seen_nodes(SEEN_FOR).0, 0);
+        n.note_seen("203.0.113.7".parse().unwrap());
+        n.note_seen("::ffff:203.0.113.7".parse().unwrap());
+        n.note_seen("203.0.113.7".parse().unwrap());
+        n.note_seen("198.51.100.1".parse().unwrap());
+        // One customer's IPv6 prefix is one address.
+        n.note_seen("2a01:4f8:1:2::1".parse().unwrap());
+        n.note_seen("2a01:4f8:1:2::9".parse().unwrap());
+        assert_eq!(n.seen_nodes(SEEN_FOR).0, 3);
+        // Only those met within the time asked for.
+        tokio::time::sleep(Duration::from_millis(60)).await;
+        n.note_seen("198.51.100.2".parse().unwrap());
+        assert_eq!(n.seen_nodes(Duration::from_millis(50)).0, 1);
+        assert_eq!(n.seen_nodes(SEEN_FOR).0, 4);
+    }
+
+    #[test]
+    fn one_range_cannot_fill_the_count_of_nodes() {
+        // A provider's whole IPv6 range, handed out prefix by prefix, is one computer as
+        // far as anyone can tell: it counts up to the cap of its group and no further.
+        let mut s = Seen::default();
+        let t0 = Instant::now();
+        for i in 0..MAX_SEEN_PER_GROUP + 500 {
+            let ip = std::net::Ipv6Addr::new(0x2a01, 0x4f8, (i >> 16) as u16, i as u16, 0, 0, 0, 1);
+            s.note(IpAddr::V6(ip), t0);
+        }
+        assert_eq!(s.at.len(), MAX_SEEN_PER_GROUP as usize);
+        // Nodes elsewhere are counted as before, and one already met stays counted.
+        s.note("203.0.113.7".parse().unwrap(), t0);
+        s.note("2a01:4f8::1".parse().unwrap(), t0);
+        assert_eq!(s.at.len(), MAX_SEEN_PER_GROUP as usize + 1);
+        // Once those of the range no longer count, there is room for it again; the walk
+        // that drops them is made once a minute at most.
+        let day = t0 + SEEN_FOR + Duration::from_secs(1);
+        s.note("2a01:4f8:ffff:1::1".parse().unwrap(), day);
+        assert_eq!(s.at.len(), 1);
+        assert_eq!(s.groups.values().sum::<u32>(), 1);
+        for i in 0..MAX_SEEN_PER_GROUP {
+            let ip = std::net::Ipv6Addr::new(0x2a01, 0x4f8, 0xfffe, i as u16, 0, 0, 0, 1);
+            s.note(IpAddr::V6(ip), day);
+        }
+        assert_eq!(s.at.len(), MAX_SEEN_PER_GROUP as usize);
+        let walked = s.pruned;
+        s.note(
+            "2a01:4f8:ffff:2::1".parse().unwrap(),
+            day + Duration::from_secs(5),
+        );
+        assert_eq!(s.pruned, walked, "no second walk within the minute");
+        assert_eq!(s.at.len(), MAX_SEEN_PER_GROUP as usize);
+    }
+
     #[test]
     fn mapped_ipv4_counts_as_itself() {
         let mapped: IpAddr = "::ffff:2.24.162.163".parse().unwrap();

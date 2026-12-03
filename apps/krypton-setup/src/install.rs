@@ -214,6 +214,11 @@ fn sweep(dir: &Path, files: &[PathBuf]) {
 fn replace_file(dest: &Path, data: &[u8]) -> Result<()> {
     let tmp = dest.with_extension("new");
     std::fs::write(&tmp, data).with_context(|| format!("write {}", tmp.display()))?;
+    put_in_place(&tmp, dest)
+}
+
+/// Puts the file written as `tmp` in the place of `dest` (see [`replace_file`]).
+fn put_in_place(tmp: &Path, dest: &Path) -> Result<()> {
     if dest.exists() && std::fs::remove_file(dest).is_err() {
         let aside = dest.with_extension(format!("old-{}", std::process::id()));
         std::fs::rename(dest, &aside).with_context(|| {
@@ -223,7 +228,78 @@ fn replace_file(dest: &Path, data: &[u8]) -> Result<()> {
             )
         })?;
     }
-    std::fs::rename(&tmp, dest).with_context(|| format!("replace {}", dest.display()))?;
+    std::fs::rename(tmp, dest).with_context(|| format!("replace {}", dest.display()))?;
+    Ok(())
+}
+
+/// The programs an update may replace while the wallet keeps running.
+pub const NODE_PROGRAMS: [&str; 2] = ["kryptond.exe", "krypton-miner.exe"];
+
+/// Replaces the node and the miner of an existing installation with this installer's, and
+/// nothing else (the wallet's own update while a swap runs or an offer is open: the wallet
+/// stays as it is, and stops and starts its node and miner around this itself). No process
+/// is stopped; no shortcut, list of installed files or registry entry is touched.
+pub fn install_programs(dir: &Path) -> Result<()> {
+    programs_from(dir, PAYLOAD)
+}
+
+fn programs_from(dir: &Path, payload: &[u8]) -> Result<()> {
+    anyhow::ensure!(
+        is_ours(dir),
+        "{} is not an installation of Genoryn Krypton",
+        dir.display()
+    );
+    let mut z =
+        zip::ZipArchive::new(Cursor::new(payload)).context("this installer has no payload")?;
+    // Both or neither: read first, replace after.
+    let mut found = Vec::new();
+    for i in 0..z.len() {
+        let mut f = z.by_index(i)?;
+        let Some(rel) = f.enclosed_name() else {
+            continue;
+        };
+        if f.is_dir() || !NODE_PROGRAMS.iter().any(|n| rel == Path::new(n)) {
+            continue;
+        }
+        let mut buf = Vec::with_capacity(f.size() as usize);
+        f.read_to_end(&mut buf)?;
+        anyhow::ensure!(!buf.is_empty(), "{} is empty", rel.display());
+        found.push((rel, buf));
+    }
+    anyhow::ensure!(
+        found.len() == NODE_PROGRAMS.len()
+            && NODE_PROGRAMS
+                .iter()
+                .all(|n| found.iter().any(|(rel, _)| rel == Path::new(n))),
+        "this installer does not carry the node and the miner"
+    );
+    // Both are written beside the old ones first: what fails (a full disk, a folder that
+    // cannot be written) fails here, with both old programs still in place. Only then are
+    // they put in place, one after the other.
+    let staged: Vec<(PathBuf, PathBuf)> = found
+        .iter()
+        .map(|(rel, _)| {
+            let dest = dir.join(rel);
+            (dest.with_extension("new"), dest)
+        })
+        .collect();
+    let forget = |staged: &[(PathBuf, PathBuf)]| {
+        for (tmp, _) in staged {
+            let _ = std::fs::remove_file(tmp);
+        }
+    };
+    for ((tmp, _), (_, buf)) in staged.iter().zip(&found) {
+        if let Err(e) = std::fs::write(tmp, buf) {
+            forget(&staged);
+            return Err(e).with_context(|| format!("write {}", tmp.display()));
+        }
+    }
+    for (tmp, dest) in &staged {
+        if let Err(e) = put_in_place(tmp, dest) {
+            forget(&staged);
+            return Err(e);
+        }
+    }
     Ok(())
 }
 
@@ -474,6 +550,85 @@ mod tests {
         assert_eq!(install_dir(&d), d, "an install of ours is updated in place");
         let root = d.ancestors().last().unwrap().to_path_buf();
         assert_eq!(install_dir(&root), root.join(APP_NAME));
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    /// A payload as a release's: the programs by name.
+    fn payload(files: &[(&str, &str)]) -> Vec<u8> {
+        use std::io::Write;
+        let mut z = zip::ZipWriter::new(Cursor::new(Vec::new()));
+        for (name, text) in files {
+            z.start_file(*name, zip::write::SimpleFileOptions::default())
+                .unwrap();
+            z.write_all(text.as_bytes()).unwrap();
+        }
+        z.finish().unwrap().into_inner()
+    }
+
+    #[test]
+    fn a_node_only_update_replaces_the_node_and_the_miner_and_nothing_else() {
+        let d = temp("node-only");
+        let read = |f: &str| std::fs::read_to_string(d.join(f)).unwrap_or_default();
+        let new = payload(&[
+            ("krypton-wallet.exe", "wallet 2"),
+            ("kryptond.exe", "node 2"),
+            ("krypton-miner.exe", "miner 2"),
+            ("README.txt", "readme 2"),
+        ]);
+        // Not an installation of ours: nothing is written there.
+        assert!(programs_from(&d, &new).is_err());
+        assert!(std::fs::read_dir(&d).unwrap().next().is_none());
+        for (f, text) in [
+            ("krypton-wallet.exe", "wallet 1"),
+            ("kryptond.exe", "node 1"),
+            ("krypton-miner.exe", "miner 1"),
+            ("README.txt", "readme 1"),
+        ] {
+            std::fs::write(d.join(f), text).unwrap();
+        }
+        // An installer without both programs replaces neither.
+        let half = payload(&[
+            ("kryptond.exe", "node 2"),
+            ("krypton-wallet.exe", "wallet 2"),
+        ]);
+        assert!(programs_from(&d, &half).is_err());
+        assert_eq!(
+            (read("kryptond.exe"), read("krypton-miner.exe")),
+            ("node 1".into(), "miner 1".into())
+        );
+        // The second program cannot be written (a folder stands where its new file goes):
+        // the first is not replaced either, and nothing of the attempt is left behind.
+        std::fs::create_dir(d.join("krypton-miner.new")).unwrap();
+        assert!(programs_from(&d, &new).is_err());
+        assert_eq!(
+            (read("kryptond.exe"), read("krypton-miner.exe")),
+            ("node 1".into(), "miner 1".into())
+        );
+        assert!(!d.join("kryptond.new").exists());
+        std::fs::remove_dir(d.join("krypton-miner.new")).unwrap();
+        programs_from(&d, &new).unwrap();
+        assert_eq!(
+            (read("kryptond.exe"), read("krypton-miner.exe")),
+            ("node 2".into(), "miner 2".into())
+        );
+        assert_eq!(
+            (read("krypton-wallet.exe"), read("README.txt")),
+            ("wallet 1".into(), "readme 1".into())
+        );
+        let mut names: Vec<String> = std::fs::read_dir(&d)
+            .unwrap()
+            .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+            .collect();
+        names.sort();
+        assert_eq!(
+            names,
+            [
+                "README.txt",
+                "krypton-miner.exe",
+                "krypton-wallet.exe",
+                "kryptond.exe"
+            ]
+        );
         let _ = std::fs::remove_dir_all(&d);
     }
 

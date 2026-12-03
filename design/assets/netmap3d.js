@@ -39,7 +39,7 @@
     var t = d.tip && typeof d.tip === "object" ? d.tip : null, n = d.node && typeof d.node === "object" ? d.node : {};
     return {
       at: num(d.at), every_secs: num(d.every_secs), network: str(d.network), window: num(d.window),
-      peers_total: num(d.peers_total), miners_total: num(d.miners_total),
+      peers_total: num(d.peers_total), miners_total: num(d.miners_total), nodes_24h: num(d.nodes_24h), nodes_hours: num(d.nodes_hours),
       node: { agent: str(n.agent), height: num(n.height), peers: num(n.peers), inbound: num(n.inbound) },
       peers: list(d.peers, 400).map(function (p) { return { id: str(p.id), agent: str(p.agent), height: num(p.height), inbound: !!p.inbound, since: num(p.since) }; }),
       miners: list(d.miners, 300).map(function (m) { return { id: str(m.id), shares: num(m.shares), blocks: num(m.blocks), last: num(m.last) }; }),

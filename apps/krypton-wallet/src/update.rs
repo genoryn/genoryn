@@ -12,6 +12,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 const LATEST: &str = "https://api.github.com/repos/genoryn/genoryn/releases/latest";
+const LATEST_PAGE: &str = "https://github.com/genoryn/genoryn/releases/latest";
 const RELEASE_KEY_HEX: &str = include_str!("../../../docs/release-key.pub");
 const CTX: &[u8] = b"genoryn-krypton/release/v1";
 const MAX_INSTALLER: u64 = 200 << 20;
@@ -59,6 +60,38 @@ fn http() -> Result<reqwest::blocking::Client> {
         ))
         .timeout(Duration::from_secs(600))
         .build()?)
+}
+
+/// The version of the latest release ("1.0.66"), read from where the page of the latest
+/// release leads to. One small request to the website, which is not counted as requests to
+/// GitHub's API are (sixty an hour for everyone behind one address): this is what the
+/// wallet looks at every ten minutes. It only says whether [`check`] is worth asking;
+/// nothing is installed on its word.
+pub fn latest_version() -> Option<String> {
+    let r = reqwest::blocking::Client::builder()
+        .user_agent(concat!(
+            "genoryn-krypton-wallet/",
+            env!("CARGO_PKG_VERSION")
+        ))
+        .timeout(Duration::from_secs(30))
+        .redirect(reqwest::redirect::Policy::none())
+        .build()
+        .ok()?
+        .get(LATEST_PAGE)
+        .send()
+        .ok()?;
+    if !r.status().is_redirection() {
+        return None;
+    }
+    version_of(r.headers().get(reqwest::header::LOCATION)?.to_str().ok()?)
+}
+
+/// The version a release page's address names (strictly ours, strictly a version).
+fn version_of(location: &str) -> Option<String> {
+    let tag = location
+        .trim()
+        .strip_prefix("https://github.com/genoryn/genoryn/releases/tag/v")?;
+    parse(tag).map(|_| tag.to_string())
 }
 
 /// The latest release if it is newer than this build.
@@ -211,6 +244,32 @@ mod tests {
         assert!(!newer("v9.0.0-/../../x", "1.0.0"), "strict tags only");
         assert!(!newer("v9.0.0.1", "1.0.0"));
         assert!(!newer("v9..0", "1.0.0"));
+    }
+    #[test]
+    fn the_latest_release_is_read_from_its_page() {
+        let page = "https://github.com/genoryn/genoryn/releases/tag/";
+        assert_eq!(
+            version_of(&format!("{page}v1.0.66")).as_deref(),
+            Some("1.0.66")
+        );
+        for bad in [
+            format!("{page}1.0.66"),
+            format!("{page}v1.0"),
+            format!("{page}v1.0.66/../x"),
+            format!("{page}v1.0.66?x=1"),
+            "https://github.com/someone/else/releases/tag/v9.9.9".to_string(),
+            "https://example.org/genoryn/genoryn/releases/tag/v9.9.9".to_string(),
+            "/genoryn/genoryn/releases".to_string(),
+        ] {
+            assert_eq!(version_of(&bad), None, "{bad}");
+        }
+    }
+    /// On the internet (run by hand with --ignored).
+    #[test]
+    #[ignore]
+    fn the_release_page_names_a_version() {
+        let v = latest_version().expect("the release page");
+        assert!(parse(&v).is_some(), "{v}");
     }
     #[test]
     fn embedded_key_is_valid_hex() {

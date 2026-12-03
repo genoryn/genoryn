@@ -4,6 +4,26 @@ Everything that changed in Genoryn Krypton, newest first. The same list, with a 
 [genoryn.io/updates](https://genoryn.io/updates). This file is written by `website/build.py` from
 `website/updates.py`; edit that file, not this one.
 
+## [1.0.66](https://github.com/genoryn/genoryn/releases/tag/v1.0.66) · 2026-12-03: A swap no longer stops to say that the Bitcoin server missed an answer
+
+- No change to the rules of the chain: nodes and miners on older versions keep working with this one. Coins, wallets and offers carry over.
+
+### Added
+
+- How many nodes there are: a node counts the addresses whose nodes introduced themselves to it in the last 24 hours, and genoryn.io shows that number beside the nodes connected to it right now. No node can count the whole network; this is the part of it that met genoryn.io.
+
+### Changed
+
+- A payment the Bitcoin network already has counts as sent, so a send whose answer was lost is not reported as refused.
+- A Bitcoin server of your own, set under Swap, Bitcoin connection, stays the only one asked: the wallet's swap addresses are shown to no server but yours. The two public servers, mempool.space and blockstream.info, stand in for each other whichever of them is set.
+- Updates arrive at once. The wallet looks for a release every ten minutes instead of every hour and installs it the moment no swap runs and no offer is open. While one does, the wallet cannot restart (it would start locked), so the node and the miner are updated on their own at once, by the same signed installer, and the wallet itself follows when it is free. Automatic updates stay a switch under About.
+- genoryn.io: Talks opens the live chat at once, with the forum one click away in the menu, and the home page opens with the live network map.
+
+### Fixed
+
+- A swap showed "the Bitcoin server did not answer" as soon as mempool.space missed one answer, although nothing was wrong with the swap. Now blockstream.info stands in when mempool.space does not answer (and the other way round), each request is tried twice round, and a swap says that the server is away only after two minutes without an answer. Nothing was ever lost by it: a swap carries on by itself.
+- The wallet's About page showed a fee of 0.002 GNR per transfer. A transfer costs from 0.0000128 GNR, and About now shows the fee the wallet uses. It also names the contracts the chain has: hash and time locks, as in Bitcoin.
+
 ## [1.0.65](https://github.com/genoryn/genoryn/releases/tag/v1.0.65) · 2026-12-01: Every wallet is a node, and every node joins the one network
 
 - No change to the rules of the chain: nodes and miners on older versions keep working with this one. Coins, wallets and offers carry over.

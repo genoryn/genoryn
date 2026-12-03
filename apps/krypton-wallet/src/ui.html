@@ -1567,7 +1567,7 @@ html.sect #splash{transition:opacity .16s ease,visibility .16s}
         <div style="margin-top:12px;max-width:620px">
           <div class="row">Bitcoin network<b id="swNet">-</b></div>
           <label for="swBackend">Bitcoin data source</label><input id="swBackend" class="mono" spellcheck="false" autocomplete="off">
-          <p class="hero-note">An Esplora API (mempool.space by default; it can see which swap addresses this wallet looks up) or your own Bitcoin Core node: <code>rpc:http://user:password@127.0.0.1:8332</code>. Leave empty for the default.</p>
+          <p class="hero-note">An Esplora API (mempool.space by default; mempool.space and blockstream.info stand in for each other when one does not answer, and they can see which swap addresses this wallet looks up) or your own Bitcoin Core node: <code>rpc:http://user:password@127.0.0.1:8332</code>. Leave empty for the default. Any other server you set here is the only one asked.</p>
           <button class="btn" onclick="swapSettings()">Save</button>
           <label for="swRecAddr" style="margin-top:18px">Bitcoin left from buy offers</label><input id="swRecAddr" class="mono" placeholder="bc1q… (where to send it)" spellcheck="false" autocomplete="off">
           <p class="hero-note">A buy offer keeps its bitcoin at an address of this wallet until it is sold or ends, and sends it back by itself. A wallet restored from its 24 words no longer knows its offers: this looks at its deposit addresses on the Bitcoin chain and sends what it finds to the address above.</p>
@@ -2141,7 +2141,7 @@ html.sect #splash{transition:opacity .16s ease,visibility .16s}
         <div class="row">Updates<b id="aUpd">-</b></div>
         <div class="row-flex" style="margin-top:14px;align-items:center"><button class="btn" id="updCheck" type="button" onclick="checkUpdates()"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Check for updates</button>
           <label class="mcheck" style="margin:0"><input type="checkbox" id="autoUpd" onchange="setAuto(this.checked)"> Install updates automatically</label></div>
-        <p class="hero-note">The wallet checks GitHub every hour. Only releases signed with the project's post-quantum key are offered or installed; a running miner resumes after the restart.</p>
+        <p class="hero-note">The wallet looks for a release every ten minutes. Only releases signed with the project's post-quantum key are offered or installed. With automatic updates, a release installs the moment no swap runs and no offer is open; while one does, the node and the miner are updated at once and the wallet itself follows. A running miner resumes.</p>
       </div>
       <div class="glass card">
         <h2><svg class="ic" aria-hidden="true"><use href="#i-network"/></svg>Protocol</h2>
@@ -2150,7 +2150,8 @@ html.sect #splash{transition:opacity .16s ease,visibility .16s}
         <div class="row">Payouts<b>Every <span id="aPay">360</span> blocks · spendable after <span id="aMat">100</span></b></div>
         <div class="row">Launch<b>Anchored to Bitcoin block 974,438</b></div>
         <div class="row">Notes tree<b>Depth 40 · at most 2 inputs per transfer</b></div>
-        <div class="row">Fee<b>0.002 GNR per transfer</b></div>
+        <div class="row">Contracts<b>Hash and time locks, as in Bitcoin (swaps use them)</b></div>
+        <div class="row">Fee<b id="aFee">-</b></div>
       </div>
       <div class="glass card">
         <h2><svg class="ic" aria-hidden="true"><use href="#i-security"/></svg>Cryptography</h2>
@@ -4427,10 +4428,10 @@ async function refresh(){
   $('aMode').textContent=S.settings?(S.settings.mode==='full'?T("Full node"):T("Light (verified)")):'-'; $('aNode').textContent=S.node_running?T("running"):T("not running");
   $('aUpd').textContent=S.update?T("{version} available", {version: S.update.version}):T("up to date");
   if(S.settings && document.activeElement!==$('autoUpd')) $('autoUpd').checked=!!S.settings.auto_update;
-  if(S.settings&&S.settings.auto_update&&!S.settings.auto_update_chosen){ let told=null; try{ told=localStorage.getItem('gk-auto-told'); }catch(e){} if(!told){ try{ localStorage.setItem('gk-auto-told','1'); }catch(e){} toast(T("Updates now install by themselves while no swap is running, so this wallet always has the latest security fixes. You can turn this off under About.")); } }
+  if(S.settings&&S.settings.auto_update&&!S.settings.auto_update_chosen){ let told=null; try{ told=localStorage.getItem('gk-auto-told'); }catch(e){} if(!told){ try{ localStorage.setItem('gk-auto-told','1'); }catch(e){} toast(T("Updates install by themselves as soon as they are out, so this wallet and its node always run the latest version. You can turn this off under About.")); } }
   // Offer a newly found update once per version (automatic mode installs by itself).
   let seen=null; try{ seen=localStorage.getItem('gk-upd-seen'); }catch(e){}
-  if(S.update && S.update.version!==seen && !modalDone && !(S.settings&&S.settings.auto_update) && !S.working && !S.busy) offerUpdate(S.update,false); $('aPay').textContent=S.payout_interval||360; $('aMat').textContent=S.maturity||100;
+  if(S.update && S.update.version!==seen && !modalDone && !(S.settings&&S.settings.auto_update) && !S.working && !S.busy) offerUpdate(S.update,false); $('aPay').textContent=S.payout_interval||360; $('aMat').textContent=S.maturity||100; $('aFee').textContent=T("From {fee} GNR per transfer", {fee: gnrShort(S.min_fee||1280)});
   const m=S.miner||{}; mnWho(m);
   $('mStat').textContent=m.running?T("mining"):(m.error?T("stopped: {error}", {error: TR(m.error)}):T("stopped")); $('mStat').title=TR(m.error)||''; $('mStat').className=m.running?'ok':''; $('mDev').textContent=m.device||m.backend||'-'; $('mWal').textContent=m.running?(m.wallet||T("the wallet active when mining started")):'-'; $('mRate').textContent=m.running?rate(m.hashrate):'-'; $('mBlocks').textContent=m.blocks||0;
   $('mShares').textContent=m.shares||0;

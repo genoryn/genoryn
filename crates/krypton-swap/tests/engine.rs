@@ -1717,10 +1717,13 @@ fn a_swap_ends_in_time_without_a_bitcoin_server() {
         let s = down(&mut side.wallet).pop().unwrap();
         assert_eq!(s.stage, Stage::Accepted);
         assert!(
-            s.status.contains("Bitcoin server did not answer"),
+            s.status
+                .contains("Bitcoin server does not answer right now (connection refused)")
+                && s.status.contains("Nothing is lost"),
             "{}",
             s.status
         );
+        assert!(s.away_since.is_some());
     }
     assert_eq!(src.pool.borrow().len(), 0, "nothing is locked meanwhile");
     // Hours later the server is still away. Both swaps end; nothing was locked or paid.
@@ -1732,6 +1735,66 @@ fn a_swap_ends_in_time_without_a_bitcoin_server() {
         assert_eq!(s.stage, Stage::Failed, "{}", s.status);
         assert!(s.ended_unlocked());
     }
+}
+
+/// A Bitcoin server that misses an answer changes nothing a swap says: only one that has
+/// been away for a while (two minutes on mainnet) is told, and that ends once it answers.
+#[test]
+fn a_server_away_for_a_moment_is_not_told() {
+    let dir = tempfile::tempdir().unwrap();
+    let chain = new_chain(dir.path());
+    let src = Local {
+        chain: &chain,
+        pool: RefCell::new(vec![]),
+    };
+    let btc = MockBtc::default();
+    let (mut a, mut b) = setup(dir.path(), &chain, &src);
+    agreed(&mut a, &mut b, &src, &btc, &chain);
+    let blocks = |h: u64| -> Result<Vec<GnrTx>> { Ok(chain.block_at(h)?.context("block")?.txs) };
+    let timing = Timing {
+        server_grace_secs: 120,
+        ..Timing::TEST
+    };
+    let before = a.swap().status.clone();
+    let round = |w: &mut Wallet, btc: &dyn BtcChain| {
+        Engine {
+            wallet: w,
+            gnr: &src,
+            btc,
+            btc_network: BtcNet::Regtest,
+            timing,
+            block_txs: &blocks,
+        }
+        .step(&[])
+        .unwrap()
+        .pop()
+        .unwrap()
+    };
+    // Away for a moment: the status is as it was, and the swap remembers since when.
+    let s = round(&mut a.wallet, &Down);
+    assert_eq!(s.status, before);
+    let since = s.away_since.expect("remembered");
+    let s = round(&mut a.wallet, &Down);
+    assert_eq!(
+        (s.status.as_str(), s.away_since),
+        (before.as_str(), Some(since))
+    );
+    // Away for three minutes: now it says so, once.
+    let mut v = load(&a.wallet);
+    v[0].away_since = Some(since - 180);
+    krypton_swap::engine::save(&mut a.wallet, &v).unwrap();
+    let s = round(&mut a.wallet, &Down);
+    assert!(
+        s.status.contains("does not answer right now"),
+        "{}",
+        s.status
+    );
+    let told = s.log.len();
+    assert_eq!(round(&mut a.wallet, &Down).log.len(), told, "said once");
+    // It answers again: the swap carries on and forgets that it was away.
+    let s = round(&mut a.wallet, &btc);
+    assert_eq!(s.away_since, None);
+    assert!(!s.status.contains("does not answer"), "{}", s.status);
 }
 
 /// The buyer pays `sats` and sends the deposit code; the seller records it.

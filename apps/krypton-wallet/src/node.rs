@@ -261,7 +261,9 @@ pub async fn watch(app: Arc<App>) {
         let may_start = Instant::now() >= not_before;
         let a = app.clone();
         let (spawned, o) = tokio::task::spawn_blocking(move || {
+            // Stopped for an update of the programs: the update starts it again itself.
             let spawned = may_start
+                && !crate::PROGRAMS_UPDATING.load(Ordering::Acquire)
                 && WANTED.load(Ordering::Relaxed)
                 && !running(&a)
                 && crate::spawn_node(&a).is_ok()
