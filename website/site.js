@@ -186,13 +186,27 @@
     // four computers or servers that mine on their processor (about 1.4 MH/s each) for every
     // one with a mid-range graphics card (about 18.5 MH/s); most are not top cards (74 MH/s
     // and more). Never fewer than the addresses
-    // that mined in the last hour, each of which is one computer at least. Rounded to tens:
-    // it is an estimate. 0 while the hashrate is not known.
+    // that mined in the last hour, each of which is one computer at least. 0 while the hashrate is not known.
     computers: function (hashrate, miners) {
       var est = Number(hashrate || 0) / 5e6;
       if (!(est > 0)) return 0;
-      var c = Math.max(est, Number(miners || 0));
-      return c >= 100 ? Math.round(c / 10) * 10 : Math.max(1, Math.round(c));
+      return Math.max(1, Math.round(Math.max(est, Number(miners || 0))));
+    },
+    // Keeps that number live in the element `id`: the hashrate is read every ten seconds
+    // (it changes with every block) and when the page is looked at again, so the number
+    // follows the network without the page being loaded again. `miners` gives the count of
+    // addresses that mined in the last hour, as the page's map last told it.
+    liveComputers: function (id, miners) {
+      var show = function () {
+        if (document.hidden) return;
+        gk.api("/v1/info").then(function (i) {
+          var el = document.getElementById(id), c = gk.computers(i && i.hashrate, miners());
+          if (el && c) el.textContent = "\u2248 " + GKI18N.num(c);
+        }).catch(function () {});
+      };
+      show();
+      setInterval(show, 10000);
+      document.addEventListener("visibilitychange", show);
     },
     // The difficulty of the next block: with the hashrate, the measure of the work itself.
     difficulty: function (info) {
@@ -372,14 +386,11 @@
   if (homeMap && window.GKNetMap) {
     var hm = GKNetMap.mount(homeMap, { zoom: false, labels: false, center: true, dist: homeMap.clientWidth < 560 ? 3.9 : 2.45, me: { nodeLabel: "genoryn.io" }, aria: T("Live map of the Genoryn network") });
     var loadMap = function () {
-      Promise.all([gk.api("/v1/netmap"), gk.api("/v1/info").catch(function () { return null; })]).then(function (r) {
-        var d = r[0];
-        hm.update(d);
-        // The computers and servers of the network, estimated from its hashrate (gk.computers).
-        var n = document.getElementById("homeMapN"), c = gk.computers(r[1] && r[1].hashrate, d.miners_total);
-        if (n) n.textContent = c ? "\u2248 " + GKI18N.num(c) : "\u2014";
-      }).catch(function () {});
+      gk.api("/v1/netmap").then(function (d) { hm.update(d); homeMiners = d.miners_total || 0; }).catch(function () {});
     };
+    // The computers and servers of the network, estimated from its hashrate, kept live.
+    var homeMiners = 0;
+    gk.liveComputers("homeMapN", function () { return homeMiners; });
     loadMap();
     setInterval(function () { if (!document.hidden) loadMap(); }, 60000);
   }
