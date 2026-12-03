@@ -57,6 +57,20 @@
         <a class="btn" href="/mining"><svg class="ic" aria-hidden="true"><use href="#n-mining"/></svg>Start mining</a>
         <a class="btn btn-ghost" href="/about"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>What is Genoryn Krypton?</a>
       </div>
+      <div class="ob-stage hero-stage ob-map" id="heroStage">
+        <div class="coin3d" aria-hidden="true"><i style="--z:-5px"></i><i style="--z:-3px"></i><i style="--z:-1px"></i><i style="--z:1px"></i><i style="--z:3px"></i><i style="--z:5px"></i><div class="c3-face c3-front"><svg><use href="#c-gnr"/></svg></div><div class="c3-face c3-back"><svg><use href="#c-gnr"/></svg></div></div>
+        <a class="nm-show" href="/network-map" aria-label="Open the network map">
+          <div class="nm-show-map" id="homeMap"></div>
+          <span class="nm-show-tag"><svg class="ic" aria-hidden="true"><use href="#i-pulse"/></svg>Network map</span>
+          <div class="nm-show-bar">
+            <span class="nm-show-live"><span class="dot live ok"></span>Live</span>
+            <span class="nm-show-n"><b id="homeMapN">—</b><span id="homeMapT">nodes and miners right now</span></span>
+            <span class="btn btn-primary">Open the network map</span>
+          </div>
+        </a>
+        <div class="floaty f1 drift"><span class="muted">Block reward</span><b>5.00000000 GNR</b></div>
+        <div class="floaty f2 drift slow"><span class="muted">Spend proof</span><b>zk-STARK · 92 KB</b></div>
+      </div>
       <form class="glass hero-search" action="/explorer" method="get" role="search" aria-label="Search the chain">
         <svg class="hs-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
         <input name="q" type="search" placeholder="Block, transaction or nullifier hash, address, or payment proof" aria-label="Block height, hash, transaction id, address or payment proof" autocomplete="off" spellcheck="false">
@@ -68,16 +82,6 @@
         <li><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><b>60 s</b><span>block time</span></li>
         <li><svg class="ic" aria-hidden="true"><use href="#i-ban"/></svg><b>0</b><span>premine, presale, dev fee</span></li>
       </ul>
-      <div class="ob-stage hero-stage" id="heroStage">
-        <div class="coin3d" aria-hidden="true"><i style="--z:-5px"></i><i style="--z:-3px"></i><i style="--z:-1px"></i><i style="--z:1px"></i><i style="--z:3px"></i><i style="--z:5px"></i><div class="c3-face c3-front"><svg><use href="#c-gnr"/></svg></div><div class="c3-face c3-back"><svg><use href="#c-gnr"/></svg></div></div>
-        <figure class="ob-frame">
-          <div class="ob-win" aria-hidden="true"><i></i><i></i><i></i><span translate="no">Genoryn Krypton</span></div>
-          <img src="/assets/shots/wallet-720.webp" srcset="/assets/shots/wallet-720.webp 720w, /assets/shots/wallet-1440.webp 1440w" sizes="(max-width: 1180px) 94vw, 1120px" width="1440" height="923" alt="The Genoryn Krypton desktop wallet on mainnet: network hashrate, mining addresses, block height, supply and live charts" fetchpriority="high">
-        </figure>
-        <div class="floaty f1 drift"><span class="muted">Block reward</span><b>5.00000000 GNR</b></div>
-        <div class="floaty f2 drift slow"><span class="muted">Spend proof</span><b>zk-STARK · 92 KB</b></div>
-        <div class="floaty f3 drift"><span class="muted">Swap</span><b><svg class="coin"><use href="#c-btc"/></svg> ⇄ <svg class="coin"><use href="#c-gnr"/></svg> atomic</b></div>
-      </div>
     </div>
   </section>
 
@@ -147,20 +151,6 @@
         </div>
         <div class="row-btns lp-center"><a class="btn" href="/explorer#dash"><svg class="ic" aria-hidden="true"><use href="#n-explorer"/></svg>Full network dashboard</a><a class="btn" href="/mining#calc"><svg class="ic" aria-hidden="true"><use href="#i-gauge"/></svg>Mining calculator</a></div>
       </div>
-    </div>
-  </section>
-
-  <section class="block nm-sec" aria-labelledby="nm-h">
-    <div class="wrap">
-      <div class="section-head"><div class="pool" aria-hidden="true"></div><span class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-pulse"/></svg>Network map</span><h2 id="nm-h" class="h2 glow">The network, alive.</h2><p class="lead">Every node, the miners of the last hour and the addresses the latest block paid, as one living network. It moves with the chain, about a minute behind.</p></div>
-      <a class="nm-show reveal" href="/network-map" aria-label="Open the network map">
-        <div class="nm-show-map" id="homeMap"></div>
-        <div class="nm-show-bar">
-          <span class="nm-show-live"><span class="dot live ok"></span>Live</span>
-          <span class="nm-show-n"><b id="homeMapN">—</b><span id="homeMapT">nodes and miners right now</span></span>
-          <span class="btn btn-primary">Open the network map</span>
-        </div>
-      </a>
     </div>
   </section>
 
@@ -354,7 +344,7 @@
             <li><svg class="ic" aria-hidden="true"><use href="#i-ban"/></svg><span>No premine and no founder's share</span></li>
             <li><svg class="ic" aria-hidden="true"><use href="#i-eyeoff"/></svg><span>No growth through social networks: the system speaks</span></li>
           </ul>
-          <div class="row-btns"><a class="btn btn-primary" href="/talks"><svg class="ic" aria-hidden="true"><use href="#n-people"/></svg>Open Genoryn Talks</a><a class="btn" href="https://github.com/genoryn/genoryn" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#n-github"/></svg>Read the code</a><a class="btn btn-ghost" href="/about#author"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>About the author</a></div>
+          <div class="row-btns"><a class="btn btn-primary" href="/talks/chat"><svg class="ic" aria-hidden="true"><use href="#n-people"/></svg>Open Genoryn Talks</a><a class="btn" href="https://github.com/genoryn/genoryn" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#n-github"/></svg>Read the code</a><a class="btn btn-ghost" href="/about#author"><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg>About the author</a></div>
         </div>
       </article>
     </div>

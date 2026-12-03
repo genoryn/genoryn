@@ -664,7 +664,7 @@ table.data tbody tr:hover { background: var(--bg-inset); }
 .ic { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.18em; }
 .btn .ic { width: 16px; height: 16px; }
 .eyebrow .ic { width: 14px; height: 14px; color: var(--text-primary); }
-.ob-hero { position: relative; padding: 72px 0 0; text-align: center; }
+.ob-hero { position: relative; padding: 56px 0 64px; text-align: center; }
 .ob-hero > .wrap { display: flex; flex-direction: column; align-items: center; }
 .ob-pill { display: inline-flex; align-items: center; gap: 9px; max-width: 100%; padding: 6px 12px 6px 11px; border-radius: 99px; border: 1px solid var(--line-strong); background: var(--bg-inset); color: var(--text-secondary); font: 500 13px/1.25 var(--font-sans); text-decoration: none; transition: border-color .2s, color .2s; }
 .ob-pill:hover { color: var(--text-primary); border-color: var(--text-tertiary); }
@@ -1165,9 +1165,20 @@ a.pg-card:hover .pg-go svg { transform: translateX(4px); }
 .mk-found .warn { color: var(--warn, #e0b04a); font-size: 13px; }
 .mk-table tr.mk-hit td { background: color-mix(in srgb, var(--accent, #3fb950) 14%, transparent); }
 /* The network map: its section on the home page and genoryn.io/network-map. */
-.nm-show { display: block; position: relative; height: clamp(360px, 52vw, 620px); border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--line-strong); background: #000; color: #fff; text-decoration: none; box-shadow: 0 30px 80px rgba(0, 0, 0, .45), 0 0 60px rgba(255, 255, 255, .03) inset; }
+.nm-show { display: block; position: relative; height: clamp(360px, 40vw, 540px); border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--line-strong); background: #000; color: #fff; text-decoration: none; box-shadow: 0 30px 80px rgba(0, 0, 0, .45), 0 0 60px rgba(255, 255, 255, .03) inset; }
 .nm-show-map, .nm-show .nm-show-map.nm-host { position: absolute; inset: 0; }
 .nm-show .nm-canvas { pointer-events: none; }
+.nm-show-tag { position: absolute; z-index: 1; left: 22px; top: 18px; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .16); background: rgba(0, 0, 0, .55); font: 600 11.5px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 255, 255, .86); }
+.nm-show-tag .ic { width: 14px; height: 14px; }
+/* On the home page the map is the hero's picture: centred under the headline. */
+.ob-stage.ob-map { margin-top: 38px; perspective: none; text-align: left; }
+/* A short window (a laptop): a smaller headline, so the map still shows on the first screen. */
+@media (min-width: 900px) and (max-height: 820px) { .ob-hero { padding-top: 34px; } .ob-hero .display { margin-top: 20px; font-size: clamp(42px, 5.4vw, 70px); } .ob-hero .lead { margin-top: 16px; } .ob-hero .hero-ctas { margin-top: 24px; } .ob-stage.ob-map { margin-top: 30px; } }
+.ob-stage.ob-map::after { inset: -10% 6% auto; height: 70%; }
+.ob-map .nm-show { box-shadow: 0 -30px 110px -50px var(--neon), 0 30px 80px rgba(0, 0, 0, .45); }
+.ob-stage.ob-map .floaty.f1 { top: 16%; }
+.ob-stage.ob-map .floaty.f2 { top: 38%; }
+.ob-hero .ob-map + .hero-search { margin-top: 34px; }
 .nm-show-bar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 22px 26px; background: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, .82) 55%); }
 .nm-show-live { display: inline-flex; align-items: center; gap: 8px; font: 600 12px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 255, 255, .8); }
 .nm-show-n { display: flex; flex-direction: column; gap: 2px; margin-right: auto; }
@@ -1179,7 +1190,8 @@ a.pg-card:hover .pg-go svg { transform: translateX(4px); }
 .nm-show, .nm-show:hover, .nm-show:focus-visible { color: #fff; }
 .nm-show .dot, [data-theme="light"] .nm-show .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: #3fdc7e; box-shadow: 0 0 8px rgba(63, 220, 126, .65); }
 .nm-show:hover { border-color: rgba(255, 255, 255, .28); }
-@media (max-width: 560px) { .nm-show { height: 420px; } .nm-show-bar { padding: 16px; } .nm-show .btn { width: 100%; justify-content: center; } }
+@media (max-width: 720px) { .ob-stage.ob-map { margin-top: 30px; } .ob-hero { padding-bottom: 44px; } }
+@media (max-width: 560px) { .nm-show { height: 400px; } .nm-show-bar { padding: 16px; } .nm-show .btn { width: 100%; justify-content: center; } .nm-show-tag { left: 14px; top: 14px; } }
 .nm-stage { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; margin: 8px 0 18px; }
 .nm-view { height: min(78vh, 820px); min-height: 460px; padding: 0; overflow: hidden; }
 .nm-side { padding: 18px 18px 20px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }

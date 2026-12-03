@@ -7,7 +7,7 @@
    the middle. Only you are green.
 
    GKNetMap.mount(el, {mini, zoom, mode: "network" | "miners", me: {owner, node}, labels, onSelect, onHover,
-   onEvent}) returns {update(data), setMode(m), destroy()}. Without WebGL it draws in 2D. */
+   onEvent, center, dist}) returns {update(data), setMode(m), destroy()}. Without WebGL it draws in 2D. */
 (function () {
   "use strict";
   // Shades of white, as genoryn.io; green is kept for you alone.
@@ -91,12 +91,14 @@
   /* 4×4 matrices, column-major. */
   function persp(fov, asp, n, f) { var t = 1 / Math.tan(fov / 2); return [t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0]; }
   function mul(a, b) { var o = new Array(16); for (var c = 0; c < 4; c++) for (var r = 0; r < 4; r++) { var s = 0; for (var k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; }
-  function view(yaw, pitch, dist) {
+  function view(yaw, pitch, dist, pv) {
     var cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
     var ry = [cy, 0, -sy, 0, 0, 1, 0, 0, sy, 0, cy, 0, 0, 0, 0, 1];
     var rx = [1, 0, 0, 0, 0, cp, sp, 0, 0, -sp, cp, 0, 0, 0, 0, 1];
-    var tr = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0.35, 0, -dist, 1];
-    return mul(tr, mul(rx, ry));
+    var tr = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, pv ? 0 : 0.35, 0, -dist, 1];
+    var m = mul(tr, mul(rx, ry));
+    // Turning around `pv` instead of the middle of the model.
+    return pv ? mul(m, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -pv[0], -pv[1], -pv[2], 1]) : m;
   }
   function apply(m, p) {
     var x = p[0], y = p[1], z = p[2];
@@ -156,7 +158,8 @@
       else ["pp", "pc", "ps", "lp", "lc"].forEach(function (k) { buf[k] = gl.createBuffer(); });
     }
     var state = { nodes: [], edges: [], byId: {}, sparks: [] };
-    var yaw = 0.6, pitch = 0.32, dist = mini ? 3.6 : 3.3, t0 = performance.now(), last = t0, raf = 0, visible = true, hover = null;
+    var pivot = opts.center && mode !== "miners" ? [-0.62, 0.05, 0.12] : null;
+    var yaw = 0.6, pitch = 0.32, dist = opts.dist > 0 ? opts.dist : mini ? 3.6 : 3.3, t0 = performance.now(), last = t0, raf = 0, visible = true, hover = null;
     var drag = null, W = 0, H = 0, dpr = 1, lastData = null;
 
     function resize() {
@@ -254,7 +257,7 @@
         live.push(n);
       });
       state.nodes = live;
-      var asp = W / H, M = mul(persp(0.9, asp, 0.1, 50), view(yaw, pitch, dist));
+      var asp = W / H, M = mul(persp(0.9, asp, 0.1, 50), view(yaw, pitch, dist, pivot));
       var pulses = sparks(now, dt);
       if (gl) drawGL(M, pulses); else draw2D(M, pulses);
       placeLabels(M);
@@ -341,7 +344,7 @@
     }
     function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]; }); }
     function pick(x, y) {
-      var asp = W / H, M = mul(persp(0.9, asp, 0.1, 50), view(yaw, pitch, dist)), best = null, bd = Infinity;
+      var asp = W / H, M = mul(persp(0.9, asp, 0.1, 50), view(yaw, pitch, dist, pivot)), best = null, bd = Infinity;
       state.nodes.forEach(function (n) {
         if (!n.draw || n.dying) return;
         var s = screen(M, n.draw), d = (s[0] - x) * (s[0] - x) + (s[1] - y) * (s[1] - y);
