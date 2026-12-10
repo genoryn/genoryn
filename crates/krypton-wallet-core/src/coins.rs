@@ -288,6 +288,7 @@ impl Wallet {
             fee: 0,
             memo: memo.to_string(),
             to,
+            to_full: None,
             time: krypton_core::now(),
             change_cm: None,
             disclosure: None,

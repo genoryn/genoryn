@@ -44,7 +44,7 @@ fn message_bits(hex_len: usize) -> u32 {
 /// How long trades count for the market price.
 pub const PRICE_WINDOW_SECS: u64 = 24 * 3600;
 
-#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq, Hash)]
 #[serde(rename_all = "snake_case")]
 pub enum Side {
     /// The maker sells GNR for bitcoin (a buyer of GNR takes it).
@@ -836,8 +836,8 @@ pub fn check_paid(t: &Trade, p: &Paid) -> Result<(crate::Htlc, bitcoin::OutPoint
 /// The market from the board's data.
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
 pub struct Market {
-    /// The market price in sat per GNR, from completed swaps (see [`market`]). `None`
-    /// while the board has none.
+    /// The market price in sat per GNR, from completed swaps held inside the funded book
+    /// (see [`market_with`]). `None` while the board has none.
     pub price: Option<f64>,
     /// What the price rests on: `verified swaps` (their bitcoin was found on the Bitcoin
     /// chain; the price is their weighted median) or `swaps` (too few of those yet: the
@@ -850,7 +850,8 @@ pub struct Market {
     /// `thin`, `moderate` or `deep`.
     #[serde(default)]
     pub depth: String,
-    /// The order book's price (best ask and bid), shown only; it never sets the price.
+    /// The order book's price (best ask and bid of every online offer), shown only; what
+    /// the price reads of the book is `book`.
     pub offers_price: Option<f64>,
     pub asks: usize,
     pub bids: usize,
@@ -880,14 +881,15 @@ pub struct Market {
     /// of at least [`MIN_PRICE_SATS`]); `forming`: not yet, the price is as before 1.0.48.
     #[serde(default)]
     pub status: String,
-    /// What the swaps of the last 72 hours say right now; the price moves toward it by at
-    /// most [`MAX_MOVE_PER_HOUR`].
+    /// Where the price heads right now: what the swaps say, held inside the funded book
+    /// (1.0.67). It moves toward it by at most 10 % an hour, 3 % where the book moves it.
     #[serde(default)]
     pub target: Option<f64>,
-    /// The swaps are more than [`VOLATILE_GAP`] away from the price: it is catching up.
+    /// The heading is more than [`VOLATILE_GAP`] away from the price: it is catching up.
     #[serde(default)]
     pub volatile: bool,
-    /// The pricing method (1.0.53: `gnr-price-2`, see [`crate::price`]).
+    /// The pricing method (1.0.53: `gnr-price-2`; 1.0.67: `gnr-price-3`, see
+    /// [`crate::price`]).
     #[serde(default)]
     pub algorithm: String,
     /// The published price of that method (sat per GNR); `price` falls back to the
@@ -918,6 +920,50 @@ pub struct Market {
     /// The gap between the best ask and the best bid, in percent of the bid.
     #[serde(default)]
     pub spread: Option<f64>,
+    /// What the swaps alone say (1.0.67): version 2's published price, the anchor of
+    /// `gnr-price-3`.
+    #[serde(default)]
+    pub anchor_price: Option<f64>,
+    /// The funded book the price is held in (1.0.67), while both sides have offers that
+    /// count.
+    #[serde(default)]
+    pub book: Option<BookView>,
+    /// No swap that counts for two days: the price heads for the middle of the book.
+    #[serde(default)]
+    pub quiet: bool,
+}
+
+/// The funded book as `gnr-price-3` reads it ([`crate::price::bounds`]), in sat per GNR.
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
+pub struct BookView {
+    /// Each side's bound: where a quarter of its funded offers is reached, best first.
+    pub ask: f64,
+    pub bid: f64,
+    /// The interval the price is held in (in a crossed book, from the ask to the bid),
+    /// and its middle.
+    pub low: f64,
+    pub high: f64,
+    pub mid: f64,
+    pub crossed: bool,
+    /// The offers that count on each side.
+    pub asks: usize,
+    pub bids: usize,
+}
+
+impl BookView {
+    pub fn of(b: &crate::price::Bounds) -> BookView {
+        use crate::price::to_f64;
+        BookView {
+            ask: to_f64(b.ask),
+            bid: to_f64(b.bid),
+            low: to_f64(b.low),
+            high: to_f64(b.high),
+            mid: to_f64(b.mid),
+            crossed: b.crossed(),
+            asks: b.asks,
+            bids: b.bids,
+        }
+    }
 }
 
 /// Volume-weighted median of (price, weight): robust against a few odd entries. With
@@ -1224,8 +1270,10 @@ pub fn reference(
 /// swap's two wallets' or that names no payment weighs nothing. Until there are enough
 /// such swaps it is the forming estimate of [`priced_swaps`].
 ///
-/// Open offers and swaps in progress are counted and shown, but never move the price:
-/// anyone can post an offer at any price, and nothing proves a swap in progress runs.
+/// Here open offers and swaps in progress are counted and shown, but never move the price:
+/// anyone can post an offer at any price, and nothing proves a swap in progress runs. The
+/// funded book that holds the price in (1.0.67) is what a board records of its offers
+/// ([`crate::price::Book`], [`market_with`]).
 pub fn market(
     trades: &[(Trade, u64)],
     verified: &std::collections::HashMap<String, u64>,
@@ -1233,7 +1281,11 @@ pub fn market(
     pending: &[(Offer, u64)],
     now: u64,
 ) -> Market {
-    let a = crate::price::assess(&price_swaps(trades, verified), now);
+    let a = crate::price::assess3(
+        &price_swaps(trades, verified),
+        &crate::price::Book::default(),
+        now,
+    );
     market_with(trades, verified, offers, pending, now, &a)
 }
 
@@ -1253,16 +1305,20 @@ pub fn price_swaps(
         .collect()
 }
 
-/// [`market`] with the price already assessed (a board computes that at most once a
-/// minute, or when swaps change).
+/// [`market`] with the price already assessed, from the swaps and the funded book the
+/// board recorded (a board computes that at most once a minute, or when swaps change).
+/// `gnr-price-3` (1.0.67): the swaps' price may not stay outside the funded book, and in a
+/// quiet market heads for its middle ([`crate::price::assess3`]). Offers that are not
+/// funded, not online, small, or younger than an hour never count.
 pub fn market_with(
     trades: &[(Trade, u64)],
     verified: &std::collections::HashMap<String, u64>,
     offers: &[Offer],
     pending: &[(Offer, u64)],
     now: u64,
-    a: &crate::price::Assessment,
+    a3: &crate::price::Assessment3,
 ) -> Market {
+    let a = &a3.swaps;
     let day: Vec<&Trade> = trades
         .iter()
         .filter(|(_, at)| *at + PRICE_WINDOW_SECS > now)
@@ -1283,17 +1339,19 @@ pub fn market_with(
         .map(Offer::price)
         .max_by(f64::total_cmp);
     let (swaps, by_volume) = priced_swaps(trades, verified, now);
-    let published = a.price.map(crate::price::to_f64);
-    let target = a.target.as_ref().map(|t| crate::price::to_f64(t.price));
-    let price = if let Some(p) = published {
-        Some(p)
-    } else if swaps.is_empty() {
+    let published = a3.price.map(crate::price::to_f64);
+    let target = a3.target.map(crate::price::to_f64);
+    let book = a3.book.as_ref().map(BookView::of);
+    // The forming estimate does not read the book: it has no price of its own to hold
+    // the book's moves to 3 % an hour and to a factor of two.
+    let forming = if swaps.is_empty() {
         None
     } else if by_volume {
         weighted_median_f(swaps.iter().map(|(t, w)| (t.price(), *w)).collect())
     } else {
         Some(swaps.iter().map(|(t, _)| t.price()).sum::<f64>() / swaps.len() as f64)
     };
+    let price = published.or(forming);
     // The confidence of the published price (0 while there is none: a forming estimate
     // rests on too few verified swaps to be trusted).
     let confidence = if published.is_some() {
@@ -1352,12 +1410,12 @@ pub fn market_with(
         best_ask: ask,
         best_bid: bid,
         offers: offers.len(),
-        algorithm: crate::price::ALGORITHM.into(),
+        algorithm: crate::price::ALGORITHM_V3.into(),
         reference_price: published,
         market_status: a.status.as_str().into(),
         confidence_score: if published.is_some() { a.confidence } else { 0 },
         change_24h: published
-            .zip(a.price_24h_ago.map(crate::price::to_f64))
+            .zip(a3.price_24h_ago.map(crate::price::to_f64))
             .filter(|(_, b)| *b > 0.0)
             .map(|(p, b)| ((p / b - 1.0) * 10_000.0).round() / 100.0),
         freshness_secs: a.freshness_secs,
@@ -1368,6 +1426,9 @@ pub fn market_with(
             .zip(bid)
             .filter(|(_, b)| *b > 0.0)
             .map(|(a, b)| ((a / b - 1.0) * 10_000.0).round() / 100.0),
+        anchor_price: a.price.map(crate::price::to_f64),
+        book,
+        quiet: a3.quiet,
     }
 }
 
@@ -1929,6 +1990,57 @@ mod tests {
                 );
             }
         }
+    }
+
+    /// `gnr-price-3` (1.0.67): old swaps at 12,200 sat per GNR, and a crossed funded book
+    /// of asks at 3,300 and bids at 7,800 for the last 30 hours. The price comes down into
+    /// the book; the forming estimate of a board with too few swaps does not read it.
+    #[test]
+    fn the_funded_book_holds_the_price_in_but_not_the_estimate() {
+        use crate::price::{Book, BookOffer, assess3};
+        let now = 700 * 3600;
+        let all = run(0, 6, 12_200, 300_000, now - 24 * 3600, 6 * 3600);
+        let (t, s) = split(&all);
+        let at = |side, price: u64| BookOffer {
+            side,
+            gnr: 300_000 * 100_000_000 / price,
+            sats: 300_000,
+            since: 0,
+        };
+        let offers = vec![at(Side::SellGnr, 3_300), at(Side::BuyGnr, 7_800)];
+        let book = Book {
+            samples: (now / 3600 - 30..=now / 3600)
+                .map(|h| (h, offers.clone()))
+                .collect(),
+            live: offers,
+        };
+        let a = assess3(&price_swaps(&t, &s), &book, now);
+        let m = market_with(&t, &s, &[], &[], now, &a);
+        assert_eq!(
+            (m.algorithm.as_str(), m.status.as_str()),
+            ("gnr-price-3", "verified")
+        );
+        assert_eq!(m.anchor_price.map(f64::round), Some(12_200.0));
+        let b = m.book.clone().unwrap();
+        assert!(
+            b.crossed && b.low.round() == 3_300.0 && b.high.round() == 7_800.0,
+            "{b:?}"
+        );
+        assert!(
+            close(m.price, 7_800.0) && m.reference_price == m.price,
+            "{m:?}"
+        );
+        assert!(!m.quiet && !m.volatile && close(m.target, 7_800.0));
+        // Without the book, version 2's price.
+        assert!(close(market(&t, &s, &[], &[], now).price, 12_200.0));
+        // Two swaps only: the estimate, which does not read the book (review of 1.0.67, 7:
+        // it jumped into the book at once, without the limits of the published price).
+        let few = &t[4..];
+        let a = assess3(&price_swaps(few, &s), &book, now);
+        let m = market_with(few, &s, &[], &[], now, &a);
+        assert_eq!((m.status.as_str(), m.reference_price), ("forming", None));
+        assert!(close(m.price, 12_200.0), "{m:?}");
+        assert!(close(market(few, &s, &[], &[], now).price, 12_200.0));
     }
 
     #[test]

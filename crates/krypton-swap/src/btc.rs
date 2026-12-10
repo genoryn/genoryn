@@ -37,6 +37,9 @@ impl Unconfirmed {
 
 /// The most inputs of a waiting transaction that are looked up one by one.
 const MAX_PARENT_LOOKUPS: usize = 8;
+/// The most requests one look at an address a stranger can pay costs
+/// ([`BtcChain::unspent_within`]): a deposit or a swap's contract has a few outputs.
+pub const STRANGER_LOOKUPS: usize = 64;
 
 pub trait BtcChain {
     fn tip(&self) -> Result<u32>;
@@ -58,6 +61,30 @@ pub trait BtcChain {
     /// The outputs paying `address` that nothing has spent, confirmed or not.
     fn unspent(&self, address: &Address) -> Result<Vec<Utxo>> {
         unspent_of(self, address)
+    }
+    /// [`Self::unspent`] for a look that a stranger can cause (an address someone else
+    /// chose, or one anyone can pay dust to): at most `*budget` requests to the server,
+    /// counted down. `Ok(None)` when the address cannot be read within them: a server that
+    /// refuses its list of unspent outputs, or more outputs than are left to look at one by
+    /// one. An error says the server did not answer, or the budget was spent before.
+    fn unspent_within(&self, address: &Address, budget: &mut usize) -> Result<Option<Vec<Utxo>>> {
+        anyhow::ensure!(*budget > 0, "no Bitcoin lookups left for now");
+        *budget -= 1;
+        let outs = self.outputs(address)?;
+        if outs.len() > *budget {
+            return Ok(None);
+        }
+        let mut coins: Vec<Utxo> = Vec::new();
+        for u in outs {
+            if coins.iter().any(|c| c.outpoint == u.outpoint) {
+                continue;
+            }
+            *budget -= 1;
+            if !self.is_spent(&u.outpoint)? {
+                coins.push(u);
+            }
+        }
+        Ok(Some(coins))
     }
     /// Whether [`Self::unspent`] shows payments that are not in a block yet. A server that
     /// does not (Bitcoin Core's `scantxoutset`) is asked about a wallet's own change one
@@ -580,6 +607,17 @@ impl BtcChain for Esplora {
     fn unspent(&self, address: &Address) -> Result<Vec<Utxo>> {
         self.utxo(address).or_else(|_| unspent_of(self, address))
     }
+    /// The server's own list only, one request: a refusal is not followed by a look at
+    /// every output, which for an address paid thousands of times is thousands of requests.
+    fn unspent_within(&self, address: &Address, budget: &mut usize) -> Result<Option<Vec<Utxo>>> {
+        anyhow::ensure!(*budget > 0, "no Bitcoin lookups left for now");
+        *budget -= 1;
+        match self.utxo(address) {
+            Ok(v) => Ok(Some(v)),
+            Err(e) if away(&e).is_some() => Err(e),
+            Err(_) => Ok(None),
+        }
+    }
     fn fee_rate(&self) -> Result<FeeRate> {
         let v: Value = serde_json::from_str(&self.get("/fee-estimates")?)?;
         let r = v["3"].as_f64().or_else(|| v["6"].as_f64()).unwrap_or(2.0);
@@ -912,6 +950,135 @@ mod tests {
             }
         });
         at
+    }
+
+    /// An Esplora stand-in that refuses the list of unspent outputs of every address, as
+    /// servers do for busy ones, and shows one transaction paying `address` `n` times. It
+    /// counts the requests it gets.
+    fn dusted(
+        address: &Address,
+        n: usize,
+    ) -> (String, std::sync::Arc<std::sync::atomic::AtomicUsize>) {
+        use std::io::{Read, Write};
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        let spk = address.script_pubkey().to_hex_string();
+        let vout: Vec<Value> = (0..n)
+            .map(|_| json!({"scriptpubkey": spk, "value": 546}))
+            .collect();
+        let txs = json!([{"txid": "aa".repeat(32), "status": {"block_height": 100}, "vout": vout}])
+            .to_string();
+        let count = std::sync::Arc::new(AtomicUsize::new(0));
+        let seen_by = count.clone();
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let at = format!("http://{}", l.local_addr().unwrap());
+        std::thread::spawn(move || {
+            for s in l.incoming() {
+                let Ok(mut s) = s else { continue };
+                seen_by.fetch_add(1, Ordering::SeqCst);
+                let mut b = [0u8; 2048];
+                let mut seen = Vec::new();
+                while !seen.windows(4).any(|w| w == b"\r\n\r\n") {
+                    match s.read(&mut b) {
+                        Ok(0) | Err(_) => break,
+                        Ok(n) => seen.extend_from_slice(&b[..n]),
+                    }
+                }
+                let line = String::from_utf8_lossy(&seen);
+                let (status, body) = if line.contains("/utxo") {
+                    (400, "Too many unspent transaction outputs".to_string())
+                } else if line.contains("/txs") {
+                    (200, txs.clone())
+                } else {
+                    (200, r#"{"spent":false}"#.to_string())
+                };
+                let _ = write!(
+                    s,
+                    "HTTP/1.1 {status} X\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}",
+                    body.len()
+                );
+            }
+        });
+        (at, count)
+    }
+
+    /// Final review of 1.0.67, 1: an address someone paid hundreds of times, on a server that
+    /// refuses its list of unspent outputs. `unspent` then looks at every output, one request
+    /// each; `unspent_within` asks once and says it cannot read the address.
+    #[test]
+    fn a_dusted_address_costs_one_request_within_a_budget() {
+        use std::sync::atomic::Ordering;
+        let address = crate::deposit::address(&[3; 64], 2, Network::Regtest);
+        let (at, count) = dusted(&address, 300);
+        let e = Esplora::with_stand_ins(&at, &[]).unwrap();
+        assert_eq!(e.unspent(&address).unwrap().len(), 300);
+        assert!(
+            count.load(Ordering::SeqCst) > 300,
+            "the fallback: one request an output"
+        );
+        count.store(0, Ordering::SeqCst);
+        let mut budget = 10;
+        assert_eq!(e.unspent_within(&address, &mut budget).unwrap(), None);
+        assert_eq!((count.load(Ordering::SeqCst), budget), (1, 9));
+        let mut none = 0;
+        assert!(e.unspent_within(&address, &mut none).is_err());
+        assert_eq!(count.load(Ordering::SeqCst), 1);
+        // A server that does not answer at all is no answer, not an unreadable address.
+        let away = Esplora::with_stand_ins(&nobody(), &[]).unwrap();
+        assert!(away.unspent_within(&address, &mut budget).is_err());
+    }
+
+    /// The same bound for a server that lists outputs (Bitcoin Core): more outputs than the
+    /// budget leaves are not looked at one by one.
+    #[test]
+    fn a_listing_server_looks_at_no_more_outputs_than_the_budget() {
+        use std::cell::Cell;
+        struct Many(usize, Cell<usize>);
+        impl BtcChain for Many {
+            fn tip(&self) -> Result<u32> {
+                Ok(1)
+            }
+            fn outputs(&self, _: &Address) -> Result<Vec<Utxo>> {
+                self.1.set(self.1.get() + 1);
+                Ok((0..self.0)
+                    .map(|i| Utxo {
+                        outpoint: OutPoint::new(
+                            Txid::from_str(&"11".repeat(32)).unwrap(),
+                            i as u32,
+                        ),
+                        value: Amount::from_sat(546),
+                        height: Some(1),
+                    })
+                    .collect())
+            }
+            fn is_spent(&self, _: &OutPoint) -> Result<bool> {
+                self.1.set(self.1.get() + 1);
+                Ok(false)
+            }
+            fn spender(&self, _: &OutPoint, _: u32) -> Result<Option<Transaction>> {
+                Ok(None)
+            }
+            fn broadcast(&self, _: &Transaction) -> Result<Txid> {
+                bail!("no")
+            }
+            fn fee_rate(&self) -> Result<FeeRate> {
+                Ok(FeeRate::from_sat_per_vb(1).unwrap())
+            }
+        }
+        let address = crate::deposit::address(&[3; 64], 2, Network::Regtest);
+        let busy = Many(3_000, Cell::new(0));
+        let mut budget = 20;
+        assert_eq!(busy.unspent_within(&address, &mut budget).unwrap(), None);
+        assert_eq!(busy.1.get(), 1);
+        let few = Many(3, Cell::new(0));
+        let mut budget = 20;
+        assert_eq!(
+            few.unspent_within(&address, &mut budget)
+                .unwrap()
+                .unwrap()
+                .len(),
+            3
+        );
+        assert_eq!((few.1.get(), budget), (4, 16));
     }
 
     /// An address on this computer where nothing listens.

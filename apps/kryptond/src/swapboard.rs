@@ -20,10 +20,11 @@ use krypton_core::consensus::StateView;
 use krypton_core::lock::LockMode;
 use krypton_core::types::Transaction;
 use krypton_swap::board::{self, Backing, CoinOffer, CoinTrade, Envelope, Offer, Side, Trade};
+use krypton_swap::price::{self, BookOffer};
 use parking_lot::Mutex;
 use serde::Deserialize;
 use serde_json::{Value, json};
-use std::collections::{HashMap, HashSet, VecDeque};
+use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::net::IpAddr;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -55,6 +56,7 @@ const MAX_MESSAGE_BYTES_A_DAY_EACH: u64 = 16 * 1024 * 1024;
 const OFFERS_TTL: Duration = Duration::from_secs(2);
 const MARKET_TTL: Duration = Duration::from_secs(3);
 const HISTORY_TTL: Duration = Duration::from_secs(10);
+const INPUTS_TTL: Duration = Duration::from_secs(10);
 /// The most completed swaps one history page holds.
 const HISTORY_PAGE_MAX: usize = 200;
 /// Pages are found by walking from the newest swap: deeper than this, ask with `since`.
@@ -69,6 +71,15 @@ const PENDING_IDLE_SECS: u64 = 30 * 60;
 const ONLINE_SECS: u64 = 120;
 /// Offers of makers not seen for this long stop counting for the price.
 const PRICED_SECS: u64 = 600;
+/// A taken offer counts for the price at most this long after its take, unless its swap's
+/// bitcoin is paid first (then it no longer counts at all), and only while its coins are
+/// found and back no other counted offer. A take costs the taker nothing and holds an
+/// honest offer for about five hours when it is never paid, so a shorter time would let
+/// fake takes take honest offers off the price again. A maker that marks its own offer
+/// taken gains nothing by it: its coins are looked up as an open offer's are, its reports
+/// do not lengthen the time, and an offer nobody can take counts no more than one whose
+/// maker refuses every take.
+const PENDING_PRICED_SECS: u64 = 6 * 3600;
 /// Offers of makers not seen for this long are removed. Until then an offline maker's
 /// offer stays listed (greyed out, not takeable), so an offer for a week or a year
 /// survives a computer that sleeps at night.
@@ -84,6 +95,9 @@ const RULES: u32 = 3;
 const RULES_READ: u32 = 2;
 /// The notes behind the sell offers are looked up on the chain at most this often.
 const BACKING_CHECK_SECS: u64 = 10;
+/// Hours of the funded book kept: the price is rebuilt over a week, and so is the price
+/// of a day ago.
+const BOOK_HOURS: u64 = price::BOOK_HOURS;
 /// The longest proof of funds a board reads (hex): a transfer is about 100 KB.
 const MAX_RESERVE_HEX: usize = 2 * krypton_core::params::MAX_TX_BYTES_V1;
 
@@ -163,6 +177,34 @@ struct Inner {
     hist_touch: HashSet<String>,
     /// Swaps whose Bitcoin transactions are not yet written to the history.
     hist_btc: HashSet<String>,
+    /// When each open offer was listed (a moved offer is listed anew). Offers read from a
+    /// file without it count from when the board read them.
+    listed: HashMap<String, u64>,
+    /// The funded book of each hour (by hour number), as the price reads it
+    /// (`krypton_swap::price::counted`): kept for [`BOOK_HOURS`], on disk with the board.
+    book: BTreeMap<u64, Vec<BookOffer>>,
+    /// When the board was read from its files (0: never).
+    loaded_at: u64,
+    /// Taken offers whose coins the board no longer finds (a sell offer's notes spent, a
+    /// buy offer's deposit missed): they no longer count for the price.
+    funds_gone: HashSet<String>,
+    /// When each buy offer's deposit was last found by a look that answered. An offer
+    /// counts for the price only while that was less than [`DEPOSIT_FRESH_SECS`] ago: a
+    /// deposit that cannot be looked up is not taken for there.
+    deposit_ok: HashMap<String, u64>,
+    /// Where the counted offers' turn at the front of the next round of lookups starts.
+    counted_cursor: usize,
+}
+
+/// What a look at the Bitcoin chain said about a deposit: its bitcoin is there; it clearly
+/// is not; the address cannot be read within the lookup's bounds (a server that refuses
+/// it, or too many payments to it); no server answered.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Look {
+    There,
+    Missing,
+    Unreadable,
+    NoAnswer,
 }
 
 /// What the Bitcoin chain holds of a completed swap: the payment into its contract
@@ -312,43 +354,91 @@ impl Inner {
         true
     }
 
-    /// The deposits to look up again this round: at most `n` open buy offers (id, deposit
-    /// address, sat), taking up where the last round stopped, so that every deposit has
+    /// The deposits to look up again this round at `t`: at most `n` buy offers (id, deposit
+    /// address, sat, whether the price counts it). The ones the price counts come first,
+    /// every round: coins moved away from a counted offer must not count twice while the
+    /// others take their turns. They take turns at the front too (an id is anyone's
+    /// choice), and the rest take up where the last round stopped, so that every deposit has
     /// its turn however many there are.
-    fn next_deposits(&mut self, n: usize) -> Vec<(String, String, u64)> {
+    fn next_deposits(&mut self, n: usize, t: u64) -> Vec<(String, String, u64, bool)> {
+        // Open buy offers, and taken ones the price still reads.
         let mut all: Vec<(String, String, u64)> = self
             .deposits
             .iter()
-            .filter_map(|(id, a)| self.offers.get(id).map(|o| (id.clone(), a.clone(), o.sats)))
+            .filter_map(|(id, a)| {
+                let o = self.offers.get(id).or_else(|| {
+                    self.pending
+                        .get(id)
+                        .filter(|_| !self.funded.contains(id) && !self.funds_gone.contains(id))
+                        .map(|x| &x.0)
+                })?;
+                Some((id.clone(), a.clone(), o.sats))
+            })
             .collect();
         all.sort();
-        if all.len() <= n {
-            self.deposit_cursor = 0;
-            return all;
+        let counted: HashSet<String> = self
+            .counted_book(t)
+            .into_iter()
+            .filter(|x| x.1.side == Side::BuyGnr)
+            .map(|x| x.0)
+            .collect();
+        let (mut first, rest): (Vec<_>, Vec<_>) =
+            all.into_iter().partition(|x| counted.contains(&x.0));
+        if !first.is_empty() {
+            let k = self.counted_cursor % first.len();
+            first.rotate_left(k);
+            self.counted_cursor = k + 1;
         }
-        let from = self.deposit_cursor % all.len();
-        self.deposit_cursor = (from + n) % all.len();
-        all.iter().cycle().skip(from).take(n).cloned().collect()
+        first.truncate(n);
+        let room = n - first.len();
+        let mark = |v: Vec<(String, String, u64)>, c: bool| {
+            v.into_iter()
+                .map(move |(id, a, s)| (id, a, s, c))
+                .collect::<Vec<_>>()
+        };
+        let mut out = mark(first, true);
+        if rest.len() <= room {
+            self.deposit_cursor = 0;
+            out.extend(mark(rest, false));
+            return out;
+        }
+        let from = self.deposit_cursor % rest.len();
+        self.deposit_cursor = (from + room) % rest.len();
+        out.extend(mark(
+            rest.iter().cycle().skip(from).take(room).cloned().collect(),
+            false,
+        ));
+        out
     }
 
-    /// Takes in what a later look at the Bitcoin chain said about the deposit at `address`
-    /// behind the buy offer `id`: `Some(true)` it is there, `Some(false)` it clearly is
-    /// not, `None` the server did not answer. An offer whose bitcoin was clearly not there
-    /// [`DEPOSIT_MISSES`] times in a row is taken down. Says whether the board changed.
-    fn deposit_seen(&mut self, id: &str, address: &str, there: Option<bool>) -> bool {
-        // The offer may have been taken, cancelled or listed anew while the lookup ran.
-        if !self.offers.contains_key(id)
-            || self.deposits.get(id).map(String::as_str) != Some(address)
-        {
+    /// Takes in what a look at the Bitcoin chain at `t` said about the deposit at `address`
+    /// behind the buy offer `id` ([`Look`]). An offer whose bitcoin was clearly not there
+    /// [`DEPOSIT_MISSES`] times in a row is taken down; one whose address cannot be read
+    /// stays, but no longer counts for the price. Says whether the board changed.
+    fn deposit_seen(&mut self, id: &str, address: &str, look: Look, t: u64) -> bool {
+        if self.deposits.get(id).map(String::as_str) != Some(address) {
             return false;
         }
-        match there {
-            None => false,
-            Some(true) => {
+        if look == Look::There {
+            self.deposit_ok.insert(id.to_string(), t);
+        } else if look != Look::NoAnswer {
+            self.deposit_ok.remove(id);
+        }
+        // A taken offer: its deposit may be paying the swap, so the offer stays; but once
+        // its bitcoin is not there it no longer counts for the price.
+        if !self.offers.contains_key(id) {
+            if self.pending.contains_key(id) && matches!(look, Look::Missing | Look::Unreadable) {
+                return self.funds_gone.insert(id.to_string());
+            }
+            return false;
+        }
+        match look {
+            Look::NoAnswer | Look::Unreadable => false,
+            Look::There => {
                 self.deposit_misses.remove(id);
                 false
             }
-            Some(false) => {
+            Look::Missing => {
                 let n = self.deposit_misses.entry(id.to_string()).or_insert(0);
                 *n += 1;
                 if *n < DEPOSIT_MISSES {
@@ -449,12 +539,127 @@ impl Inner {
                 if self.deposits.values().any(|x| *x == a) {
                     return Err(DEPOSIT_TAKEN);
                 }
+                // The board found it there just now.
+                self.deposit_ok.insert(o.id.clone(), t);
                 self.deposits.insert(o.id.clone(), a);
             }
         }
         self.seen.insert(o.id.clone(), t);
+        self.listed.insert(o.id.clone(), t);
         self.offers.insert(o.id.clone(), o);
         Ok(())
+    }
+
+    /// The offers the price may read at `t`, each with when it was listed: open, their coins
+    /// proven to the board (a sell offer's GNR, a buy offer's deposit, not missed at its last
+    /// look) and their maker online. A taken offer keeps counting until its swap's bitcoin is
+    /// paid: a take costs the taker nothing, so it must not take an offer off the price. A
+    /// maker counts as online only once it has shown itself since the board was read.
+    fn funded_book(&self, t: u64) -> Vec<(String, BookOffer)> {
+        let fresh = |s: &u64| *s + PRICED_SECS > t && *s > self.loaded_at;
+        let open = self
+            .offers
+            .values()
+            .filter(|o| self.seen.get(&o.id).is_some_and(fresh));
+        // A take is the maker's own word (its cancel secret is all the board asks for), so a
+        // taken offer counts only for [`PENDING_PRICED_SECS`] after it, whatever the maker
+        // reports later, and only while its coins are still found.
+        let taken = self
+            .pending
+            .values()
+            .filter(|(o, at)| {
+                *at + PENDING_PRICED_SECS > t
+                    && !self.funded.contains(&o.id)
+                    && !self.funds_gone.contains(&o.id)
+                    && self
+                        .pending_seen
+                        .get(&o.id)
+                        .is_some_and(|s| *s > self.loaded_at)
+            })
+            .map(|(o, _)| o);
+        // (Listed, id, the offer, what stands behind it.)
+        type Candidate<'a> = (u64, String, BookOffer, Vec<(Side, &'a str)>);
+        let mut v: Vec<Candidate> = open
+            .chain(taken)
+            .filter(|o| o.expires > t)
+            .filter_map(|o| {
+                // What stands behind it: the nullifiers of its notes, or its deposit address.
+                let source: Vec<(Side, &str)> = match o.side {
+                    Side::SellGnr => self
+                        .backing
+                        .get(&o.id)?
+                        .nullifiers
+                        .iter()
+                        .map(|n| (o.side, n.as_str()))
+                        .collect(),
+                    Side::BuyGnr
+                        if !self.deposit_misses.contains_key(&o.id)
+                            && self
+                                .deposit_ok
+                                .get(&o.id)
+                                .is_some_and(|ok| ok + DEPOSIT_FRESH_SECS > t) =>
+                    {
+                        vec![(o.side, self.deposits.get(&o.id)?.as_str())]
+                    }
+                    Side::BuyGnr => return None,
+                };
+                let since = *self.listed.get(&o.id)?;
+                Some((
+                    since,
+                    o.id.clone(),
+                    BookOffer {
+                        side: o.side,
+                        gnr: o.gnr,
+                        sats: o.sats,
+                        since,
+                    },
+                    source,
+                ))
+            })
+            .collect();
+        // One stack of coins backs one counted offer: the one listed first.
+        v.sort_by(|a, b| (a.0, &a.1).cmp(&(b.0, &b.1)));
+        let mut used: HashSet<(Side, &str)> = HashSet::new();
+        let mut out: Vec<(String, BookOffer)> = Vec::new();
+        for (_, id, o, source) in v {
+            if source.iter().any(|s| used.contains(s)) {
+                continue;
+            }
+            used.extend(source);
+            out.push((id, o));
+        }
+        out.sort_by(|a, b| a.0.cmp(&b.0));
+        out
+    }
+
+    /// The offers that count for the price at `t` (`price::counted`), with their ids.
+    fn counted_book(&self, t: u64) -> Vec<(String, BookOffer)> {
+        let all = self.funded_book(t);
+        let offers: Vec<BookOffer> = all.iter().map(|x| x.1.clone()).collect();
+        let mut left: Vec<&(String, BookOffer)> = all.iter().collect();
+        price::counted(&offers, t)
+            .into_iter()
+            .filter_map(|o| {
+                let k = left.iter().position(|x| x.1 == o)?;
+                Some(left.swap_remove(k).clone())
+            })
+            .collect()
+    }
+
+    /// Records the funded book of the hour of `t`, once: what the offers of the board said
+    /// at its start. Says whether it was recorded.
+    fn sample_book(&mut self, t: u64) -> bool {
+        let hour = t / 3600;
+        // Just after the board was read, makers have not shown themselves yet: the hour is
+        // recorded later, or reads the last one recorded.
+        if self.book.contains_key(&hour) || t < self.loaded_at.saturating_add(PRICED_SECS) {
+            return false;
+        }
+        let offers: Vec<BookOffer> = self.funded_book(t).into_iter().map(|x| x.1).collect();
+        self.book.insert(hour, price::counted(&offers, hour * 3600));
+        let keep = hour.saturating_sub(BOOK_HOURS);
+        self.book.retain(|h, _| (keep..=hour).contains(h));
+        true
     }
 
     /// Whether an offer or swap on the board already has the code of offer id `id`.
@@ -483,6 +688,9 @@ impl Inner {
     /// Takes a bitcoin offer, or its swap in progress, off the board and frees its coins.
     fn take_down(&mut self, id: &str) {
         self.lister.remove(id);
+        self.listed.remove(id);
+        self.funds_gone.remove(id);
+        self.deposit_ok.remove(id);
         self.offers.remove(id);
         self.pending.remove(id);
         self.backing.remove(id);
@@ -511,6 +719,7 @@ pub struct Board {
     generation: AtomicU64,
     offers_snap: Mutex<Option<Snap>>,
     market_snap: Mutex<Option<Snap>>,
+    inputs_snap: Mutex<Option<Snap>>,
     summary_snap: Mutex<Option<Snap>>,
     history: std::sync::OnceLock<crate::history::History>,
     /// The all-time median price (it reads the whole history): (swaps then, when, median).
@@ -618,6 +827,9 @@ impl Board {
         i.deposits
             .retain(|id, _| offers.contains_key(id) || pending.contains_key(id));
         i.deposit_misses.retain(|id, _| offers.contains_key(id));
+        i.funds_gone.retain(|id| pending.contains_key(id));
+        i.deposit_ok
+            .retain(|id, _| offers.contains_key(id) || pending.contains_key(id));
         // Kept while a part of the offer runs: the part is checked against it.
         i.auto
             .retain(|id, _| offers.contains_key(id) || pending.contains_key(id));
@@ -644,6 +856,9 @@ impl Board {
         i.message_bytes = bytes;
         let listed = &i.offers;
         i.lister.retain(|id, _| listed.contains_key(id));
+        let pending = &i.pending;
+        i.listed
+            .retain(|id, _| listed.contains_key(id) || pending.contains_key(id));
         let day = t - t % 86_400;
         i.sent.retain(|_, (d, _)| *d == day);
         i.sent_to.retain(|_, (d, _)| *d == day);
@@ -688,6 +903,7 @@ impl Board {
         let Some(p) = self.path.lock().clone() else {
             return;
         };
+        i.loaded_at = now();
         if let Some(t) = read_json::<Vec<(Trade, u64)>>(&p) {
             i.trades = t;
         }
@@ -718,6 +934,8 @@ impl Board {
                 i.backing = s.backing.into_iter().collect();
                 i.deposits = s.deposits.into_iter().collect();
                 i.auto = s.auto.into_iter().collect();
+                // A deposit missed at its last look stays missed across a restart.
+                i.deposit_misses = s.deposit_misses.into_iter().collect();
             }
             i.part = s
                 .part
@@ -732,20 +950,38 @@ impl Board {
                 .into_iter()
                 .map(|o| (o.id.clone(), o))
                 .collect();
-            // After a restart every maker gets the usual grace to show it is still online.
-            let t = now();
+            // After a restart every maker gets the usual grace to show it is still online
+            // (from the moment the board was read: the price counts only later shows).
+            let t = i.loaded_at;
             i.seen = i
                 .offers
                 .keys()
                 .chain(i.coin_offers.keys())
                 .map(|id| (id.clone(), t))
                 .collect();
+            i.funds_gone = s.funds_gone.into_iter().collect();
+            // As much as the price reads and wallets accept, whatever the file holds (hours
+            // ahead of a clock that went back would stand for those hours).
+            let mut book = price::Book {
+                samples: s.book.into_iter().collect(),
+                live: Vec::new(),
+            };
+            price::trim_book(&mut book, t);
+            i.book = book.samples;
             i.pending = s
                 .pending
                 .into_iter()
                 .map(|(o, at)| (o.id.clone(), (o, at)))
                 .collect();
             i.pending_seen = i.pending.keys().map(|id| (id.clone(), t)).collect();
+            // Taken offers keep when they were listed too.
+            let mut listed: HashMap<String, u64> = s.listed.into_iter().collect();
+            i.listed = i
+                .offers
+                .keys()
+                .chain(i.pending.keys())
+                .map(|id| (id.clone(), listed.remove(id).unwrap_or(t).min(t)))
+                .collect();
             i.inbox = s
                 .inbox
                 .into_iter()
@@ -900,6 +1136,15 @@ impl Board {
     /// it; turning it into JSON and writing it happen after.
     pub fn flush(&self) {
         let _one = self.flushing.lock();
+        // The funded book is recorded every hour, whether or not anyone asks for the price
+        // (never before the board is read: an empty hour would stand for it).
+        if self.path.lock().is_some() {
+            let mut i = self.inner.lock();
+            self.load(&mut i);
+            if i.sample_book(now()) {
+                self.save_board(&i);
+            }
+        }
         self.flush_history();
         let Some(p) = self.path.lock().clone() else {
             return;
@@ -1024,6 +1269,12 @@ impl Board {
                 .map(|(k, v)| (k.clone(), v.clone()))
                 .collect(),
             auto: i.auto.iter().map(|(k, v)| (k.clone(), v.clone())).collect(),
+            deposit_misses: i
+                .deposit_misses
+                .iter()
+                .map(|(k, v)| (k.clone(), *v))
+                .collect(),
+            funds_gone: i.funds_gone.iter().cloned().collect(),
             part: i
                 .part
                 .iter()
@@ -1034,6 +1285,8 @@ impl Board {
                 .iter()
                 .map(|(k, v)| (k.clone(), v.clone()))
                 .collect(),
+            listed: i.listed.iter().map(|(k, v)| (k.clone(), *v)).collect(),
+            book: i.book.iter().map(|(h, v)| (*h, v.clone())).collect(),
         }
     }
 }
@@ -1055,11 +1308,20 @@ struct Saved {
     #[serde(default)]
     deposits: Vec<(String, String)>,
     #[serde(default)]
+    deposit_misses: Vec<(String, u8)>,
+    #[serde(default)]
+    funds_gone: Vec<String>,
+    #[serde(default)]
     auto: Vec<(String, board::Auto)>,
     #[serde(default)]
     part: Vec<(String, u64, u64)>,
     #[serde(default)]
     promises: Vec<(String, Vec<Promised>)>,
+    /// When each open offer was listed, and the funded book of each hour (1.0.67).
+    #[serde(default)]
+    listed: Vec<(String, u64)>,
+    #[serde(default)]
+    book: Vec<(u64, Vec<BookOffer>)>,
 }
 
 fn hash32(s: &str) -> Option<Hash32> {
@@ -1114,21 +1376,28 @@ fn drop_unbacked(node: &Node, i: &mut Inner, t: u64) {
     let Ok(v) = node.chain.view() else {
         return;
     };
-    // Open offers only: the note behind a swap in progress is spent by that swap's lock.
-    let gone: Vec<String> = i
+    let (gone, spent): (Vec<String>, Vec<String>) = i
         .backing
         .iter()
-        .filter(|(id, _)| i.offers.contains_key(*id))
+        .filter(|(id, _)| {
+            i.offers.contains_key(*id)
+                || (i.pending.contains_key(*id)
+                    && !i.funded.contains(*id)
+                    && !i.funds_gone.contains(*id))
+        })
         .filter(|(_, b)| matches!(backed_in(&v, b), Backed::No(_)))
         .map(|(id, _)| id.clone())
-        .collect();
+        .partition(|id| i.offers.contains_key(id));
     drop(v);
-    if gone.is_empty() {
+    if gone.is_empty() && spent.is_empty() {
         return;
     }
     for id in &gone {
         i.take_down(id);
     }
+    // A taken offer's note is spent by its swap's lock, or by anything else: the swap
+    // goes on, but the offer no longer counts for the price.
+    i.funds_gone.extend(spent);
     node.board.save_board(i);
 }
 
@@ -1325,6 +1594,8 @@ fn offers_body(node: &Arc<Node>) -> Vec<u8> {
             let seen = i.seen.get(&o.id).copied().unwrap_or(0);
             x["online"] = json!(seen + ONLINE_SECS > t);
             x["seen"] = json!(seen);
+            // Since when it has stood (1.0.67): the market price counts it after an hour.
+            x["listed"] = json!(i.listed.get(&o.id));
             // The seller's GNR was proven to be there, and has not moved since.
             x["backed"] = json!(i.backing.contains_key(&o.id));
             // The buyer's bitcoin was found at a deposit address of the buyer's wallet.
@@ -1344,7 +1615,9 @@ fn offers_body(node: &Arc<Node>) -> Vec<u8> {
         .values()
         .map(|(o, at)| {
             let (g, s) = i.part.get(&o.id).copied().unwrap_or((o.gnr, o.sats));
-            json!({"id": o.id, "side": o.side, "gnr": g, "sats": s, "since": at, "funded": i.funded.contains(&o.id), "part": i.part.contains_key(&o.id)})
+            // `listed`: since when the offer stood before it was taken (1.0.67); the price
+            // may still count it a while.
+            json!({"id": o.id, "side": o.side, "gnr": g, "sats": s, "since": at, "funded": i.funded.contains(&o.id), "part": i.part.contains_key(&o.id), "listed": i.listed.get(&o.id)})
         })
         .collect();
     p.sort_by_key(|x| std::cmp::Reverse(x["since"].as_u64()));
@@ -1570,14 +1843,22 @@ pub async fn post_offer(
         let need = o.sats;
         let looked = tokio::time::timeout(
             Duration::from_secs(DEPOSIT_LOOKUP_SECS),
-            tokio::task::spawn_blocking(move || deposit_at(&api, &address, need)),
+            tokio::task::spawn_blocking(move || {
+                let mut budget = DEPOSIT_LOOKUP_REQUESTS;
+                deposit_at(&api, &address, need, &mut budget)
+            }),
         )
         .await;
         match looked {
-            Ok(Ok(Ok(true))) => Some(known),
-            Ok(Ok(Ok(false))) => {
+            Ok(Ok(Look::There)) => Some(known),
+            Ok(Ok(Look::Missing)) => {
                 return bad(
                     "the bitcoin of this offer is not at its deposit address, confirmed and unspent",
+                );
+            }
+            Ok(Ok(Look::Unreadable)) => {
+                return bad(
+                    "the deposit address of this offer has more payments than the board reads; publish it with a new deposit",
                 );
             }
             _ => {
@@ -1638,14 +1919,24 @@ fn covered(coins: &[krypton_swap::btc::Utxo], need: u64) -> bool {
         >= need
 }
 
-/// Whether confirmed, unspent outputs worth at least `need` sat pay `address`.
+/// Whether confirmed, unspent outputs worth at least `need` sat pay `address`, in at most
+/// `*budget` requests to the Bitcoin server (counted down). Anyone can pay to a deposit
+/// address, so it is never read by looking at its outputs one by one beyond that.
 fn deposit_at(
     api: &str,
     address: &krypton_swap::bitcoin::Address,
     need: u64,
-) -> anyhow::Result<bool> {
-    let btc = krypton_swap::btc::connect(api)?;
-    Ok(covered(&btc.unspent(address)?, need))
+    budget: &mut usize,
+) -> Look {
+    let Ok(btc) = krypton_swap::btc::connect(api) else {
+        return Look::NoAnswer;
+    };
+    match btc.unspent_within(address, budget) {
+        Ok(Some(v)) if covered(&v, need) => Look::There,
+        Ok(Some(_)) => Look::Missing,
+        Ok(None) => Look::Unreadable,
+        Err(_) => Look::NoAnswer,
+    }
 }
 
 /// How often deposits behind open buy offers are looked up again, how many each time
@@ -1654,6 +1945,44 @@ fn deposit_at(
 const DEPOSIT_CHECK_SECS: u64 = 120;
 const DEPOSIT_CHECK_BATCH: usize = 60;
 const DEPOSIT_MISSES: u8 = 2;
+/// The most requests to the Bitcoin server one look at a deposit costs (a deposit has an
+/// output or a few), and one round of looks in all.
+const DEPOSIT_LOOKUP_REQUESTS: usize = 8;
+const DEPOSIT_ROUND_REQUESTS: usize = 2 * DEPOSIT_CHECK_BATCH;
+/// A buy offer counts for the price only while its deposit was found by a look that
+/// answered less than this long ago: about two rounds.
+const DEPOSIT_FRESH_SECS: u64 = 2 * DEPOSIT_CHECK_SECS + 60;
+
+/// One round of looks at deposits (`next_deposits`), each by `look(address, sat, budget)`
+/// within [`DEPOSIT_LOOKUP_REQUESTS`], all within [`DEPOSIT_ROUND_REQUESTS`]. Only a clear
+/// "not there" counts against an offer, never a failed lookup. A server that fails three
+/// times running is left alone for the rest of the round, but the offers the price counts
+/// are always asked about: a deposit that is never found stops counting.
+fn look_up_round(
+    list: Vec<(String, String, u64, bool)>,
+    look: &mut dyn FnMut(&str, u64, &mut usize) -> Look,
+) -> Vec<(String, String, Look)> {
+    let (mut left, mut failed) = (DEPOSIT_ROUND_REQUESTS, 0);
+    list.into_iter()
+        .map(|(id, a, need, counted)| {
+            let r = if left == 0 || (failed >= 3 && !counted) {
+                Look::NoAnswer
+            } else {
+                let mut budget = DEPOSIT_LOOKUP_REQUESTS.min(left);
+                let before = budget;
+                let r = look(&a, need, &mut budget);
+                left -= before - budget;
+                if r == Look::NoAnswer {
+                    failed += 1;
+                } else {
+                    failed = 0;
+                }
+                r
+            };
+            (id, a, r)
+        })
+        .collect()
+}
 
 /// Looks the deposits of open buy offers up again and takes down the offers whose bitcoin
 /// has moved: a buy offer says its bitcoin is there, and this keeps it true. The lookups
@@ -1673,7 +2002,7 @@ fn recheck_deposits(node: &Arc<Node>) {
             return;
         }
         i.deposits_checked = t;
-        i.next_deposits(DEPOSIT_CHECK_BATCH)
+        i.next_deposits(DEPOSIT_CHECK_BATCH, t)
     };
     // One round at a time: a Bitcoin server that answers slowly does not gather rounds.
     static RECHECKING: AtomicBool = AtomicBool::new(false);
@@ -1690,33 +2019,17 @@ fn recheck_deposits(node: &Arc<Node>) {
     tokio::task::spawn_blocking(move || {
         use std::str::FromStr;
         let _done = Done;
-        // Only a clear "not there" counts against an offer, never a failed lookup. A
-        // server that fails three times running is left alone for the rest of the round.
-        let mut failed = 0;
-        let seen: Vec<(String, String, Option<bool>)> = list
-            .into_iter()
-            .map(|(id, a, need)| {
-                let there = (failed < 3)
-                    .then(|| krypton_swap::bitcoin::Address::from_str(&a).ok())
-                    .flatten()
-                    .map(|x| x.assume_checked())
-                    .and_then(|x| match deposit_at(&api, &x, need) {
-                        Ok(v) => {
-                            failed = 0;
-                            Some(v)
-                        }
-                        Err(_) => {
-                            failed += 1;
-                            None
-                        }
-                    });
-                (id, a, there)
-            })
-            .collect();
+        let seen = look_up_round(list, &mut |a, need, budget| {
+            krypton_swap::bitcoin::Address::from_str(a)
+                .ok()
+                .map(|x| x.assume_checked())
+                .map_or(Look::Unreadable, |x| deposit_at(&api, &x, need, budget))
+        });
+        let t = now();
         let mut i = node.board.inner.lock();
         let mut changed = false;
-        for (id, a, there) in &seen {
-            changed |= i.deposit_seen(id, a, *there);
+        for (id, a, look) in &seen {
+            changed |= i.deposit_seen(id, a, *look, t);
         }
         if changed {
             node.board.save_board(&i);
@@ -2073,32 +2386,86 @@ pub async fn post_trade(State(node): S, Json(p): Json<TradePost>) -> Response {
     }
 }
 
-/// The price assessment, computed again at most once a minute or when the swaps or their
-/// verification change (it rebuilds a week of prices hour by hour).
-struct PriceCache(parking_lot::Mutex<Option<(usize, usize, u64, krypton_swap::price::Assessment)>>);
+/// A price assessment with what it read of the book: the recorded hours and the offers
+/// that counted at `at` (with their ids), exactly as `/v1/swap/price-inputs` publishes them.
+struct Priced {
+    key: PriceKey,
+    at: u64,
+    book: price::Book,
+    ids: Vec<String>,
+    a: price::Assessment3,
+}
+
+/// What the price at `t` is computed from, as one key: a digest of every swap and of what
+/// was found of its bitcoin (in any order), the minute, and the recorded hours. Counts
+/// alone would not do: one swap found paid and another disputed in the same minute leave
+/// them as they were.
+type PriceKey = (u64, u64, usize, Option<u64>);
+
+fn price_key(i: &Inner, verified: &HashMap<String, u64>, t: u64) -> PriceKey {
+    use std::hash::{DefaultHasher, Hash, Hasher};
+    let one = |x: &dyn Fn(&mut DefaultHasher)| {
+        let mut h = DefaultHasher::new();
+        x(&mut h);
+        h.finish()
+    };
+    let swaps = i.trades.iter().fold(0u64, |a, (x, at)| {
+        a.wrapping_add(one(&|h| (0u8, &x.hash, at, x.gnr, x.sats).hash(h)))
+    });
+    let paid = verified.iter().fold(0u64, |a, (k, v)| {
+        a.wrapping_add(one(&|h| (1u8, k, v).hash(h)))
+    });
+    (
+        swaps.wrapping_add(paid),
+        t / 60,
+        i.book.len(),
+        i.book.keys().next_back().copied(),
+    )
+}
+
+/// The price assessment, computed again at most once a minute or when the swaps, their
+/// verification or the recorded book change (it rebuilds a week of prices hour by hour).
+struct PriceCache(parking_lot::Mutex<Option<Arc<Priced>>>);
 static PRICE_CACHE: PriceCache = PriceCache(parking_lot::Mutex::new(None));
 
 impl PriceCache {
-    fn with_cache(
-        &self,
-        i: &Inner,
-        verified: &HashMap<String, u64>,
-        t: u64,
-    ) -> krypton_swap::price::Assessment {
-        let key = (i.trades.len(), verified.len(), t / 60);
+    fn with_cache(&self, i: &Inner, verified: &HashMap<String, u64>, t: u64) -> Arc<Priced> {
+        let key = price_key(i, verified, t);
         let mut c = self.0.lock();
-        if let Some((n, v, m, a)) = c.as_ref()
-            && (*n, *v, *m) == key
+        if let Some(p) = c.as_ref()
+            && p.key == key
         {
-            return a.clone();
+            return p.clone();
         }
-        let a = krypton_swap::price::assess(&board::price_swaps(&i.trades, verified), t);
-        *c = Some((key.0, key.1, key.2, a.clone()));
-        a
+        let p = Arc::new(Priced::of(i, verified, t, key));
+        *c = Some(p.clone());
+        p
+    }
+}
+
+impl Priced {
+    fn of(i: &Inner, verified: &HashMap<String, u64>, t: u64, key: PriceKey) -> Priced {
+        let (mut ids, live): (Vec<String>, Vec<BookOffer>) = i.counted_book(t).into_iter().unzip();
+        let mut book = price::Book {
+            samples: i.book.clone(),
+            live,
+        };
+        // Published as it is read: never more than wallets accept (`price::trim_book`).
+        price::trim_book(&mut book, t);
+        ids.truncate(book.live.len());
+        let a = price::assess3(&board::price_swaps(&i.trades, verified), &book, t);
+        Priced {
+            key,
+            at: t,
+            book,
+            ids,
+            a,
+        }
     }
 }
 
 /// The market now. Only offers that can be taken count: their maker was online lately.
+/// The price reads the funded book as recorded hour by hour (`Inner::sample_book`).
 fn current_market(i: &Inner, t: u64) -> board::Market {
     let offers: Vec<Offer> = i
         .offers
@@ -2122,8 +2489,66 @@ fn current_market(i: &Inner, t: u64) -> board::Market {
         })
         .collect();
     let verified = i.verified();
-    let a = PRICE_CACHE.with_cache(i, &verified, t);
-    board::market_with(&i.trades, &verified, &offers, &pending, t, &a)
+    let p = PRICE_CACHE.with_cache(i, &verified, t);
+    board::market_with(&i.trades, &verified, &offers, &pending, t, &p.a)
+}
+
+/// Everything the published price was computed from besides the swaps (which are in the
+/// history): the funded book of each recorded hour and the offers that counted at the
+/// moment (`GET /v1/swap/price-inputs`, 1.0.67). A wallet computes the price again from
+/// them (`verifymarketprice`) and finds each counted offer of the moment on the board.
+pub async fn price_inputs(State(node): S) -> Response {
+    off_runtime(|| {
+        json_bytes(
+            node.board
+                .snapshot(&node.board.inputs_snap, INPUTS_TTL, || inputs_body(&node)),
+        )
+    })
+}
+
+fn inputs_body(node: &Arc<Node>) -> Vec<u8> {
+    recheck_deposits(node);
+    let mut i = node.board.inner.lock();
+    node.board.load(&mut i);
+    let t = now();
+    Board::expire(&mut i, t);
+    drop_unbacked(node, &mut i, t);
+    if i.sample_book(t) {
+        node.board.save_board(&i);
+    }
+    let verified = i.verified();
+    let p = PRICE_CACHE.with_cache(&i, &verified, t);
+    drop(i);
+    inputs_json(&p)
+}
+
+fn inputs_json(p: &Priced) -> Vec<u8> {
+    let live: Vec<Value> = p
+        .ids
+        .iter()
+        .zip(&p.book.live)
+        .map(|(id, o)| json!({"id": id, "side": o.side, "gnr": o.gnr, "sats": o.sats, "since": o.since}))
+        .collect();
+    let samples: Vec<Value> = p
+        .book
+        .samples
+        .iter()
+        .map(|(h, v)| json!({"hour": h, "offers": v}))
+        .collect();
+    serde_json::to_vec(&json!({
+        "algorithm": price::ALGORITHM_V3,
+        "at": p.at,
+        // Sat per GNR, and exactly: sat per GNR × 10^6, as a decimal string.
+        "price": p.a.price.map(price::to_f64),
+        "price_scaled": p.a.price.map(|x| x.to_string()),
+        "anchor_price": p.a.swaps.price.map(price::to_f64),
+        "target": p.a.target.map(price::to_f64),
+        "quiet": p.a.quiet,
+        "book": p.a.book.as_ref().map(board::BookView::of),
+        "live": live,
+        "samples": samples,
+    }))
+    .unwrap_or_default()
 }
 
 /// What Quick Swap can do right now: the Quick Swap offers whose makers are online and
@@ -2204,10 +2629,16 @@ fn trade_json(i: &Inner, x: &Trade, at: u64, tip: u64) -> Value {
 }
 
 fn market_body(node: &Arc<Node>) -> Vec<u8> {
+    // The coins behind open and taken offers are looked up again, as for the offer list.
+    recheck_deposits(node);
     let mut i = node.board.inner.lock();
     node.board.load(&mut i);
     let t = now();
     Board::expire(&mut i, t);
+    drop_unbacked(node, &mut i, t);
+    if i.sample_book(t) {
+        node.board.save_board(&i);
+    }
     let m = current_market(&i, t);
     let tip = node.chain.tip().height();
     let recent: Vec<_> = i
@@ -3003,33 +3434,36 @@ mod tests {
             i.list(offer("c", Side::BuyGnr), None, at("addr2"), T),
             Ok(())
         );
-        assert!(!i.deposit_seen("b", "addr1", None));
-        assert!(!i.deposit_seen("b", "addr1", Some(false)));
+        assert!(!i.deposit_seen("b", "addr1", Look::NoAnswer, T));
+        assert!(!i.deposit_seen("b", "addr1", Look::Missing, T));
         assert!(i.offers.contains_key("b"), "one miss is not enough");
-        assert!(!i.deposit_seen("b", "addr1", Some(true)));
-        assert!(!i.deposit_seen("b", "addr1", Some(false)));
+        assert!(!i.deposit_seen("b", "addr1", Look::There, T));
+        assert!(!i.deposit_seen("b", "addr1", Look::Missing, T));
         assert!(
             i.offers.contains_key("b"),
             "found in between, the count starts over"
         );
-        assert!(!i.deposit_seen("b", "addr1", None));
-        assert!(i.deposit_seen("b", "addr1", Some(false)));
+        assert!(!i.deposit_seen("b", "addr1", Look::NoAnswer, T));
+        assert!(i.deposit_seen("b", "addr1", Look::Missing, T));
         assert!(!i.offers.contains_key("b") && !i.deposits.contains_key("b"));
         assert!(!i.seen.contains_key("b") && i.deposit_misses.is_empty());
         assert!(i.offers.contains_key("c"), "the other offer is not touched");
         // An answer about a deposit the offer no longer has is not used.
         for _ in 0..3 {
-            assert!(!i.deposit_seen("c", "addr1", Some(false)));
-            assert!(!i.deposit_seen("gone", "addr2", Some(false)));
+            assert!(!i.deposit_seen("c", "addr1", Look::Missing, T));
+            assert!(!i.deposit_seen("gone", "addr2", Look::Missing, T));
         }
         assert!(i.offers.contains_key("c") && i.deposit_misses.is_empty());
-        // A swap in progress is not judged by its deposit: that bitcoin is on its way into
-        // the swap's contract.
+        // A swap in progress is not taken down by its deposit: that bitcoin may be on its
+        // way into the swap's contract. But it no longer counts for the price (third review
+        // of 1.0.67, 1).
         i.start("c", T);
-        for _ in 0..3 {
-            assert!(!i.deposit_seen("c", "addr2", Some(false)));
+        assert!(i.deposit_seen("c", "addr2", Look::Missing, T));
+        for _ in 0..2 {
+            assert!(!i.deposit_seen("c", "addr2", Look::Missing, T));
         }
         assert!(i.pending.contains_key("c") && i.deposits.contains_key("c"));
+        assert!(i.funds_gone.contains("c"));
         // The address that was given up can stand behind a new offer.
         assert_eq!(
             i.list(offer("e", Side::BuyGnr), None, at("addr1"), T),
@@ -3112,19 +3546,26 @@ mod tests {
             let o = offer(&format!("b{n}"), Side::BuyGnr);
             assert_eq!(i.list(o, None, at(&format!("addr{n}")), T), Ok(()));
         }
-        let ids = |v: Vec<(String, String, u64)>| v.into_iter().map(|x| x.0).collect::<Vec<_>>();
-        assert_eq!(ids(i.next_deposits(3)), ["b0", "b1", "b2"]);
-        assert_eq!(ids(i.next_deposits(3)), ["b3", "b4", "b5"]);
-        assert_eq!(ids(i.next_deposits(3)), ["b6", "b0", "b1"]);
-        assert_eq!(ids(i.next_deposits(3)), ["b2", "b3", "b4"]);
+        let ids =
+            |v: Vec<(String, String, u64, bool)>| v.into_iter().map(|x| x.0).collect::<Vec<_>>();
+        assert_eq!(ids(i.next_deposits(3, T)), ["b0", "b1", "b2"]);
+        assert_eq!(ids(i.next_deposits(3, T)), ["b3", "b4", "b5"]);
+        assert_eq!(ids(i.next_deposits(3, T)), ["b6", "b0", "b1"]);
+        assert_eq!(ids(i.next_deposits(3, T)), ["b2", "b3", "b4"]);
         // Few enough: all of them every time, with the address and the amount to find.
-        let all = i.next_deposits(60);
+        let all = i.next_deposits(60, T);
         assert_eq!(all.len(), 7);
-        assert_eq!(all[2], ("b2".to_string(), "addr2".to_string(), 50_000));
-        // Swaps in progress are not looked up.
+        assert_eq!(
+            all[2],
+            ("b2".to_string(), "addr2".to_string(), 50_000, false)
+        );
+        // A swap in progress is looked up while the price may count its offer (third review
+        // of 1.0.67, 1), and no longer once its bitcoin is paid.
         i.start("b0", T);
-        assert_eq!(i.next_deposits(60).len(), 6);
-        assert!(Inner::default().next_deposits(60).is_empty());
+        assert_eq!(i.next_deposits(60, T).len(), 7);
+        i.funded.insert("b0".into());
+        assert_eq!(i.next_deposits(60, T).len(), 6);
+        assert!(Inner::default().next_deposits(60, T).is_empty());
     }
 
     #[test]
@@ -3444,5 +3885,519 @@ mod tests {
         i.take_down("a");
         assert!(i.offers.contains_key("b") && i.seen.contains_key("b"));
         assert!(!i.offers.contains_key("a") && !i.seen.contains_key("a"));
+    }
+
+    fn priced(id: &str, side: Side, sat_per_gnr: u64, sats: u64) -> Offer {
+        Offer {
+            gnr: sats * 100_000_000 / sat_per_gnr,
+            sats,
+            expires: T + 30 * 24 * 3600,
+            ..offer(id, side)
+        }
+    }
+
+    /// The board records the funded book once an hour: the open offers whose coins it has
+    /// proven and whose makers are online, standing for an hour and large enough. A taken
+    /// offer stops counting, a week and a day are kept, and it all survives a restart.
+    #[test]
+    fn the_funded_book_is_recorded_once_an_hour_with_what_counts() {
+        let h0 = (T / 3600 + 1) * 3600;
+        let early = h0 - 2 * 3600;
+        let mut i = Inner::default();
+        let mut put = |o: Offer, b: Option<Backing>, d: Option<String>, at: u64| {
+            i.list(o, b, d, at).unwrap();
+        };
+        put(
+            priced("a", Side::SellGnr, 5_100, 300_000),
+            backing("n1", "d1"),
+            None,
+            early,
+        );
+        put(
+            priced("b", Side::BuyGnr, 4_900, 300_000),
+            None,
+            at("addr1"),
+            early,
+        );
+        // Too young, too small, its maker offline, its deposit not found at the last look.
+        put(
+            priced("c", Side::SellGnr, 2_000, 300_000),
+            backing("n2", "d2"),
+            None,
+            h0 - 1_800,
+        );
+        put(
+            priced("d", Side::SellGnr, 2_000, 99_000),
+            backing("n3", "d3"),
+            None,
+            early,
+        );
+        put(
+            priced("e", Side::BuyGnr, 9_000, 300_000),
+            None,
+            at("addr2"),
+            early,
+        );
+        put(
+            priced("f", Side::BuyGnr, 9_000, 300_000),
+            None,
+            at("addr3"),
+            early,
+        );
+        for id in ["a", "b", "c", "d", "f"] {
+            i.seen.insert(id.into(), h0);
+        }
+        i.deposit_ok.insert("b".into(), h0);
+        i.deposit_misses.insert("f".into(), 1);
+        assert!(i.sample_book(h0 + 60));
+        assert!(!i.sample_book(h0 + 3_000), "once an hour");
+        let s = &i.book[&(h0 / 3600)];
+        assert_eq!(
+            s.iter()
+                .map(|o| (o.side, o.sats, o.since))
+                .collect::<Vec<_>>(),
+            [
+                (Side::SellGnr, 300_000, early),
+                (Side::BuyGnr, 300_000, early)
+            ]
+        );
+        let ids: Vec<String> = i.counted_book(h0 + 60).into_iter().map(|x| x.0).collect();
+        assert_eq!(ids, ["a", "b"]);
+        assert!(price::bounds(s, h0, None).is_some());
+        // Taken (review of 1.0.67, 3): a take costs the taker nothing, so the offer stays on
+        // the book, with its listing time, until its swap's bitcoin is paid. Before, it left
+        // at once, and fake takes kept honest offers off the price.
+        i.start("a", h0 + 3_700);
+        i.pending_seen.insert("a".into(), h0 + 3_700);
+        i.seen.insert("b".into(), h0 + 3_700);
+        i.deposit_ok.insert("b".into(), h0 + 3_700);
+        assert!(i.sample_book(h0 + 3_700));
+        let s1 = &i.book[&(h0 / 3600 + 1)];
+        assert!(
+            s1.iter()
+                .any(|o| o.side == Side::SellGnr && o.since == early)
+        );
+        assert!(price::bounds(s1, h0 + 3_600, None).is_some());
+        assert_eq!(i.listed.get("a"), Some(&early));
+        Board::expire(&mut i, h0 + 3_800);
+        assert_eq!(i.listed.get("a"), Some(&early));
+        // Once the bitcoin is in the swap's contract, it is a real swap: off the book.
+        i.funded.insert("a".into());
+        assert!(i.counted_book(h0 + 3_800).iter().all(|x| x.0 != "a"));
+        i.funded.remove("a");
+        // On disk with the board, and read back as it was.
+        let saved: Saved =
+            serde_json::from_value(serde_json::to_value(Board::saved(&i)).unwrap()).unwrap();
+        assert_eq!(saved.book.len(), 2);
+        assert!(saved.listed.contains(&("b".to_string(), early)));
+        // A week and a day are kept.
+        i.seen.insert("b".into(), h0 + (BOOK_HOURS + 5) * 3600);
+        assert!(i.sample_book(h0 + (BOOK_HOURS + 5) * 3600));
+        assert!(!i.book.contains_key(&(h0 / 3600)));
+        assert_eq!(i.book.len(), 1);
+    }
+
+    /// Third review of 1.0.67, 1: a maker can mark its own offer taken with nothing but its
+    /// cancel secret. Before, the taken offer then counted for twelve hours without its coins
+    /// being looked up again, so one stack of coins, moved from deposit to deposit, backed
+    /// one counted offer after another. Now a taken offer counts at most six hours after its
+    /// take (later reports of its maker change nothing), only while its coins are found
+    /// (looked up every round while it counts), and one deposit or note backs one counted
+    /// offer.
+    #[test]
+    fn a_maker_cannot_count_one_stack_of_coins_twice_by_taking_its_own_offer() {
+        let t0 = T - 3 * 3600;
+        let mut i = Inner::default();
+        i.list(
+            priced("a", Side::BuyGnr, 4_900, 300_000),
+            None,
+            at("d1"),
+            t0,
+        )
+        .unwrap();
+        i.start("a", T);
+        i.pending_seen.insert("a".into(), T);
+        // The coins went to a second deposit, behind a second offer.
+        i.list(
+            priced("b", Side::BuyGnr, 4_900, 300_000),
+            None,
+            at("d2"),
+            t0,
+        )
+        .unwrap();
+        i.seen.insert("b".into(), T);
+        // Both deposits were found by the last round of lookups.
+        i.deposit_ok.insert("a".into(), T);
+        i.deposit_ok.insert("b".into(), T);
+        let ids = |i: &Inner, t: u64| -> Vec<String> {
+            i.funded_book(t).into_iter().map(|x| x.0).collect()
+        };
+        assert_eq!(ids(&i, T + 60), ["a", "b"]);
+        // The taken offer's deposit is looked up again like any other, and once it is not
+        // there the offer no longer counts (the swap itself goes on).
+        assert!(i.next_deposits(10, T).iter().any(|x| x.0 == "a"));
+        assert!(i.deposit_seen("a", "d1", Look::Missing, T));
+        assert_eq!(ids(&i, T + 60), ["b"]);
+        assert!(i.pending.contains_key("a"));
+        assert!(!i.next_deposits(10, T).iter().any(|x| x.0 == "a"));
+        // At most six hours after the take, however often its maker reports in.
+        i.start("b", T);
+        for k in 1..=5 {
+            i.pending_seen.insert("b".into(), T + k * 600);
+        }
+        i.deposit_ok
+            .insert("b".into(), T + PENDING_PRICED_SECS - 60);
+        assert_eq!(ids(&i, T + PENDING_PRICED_SECS - 1), ["b"]);
+        assert!(ids(&i, T + PENDING_PRICED_SECS).is_empty());
+        // One deposit address, or one note, behind two offers (a board file could say so):
+        // only the one listed first counts.
+        let mut j = Inner::default();
+        for (id, since) in [("x", t0 + 10), ("y", t0)] {
+            j.offers
+                .insert(id.into(), priced(id, Side::BuyGnr, 4_900, 300_000));
+            j.deposits.insert(id.into(), "same".into());
+            j.deposit_ok.insert(id.into(), T);
+            j.seen.insert(id.into(), T);
+            j.listed.insert(id.into(), since);
+        }
+        for (id, n) in [("p", "n1"), ("q", "n2")] {
+            j.offers
+                .insert(id.into(), priced(id, Side::SellGnr, 5_100, 300_000));
+            j.backing.insert(id.into(), backing(n, "shared").unwrap());
+            j.seen.insert(id.into(), T);
+            j.listed.insert(id.into(), t0);
+        }
+        assert_eq!(ids(&j, T), ["p", "y"]);
+        // The deposits of offers the price counts are looked up every round, however many
+        // others wait their turn.
+        let mut k = Inner::default();
+        for n in 0..200 {
+            let o = offer(&format!("o{n:03}"), Side::BuyGnr);
+            k.list(o, None, at(&format!("addr{n}")), T).unwrap();
+        }
+        k.list(
+            priced("z", Side::BuyGnr, 4_900, 300_000),
+            None,
+            at("dz"),
+            t0,
+        )
+        .unwrap();
+        k.seen.insert("z".into(), T);
+        k.deposit_ok.insert("z".into(), T);
+        for _ in 0..5 {
+            let round = k.next_deposits(DEPOSIT_CHECK_BATCH, T);
+            assert_eq!(round.len(), DEPOSIT_CHECK_BATCH);
+            assert_eq!(round[0].0, "z");
+        }
+    }
+
+    /// Final review of 1.0.67, 1: a counted buy offer whose deposit lookups keep failing,
+    /// or whose address cannot be read, stops counting for the price (it is not taken down
+    /// for that alone). Before, a lookup that never answered left it counted for good.
+    #[test]
+    fn a_deposit_that_cannot_be_looked_up_stops_counting() {
+        let t0 = T - 3 * 3600;
+        let mut i = Inner::default();
+        i.list(
+            priced("a", Side::BuyGnr, 4_900, 300_000),
+            None,
+            at("d1"),
+            t0,
+        )
+        .unwrap();
+        i.seen.insert("a".into(), T + 3_000);
+        let counted = |i: &Inner, t: u64| i.funded_book(t).iter().any(|x| x.0 == "a");
+        // Found when listed, three hours ago: that is no longer enough.
+        assert!(!counted(&i, T));
+        i.deposit_seen("a", "d1", Look::There, T);
+        assert!(counted(&i, T + 60));
+        // The server stops answering: the offer counts for about two rounds more, then not.
+        for k in 1..10 {
+            i.deposit_seen("a", "d1", Look::NoAnswer, T + k * 120);
+        }
+        assert!(counted(&i, T + DEPOSIT_FRESH_SECS - 1));
+        assert!(!counted(&i, T + DEPOSIT_FRESH_SECS));
+        assert!(i.offers.contains_key("a") && i.deposit_misses.is_empty());
+        // Found again, then an address the server will not read: it stops at once, stays
+        // on the board, and no miss is counted against it.
+        i.deposit_seen("a", "d1", Look::There, T + 2_000);
+        assert!(counted(&i, T + 2_001));
+        assert!(!i.deposit_seen("a", "d1", Look::Unreadable, T + 2_002));
+        assert!(!counted(&i, T + 2_003));
+        assert!(i.offers.contains_key("a") && i.deposit_misses.is_empty());
+    }
+
+    /// Final review of 1.0.67, 1: a round of deposit lookups always asks about the offers the
+    /// price counts, whatever fails before them, takes them in turns (not by id, which anyone
+    /// chooses), and costs at most so many requests in all.
+    #[test]
+    fn a_round_of_lookups_is_bounded_and_never_skips_what_counts() {
+        let list = |counted: usize, others: usize| -> Vec<(String, String, u64, bool)> {
+            (0..counted + others)
+                .map(|k| (format!("o{k}"), format!("a{k}"), 1, k < counted))
+                .collect()
+        };
+        // Every look fails: all 10 counted ones are asked; of the others, none once three
+        // looks in a row have failed. And when three others fail first, the counted ones
+        // after them are asked all the same.
+        let mut asked = 0;
+        let r = look_up_round(list(10, 90), &mut |_, _, b| {
+            asked += 1;
+            *b -= 1;
+            Look::NoAnswer
+        });
+        assert_eq!((asked, r.len()), (10, 100));
+        let mut order: Vec<(String, String, u64, bool)> = list(0, 3);
+        order.extend(list(5, 0));
+        let mut asked = Vec::new();
+        look_up_round(order, &mut |a, _, b| {
+            asked.push(a.to_string());
+            *b -= 1;
+            Look::NoAnswer
+        });
+        assert_eq!(asked.len(), 3 + 5);
+        // Every look costs all it may: the round stops at its budget.
+        let mut asked = 0;
+        let r = look_up_round(list(40, 0), &mut |_, _, b| {
+            asked += 1;
+            *b = 0;
+            Look::Unreadable
+        });
+        assert_eq!(asked, DEPOSIT_ROUND_REQUESTS / DEPOSIT_LOOKUP_REQUESTS);
+        assert!(r.iter().filter(|x| x.2 == Look::NoAnswer).count() > 0);
+        // The counted offers take turns at the front.
+        let mut i = Inner::default();
+        for n in 0..5 {
+            let id = format!("{n}{}", "0".repeat(31));
+            i.list(
+                priced(&id, Side::BuyGnr, 4_900, 300_000),
+                None,
+                at(&id),
+                T - 7_200,
+            )
+            .unwrap();
+            i.seen.insert(id.clone(), T);
+            i.deposit_ok.insert(id, T);
+        }
+        let fronts: Vec<String> = (0..5)
+            .map(|_| i.next_deposits(DEPOSIT_CHECK_BATCH, T)[0].0.clone())
+            .collect();
+        let distinct: HashSet<&String> = fronts.iter().collect();
+        assert_eq!(distinct.len(), 5, "{fronts:?}");
+    }
+
+    /// Final review of 1.0.67, 3: the price is computed again when what it reads changes,
+    /// even if no count does (one swap found paid and another disputed in the same minute).
+    #[test]
+    fn the_price_is_computed_again_when_its_inputs_change() {
+        let mut i = Inner::default();
+        for k in 0..2u8 {
+            i.trades.push((
+                Trade {
+                    network: "devnet".into(),
+                    hash: hex::encode([k; 32]),
+                    gnr: 100_000_000,
+                    sats: 300_000,
+                    nonce: 0,
+                },
+                T,
+            ));
+        }
+        i.paid.insert(hex::encode([0u8; 32]), (300_000, "k".into()));
+        let first = price_key(&i, &i.verified(), T);
+        i.paid.clear();
+        i.paid.insert(hex::encode([1u8; 32]), (300_000, "k".into()));
+        let second = price_key(&i, &i.verified(), T);
+        assert_ne!(first, second);
+        assert_eq!(second, price_key(&i, &i.verified(), T + 59 - T % 60));
+        let cache = PriceCache(parking_lot::Mutex::new(None));
+        let a = cache.with_cache(&i, &i.verified(), T);
+        i.disputed.insert(hex::encode([1u8; 32]));
+        i.paid.insert(hex::encode([0u8; 32]), (300_000, "k".into()));
+        let b = cache.with_cache(&i, &i.verified(), T);
+        assert!(!Arc::ptr_eq(&a, &b), "not the cached one");
+    }
+
+    /// Review of 1.0.67, 6: after a restart a maker counts as online for the price only
+    /// once it has shown itself again (before, every maker did for ten minutes), no hour is
+    /// recorded in the first ten minutes, and a deposit missed at its last look stays missed.
+    #[test]
+    fn a_restart_does_not_count_offline_makers_or_forget_missed_deposits() {
+        let dir = std::env::temp_dir().join(format!("gk-restart-{}-{}", std::process::id(), now()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let t = now();
+        let file = json!({
+            "offers": [priced("a", Side::SellGnr, 5_100, 300_000), priced("b", Side::BuyGnr, 4_900, 300_000)],
+            "inbox": [], "rules": RULES,
+            "backing": [["a", {"nullifiers": ["n1", "d1"], "anchor": "root"}]],
+            "deposits": [["b", "addr1"]],
+            "deposit_misses": [["b", 1]],
+            "listed": [["a", t - 7_200], ["b", t - 7_200], ["c", t - 7_300]],
+            "pending": [[priced("c", Side::BuyGnr, 4_800, 300_000), t - 600]],
+        });
+        std::fs::write(
+            dir.join("swap-board.json"),
+            serde_json::to_vec(&file).unwrap(),
+        )
+        .unwrap();
+        let board = Board::default();
+        board.set_path(dir.join("swap-trades.json"));
+        let mut i = Inner::default();
+        board.load(&mut i);
+        let l = i.loaded_at;
+        assert_eq!(i.offers.len(), 2);
+        assert_eq!(i.deposit_misses.get("b"), Some(&1));
+        // Third review, 3 and 7: every maker's grace is from the moment the board was read,
+        // and a taken offer keeps when it was listed.
+        assert!(i.seen.values().all(|s| *s == l));
+        assert_eq!(i.pending_seen.get("c"), Some(&l));
+        assert_eq!(i.listed.get("c"), Some(&(t - 7_300)));
+        assert!(
+            i.funded_book(l).is_empty(),
+            "nobody has shown himself since the restart"
+        );
+        assert!(!i.sample_book(l + 60), "too soon after the restart");
+        assert!(i.book.is_empty());
+        i.seen.insert("a".into(), l + 1);
+        i.seen.insert("b".into(), l + 1);
+        let ids: Vec<String> = i.funded_book(l + 2).into_iter().map(|x| x.0).collect();
+        assert_eq!(
+            ids,
+            ["a"],
+            "the deposit missed before the restart is still missed"
+        );
+        assert!(i.sample_book(l + PRICED_SECS));
+        let saved: Saved =
+            serde_json::from_value(serde_json::to_value(Board::saved(&i)).unwrap()).unwrap();
+        assert_eq!(saved.deposit_misses, [("b".to_string(), 1)]);
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    /// A board file with more book than any board writes (hours far ahead and far back, an
+    /// hour of thousands of offers) is read only as far as the price reads it, and the board
+    /// publishes no more than wallets accept.
+    #[test]
+    fn a_board_file_with_too_much_book_is_cut_when_read() {
+        let dir = std::env::temp_dir().join(format!("gk-book-{}-{}", std::process::id(), now()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let t = now();
+        let h = t / 3600;
+        let flood: Vec<BookOffer> = (0..5_000)
+            .map(|k| BookOffer {
+                side: Side::BuyGnr,
+                gnr: 100_000_000 + k,
+                sats: 200_000,
+                since: 0,
+            })
+            .collect();
+        let old = json!({
+            "offers": [], "inbox": [], "rules": RULES,
+            "book": [[h, flood], [h + 1, []], [h + 10_000, []], [u64::MAX, []], [0, []], [h - 3, []]],
+        });
+        std::fs::write(
+            dir.join("swap-board.json"),
+            serde_json::to_vec(&old).unwrap(),
+        )
+        .unwrap();
+        let b = Board::default();
+        b.set_path(dir.join("swap-trades.json"));
+        let mut i = Inner::default();
+        b.load(&mut i);
+        assert_eq!(i.book.keys().copied().collect::<Vec<_>>(), [h - 3, h]);
+        assert_eq!(i.book[&h].len(), price::BOOK_MAX_LIVE);
+        // Recording goes on as before, and what is published stays within the caps.
+        assert!(i.sample_book(t + 3_600));
+        assert_eq!(i.book.len(), 3);
+        let p = Priced::of(&i, &i.verified(), t, (0, 0, 0, None));
+        let v: Value = serde_json::from_slice(&inputs_json(&p)).unwrap();
+        let samples = v["samples"].as_array().unwrap();
+        assert!(samples.len() <= price::BOOK_HOURS as usize + 1);
+        assert!(
+            samples
+                .iter()
+                .all(|x| x["offers"].as_array().unwrap().len() <= price::BOOK_MAX_LIVE)
+        );
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    /// What `/v1/swap/price-inputs` publishes, with the swaps of the history, gives the
+    /// published price bit for bit: what `verifymarketprice` checks.
+    #[test]
+    fn the_published_inputs_give_the_published_price() {
+        let h0 = (T / 3600 + 1) * 3600;
+        let mut i = Inner::default();
+        for k in 0..6u64 {
+            let t = Trade {
+                network: "devnet".into(),
+                hash: format!("{k:064x}"),
+                gnr: 300_000 * 100_000_000 / 122,
+                sats: 300_000,
+                nonce: 0,
+            };
+            i.paid.insert(t.hash.clone(), (300_000, "key".into()));
+            i.trades.push((t, h0 - 30 * 3600 + k * 6 * 3600));
+        }
+        for k in 0..4u64 {
+            let (a, b) = (format!("a{k}"), format!("b{k}"));
+            i.list(
+                priced(&a, Side::SellGnr, 33 + k, 300_000),
+                backing(&a, &b),
+                None,
+                h0 - 3_600,
+            )
+            .unwrap();
+            i.list(
+                priced(&b, Side::BuyGnr, 78 - k, 300_000),
+                None,
+                at(&b),
+                h0 - 3_600,
+            )
+            .unwrap();
+        }
+        for h in 0..10u64 {
+            let ids: Vec<String> = i.offers.keys().cloned().collect();
+            for id in ids {
+                i.deposit_ok.insert(id.clone(), h0 + h * 3600);
+                i.seen.insert(id, h0 + h * 3600);
+            }
+            assert!(i.sample_book(h0 + h * 3600 + 30));
+        }
+        let t = h0 + 9 * 3600 + 120;
+        let verified = i.verified();
+        let p = Priced::of(&i, &verified, t, (0, 0, 0, None));
+        let v: Value = serde_json::from_slice(&inputs_json(&p)).unwrap();
+        assert_eq!(v["algorithm"], "gnr-price-3");
+        assert_eq!(v["live"].as_array().unwrap().len(), 8);
+        // What a wallet does with it.
+        let book = price::Book {
+            samples: v["samples"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|x| {
+                    (
+                        x["hour"].as_u64().unwrap(),
+                        serde_json::from_value(x["offers"].clone()).unwrap(),
+                    )
+                })
+                .collect(),
+            live: serde_json::from_value(v["live"].clone()).unwrap(),
+        };
+        let at = v["at"].as_u64().unwrap();
+        let again = price::published3(&board::price_swaps(&i.trades, &verified), &book, at);
+        assert_eq!(
+            again.map(|x| x.to_string()),
+            v["price_scaled"].as_str().map(String::from)
+        );
+        // The book holds it in: from 122 sat per GNR toward the bids at 78 and below.
+        let shown = v["price"].as_f64().unwrap();
+        assert!((75.0..122.0 * 0.97).contains(&shown), "{shown}");
+        assert_eq!(v["anchor_price"].as_f64().map(f64::round), Some(122.0));
+        let m = current_market(&i, t);
+        assert_eq!(
+            (m.algorithm.as_str(), m.reference_price),
+            ("gnr-price-3", Some(shown))
+        );
+        assert!(m.book.is_some_and(|b| b.crossed && b.low < b.high));
     }
 }

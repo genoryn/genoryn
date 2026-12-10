@@ -4,7 +4,10 @@
 //! address, searches nonces against the share target, and submits every share.
 //! Rewards are proportional to the shares you find (see docs/spec/rewards.md), so
 //! the miner must stay online to deliver them. Every GPU solution is re-verified on
-//! the CPU before submission.
+//! the CPU before submission. Several GPUs mine at the same time, one thread each.
+
+mod rig;
+mod temps;
 
 use anyhow::{Context, Result, bail};
 use clap::{Parser, ValueEnum};
@@ -12,7 +15,7 @@ use krypton_pow::cpu::{self, Job};
 use krypton_pow::{Cache, Dataset, PowParams};
 use serde_json::{Value, json};
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
 /// The most a node's answer may be: a mining job is a few kilobytes.
@@ -43,24 +46,28 @@ const STOP_PATIENCE: Duration = Duration::from_secs(3);
 /// there to avoid; the limit is for a driver that hangs.
 const DEVICE_PATIENCE: Duration = Duration::from_secs(10);
 
-/// True while the main thread is in a call that works on a device: a launch, building the
-/// dataset, releasing the device.
-static ON_DEVICE: AtomicBool = AtomicBool::new(false);
+/// How many threads are in a call that works on a device: a launch, building the dataset,
+/// releasing the device (each GPU has a thread of its own).
+static ON_DEVICE: AtomicUsize = AtomicUsize::new(0);
 
 /// Marks the time spent in such a call.
 struct OnDevice;
 
 impl OnDevice {
     fn enter() -> OnDevice {
-        ON_DEVICE.store(true, Ordering::Relaxed);
+        ON_DEVICE.fetch_add(1, Ordering::Relaxed);
         OnDevice
     }
 }
 
 impl Drop for OnDevice {
     fn drop(&mut self) {
-        ON_DEVICE.store(false, Ordering::Relaxed);
+        ON_DEVICE.fetch_sub(1, Ordering::Relaxed);
     }
+}
+
+fn on_device() -> bool {
+    ON_DEVICE.load(Ordering::Relaxed) > 0
 }
 
 /// Whether a miner that was asked to stop this long ago ends now, by itself having failed
@@ -90,7 +97,7 @@ fn watch_stdin() {
         let asked = Instant::now();
         loop {
             std::thread::sleep(Duration::from_millis(50));
-            if give_up(asked.elapsed(), ON_DEVICE.load(Ordering::Relaxed)) {
+            if give_up(asked.elapsed(), on_device()) {
                 std::process::exit(0);
             }
         }
@@ -149,6 +156,11 @@ struct Args {
     /// Nonces per GPU launch (auto-tuned when omitted)
     #[arg(long)]
     batch: Option<u32>,
+    /// Pause a GPU that reaches this temperature in °C until it is 5 °C cooler (0: no
+    /// limit, else 50 to 100). NVIDIA cards only (read with nvidia-smi); no setting of a
+    /// card is changed
+    #[arg(long, default_value_t = 0, value_parser = temps::parse_limit)]
+    max_temp: u32,
     /// Print machine-readable JSON status lines
     #[arg(long)]
     json: bool,
@@ -170,6 +182,8 @@ struct Shared {
     height: AtomicU64,
     /// When the node last accepted a share or block (unix seconds; 0: not yet).
     last_share: AtomicU64,
+    /// One per device the engine mines on (the CPU: one).
+    cards: Vec<rig::Card>,
 }
 
 fn unix_now() -> u64 {
@@ -521,6 +535,30 @@ fn engine_devices(e: &Engine) -> usize {
     }
 }
 
+/// The devices of the engine, in the order it mines on them.
+fn engine_cards(e: &Engine) -> Vec<rig::Card> {
+    match e {
+        Engine::Cpu { threads, .. } => {
+            vec![rig::Card::new(format!("CPU x{threads} threads"), None)]
+        }
+        #[cfg(feature = "cuda")]
+        Engine::Cuda(m) => m
+            .iter()
+            .map(|x| {
+                rig::Card::new(
+                    format!("CUDA {} {}", x.info.ordinal, x.info.name),
+                    temps::cuda_pci(x.info.ordinal),
+                )
+            })
+            .collect(),
+        #[cfg(feature = "opencl")]
+        Engine::Opencl(m) => m
+            .iter()
+            .map(|x| rig::Card::new(format!("OpenCL {} {}", x.index, x.name), None))
+            .collect(),
+    }
+}
+
 fn reasons(why: &[String]) -> String {
     if why.is_empty() {
         "no GPU of this kind was found (see --list-devices)".into()
@@ -529,7 +567,60 @@ fn reasons(why: &[String]) -> String {
     }
 }
 
+/// DLLs are no longer looked for in the folder the miner is started from (often Downloads),
+/// where a library of a name the miner tries first (cuda.dll) would otherwise run inside it.
+/// The rest of the search order stays as Windows has it: the OpenCL runtimes of some
+/// vendors load parts of themselves by name after start, from folders only that order finds.
+#[cfg(windows)]
+fn system_dlls_only() {
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn SetDllDirectoryW(path: *const u16) -> i32;
+    }
+    let empty: [u16; 1] = [0];
+    // SAFETY: a plain Win32 call with an empty, NUL-terminated string that outlives it.
+    unsafe {
+        SetDllDirectoryW(empty.as_ptr());
+    }
+}
+
+/// The payout address as given: on the command line or in KRYPTON_MINER_ADDRESS, or in a
+/// file. Both at once is refused: an address left in the environment would otherwise
+/// decide silently where the rewards of a miner started with a file go.
+fn address_input(address: Option<&str>, file: Option<&std::path::Path>) -> Result<String> {
+    match (address, file) {
+        (Some(_), Some(_)) => bail!(
+            "both a payout address (--address or KRYPTON_MINER_ADDRESS) and --address-file are given: pass only one"
+        ),
+        (Some(x), None) => Ok(x.trim().to_string()),
+        (None, Some(f)) => Ok(std::fs::read_to_string(f)?.trim().to_string()),
+        (None, None) => {
+            bail!("pass --address <your address> (create one with `krypton-wallet-cli new`)")
+        }
+    }
+}
+
+/// Tells of a device that failed: it mines no more this session, the others go on.
+#[cfg_attr(not(any(feature = "cuda", feature = "opencl")), allow(dead_code))]
+fn device_failed(json_out: bool) -> impl Fn(usize, &rig::Card, &anyhow::Error) + Sync {
+    move |i, card, e| {
+        let why = clean(&e.to_string());
+        if json_out {
+            println!(
+                "{}",
+                json!({"event": "device_failed", "device": i, "name": card.name, "error": why})
+            );
+        }
+        eprintln!(
+            "{}: stopped mining for this session ({why}); the other devices go on",
+            card.name
+        );
+    }
+}
+
 fn main() -> Result<()> {
+    #[cfg(windows)]
+    system_dlls_only();
     let a = Args::parse();
     if a.list_devices {
         list_devices(a.json);
@@ -538,11 +629,7 @@ fn main() -> Result<()> {
     if a.stdin_control {
         watch_stdin();
     }
-    let input = match (&a.address, &a.address_file) {
-        (Some(x), _) => x.trim().to_string(),
-        (None, Some(f)) => std::fs::read_to_string(f)?.trim().to_string(),
-        _ => bail!("pass --address <your address> (create one with `krypton-wallet-cli new`)"),
-    };
+    let input = address_input(a.address.as_deref(), a.address_file.as_deref())?;
     let base = a.node.trim_end_matches('/').to_string();
     let http = reqwest::blocking::Client::builder()
         .timeout(Duration::from_secs(60))
@@ -562,7 +649,10 @@ fn main() -> Result<()> {
         rejected: AtomicU64::new(0),
         height: AtomicU64::new(0),
         last_share: AtomicU64::new(0),
+        cards: engine_cards(&engine),
     });
+    let gpus = !matches!(engine, Engine::Cpu { .. });
+    temps::watch(shared.clone(), a.max_temp, a.json, gpus);
     let net = Arc::new(std::sync::Mutex::new(NetView::default()));
     {
         let net = net.clone();
@@ -607,7 +697,7 @@ fn main() -> Result<()> {
             .unwrap_or_default();
         println!(
             "{}",
-            json!({"event": "start", "version": env!("CARGO_PKG_VERSION"), "device": desc, "devices": engine_devices(&engine), "node": client.base, "address": short})
+            json!({"event": "start", "version": env!("CARGO_PKG_VERSION"), "device": desc, "devices": engine_devices(&engine), "max_temp_c": a.max_temp, "node": client.base, "address": short})
         );
     }
 
@@ -616,15 +706,21 @@ fn main() -> Result<()> {
         let json_out = a.json;
         let desc = desc.clone();
         let net = net.clone();
+        let max_temp = a.max_temp;
         std::thread::spawn(move || {
             let mut last = 0u64;
+            let mut last_dev = vec![0u64; s.cards.len()];
             let mut t = Instant::now();
             loop {
                 std::thread::sleep(Duration::from_secs(10));
                 let h = s.hashes.load(Ordering::Relaxed);
-                let rate = (h - last) as f64 / t.elapsed().as_secs_f64();
+                let secs = t.elapsed().as_secs_f64();
+                let rate = (h - last) as f64 / secs;
                 last = h;
                 t = Instant::now();
+                let devs = device_status(&s.cards, &mut last_dev, secs);
+                let power = total_power(&s.cards);
+                let unreadable = temps::unreadable(&s.cards, max_temp, gpus);
                 let (acc, shares, rej, height) = (
                     s.accepted.load(Ordering::Relaxed),
                     s.shares.load(Ordering::Relaxed),
@@ -636,7 +732,7 @@ fn main() -> Result<()> {
                 if json_out {
                     println!(
                         "{}",
-                        json!({"event": "status", "version": env!("CARGO_PKG_VERSION"), "uptime_secs": started.elapsed().as_secs(), "last_share_at": s.last_share.load(Ordering::Relaxed), "hashrate_hs": rate, "hashes": h, "accepted_blocks": acc, "accepted_shares": shares, "rejected": rej, "height": height, "device": desc, "network_hashrate_hs": nv.hashrate, "network_fraction": frac, "expected_gnr_per_day": per_day, "unpaid": nv.unpaid})
+                        json!({"event": "status", "version": env!("CARGO_PKG_VERSION"), "uptime_secs": started.elapsed().as_secs(), "last_share_at": s.last_share.load(Ordering::Relaxed), "hashrate_hs": rate, "hashes": h, "accepted_blocks": acc, "accepted_shares": shares, "rejected": rej, "height": height, "device": desc, "network_hashrate_hs": nv.hashrate, "network_fraction": frac, "expected_gnr_per_day": per_day, "unpaid": nv.unpaid, "devices": devs, "power_w": power, "max_temp_c": max_temp, "temp_unreadable": unreadable})
                     );
                 } else {
                     eprintln!(
@@ -652,6 +748,11 @@ fn main() -> Result<()> {
                         fmt_gnr(nv.unpaid),
                         rej
                     );
+                    if s.cards.len() > 1 || s.cards.iter().any(|c| c.temp_c().is_some()) {
+                        for d in &devs {
+                            eprintln!("  {}", device_line(d));
+                        }
+                    }
                 }
             }
         });
@@ -692,17 +793,11 @@ fn main() -> Result<()> {
                 }
                 #[cfg(feature = "cuda")]
                 Engine::Cuda(ms) => {
-                    let _busy = OnDevice::enter();
-                    for m in ms.iter_mut() {
-                        m.prepare(&work.params, &c)?;
-                    }
+                    rig::load_all(ms, &shared.cards, &work.params, &c, &device_failed(a.json))?
                 }
                 #[cfg(feature = "opencl")]
                 Engine::Opencl(ms) => {
-                    let _busy = OnDevice::enter();
-                    for m in ms.iter_mut() {
-                        m.prepare(&work.params, &c)?;
-                    }
+                    rig::load_all(ms, &shared.cards, &work.params, &c, &device_failed(a.json))?
                 }
             }
             eprintln!(
@@ -722,7 +817,16 @@ fn main() -> Result<()> {
             target: krypton_pow::target_from_difficulty(work.share_difficulty),
             start_nonce: rand::random::<u64>() & !0xffff_ffff,
         };
-        let found = mine_round(&mut engine, &job, &c, &shared, &client, &work, a.batch)?;
+        let found = mine_round(
+            &mut engine,
+            &job,
+            &c,
+            &shared,
+            &client,
+            &work,
+            a.batch,
+            a.json,
+        )?;
         if let Some(nonce) = found {
             match client.submit(work.job_id, nonce) {
                 Ok(v) if v["accepted"].as_bool() == Some(true) => {
@@ -793,7 +897,62 @@ fn fmt_rate(r: f64) -> (f64, &'static str) {
     }
 }
 
+/// Each device's part of a status line: its hashrate over the last `secs` (from its count
+/// of hashes, `last` being the counts at the previous line), temperature and power draw
+/// where they are known (null otherwise), and whether it waits to cool down.
+fn device_status(cards: &[rig::Card], last: &mut [u64], secs: f64) -> Vec<Value> {
+    cards
+        .iter()
+        .zip(last.iter_mut())
+        .enumerate()
+        .map(|(i, (c, l))| {
+            let h = c.hashes.load(Ordering::Relaxed);
+            let rate = if secs > 0.0 {
+                h.saturating_sub(*l) as f64 / secs
+            } else {
+                0.0
+            };
+            *l = h;
+            let mut v = json!({"index": i, "name": c.name, "hashrate_hs": rate, "temp_c": c.temp_c(), "power_w": c.power_w(), "paused": c.paused(), "failed": c.failed()});
+            if let Some(p) = c.pci {
+                v["pci_bus"] = json!(p.bus);
+            }
+            v
+        })
+        .collect()
+}
+
+/// The power draw of the devices that report it (none: no device does).
+fn total_power(cards: &[rig::Card]) -> Option<f64> {
+    let known: Vec<f64> = cards.iter().filter_map(|c| c.power_w()).collect();
+    (!known.is_empty()).then(|| (known.iter().sum::<f64>() * 10.0).round() / 10.0)
+}
+
+/// One device in the plain (not JSON) status output.
+fn device_line(d: &Value) -> String {
+    let (r, unit) = fmt_rate(d["hashrate_hs"].as_f64().unwrap_or(0.0));
+    let mut s = format!("{}: {r:.2} {unit}", d["name"].as_str().unwrap_or(""));
+    if let Some(t) = d["temp_c"].as_f64() {
+        s += &format!(" | {t:.0} °C");
+    }
+    if let Some(p) = d["power_w"].as_f64() {
+        s += &format!(" | {p:.0} W");
+    }
+    if d["paused"].as_bool() == Some(true) {
+        s += " | paused, cooling down";
+    }
+    if d["failed"].as_bool() == Some(true) {
+        s += " | failed, no longer mining";
+    }
+    s
+}
+
 /// Mines until a solution is found or the node's template changes (checked every 2 s).
+#[allow(clippy::too_many_arguments)]
+#[cfg_attr(
+    not(any(feature = "cuda", feature = "opencl")),
+    allow(unused_variables)
+)]
 fn mine_round(
     engine: &mut Engine,
     job: &Job,
@@ -802,6 +961,7 @@ fn mine_round(
     client: &Client,
     work: &Work,
     batch: Option<u32>,
+    json_out: bool,
 ) -> Result<Option<u64>> {
     let stale = |client: &Client| -> bool {
         client
@@ -823,6 +983,9 @@ fn mine_round(
                 std::thread::sleep(Duration::from_millis(500));
                 let h = hashes.load(Ordering::Relaxed);
                 shared.hashes.fetch_add(h - seen, Ordering::Relaxed);
+                shared.cards[0]
+                    .hashes
+                    .fetch_add(h - seen, Ordering::Relaxed);
                 seen = h;
                 if stopping() {
                     stop.store(true, Ordering::Relaxed);
@@ -842,85 +1005,45 @@ fn mine_round(
             shared
                 .hashes
                 .fetch_add(h.saturating_sub(seen), Ordering::Relaxed);
+            shared.cards[0]
+                .hashes
+                .fetch_add(h.saturating_sub(seen), Ordering::Relaxed);
             Ok(sol.map(|s| s.nonce))
         }
+        // Every card mines at the same time on a thread of its own; a stop ends each after
+        // the launch it runs, so nothing runs on a card when this returns.
         #[cfg(feature = "cuda")]
-        Engine::Cuda(ms) => {
-            let mut nonce = job.start_nonce;
-            let mut b = batch.unwrap_or(1 << 22);
-            let mut last_check = Instant::now();
-            loop {
-                for (i, m) in ms.iter_mut().enumerate() {
-                    let j = Job {
-                        start_nonce: nonce.wrapping_add((i as u64) << 40),
-                        ..*job
-                    };
-                    let t = Instant::now();
-                    let found = {
-                        let _busy = OnDevice::enter();
-                        m.search_verified(&j, b, cache)
-                            .map_err(|e| anyhow::anyhow!("{e}"))?
-                    };
-                    if let Some(s) = found {
-                        return Ok(Some(s.nonce));
-                    }
-                    shared.hashes.fetch_add(b as u64, Ordering::Relaxed);
-                    // Asked to stop: the launch has ended, nothing runs on the card.
-                    if stopping() {
-                        return Ok(None);
-                    }
-                    // Keep each launch near 100 ms for responsiveness.
-                    if batch.is_none() {
-                        let ms_ = t.elapsed().as_millis();
-                        if ms_ < 60 && b < 1 << 28 {
-                            b *= 2;
-                        } else if ms_ > 200 && b > 1 << 16 {
-                            b /= 2;
-                        }
-                    }
-                }
-                nonce = nonce.wrapping_add(b as u64);
-                if last_check.elapsed() > Duration::from_secs(2) {
-                    last_check = Instant::now();
-                    if stale(client) {
-                        return Ok(None);
-                    }
-                }
-            }
-        }
+        Engine::Cuda(ms) => rig::search_all(
+            ms,
+            &shared.cards,
+            job,
+            cache,
+            rig::Launch {
+                fixed: batch,
+                start: 1 << 22,
+                tune: true,
+            },
+            &shared.hashes,
+            &mut || stale(client),
+            &stopping,
+            &device_failed(json_out),
+        ),
         #[cfg(feature = "opencl")]
-        Engine::Opencl(ms) => {
-            let mut nonce = job.start_nonce;
-            let b = batch.unwrap_or(1 << 21);
-            let mut last_check = Instant::now();
-            loop {
-                for (i, m) in ms.iter_mut().enumerate() {
-                    let j = Job {
-                        start_nonce: nonce.wrapping_add((i as u64) << 40),
-                        ..*job
-                    };
-                    let found = {
-                        let _busy = OnDevice::enter();
-                        m.search_verified(&j, b, cache)
-                            .map_err(|e| anyhow::anyhow!("{e}"))?
-                    };
-                    if let Some(s) = found {
-                        return Ok(Some(s.nonce));
-                    }
-                    shared.hashes.fetch_add(b as u64, Ordering::Relaxed);
-                    if stopping() {
-                        return Ok(None);
-                    }
-                }
-                nonce = nonce.wrapping_add(b as u64);
-                if last_check.elapsed() > Duration::from_secs(2) {
-                    last_check = Instant::now();
-                    if stale(client) {
-                        return Ok(None);
-                    }
-                }
-            }
-        }
+        Engine::Opencl(ms) => rig::search_all(
+            ms,
+            &shared.cards,
+            job,
+            cache,
+            rig::Launch {
+                fixed: batch,
+                start: 1 << 21,
+                tune: false,
+            },
+            &shared.hashes,
+            &mut || stale(client),
+            &stopping,
+            &device_failed(json_out),
+        ),
     }
 }
 
@@ -980,13 +1103,19 @@ mod tests {
         assert!(!give_up(STOP_PATIENCE, true));
         assert!(!give_up(DEVICE_PATIENCE - ms(1), true));
 
-        // The mark is set for exactly the time of the call it guards.
-        assert!(!ON_DEVICE.load(Ordering::Relaxed));
+        // The mark is set for exactly the time of the calls it guards, also when several
+        // devices are in one at the same time.
+        assert!(!on_device());
         {
             let _busy = OnDevice::enter();
-            assert!(ON_DEVICE.load(Ordering::Relaxed));
+            assert!(on_device());
+            {
+                let _other = OnDevice::enter();
+                assert!(on_device());
+            }
+            assert!(on_device(), "one device still works");
         }
-        assert!(!ON_DEVICE.load(Ordering::Relaxed));
+        assert!(!on_device());
     }
 
     #[test]
@@ -1062,5 +1191,97 @@ mod tests {
         // The short form is short enough for any mining dashboard's wallet field.
         assert!(me.short().len() < 80, "{}", me.short().len());
         assert!(me.encode().len() > 1000);
+    }
+
+    /// The status line has each device's own hashrate (its hashes since the last line),
+    /// and temperature and power only where they were read.
+    #[test]
+    fn status_shows_every_device() {
+        let cards = vec![
+            rig::Card::new("CUDA 0 A", temps::Pci::parse("00000000:01:00.0")),
+            rig::Card::new("OpenCL 0 B", None),
+        ];
+        cards[0].hashes.store(5_000, Ordering::Relaxed);
+        cards[1].hashes.store(1_000, Ordering::Relaxed);
+        cards[0].set_reading(Some(71.0), Some(150.25));
+        cards[0].paused.store(true, Ordering::Relaxed);
+        let mut last = vec![1_000, 0];
+        let d = device_status(&cards, &mut last, 10.0);
+        assert_eq!(last, vec![5_000, 1_000]);
+        assert_eq!(d[0]["hashrate_hs"], json!(400.0));
+        assert_eq!(d[1]["hashrate_hs"], json!(100.0));
+        assert_eq!(
+            (d[0]["temp_c"].clone(), d[0]["power_w"].clone()),
+            (json!(71.0), json!(150.3))
+        );
+        assert_eq!(
+            (d[1]["temp_c"].clone(), d[1]["power_w"].clone()),
+            (Value::Null, Value::Null)
+        );
+        assert_eq!(
+            (d[0]["paused"].clone(), d[0]["pci_bus"].clone()),
+            (json!(true), json!(1))
+        );
+        assert!(d[1].get("pci_bus").is_none());
+        assert_eq!(d[1]["index"], json!(1));
+        assert_eq!(total_power(&cards), Some(150.3));
+        assert_eq!(total_power(&cards[1..]), None);
+        assert_eq!(
+            device_line(&d[0]),
+            "CUDA 0 A: 400.00 H/s | 71 °C | 150 W | paused, cooling down"
+        );
+        assert_eq!(device_line(&d[1]), "OpenCL 0 B: 100.00 H/s");
+    }
+
+    #[test]
+    fn the_temperature_limit_is_checked() {
+        let base = ["krypton-miner", "--address", "x"];
+        let parse = |extra: &[&str]| Args::try_parse_from(base.iter().chain(extra));
+        assert_eq!(parse(&[]).unwrap().max_temp, 0, "off unless asked for");
+        assert_eq!(parse(&["--max-temp", "85"]).unwrap().max_temp, 85);
+        assert_eq!(parse(&["--max-temp", "0"]).unwrap().max_temp, 0);
+        for bad in ["500", "-1", "1", "30", "49", "101"] {
+            assert!(parse(&["--max-temp", bad]).is_err(), "{bad}");
+        }
+    }
+
+    /// A payout address in the environment (or on the command line) next to an address
+    /// file is refused, so that a variable left behind cannot redirect the rewards.
+    #[test]
+    fn an_address_and_an_address_file_together_are_refused() {
+        let dir = std::env::temp_dir().join(format!("gk-miner-addr-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let f = dir.join("a.txt");
+        std::fs::write(&f, " gnr1mine \n").unwrap();
+        let e = address_input(Some("gnr1thief"), Some(&f)).unwrap_err();
+        assert!(e.to_string().contains("pass only one"), "{e}");
+        assert_eq!(address_input(None, Some(&f)).unwrap(), "gnr1mine");
+        assert_eq!(address_input(Some(" gnr1me "), None).unwrap(), "gnr1me");
+        assert!(address_input(None, None).is_err());
+        std::fs::remove_dir_all(&dir).unwrap();
+        // The environment variable reaches the same field as the flag.
+        let cmd = <Args as clap::CommandFactory>::command();
+        let arg = cmd
+            .get_arguments()
+            .find(|x| x.get_id() == "address")
+            .unwrap();
+        assert_eq!(
+            arg.get_env().and_then(|v| v.to_str()),
+            Some("KRYPTON_MINER_ADDRESS")
+        );
+    }
+
+    /// Every environment variable the miner reads, so that the wallet can clear them all
+    /// for the miners it starts (its list must match this one).
+    #[test]
+    fn the_environment_the_miner_reads() {
+        let cmd = <Args as clap::CommandFactory>::command();
+        let mut env: Vec<String> = cmd
+            .get_arguments()
+            .filter_map(|x| x.get_env())
+            .map(|v| v.to_string_lossy().into_owned())
+            .collect();
+        env.sort();
+        assert_eq!(env, ["KRYPTON_MINER_ADDRESS", "KRYPTON_NODE"]);
     }
 }

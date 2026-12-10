@@ -23,7 +23,16 @@
   </header>
 
   <section class="nm-stage">
-    <div class="glass nm-view" id="nmView"></div>
+    <div class="glass nm-view">
+      <div class="nm-map" id="nmView"></div>
+      <a class="nm-chip" id="nmChip" href="#nh" data-s="wait"><i aria-hidden="true"></i><span id="nmChipT">Network health</span></a>
+      <div class="nm-ctl" role="group" aria-label="Map view">
+        <button type="button" data-z="in" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button>
+        <button type="button" data-z="out" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10"/></svg></button>
+        <button type="button" data-z="reset" aria-label="Back to the first view" title="Back to the first view"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8a4.5 4.5 0 1 0 1.4-3.3M3.5 2.5v2.6h2.6"/></svg></button>
+      </div>
+      <p class="nm-hint">Drag to turn · pinch or scroll to zoom</p>
+    </div>
     <aside class="glass nm-side">
       <div class="nm-live"><span class="dot live ok"></span><span id="nmUpd">loading…</span></div>
       <p class="nm-delay">Updated every minute · shows the network about 1 minute late</p>
@@ -46,6 +55,53 @@
         <span><i class="l5"></i>Signal along a line</span>
       </div>
     </aside>
+  </section>
+
+  <section class="glass nh" id="nh" data-latest="<!--VERSION-->" aria-labelledby="nh-h">
+    <div class="nh-head">
+      <div class="nh-title">
+        <span class="eyebrow">Network health</span>
+        <h2 id="nh-h">How the network is doing</h2>
+        <p>From the same snapshot as the map, once a minute: what the nodes connected to genoryn.io say about themselves, and what the latest blocks show. Point at or tap a line to find those nodes on the map.</p>
+      </div>
+      <div class="nh-state" id="nhBox" data-s="wait">
+        <span class="nh-orb" aria-hidden="true"><i></i></span>
+        <div class="nh-said" role="status"><b id="nhState">Checking…</b><span id="nhWhy">Reading the latest snapshot.</span></div>
+      </div>
+    </div>
+    <ul class="nh-checks" id="nhChecks" aria-label="Checks"></ul>
+    <div class="nh-grid">
+      <article class="nh-tile">
+        <h3><svg class="nh-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5 8 2l5.5 2.5v7L8 14l-5.5-2.5zM2.5 4.5 8 7l5.5-2.5M8 7v7"/></svg>Software versions</h3>
+        <div class="nh-big"><b id="nhVer">—</b><em id="nhVerT">run the latest version</em></div>
+        <div class="nh-bar" id="nhVerBar" aria-hidden="true"></div>
+        <div class="nh-rows" id="nhVerRows"></div>
+        <p class="nh-note">Shares of the nodes connected to genoryn.io, by the version each says it runs. A node on an older version should update: each version brings fixes.</p>
+      </article>
+      <article class="nh-tile">
+        <h3><svg class="nh-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13h12M4 13V8M8 13V4M12 13V6"/></svg>Agreement on the latest block</h3>
+        <div class="nh-big"><b id="nhTip">—</b><em>were at the tip of the chain when they connected</em></div>
+        <div class="nh-bar" id="nhTipBar" aria-hidden="true"></div>
+        <div class="nh-rows" id="nhTipRows"></div>
+        <p class="nh-note">A node says how far its chain goes once, when it connects; it counts as at the tip if that matched the chain at the time. One that was behind is usually new and still downloading the chain, and catches up by itself.</p>
+      </article>
+      <article class="nh-tile">
+        <h3><svg class="nh-ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8.5" r="5.5"/><path d="M8 5.5v3l2 1.5M6.5 1.5h3"/></svg>Block time</h3>
+        <div class="nh-big"><b id="nhBt">—</b><em id="nhBtT">on average over the latest blocks</em></div>
+        <div class="nh-chart" id="nhBtChart"></div>
+        <div class="nh-rows" id="nhBtRows"></div>
+        <p class="nh-note">One block a minute is expected on average. Single gaps vary widely by chance: a few seconds and several minutes are both normal.</p>
+      </article>
+      <article class="nh-tile">
+        <h3><svg class="nh-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M9 1.5 3.5 9H8l-1 5.5L12.5 7H8z"/></svg>Mining power</h3>
+        <div class="nh-two">
+          <div><em>Network hashrate</em><b id="nhRate">—</b></div>
+          <div><em>Computers and servers</em><b id="nhComp">—</b></div>
+        </div>
+        <div class="nh-chart" id="nhRateChart"></div>
+        <p class="nh-note">The number of computers and servers is an estimate from the hashrate, explained below, and follows the network every 10 seconds.</p>
+      </article>
+    </div>
   </section>
 
   <section class="glass card nm-about">

@@ -97,8 +97,26 @@ pub fn default_data_dir(network: Network) -> PathBuf {
     base.join(network.as_str())
 }
 
+/// DLLs load from the system folder only, not from the folder the node is started from or
+/// the search path. The node loads no library of its own at run time; this keeps one that
+/// a part of Windows asks for by name from being taken from such a folder.
+#[cfg(windows)]
+fn system_dlls_only() {
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn SetDefaultDllDirectories(flags: u32) -> i32;
+    }
+    const LOAD_LIBRARY_SEARCH_SYSTEM32: u32 = 0x0000_0800;
+    // SAFETY: a plain Win32 call with a constant flag; it only changes the search order.
+    unsafe {
+        SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32);
+    }
+}
+
 #[tokio::main]
 async fn main() -> Result<()> {
+    #[cfg(windows)]
+    system_dlls_only();
     tracing_subscriber::fmt()
         .with_env_filter(
             tracing_subscriber::EnvFilter::try_from_default_env()

@@ -17,6 +17,21 @@ SITE = "https://genoryn.io"
 RELEASES = "https://github.com/genoryn/genoryn/releases/tag/v"
 
 UPDATES = [
+    {"v": "1.0.67", "date": "2026-12-09", "title": "Vaults, a market price that follows the funded offers, and every graphics card at once",
+     "tags": ["Wallet", "Swap", "Mining", "Security", "Website"],
+     "items": [
+         "No change to the rules of the chain: nodes and miners on older versions keep working with this one. Coins, wallets and offers carry over.",
+         ("Added", "Vaults, under Security, built on the hash and time locks the chain already has. A time vault cannot be moved by anyone before its date. A vault word (six or more different words of the recovery-phrase word list; the wallet suggests six) sends what the vault pays to a wallet that only the 24 words and the word together can spend, so a thief with the 24 words alone cannot take it. A scheduled transfer pays an address at a date and can be cancelled before. An inheritance goes to an heir unless you renew it in time. A wallet restored from the 24 words finds its vaults again. Losing the vault word of a time vault loses its coins: the wallet says so before every one."),
+         ("Changed", "The market price (gnr-price-3) stays within the funded offers: an offer counts once it has stood for an hour with its coins proven, and only by what its coins weigh. When no swap has counted for two days, the price heads for the middle of those offers, by at most 3 % an hour and never beyond twice or half the price of the swaps. Completed swaps stay its anchor, and every wallet can check it with verifymarketprice."),
+         ("Changed", "Mining: every graphics card of one miner now works at the same time (before, they took turns). The wallet shows each card's hashrate, temperature and power, pauses a card that reaches a temperature limit (85 °C unless you choose another or none), works out what the electricity costs against what the mining earns, and has a full-screen mining mode that shows no balance and no address. After an update, mining resumes when you unlock the wallet it pays."),
+         ("Changed", "Market: the order book and the Buy and Sell ticket on one screen, the price small above them; a Quick Swap that uses more than one offer shows its average price. GNR is the large figure wherever the Bitcoin balance stands beside it."),
+         ("Changed", "Wallet home: the GNR balance first with Send, Receive and Swap under it; a payment on its way shows calm steps, a bar and the confirmations counting up instead of yellow text."),
+         ("Added", "Security: choose when unlocked wallets lock themselves: after 1 hour, 24 hours (the default), 1 week, or never, with a clear warning; 1 week and never ask for the wallet's password and are kept in that wallet's encrypted file. The 24 words of one wallet, shown after its own password, and a backup file of one wallet, encrypted with a password you choose, to bring it back on this computer or another."),
+         ("Added", "History: a payment's details, with the recipient's full address to copy (for payments made from this version on). Trade history: the proof of a swap shows both chains clearly and can be copied as text."),
+         ("Added", "Your node: one switch between full node and light, and a health check that says what is wrong and what to do. Talks shows each writer's picture, in the wallet and on genoryn.io."),
+         ("Changed", "Security: this release was reviewed four times by independent reviewers before it was published, with attacks written as tests; everything they found is fixed. The report is on genoryn.io/audits."),
+         ("Changed", "genoryn.io: the network map has a network health panel (versions, agreement on the latest block, block time, mining power), and the trades page shows the proof of each swap on both chains."),
+     ]},
     {"v": "1.0.66", "date": "2026-12-03", "title": "A swap no longer stops to say that the Bitcoin server missed an answer",
      "tags": ["Swap", "Wallet", "Node", "Website"],
      "items": [

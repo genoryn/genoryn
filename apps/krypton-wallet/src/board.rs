@@ -3299,10 +3299,13 @@ fn deposit_seen(
     let Ok(Some(a)) = engine::prepaid_address(code, e.btc_network) else {
         return None;
     };
-    // A Bitcoin server that fails once is asked again: a refusal sends the buyer away.
+    // A Bitcoin server that fails once is asked again: a refusal sends the buyer away. The
+    // buyer chose the address, so it is read in a bounded number of requests.
     for attempt in 0..3 {
-        match e.btc.unspent(&a) {
-            Ok(v) => {
+        let mut budget = krypton_swap::btc::STRANGER_LOOKUPS;
+        match e.btc.unspent_within(&a, &mut budget) {
+            Ok(None) => return None,
+            Ok(Some(v)) => {
                 let have = v
                     .iter()
                     .filter(|u| u.height.is_some())

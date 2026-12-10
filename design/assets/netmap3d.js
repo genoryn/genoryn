@@ -7,7 +7,9 @@
    the middle. Only you are green.
 
    GKNetMap.mount(el, {mini, zoom, mode: "network" | "miners", me: {owner, node}, labels, onSelect, onHover,
-   onEvent, center, dist}) returns {update(data), setMode(m), destroy()}. Without WebGL it draws in 2D. */
+   onEvent, center, dist, rings}) returns {update(data), setMode(m), highlight(fn), zoomBy(f), reset(), destroy()}.
+   highlight(fn) keeps the points for which fn(info, kind) is true bright and dims the rest
+   (null: all bright). Without WebGL it draws in 2D. */
 (function () {
   "use strict";
   // Shades of white, as genoryn.io; green is kept for you alone.
@@ -159,8 +161,11 @@
     }
     var state = { nodes: [], edges: [], byId: {}, sparks: [] };
     var pivot = opts.center && mode !== "miners" ? [-0.62, 0.05, 0.12] : null;
-    var yaw = 0.6, pitch = 0.32, dist = opts.dist > 0 ? opts.dist : mini ? 3.6 : 3.3, t0 = performance.now(), last = t0, raf = 0, visible = true, hover = null;
-    var drag = null, W = 0, H = 0, dpr = 1, lastData = null;
+    var dist0 = opts.dist > 0 ? opts.dist : mini ? 3.6 : 3.3;
+    var yaw = 0.6, pitch = 0.32, dist = dist0, t0 = performance.now(), last = t0, raf = 0, visible = true, hover = null;
+    var drag = null, W = 0, H = 0, dpr = 1, lastData = null, hl = null, touches = {}, pinch = null;
+    // The block and the node stay half lit, so the map keeps its bearings.
+    var lit = function (n) { if (!hl) return 1; try { return hl(n.info || {}, n.kind) ? 1 : n.kind === "tip" || n.kind === "hub" ? 0.45 : 0.1; } catch (x) { return 1; } };
 
     function resize() {
       dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -251,6 +256,9 @@
         var a = Math.min(1, (now - n.born) / 900) * (1 - gone);
         // Every point breathes a little, each at its own pace.
         if (!reduced && n.kind !== "me") a *= 0.8 + 0.2 * Math.sin(t * (0.9 + (n.phase % 1) * 0.8) + n.phase * 3);
+        var want = lit(n);
+        n.lit = n.lit == null || reduced ? want : n.lit + (want - n.lit) * Math.min(1, k * 4);
+        a *= n.lit;
         var wob = reduced || n.kind === "tip" ? 0 : 0.012;
         n.draw = [n.cur[0] + Math.sin(t * 0.7 + n.phase) * wob, n.cur[1] + Math.cos(t * 0.6 + n.phase * 1.3) * wob, n.cur[2] + Math.sin(t * 0.5 + n.phase * 0.7) * wob];
         n.alpha = a;
@@ -261,7 +269,7 @@
       var pulses = sparks(now, dt);
       if (gl) drawGL(M, pulses); else draw2D(M, pulses);
       placeLabels(M);
-      var moving = !reduced || state.nodes.some(function (n) { return n.alpha < 1 || Math.abs(n.cur[0] - n.target[0]) > 1e-3; });
+      var moving = !reduced || state.nodes.some(function (n) { return (n.alpha < 1 && n.lit === 1) || Math.abs(n.cur[0] - n.target[0]) > 1e-3; });
       if (visible && !document.hidden && moving) raf = requestAnimationFrame(frame);
     }
     function kick() { if (!raf) raf = requestAnimationFrame(frame); }
@@ -271,6 +279,18 @@
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       var L = [], LC = [];
+      // Faint orbits under the points, so the depth reads while the map turns.
+      if (opts.rings) {
+        var ring = function (cx, cy, cz, r, al) {
+          for (var i = 0; i < 96; i++) {
+            var a0 = i / 96 * 2 * Math.PI, a1 = (i + 1) / 96 * 2 * Math.PI;
+            L.push(cx + r * Math.cos(a0), cy, cz + r * Math.sin(a0), cx + r * Math.cos(a1), cy, cz + r * Math.sin(a1));
+            LC.push(1, 1, 1, al, 1, 1, 1, al);
+          }
+        };
+        ring(0, 0, 0, 0.5, 0.05); ring(0, 0, 0, 0.75, 0.04); ring(0, 0, 0, 1.0, 0.035);
+        if (mode !== "miners") ring(-1.25, 0.1, 0.25, 0.55, 0.045);
+      }
       state.edges.forEach(function (e) {
         var a = state.byId[e.a], b = state.byId[e.b]; if (!a || !b || !a.draw || !b.draw) return;
         var al = Math.min(a.alpha, b.alpha) * (mini ? 0.12 : 0.16) * (0.5 + e.w), hot = hover && (hover === a || hover === b);
@@ -287,7 +307,7 @@
       // Light adds up on black, as glowing cells do.
       gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       state.nodes.forEach(function (n) {
-        var big = n === hover ? 1.4 : n.kind === "tip" ? 1 + 0.06 * Math.sin((performance.now() - t0) / 380) : 1;
+        var big = n === hover ? 1.4 : n.kind === "tip" ? 1 + 0.06 * Math.sin((performance.now() - t0) / 380) : hl && n.lit > 0.5 ? 1.3 : 1;
         P.push(n.draw[0], n.draw[1], n.draw[2]); S.push(n.size * sc * big);
         var c = colorOf(n, n.alpha * (n.kind === "tip" || n.kind === "me" ? 1 : 0.85)); C.push(c[0], c[1], c[2], c[3]);
       });
@@ -354,9 +374,21 @@
       return best;
     }
     function describe(n) { return opts.describe ? opts.describe(n.info, n.kind) : esc(n.info && (n.info.id || n.info.what || "")); }
-    canvas.addEventListener("pointerdown", function (e) { drag = { x: e.clientX, y: e.clientY, yaw: yaw, pitch: pitch, moved: false }; canvas.setPointerCapture(e.pointerId); });
+    var zooms = !mini && opts.zoom !== false;
+    var apart = function () { var p = Object.keys(touches).map(function (k) { return touches[k]; }); return p.length < 2 ? 0 : Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y); };
+    canvas.addEventListener("pointerdown", function (e) {
+      touches[e.pointerId] = { x: e.clientX, y: e.clientY };
+      try { canvas.setPointerCapture(e.pointerId); } catch (x) {}
+      // Two fingers: pinch to zoom, no turning.
+      if (zooms && Object.keys(touches).length === 2) { pinch = { d: Math.max(1, apart()), dist: dist }; drag = null; return; }
+      drag = { x: e.clientX, y: e.clientY, yaw: yaw, pitch: pitch, moved: false };
+    });
+    var lift = function (e) { delete touches[e.pointerId]; if (Object.keys(touches).length < 2 && pinch) { pinch = null; drag = null; } };
+    canvas.addEventListener("pointercancel", function (e) { lift(e); drag = null; });
     canvas.addEventListener("pointermove", function (e) {
       var r = canvas.getBoundingClientRect();
+      if (touches[e.pointerId]) touches[e.pointerId] = { x: e.clientX, y: e.clientY };
+      if (pinch) { dist = Math.max(1.6, Math.min(7, pinch.dist * pinch.d / Math.max(1, apart()))); kick(); return; }
       if (drag) {
         var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
         if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
@@ -378,21 +410,26 @@
     });
     canvas.addEventListener("pointerleave", function () { hover = null; tipEl.hidden = true; canvas.style.cursor = ""; if (opts.onHover) { try { opts.onHover(null); } catch (er) {} } kick(); });
     canvas.addEventListener("pointerup", function (e) {
-      var was = drag; drag = null;
+      var pinched = !!pinch;
+      lift(e);
+      var was = pinched ? null : drag; drag = null;
       if (was && !was.moved) {
         var r = canvas.getBoundingClientRect(), n = pick(e.clientX - r.left, e.clientY - r.top);
         if (opts.onSelect) opts.onSelect(n ? { kind: n.kind, info: n.info } : null);
       }
     });
-    if (!mini && opts.zoom !== false) canvas.addEventListener("wheel", function (e) { e.preventDefault(); dist = Math.max(1.6, Math.min(7, dist * (e.deltaY > 0 ? 1.08 : 0.93))); kick(); }, { passive: false });
+    if (zooms) canvas.addEventListener("wheel", function (e) { e.preventDefault(); dist = Math.max(1.6, Math.min(7, dist * (e.deltaY > 0 ? 1.08 : 0.93))); kick(); }, { passive: false });
     document.addEventListener("visibilitychange", function () { if (!document.hidden) kick(); });
     canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); });
     canvas.addEventListener("webglcontextrestored", function () { el.innerHTML = ""; var m = mount(el, opts); if (lastData) m.update(lastData); });
 
     return {
       update: update,
-      setMode: function (m) { if (m === mode) return; mode = m; state = { nodes: [], edges: [], byId: {} }; if (lastData) update(lastData); },
+      setMode: function (m) { if (m === mode) return; mode = m; state = { nodes: [], edges: [], byId: {}, sparks: [] }; if (lastData) update(lastData); },
       setMe: function (m) { me = m; },
+      highlight: function (fn) { hl = typeof fn === "function" ? fn : null; kick(); },
+      zoomBy: function (f) { dist = Math.max(1.6, Math.min(7, dist * (Number(f) || 1))); kick(); },
+      reset: function () { yaw = 0.6; pitch = 0.32; dist = dist0; kick(); },
       destroy: function () { if (raf) cancelAnimationFrame(raf); if (ro) ro.disconnect(); if (io) io.disconnect(); el.innerHTML = ""; },
       size: function () { return state.nodes.length; }
     };

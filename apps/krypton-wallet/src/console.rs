@@ -192,7 +192,7 @@ pub const COMMANDS: &[Cmd] = &[
         "verifymarketprice",
         "",
         "Market",
-        "Computes the market price again from the board's history of completed swaps and compares it with the board's.",
+        "Computes the market price again from the board's history of completed swaps and the funded offers it recorded, and compares it with the board's.",
     ),
     cmd(
         "getwalletinfo",
@@ -357,37 +357,35 @@ fn wallet(a: &Arc<App>) -> Result<Value> {
 fn verify_market(a: &Arc<App>) -> Result<(Value, Option<String>)> {
     use krypton_swap::price;
     let base = crate::board::board_url(a);
-    let m = crate::board::get_json(&base, "/v1/swap/market")?;
-    let now = m["now"].as_u64().context("the board gives no time")?;
-    // The price reads 30 days back from any hour of the last 7.
-    let since = now.saturating_sub((30 + 7) * 86_400);
-    let mut swaps = Vec::new();
-    let mut offset = 0usize;
-    for _ in 0..100 {
-        let v = crate::board::get_json(
-            &base,
-            &format!("/v1/swap/history?limit=200&offset={offset}&since={since}"),
-        )
-        .context("the board has no trade history (it runs a version before 1.0.53)")?;
-        let list = v["swaps"].as_array().cloned().unwrap_or_default();
-        for x in &list {
-            let (Some(at), Some(gnr), Some(sats)) =
-                (x["at"].as_u64(), x["gnr"].as_u64(), x["sats"].as_u64())
-            else {
-                continue;
-            };
-            swaps.push(price::Swap {
-                at,
-                gnr,
-                sats,
-                paid: x["paid_sats"].as_u64().unwrap_or(0),
-            });
-        }
-        offset += list.len();
-        if list.is_empty() || !v["more"].as_bool().unwrap_or(false) {
-            break;
+    let until = std::time::Instant::now() + std::time::Duration::from_secs(VERIFY_SECS);
+    let base = Board {
+        base: base.as_str(),
+        until,
+    };
+    let m = base.fetch("/v1/swap/market", MAX_MARKET_ANSWER)?;
+    let genesis = a.network.params().genesis_time;
+    // From 1.0.67 (gnr-price-3) the price also reads the funded book the board recorded;
+    // a board of 1.0.66 or before publishes gnr-price-2, checked as before.
+    if m["market"]["algorithm"] == price::ALGORITHM_V3 {
+        // A swap whose bitcoin the board finds between the two answers changes the inputs:
+        // once they disagree, both are read again.
+        for attempt in 1..=2 {
+            let v = base.fetch("/v1/swap/price-inputs", MAX_INPUTS_ANSWER)?;
+            let at = v["at"]
+                .as_u64()
+                .context("the board publishes no inputs of its price")?;
+            board_time_ok(at, krypton_core::now(), genesis)?;
+            let swaps = history(&base, at)?;
+            let mut r = verify_book(&base, &v, &swaps, at)?;
+            r["attempts"] = json!(attempt);
+            if r["the_same"] == true || attempt == 2 {
+                return Ok((r, Some(base.base.to_string())));
+            }
         }
     }
+    let now = m["now"].as_u64().context("the board gives no time")?;
+    board_time_ok(now, krypton_core::now(), genesis)?;
+    let swaps = history(&base, now)?;
     let mine = price::assess(&swaps, now);
     let board = m["market"]["reference_price"].as_f64();
     let ours = mine.price.map(price::to_f64);
@@ -408,8 +406,298 @@ fn verify_market(a: &Arc<App>) -> Result<(Value, Option<String>)> {
             "swaps_read": swaps.len(),
             "at": now,
         }),
-        Some(base),
+        Some(base.base.to_string()),
     ))
+}
+
+/// `gnr-price-3`: the price computed again from the swaps and the funded book the board
+/// published (`/v1/swap/price-inputs`), exactly; and each offer that counted at that moment
+/// looked up on the board's offer list.
+fn verify_book(
+    base: &Board,
+    v: &Value,
+    swaps: &[krypton_swap::price::Swap],
+    at: u64,
+) -> Result<Value> {
+    use krypton_swap::price;
+    let (book, cut) = book_of(v, at)?;
+    let live = &book.live;
+    let mine = price::assess3(swaps, &book, at);
+    let ours = mine.price.map(|p| p.to_string());
+    let same = ours.as_deref() == v["price_scaled"].as_str();
+    // The board's offers now, open and taken: those that counted a moment ago should mostly
+    // be there. The list can be long; a board that does not give it in time is not checked.
+    let on_board = base
+        .fetch("/v1/swap/offers", MAX_OFFERS_ANSWER)
+        .ok()
+        .map(|b| still_listed(&v["live"], live, &b));
+    Ok(json!({
+        "algorithm": price::ALGORITHM_V3,
+        "board_algorithm": price::ALGORITHM_V3,
+        "board_price": v["price"],
+        "recomputed_price": mine.price.map(price::to_f64),
+        "the_same": same,
+        "anchor_price": mine.swaps.price.map(price::to_f64),
+        "book_low": mine.book.as_ref().map(|b| price::to_f64(b.low)),
+        "book_high": mine.book.as_ref().map(|b| price::to_f64(b.high)),
+        "quiet": mine.quiet,
+        "status": mine.swaps.status.as_str(),
+        "confidence": mine.swaps.confidence,
+        "swaps_read": swaps.len(),
+        "book_hours_read": book.samples.len(),
+        "offers_counted": live.len(),
+        "offers_counted_still_on_board": on_board,
+        // What the board published beyond what a price reads or a board writes: left
+        // out (an honest board never has any).
+        "book_hours_left_out": cut.hours,
+        "book_offers_left_out": cut.offers,
+        "at": at,
+    }))
+}
+
+/// Swaps asked for in one page of a board's history, and the most read in all.
+const HISTORY_PAGE: usize = 200;
+const MAX_HISTORY_SWAPS: usize = 20_000;
+/// The most a board's answers to `verifymarketprice` may be. An honest page of 200 swaps
+/// is about 110 KB; the inputs at most 195 hours of 100 offers of about 80 bytes, 1.6 MB;
+/// the market about 50 KB. The offer list carries every offer's key (3 KB each, up to
+/// 5,000 offers).
+const MAX_MARKET_ANSWER: usize = 1 << 20;
+const MAX_HISTORY_ANSWER: usize = 1 << 20;
+const MAX_INPUTS_ANSWER: usize = 2 << 20;
+const MAX_OFFERS_ANSWER: usize = 32 << 20;
+/// Each answer must have arrived in full within this long, and each read within
+/// [`FETCH_READ_SECS`]: a board that sends a byte now and then is cut off.
+const FETCH_SECS: u64 = 20;
+const FETCH_READ_SECS: u64 = 5;
+
+/// The whole of `verifymarketprice`, every answer it reads, takes at most this long.
+const VERIFY_SECS: u64 = 120;
+
+/// The board `verifymarketprice` reads, and when it must have done so.
+struct Board<'a> {
+    base: &'a str,
+    until: std::time::Instant,
+}
+
+impl Board<'_> {
+    /// A board's answer: at most `max` bytes, all of it within [`FETCH_SECS`] and before
+    /// the command's own deadline. The body is read here, piece by piece, so neither a slow
+    /// board nor a long one can hold the console.
+    fn fetch(&self, path: &str, max: usize) -> Result<Value> {
+        let left = self
+            .until
+            .saturating_duration_since(std::time::Instant::now())
+            .min(std::time::Duration::from_secs(FETCH_SECS));
+        ensure!(
+            !left.is_zero(),
+            "the board answers too slowly to check its price; try again later"
+        );
+        fetch_within(self.base, path, max, left)
+    }
+}
+
+fn fetch_within(base: &str, path: &str, max: usize, within: std::time::Duration) -> Result<Value> {
+    use std::io::Read;
+    use std::time::{Duration, Instant};
+    static C: std::sync::OnceLock<reqwest::blocking::Client> = std::sync::OnceLock::new();
+    let client = C.get_or_init(|| {
+        reqwest::blocking::Client::builder()
+            .connect_timeout(Duration::from_secs(FETCH_READ_SECS))
+            .timeout(Duration::from_secs(FETCH_READ_SECS))
+            .user_agent("genoryn-krypton-wallet")
+            .build()
+            .expect("http client")
+    });
+    let deadline = Instant::now() + within;
+    let mut r = client
+        .get(format!("{}{path}", base.trim_end_matches('/')))
+        .timeout(within)
+        .send()?;
+    let status = r.status();
+    let mut body = Vec::new();
+    let mut buf = [0u8; 16 * 1024];
+    loop {
+        ensure!(
+            Instant::now() < deadline,
+            "the board takes too long to answer"
+        );
+        let n = r.read(&mut buf)?;
+        if n == 0 {
+            break;
+        }
+        ensure!(
+            body.len() + n <= max,
+            "the board's answer is larger than any honest one"
+        );
+        body.extend_from_slice(&buf[..n]);
+    }
+    let v: Value = serde_json::from_slice(&body).unwrap_or_default();
+    ensure!(
+        status.is_success(),
+        "board: {}",
+        v["error"].as_str().unwrap_or(status.as_str())
+    );
+    Ok(v)
+}
+
+/// The swaps a price at `at` reads, from the board's history.
+fn history(base: &Board, at: u64) -> Result<Vec<krypton_swap::price::Swap>> {
+    let since = history_since(at);
+    let mut swaps = Vec::new();
+    let mut offset = 0usize;
+    for _ in 0..MAX_HISTORY_SWAPS / HISTORY_PAGE {
+        let v = base
+            .fetch(
+                &format!("/v1/swap/history?limit={HISTORY_PAGE}&offset={offset}&since={since}"),
+                MAX_HISTORY_ANSWER,
+            )
+            .context("the board has no trade history (it runs a version before 1.0.53)")?;
+        let (read, more) = read_history_page(&v, since, at, &mut swaps)?;
+        offset += read;
+        if !more {
+            break;
+        }
+    }
+    Ok(swaps)
+}
+
+/// The oldest swap the price at `at` reads: 30 days (version 2's widest window) before the
+/// first hour of the week it is rebuilt over. Both versions read nothing older.
+fn history_since(at: u64) -> u64 {
+    use krypton_swap::price::{REBUILD_HOURS, WINDOWS};
+    ((at / 3600).saturating_sub(REBUILD_HOURS) * 3600).saturating_sub(WINDOWS[3])
+}
+
+/// Reads one page of a board's history into `swaps`: the swaps recorded from `since` to
+/// `at`, never more than [`MAX_HISTORY_SWAPS`] in all. A page with more swaps than were
+/// asked for is refused. Says how many the page held and whether to ask for the next one.
+fn read_history_page(
+    v: &Value,
+    since: u64,
+    at: u64,
+    swaps: &mut Vec<krypton_swap::price::Swap>,
+) -> Result<(usize, bool)> {
+    let list = v["swaps"].as_array().map(Vec::as_slice).unwrap_or_default();
+    ensure!(
+        list.len() <= HISTORY_PAGE,
+        "the board's history answers with more swaps than were asked for"
+    );
+    for x in list {
+        if swaps.len() >= MAX_HISTORY_SWAPS {
+            break;
+        }
+        let (Some(t), Some(gnr), Some(sats)) =
+            (x["at"].as_u64(), x["gnr"].as_u64(), x["sats"].as_u64())
+        else {
+            continue;
+        };
+        if (since..=at).contains(&t) {
+            swaps.push(krypton_swap::price::Swap {
+                at: t,
+                gnr,
+                sats,
+                paid: x["paid_sats"].as_u64().unwrap_or(0),
+            });
+        }
+    }
+    let more =
+        !list.is_empty() && swaps.len() < MAX_HISTORY_SWAPS && v["more"].as_bool().unwrap_or(false);
+    Ok((list.len(), more))
+}
+
+/// A board's time is checked only near this computer's: not more than a day ahead, and
+/// not before the network began. A hostile time cannot make the price's hourly loops run
+/// from or to the ends of u64.
+fn board_time_ok(at: u64, local: u64, genesis: u64) -> Result<()> {
+    ensure!(
+        at <= local.saturating_add(86_400) && at >= genesis,
+        "the board's clock ({at}) is far from this computer's ({local}); its price cannot be checked"
+    );
+    Ok(())
+}
+
+/// How many of the offers that counted (`live`, as published and as read) are on the
+/// board's offer list (`/v1/swap/offers`): open with the same id, amounts and listing time,
+/// or taken (`in_progress`, which shows a part's amounts) with the same id, side and listing
+/// time. The lists are looked up by id (the first entry of an id counts), so long lists
+/// cost no more than reading them.
+fn still_listed(
+    published: &Value,
+    live: &[krypton_swap::price::BookOffer],
+    board: &Value,
+) -> usize {
+    let list = |k: &str| board[k].as_array().map(Vec::as_slice).unwrap_or_default();
+    let mut by_id: std::collections::HashMap<&str, (&Value, bool)> = Default::default();
+    for (k, taken) in [("offers", false), ("in_progress", true)] {
+        for y in list(k) {
+            if let Some(id) = y["id"].as_str() {
+                by_id.entry(id).or_insert((y, taken));
+            }
+        }
+    }
+    published
+        .as_array()
+        .map(Vec::as_slice)
+        .unwrap_or_default()
+        .iter()
+        .zip(live)
+        .filter(|(x, o)| {
+            x["id"]
+                .as_str()
+                .and_then(|id| by_id.get(id))
+                .is_some_and(|(y, taken)| {
+                    y["listed"].as_u64() == Some(o.since)
+                        && if *taken {
+                            y["side"] == x["side"]
+                        } else {
+                            y["gnr"].as_u64() == Some(o.gnr) && y["sats"].as_u64() == Some(o.sats)
+                        }
+                })
+        })
+        .count()
+}
+
+/// The funded book a board published with its price at `at` (`/v1/swap/price-inputs`),
+/// read only as far as a price reads it and a board writes it (`price::trim_book`): the
+/// recorded hours of the [`price::BOOK_HOURS`] before `at`, the first of each hour, and
+/// the first [`price::BOOK_MAX_LIVE`] offers of each hour and of the live book. What was
+/// left out is counted.
+fn book_of(
+    v: &Value,
+    at: u64,
+) -> Result<(krypton_swap::price::Book, krypton_swap::price::Trimmed)> {
+    use krypton_swap::price::{BOOK_HOURS, BOOK_MAX_LIVE, Book, BookOffer, Trimmed};
+    let mut cut = Trimmed::default();
+    let mut first_offers = |x: &Value| -> Result<Vec<BookOffer>> {
+        let all = x
+            .as_array()
+            .context("the board publishes no list of offers")?;
+        cut.offers += all.len().saturating_sub(BOOK_MAX_LIVE);
+        all.iter()
+            .take(BOOK_MAX_LIVE)
+            .map(|o| Ok(serde_json::from_value(o.clone())?))
+            .collect()
+    };
+    let (last, mut book) = (at / 3600, Book::default());
+    let first = last.saturating_sub(BOOK_HOURS);
+    let mut hours_out = 0;
+    for x in v["samples"]
+        .as_array()
+        .context("the board publishes no recorded book")?
+    {
+        let hour = x["hour"]
+            .as_u64()
+            .context("a recorded hour without its time")?;
+        if !(first..=last).contains(&hour) || book.samples.contains_key(&hour) {
+            hours_out += 1;
+            continue;
+        }
+        book.samples.insert(hour, first_offers(&x["offers"])?);
+    }
+    book.live = first_offers(&v["live"])?;
+    cut.hours = hours_out;
+    Ok((book, cut))
 }
 
 fn exec(a: &Arc<App>, line: &str) -> Result<Value> {
@@ -602,7 +890,7 @@ fn exec(a: &Arc<App>, line: &str) -> Result<Value> {
                     "synced_height": v["synced_height"],
                     "payments": v["history"].as_array().map_or(0, Vec::len),
                     "swaps_in_progress": v["swaps_open"],
-                    "locks_itself_in_seconds": a.vault.locks_in(&reg.active),
+                    "locks_itself_in_seconds": a.vault.locks_in(&reg.active).filter(|s| *s != u64::MAX),
                 }),
                 None,
             )
@@ -749,5 +1037,296 @@ mod tests {
         );
         assert_eq!(long["a"].as_str().unwrap().len(), 4_096);
         assert_eq!(long["b"], "ok[31m");
+    }
+
+    /// The book of a board's `/v1/swap/price-inputs`, as 1.0.67 boards write it, gives the
+    /// board's price; an answer without it is refused, not read as an empty book.
+    #[test]
+    fn the_published_book_is_read_as_the_board_wrote_it() {
+        use krypton_swap::price::{self, Swap};
+        let now = 10_000 * 3600;
+        let swaps: Vec<Swap> = (0..6)
+            .map(|k| Swap {
+                at: now - 30 * 3600 + k * 6 * 3600,
+                gnr: 300_000 * 100_000_000 / 122,
+                sats: 300_000,
+                paid: 300_000,
+            })
+            .collect();
+        let o = |side: &str, gnr: u64| json!({"side": side, "gnr": gnr, "sats": 300_000, "since": now - 20 * 3600});
+        let offers = json!([
+            o("sell_gnr", 300_000 * 100_000_000 / 33),
+            o("buy_gnr", 300_000 * 100_000_000 / 78)
+        ]);
+        let samples: Vec<Value> = (now / 3600 - 12..=now / 3600)
+            .map(|h| json!({"hour": h, "offers": offers}))
+            .collect();
+        let mut live = offers.clone();
+        live[0]["id"] = json!("ab".repeat(16));
+        let v = json!({"samples": samples, "live": live});
+        let (book, cut) = book_of(&v, now).unwrap();
+        assert_eq!((book.samples.len(), book.live.len()), (13, 2));
+        assert_eq!(cut, price::Trimmed::default());
+        let p = price::published3(&swaps, &book, now).map(price::to_f64);
+        assert!(p.is_some_and(|p| p < 122.0 * 0.9 && p > 77.0), "{p:?}");
+        assert!(book_of(&json!({"live": []}), now).is_err());
+        assert!(book_of(&json!({"samples": []}), now).is_err());
+    }
+
+    /// Review of 1.0.67, 4 and 5: the history is read from where the price reads it, a page
+    /// with more swaps than asked for is refused, swaps outside the window are dropped, and
+    /// no more than 20,000 are kept, however many pages a board says there are.
+    #[test]
+    fn a_hostile_history_is_read_quickly_and_within_bounds() {
+        use krypton_swap::price::Swap;
+        let started = std::time::Instant::now();
+        let at = 10_000 * 3600u64;
+        let since = history_since(at);
+        assert_eq!(since, (10_000 - 168) * 3600 - 30 * 86_400);
+        assert_eq!(history_since(0), 0);
+        assert_eq!(
+            history_since(u64::MAX),
+            (u64::MAX / 3600 - 168) * 3600 - 30 * 86_400
+        );
+        let s =
+            |t: u64| json!({"at": t, "gnr": 100_000_000, "sats": 200_000, "paid_sats": 200_000});
+        let mut swaps: Vec<Swap> = Vec::new();
+        let huge =
+            json!({"swaps": (0..10_000).map(|k| s(at - k)).collect::<Vec<_>>(), "more": true});
+        assert!(read_history_page(&huge, since, at, &mut swaps).is_err());
+        assert!(swaps.is_empty());
+        let page = json!({"swaps": [s(since - 1), s(since), s(at), s(at + 1), {"at": "x"}, s(u64::MAX)], "more": true});
+        let (n, more) = read_history_page(&page, since, at, &mut swaps).unwrap();
+        assert_eq!((n, more, swaps.len()), (6, true, 2));
+        let full = json!({"swaps": (0..200).map(|k| s(at - k)).collect::<Vec<_>>(), "more": true});
+        let mut pages = 0;
+        while read_history_page(&full, since, at, &mut swaps).unwrap().1 {
+            pages += 1;
+            assert!(pages < 200);
+        }
+        assert_eq!(swaps.len(), MAX_HISTORY_SWAPS);
+        assert!(
+            !read_history_page(
+                &json!({"swaps": [], "more": true}),
+                since,
+                at,
+                &mut Vec::new()
+            )
+            .unwrap()
+            .1
+        );
+        assert!(started.elapsed() < std::time::Duration::from_secs(10));
+    }
+
+    /// Third review of 1.0.67, 7: a counted offer that has since been taken is found among
+    /// the swaps in progress (they show a part's amounts, so the side and listing time are
+    /// compared). Before, only the open offers were looked at, and it was missed.
+    #[test]
+    fn a_counted_offer_that_was_taken_is_still_found() {
+        use krypton_swap::{board::Side, price::BookOffer};
+        let o = BookOffer {
+            side: Side::BuyGnr,
+            gnr: 300_000_000,
+            sats: 300_000,
+            since: 1_000,
+        };
+        let live = vec![o.clone(), o.clone(), o];
+        let published = json!([
+            {"id": "a", "side": "buy_gnr"},
+            {"id": "b", "side": "buy_gnr"},
+            {"id": "c", "side": "buy_gnr"},
+        ]);
+        let board = json!({
+            "offers": [{"id": "a", "gnr": 300_000_000, "sats": 300_000, "listed": 1_000}],
+            "in_progress": [
+                {"id": "b", "side": "buy_gnr", "gnr": 1, "sats": 1, "listed": 1_000},
+                {"id": "c", "side": "sell_gnr", "listed": 1_000},
+            ],
+        });
+        assert_eq!(still_listed(&published, &live, &board), 2);
+        let open_only = json!({ "offers": board["offers"].clone() });
+        assert_eq!(still_listed(&published, &live, &open_only), 1);
+    }
+
+    /// Third review of 1.0.67, 6: a board that sends its answer a byte at a time, or more
+    /// than any honest answer, is cut off in time and at the size, not waited for.
+    #[test]
+    fn a_slow_or_huge_answer_is_cut_off() {
+        use std::io::{Read, Write};
+        use std::time::{Duration, Instant};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let base = format!("http://{}", listener.local_addr().unwrap());
+        std::thread::spawn(move || {
+            for (k, s) in listener.incoming().take(2).enumerate() {
+                let Ok(mut s) = s else { continue };
+                let mut req = [0u8; 1024];
+                let _ = s.read(&mut req);
+                let _ = s.write_all(
+                    b"HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: 50000000\r\n\r\n[",
+                );
+                if k == 0 {
+                    // A byte every 300 ms, for ever.
+                    for _ in 0..100 {
+                        std::thread::sleep(Duration::from_millis(300));
+                        if s.write_all(b"1,").is_err() {
+                            break;
+                        }
+                    }
+                } else {
+                    let chunk = vec![b'1'; 64 * 1024];
+                    for _ in 0..100 {
+                        if s.write_all(&chunk).is_err() {
+                            break;
+                        }
+                    }
+                }
+            }
+        });
+        let started = Instant::now();
+        let slow = fetch_within(&base, "/slow", 1 << 20, Duration::from_secs(2));
+        assert!(slow.is_err(), "{slow:?}");
+        assert!(
+            started.elapsed() < Duration::from_secs(9),
+            "{:?}",
+            started.elapsed()
+        );
+        let started = Instant::now();
+        let huge = fetch_within(&base, "/huge", 1 << 20, Duration::from_secs(20));
+        assert!(huge.is_err(), "{huge:?}");
+        assert!(
+            started.elapsed() < Duration::from_secs(9),
+            "{:?}",
+            started.elapsed()
+        );
+    }
+
+    /// Final review of 1.0.67, 2: the command as a whole has a deadline. Once it has passed,
+    /// no board is asked anything more, and the last answer is cut off at it.
+    #[test]
+    fn the_whole_check_has_a_deadline() {
+        use std::time::{Duration, Instant};
+        let gone = Board {
+            base: "http://127.0.0.1:9",
+            until: Instant::now(),
+        };
+        let started = Instant::now();
+        let e = gone.fetch("/v1/swap/market", 1 << 20).unwrap_err();
+        assert!(e.to_string().contains("too slowly"), "{e}");
+        assert!(history(&gone, 10_000 * 3600).is_err());
+        assert!(started.elapsed() < Duration::from_millis(500));
+        // A board that drips: cut off at the command's deadline, not after 20 seconds.
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let base = format!("http://{}", listener.local_addr().unwrap());
+        std::thread::spawn(move || {
+            use std::io::{Read, Write};
+            if let Some(Ok(mut s)) = listener.incoming().next() {
+                let _ = s.read(&mut [0u8; 1024]);
+                let _ = s.write_all(b"HTTP/1.1 200 OK\r\ncontent-length: 9999\r\n\r\n[");
+                for _ in 0..100 {
+                    std::thread::sleep(Duration::from_millis(200));
+                    if s.write_all(b"1,").is_err() {
+                        break;
+                    }
+                }
+            }
+        });
+        let soon = Board {
+            base: &base,
+            until: Instant::now() + Duration::from_secs(1),
+        };
+        let started = Instant::now();
+        assert!(soon.fetch("/v1/swap/market", 1 << 20).is_err());
+        assert!(
+            started.elapsed() < Duration::from_secs(6),
+            "{:?}",
+            started.elapsed()
+        );
+    }
+
+    #[test]
+    fn a_board_time_far_from_ours_is_refused() {
+        let (local, genesis) = (1_800_000_000, 1_793_666_400);
+        assert!(board_time_ok(local, local, genesis).is_ok());
+        assert!(board_time_ok(local + 86_400, local, genesis).is_ok());
+        assert!(board_time_ok(genesis, local, genesis).is_ok());
+        for bad in [local + 86_401, u64::MAX, u64::MAX - 3_599, genesis - 1, 0] {
+            assert!(board_time_ok(bad, local, genesis).is_err(), "{bad}");
+        }
+        // A computer whose own clock is at the end of u64 does not wrap either.
+        assert!(board_time_ok(u64::MAX, u64::MAX, genesis).is_ok());
+    }
+
+    /// A hostile board's inputs: a hundred thousand recorded hours (most of them outside the
+    /// week, many twice), hours of thousands of offers, a live book of fifty thousand, and an
+    /// offer list with every id given twice. Read and checked in moments,
+    /// no more than a board publishes, the same way every time.
+    #[test]
+    fn hostile_price_inputs_are_read_quickly_and_cut_to_size() {
+        use krypton_swap::price::{self, BOOK_HOURS, BOOK_MAX_LIVE, Swap};
+        let started = std::time::Instant::now();
+        let now = 10_000 * 3600u64;
+        let o = |i: u64| json!({"id": format!("{i:032x}"), "side": "buy_gnr", "gnr": 100_000_000 + i, "sats": 200_000, "since": 0});
+        let many: Vec<Value> = (0..3_000).map(o).collect();
+        let samples: Vec<Value> = (0..100_000u64)
+            .map(|k| {
+                let hour = match k % 4 {
+                    0 => now / 3600 - k % 300,
+                    1 => now / 3600 + 1 + k,
+                    2 => u64::MAX - k,
+                    _ => k,
+                };
+                if k < 40 {
+                    json!({"hour": hour, "offers": many})
+                } else {
+                    json!({"hour": hour, "offers": []})
+                }
+            })
+            .collect();
+        let live: Vec<Value> = (0..50_000).map(o).collect();
+        let v = json!({"samples": samples, "live": live});
+        let (book, cut) = book_of(&v, now).unwrap();
+        assert!(book.samples.len() <= BOOK_HOURS as usize + 1);
+        assert!(book.samples.values().all(|x| x.len() <= BOOK_MAX_LIVE));
+        assert_eq!(book.live.len(), BOOK_MAX_LIVE);
+        assert_eq!(cut.hours, 100_000 - book.samples.len());
+        assert!(cut.offers >= 50_000 - BOOK_MAX_LIVE);
+        assert_eq!(
+            book_of(&v, now).unwrap(),
+            (book.clone(), cut),
+            "deterministic"
+        );
+        // At the end of u64 nothing of it is read, and nothing wraps.
+        let (far, far_cut) = book_of(&v, u64::MAX).unwrap();
+        assert!(far.samples.len() <= BOOK_HOURS as usize + 1 && far_cut.hours > 0);
+        let swaps: Vec<Swap> = (0..6)
+            .map(|k| Swap {
+                at: now - k * 3600,
+                gnr: 6_000_000_000,
+                sats: 300_000,
+                paid: 300_000,
+            })
+            .collect();
+        let _ = price::assess3(&swaps, &book, now);
+        let _ = price::assess3(&swaps, &far, u64::MAX);
+        // The offer list by id: the first offer of an id counts, the copies after it not.
+        let mut listed: Vec<Value> = (0..20_000u64)
+            .map(|i| {
+                let mut x = o(i % 10_000);
+                x["listed"] = json!(0);
+                if i >= 10_000 {
+                    x["gnr"] = json!(1);
+                }
+                x
+            })
+            .collect();
+        listed.push(json!({"id": 5}));
+        let n = still_listed(&v["live"], &book.live, &json!({ "offers": listed }));
+        assert_eq!(n, BOOK_MAX_LIVE);
+        assert_eq!(
+            still_listed(&v["live"], &book.live, &json!("not a list")),
+            0
+        );
+        assert_eq!(still_listed(&json!(null), &book.live, &json!([])), 0);
+        assert!(started.elapsed() < std::time::Duration::from_secs(30));
     }
 }

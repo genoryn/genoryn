@@ -99,11 +99,18 @@ impl SpendHelp {
     /// The two outputs a spend of a lock of `value` makes with this help: `value - fee`
     /// and a zero-value note, both to the address's owner.
     pub fn outputs(&self, value: u64) -> Result<[OutputWitness; 2]> {
-        let to = Address::decode(&self.address)?;
         ensure!(
-            (MIN_FEE..=MAX_FEE).contains(&self.fee) && value > self.fee,
+            (MIN_FEE..=MAX_FEE).contains(&self.fee),
             "unusual fee in the swap's help"
         );
+        self.open(value)
+    }
+
+    /// The same whatever the fee, as long as the value covers it: a lock's fee is fixed in
+    /// its terms, and a lock made under other fee limits must stay spendable.
+    pub fn open(&self, value: u64) -> Result<[OutputWitness; 2]> {
+        let to = Address::decode(&self.address)?;
+        ensure!(value > self.fee, "the lock does not cover its fee");
         Ok([
             OutputWitness {
                 owner: to.owner,
@@ -191,7 +198,8 @@ pub fn build_lock_spend(
         digest_to_bytes(&input.commitment()) == terms.commitment(value),
         "lock commitment mismatch"
     );
-    let outs = help.outputs(value)?;
+    // Any fee the terms fixed: the outputs must be exactly the pinned ones.
+    let outs = help.open(value)?;
     ensure!(
         cms(&outs) == *pinned,
         "the lock pays other outputs than these"
@@ -590,6 +598,7 @@ impl Wallet {
             fee,
             memo: format!("swap {swap}: GNR locked"),
             to: None,
+            to_full: None,
             time: krypton_core::now(),
             change_cm: Some(hex::encode(cm1)),
             disclosure: None,
@@ -735,6 +744,7 @@ impl Wallet {
             fee: rec.fee,
             memo: label,
             to: None,
+            to_full: None,
             time: krypton_core::now(),
             change_cm: Some(hex::encode(cm0)),
             disclosure: None,

@@ -10,6 +10,7 @@ pub mod keys;
 pub mod password;
 pub mod proof;
 pub mod swap;
+pub mod vaults;
 pub use coins::{CoinBalance, two_proof_fee};
 
 use anyhow::{Context, Result, bail, ensure};
@@ -160,6 +161,10 @@ pub struct HistoryEntry {
     pub fee: u64,
     pub memo: String,
     pub to: Option<String>,
+    /// For our own payments: the recipient's full address as it was paid (`to` is its
+    /// short form). Payments made before 1.0.67 have none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub to_full: Option<String>,
     pub time: u64,
     /// For our own sends: the change commitment that confirms the transaction.
     #[serde(default)]
@@ -226,6 +231,9 @@ struct State {
     /// Notes set aside (for open sell offers, or for a while after one was cancelled).
     #[serde(default)]
     holds: Vec<Hold>,
+    /// Vaults this wallet locked, or that pay it (`vaults.rs`).
+    #[serde(default)]
+    vaults: vaults::VaultState,
 }
 
 /// Blocks (about 12 hours) above the heaviest tip a wallet verified after which a chain is
@@ -295,6 +303,8 @@ pub struct ReturnedSend {
     pub fee: u64,
     pub memo: String,
     pub to: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub to_full: Option<String>,
     /// When it was sent, and when the wallet saw that its time had run out (unix seconds).
     pub time: u64,
     pub returned: u64,
@@ -354,6 +364,7 @@ impl Wallet {
             best_tip: None,
             best_height: None,
             holds: vec![],
+            vaults: Default::default(),
         };
         let w = Self {
             keys,
@@ -410,6 +421,7 @@ impl Wallet {
         self.state.best_height = None;
         self.verifier = None;
         self.lock_rollback(0, 0, true);
+        self.vault_rollback(0, 0, true);
     }
 
     /// Re-encrypts the wallet file under a new password (fresh salt). The caller has
@@ -988,6 +1000,8 @@ impl Wallet {
             }
         }
         report.to = self.verifier.as_ref().map(|v| v.last.height).unwrap_or(0);
+        // Tried again next sync if a node fails it.
+        let _ = self.vault_reexamine(src);
         if let (Some(t), Some(w)) = (&vtip, tip_work)
             && report.to == t.height
         {
@@ -1001,6 +1015,7 @@ impl Wallet {
     /// Forgets our sends that can no longer be mined (past their expiry height without
     /// confirming) and makes the notes they would have spent spendable again.
     fn expire_pending(&mut self, synced: u64) {
+        self.vault_expire(synced);
         let dead = |h: &HistoryEntry| h.height.is_none() && h.expiry.is_some_and(|e| e < synced);
         let expired: Vec<String> = self
             .state
@@ -1026,6 +1041,7 @@ impl Wallet {
                     fee: h.fee,
                     memo: h.memo.clone(),
                     to: h.to.clone(),
+                    to_full: h.to_full.clone(),
                     time: h.time,
                     returned: now,
                 });
@@ -1093,6 +1109,7 @@ impl Wallet {
             }
         }
         self.lock_rollback(fork, tree_size, false);
+        self.vault_rollback(fork, tree_size, false);
         // Receipts after the fork are found again while rescanning; own sends become pending.
         self.state.history.retain(|h| {
             let receipt = h.txid.starts_with("payout:") || h.txid.starts_with("note:");
@@ -1139,6 +1156,7 @@ impl Wallet {
                 fee: 0,
                 memo: "mining reward".into(),
                 to: None,
+                to_full: None,
                 time: b.header.timestamp,
                 change_cm: None,
                 disclosure: None,
@@ -1184,6 +1202,7 @@ impl Wallet {
                         fee: 0,
                         memo: label,
                         to: None,
+                        to_full: None,
                         time: b.header.timestamp,
                         change_cm: None,
                         disclosure: None,
@@ -1191,6 +1210,9 @@ impl Wallet {
                         coin: None,
                     });
                 }
+                continue;
+            }
+            if self.vault_output(&o.cm, height, b, report) {
                 continue;
             }
             let Some(mut note) = decrypt_note_unchecked(&self.keys.kem, &o.cm, &o.ciphertext)
@@ -1207,6 +1229,7 @@ impl Wallet {
             if note_cm(&owner, &note) != o.cm {
                 // Not our note, but possibly a lock note we funded (recovery from the phrase).
                 self.recover_lock(&sent, &o.cm, height);
+                self.vault_incoming(&sent, &o.cm, height, b);
                 continue;
             }
             {
@@ -1239,6 +1262,7 @@ impl Wallet {
                         fee: 0,
                         memo: note.memo_text(),
                         to: None,
+                        to_full: None,
                         time: b.header.timestamp,
                         change_cm: None,
                         disclosure: None,
@@ -1247,6 +1271,7 @@ impl Wallet {
                     });
                 }
             }
+            self.vault_change(&note, &o.cm, height, b);
         }
         for (i, cm) in b.appended()?.iter().enumerate() {
             if let Some(n) = self
@@ -1258,8 +1283,10 @@ impl Wallet {
                 n.position = Some(b.leaf_start + i as u64);
             }
             self.lock_position(cm, b.leaf_start + i as u64);
+            self.vault_position(cm, b.leaf_start + i as u64);
         }
         report.spent_notes += self.lock_spent(&b.nullifiers, height);
+        report.spent_notes += self.vault_spent(b, height);
         let nk = self.keys.spend.nk;
         for n in self
             .state
@@ -1580,7 +1607,7 @@ impl Wallet {
         let root = root.expect("root");
         ensure!(
             digest_to_bytes(&root) == verifier.last.note_root,
-            "the node's tree root differs from our verified chain; sync and retry"
+            vaults::Retry(vaults::ROOT_MOVED)
         );
         if inputs.len() == 1 {
             inputs.push(InputWitness::dummy());
@@ -1691,6 +1718,7 @@ impl Wallet {
             fee,
             memo: memo.to_string(),
             to: Some(to.short()),
+            to_full: Some(to.encode()),
             time: krypton_core::now(),
             change_cm: Some(hex::encode(cm1)),
             disclosure: (!to_self).then(|| Disclosure {
@@ -1711,6 +1739,7 @@ impl Wallet {
                 fee: 0,
                 memo: "internal".into(),
                 to: None,
+                to_full: None,
                 time: krypton_core::now(),
                 change_cm: Some(hex::encode(cm0)),
                 disclosure: None,

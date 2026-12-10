@@ -6,8 +6,10 @@
 //! compromised download host, CDN or GitHub account cannot push code without that key.
 
 use anyhow::{Context, Result, bail, ensure};
-use serde::Serialize;
+use parking_lot::Mutex;
+use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
+use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
@@ -15,7 +17,16 @@ const LATEST: &str = "https://api.github.com/repos/genoryn/genoryn/releases/late
 const LATEST_PAGE: &str = "https://github.com/genoryn/genoryn/releases/latest";
 const RELEASE_KEY_HEX: &str = include_str!("../../../docs/release-key.pub");
 const CTX: &[u8] = b"genoryn-krypton/release/v1";
-const MAX_INSTALLER: u64 = 200 << 20;
+/// The installer of 1.0.66 is 25.7 MB (1.0.0: 14.6 MB). A release whose installer outgrows
+/// this cannot be installed by the wallets that carry it: raise it releases ahead.
+const MAX_INSTALLER: u64 = 80 << 20;
+/// A release whose download failed is not fetched again for an hour, then two, four ... at
+/// most a day; another release starts over. The installer of a validly signed release can
+/// still be swapped on the host for something that never matches its signed hash.
+const HOLD_FIRST: u64 = 3600;
+const HOLD_MAX: u64 = 24 * 3600;
+/// In the wallet's folder, so a restart does not start over.
+const HOLD_FILE: &str = "update-hold.json";
 
 #[derive(Clone, Debug, Serialize)]
 pub struct Available {
@@ -178,8 +189,143 @@ fn fetch(c: &reqwest::blocking::Client, url: &str, max: u64) -> Result<Vec<u8>> 
     Ok(b)
 }
 
-/// Downloads the installer and verifies the signed checksums. Returns its path.
-pub fn download_verified(a: &Available, dir: &Path) -> Result<PathBuf> {
+/// Copies at most `max` bytes of `src` into `f`; the SHA-256 of what was copied.
+fn copy_capped(src: impl Read, max: u64, f: &mut std::fs::File) -> Result<String> {
+    let mut src = src.take(max + 1);
+    let mut h = Sha256::new();
+    let mut buf = vec![0u8; 64 << 10];
+    let mut n = 0u64;
+    loop {
+        let k = match src.read(&mut buf) {
+            Ok(0) => break,
+            Ok(k) => k,
+            Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
+            Err(e) => return Err(e.into()),
+        };
+        n += k as u64;
+        ensure!(n <= max, "download too large");
+        h.update(&buf[..k]);
+        f.write_all(&buf[..k])?;
+    }
+    Ok(hex::encode(h.finalize()))
+}
+
+fn sha256_file(path: &Path) -> Result<String> {
+    let mut f = std::fs::File::open(path)?;
+    let mut h = Sha256::new();
+    std::io::copy(&mut f, &mut h)?;
+    Ok(hex::encode(h.finalize()))
+}
+
+/// Failed downloads of one release.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+struct Hold {
+    version: String,
+    failures: u32,
+    /// Unix seconds; no download of `version` before.
+    until: u64,
+}
+
+impl Hold {
+    /// No hold ends more than [`HOLD_MAX`] from now: one that does (a clock set back, a
+    /// planted file) holds nothing.
+    fn valid(&self, now: u64) -> bool {
+        self.until <= now.saturating_add(HOLD_MAX)
+    }
+    /// Seconds a download of `version` still waits at `now`.
+    fn left(&self, version: &str, now: u64) -> u64 {
+        if self.version != version || !self.valid(now) {
+            return 0;
+        }
+        self.until.saturating_sub(now)
+    }
+    fn after_failure(prev: Option<&Hold>, version: &str, now: u64) -> Hold {
+        let failures = prev
+            .filter(|h| h.version == version && h.valid(now))
+            .map_or(0, |h| h.failures)
+            .saturating_add(1);
+        let wait = (HOLD_FIRST << (failures - 1).min(5)).min(HOLD_MAX);
+        Hold {
+            version: version.to_string(),
+            failures,
+            until: now.saturating_add(wait),
+        }
+    }
+}
+
+/// Outer `None`: not read from the wallet's folder yet.
+static HOLD: Mutex<Option<Option<Hold>>> = Mutex::new(None);
+
+fn hold_of(state: &Path, mem: &mut Option<Option<Hold>>, now: u64) -> Option<Hold> {
+    let file = state.join(HOLD_FILE);
+    let h = mem.get_or_insert_with(|| {
+        std::fs::read(&file)
+            .ok()
+            .and_then(|b| serde_json::from_slice(&b).ok())
+    });
+    if h.as_ref().is_some_and(|h: &Hold| !h.valid(now)) {
+        *h = None;
+        let _ = std::fs::remove_file(&file);
+    }
+    h.clone()
+}
+
+/// Kept in memory even when the file cannot be written.
+fn remember(state: &Path, mem: &mut Option<Option<Hold>>, hold: Option<Hold>) {
+    let file = state.join(HOLD_FILE);
+    match &hold {
+        Some(h) => {
+            if let Ok(b) = serde_json::to_vec(h) {
+                let _ = std::fs::write(&file, b);
+            }
+        }
+        None => {
+            let _ = std::fs::remove_file(&file);
+        }
+    }
+    *mem = Some(hold);
+}
+
+fn now() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs())
+}
+
+/// Downloads the installer and verifies the signed checksums. Returns its path. A release
+/// whose download failed waits (see [`HOLD_FIRST`]); `state` is the wallet's folder.
+pub fn download_verified(a: &Available, dir: &Path, state: &Path) -> Result<PathBuf> {
+    let t = now();
+    let left = hold_of(state, &mut HOLD.lock(), t).map_or(0, |h| h.left(&a.version, t));
+    if left > 0 {
+        let mins = left.div_ceil(60);
+        let when = if mins < 120 {
+            format!("{mins} min")
+        } else {
+            format!("{} h", mins.div_ceil(60))
+        };
+        bail!(
+            "an earlier download of {} failed; it is tried again in {}",
+            a.version,
+            when
+        );
+    }
+    let r = download(a, dir);
+    let mut mem = HOLD.lock();
+    let t = now();
+    let hold = match &r {
+        Ok(_) => None,
+        Err(_) => Some(Hold::after_failure(
+            hold_of(state, &mut mem, t).as_ref(),
+            &a.version,
+            t,
+        )),
+    };
+    remember(state, &mut mem, hold);
+    r
+}
+
+fn download(a: &Available, dir: &Path) -> Result<PathBuf> {
     let (name, url) = a
         .installer
         .clone()
@@ -188,6 +334,10 @@ pub fn download_verified(a: &Available, dir: &Path) -> Result<PathBuf> {
         name.chars()
             .all(|c| c.is_ascii_alphanumeric() || "._-".contains(c)),
         "unexpected installer name"
+    );
+    ensure!(
+        url.starts_with("https://github.com/genoryn/genoryn/"),
+        "unexpected download location"
     );
     let c = http()?;
     let sums = signed_sums(
@@ -202,32 +352,37 @@ pub fn download_verified(a: &Available, dir: &Path) -> Result<PathBuf> {
             (n.trim() == name).then(|| h.trim().to_lowercase())
         })
         .context("installer not listed in the signed checksums")?;
-    let bin = fetch(&c, &url, MAX_INSTALLER)?;
-    let got = hex::encode(Sha256::digest(&bin));
-    ensure!(
-        got == want,
-        "installer hash does not match the signed checksums"
-    );
+    let r = c.get(&url).send()?.error_for_status()?;
+    if let Some(len) = r.content_length() {
+        ensure!(len <= MAX_INSTALLER, "download too large");
+    }
     // A fresh, unpredictable folder: nothing can be planted at the path in advance.
     let dir = dir.join(hex::encode(rand::random::<[u8; 12]>()));
     std::fs::create_dir_all(&dir)?;
     let path = dir.join(&name);
-    {
-        use std::io::Write;
+    let checked = (|| -> Result<()> {
         let mut f = std::fs::OpenOptions::new()
             .write(true)
             .create_new(true)
             .open(&path)?;
-        f.write_all(&bin)?;
+        let got = copy_capped(r, MAX_INSTALLER, &mut f)?;
+        ensure!(
+            got == want,
+            "installer hash does not match the signed checksums"
+        );
         f.sync_all()?;
+        drop(f);
+        // Hash what is on disk right before it runs.
+        ensure!(
+            sha256_file(&path)? == want,
+            "installer changed on disk: update refused"
+        );
+        Ok(())
+    })();
+    if checked.is_err() {
+        let _ = std::fs::remove_dir_all(&dir);
     }
-    // Hash what is on disk right before it runs.
-    let disk = std::fs::read(&path)?;
-    ensure!(
-        hex::encode(Sha256::digest(&disk)) == want,
-        "installer changed on disk: update refused"
-    );
-    Ok(path)
+    checked.map(|()| path)
 }
 
 #[cfg(test)]
@@ -270,6 +425,140 @@ mod tests {
     fn the_release_page_names_a_version() {
         let v = latest_version().expect("the release page");
         assert!(parse(&v).is_some(), "{v}");
+    }
+    #[test]
+    fn a_failed_download_waits_longer_each_time_up_to_a_day() {
+        let t = 1_000_000;
+        let mut h: Option<Hold> = None;
+        let mut waits = Vec::new();
+        for _ in 0..8 {
+            let next = Hold::after_failure(h.as_ref(), "1.0.68", t);
+            waits.push(next.left("1.0.68", t));
+            h = Some(next);
+        }
+        assert_eq!(
+            waits,
+            [3600, 7200, 14400, 28800, 57600, 86400, 86400, 86400]
+        );
+        let h = h.unwrap();
+        assert_eq!(h.left("1.0.68", t + 86400), 0);
+        assert_eq!(h.left("1.0.69", t), 0, "another release is not held");
+        assert_eq!(
+            Hold::after_failure(Some(&h), "1.0.69", t).left("1.0.69", t),
+            3600,
+            "another release starts over"
+        );
+        // A hold ending more than a day from now (a clock set back, a planted one) holds
+        // nothing, and the next failure starts over.
+        assert_eq!(h.left("1.0.68", t - 1), 0);
+        assert_eq!(h.left("1.0.68", 0), 0);
+        let first = Hold::after_failure(None, "1.0.68", t);
+        assert_eq!(first.left("1.0.68", t - 3600), 7200);
+        assert_eq!(first.left("1.0.68", t - 82800), 86400);
+        assert_eq!(first.left("1.0.68", t - 82801), 0);
+        let far = Hold {
+            until: u64::MAX,
+            ..h.clone()
+        };
+        for now in [0, t, u64::MAX - HOLD_MAX - 1] {
+            assert_eq!(far.left("1.0.68", now), 0);
+        }
+        assert_eq!(
+            Hold::after_failure(Some(&far), "1.0.68", t).left("1.0.68", t),
+            3600
+        );
+        assert_eq!(
+            Hold::after_failure(
+                Some(&Hold {
+                    failures: u32::MAX,
+                    ..h
+                }),
+                "1.0.68",
+                u64::MAX
+            )
+            .until,
+            u64::MAX
+        );
+    }
+    #[test]
+    fn the_hold_outlives_a_restart() {
+        let d = std::env::temp_dir().join(format!("gk-update-hold-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let t = now();
+        let h = Hold::after_failure(None, "1.0.68", t);
+        let mut mem = None;
+        assert_eq!(hold_of(&d, &mut mem, t), None);
+        remember(&d, &mut mem, Some(h.clone()));
+        let mut restarted = None;
+        assert_eq!(hold_of(&d, &mut restarted, t), Some(h.clone()));
+        std::fs::write(d.join(HOLD_FILE), b"not json").unwrap();
+        assert_eq!(hold_of(&d, &mut None, t), None);
+        assert_eq!(
+            hold_of(&d, &mut mem, t),
+            Some(h.clone()),
+            "memory holds without the file"
+        );
+        // The clock set back by more than a day: the hold in memory is void too.
+        assert_eq!(hold_of(&d, &mut mem, t - 86401), None);
+        assert_eq!(hold_of(&d, &mut mem, t), None);
+        remember(&d, &mut mem, Some(h));
+        remember(&d, &mut mem, None);
+        assert!(!d.join(HOLD_FILE).exists());
+        assert_eq!(hold_of(&d, &mut mem, t), None);
+        let _ = std::fs::remove_dir_all(&d);
+    }
+    #[test]
+    fn a_planted_hold_holds_nothing() {
+        let d = std::env::temp_dir().join(format!("gk-update-planted-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let t = now();
+        for until in [u64::MAX, t + 86401] {
+            std::fs::write(
+                d.join(HOLD_FILE),
+                format!(r#"{{"version":"1.0.68","failures":3,"until":{until}}}"#),
+            )
+            .unwrap();
+            let mut mem = None;
+            assert_eq!(hold_of(&d, &mut mem, t), None, "{until}");
+            assert!(!d.join(HOLD_FILE).exists(), "{until}");
+            assert_eq!(mem, Some(None));
+        }
+        // One within a day is kept, as a hold this wallet wrote.
+        std::fs::write(
+            d.join(HOLD_FILE),
+            format!(
+                r#"{{"version":"1.0.68","failures":3,"until":{}}}"#,
+                t + 86400
+            ),
+        )
+        .unwrap();
+        let h = hold_of(&d, &mut None, t).unwrap();
+        assert_eq!(h.left("1.0.68", t), 86400);
+        let _ = std::fs::remove_dir_all(&d);
+    }
+    #[test]
+    fn the_installer_download_is_capped_while_it_streams() {
+        let d = std::env::temp_dir().join(format!("gk-update-cap-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let data = vec![7u8; 200_000];
+        let mut f = std::fs::File::create(d.join("ok")).unwrap();
+        assert_eq!(
+            copy_capped(&data[..], 200_000, &mut f).unwrap(),
+            hex::encode(Sha256::digest(&data))
+        );
+        drop(f);
+        assert_eq!(
+            sha256_file(&d.join("ok")).unwrap(),
+            hex::encode(Sha256::digest(&data))
+        );
+        let mut f = std::fs::File::create(d.join("big")).unwrap();
+        assert!(copy_capped(&data[..], 199_999, &mut f).is_err());
+        drop(f);
+        assert!(std::fs::metadata(d.join("big")).unwrap().len() <= 199_999);
+        let _ = std::fs::remove_dir_all(&d);
     }
     #[test]
     fn embedded_key_is_valid_hex() {

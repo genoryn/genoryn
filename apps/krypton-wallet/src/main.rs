@@ -31,8 +31,10 @@ mod board;
 mod coins;
 mod console;
 mod i18n;
+mod locks;
 mod node;
 mod proxy;
+mod resume;
 mod swaps;
 mod talks;
 mod trades;
@@ -179,6 +181,81 @@ struct Settings {
     /// used from the next start. None or empty: direct.
     #[serde(default)]
     proxy: Option<String>,
+    /// How many hours an unlocked wallet stays open: 1 or 24 (None or anything else: 24).
+    /// Longer times live in the wallet file ([`vault::LONG_LOCK_KEY`]). Changed only through
+    /// `/api/auto-lock`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    lock_hours: Option<u64>,
+    /// The miner pauses a graphics card at this temperature in °C until it is 5 °C cooler
+    /// (0: no limit); None: [`MINER_MAX_TEMP`]. Changed only with a start of the miner.
+    #[serde(default)]
+    miner_max_temp: Option<u32>,
+}
+
+/// The miner's temperature limit unless the owner chose another one (°C).
+const MINER_MAX_TEMP: u32 = 85;
+
+/// The temperature limits the owner can choose (°C), besides 0 (none).
+const MINER_TEMPS: std::ops::RangeInclusive<u32> = 50..=100;
+
+/// Whether a miner of version `v` ("1.0.67") takes `--max-temp`.
+fn miner_knows_max_temp(v: &str) -> bool {
+    update::newer(v, "1.0.66")
+}
+
+/// One device of the running miner, as its status line reports it.
+#[derive(Default, Clone, Serialize)]
+struct MinerDevice {
+    name: String,
+    hashrate: f64,
+    /// Temperature (°C) and power draw (W), where the miner can read them (NVIDIA cards).
+    temp_c: Option<f64>,
+    power_w: Option<f64>,
+    /// Waits to cool down below the temperature limit.
+    paused: bool,
+    /// Failed (e.g. a solution the CPU check refused): it mines no more until the miner
+    /// starts again, while the other devices go on.
+    failed: bool,
+}
+
+/// The devices of a status line of the miner (at most 64, names cut to 120 characters).
+fn miner_devices(v: &Value) -> Vec<MinerDevice> {
+    let num = |x: &Value| x.as_f64().filter(|f| f.is_finite() && *f >= 0.0);
+    v.as_array()
+        .map(|a| {
+            a.iter()
+                .take(64)
+                .map(|d| MinerDevice {
+                    name: d["name"].as_str().unwrap_or("").chars().take(120).collect(),
+                    hashrate: num(&d["hashrate_hs"]).unwrap_or(0.0),
+                    temp_c: num(&d["temp_c"]),
+                    power_w: num(&d["power_w"]),
+                    paused: d["paused"].as_bool().unwrap_or(false),
+                    failed: d["failed"].as_bool().unwrap_or(false),
+                })
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// The environment variables the miner reads (its `--address` and `--node`). They are
+/// cleared for the miners this wallet starts: one left in the environment would decide
+/// where their rewards go, or which node gives them work.
+const MINER_ENV: [&str; 2] = ["KRYPTON_MINER_ADDRESS", "KRYPTON_NODE"];
+
+fn clear_miner_env(cmd: &mut Command) {
+    for v in MINER_ENV {
+        cmd.env_remove(v);
+    }
+}
+
+/// Whether the miner's `start` line says it pays `addr` (the full address this wallet
+/// started it for): it names the short form of the address it mines to.
+fn miner_pays(start: &Value, addr: &str) -> bool {
+    let Ok(want) = krypton_core::address::Address::decode(addr) else {
+        return false;
+    };
+    start["address"].as_str() == Some(want.short().as_str())
 }
 
 #[derive(Default, Clone, Serialize)]
@@ -202,6 +279,18 @@ struct MinerStats {
     wallet: String,
     /// The miner's last error line (why it stopped, e.g. no usable GPU).
     error: String,
+    /// Each device: hashrate, temperature, power draw, paused to cool down.
+    devices: Vec<MinerDevice>,
+    /// Power draw of the devices that report it, in W (None: no device does).
+    power_w: Option<f64>,
+    /// The temperature limit the miner runs with (°C, 0: none).
+    max_temp: u32,
+    /// A limit is set, but no graphics card's temperature can be read: it does nothing.
+    temp_unreadable: bool,
+    /// The miner said it pays another address than this wallet started it for: it was
+    /// stopped and is not started again by itself (that address, for the message).
+    #[serde(skip)]
+    wrong_payee: Option<String>,
 }
 
 /// When the miner was last started, and how many times in a row it stopped within a
@@ -597,8 +686,8 @@ fn check(app: &App, h: &HeaderMap) -> Result<(), Response> {
     }
 }
 
-/// [`check`] for handlers that use the active wallet: past its 24 hours it is refused
-/// at once, even if the background task has not locked it yet.
+/// [`check`] for handlers that use the active wallet: past its time it is refused at
+/// once, even if the background task has not locked it yet.
 #[allow(clippy::result_large_err)]
 fn check_open(app: &Arc<App>, h: &HeaderMap) -> Result<(), Response> {
     check(app, h)?;
@@ -607,7 +696,7 @@ fn check_open(app: &Arc<App>, h: &HeaderMap) -> Result<(), Response> {
         let a = app.clone();
         tokio::task::spawn_blocking(move || vault::lock_wallet(&a, &id));
         return Err(err(
-            "this wallet locked itself after 24 hours; unlock it again",
+            "this wallet locked itself after the time chosen under Security; unlock it again",
         ));
     }
     Ok(())
@@ -669,27 +758,51 @@ async fn local_only(req: axum::extract::Request, next: axum::middleware::Next) -
     });
     if name == "127.0.0.1" || name == "localhost" {
         let mut r = next.run(req).await;
-        // No other page may frame the wallet or have its answers read as something else.
-        let h = r.headers_mut();
-        h.insert(
-            header::X_FRAME_OPTIONS,
-            header::HeaderValue::from_static("DENY"),
-        );
-        h.insert(
-            header::X_CONTENT_TYPE_OPTIONS,
-            header::HeaderValue::from_static("nosniff"),
-        );
+        harden(r.headers_mut());
+        r
+    } else {
+        (StatusCode::FORBIDDEN, "not a local request").into_response()
+    }
+}
+
+/// No other page may frame the wallet or have its answers read as something else. A
+/// response with a policy of its own (a Talks picture, sandboxed) keeps it; such a policy
+/// says `frame-ancestors 'none'` itself.
+fn harden(h: &mut HeaderMap) {
+    h.insert(
+        header::X_FRAME_OPTIONS,
+        header::HeaderValue::from_static("DENY"),
+    );
+    h.insert(
+        header::X_CONTENT_TYPE_OPTIONS,
+        header::HeaderValue::from_static("nosniff"),
+    );
+    if !h.contains_key(header::CONTENT_SECURITY_POLICY) {
         h.insert(
             header::CONTENT_SECURITY_POLICY,
             header::HeaderValue::from_static("frame-ancestors 'none'"),
         );
-        h.insert(
-            header::REFERRER_POLICY,
-            header::HeaderValue::from_static("no-referrer"),
-        );
-        r
-    } else {
-        (StatusCode::FORBIDDEN, "not a local request").into_response()
+    }
+    h.insert(
+        header::REFERRER_POLICY,
+        header::HeaderValue::from_static("no-referrer"),
+    );
+}
+
+#[cfg(test)]
+mod harden_tests {
+    #[test]
+    fn a_talks_picture_keeps_its_sandbox() {
+        use axum::http::header::CONTENT_SECURITY_POLICY as CSP;
+        let mut r = crate::talks::picture_response(&[1, 2, 3], "image/png");
+        super::harden(r.headers_mut());
+        let p = r.headers()[CSP].to_str().unwrap();
+        assert_eq!(p, crate::talks::AVATAR_CSP);
+        assert!(p.contains("sandbox") && p.contains("default-src 'none'"));
+        assert!(p.contains("frame-ancestors 'none'"));
+        let mut h = axum::http::HeaderMap::new();
+        super::harden(&mut h);
+        assert_eq!(h[CSP], "frame-ancestors 'none'");
     }
 }
 
@@ -792,6 +905,7 @@ async fn state(State(app): S, h: HeaderMap) -> Response {
                 "locks_in": a.vault.locks_in(&reg.active),
                 "held": a.vault.held(&reg.active),
             },
+            "lock_hours": vault::unlock_hours(),
             "wallet_count": reg.wallets.len(),
             "wallet_names": reg.wallets.iter().map(|e| json!({"id": e.id, "name": e.name, "unlocked": a.vault.locks_in(&e.id).is_some(), "work": e.work})).collect::<Vec<_>>(),
             "address": address,
@@ -812,6 +926,7 @@ async fn state(State(app): S, h: HeaderMap) -> Response {
             "tip": info,
             "node_running": node_running,
             "miner": ms,
+            "miner_resume": resume::waiting(),
             "rewards": a.account.lock().clone(),
             "payout_interval": a.network.params().payout_interval,
             "busy": a.busy.lock().clone(),
@@ -940,6 +1055,7 @@ async fn unlock(State(app): S, h: HeaderMap, Json(r): Json<PassReq>) -> Response
         vault::remember_fp(&a, &id, &w);
         a.vault.note(&id, &w);
         a.vault.unlocked.lock().insert(id, vault::Since::now());
+        vault::apply_lock_choice(&a, Some(&w));
         *a.wallet.lock() = Some(w);
         Ok(weak)
     })
@@ -1498,7 +1614,7 @@ fn hist_rows(list: Vec<&krypton_wallet_core::HistoryEntry>) -> Vec<Value> {
         }
         out.push(json!({
             "txid": e.txid, "height": e.height, "amount": e.amount, "fee": e.fee,
-            "memo": e.memo, "to": e.to, "time": e.time, "provable": e.disclosure.is_some(),
+            "memo": e.memo, "to": e.to, "to_full": e.to_full, "time": e.time, "provable": e.disclosure.is_some(),
             "kind": if hist_mining(e) { "mining" } else if e.amount < 0 { "out" } else { "in" },
         }));
     }
@@ -1522,7 +1638,7 @@ fn hist_returned(w: &Wallet) -> Vec<Value> {
         .map(|r| {
             json!({
                 "txid": r.txid, "height": null, "amount": r.amount, "fee": r.fee, "memo": r.memo,
-                "to": r.to, "time": r.returned, "sent_at": r.time, "provable": false, "kind": "returned",
+                "to": r.to, "to_full": r.to_full, "time": r.returned, "sent_at": r.time, "provable": false, "kind": "returned",
             })
         })
         .collect()
@@ -1936,6 +2052,40 @@ impl Drop for SaveSettingsReq {
     }
 }
 
+/// Puts the settings form's settings in place, keeping the lock time: read and replaced under
+/// one lock, so a time set meanwhile through `/api/auto-lock` is not undone.
+fn replace_settings(slot: &Mutex<Settings>, mut s: Settings) {
+    let mut cur = slot.lock();
+    s.lock_hours = cur.lock_hours;
+    *cur = s;
+}
+
+#[cfg(test)]
+mod settings_tests {
+    #[test]
+    fn only_a_miner_that_knows_it_gets_the_temperature_limit() {
+        for v in ["1.0.67", "1.0.70", "1.1.0", "2.0.0"] {
+            assert!(super::miner_knows_max_temp(v), "{v}");
+        }
+        for v in ["1.0.66", "1.0.43", "0.9.9", "", "garbage"] {
+            assert!(!super::miner_knows_max_temp(v), "{v}");
+        }
+    }
+
+    #[test]
+    fn the_settings_form_keeps_the_lock_time() {
+        let load = |j: &str| -> super::Settings { serde_json::from_str(j).unwrap() };
+        let slot = parking_lot::Mutex::new(load(r#"{"mode":"light","nodes":[],"lock_hours":1}"#));
+        super::replace_settings(
+            &slot,
+            load(r#"{"mode":"full","nodes":["x"],"lock_hours":0}"#),
+        );
+        let s = slot.lock();
+        assert_eq!(s.lock_hours, Some(1));
+        assert_eq!(s.mode, "full");
+    }
+}
+
 async fn save_settings(State(app): S, h: HeaderMap, Json(r): Json<SaveSettingsReq>) -> Response {
     if let Err(x) = check(&app, &h) {
         return x;
@@ -1990,6 +2140,7 @@ async fn save_settings(State(app): S, h: HeaderMap, Json(r): Json<SaveSettingsRe
         s.btc_network = cur.btc_network.clone();
         s.share_prices = cur.share_prices;
         s.language = cur.language.clone();
+        s.miner_max_temp = cur.miner_max_temp;
         if s.accept_peers.is_none() {
             s.accept_peers = cur.accept_peers;
         }
@@ -2003,7 +2154,7 @@ async fn save_settings(State(app): S, h: HeaderMap, Json(r): Json<SaveSettingsRe
         s.accept_peers.unwrap_or(helps(app.network)),
         s.portmap.unwrap_or(helps(app.network)),
     );
-    *app.settings.lock() = s;
+    replace_settings(&app.settings, s);
     if let Err(e) = app.save_settings() {
         return err(e);
     }
@@ -2093,9 +2244,72 @@ async fn node_stop(State(app): S, h: HeaderMap) -> Response {
 }
 
 #[derive(Deserialize)]
+struct AutoLockReq {
+    /// One of [`vault::LOCK_CHOICES`]; 0 for never.
+    hours: u64,
+    #[serde(default)]
+    password: String,
+}
+
+impl Drop for AutoLockReq {
+    fn drop(&mut self) {
+        zeroize::Zeroize::zeroize(&mut self.password);
+    }
+}
+
+/// `POST /api/auto-lock`: how long an unlocked wallet stays open. A longer time than now
+/// (never above all: then anyone at this computer can spend) is confirmed with the open
+/// wallet's password; a shorter one is not. 1 week and never are kept in the open wallet's
+/// encrypted file, never in the settings file, so no other program can choose them.
+async fn set_auto_lock(State(app): S, h: HeaderMap, Json(r): Json<AutoLockReq>) -> Response {
+    if let Err(x) = check(&app, &h) {
+        return x;
+    }
+    if !vault::LOCK_CHOICES.contains(&r.hours) {
+        return err("choose 1 hour, 24 hours, 1 week or never");
+    }
+    let long = vault::long_choice(Some(&json!(r.hours))).is_some();
+    let longer = |h: u64, than: u64| than != 0 && (h == 0 || h > than);
+    if long || longer(r.hours, vault::unlock_hours()) {
+        let (a, password) = (app.clone(), zeroize::Zeroizing::new(r.password.clone()));
+        if let Err(e) = blocking(move || confirm_password(&a, &password)).await {
+            return err(e);
+        }
+    }
+    let (a, hours) = (app.clone(), r.hours);
+    let res = blocking(move || {
+        let mut g = a
+            .wallet
+            .try_lock_for(std::time::Duration::from_secs(5))
+            .context("the wallet is busy syncing; try again in a few seconds")?;
+        let w = g.as_mut().context("unlock the wallet first")?;
+        let want = long.then_some(hours);
+        if vault::long_choice(w.app_data(vault::LONG_LOCK_KEY)) != want {
+            w.set_app_data(vault::LONG_LOCK_KEY, want.map_or(Value::Null, |h| json!(h)))?;
+        }
+        if !long {
+            let was = a.settings.lock().lock_hours.replace(hours);
+            if let Err(e) = a.save_settings() {
+                a.settings.lock().lock_hours = was;
+                return Err(e);
+            }
+        }
+        vault::apply_lock_choice(&a, Some(w));
+        Ok(())
+    })
+    .await;
+    match res {
+        Ok(()) => Json(json!({"ok": true, "hours": vault::unlock_hours()})).into_response(),
+        Err(e) => err(e),
+    }
+}
+
+#[derive(Deserialize)]
 struct MinerReq {
     backend: String,
     max_cpu: Option<u32>,
+    /// The temperature limit to keep (°C, 0: none); None: the one kept so far.
+    max_temp: Option<u32>,
 }
 
 async fn miner_start(State(app): S, h: HeaderMap, Json(r): Json<MinerReq>) -> Response {
@@ -2106,6 +2320,15 @@ async fn miner_start(State(app): S, h: HeaderMap, Json(r): Json<MinerReq>) -> Re
         Some(w) => w.address().encode(),
         None => return err("unlock the wallet first"),
     };
+    if let Some(t) = r.max_temp {
+        if t != 0 && !MINER_TEMPS.contains(&t) {
+            return err("choose a temperature limit between 50 and 100 °C, or none");
+        }
+        app.settings.lock().miner_max_temp = Some(t);
+        if let Err(e) = app.save_settings() {
+            return err(e);
+        }
+    }
     // Started by the user: a fresh count for the watchdog.
     MINER_RUN.lock().1 = 0;
     // Off the request's thread: a miner that is still running is stopped first.
@@ -2150,12 +2373,25 @@ fn stop_miner_process(mut c: Child, patience: std::time::Duration) -> bool {
 
 /// Whether a line of the miner's error output tells of its progress (what it is, the
 /// dataset it prepares), not of something that went wrong: such a line is not shown as
-/// the reason the miner stopped.
+/// the reason the miner stopped. (A temperature limit nothing can measure is shown with
+/// the devices instead.)
 fn miner_progress(line: &str) -> bool {
     line.starts_with("krypton-miner ")
         || line.starts_with("preparing epoch ")
         || (line.starts_with("epoch ") && line.contains(" ready in "))
         || line == "stopped"
+        || line.starts_with("temperature limit set but no card's temperature can be read")
+}
+
+/// A second way to a miner's standard input, for the reader of its output: it asks the
+/// miner to stop there (as [`stop_miner_process`] does) when the miner says it pays
+/// someone else.
+fn stdin_twin(i: &std::process::ChildStdin) -> Option<std::fs::File> {
+    #[cfg(windows)]
+    let h = std::os::windows::io::AsHandle::as_handle(i);
+    #[cfg(unix)]
+    let h = std::os::fd::AsFd::as_fd(i);
+    h.try_clone_to_owned().ok().map(std::fs::File::from)
 }
 
 /// Starts krypton-miner paying `addr` and follows its JSON status lines.
@@ -2199,6 +2435,16 @@ fn start_miner(app: &App, addr: &str, backend: &str, max_cpu: u32) -> Result<()>
         .arg("--json")
         .arg("--stdin-control");
     cmd.arg("--max-cpu").arg(max_cpu.clamp(1, 100).to_string());
+    // A miner older than 1.0.67 refuses the flag and would not start at all: it mines with
+    // no limit, and the page says so (0).
+    let max_temp = if program_version("krypton-miner").is_some_and(|v| miner_knows_max_temp(&v)) {
+        let t = app.settings.lock().miner_max_temp.unwrap_or(MINER_MAX_TEMP);
+        cmd.arg("--max-temp").arg(t.to_string());
+        t
+    } else {
+        0
+    };
+    clear_miner_env(&mut cmd);
     match cmd
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -2222,16 +2468,46 @@ fn start_miner(app: &App, addr: &str, backend: &str, max_cpu: u32) -> Result<()>
             *app.miner_stats.lock() = MinerStats {
                 running: true,
                 backend: backend.to_string(),
+                max_temp,
                 ..Default::default()
             };
             let stats = app.miner_stats.clone();
+            let mut stop = c.stdin.as_ref().and_then(stdin_twin);
+            let payee = addr.to_string();
             std::thread::spawn(move || {
                 if let Some(o) = out {
                     for line in std::io::BufReader::new(o).lines().map_while(|l| l.ok()) {
                         if let Ok(v) = serde_json::from_str::<Value>(&line) {
                             let mut s = stats.lock();
                             match v["event"].as_str() {
+                                Some("start") if !miner_pays(&v, &payee) => {
+                                    use std::io::Write;
+                                    if let Some(i) = stop.as_mut() {
+                                        let _ = i.write_all(b"stop\n").and_then(|_| i.flush());
+                                    }
+                                    let got: String = v["address"]
+                                        .as_str()
+                                        .unwrap_or("")
+                                        .chars()
+                                        .take(120)
+                                        .collect();
+                                    s.error = format!(
+                                        "the miner was about to mine for another address ({got}) than this wallet's: it was stopped"
+                                    );
+                                    s.wrong_payee = Some(got);
+                                }
+                                Some("temp_unreadable") => s.temp_unreadable = true,
+                                Some("device_failed") => {
+                                    let i = v["device"].as_u64().unwrap_or(u64::MAX);
+                                    if let Some(d) =
+                                        usize::try_from(i).ok().and_then(|i| s.devices.get_mut(i))
+                                    {
+                                        d.failed = true;
+                                    }
+                                }
                                 Some("status") => {
+                                    s.temp_unreadable =
+                                        v["temp_unreadable"].as_bool().unwrap_or(false);
                                     s.hashrate = v["hashrate_hs"].as_f64().unwrap_or(0.0);
                                     s.blocks = v["accepted_blocks"].as_u64().unwrap_or(0);
                                     s.shares = v["accepted_shares"].as_u64().unwrap_or(0);
@@ -2243,6 +2519,21 @@ fn start_miner(app: &App, addr: &str, backend: &str, max_cpu: u32) -> Result<()>
                                         v["network_fraction"].as_f64().unwrap_or(0.0);
                                     s.expected_per_day =
                                         v["expected_gnr_per_day"].as_f64().unwrap_or(0.0);
+                                    s.devices = miner_devices(&v["devices"]);
+                                    s.power_w = v["power_w"]
+                                        .as_f64()
+                                        .filter(|p| p.is_finite() && *p >= 0.0);
+                                }
+                                Some(e @ ("temp_pause" | "temp_resume")) => {
+                                    let i = v["device"].as_u64().unwrap_or(u64::MAX);
+                                    if let Some(d) =
+                                        usize::try_from(i).ok().and_then(|i| s.devices.get_mut(i))
+                                    {
+                                        d.paused = e == "temp_pause";
+                                        if let Some(t) = v["temp_c"].as_f64() {
+                                            d.temp_c = Some(t);
+                                        }
+                                    }
                                 }
                                 Some("block") => {
                                     s.blocks += 1;
@@ -2277,6 +2568,22 @@ fn miner_watchdog(app: &App) {
     let Some((addr, backend, max_cpu)) = app.miner_want.lock().clone() else {
         return;
     };
+    // A miner that said it pays someone else is not started again: it stays stopped until
+    // the owner starts mining anew.
+    let wrong = app.miner_stats.lock().wrong_payee.clone();
+    if let Some(got) = wrong {
+        *app.miner_want.lock() = None;
+        let child = app.miner.lock().take();
+        if let Some(c) = child {
+            stop_miner_process(c, MINER_STOP_PATIENCE);
+        }
+        let msg = format!(
+            "the miner was about to mine for another address ({got}) than this wallet's: it was stopped"
+        );
+        app.miner_stats.lock().error = msg.clone();
+        *app.last_error.lock() = msg;
+        return;
+    }
     if app.miner_running() {
         return;
     }
@@ -2520,7 +2827,7 @@ async fn update_programs(app: &Arc<App>) {
             return Ok(None);
         }
         let dir = std::env::temp_dir().join(format!("genoryn-update-{}", av.version));
-        let installer = update::download_verified(&av, &dir)?;
+        let installer = update::download_verified(&av, &dir, &a.dir)?;
         let done = update_programs_with(&a, &installer);
         // The download is not kept: the wallet's own update fetches and checks it again.
         if let Some(folder) = installer.parent() {
@@ -2667,13 +2974,13 @@ async fn start_install(app: &Arc<App>) -> Result<()> {
     let a = app.clone();
     let r = blocking(move || {
         let dir = std::env::temp_dir().join(format!("genoryn-update-{}", av.version));
-        let installer = update::download_verified(&av, &dir)?;
+        let installer = update::download_verified(&av, &dir, &a.dir)?;
         let mining = a
             .miner
             .lock()
             .as_mut()
             .is_some_and(|c| c.try_wait().ok().flatten().is_none());
-        let resume = a.dir.join("resume-mining.json");
+        let resume = a.dir.join(resume::FILE);
         if mining && let Ok(s) = std::fs::read(a.dir.join("miner-settings.json")) {
             std::fs::write(&resume, s)?;
         }
@@ -3012,6 +3319,8 @@ async fn serve(
             full_default_applied: false,
             language: None,
             proxy: None,
+            lock_hours: None,
+            miner_max_temp: None,
         });
     settings.language = settings.language.filter(|l| i18n::known(l));
     if !settings.full_default_applied {
@@ -3047,6 +3356,7 @@ async fn serve(
         mempool: Mutex::new(std::collections::HashMap::new()),
         ui: Mutex::new(None),
     });
+    vault::apply_lock_choice(&app, None);
 
     // Full-node mode: our node starts with the wallet, and is watched from then on.
     if app.settings.lock().mode == "full" {
@@ -3054,21 +3364,9 @@ async fn serve(
         let _ = spawn_node(&app);
     }
     tokio::spawn(node::watch(app.clone()));
-    // After an in-app update, resume the miner that was running before it.
-    let resume = app.dir.join("resume-mining.json");
-    if let Ok(b) = std::fs::read(&resume) {
-        let _ = std::fs::remove_file(&resume);
-        let a = app.clone();
-        tokio::spawn(async move {
-            tokio::time::sleep(std::time::Duration::from_secs(6)).await;
-            let v: Value = serde_json::from_slice(&b).unwrap_or_default();
-            if let Ok(addr) = std::fs::read_to_string(a.dir.join("miner-address.txt")) {
-                let backend = v["backend"].as_str().unwrap_or("auto").to_string();
-                let max_cpu = v["max_cpu"].as_u64().unwrap_or(50) as u32;
-                let _ = spawn_miner(&a, addr.trim(), &backend, max_cpu);
-            }
-        });
-    }
+    // After an in-app update, resume the miner that was running before it once its wallet
+    // is unlocked.
+    resume::start(&app);
     // Look for a newer signed release shortly after start and then every ten minutes; with
     // automatic updates on, install it the moment the wallet is free.
     let up = app.clone();
@@ -3102,9 +3400,10 @@ async fn serve(
                 // The wallet itself: never while a swap runs or an offer is open, in any
                 // wallet, even a locked one (the wallet restarts locked, and only an
                 // unlocked wallet can carry them on). Looked at every 30 seconds for ten
-                // minutes; an attempt that failed is made again after five minutes.
-                // The node and the miner: at once, also while the wallet is busy, but not
-                // in the middle of a payment being made.
+                // minutes; an attempt that failed is made again after five minutes (one
+                // whose download failed waits an hour or longer: see
+                // `update::download_verified`). The node and the miner: at once, also
+                // while the wallet is busy, but not in the middle of a payment being made.
                 let mut wait = 0u32;
                 let mut programs = false;
                 for _ in 0..UPDATE_CHECK_SECS / UPDATE_LOOK_SECS {
@@ -3132,7 +3431,7 @@ async fn serve(
         }
     });
 
-    // The 24-hour lock runs on its own timer: a slow or hostile node stalling the sync
+    // The automatic lock runs on its own timer: a slow or hostile node stalling the sync
     // below must not keep a wallet open.
     let ttl = app.clone();
     tokio::spawn(async move {
@@ -3245,6 +3544,15 @@ async fn serve(
         .route("/api/wallets/rename", post(vault::rename))
         .route("/api/wallets/remove", post(vault::remove))
         .route("/api/wallets/password", post(vault::change_password))
+        .route("/api/wallets/reveal", post(vault::reveal_one))
+        .route("/api/wallets/export", post(vault::export))
+        .route(
+            "/api/wallets/import",
+            post(vault::import).layer(axum::extract::DefaultBodyLimit::max(
+                vault::MAX_BACKUP + (1 << 20),
+            )),
+        )
+        .route("/api/auto-lock", post(set_auto_lock))
         .route("/api/password/strength", post(vault::password_strength))
         .route("/api/lock", post(lock))
         .route("/api/reveal", post(reveal))
@@ -3284,6 +3592,7 @@ async fn serve(
         .route("/api/node/notice", post(node::notice_seen))
         .route("/api/talks", get(talks::state))
         .route("/api/talks/feed", get(talks::feed))
+        .route("/api/talks/avatar", get(talks::avatar))
         .route("/api/talks/start", post(talks::start))
         .route("/api/talks/poll", post(talks::poll))
         .route("/api/talks/open", post(talks::reopen))
@@ -3325,6 +3634,7 @@ async fn serve(
         .route("/api/coin/offer", post(coins::post_offer))
         .route("/api/coin/offer/cancel", post(coins::cancel_offer))
         .route("/api/coin/take", post(coins::take))
+        .merge(locks::start(&app))
         .with_state(app.clone())
         .layer(axum::middleware::from_fn(local_only));
     let listener = match tokio::net::TcpListener::bind(("127.0.0.1", port)).await {
@@ -4024,6 +4334,79 @@ mod window_tests {
         ] {
             assert!(!miner_progress(reason), "{reason}");
         }
+        assert!(miner_progress(
+            "temperature limit set but no card's temperature can be read (limit 85 °C)"
+        ));
+    }
+
+    /// The miners this wallet starts never take their payout address or node from the
+    /// environment (the miner reads exactly these two; see its own test).
+    #[test]
+    fn the_miner_gets_no_address_or_node_from_the_environment() {
+        let mut cmd = Command::new("krypton-miner");
+        cmd.env("KRYPTON_MINER_ADDRESS", "gnr1thief");
+        clear_miner_env(&mut cmd);
+        let mut cleared: Vec<String> = cmd
+            .get_envs()
+            .filter(|(_, v)| v.is_none())
+            .map(|(k, _)| k.to_string_lossy().into_owned())
+            .collect();
+        cleared.sort();
+        assert_eq!(cleared, ["KRYPTON_MINER_ADDRESS", "KRYPTON_NODE"]);
+    }
+
+    /// The miner's `start` line must name the short form of the address it was started
+    /// for; anything else (another address, none, garbage) stops it.
+    #[test]
+    fn a_miner_that_pays_someone_else_is_noticed() {
+        use krypton_core::address::Address;
+        let addr = |seed: u8| {
+            let sk = krypton_crypto::kem::SecretKey::from_seed(&[seed; 96]);
+            Address {
+                network: Network::Devnet,
+                owner: krypton_crypto::rescue::SpendKeys::from_sk(krypton_crypto::rescue::scalar(
+                    seed as u64,
+                ))
+                .owner,
+                kem: sk.public().clone(),
+            }
+        };
+        let (me, thief) = (addr(1), addr(2));
+        let start = |a: &str| json!({"event": "start", "address": a});
+        assert!(miner_pays(&start(&me.short()), &me.encode()));
+        assert!(!miner_pays(&start(&thief.short()), &me.encode()));
+        assert!(!miner_pays(&start(""), &me.encode()));
+        assert!(!miner_pays(&json!({"event": "start"}), &me.encode()));
+        assert!(!miner_pays(&start(&me.short()), "not an address"));
+    }
+
+    /// The devices of the miner's status line, with temperature and power only where the
+    /// miner read them; what is not a figure is left out.
+    #[test]
+    fn the_miners_devices_are_read_from_its_status_line() {
+        let v = json!([
+            {"index": 0, "name": "CUDA 0 RTX", "hashrate_hs": 51e6, "temp_c": 71.5, "power_w": 180.2, "paused": false},
+            {"index": 1, "name": "OpenCL 0 RX", "hashrate_hs": 2e6, "temp_c": null, "power_w": null, "paused": false},
+            {"index": 2, "name": "x".repeat(500), "hashrate_hs": "fast", "temp_c": -3.0, "paused": true}
+        ]);
+        let d = miner_devices(&v);
+        assert_eq!(d.len(), 3);
+        assert_eq!(
+            (d[0].temp_c, d[0].power_w, d[0].paused),
+            (Some(71.5), Some(180.2), false)
+        );
+        assert_eq!(
+            (d[1].temp_c, d[1].power_w, d[1].hashrate),
+            (None, None, 2e6)
+        );
+        assert_eq!(
+            (d[2].name.len(), d[2].hashrate, d[2].temp_c, d[2].paused),
+            (120, 0.0, None, true)
+        );
+        assert!(miner_devices(&json!(null)).is_empty());
+        let many: Vec<Value> = (0..100).map(|i| json!({"index": i})).collect();
+        assert_eq!(miner_devices(&json!(many)).len(), 64);
+        assert!(MINER_TEMPS.contains(&MINER_MAX_TEMP));
     }
 
     /// A process that ends when it is given a line, as a miner does when it is told to stop.
@@ -4092,6 +4475,24 @@ mod window_tests {
         assert!(!stop_miner_process(c, Duration::from_secs(30)));
         assert!(t.elapsed() < Duration::from_secs(10), "{:?}", t.elapsed());
         assert!(!alive(id), "the process is gone");
+    }
+
+    /// The reader of a miner's output can ask it to stop through its own copy of the
+    /// miner's standard input (when the miner says it pays someone else).
+    #[test]
+    fn the_output_reader_can_stop_the_miner() {
+        use std::io::Write;
+        use std::time::{Duration, Instant};
+        let mut c = listener();
+        let mut twin = c.stdin.as_ref().and_then(stdin_twin).expect("a copy");
+        twin.write_all(b"stop\n")
+            .and_then(|_| twin.flush())
+            .unwrap();
+        let t = Instant::now();
+        while t.elapsed() < Duration::from_secs(10) && c.try_wait().ok().flatten().is_none() {
+            std::thread::sleep(Duration::from_millis(40));
+        }
+        assert!(c.try_wait().ok().flatten().is_some(), "it ended by itself");
     }
 
     /// Whether a process of this id is still there. After `wait` the id is free, and the

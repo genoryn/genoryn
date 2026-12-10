@@ -192,6 +192,7 @@ pub async fn feed(axum::extract::State(app): S, h: HeaderMap) -> Response {
                         "rank": plain(&m["rank"], 30),
                         "text": plain(&m["text"], 2000),
                         "t": m["t"].as_i64().unwrap_or(0),
+                        "avatar": avatar_path(&m["avatar"]).unwrap_or_default(),
                         "reply": m["reply"].is_object().then(|| json!({"name": plain(&m["reply"]["name"], 40), "text": plain(&m["reply"]["text"], 200)})),
                     })
                 })
@@ -206,6 +207,158 @@ pub async fn feed(axum::extract::State(app): S, h: HeaderMap) -> Response {
         "me": load(&app).map(|l| l.name),
     }))
     .into_response()
+}
+
+/// A member's picture as Talks names it: a path on the Talks site itself (`/talks/...`),
+/// plain characters only. Anything else (another site, a way out of `/talks/`) is no picture.
+fn avatar_path(v: &Value) -> Option<String> {
+    let p = v.as_str()?;
+    if p == CREATOR_AVATAR {
+        return Some(p.to_string());
+    }
+    let ok = p.len() <= 200
+        && p.starts_with("/talks/")
+        && !p.contains("..")
+        && !p.contains("//")
+        && p.bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"/._-".contains(&b));
+    ok.then(|| p.to_string())
+}
+
+/// Where a picture path is read from: the scheme, host and port of [`base`].
+fn avatar_url(path: &str) -> Option<String> {
+    let b = reqwest::Url::parse(&base()).ok()?;
+    let host = b.host_str()?;
+    Some(match b.port() {
+        Some(port) => format!("{}://{host}:{port}{path}", b.scheme()),
+        None => format!("{}://{host}{path}", b.scheme()),
+    })
+}
+
+/// The creator's portrait, the one picture Talks names outside `/talks/`.
+const CREATOR_AVATAR: &str = "/assets/author/zarazi-avatar-128.webp";
+
+/// Whether `path` is one of the pictures Talks draws itself (`/talks/av/<member>-<0..7>.svg`):
+/// the only places an SVG is taken from. The page shows it as an image only, where an SVG
+/// runs no script.
+fn drawn_avatar(path: &str) -> bool {
+    path.strip_prefix("/talks/av/")
+        .and_then(|r| r.strip_suffix(".svg"))
+        .and_then(|r| r.split_once('-'))
+        .is_some_and(|(id, v)| {
+            !id.is_empty()
+                && id.len() <= 12
+                && !id.starts_with('0')
+                && id.bytes().all(|b| b.is_ascii_digit())
+                && v.len() == 1
+                && (b'0'..=b'7').contains(&v.as_bytes()[0])
+        })
+}
+
+/// The most of a picture that is read, and how many are kept (for an hour).
+const MAX_AVATAR: usize = 256 * 1024;
+const AVATARS_KEPT: usize = 300;
+const AVATAR_LIFE: Duration = Duration::from_secs(3600);
+
+type Picture = (Vec<u8>, &'static str, Instant);
+static AVATARS: Mutex<Option<std::collections::HashMap<String, Picture>>> = Mutex::new(None);
+
+/// The policy of a picture: nothing in it runs or loads, and no page frames it.
+pub(crate) const AVATAR_CSP: &str =
+    "default-src 'none'; style-src 'unsafe-inline'; sandbox; frame-ancestors 'none'";
+
+/// A picture as the page gets it.
+pub(crate) fn picture_response(b: &[u8], ct: &'static str) -> Response {
+    (
+        [
+            (axum::http::header::CONTENT_TYPE, ct),
+            (axum::http::header::CACHE_CONTROL, "private, max-age=3600"),
+            (axum::http::header::CONTENT_SECURITY_POLICY, AVATAR_CSP),
+            (axum::http::header::X_CONTENT_TYPE_OPTIONS, "nosniff"),
+        ],
+        b.to_vec(),
+    )
+        .into_response()
+}
+
+#[derive(Deserialize)]
+pub struct AvatarQuery {
+    p: String,
+}
+
+/// `GET /api/talks/avatar?p=/talks/...`: a member's picture, fetched from Talks by this
+/// wallet (so the page asks nobody else) and only when it is a PNG, JPEG, WebP or GIF image.
+pub async fn avatar(
+    axum::extract::State(app): S,
+    axum::extract::Query(q): axum::extract::Query<AvatarQuery>,
+    h: HeaderMap,
+) -> Response {
+    if let Err(x) = check(&app, &h) {
+        return x;
+    }
+    let Some(path) = avatar_path(&Value::String(q.p)) else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    let picture = |p: &Picture| picture_response(&p.0, p.1);
+    if let Some(p) = AVATARS
+        .lock()
+        .as_ref()
+        .and_then(|m| m.get(&path))
+        .filter(|p| p.2.elapsed() < AVATAR_LIFE)
+    {
+        return picture(p);
+    }
+    let Some(url) = avatar_url(&path) else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    let Ok(mut r) = client().get(url).send().await else {
+        return StatusCode::BAD_GATEWAY.into_response();
+    };
+    let ct = match r
+        .headers()
+        .get(reqwest::header::CONTENT_TYPE)
+        .and_then(|v| v.to_str().ok())
+        .map(|v| {
+            v.split(';')
+                .next()
+                .unwrap_or("")
+                .trim()
+                .to_ascii_lowercase()
+        })
+        .as_deref()
+    {
+        Some("image/png") => "image/png",
+        Some("image/jpeg") => "image/jpeg",
+        Some("image/webp") => "image/webp",
+        Some("image/gif") => "image/gif",
+        Some("image/svg+xml") if drawn_avatar(&path) => "image/svg+xml",
+        _ => return StatusCode::NOT_FOUND.into_response(),
+    };
+    if !r.status().is_success() || r.content_length().is_some_and(|n| n > MAX_AVATAR as u64) {
+        return StatusCode::NOT_FOUND.into_response();
+    }
+    let mut body = Vec::new();
+    loop {
+        match r.chunk().await {
+            Ok(Some(chunk)) if body.len() + chunk.len() <= MAX_AVATAR => {
+                body.extend_from_slice(&chunk)
+            }
+            Ok(None) if !body.is_empty() => break,
+            _ => return StatusCode::NOT_FOUND.into_response(),
+        }
+    }
+    let p: Picture = (body, ct, Instant::now());
+    let out = picture(&p);
+    let mut kept = AVATARS.lock();
+    let m = kept.get_or_insert_with(Default::default);
+    if m.len() >= AVATARS_KEPT {
+        m.retain(|_, p| p.2.elapsed() < AVATAR_LIFE);
+        if m.len() >= AVATARS_KEPT {
+            m.clear();
+        }
+    }
+    m.insert(path, p);
+    out
 }
 
 /// Asks Talks for a code and opens the page that confirms it in the browser.
@@ -396,6 +549,51 @@ mod tests {
     }
 
     #[test]
+    fn pictures_come_from_talks_only() {
+        assert_eq!(
+            avatar_path(&json!("/talks/uploads/avatars/12-ab_c.webp")).as_deref(),
+            Some("/talks/uploads/avatars/12-ab_c.webp")
+        );
+        for bad in [
+            json!("https://evil.example/a.png"),
+            json!("//evil.example/a.png"),
+            json!("/talks//evil.example/a.png"),
+            json!("/talks/../admin"),
+            json!("/other/a.png"),
+            json!("/talks/a.png?x=1"),
+            json!("/talks/a b.png"),
+            json!(""),
+            json!(null),
+            json!(5),
+        ] {
+            assert_eq!(avatar_path(&bad), None, "{bad}");
+        }
+        // The creator's portrait is the one picture outside /talks/.
+        assert!(avatar_path(&json!(CREATOR_AVATAR)).is_some());
+        assert_eq!(avatar_path(&json!("/assets/author/other.webp")), None);
+        // An SVG is taken only from the pictures Talks draws itself.
+        for good in [
+            "/talks/av/4-5.svg",
+            "/talks/av/123456-0.svg",
+            "/talks/av/9-7.svg",
+        ] {
+            assert!(drawn_avatar(good), "{good}");
+        }
+        for bad in [
+            "/talks/av/0-1.svg",
+            "/talks/av/4-8.svg",
+            "/talks/av/4-12.svg",
+            "/talks/av/-1.svg",
+            "/talks/av/x-1.svg",
+            "/talks/uploads/avatars/12-ab.svg",
+            "/talks/av/4-5.svg.png",
+            "/talks/av/4-5.png",
+        ] {
+            assert!(!drawn_avatar(bad), "{bad}");
+        }
+    }
+
+    #[test]
     fn only_talks_or_a_local_test_server() {
         // SAFETY: tests of this module only; no other test reads this variable.
         for bad in [
@@ -409,7 +607,15 @@ mod tests {
         }
         unsafe { std::env::set_var("GENORYN_TALKS_URL", "http://127.0.0.1:47995/talks") };
         assert_eq!(base(), "http://127.0.0.1:47995/talks");
+        assert_eq!(
+            avatar_url("/talks/a.png").as_deref(),
+            Some("http://127.0.0.1:47995/talks/a.png")
+        );
         unsafe { std::env::remove_var("GENORYN_TALKS_URL") };
         assert_eq!(base(), SITE);
+        assert_eq!(
+            avatar_url("/talks/a.png").as_deref(),
+            Some("https://genoryn.io/talks/a.png")
+        );
     }
 }

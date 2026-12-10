@@ -9,7 +9,7 @@ authors.workspace = true
 
 [features]
 default = ["cuda", "opencl"]
-cuda = ["krypton-pow/cuda"]
+cuda = ["krypton-pow/cuda", "dep:cudarc"]
 opencl = ["krypton-pow/opencl"]
 
 [dependencies]
@@ -23,6 +23,8 @@ clap.workspace = true
 num_cpus.workspace = true
 rand.workspace = true
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "blocking"] }
+# Only to read where a card sits on the PCI bus (to match nvidia-smi's readings to it).
+cudarc = { version = "0.19", default-features = false, features = ["std", "driver", "dynamic-loading", "cuda-12000"], optional = true }
 
 [dev-dependencies]
 krypton-crypto.workspace = true

@@ -186,8 +186,8 @@ fn stop_running(dir: &Path) {
     let _ = dir;
 }
 
-/// Removes leftovers of interrupted or in-place upgrades: the `.new` and `.old-*` copies
-/// [`replace_file`] makes of the program's own files, and no other file.
+/// Removes leftovers of interrupted or in-place upgrades: the `.new`, `.old-*` and `.kept-*`
+/// copies [`replace_file`] and [`swap_in`] make of the program's own files, and no other file.
 fn sweep(dir: &Path, files: &[PathBuf]) {
     for rel in files {
         let dest = dir.join(rel);
@@ -195,18 +195,39 @@ fn sweep(dir: &Path, files: &[PathBuf]) {
         let (Some(parent), Some(stem)) = (dest.parent(), dest.file_stem()) else {
             continue;
         };
-        let aside = format!("{}.old-", stem.to_string_lossy());
+        let stem = stem.to_string_lossy();
+        let copies = [format!("{stem}.old-"), format!("{stem}.kept-")];
         if let Ok(rd) = std::fs::read_dir(parent) {
             for e in rd.flatten() {
                 let n = e.file_name().to_string_lossy().into_owned();
-                if n.strip_prefix(&aside)
-                    .is_some_and(|pid| !pid.is_empty() && pid.bytes().all(|b| b.is_ascii_digit()))
-                {
+                if copies.iter().any(|c| {
+                    n.strip_prefix(c.as_str()).is_some_and(|pid| {
+                        !pid.is_empty() && pid.bytes().all(|b| b.is_ascii_digit())
+                    })
+                }) {
                     let _ = std::fs::remove_file(e.path());
                 }
             }
         }
     }
+}
+
+#[cfg(test)]
+type RenameFails = Box<dyn FnMut(&Path, &Path) -> bool>;
+
+#[cfg(test)]
+thread_local! {
+    /// Makes [`rename`] fail where it returns true.
+    static RENAME_FAILS: std::cell::RefCell<Option<RenameFails>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+fn rename(from: &Path, to: &Path) -> std::io::Result<()> {
+    #[cfg(test)]
+    if RENAME_FAILS.with_borrow_mut(|f| f.as_mut().is_some_and(|f| f(from, to))) {
+        return Err(std::io::Error::other("rename refused by the test"));
+    }
+    std::fs::rename(from, to)
 }
 
 /// Replaces `dest` with `data`, even if `dest` is a running executable (Windows lets a
@@ -217,19 +238,88 @@ fn replace_file(dest: &Path, data: &[u8]) -> Result<()> {
     put_in_place(&tmp, dest)
 }
 
-/// Puts the file written as `tmp` in the place of `dest` (see [`replace_file`]).
+/// Where [`put_in_place`] moves a `dest` that is in use ([`sweep`] removes it later).
+fn aside_of(dest: &Path) -> PathBuf {
+    dest.with_extension(format!("old-{}", std::process::id()))
+}
+
+/// Puts the file written as `tmp` in the place of `dest` (see [`replace_file`]). A rename
+/// replaces an existing file in one step (MoveFileExW with MOVEFILE_REPLACE_EXISTING), so
+/// `dest` is never missing; one in use is moved aside first, and back if `tmp` still cannot
+/// take its place.
 fn put_in_place(tmp: &Path, dest: &Path) -> Result<()> {
-    if dest.exists() && std::fs::remove_file(dest).is_err() {
-        let aside = dest.with_extension(format!("old-{}", std::process::id()));
-        std::fs::rename(dest, &aside).with_context(|| {
-            format!(
-                "{} is in use; close Genoryn Krypton and retry",
-                dest.display()
-            )
-        })?;
+    let Err(e) = rename(tmp, dest) else {
+        return Ok(());
+    };
+    if !dest.is_file() {
+        return Err(e).with_context(|| format!("replace {}", dest.display()));
     }
-    std::fs::rename(tmp, dest).with_context(|| format!("replace {}", dest.display()))?;
+    let aside = aside_of(dest);
+    rename(dest, &aside).with_context(|| {
+        format!(
+            "{} is in use; close Genoryn Krypton and retry",
+            dest.display()
+        )
+    })?;
+    if let Err(e) = rename(tmp, dest) {
+        if rename(&aside, dest).is_err() {
+            let _ = std::fs::copy(&aside, dest);
+        }
+        return Err(e).with_context(|| format!("replace {}", dest.display()));
+    }
     Ok(())
+}
+
+/// Where [`swap_in`] keeps the old program until the new one is in place.
+fn kept_of(dest: &Path) -> PathBuf {
+    dest.with_extension(format!("kept-{}", std::process::id()))
+}
+
+/// Whether `dest` is a whole copy of `kept`, as far as its size tells.
+fn whole(dest: &Path, kept: &Path) -> bool {
+    match (std::fs::metadata(dest), std::fs::metadata(kept)) {
+        (Ok(d), Ok(k)) => d.is_file() && d.len() == k.len(),
+        _ => false,
+    }
+}
+
+/// [`put_in_place`], keeping the old `dest` (when there was one) as [`kept_of`] to put
+/// back with [`put_back`]. When it fails, the old `dest` is there again.
+fn swap_in(tmp: &Path, dest: &Path) -> Result<Option<PathBuf>> {
+    if !dest.is_file() {
+        put_in_place(tmp, dest)?;
+        return Ok(None);
+    }
+    let kept = kept_of(dest);
+    let _ = std::fs::remove_file(&kept);
+    // A second name for the old file (a copy where links are not possible): `dest` itself
+    // stays in place until the rename replaces it.
+    if std::fs::hard_link(dest, &kept).is_err() {
+        std::fs::copy(dest, &kept).with_context(|| format!("keep {}", dest.display()))?;
+    }
+    if let Err(e) = put_in_place(tmp, dest) {
+        // A failed replacement leaves the old `dest`, or none: the kept copy goes only once
+        // `dest` is whole again.
+        if !whole(dest, &kept) && rename(&kept, dest).is_err() {
+            let _ = std::fs::copy(&kept, dest);
+        }
+        if whole(dest, &kept) {
+            let _ = std::fs::remove_file(&kept);
+            let _ = std::fs::remove_file(aside_of(dest));
+        }
+        return Err(e);
+    }
+    Ok(Some(kept))
+}
+
+/// Puts the old program back over the new one in one step; when that fails the new one
+/// stays (a program of the other release, never none). One that was not there before
+/// stays too.
+fn put_back(dest: &Path, kept: Option<&Path>) -> std::io::Result<()> {
+    match kept {
+        Some(kept) => rename(kept, dest),
+        None => Ok(()),
+    }
 }
 
 /// The programs an update may replace while the wallet keeps running.
@@ -275,7 +365,8 @@ fn programs_from(dir: &Path, payload: &[u8]) -> Result<()> {
     );
     // Both are written beside the old ones first: what fails (a full disk, a folder that
     // cannot be written) fails here, with both old programs still in place. Only then are
-    // they put in place, one after the other.
+    // they put in place, one after the other; if the second cannot be, the first old one
+    // goes back.
     let staged: Vec<(PathBuf, PathBuf)> = found
         .iter()
         .map(|(rel, _)| {
@@ -294,11 +385,24 @@ fn programs_from(dir: &Path, payload: &[u8]) -> Result<()> {
             return Err(e).with_context(|| format!("write {}", tmp.display()));
         }
     }
+    let mut done: Vec<(&PathBuf, Option<PathBuf>)> = Vec::new();
     for (tmp, dest) in &staged {
-        if let Err(e) = put_in_place(tmp, dest) {
-            forget(&staged);
-            return Err(e);
+        match swap_in(tmp, dest) {
+            Ok(old) => done.push((dest, old)),
+            Err(e) => {
+                forget(&staged);
+                let mut e = e;
+                for (dest, old) in done.iter().rev() {
+                    if let Err(back) = put_back(dest, old.as_deref()) {
+                        e = e.context(format!("{} could not be put back ({back})", dest.display()));
+                    }
+                }
+                return Err(e);
+            }
         }
+    }
+    for old in done.iter().filter_map(|(_, old)| old.as_ref()) {
+        let _ = std::fs::remove_file(old);
     }
     Ok(())
 }
@@ -632,6 +736,225 @@ mod tests {
         let _ = std::fs::remove_dir_all(&d);
     }
 
+    fn names(d: &Path) -> Vec<String> {
+        let mut names: Vec<String> = std::fs::read_dir(d)
+            .unwrap()
+            .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+            .collect();
+        names.sort();
+        names
+    }
+
+    fn installed(name: &str) -> PathBuf {
+        let d = temp(name);
+        for (f, text) in [
+            ("krypton-wallet.exe", "wallet 1"),
+            ("kryptond.exe", "node 1"),
+            ("krypton-miner.exe", "miner 1"),
+        ] {
+            std::fs::write(d.join(f), text).unwrap();
+        }
+        d
+    }
+
+    fn release() -> Vec<u8> {
+        payload(&[("kryptond.exe", "node 2"), ("krypton-miner.exe", "miner 2")])
+    }
+
+    #[test]
+    fn the_node_goes_back_when_the_miner_cannot_take_its_place() {
+        let d = installed("rollback");
+        let read = |f: &str| std::fs::read_to_string(d.join(f)).unwrap_or_default();
+        // Written beside it fine, but a folder stands where the new miner goes.
+        std::fs::remove_file(d.join("krypton-miner.exe")).unwrap();
+        std::fs::create_dir(d.join("krypton-miner.exe")).unwrap();
+        std::fs::write(d.join("krypton-miner.exe").join("x"), "x").unwrap();
+        assert!(programs_from(&d, &release()).is_err());
+        assert_eq!(read("kryptond.exe"), "node 1");
+        assert!(d.join("krypton-miner.exe").join("x").is_file());
+        assert_eq!(
+            names(&d),
+            ["krypton-miner.exe", "krypton-wallet.exe", "kryptond.exe"],
+            "nothing of the attempt is left behind"
+        );
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn the_node_goes_back_when_the_miner_is_held_open() {
+        use std::os::windows::fs::OpenOptionsExt;
+        let d = installed("held");
+        let read = |f: &str| std::fs::read_to_string(d.join(f)).unwrap_or_default();
+        let held = std::fs::OpenOptions::new()
+            .read(true)
+            .share_mode(0)
+            .open(d.join("krypton-miner.exe"))
+            .unwrap();
+        assert!(programs_from(&d, &release()).is_err());
+        drop(held);
+        assert_eq!(
+            (read("kryptond.exe"), read("krypton-miner.exe")),
+            ("node 1".into(), "miner 1".into())
+        );
+        assert_eq!(
+            names(&d),
+            ["krypton-miner.exe", "krypton-wallet.exe", "kryptond.exe"]
+        );
+        programs_from(&d, &release()).unwrap();
+        assert_eq!(
+            (read("kryptond.exe"), read("krypton-miner.exe")),
+            ("node 2".into(), "miner 2".into())
+        );
+        assert_eq!(
+            names(&d),
+            ["krypton-miner.exe", "krypton-wallet.exe", "kryptond.exe"]
+        );
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    fn fail_renames(f: impl FnMut(&Path, &Path) -> bool + 'static) {
+        RENAME_FAILS.with_borrow_mut(|h| *h = Some(Box::new(f)));
+    }
+
+    fn ends(p: &Path, name: &str) -> bool {
+        p.file_name().is_some_and(|n| n == name)
+    }
+
+    #[test]
+    fn two_failed_renames_in_a_row_leave_the_old_program() {
+        let d = installed("twice");
+        let read = |f: &str| std::fs::read_to_string(d.join(f)).unwrap_or_default();
+        // Nothing can be renamed to the node: the old one moved aside comes back as a copy.
+        fail_renames(|_, to| ends(to, "kryptond.exe"));
+        assert!(programs_from(&d, &release()).is_err());
+        assert_eq!(
+            (read("kryptond.exe"), read("krypton-miner.exe")),
+            ("node 1".into(), "miner 1".into())
+        );
+        assert_eq!(
+            names(&d),
+            ["krypton-miner.exe", "krypton-wallet.exe", "kryptond.exe"]
+        );
+        // And the one moved aside is lost on the way back too: the kept copy comes back.
+        let aside = aside_of(&d.join("kryptond.exe"));
+        fail_renames(move |from, to| {
+            if from == aside {
+                let _ = std::fs::remove_file(from);
+            }
+            ends(to, "kryptond.exe")
+        });
+        assert!(programs_from(&d, &release()).is_err());
+        assert_eq!(read("kryptond.exe"), "node 1");
+        assert_eq!(
+            names(&d),
+            ["krypton-miner.exe", "krypton-wallet.exe", "kryptond.exe"]
+        );
+        fail_renames(|_, _| false);
+        programs_from(&d, &release()).unwrap();
+        assert_eq!(
+            (read("kryptond.exe"), read("krypton-miner.exe")),
+            ("node 2".into(), "miner 2".into())
+        );
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn a_node_that_cannot_go_back_stays_new_and_is_never_missing() {
+        let d = installed("no-way-back");
+        let read = |f: &str| std::fs::read_to_string(d.join(f)).unwrap_or_default();
+        let kept = kept_of(&d.join("kryptond.exe"));
+        fail_renames(move |from, to| ends(to, "krypton-miner.exe") || from == kept);
+        let e = programs_from(&d, &release()).unwrap_err();
+        assert!(format!("{e:#}").contains("could not be put back"), "{e:#}");
+        assert_eq!(
+            (read("kryptond.exe"), read("krypton-miner.exe")),
+            ("node 2".into(), "miner 1".into())
+        );
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    /// Whichever renames fail, both programs are there afterwards, each whole; both are new
+    /// when it succeeds, and of one release unless a program could not be put back.
+    #[test]
+    fn no_failed_rename_leaves_a_program_missing() {
+        let d = installed("every-failure");
+        let read = |f: &str| std::fs::read_to_string(d.join(f)).unwrap_or_default();
+        for mask in 0u32..1 << 10 {
+            for e in std::fs::read_dir(&d).unwrap() {
+                std::fs::remove_file(e.unwrap().path()).unwrap();
+            }
+            for (f, text) in [
+                ("krypton-wallet.exe", "wallet 1"),
+                ("kryptond.exe", "node 1"),
+                ("krypton-miner.exe", "miner 1"),
+            ] {
+                std::fs::write(d.join(f), text).unwrap();
+            }
+            let mut call = 0;
+            fail_renames(move |_, _| {
+                call += 1;
+                call <= 32 && mask & (1 << (call - 1)) != 0
+            });
+            let r = programs_from(&d, &release());
+            let (node, miner) = (read("kryptond.exe"), read("krypton-miner.exe"));
+            assert!(
+                ["node 1", "node 2"].contains(&node.as_str()),
+                "{mask:b}: {node:?}"
+            );
+            assert!(
+                ["miner 1", "miner 2"].contains(&miner.as_str()),
+                "{mask:b}: {miner:?}"
+            );
+            match r {
+                Ok(()) => assert_eq!((&*node, &*miner), ("node 2", "miner 2"), "{mask:b}"),
+                Err(e) if !format!("{e:#}").contains("could not be put back") => {
+                    assert_eq!((&*node, &*miner), ("node 1", "miner 1"), "{mask:b}: {e:#}")
+                }
+                Err(_) => {}
+            }
+            assert!(
+                !names(&d).iter().any(|n| n.ends_with(".new")),
+                "{mask:b}: {:?}",
+                names(&d)
+            );
+        }
+        fail_renames(|_, _| false);
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn a_file_is_replaced_in_one_step() {
+        let d = temp("in-place");
+        let (tmp, dest) = (d.join("kryptond.new"), d.join("kryptond.exe"));
+        std::fs::write(&dest, "node 1").unwrap();
+        std::fs::write(&tmp, "node 2").unwrap();
+        put_in_place(&tmp, &dest).unwrap();
+        assert_eq!(std::fs::read_to_string(&dest).unwrap(), "node 2");
+        assert_eq!(names(&d), ["kryptond.exe"]);
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_file_that_cannot_be_replaced_stays() {
+        use std::os::windows::fs::OpenOptionsExt;
+        let d = temp("stays");
+        let (tmp, dest) = (d.join("kryptond.new"), d.join("kryptond.exe"));
+        std::fs::write(&dest, "node 1").unwrap();
+        std::fs::write(&tmp, "node 2").unwrap();
+        let held = std::fs::OpenOptions::new()
+            .read(true)
+            .share_mode(0)
+            .open(&dest)
+            .unwrap();
+        assert!(put_in_place(&tmp, &dest).is_err());
+        drop(held);
+        assert_eq!(std::fs::read_to_string(&dest).unwrap(), "node 1");
+        assert_eq!(names(&d), ["kryptond.exe", "kryptond.new"]);
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
     #[test]
     fn uninstalling_removes_only_what_was_installed() {
         let d = temp("rm");
@@ -642,6 +965,7 @@ mod tests {
             "photo.jpg",
             "keep.new",
             "krypton-wallet.old-123",
+            "krypton-wallet.kept-123",
             "krypton-wallet.new",
         ] {
             std::fs::write(d.join(f), "x").unwrap();
@@ -660,6 +984,7 @@ mod tests {
             "an emptied folder of ours goes too"
         );
         assert!(!d.join("krypton-wallet.old-123").exists());
+        assert!(!d.join("krypton-wallet.kept-123").exists());
         assert!(!d.join("krypton-wallet.new").exists());
         assert!(!d.join(MANIFEST).exists());
         assert!(d.join("photo.jpg").exists(), "other files stay");

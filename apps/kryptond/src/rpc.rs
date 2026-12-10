@@ -219,6 +219,7 @@ pub fn router(node: Arc<Node>) -> Router {
         .route("/v1/swap/inbox/{id}", get(crate::swapboard::inbox))
         .route("/v1/swap/trade", post(crate::swapboard::post_trade))
         .route("/v1/swap/market", get(crate::swapboard::market))
+        .route("/v1/swap/price-inputs", get(crate::swapboard::price_inputs))
         .route("/v1/swap/history", get(crate::swapboard::history))
         .route(
             "/v1/swap/history/summary",

@@ -1316,10 +1316,13 @@ impl<G: ChainSource> Engine<'_, G> {
             _ => bail!("this is not a swap request"),
         };
         let at = prepaid_address(code, self.btc_network)?.context(NOT_SHOWN)?;
+        // The buyer chose this address: it is read in a bounded number of requests.
+        let mut budget = crate::btc::STRANGER_LOOKUPS;
         let have = self
             .btc
-            .unspent(&at)
+            .unspent_within(&at, &mut budget)
             .context("the Bitcoin server did not answer, so the buyer's bitcoin could not be looked up; try again in a moment. Nothing was locked")?
+            .context("the buyer's deposit address has more payments than this wallet reads, so its bitcoin could not be looked up. Nothing was locked")?
             .iter()
             .filter(|u| u.height.is_some())
             .fold(0u64, |a, u| a.saturating_add(u.value.to_sat()));
@@ -2079,7 +2082,12 @@ impl<G: ChainSource> Engine<'_, G> {
             return Ok(());
         }
         let htlc = s.htlc()?;
-        let left = self.btc.unspent(&s.htlc_address()?)?;
+        // Anyone can pay dust to a contract's address: it is read in a bounded number of
+        // requests, and one that cannot be read so is looked at again later.
+        let mut budget = crate::btc::STRANGER_LOOKUPS;
+        let Some(left) = self.btc.unspent_within(&s.htlc_address()?, &mut budget)? else {
+            return Ok(());
+        };
         if left.is_empty() {
             s.extras_done = true;
             return Ok(());

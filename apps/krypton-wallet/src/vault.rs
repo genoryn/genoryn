@@ -2,21 +2,81 @@
 //!
 //! A registry (`wallets.json`) lists the wallet files; each file is encrypted with its
 //! own password. One wallet is *active* (it sends, receives and is shown on the Wallet
-//! tab); others may be unlocked too so the app can show a total. Every unlock lasts at
-//! most 24 hours, then the wallet locks and needs its password again. Locking never
-//! stops a running miner, which only needs a public address.
+//! tab); others may be unlocked too so the app can show a total. Every unlock lasts the
+//! time the owner chose (24 hours unless changed), then the wallet locks and needs its
+//! password again. Locking never stops a running miner, which only needs a public address.
 
 use super::*;
 use anyhow::{bail, ensure};
 use krypton_wallet_core::Balance;
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant, SystemTime};
 
+/// How long an unlock lasts unless the owner chose otherwise under Security.
 pub const UNLOCK_TTL: Duration = Duration::from_secs(24 * 3600);
-/// The longest a wallet stays unlocked past its 24 hours because coins of it are in a swap
+/// What the owner may choose, in hours: 1 hour, 24 hours, 1 week, or 0 (never: the wallet
+/// stays unlocked until it is locked by hand or the app ends).
+pub const LOCK_CHOICES: [u64; 4] = [1, 24, 168, 0];
+/// The longest a wallet stays unlocked past its time because coins of it are in a swap
 /// contract that only it can claim or refund (locked, it could lose them).
 pub const STAKE_TTL: Duration = Duration::from_secs(7 * 24 * 3600);
+/// The chosen time of an unlock in seconds, 0 for never.
+static LOCK_SECS: AtomicU64 = AtomicU64::new(UNLOCK_TTL.as_secs());
+
+/// How long an unlock lasts now; `None` when wallets never lock by themselves.
+pub fn unlock_ttl() -> Option<Duration> {
+    match LOCK_SECS.load(Ordering::Relaxed) {
+        0 => None,
+        s => Some(Duration::from_secs(s)),
+    }
+}
+
+/// The chosen time of an unlock in hours, 0 for never.
+pub fn unlock_hours() -> u64 {
+    LOCK_SECS.load(Ordering::Relaxed) / 3600
+}
+
+/// The hours the plain settings file asks for: 1 or 24 only (anything else: 24). Any program
+/// of this user can write that file, so a longer time is never taken from it: see
+/// [`long_choice`].
+pub fn lock_choice(h: Option<u64>) -> u64 {
+    h.filter(|h| *h == 1).unwrap_or(UNLOCK_TTL.as_secs() / 3600)
+}
+
+/// Where a longer time (1 week, or never) is kept: in the encrypted file of the wallet whose
+/// password confirmed it, so it applies only while that wallet is the active one and open.
+pub const LONG_LOCK_KEY: &str = "auto_lock_hours";
+
+/// A longer time a wallet file holds: 168 or 0, nothing else.
+pub fn long_choice(v: Option<&serde_json::Value>) -> Option<u64> {
+    v.and_then(|v| v.as_u64()).filter(|h| *h == 168 || *h == 0)
+}
+
+/// Applies the time that counts now: the longer one kept in the active wallet's file while
+/// that wallet is open (`active`), otherwise the one of the settings file.
+pub fn apply_lock_choice(app: &App, active: Option<&Wallet>) {
+    let short = lock_choice(app.settings.lock().lock_hours);
+    let long = active.and_then(|w| long_choice(w.app_data(LONG_LOCK_KEY)));
+    set_unlock_hours(app, long.unwrap_or(short));
+}
+
+/// [`apply_lock_choice`] with whatever wallet is active and open now (waiting a moment for a
+/// sync that holds it; if it stays busy, the settings file's time counts until the next look).
+pub fn reapply_lock_choice(app: &App) {
+    match app.wallet.try_lock_for(Duration::from_secs(2)) {
+        Some(g) => apply_lock_choice(app, g.as_ref()),
+        None => apply_lock_choice(app, None),
+    }
+}
+
+/// How long a wallet may stay unlocked in all with `base` as the chosen time: past it while
+/// a swap of it holds the lock back, up to [`STAKE_TTL`].
+fn ttl_with(base: Option<Duration>, held: bool) -> Option<Duration> {
+    let base = base?;
+    Some(if held { base.max(STAKE_TTL) } else { base })
+}
 
 /// When a wallet was unlocked. The monotonic clock may stop while the computer sleeps,
 /// so the wall clock is kept too and whichever shows more time wins.
@@ -36,6 +96,15 @@ impl Since {
     pub fn elapsed(&self) -> Duration {
         let wall = self.wall.elapsed().unwrap_or(Duration::ZERO);
         self.mono.elapsed().max(wall)
+    }
+    /// As if unlocked `d` ago.
+    fn ago(d: Duration) -> Self {
+        Since {
+            mono: Instant::now().checked_sub(d).unwrap_or_else(Instant::now),
+            wall: SystemTime::now()
+                .checked_sub(d)
+                .unwrap_or_else(SystemTime::now),
+        }
     }
 }
 const REGISTRY: &str = "wallets.json";
@@ -93,16 +162,15 @@ fn address_fingerprint(encoded: &str) -> String {
     hex::encode(&h[..12])
 }
 
-/// Name of the registered wallet with this encoded address, if known.
+/// Name of the registered wallet with this encoded address, if known. For display only:
+/// `wallets.json` is a plain file another program can write (see `resume`).
 pub fn name_for_address(app: &App, encoded: &str) -> Option<String> {
+    registered(&app.vault.reg.lock(), encoded).map(|e| e.name.clone())
+}
+
+fn registered<'a>(reg: &'a Registry, encoded: &str) -> Option<&'a Entry> {
     let fp = address_fingerprint(encoded);
-    app.vault
-        .reg
-        .lock()
-        .wallets
-        .iter()
-        .find(|e| e.fp == fp)
-        .map(|e| e.name.clone())
+    reg.wallets.iter().find(|e| !e.fp.is_empty() && e.fp == fp)
 }
 
 /// Records the fingerprint and public address of a wallet that predates them
@@ -185,7 +253,7 @@ pub struct Vault {
     /// Wallets with a swap in progress or an open offer (closing the window keeps the app
     /// running for them).
     pub hold: Mutex<HashSet<String>>,
-    /// Wallets with coins in a swap contract that only they can finish: the 24-hour lock
+    /// Wallets with coins in a swap contract that only they can finish: the automatic lock
     /// waits for the swap (up to [`STAKE_TTL`]).
     pub stake: Mutex<HashSet<String>>,
     /// What [`Entry::work`] should say, by wallet, until [`save_work`] writes it.
@@ -237,23 +305,51 @@ impl Vault {
             s.remove(id);
         }
     }
-    /// Whether the 24-hour lock of `id` is waiting for one of its swaps.
+    /// Whether the automatic lock of `id` is waiting for one of its swaps.
     pub fn held(&self, id: &str) -> bool {
         self.stake.lock().contains(id)
     }
-    /// How long `id` may stay unlocked in all.
-    fn ttl(&self, id: &str) -> Duration {
-        if self.held(id) { STAKE_TTL } else { UNLOCK_TTL }
+    /// How long `id` may stay unlocked in all; `None`: until it is locked by hand.
+    fn ttl(&self, id: &str) -> Option<Duration> {
+        ttl_with(unlock_ttl(), self.held(id))
     }
+    /// Seconds until `id` locks itself, `u64::MAX` when it never does; `None` while locked.
     pub fn locks_in(&self, id: &str) -> Option<u64> {
         let since = self.unlocked.lock().get(id).copied()?;
-        let e = since.elapsed();
-        let ttl = if e < UNLOCK_TTL {
-            UNLOCK_TTL
-        } else {
-            self.ttl(id)
+        let Some(base) = unlock_ttl() else {
+            return Some(u64::MAX);
         };
-        Some(ttl.saturating_sub(e).as_secs())
+        let e = since.elapsed();
+        let ttl = if e < base { Some(base) } else { self.ttl(id) };
+        Some(ttl.map_or(u64::MAX, |t| t.saturating_sub(e).as_secs()))
+    }
+}
+
+/// Sets how long an unlock lasts (one of [`LOCK_CHOICES`]) for every wallet, the open ones
+/// included. A shorter time never gives an open wallet more time than it had left; a longer
+/// one counts from when each was unlocked.
+fn set_unlock_hours(app: &App, hours: u64) {
+    let hours = if LOCK_CHOICES.contains(&hours) {
+        hours
+    } else {
+        UNLOCK_TTL.as_secs() / 3600
+    };
+    let before = unlock_ttl();
+    LOCK_SECS.store(hours * 3600, Ordering::Relaxed);
+    let after = unlock_ttl();
+    let held: HashSet<String> = app.vault.stake.lock().clone();
+    let mut open = app.vault.unlocked.lock();
+    for (id, since) in open.iter_mut() {
+        let h = held.contains(id);
+        let Some(new) = ttl_with(after, h) else {
+            continue;
+        };
+        let old = ttl_with(before, h);
+        if old.is_none_or(|old| new < old) {
+            let e = since.elapsed();
+            let left = old.map_or(new, |old| old.saturating_sub(e).min(new));
+            *since = Since::ago(new - left);
+        }
     }
 }
 
@@ -301,6 +397,7 @@ pub fn any_work(app: &App) -> bool {
 
 /// Locks one wallet (active or not). The miner keeps running.
 pub fn lock_wallet(app: &App, id: &str) {
+    crate::locks::forget_words();
     if app.vault.active_id() == id {
         // Clear the wallet before dropping its unlock record, so `expired` keeps
         // refusing it while we wait for a running sync to let go of it.
@@ -309,6 +406,8 @@ pub fn lock_wallet(app: &App, id: &str) {
         app.vault.unlocked.lock().remove(id);
         app.vault.set_hold(id, false);
         app.vault.stake.lock().remove(id);
+        // A longer time kept in its file no longer counts for the wallets still open.
+        apply_lock_choice(app, None);
     } else {
         // `put_back` checks the record, so it goes first here.
         app.vault.unlocked.lock().remove(id);
@@ -337,6 +436,7 @@ pub fn activate(app: &App, id: &str) -> Result<()> {
     reg.active = id.to_string();
     reg.save(&app.dir)?;
     *app.account.lock() = None;
+    crate::locks::forget_words();
     Ok(())
 }
 
@@ -357,16 +457,16 @@ pub fn put_back(app: &App, id: &str, w: Wallet) {
     }
 }
 
-/// Whether `id` was unlocked more than 24 hours ago (it must not be used any more,
-/// even before the background task gets to lock it), or longer than [`STAKE_TTL`] while
-/// a swap of it holds the lock back.
+/// Whether `id` was unlocked longer ago than the chosen time (it must not be used any
+/// more, even before the background task gets to lock it), or longer than [`STAKE_TTL`]
+/// while a swap of it holds the lock back.
 pub fn expired(app: &App, id: &str) -> bool {
     let since = app.vault.unlocked.lock().get(id).copied();
-    since.is_some_and(|t| t.elapsed() >= app.vault.ttl(id))
+    since.is_some_and(|t| app.vault.ttl(id).is_some_and(|ttl| t.elapsed() >= ttl))
 }
 
-/// Locks every wallet whose 24 hours are over, unless coins of it are in a swap contract
-/// only it can finish (then when the swap is, or after [`STAKE_TTL`]).
+/// Locks every wallet whose time is over, unless coins of it are in a swap contract only
+/// it can finish (then when the swap is, or after [`STAKE_TTL`]).
 pub fn expire(app: &App) {
     let open: Vec<(String, Since)> = app
         .vault
@@ -377,7 +477,7 @@ pub fn expire(app: &App) {
         .collect();
     let due: Vec<String> = open
         .into_iter()
-        .filter(|(id, t)| t.elapsed() >= app.vault.ttl(id))
+        .filter(|(id, t)| app.vault.ttl(id).is_some_and(|ttl| t.elapsed() >= ttl))
         .map(|(id, _)| id)
         .collect();
     for id in due {
@@ -506,7 +606,7 @@ pub async fn list(State(app): S, h: HeaderMap) -> Response {
         "total": total,
         "counted": counted,
         "unknown": reg.wallets.len() - counted,
-        "unlock_hours": UNLOCK_TTL.as_secs() / 3600,
+        "unlock_hours": unlock_hours(),
     }))
     .into_response()
 }
@@ -669,6 +769,7 @@ pub async fn unlock_one(State(app): S, h: HeaderMap, Json(r): Json<IdReq>) -> Re
         a.vault.note(&r.id, &w);
         a.vault.unlocked.lock().insert(r.id.clone(), Since::now());
         if a.vault.active_id() == r.id {
+            apply_lock_choice(&a, Some(&w));
             *a.wallet.lock() = Some(w);
         } else {
             a.vault.others.lock().insert(r.id.clone(), w);
@@ -803,7 +904,11 @@ pub async fn use_wallet(State(app): S, h: HeaderMap, Json(r): Json<IdReq>) -> Re
         return x;
     }
     match activate(&app, &r.id) {
-        Ok(()) => Json(json!({"ok": true})).into_response(),
+        Ok(()) => {
+            let a = app.clone();
+            let _ = tokio::task::spawn_blocking(move || reapply_lock_choice(&a)).await;
+            Json(json!({"ok": true})).into_response()
+        }
         Err(e) => err(e),
     }
 }
@@ -972,6 +1077,7 @@ pub async fn remove(State(app): S, h: HeaderMap, Json(r): Json<RemoveReq>) -> Re
             let next = reg.active.clone();
             drop(reg);
             let w = a.vault.others.lock().remove(&next);
+            apply_lock_choice(&a, w.as_ref());
             *a.wallet.lock() = w;
             a.vault.reg.lock().save(&a.dir)?;
         } else {
@@ -982,6 +1088,272 @@ pub async fn remove(State(app): S, h: HeaderMap, Json(r): Json<RemoveReq>) -> Re
     .await;
     match res {
         Ok(()) => Json(json!({"ok": true})).into_response(),
+        Err(e) => err(e),
+    }
+}
+
+#[derive(Deserialize)]
+pub struct RevealReq {
+    id: String,
+    password: String,
+}
+
+impl Drop for RevealReq {
+    fn drop(&mut self) {
+        use zeroize::Zeroize;
+        self.password.zeroize();
+    }
+}
+
+/// The 24 words of one wallet, open or locked, for its own password.
+pub async fn reveal_one(State(app): S, h: HeaderMap, Json(r): Json<RevealReq>) -> Response {
+    if let Err(x) = check(&app, &h) {
+        return x;
+    }
+    let a = app.clone();
+    match blocking(move || {
+        let path = a.vault.path(&a.dir, &r.id).context("no such wallet")?;
+        let w = crate::password_check(|| Wallet::open(&path, &r.password)).map_err(|e| {
+            if format!("{e:#}").contains("wrong password") {
+                anyhow::anyhow!("the password is wrong")
+            } else {
+                e
+            }
+        })?;
+        Ok(w.mnemonic())
+    })
+    .await
+    {
+        Ok(m) => Json(json!({"mnemonic": m.as_str()})).into_response(),
+        Err(e) => err(e),
+    }
+}
+
+/// The most a backup file may hold (a wallet file with years of notes and history).
+pub const MAX_BACKUP: usize = 64 << 20;
+
+#[derive(Deserialize)]
+pub struct ExportReq {
+    id: String,
+    password: String,
+    /// The password the backup file is encrypted with (may be the wallet's own).
+    backup_password: String,
+}
+
+impl Drop for ExportReq {
+    fn drop(&mut self) {
+        use zeroize::Zeroize;
+        self.password.zeroize();
+        self.backup_password.zeroize();
+    }
+}
+
+/// A backup of one wallet: its file as it is on disk, encrypted again in the same format
+/// under a password the owner chooses. It is written to `backups/` next to the wallets and
+/// handed to the page to be saved as a download; it opens like any wallet file.
+pub async fn export(State(app): S, h: HeaderMap, Json(r): Json<ExportReq>) -> Response {
+    if let Err(x) = check(&app, &h) {
+        return x;
+    }
+    let a = app.clone();
+    match blocking(move || {
+        let st = krypton_wallet_core::password::strength(&r.backup_password);
+        ensure!(st.ok, "{}", st.hint);
+        let entry = a
+            .vault
+            .reg
+            .lock()
+            .get(&r.id)
+            .cloned()
+            .context("no such wallet")?;
+        let src = a.dir.join(&entry.file);
+        let (_, plain) =
+            crate::password_check(|| krypton_wallet_core::file::FileKey::open(&src, &r.password))
+                .map_err(|e| {
+                if format!("{e:#}").contains("wrong password") {
+                    anyhow::anyhow!("the password is wrong")
+                } else {
+                    e
+                }
+            })?;
+        let dir = a.dir.join("backups");
+        std::fs::create_dir_all(&dir)?;
+        let name = backup_name(
+            a.network.as_str(),
+            &entry,
+            krypton_core::now(),
+            rand::random(),
+        );
+        let dst = dir.join(&name);
+        reserve(&dst)?;
+        let saved =
+            krypton_wallet_core::file::FileKey::new(&r.backup_password, Argon2Params::STRONG)
+                .and_then(|k| k.save(&dst, &plain));
+        drop(plain);
+        if let Err(e) = saved {
+            let _ = std::fs::remove_file(&dst);
+            return Err(e);
+        }
+        // The copy must open with the password just chosen before it is called a backup.
+        if let Err(e) = krypton_wallet_core::file::FileKey::open(&dst, &r.backup_password) {
+            let _ = std::fs::remove_file(&dst);
+            return Err(e.context("the backup could not be read back"));
+        }
+        let data = std::fs::read_to_string(&dst)?;
+        Ok(json!({"name": name, "file": dst.display().to_string(), "data": data}))
+    })
+    .await
+    {
+        Ok(v) => Json(v).into_response(),
+        Err(e) => err(e),
+    }
+}
+
+/// The file name of a backup: network, wallet name and id, time, and a random part, so two
+/// backups never get one name.
+fn backup_name(network: &str, e: &Entry, now: u64, salt: [u8; 4]) -> String {
+    format!(
+        "genoryn-{network}-{}-{}-{now}-{}.krypton",
+        sanitize(&e.name),
+        sanitize(&e.id),
+        hex::encode(salt)
+    )
+}
+
+/// Takes `path` for a new file, refusing one that is already there (a backup is never
+/// written over another).
+fn reserve(path: &Path) -> Result<()> {
+    std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(path)
+        .map(|_| ())
+        .with_context(|| format!("{} is already there", path.display()))
+}
+
+#[derive(Deserialize)]
+pub struct ImportReq {
+    name: String,
+    /// The backup file's contents.
+    data: String,
+    backup_password: String,
+    /// The password the wallet gets on this computer.
+    password: String,
+    #[serde(default)]
+    owner_password: String,
+}
+
+impl Drop for ImportReq {
+    fn drop(&mut self) {
+        use zeroize::Zeroize;
+        self.backup_password.zeroize();
+        self.password.zeroize();
+        self.owner_password.zeroize();
+    }
+}
+
+/// Adds a wallet from a backup file (or any wallet file of this network). Like [`add`],
+/// once there is a wallet this is confirmed with the open wallet's password. The file is
+/// encrypted again under the wallet's new password, with a fresh salt.
+pub async fn import(State(app): S, h: HeaderMap, Json(r): Json<ImportReq>) -> Response {
+    if let Err(x) = check(&app, &h) {
+        return x;
+    }
+    let a = app.clone();
+    match blocking(move || {
+        if !a.vault.reg.lock().wallets.is_empty() {
+            ensure!(
+                a.wallet.lock().is_some(),
+                "unlock your wallet first: adding a wallet is confirmed with its password"
+            );
+            crate::confirm_password(&a, &r.owner_password)?;
+        }
+        let name = valid_name(&r.name)?;
+        let st = krypton_wallet_core::password::strength(&r.password);
+        ensure!(st.ok, "{}", st.hint);
+        ensure!(
+            !r.data.is_empty() && r.data.len() <= MAX_BACKUP,
+            "this is not a Genoryn Krypton wallet file"
+        );
+        let first = a.vault.reg.lock().wallets.is_empty();
+        let (id, file) = if first {
+            ("main".to_string(), "wallet.krypton".to_string())
+        } else {
+            let reg = a.vault.reg.lock();
+            let mut id = hex::encode(rand::random::<[u8; 4]>());
+            while reg.get(&id).is_some() {
+                id = hex::encode(rand::random::<[u8; 4]>());
+            }
+            (id.clone(), format!("wallets/{id}.krypton"))
+        };
+        let path = a.dir.join(&file);
+        ensure!(!path.exists(), "a wallet file is already there; try again");
+        if let Some(d) = path.parent() {
+            std::fs::create_dir_all(d)?;
+        }
+        std::fs::write(&path, r.data.as_bytes())?;
+        let opened = crate::password_check(|| Wallet::open(&path, &r.backup_password))
+            .map_err(|e| {
+                if format!("{e:#}").contains("wrong password") {
+                    anyhow::anyhow!("the password of the backup is wrong")
+                } else {
+                    anyhow::anyhow!("this is not a Genoryn Krypton wallet file, or it is damaged")
+                }
+            })
+            .and_then(|w| {
+                ensure!(
+                    w.network() == a.network,
+                    "this backup is of a {} wallet, not {}",
+                    w.network().as_str(),
+                    a.network.as_str()
+                );
+                let me = w.address();
+                let fp = fingerprint(&w);
+                let duplicate = a.vault.reg.lock().wallets.iter().any(|e| e.fp == fp)
+                    || a.wallet.lock().iter().any(|o| o.address() == me)
+                    || a.vault.others.lock().values().any(|o| o.address() == me);
+                ensure!(!duplicate, "this wallet is already on this computer");
+                Ok((w, fp))
+            });
+        let (mut w, fp) = match opened {
+            Ok(v) => v,
+            Err(e) => {
+                let _ = std::fs::remove_file(&path);
+                return Err(e);
+            }
+        };
+        if let Err(e) = w.change_password(&r.password, Argon2Params::STRONG) {
+            let _ = std::fs::remove_file(&path);
+            return Err(e);
+        }
+        a.vault.note(&id, &w);
+        {
+            let mut reg = a.vault.reg.lock();
+            reg.wallets.push(Entry {
+                id: id.clone(),
+                name,
+                file,
+                created: krypton_core::now(),
+                fp,
+                addr: w.address().encode(),
+                work: false,
+            });
+            if first {
+                reg.active = id.clone();
+            }
+            reg.save(&a.dir)?;
+        }
+        a.vault.unlocked.lock().insert(id.clone(), Since::now());
+        if first {
+            *a.wallet.lock() = Some(w);
+        } else {
+            a.vault.others.lock().insert(id.clone(), w);
+        }
+        Ok(json!({"id": id}))
+    })
+    .await
+    {
+        Ok(v) => Json(v).into_response(),
         Err(e) => err(e),
     }
 }
@@ -1021,6 +1393,106 @@ mod tests {
         assert!(r3.get("abcd").unwrap().work);
         assert!(!r3.get("main").unwrap().work);
         let _ = std::fs::remove_dir_all(&d);
+    }
+    #[test]
+    fn the_lock_time_is_one_of_the_choices() {
+        assert_eq!(lock_choice(None), 24);
+        assert_eq!(lock_choice(Some(5)), 24);
+        assert_eq!(lock_choice(Some(1)), 1);
+        assert_eq!(lock_choice(Some(24)), 24);
+        // A settings file another program wrote cannot turn the lock off or make it a week.
+        assert_eq!(lock_choice(Some(0)), 24);
+        assert_eq!(lock_choice(Some(168)), 24);
+        assert_eq!(long_choice(Some(&json!(0))), Some(0));
+        assert_eq!(long_choice(Some(&json!(168))), Some(168));
+        for bad in [json!(1), json!(24), json!(5), json!("0"), json!(null)] {
+            assert_eq!(long_choice(Some(&bad)), None, "{bad}");
+        }
+        assert_eq!(long_choice(None), None);
+        let hour = Duration::from_secs(3600);
+        assert_eq!(ttl_with(None, false), None, "never");
+        assert_eq!(ttl_with(None, true), None, "never, swap or not");
+        assert_eq!(ttl_with(Some(hour), false), Some(hour));
+        assert_eq!(
+            ttl_with(Some(hour), true),
+            Some(STAKE_TTL),
+            "a swap holds it open"
+        );
+        let month = Duration::from_secs(30 * 24 * 3600);
+        assert_eq!(ttl_with(Some(month), true), Some(month));
+    }
+    #[test]
+    fn a_long_lock_time_lives_in_the_encrypted_wallet_file() {
+        let d = tempdir();
+        let path = d.join("w.krypton");
+        let m = keys::new_mnemonic();
+        let mut w = Wallet::create(
+            &path,
+            "a long test password 1",
+            &m,
+            "",
+            Network::Devnet,
+            0,
+            Argon2Params::TEST,
+        )
+        .unwrap();
+        assert_eq!(long_choice(w.app_data(LONG_LOCK_KEY)), None);
+        w.set_app_data(LONG_LOCK_KEY, json!(0)).unwrap();
+        drop(w);
+        let raw = std::fs::read_to_string(&path).unwrap();
+        assert!(!raw.contains(LONG_LOCK_KEY), "kept encrypted");
+        let w = Wallet::open(&path, "a long test password 1").unwrap();
+        assert_eq!(long_choice(w.app_data(LONG_LOCK_KEY)), Some(0));
+        let _ = std::fs::remove_dir_all(&d);
+    }
+    #[test]
+    fn a_wallet_is_named_by_its_registered_address() {
+        let mut reg = Registry::default();
+        reg.wallets.push(Entry {
+            id: "main".into(),
+            name: "Main".into(),
+            file: "wallet.krypton".into(),
+            created: 0,
+            fp: address_fingerprint("gnr1mine"),
+            addr: String::new(),
+            work: false,
+        });
+        assert_eq!(
+            registered(&reg, " gnr1mine\n").map(|e| e.id.as_str()),
+            Some("main")
+        );
+        assert!(registered(&reg, "gnr1someoneelse").is_none());
+        reg.wallets[0].fp.clear();
+        assert!(registered(&reg, "").is_none());
+    }
+    #[test]
+    fn a_backup_never_replaces_another() {
+        let e = Entry {
+            id: "ab12cd34".into(),
+            name: "Savings".into(),
+            file: String::new(),
+            created: 0,
+            fp: String::new(),
+            addr: String::new(),
+            work: false,
+        };
+        let a = backup_name("devnet", &e, 1_800_000_000, [1, 2, 3, 4]);
+        let b = backup_name("devnet", &e, 1_800_000_000, [1, 2, 3, 5]);
+        assert_ne!(a, b, "same second, other random part");
+        assert!(a.contains("ab12cd34") && a.contains("Savings") && a.ends_with(".krypton"));
+        let d = tempdir();
+        let p = d.join(&a);
+        reserve(&p).unwrap();
+        std::fs::write(&p, b"first backup").unwrap();
+        assert!(reserve(&p).is_err(), "taken");
+        assert_eq!(std::fs::read(&p).unwrap(), b"first backup");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+    #[test]
+    fn an_unlock_can_be_dated_back() {
+        let s = Since::ago(Duration::from_secs(7200));
+        let e = s.elapsed().as_secs();
+        assert!((7200..7210).contains(&e), "{e}");
     }
     #[test]
     fn names_are_checked() {

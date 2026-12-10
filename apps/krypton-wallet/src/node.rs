@@ -335,6 +335,8 @@ pub async fn status(axum::extract::State(app): S, h: HeaderMap) -> Response {
         "port": app.network.params().p2p_port,
         "reading": reading,
         "up_secs": o.since.map(|t| t.elapsed().as_secs()),
+        // This release, for the health card to tell which peers run an older one.
+        "release": env!("CARGO_PKG_VERSION"),
     }))
     .into_response()
 }

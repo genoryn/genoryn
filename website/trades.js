@@ -19,6 +19,8 @@
     catch (x) { return new Date(t * 1000).toISOString().slice(0, 16).replace("T", " "); }
   };
   var at = function (x) { return (x.claim && x.claim.time) || x.at; };
+  // Only a real true counts: a record that says "yes", 1 or anything else is not verified.
+  var isV = function (x) { return !!x && x.verified === true; };
   var explorer = GKI18N.path("/explorer");
   function draw(id, data, opts) {
     var host = $(id);
@@ -95,14 +97,14 @@
     // One point per swap. The scale comes from the verified swaps; a reported swap whose bitcoin
     // was not found is a small grey point, and one far off the scale sits at the edge with its
     // real price in the tip.
-    var sw = st.swaps.filter(function (x) { return m !== "verified" || x.verified || !has; }).sort(function (x, y) { return at(x) - at(y); });
+    var sw = st.swaps.filter(function (x) { return m !== "verified" || isV(x) || !has; }).sort(function (x, y) { return at(x) - at(y); });
     // Each swap says whether it is verified, also on a board whose figures do not.
-    var told = has || sw.some(function (x) { return x.verified; });
-    var solid = sw.filter(function (x) { return x.verified || !told; }), soft = sw.length - solid.length;
+    var told = has || sw.some(isV);
+    var solid = sw.filter(function (x) { return isV(x) || !told; }), soft = sw.length - solid.length;
     var range = soft ? scale(solid.map(function (x) { return Number(x.price); })) : undefined;
-    var far = range ? sw.filter(function (x) { return !x.verified && (Number(x.price) < range[0] || Number(x.price) > range[1]); }).length : 0;
+    var far = range ? sw.filter(function (x) { return !isV(x) && (Number(x.price) < range[0] || Number(x.price) > range[1]); }).length : 0;
     var note = T("reported; its bitcoin was not found");
-    var pts = sw.map(function (x) { var grey = told && !x.verified; return { t: at(x), v: Number(x.price), h: x.claim ? x.claim.height : null, soft: grey, note: grey ? note : undefined }; });
+    var pts = sw.map(function (x) { var grey = told && !isV(x); return { t: at(x), v: Number(x.price), h: x.claim ? x.claim.height : null, soft: grey, note: grey ? note : undefined }; });
     var t0 = since || (sw.length ? at(sw[0]) : now - D), few = sw.length <= 40;
     draw("thChPrice", pts, { kind: "area", straight: true, points: sw.length <= 200, zero: false, range: range, ordinal: few, span: few ? undefined : [t0 - (now - t0) * 0.03, now + (now - t0) * 0.03], fmt: satAxis,
       label: T("Price per GNR of every completed swap"), height: 240, empty: (s.all || {}).swaps && m === "verified" ? T("No verified swap in this period") : undefined });
@@ -136,24 +138,62 @@
   var shown = {}, open = {};
   var HEX = /^[0-9a-f]{64}$/;
   var mid = function (h) { h = String(h || ""); return h.length > 26 ? h.slice(0, 14) + "…" + h.slice(-10) : h; };
+  // A Bitcoin address as the board might name it: bech32 letters only, so nothing else is shown.
+  var ADDR = /^(bc1|tb1|bcrt1)[02-9ac-hj-np-z]{8,87}$/;
+  var SHIELD = "<svg class=\"thp-ic\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M8 1.5 2.5 3.6v4c0 3.3 2.3 5.9 5.5 6.9 3.2-1 5.5-3.6 5.5-6.9v-4z\"/><path class=\"thp-tick\" d=\"m5.4 8.1 1.8 1.8 3.4-3.6\"/></svg>";
+  // The verdict of a proof. Only "ok" is green, and only proofHtml's complete record whose
+  // secret this page has hashed to the swap's hash lock gets it.
+  function badge(key) {
+    var t = {
+      ok: ["ok", T("Verified on both chains"), T("The secret that took the bitcoin also claimed the GNR")],
+      check: ["check", T("Checking the proof…"), T("Working out the SHA-256 of the secret in this window")],
+      unv: ["part", T("On the GNR chain only"), T("Its bitcoin was not found on the Bitcoin chain: a report")],
+      old: ["part", T("The board says verified, but the record is incomplete"), T("Its two Bitcoin transactions were not written down: the swap is older than version 1.0.58")],
+      broken: ["part", T("The board says verified, but the record is incomplete"), T("A transaction ID or the secret is missing or not in the right form")],
+      nosha: ["part", T("Not checked in this window"), T("This browser cannot compute SHA-256: check the secret against the hash lock with any tool")],
+      bad: ["bad", T("The proof does not check out"), T("This secret does not open the hash lock")],
+      wait: ["wait", T("Waiting for the GNR claim"), T("The claim of the GNR is not in a block yet.")]
+    }[key] || [];
+    return "<span class=\"thp-badge\" data-b=\"" + t[0] + "\">" + SHIELD + "<span><b>" + e(t[1]) + "</b><small>" + e(t[2]) + "</small></span></span>";
+  }
+  var obj = function (v) { return v && typeof v === "object" ? v : null; };
+  // Everything a verified proof needs, each in its form: the board's word, the GNR claim and
+  // its secret, the hash lock, and both Bitcoin transactions.
+  function complete(x) {
+    var c = obj(x.claim), b = obj(x.btc), fund = b ? String(b.funding || "").split(":") : [];
+    return isV(x) && !!c && HEX.test(c.txid || "") && HEX.test(c.secret || "") && HEX.test(x.hash || "") && !!b && HEX.test(fund[0] || "") && HEX.test(b.claim || "");
+  }
   function proofHtml(x) {
-    var c = x.claim, b = x.btc;
+    var c = obj(x.claim), b = obj(x.btc);
     var copy = function (v) { return "<button type=\"button\" class=\"btn\" data-copy=\"" + e(v) + "\">" + e(T("Copy")) + "</button>"; };
-    var btx = function (id) { return HEX.test(id) ? "<a class=\"btn\" href=\"https://mempool.space/tx/" + id + "\" target=\"_blank\" rel=\"noopener noreferrer\" title=\"" + e(T("See this transaction on mempool.space, a public Bitcoin explorer")) + "\">" + e(T("View ↗")) + "</a>" : ""; };
-    var line = function (k, v, acts, note) { return "<div class=\"thp-r\"><span class=\"thp-k\">" + e(k) + "</span><span class=\"mono thp-v\" title=\"" + e(v) + "\">" + e(mid(v)) + "</span><span class=\"thp-x\">" + acts + "</span>" + (note ? "<em class=\"thp-n\">" + note + "</em>" : "") + "</div>"; };
-    var gnrSide = c && HEX.test(c.txid) ? line(T("Claim of the GNR"), c.txid, copy(c.txid) + "<a class=\"btn\" href=\"" + explorer + "#/tx/" + c.txid + "\">" + e(T("View ↗")) + "</a>", e(T("block {height} · {time}", { height: GKI18N.num(Number(c.height)), time: when(c.time) })))
+    var btx = function (id) { return HEX.test(id) ? "<a class=\"btn\" href=\"https://mempool.space/tx/" + id + "\" target=\"_blank\" rel=\"noopener noreferrer\" title=\"" + e(T("See this transaction on mempool.space, a public Bitcoin explorer")) + "\">" + e(T("mempool.space ↗")) + "</a>" : ""; };
+    var line = function (k, v, acts, note, full) { return "<div class=\"thp-r\"><span class=\"thp-k\">" + e(k) + "</span><span class=\"mono thp-v" + (full ? " full" : "") + "\" title=\"" + e(v) + "\">" + e(full ? v : mid(v)) + "</span><span class=\"thp-x\">" + acts + "</span>" + (note ? "<em class=\"thp-n\">" + note + "</em>" : "") + "</div>"; };
+    var gnrSide = c && HEX.test(c.txid) ? line(T("Claim of the GNR"), c.txid, copy(c.txid) + "<a class=\"btn\" href=\"" + explorer + "#/tx/" + c.txid + "\">" + e(T("Explorer ↗")) + "</a>", e(T("block {height} · {time}", { height: GKI18N.num(Number(c.height)), time: when(c.time) })))
       : "<p class=\"thp-none\">" + e(T("The claim of the GNR is not in a block yet.")) + "</p>";
-    var lock = line(T("Hash lock"), x.hash, copy(x.hash)) + (c && HEX.test(c.secret || "") ? line(T("Secret"), c.secret, copy(c.secret), "<span class=\"thp-chk\" data-hash=\"" + e(x.hash) + "\" data-secret=\"" + e(c.secret) + "\">" + e(T("checking…")) + "</span>") : "");
+    var lock = line(T("Hash lock"), x.hash, copy(x.hash), e(T("Both coins were locked with it"))) + (c && HEX.test(c.secret || "") ? line(T("Secret that opens it"), c.secret, copy(c.secret), "<span class=\"thp-chk\" data-hash=\"" + e(x.hash) + "\" data-secret=\"" + e(c.secret) + "\">" + e(T("checking…")) + "</span>") : "");
     var fund = b ? String(b.funding || "").split(":") : [];
-    var btcSide = b && HEX.test(fund[0]) && HEX.test(b.claim)
-      ? line(T("Bitcoin paid into the swap's contract"), fund[0], copy(fund[0]) + btx(fund[0]), Number(b.funded_height) > 0 ? e(T("output {n} · Bitcoin block {height}", { n: Number(fund[1]) || 0, height: GKI18N.num(Number(b.funded_height)) })) : "") +
-        line(T("Bitcoin taken with the secret"), b.claim, copy(b.claim) + btx(b.claim))
-      : "<p class=\"thp-none\">" + e(x.verified ? T("The board found this swap's bitcoin on the Bitcoin chain. It writes the two Bitcoin transactions down from version 1.0.58 on; this swap is older.") : T("The board has not found this swap's bitcoin on the Bitcoin chain: it is a report, and counts as unverified.")) + "</p>";
-    return "<div class=\"thp\"><div class=\"thp-g\"><h4>" + e(T("On the GNR chain")) + "</h4>" + gnrSide + "</div><div class=\"thp-g\"><h4>" + e(T("The lock both coins shared")) + "</h4>" + lock + "</div><div class=\"thp-g\"><h4>" + e(T("On the Bitcoin chain")) + "</h4>" + btcSide + "</div>" +
+    var full = b && HEX.test(fund[0]) && HEX.test(b.claim);
+    var btcSide = full
+      ? (ADDR.test(b.address || "") ? line(T("The swap's contract, a Bitcoin address"), b.address, copy(b.address), "", true) : "") +
+        line(T("Bitcoin paid into the swap's contract"), fund[0], copy(fund[0]) + btx(fund[0]), e(Number(b.funded_height) > 0 ? T("the contract is output {n} · Bitcoin block {height}", { n: Number(fund[1]) || 0, height: GKI18N.num(Number(b.funded_height)) }) : T("the contract is output {n} of this transaction", { n: Number(fund[1]) || 0 }))) +
+        line(T("Bitcoin taken with the secret"), b.claim, copy(b.claim) + btx(b.claim), e(T("its witness holds the same secret")))
+      : "<p class=\"thp-none\">" + e(isV(x) ? T("The board found this swap's bitcoin on the Bitcoin chain. It writes the two Bitcoin transactions down from version 1.0.58 on; this swap is older.") : T("The board has not found this swap's bitcoin on the Bitcoin chain: it is a report, and counts as unverified.")) + "</p>";
+    var paid = Number(x.paid_sats) || 0;
+    var fact = function (k, v, n) { return "<div class=\"thp-f\"><span class=\"thp-k\">" + e(k) + "</span><b>" + e(v) + "</b>" + (n ? "<em class=\"thp-n\">" + e(n) + "</em>" : "") + "</div>"; };
+    var facts = fact(T("GNR"), gnr(x.gnr) + " GNR", T("as the swap's wallets reported it; private on the GNR chain")) +
+      fact(T("Bitcoin"), btc(x.sats) + " BTC", (dollars(x.sats) ? "≈ " + dollars(x.sats) + " · " : "") + T("as the swap's wallets reported it")) +
+      (paid > 0 ? fact(T("Taken out of the contract"), btc(paid) + " BTC", T("as the Bitcoin chain shows it")) : "") +
+      fact(T("Price per GNR"), sat(x.price), usd(x.price) ? "≈ " + usd(x.price) : "");
+    var gnrOk = !!c && HEX.test(c.txid || "") && HEX.test(c.secret || "") && HEX.test(x.hash || "");
+    var kind = !c ? "wait" : complete(x) ? "check" : !isV(x) ? "unv" : !b && gnrOk ? "old" : "broken";
+    return "<div class=\"thp\"><div class=\"thp-top\">" + badge(kind) + "<div class=\"thp-facts\">" + facts + "</div></div>" +
+      "<div class=\"thp-g\"><h4><i>1</i>" + e(T("On the GNR chain")) + "</h4>" + gnrSide + "</div>" +
+      "<div class=\"thp-g thp-lock\"><h4><i>2</i>" + e(T("The lock both coins shared")) + "</h4>" + lock + "</div>" +
+      "<div class=\"thp-g\"><h4><i>3</i>" + e(T("On the Bitcoin chain")) + "</h4>" + btcSide + "</div>" +
       "<p class=\"thp-how\">" + e(T("How to check it yourself: the claim on the GNR chain shows the secret; the Bitcoin transaction that took the payment carries the same secret in its witness; and the SHA-256 of that secret is the hash lock. Only a swap that really happened leaves all three. Amounts on the GNR side stay hidden: the price is what the two wallets reported, and for a verified swap the bitcoin is what the Bitcoin chain shows.")) + "</p></div>";
   }
   function proofOpen(btn) {
-    var x = shown[btn.getAttribute("data-proof")], tr = btn.closest("tr");
+    var x = shown[btn.getAttribute("data-i")], tr = btn.closest("tr");
     if (!x || !tr) return;
     var row = document.createElement("tr");
     row.className = "thp-row";
@@ -165,6 +205,11 @@
     var done = function (ok) {
       chk.textContent = ok === true ? T("✓ SHA-256 of this secret is the hash lock (checked in this window)") : ok === false ? T("✗ This secret does not open the hash lock") : T("(this window cannot work out SHA-256; check it with any tool)");
       chk.classList.add(ok === true ? "yes" : ok === false ? "no" : "na");
+      // A badge still "checking" turns green only now, and only for a complete record.
+      var bd = row.querySelector(".thp-badge");
+      if (!bd) return;
+      if (ok === false) bd.outerHTML = badge("bad");
+      else if (bd.getAttribute("data-b") === "check") bd.outerHTML = badge(ok === true && complete(x) ? "ok" : ok === true ? "broken" : "nosha");
     };
     try {
       var bytes = new Uint8Array(chk.getAttribute("data-secret").match(/../g).map(function (h) { return parseInt(h, 16); }));
@@ -175,15 +220,17 @@
     } catch (err) { done(null); }
   }
   function row(x) {
-    var c = x.claim, h = c ? GKI18N.num(Number(c.height)) : "", id = HEX.test(x.hash || "") ? x.hash : "";
-    if (id) shown[id] = x;
+    var c = obj(x.claim), h = c ? GKI18N.num(Number(c.height)) : "", id = HEX.test(x.hash || "") ? x.hash : "";
+    // Each row opens its own record, even if a node lists two with the same hash lock.
+    var n = Object.keys(shown).length;
+    if (id) shown[n] = x;
     return "<tr><td>" + e(when(at(x))) + "</td>" +
       "<td><b class=\"mono\">" + e(sat(x.price)) + "</b>" + (usd(x.price) ? "<br><small class=\"muted\">≈ " + e(usd(x.price)) + "</small>" : "") + "</td>" +
       "<td class=\"num\">" + e(gnr(x.gnr)) + "</td>" +
       "<td class=\"num\">" + e(btc(x.sats)) + (dollars(x.sats) ? "<br><small class=\"muted\">≈ " + e(dollars(x.sats)) + "</small>" : "") + "</td>" +
-      "<td class=\"num th-px\">" + (c ? "<a href=\"" + explorer + "#/tx/" + e(c.txid) + "\">" + e(T("Block #{h}", { h: h })) + " ↗</a>" : e(T("waiting"))) +
-      (x.verified ? " <i class=\"mk-ok\" title=\"" + e(T("The board found this swap's bitcoin on the Bitcoin chain")) + "\">BTC ✓</i>" : "") +
-      (id ? " <button type=\"button\" class=\"btn th-pb\" data-proof=\"" + id + "\" aria-expanded=\"false\">" + e(T("Proof")) + "</button>" : "") + "</td></tr>";
+      "<td class=\"num th-px\">" + (c && HEX.test(c.txid || "") ? "<a href=\"" + explorer + "#/tx/" + c.txid + "\">" + e(T("Block #{h}", { h: h })) + " ↗</a>" : e(T("waiting"))) +
+      (isV(x) ? " <i class=\"mk-ok\" title=\"" + e(T("The board found this swap's bitcoin on the Bitcoin chain")) + "\">BTC ✓</i>" : "") +
+      (id ? " <button type=\"button\" class=\"btn th-pb\" data-proof=\"" + id + "\" data-i=\"" + n + "\" aria-expanded=\"false\">" + e(T("Proof")) + "</button>" : "") + "</td></tr>";
   }
   function table(p) {
     var per = Number($("thPer").value) || 50, ver = mode() === "verified";
