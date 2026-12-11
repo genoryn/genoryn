@@ -114,7 +114,7 @@
     <div class="wrap">
       <div class="section-head"><div class="pool" aria-hidden="true"></div><span class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-pulse"/></svg>Live network</span><h2 id="stats-h" class="h2 glow">The network, right now.</h2><p class="lead">Read straight from the chain, every few seconds. Nothing here is a projection.</p></div>
       <div class="ob-live">
-        <a class="glass hero-price reveal" href="/market" aria-label="GNR price: open the market">
+        <a class="glass hero-price reveal" href="/exchange" aria-label="GNR price: open the exchange">
           <span class="hp-top"><span class="hp-coins" aria-hidden="true"><svg class="coin"><use href="#c-gnr"/></svg><svg class="coin"><use href="#c-btc"/></svg></span><span class="eyebrow-s">GNR price</span><span class="hp-live"><span class="dot live ok"></span>live</span></span>
           <b data-mk-usd>—</b>
           <span class="hp-sub"><span data-mk-sat>—</span><span class="hp-sep">·</span><span data-mk-src>set by people on the offer board</span></span>
@@ -159,8 +159,8 @@
       <div class="section-head"><div class="pool" aria-hidden="true"></div><span class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg>Explore</span><h2 id="hub-h" class="h2 glow">Everything, one click away.</h2><p class="lead">The market, mining, the chain, the wallet and the documentation, each with what matters most up front.</p></div>
       <div class="bento">
         <article class="glass bx bx-7 reveal">
-          <header class="bx-head"><span class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#n-market"/></svg></span><span class="bx-kicker">Market</span><a class="bx-go" href="/market">Open the market<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></header>
-          <h3>The price is set by people, not by an exchange.</h3>
+          <header class="bx-head"><span class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#n-market"/></svg></span><span class="bx-kicker">Exchange</span><a class="bx-go" href="/exchange">Open the exchange<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></header>
+          <h3>The price is set by people, wallet to wallet.</h3>
           <div class="bx-split">
             <div class="bx-num"><b data-mk-usd>—</b><span><span data-mk-sat>—</span></span>
               <ul class="bx-list">
@@ -169,7 +169,7 @@
                 <li><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg><span>Swaps, 24 h</span><b data-mk-swaps>—</b></li>
               </ul>
             </div>
-            <div class="bx-chart"><div class="gk-card-head"><h3>Price of completed swaps</h3></div><div id="homePrice"></div></div>
+            <div class="bx-chart"><div class="gk-card-head"><h3>Price of completed swaps</h3><span class="muted px-today">in dollars at today's BTC price</span></div><div id="homePrice"></div></div>
           </div>
           <p class="bx-note">The <b>GNR price</b> comes from completed BTC ⇄ GNR swaps, weighed by the bitcoin they moved, and stays within the offers whose coins are proven. Offers may ask any price; one alone never moves it. Every swap is atomic, and the seller's GNR is locked on chain before the buyer pays.</p>
         </article>
@@ -256,6 +256,7 @@
       <div class="glass hs-feed reveal">
         <div class="hs-head"><span>Swap</span><span>Price per GNR</span><span>When</span><span>Proof</span></div>
         <ol class="hs-list" id="homeSwaps"><li class="hs-empty muted">Loading the latest swaps…</li></ol>
+        <p class="muted px-today hs-today">Prices in dollars are worked out at today's BTC price; in bitcoin they are what was paid.</p>
         <div class="hs-foot"><span class="hs-live"><span class="dot live ok" aria-hidden="true"></span><span id="hsRun">—</span></span><a class="btn" href="/trades"><svg class="ic" aria-hidden="true"><use href="#n-market"/></svg>Every swap, with its proofs</a><a class="btn btn-primary" href="/swap"><svg class="ic" aria-hidden="true"><use href="#n-swap"/></svg>Swap now</a></div>
       </div>
     </div>
@@ -310,7 +311,7 @@
       <div class="shots">
         <figure class="glass shot reveal" style="margin:0"><img loading="lazy" src="/assets/shots/wallets-720.webp" width="1440" height="923" alt="All wallets expanded on the Wallet tab: several wallets, each with its own password, and their total balance"><figcaption><svg class="ic" aria-hidden="true"><use href="#n-wallet"/></svg>Several wallets, one total</figcaption></figure>
         <figure class="glass shot reveal" style="margin:0"><img loading="lazy" src="/assets/shots/mining-720.webp" width="1440" height="923" alt="Mining tab with hashrate, share of the network, expected earnings and accruing rewards"><figcaption><svg class="ic" aria-hidden="true"><use href="#n-mining"/></svg>Proportional mining on GPU or CPU</figcaption></figure>
-        <figure class="glass shot reveal" style="margin:0"><img loading="lazy" src="/assets/shots/market-720.webp" width="1440" height="923" alt="The Market tab of the wallet: the GNR price, the totals on the board and the order book"><figcaption><svg class="ic" aria-hidden="true"><use href="#n-market"/></svg>The market, inside the wallet</figcaption></figure>
+        <figure class="glass shot reveal" style="margin:0"><img loading="lazy" src="/assets/shots/market-720.webp" width="1440" height="923" alt="The Exchange tab of the wallet: the GNR price, the totals on the board and the order book"><figcaption><svg class="ic" aria-hidden="true"><use href="#n-market"/></svg>The exchange, inside the wallet</figcaption></figure>
       </div>
     </div>
   </section>

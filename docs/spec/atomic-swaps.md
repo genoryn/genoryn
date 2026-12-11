@@ -418,7 +418,7 @@ code is in `crates/krypton-swap/src/board.rs` and `apps/kryptond/src/swapboard.r
   * **Any price may be offered.** The board refuses only offers for more than 1,000 BTC
     (`MAX_OFFER_SATS`) and offers without proof of work. Offers of makers offline for
     2 minutes cannot be taken.
-  * **Swap details on genoryn.io/market:** for each completed swap the board shows what the
+  * **Swap details on genoryn.io/exchange:** for each completed swap the board shows what the
     GNR chain holds: the claim transaction, its block and time, the hash lock, the secret it
     revealed (the same secret unlocks the bitcoin side) and the refund height. Amounts are
     private on chain; the reported ones count only once their claim is on chain.

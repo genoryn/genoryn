@@ -185,13 +185,13 @@ pub const COMMANDS: &[Cmd] = &[
     cmd(
         "getmarketinfo",
         "",
-        "Market",
+        "Exchange",
         "The market price and the offer board in numbers.",
     ),
     cmd(
         "verifymarketprice",
         "",
-        "Market",
+        "Exchange",
         "Computes the market price again from the board's history of completed swaps and the funded offers it recorded, and compares it with the board's.",
     ),
     cmd(
@@ -362,21 +362,36 @@ fn verify_market(a: &Arc<App>) -> Result<(Value, Option<String>)> {
         base: base.as_str(),
         until,
     };
-    let m = base.fetch("/v1/swap/market", MAX_MARKET_ANSWER)?;
+    let mut m = base.fetch("/v1/swap/market", MAX_MARKET_ANSWER)?;
     let genesis = a.network.params().genesis_time;
-    // From 1.0.67 (gnr-price-3) the price also reads the funded book the board recorded;
-    // a board of 1.0.66 or before publishes gnr-price-2, checked as before.
-    if m["market"]["algorithm"] == price::ALGORITHM_V3 {
-        // A swap whose bitcoin the board finds between the two answers changes the inputs:
-        // once they disagree, both are read again.
+    // From 1.0.67 (gnr-price-3, and 3.1 from 1.0.68) the price also reads the funded book
+    // the board recorded; a board of 1.0.66 or before publishes gnr-price-2 (or, before
+    // 1.0.53, no name), checked as before. A name this wallet does not know is not checked
+    // by other rules.
+    if reads_book(&m)? {
+        // A swap whose bitcoin the board finds between the answers changes the inputs, and
+        // the published price moves on with the minute: once they disagree, all are read
+        // again.
         for attempt in 1..=2 {
             let v = base.fetch("/v1/swap/price-inputs", MAX_INPUTS_ANSWER)?;
+            if attempt == 2 {
+                m = base.fetch("/v1/swap/market", MAX_MARKET_ANSWER)?;
+            }
+            ensure!(
+                v["algorithm"] == m["market"]["algorithm"],
+                "the board's price inputs name another method than its market price"
+            );
             let at = v["at"]
                 .as_u64()
                 .context("the board publishes no inputs of its price")?;
             board_time_ok(at, krypton_core::now(), genesis)?;
             let swaps = history(&base, at)?;
             let mut r = verify_book(&base, &v, &swaps, at)?;
+            let market_same = market_is_inputs(&m, &v);
+            r["market_price"] = m["market"]["reference_price"].clone();
+            r["market_price_at"] = m["price_at"].clone();
+            r["market_price_is_the_inputs"] = json!(market_same);
+            r["the_same"] = json!(r["the_same"] == true && market_same);
             r["attempts"] = json!(attempt);
             if r["the_same"] == true || attempt == 2 {
                 return Ok((r, Some(base.base.to_string())));
@@ -410,9 +425,38 @@ fn verify_market(a: &Arc<App>) -> Result<(Value, Option<String>)> {
     ))
 }
 
-/// `gnr-price-3`: the price computed again from the swaps and the funded book the board
-/// published (`/v1/swap/price-inputs`), exactly; and each offer that counted at that moment
-/// looked up on the board's offer list.
+/// Whether the board's market (`/v1/swap/market`) prices by a method that reads the funded
+/// book (`gnr-price-3`, `gnr-price-3.1`); `false` for `gnr-price-2` or no name (before
+/// 1.0.53). Any other name is an error: it is not checked by other rules.
+fn reads_book(m: &Value) -> Result<bool> {
+    use krypton_swap::price;
+    let algorithm = m["market"]["algorithm"].as_str().unwrap_or_default();
+    let book = [price::ALGORITHM_V3, price::ALGORITHM_V31].contains(&algorithm);
+    ensure!(
+        book || algorithm.is_empty() || algorithm == price::ALGORITHM,
+        "the board prices by a method this wallet does not know ({}); update the wallet",
+        algorithm.chars().take(40).collect::<String>()
+    );
+    Ok(book)
+}
+
+/// Whether the price the market shows is the one the inputs give: the same moment and the
+/// same integer. A board of 1.0.67 publishes neither with the market: its price as a number
+/// is compared.
+fn market_is_inputs(m: &Value, v: &Value) -> bool {
+    match m["price_at"].as_u64() {
+        Some(t) => Some(t) == v["at"].as_u64() && m["price_scaled"] == v["price_scaled"],
+        None => match (m["market"]["reference_price"].as_f64(), v["price"].as_f64()) {
+            (Some(b), Some(o)) => (b - o).abs() <= b.abs() * 1e-9 + 1e-6,
+            (None, None) => true,
+            _ => false,
+        },
+    }
+}
+
+/// `gnr-price-3` and `gnr-price-3.1`: the price computed again, by the rules the inputs
+/// name, from the swaps and the funded book the board published (`/v1/swap/price-inputs`),
+/// exactly; and each offer that counted at that moment looked up on the board's offer list.
 fn verify_book(
     base: &Board,
     v: &Value,
@@ -422,7 +466,11 @@ fn verify_book(
     use krypton_swap::price;
     let (book, cut) = book_of(v, at)?;
     let live = &book.live;
-    let mine = price::assess3(swaps, &book, at);
+    let mine = match v["algorithm"].as_str() {
+        Some(price::ALGORITHM_V31) => price::assess31(swaps, &book, at),
+        Some(price::ALGORITHM_V3) => price::assess3(swaps, &book, at),
+        _ => bail!("the board's price inputs name no method this wallet knows"),
+    };
     let ours = mine.price.map(|p| p.to_string());
     let same = ours.as_deref() == v["price_scaled"].as_str();
     // The board's offers now, open and taken: those that counted a moment ago should mostly
@@ -432,12 +480,13 @@ fn verify_book(
         .ok()
         .map(|b| still_listed(&v["live"], live, &b));
     Ok(json!({
-        "algorithm": price::ALGORITHM_V3,
-        "board_algorithm": price::ALGORITHM_V3,
+        "algorithm": mine.algorithm,
+        "board_algorithm": v["algorithm"],
         "board_price": v["price"],
         "recomputed_price": mine.price.map(price::to_f64),
         "the_same": same,
         "anchor_price": mine.swaps.price.map(price::to_f64),
+        "band_anchor": mine.band_anchor.map(price::to_f64),
         "book_low": mine.book.as_ref().map(|b| price::to_f64(b.low)),
         "book_high": mine.book.as_ref().map(|b| price::to_f64(b.high)),
         "quiet": mine.quiet,
@@ -1118,6 +1167,33 @@ mod tests {
         assert!(started.elapsed() < std::time::Duration::from_secs(10));
     }
 
+    /// Review of 3.1, 4: the market's method must be one this wallet checks, and the price the
+    /// market shows must be exactly the one the inputs give, at the same moment.
+    #[test]
+    fn the_market_price_must_be_the_inputs_price() {
+        use krypton_swap::price;
+        let market = |alg: &str| json!({"market": {"algorithm": alg}});
+        assert!(reads_book(&market(price::ALGORITHM_V31)).unwrap());
+        assert!(reads_book(&market(price::ALGORITHM_V3)).unwrap());
+        assert!(!reads_book(&market(price::ALGORITHM)).unwrap());
+        assert!(!reads_book(&json!({"market": {}})).unwrap());
+        assert!(reads_book(&market("gnr-price-9")).is_err());
+        let v = json!({"at": 1_000, "price": 89.03297, "price_scaled": "89032970"});
+        let m = |at: u64, scaled: &str| json!({"market": {"reference_price": 89.03297}, "price_at": at, "price_scaled": scaled});
+        assert!(market_is_inputs(&m(1_000, "89032970"), &v));
+        assert!(!market_is_inputs(&m(1_000, "89032971"), &v));
+        assert!(!market_is_inputs(&m(1_060, "89032970"), &v));
+        // A board of 1.0.67: the market's price as a number.
+        assert!(market_is_inputs(
+            &json!({"market": {"reference_price": 89.03297}}),
+            &v
+        ));
+        assert!(!market_is_inputs(
+            &json!({"market": {"reference_price": 95.0}}),
+            &v
+        ));
+    }
+
     /// Third review of 1.0.67, 7: a counted offer that has since been taken is found among
     /// the swaps in progress (they show a part's amounts, so the side and listing time are
     /// compared). Before, only the open offers were looked at, and it was missed.
@@ -1129,6 +1205,7 @@ mod tests {
             gnr: 300_000_000,
             sats: 300_000,
             since: 1_000,
+            taken: true,
         };
         let live = vec![o.clone(), o.clone(), o];
         let published = json!([

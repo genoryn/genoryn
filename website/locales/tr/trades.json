@@ -1,7 +1,7 @@
 {
  "_review": "machine",
  "0a931ba70c": "GNR İşlem Geçmişi: Bitcoin ile Tamamlanan Her Takas",
- "04b0339cd5": "Piyasa · geçmiş",
+ "2b77b8f7be": "Alım Satım · geçmiş",
  "fa17fb557a": "İşlem geçmişi",
  "9d7f61f525": "Bitcoin ile tamamlanan her GNR takası, en yenisi önce: iki cüzdanının üzerinde anlaştığı fiyat, el değiştiren GNR ve bitcoin ve GNR zincirindeki kanıt. Hiçbir şey tahmin edilmez: takaslar az olduğu sürece noktalar da azdır.",
  "98895e1f5c": "Doğrulanmış takaslar",
@@ -17,6 +17,7 @@
  "b724078e81": "Günlük takas sayısı",
  "0c46823f72": "Tüm takaslar",
  "5b921f95fd": "Zincirdeki kanıt",
+ "51b6f2b2fd": "Dolar cinsinden fiyatlar güncel BTC fiyatıyla hesaplanır; bitcoin cinsinden olanlar ödenen tutardır. Grafikler de fiyatları aynı şekilde dolar cinsinden gösterir.",
  "2fc39780ad": "Bu rakamlar nereden geliyor",
  "0531012067": "<0>Teklif panosunun kaydettiği her takas</0>, GNR talebi GNR zincirine girdiği anda. Bir takas, iki cüzdan arasında bir atomik takastır: hiçbir borsa yer almadı ve kimse kimsenin coinlerini tutmadı.",
  "834f9a1a7d": "<0>Tutarlar zincir üzerinde gizlidir.</0> Gösterilen GNR ve bitcoin, takasın kendi cüzdanları tarafından bildirildi. <1>BTC ✓</1>, panonun ayrıca takasın bitcoinini Bitcoin zincirinde, takasın sözleşmesine ödenmiş ve sırrıyla alınmış olarak bulduğu anlamına gelir: böyle bir takas <2>doğrulanmış</2> sayılır.",

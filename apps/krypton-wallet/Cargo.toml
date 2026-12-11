@@ -27,6 +27,8 @@ zeroize.workspace = true
 parking_lot.workspace = true
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "blocking", "socks"] }
 sha2 = "0.10"
+# Already in the build through bip39: folds the notes of Talks proof cards (fullwidth, accents).
+unicode-normalization = "0.1"
 # Free disk space before the wallet turns its own full node on.
 fs4 = { version = "1.1", default-features = false }
 qrcode = { version = "0.14", default-features = false, features = ["svg"] }

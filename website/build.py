@@ -13,6 +13,7 @@ import shutil
 import subprocess
 import tempfile
 import urllib.request
+import zipfile
 
 import i18n
 import seo
@@ -34,6 +35,28 @@ DOWNLOADS = {
 }
 KEY = ROOT.parent / "docs" / "release-key.pub"
 _SUMS = {}
+# Pages that moved: the old address keeps working. The server answers it with a permanent
+# redirect (deploy/caddy/genoryn.io.caddy); this page is there for any host that does not.
+MOVED = {"/market": "/exchange"}
+MOVED_PAGE = """<!doctype html>
+<html lang="{lang}" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Genoryn Krypton</title>
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="https://genoryn.io{to}">
+<meta http-equiv="refresh" content="0; url={to}">
+<script src="/assets/moved.js" data-to="{to}"></script>
+</head>
+<body><p><a href="{to}">genoryn.io{to}</a></p></body>
+</html>
+"""
+
+
+def out_name(path):
+    """The file a page is written to: its address, so /exchange is exchange.html whatever its source is called."""
+    return "index.html" if path == "/" else path.lstrip("/") + ".html"
 
 
 def key_fingerprint():
@@ -179,6 +202,17 @@ def llms_full():
     return head + "\n\n" + text
 
 
+LOGOS = [DESIGN / "assets" / n for n in ("genoryn-mark-dark.svg", "genoryn-mark-light.svg", "genoryn-sign-black.svg", "genoryn-sign-white.svg")] + \
+        [ROOT / "assets" / n for n in ("icon-192.png", "icon-512.png")]
+
+
+def logos_zip():
+    """The official logo files in one download (genoryn.io/integrate#logo), the same bytes for the same files."""
+    with zipfile.ZipFile(DIST / "assets" / "genoryn-logos.zip", "w", zipfile.ZIP_DEFLATED) as z:
+        for f in LOGOS:
+            z.writestr(zipfile.ZipInfo("genoryn-logos/" + f.name, (2026, 11, 3, 0, 0, 0)), f.read_bytes(), zipfile.ZIP_DEFLATED)
+
+
 def main():
     _SUMS.update(release_sums())
     if DIST.exists():
@@ -187,6 +221,7 @@ def main():
     shutil.copytree(DESIGN / "assets", DIST / "assets")
     if (ROOT / "assets").exists():
         shutil.copytree(ROOT / "assets", DIST / "assets", dirs_exist_ok=True)
+    logos_zip()
     head = (DESIGN / "fx-head.html").read_text(encoding="utf-8")
     nav = (ROOT / "_nav.html").read_text(encoding="utf-8")
     foot = (ROOT / "_footer.html").read_text(encoding="utf-8")
@@ -211,9 +246,15 @@ def main():
                 html = i18n.localize(html, lang, translations(lang), report, key, seo.PAGES)
             html = asset_ref.sub(lambda m: f"{m.group(1)}{m.group(2)}?v={ver}", html)
             html = html.replace('data-base="/assets/"', f'data-base="/assets/" data-v="{ver}"')
-            out = DIST / (page.name if lang == "en" else f"{lang}/{page.name}")
+            name = out_name(seo.PAGES[key]["path"]) if key else page.name
+            out = DIST / (name if lang == "en" else f"{lang}/{name}")
             out.parent.mkdir(exist_ok=True)
             out.write_text(html, encoding="utf-8")
+    for old, new in MOVED.items():
+        for lang in langs:
+            out = DIST / (old.lstrip("/") + ".html" if lang == "en" else f"{lang}/{old.lstrip('/')}.html")
+            out.parent.mkdir(exist_ok=True)
+            out.write_text(MOVED_PAGE.format(lang=i18n.INFO[lang]["lang"], to=i18n.local_path(lang, new)), encoding="utf-8")
     (DIST / "assets" / "i18n").mkdir(exist_ok=True)
     for lang in langs[1:]:
         cat = json.dumps(i18n.js_catalog(lang, en_js), ensure_ascii=False, separators=(",", ":"))

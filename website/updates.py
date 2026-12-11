@@ -17,6 +17,20 @@ SITE = "https://genoryn.io"
 RELEASES = "https://github.com/genoryn/genoryn/releases/tag/v"
 
 UPDATES = [
+    {"v": "1.0.68", "date": "2026-12-11", "title": "Refunds with proofs, contacts, a Privacy Center and an exchange price that follows the real offers",
+     "tags": ["Wallet", "Swap", "Security", "Talks", "Website"],
+     "items": [
+         "No change to the rules of the chain: nodes and miners on older versions keep working with this one. Coins, wallets and offers carry over.",
+         ("Added", "Refunds: every bitcoin on its way back to you from an offer or a swap that did not complete, where it is now (in the wallet's Bitcoin balance, sent, or waiting for its time lock), the transaction, the address and the block. Each one has a proof anyone can check against the Bitcoin chain, and the wallet checks proofs others paste."),
+         ("Fixed", "Look and send back now looks at the wallet's Bitcoin balance address and at swap contracts too, and says where the bitcoin is: an ended buy offer and a swap refund go back to that balance. Bitcoin paid into a contract after its refund is now sent back as well."),
+         ("Changed", "The market price (gnr-price-3.1) is read from the offers nearest the market and the newest swaps, so a few far-off offers can no longer pull it up. Offers count from 20,000 sat. It still moves by at most a few percent an hour, and every wallet can check it with verifymarketprice."),
+         ("Added", "Contacts: save the people you pay by name and pick them when you send. They are kept in the wallet's encrypted file and never leave this computer."),
+         ("Added", "Privacy Center: whether your IP address can be seen, the proxy and Tor, how every connection is protected, what each server sees, and the privacy settings in one place. Developer Center: the node's API, JSON-RPC, live events, the SDK and a read-only console for calls to your own node."),
+         ("Changed", "The menu is grouped: Wallet, Exchange, Security, Network, Mining, Community and Tools. Market is now called Exchange, Vaults has its own page, and swap prices are shown in US dollars first."),
+         ("Changed", "Talks: one live chat with no room name, messages of up to 4,000 characters, and swap and refund proofs shared as cards that every reader can check. The forum has a members panel and topic cards."),
+         ("Fixed", "Restore: the button no longer stays greyed out after the password question is cancelled."),
+         ("Added", "genoryn.io: the Exchange page (the old Market address still leads there), a guide for exchanges, wallets and services (Integrate GNR), a page on telling real GNR from tokens that use its name on other chains, prices in dollars and a new 3D network map."),
+     ]},
     {"v": "1.0.67", "date": "2026-12-09", "title": "Vaults, a market price that follows the funded offers, and every graphics card at once",
      "tags": ["Wallet", "Swap", "Mining", "Security", "Website"],
      "items": [

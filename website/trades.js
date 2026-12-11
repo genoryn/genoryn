@@ -91,7 +91,11 @@
     $("thVolH").textContent = weekly ? T("GNR traded per week") : T("GNR traded per day");
     $("thBtcH").textContent = weekly ? T("Bitcoin traded per week") : T("Bitcoin traded per day");
     $("thCntH").textContent = weekly ? T("Swaps per week") : T("Swaps per day");
-    var satAxis = function (v, axis) { return axis ? GKCharts.fmtNum(v) + " sat" : sat(v) + (usd(v) ? " · ≈ " + usd(v) : ""); };
+    // Prices in dollars at today's BTC price when it is known (the same curves, scaled), each
+    // one's price in bitcoin in the tip.
+    var k = st.btc > 0 ? st.btc / 1e8 : 1;
+    var satAxis = function (v, axis) { return st.btc > 0 ? (axis ? GKValue.usd(v) : GKValue.usd(v) + " · " + sat(v / k)) : axis ? GKCharts.fmtNum(v) + " sat" : sat(v); };
+    var scaled = function (r) { return r ? [r[0] * k, r[1] * k] : r; };
     var dayLabel = function (x) { var d = new Date((x.t - mid) * 1000).toLocaleDateString(GKI18N.lang, { day: "numeric", month: "short", year: "numeric" }); return weekly ? T("week of {date}", { date: d }) : d; };
     var span = [days.length ? days[0].day : first, (days.length ? days[days.length - 1].day : today) + step], none = T("no swaps");
     // One point per swap. The scale comes from the verified swaps; a reported swap whose bitcoin
@@ -104,14 +108,14 @@
     var range = soft ? scale(solid.map(function (x) { return Number(x.price); })) : undefined;
     var far = range ? sw.filter(function (x) { return !isV(x) && (Number(x.price) < range[0] || Number(x.price) > range[1]); }).length : 0;
     var note = T("reported; its bitcoin was not found");
-    var pts = sw.map(function (x) { var grey = told && !isV(x); return { t: at(x), v: Number(x.price), h: x.claim ? x.claim.height : null, soft: grey, note: grey ? note : undefined }; });
+    var pts = sw.map(function (x) { var grey = told && !isV(x); return { t: at(x), v: Number(x.price) * k, h: x.claim ? x.claim.height : null, soft: grey, note: grey ? note : undefined }; });
     var t0 = since || (sw.length ? at(sw[0]) : now - D), few = sw.length <= 40;
-    draw("thChPrice", pts, { kind: "area", straight: true, points: sw.length <= 200, zero: false, range: range, ordinal: few, span: few ? undefined : [t0 - (now - t0) * 0.03, now + (now - t0) * 0.03], fmt: satAxis,
-      label: T("Price per GNR of every completed swap"), height: 240, empty: (s.all || {}).swaps && m === "verified" ? T("No verified swap in this period") : undefined });
+    draw("thChPrice", pts, { kind: "area", straight: true, points: sw.length <= 200, zero: false, range: scaled(range), ordinal: few, span: few ? undefined : [t0 - (now - t0) * 0.03, now + (now - t0) * 0.03], fmt: satAxis,
+      label: st.btc > 0 ? T("Price per GNR of every completed swap, in dollars at today's BTC price") : T("Price per GNR of every completed swap"), height: 240, empty: (s.all || {}).swaps && m === "verified" ? T("No verified swap in this period") : undefined });
     $("thLegend").innerHTML = soft ? "<span><i></i>" + e(T("verified swap")) + "</span><span><i class=\"soft\"></i>" + e(T("reported, bitcoin not found")) + "</span>" + (far ? "<span><i class=\"far\"></i>" + e(T("off the scale: its price is in the tip")) + "</span>" : "") : "";
     // The medians of the days keep the scale of the verified ones too.
     var mrange = m === "all" && has ? scale((s.days || []).map(function (x) { return x.verified_figures ? x.verified_figures.median : null; })) : undefined;
-    draw("thChMed", days.filter(function (x) { return x.median != null; }).map(function (x) { return { t: x.day + mid, v: Number(x.median) }; }), { kind: "line", straight: true, points: true, zero: false, range: mrange, span: span, tipTime: dayLabel, fmt: satAxis, label: $("thMedH").textContent, height: 200 });
+    draw("thChMed", days.filter(function (x) { return x.median != null; }).map(function (x) { return { t: x.day + mid, v: Number(x.median) * k }; }), { kind: "line", straight: true, points: true, zero: false, range: scaled(mrange), span: span, tipTime: dayLabel, fmt: satAxis, label: $("thMedH").textContent, height: 200 });
     var bars = function (id, val, fmt, label, extra) {
       var o = { kind: "bars", span: span, days: !weekly, tipTime: dayLabel, fmt: fmt, label: label, height: 200 };
       for (var k in extra) o[k] = extra[k];
@@ -123,8 +127,8 @@
     var add = function (k) { return daily.reduce(function (a, x) { return a + Number(x[k] || 0); }, 0); };
     var last = solid[solid.length - 1] || sw[sw.length - 1], ps = solid.map(function (x) { return Number(x.price); }).sort(function (a, b) { return a - b; });
     var med = ps.length ? (ps.length % 2 ? ps[(ps.length - 1) / 2] : (ps[ps.length / 2 - 1] + ps[ps.length / 2]) / 2) : null;
-    $("thLast").textContent = last ? (st.total > sw.length ? T("newest {n} of {m}", { n: GKI18N.num(sw.length), m: GKI18N.num(st.total) }) + " · " : "") + T("last {price}", { price: sat(last.price) }) : "—";
-    $("thMedR").textContent = sat(med);
+    $("thLast").textContent = last ? (st.total > sw.length ? T("newest {n} of {m}", { n: GKI18N.num(sw.length), m: GKI18N.num(st.total) }) + " · " : "") + T("last {price}", { price: main(last.price) }) : "—";
+    $("thMedR").textContent = main(med);
     $("thVolR").textContent = add("swaps") ? gnrShort(add("gnr")) + " GNR" : "—";
     $("thBtcR").textContent = add("swaps") ? btcShort(add("sats")) + " BTC" : "—";
     $("thCntR").textContent = add("swaps") ? Tn(add("swaps"), "{n} swap", "{n} swaps", { n: GKI18N.num(add("swaps")) }) : "—";
@@ -183,7 +187,7 @@
     var facts = fact(T("GNR"), gnr(x.gnr) + " GNR", T("as the swap's wallets reported it; private on the GNR chain")) +
       fact(T("Bitcoin"), btc(x.sats) + " BTC", (dollars(x.sats) ? "≈ " + dollars(x.sats) + " · " : "") + T("as the swap's wallets reported it")) +
       (paid > 0 ? fact(T("Taken out of the contract"), btc(paid) + " BTC", T("as the Bitcoin chain shows it")) : "") +
-      fact(T("Price per GNR"), sat(x.price), usd(x.price) ? "≈ " + usd(x.price) : "");
+      fact(T("Price per GNR"), main(x.price), usd(x.price) ? sat(x.price) + (gk.old(at(x)) ? " · " + T("dollars at today's BTC price") : "") : "");
     var gnrOk = !!c && HEX.test(c.txid || "") && HEX.test(c.secret || "") && HEX.test(x.hash || "");
     var kind = !c ? "wait" : complete(x) ? "check" : !isV(x) ? "unv" : !b && gnrOk ? "old" : "broken";
     return "<div class=\"thp\"><div class=\"thp-top\">" + badge(kind) + "<div class=\"thp-facts\">" + facts + "</div></div>" +
@@ -225,7 +229,7 @@
     var n = Object.keys(shown).length;
     if (id) shown[n] = x;
     return "<tr><td>" + e(when(at(x))) + "</td>" +
-      "<td><b class=\"mono\">" + e(sat(x.price)) + "</b>" + (usd(x.price) ? "<br><small class=\"muted\">≈ " + e(usd(x.price)) + "</small>" : "") + "</td>" +
+      "<td><b class=\"mono\">" + e(main(x.price)) + "</b>" + (usd(x.price) ? "<br><small class=\"muted\">" + e(sat(x.price)) + "</small>" : "") + "</td>" +
       "<td class=\"num\">" + e(gnr(x.gnr)) + "</td>" +
       "<td class=\"num\">" + e(btc(x.sats)) + (dollars(x.sats) ? "<br><small class=\"muted\">≈ " + e(dollars(x.sats)) + "</small>" : "") + "</td>" +
       "<td class=\"num th-px\">" + (c && HEX.test(c.txid || "") ? "<a href=\"" + explorer + "#/tx/" + c.txid + "\">" + e(T("Block #{h}", { h: h })) + " ↗</a>" : e(T("waiting"))) +

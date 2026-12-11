@@ -26,7 +26,7 @@
  "b1c35db65a": "Pourquoi échanger des bitcoins contre des GNR",
  "7f2cc4c45c": "Transférez la valeur de vos bitcoins vers un système résistant aux ordinateurs quantiques.",
  "777dc091e0": "Les pièces de Bitcoin sont protégées par des signatures à courbe elliptique (ECDSA et Schnorr). Un ordinateur quantique suffisamment puissant exécutant l'algorithme de Shor pourrait les casser et dépenser les pièces d'autrui. Personne ne sait quand une telle machine existera, mais l'épargne se conserve sur des décennies.",
- "288aef5a58": "C'est à cela que sert ce marché. Un échange atomique vous permet de transférer de la valeur du bitcoin vers le GNR, dont les pièces sont protégées par des preuves zk-STARK fondées sur le hachage plutôt que par des courbes elliptiques, directement depuis votre propre portefeuille : aucune plateforme ne détient vos pièces, pas de compte, pas d'identité. Vous pouvez revenir au bitcoin de la même manière quand vous le souhaitez.",
+ "7788c16580": "C'est à cela que sert ce Change. Un échange atomique vous permet de transférer de la valeur du bitcoin vers le GNR, dont les pièces sont protégées par des preuves zk-STARK fondées sur le hachage plutôt que par des courbes elliptiques, directement depuis votre propre portefeuille : aucune plateforme d'échange ne détient vos pièces, pas de compte, pas d'identité. Vous pouvez revenir au bitcoin de la même manière quand vous le souhaitez.",
  "843d63d420": "Pour se protéger",
  "33cd3e989b": "La valeur que vous transférez vers le GNR ne dépend plus de la cryptographie à courbe elliptique.",
  "d3578345fe": "Prouvé",

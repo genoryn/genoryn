@@ -21,8 +21,10 @@ use std::sync::OnceLock;
 use std::time::{Duration, Instant};
 
 mod quick;
+mod refunds;
 use quick::{advance_quick, end_promises, list_rests, part_answers};
 pub use quick::{btc_info, btc_send, btc_speedup, quote as quick_quote, start as quick_start};
+pub use refunds::{check as refunds_check, list as refunds_list};
 
 const STORE_KEY: &str = "board";
 
@@ -3903,6 +3905,11 @@ pub struct RecoverReq {
 /// to `address`. For a wallet restored from its recovery phrase, which has no record of
 /// its offers: the addresses derive from the phrase. Deposits of offers that are open or
 /// in a swap now are left alone.
+///
+/// Then it says where the rest of the wallet's bitcoin is, from the same list as the
+/// Refunds page (1.0.68): in the Bitcoin balance (where every ended buy offer and every
+/// swap refund goes since 1.0.56, and which this search does not empty: Send out does), in
+/// a swap's contract until its time lock, or at the deposit of an open offer.
 pub async fn recover_btc(
     axum::extract::State(app): S,
     h: HeaderMap,
@@ -3914,38 +3921,97 @@ pub async fn recover_btc(
     let a = app.clone();
     match blocking(move || {
         crate::confirm_password(&a, &r.password)?;
-        with_engine(&a, false, |e, _| {
-            engine::btc_address(&r.address, e.btc_network)?;
-            let st = load(e.wallet);
-            let in_use = deposits_in_use(e.wallet, &st);
-            // This copy's own lane in full, then the first numbers of every lane (another
-            // copy of the wallet, or the file this one was restored in place of).
-            let per_lane = r.count.unwrap_or(3).clamp(1, 50);
-            let own = st.lane.into_iter().flat_map(|l| {
-                (0..st.deposits.saturating_add(3)).map(move |c| l + DEPOSIT_LANES * c)
-            });
-            let all =
-                (0..per_lane).flat_map(|c| (0..DEPOSIT_LANES).map(move |l| l + DEPOSIT_LANES * c));
-            let mut seen = std::collections::HashSet::new();
-            let numbers: Vec<u32> = own
-                .chain(all)
-                .filter(|d| !in_use.contains(d) && seen.insert(*d))
-                .collect();
-            let (mut sent, mut errors) = (Vec::new(), Vec::new());
-            for d in &numbers {
-                match e.sweep_deposit(*d, &r.address) {
-                    Ok(Some(id)) => sent.push(id.to_string()),
-                    Ok(None) => {}
-                    Err(x) => {
-                        if errors.len() < 5 {
-                            errors.push(format!("address {d}: {x}"));
+        let net = crate::swaps::btc_network(&a);
+        engine::btc_address(&r.address, net)?;
+        // The Bitcoin server is asked without the wallet's lock: the lock is taken to read
+        // what to look at, and again to write what was done.
+        let per_lane = r.count.unwrap_or(3).clamp(1, 50);
+        let numbers: Vec<(u32, krypton_swap::bitcoin::Address)> = {
+            let g = a.wallet.lock();
+            let w = g.as_ref().context("wallet locked")?;
+            let st = load(w);
+            let in_use = deposits_in_use(w, &st);
+            refunds::recover_numbers(&st, per_lane)
+                .into_iter()
+                .filter(|d| !in_use.contains(d))
+                .map(|d| (d, deposit::address(w.swap_seed(), d, net)))
+                .collect()
+        };
+        let chain = krypton_swap::btc::connect(&crate::swaps::backend_spec(&a))?;
+        let (mut sent, mut errors) = (Vec::new(), Vec::new());
+        let mut full = Vec::new();
+        for (d, addr) in &numbers {
+            match chain.unspent(addr) {
+                Ok(coins) if !coins.is_empty() => full.push(*d),
+                Ok(_) => {}
+                Err(x) => {
+                    if errors.len() < 5 {
+                        errors.push(format!("{addr}: {x}"));
+                    }
+                }
+            }
+            std::thread::sleep(Duration::from_millis(100));
+        }
+        // Only an address that holds bitcoin is swept, by the engine, which checks what each
+        // coin holds and remembers what it spent.
+        if !full.is_empty() {
+            with_engine(&a, false, |e, _| {
+                for d in &full {
+                    match e.sweep_deposit(*d, &r.address) {
+                        Ok(Some(id)) => {
+                            refunds::note_recovered(
+                                e.wallet,
+                                &id.to_string(),
+                                &e.deposit_address(*d).to_string(),
+                                &r.address,
+                            );
+                            sent.push(id.to_string());
+                        }
+                        Ok(None) => {}
+                        Err(x) => {
+                            if errors.len() < 5 {
+                                errors.push(format!("{}: {x}", e.deposit_address(*d)));
+                            }
                         }
                     }
                 }
-                std::thread::sleep(Duration::from_millis(100));
+                Ok(())
+            })?;
+        }
+        // Bitcoin left in the contracts of ended swaps after their time lock goes back to
+        // each swap's own refund address (the balance), as the background round does; never
+        // a swap's own payment.
+        let contracts: Vec<String> = match chain.tip() {
+            Ok(tip) => {
+                let (jobs, mut done) = {
+                    let g = a.wallet.lock();
+                    let w = g.as_ref().context("wallet locked")?;
+                    engine::left_jobs(w, net, tip)
+                };
+                done.extend(engine::run_left(chain.as_ref(), &jobs));
+                drop(jobs);
+                {
+                    let mut g = a.wallet.lock();
+                    let w = g.as_mut().context("wallet locked")?;
+                    engine::apply_left(w, &done)?;
+                }
+                let left = engine::Left::of(&done);
+                errors.extend(left.errors);
+                left.sent
+                    .iter()
+                    .filter_map(|m| m.split("sent back (").nth(1)?.split(')').next())
+                    .map(str::to_string)
+                    .collect()
             }
-            Ok(json!({"checked": numbers.len(), "sent": sent, "errors": errors}))
-        })
+            Err(x) => {
+                errors.push(format!("swap contracts: {x}"));
+                vec![]
+            }
+        };
+        let mut v = json!({"checked": numbers.len(), "sent": sent, "errors": errors,
+                           "to": r.address, "contracts": contracts});
+        v["where"] = refunds::whereabouts(&a);
+        Ok(v)
     })
     .await
     {

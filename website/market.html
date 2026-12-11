@@ -3,20 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GNR Price and Market: Live Offers for Genoryn Krypton</title>
-<meta name="description" content="The live GNR market: buy and sell offers, the GNR price from completed atomic swaps with bitcoin, and every swap's on-chain details. No exchange, no custody.">
-<!--SEO:market-->
+<title>GNR Exchange: Live Price and Offers for Genoryn Krypton</title>
+<meta name="description" content="Exchange bitcoin and GNR wallet to wallet: live buy and sell offers, the GNR price from completed atomic swaps, and every swap's on-chain details. No middleman, no custody.">
+<!--SEO:exchange-->
 <link rel="icon" href="/assets/genoryn-mark-dark.svg" type="image/svg+xml">
 <!--FX_HEAD-->
 <link rel="stylesheet" href="/assets/tokens.css">
 <link rel="stylesheet" href="/assets/fx.css">
 <link rel="stylesheet" href="/site.css">
 </head>
-<body data-page="market">
+<body data-page="exchange">
 <!--NAV-->
 <main id="top" class="wrap">
-  <div class="page-head"><span class="eyebrow">Market · live</span><h1 class="h2 glow">GNR market</h1>
-    <p class="lead">People set the price of GNR themselves: with the offers they publish in the wallet and the swaps they complete. Every trade is an atomic swap between two wallets, so there is no exchange, no custody and no account.</p>
+  <div class="page-head"><span class="eyebrow">Exchange · live</span><h1 class="h2 glow">GNR exchange</h1>
+    <p class="lead">People set the price of GNR themselves: with the offers they publish in the wallet and the swaps they complete. Every trade is an atomic swap between two wallets, so there is no middleman, no custody and no account.</p>
+    <p class="mk-real">GNR exists only on its own chain. A token called Genoryn or GNR on Solana or any other chain is not GNR. <a href="/real-gnr">How to tell real GNR</a></p>
     <a class="mk-qcta glass" href="/swap"><span class="qx-bolt" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span><b>Quick Swap</b><em>Buy or sell any amount of GNR, in one click</em></span><svg class="ni" aria-hidden="true"><use href="#n-arrow"/></svg></a></div>
 
   <a class="glass hero-price mk-hero-price" href="/download" aria-label="GNR price: get the wallet to trade">
@@ -49,7 +50,7 @@
   </section>
 
   <section class="mk-hist" id="history" aria-labelledby="hist-h">
-    <div class="mk-sec"><span class="eyebrow">History</span><h2 id="hist-h" class="h3">Price history</h2><p class="muted">Every point is one completed swap, at the price its two wallets agreed on. Nothing is interpolated: while swaps are few, so are the points. Move over a chart to read a swap.</p></div>
+    <div class="mk-sec"><span class="eyebrow">History</span><h2 id="hist-h" class="h3">Price history</h2><p class="muted">Every point is one completed swap, at the price its two wallets agreed on. Nothing is interpolated: while swaps are few, so are the points. Move over a chart to read a swap.</p><p class="muted mk-fine px-today">The price chart is in dollars at today's BTC price; each swap's price in bitcoin is in its tip.</p></div>
     <div class="dash-grid">
       <div class="glass card chart-card wide"><div class="gk-card-head"><h3>Price per GNR · every completed swap</h3><b id="mkHistLast">—</b></div><div id="mkChartPrice"></div></div>
       <div class="glass card chart-card"><div class="gk-card-head"><h3>GNR traded per swap</h3><b id="mkHistVol">—</b></div><div id="mkChartVol"></div></div>
@@ -82,6 +83,7 @@
   <section class="mk-swaps">
     <div class="mk-sec" id="recent"><span class="eyebrow">On chain</span><h2 class="h3">Completed swaps <small class="muted" id="mkRecentN"></small></h2><p><a class="btn" href="/trades"><svg class="ic" aria-hidden="true"><use href="#n-history"/></svg>Full trade history</a></p></div>
     <p class="muted mk-fine">Each swap as the GNR blockchain proves it: the claim, its block and the secret that unlocked both sides. Amounts are private on chain; the ones shown were reported by the two wallets and count only once their claim is on chain.</p>
+    <p class="muted mk-fine px-today">Prices in dollars are worked out at today's BTC price; in bitcoin they are what was paid.</p>
     <div id="mkRecent" class="mk-cards"></div>
   </section>
 
@@ -113,7 +115,7 @@
         <li><b>The price is where half of that bitcoin changed hands below, and half above</b> (a weighted median, method <code>gnr-price-2</code> since 1.0.53). It uses the shortest window with enough swaps: the last 24 hours when the market is busy, otherwise 72 hours, 7 days or 30 days, newer swaps weighing more (one at the window's end half as much as a new one). A swap never weighs more than its GNR is worth at the going price, never more than a fifth of the total, and one 6-hour block never more than a quarter, so one or two large swaps, or a burst in one afternoon, cannot set the price.</li>
         <li><b>Only swaps of at least 0.001 BTC count</b> (since 1.0.48): many tiny swaps between one's own wallets cannot carry the price, and each swap pays two Bitcoin network fees.</li>
         <li><b>The price moves at most 10 % an hour.</b> It is rebuilt hour by hour from the swaps themselves, so anyone with the same swaps gets the same price. A real move shows within hours; a burst of swaps cannot jump it. When the swaps are more than 15 % from the price, the board says the price is catching up and Quick Swap waits.</li>
-        <li><b>The price stays with the funded offers</b> (method <code>gnr-price-3</code> since 1.0.67). It may not stay above the funded sell offers or below the funded buy offers: offers whose GNR or bitcoin the board has proven, whose maker is online, of at least 0.001 BTC, standing for at least an hour. Each side counts from its best offer until a quarter of its coins is reached, and an offer far from the price counts for little. When no swap has counted for two days, the price heads for the middle of these offers, halfway between each side's weighted median. The offers move it by at most 3 % an hour, and never further than to double or half of what the swaps say; until there are three swaps of 0.001 BTC in 30 days they move nothing. An offer can still be cancelled at any time, so none counts on its own, and a take that is never paid does not take an offer off the price.</li>
+        <li><b>The price stays with the funded offers</b> (method <code>gnr-price-3.1</code> since 1.0.68, <code>gnr-price-3</code> since 1.0.67). It may not stay above the funded sell offers or below the funded buy offers: offers whose GNR or bitcoin the board has proven, whose maker is online, of at least 20,000 sat, standing for at least an hour, each weighing its bitcoin. Each side is read where its best offers are: the average price of its best 300,000 sat, with no offer more than a quarter of that while there are others, and offers more than three times from the other side left out, so a tail of far offers does not count. When no swap has counted for two days, or the swaps behind the price are too few to trust, the price heads for the middle between the two sides. When the newest three swaps of the last 7 days and that middle both say the price has moved away from the older swaps, the price may follow them, up to four times or a quarter of what the older swaps say. The offers move it by at most 3 % an hour (6 % when the newest swaps and the offers agree), and otherwise never further than to double or half of what the swaps say; until there are three swaps of 0.001 BTC in 30 days they move nothing. An offer can still be cancelled at any time, so none counts on its own, and a take that is never paid does not take an offer off the price.</li>
         <li><b>Typos are left out</b>: a swap more than 4× away from the median does not count, nor one further from it than five times the typical deviation (a swap within 50 % is always kept). Until three swaps of at least 0.001 BTC have their bitcoin found, the price is still forming: the plain average of the reported swaps, shown as such.</li>
         <li><b>Every price says how far to trust it</b>: a confidence from 0 to 100 from the bitcoin behind it, how many swaps effectively count, how closely they agree and how fresh the newest is, and a status (reliable, moderate, low liquidity, low confidence, stale, insufficient). Anyone can recompute the price: the wallet console's <code>verifymarketprice</code> does it from the <a href="/trades">trade history</a> and the funded offers the board recorded.</li>
         <li><b>Quick Swap stays near this price:</b> it never takes an offer more than 20 % from the market price (10 % while the price is forming or the market is thin). An offer further away stays on the board, marked far from the market, and can still be taken there one at a time.</li>

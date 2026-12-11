@@ -26,7 +26,7 @@
  "b1c35db65a": "Warum Bitcoin gegen GNR tauschen",
  "7f2cc4c45c": "Bring den Wert deiner Bitcoin in ein quantenresistentes System.",
  "777dc091e0": "Die Coins von Bitcoin werden durch Signaturen auf elliptischen Kurven geschützt (ECDSA und Schnorr). Ein ausreichend großer Quantencomputer mit dem Shor-Algorithmus könnte sie brechen und die Coins anderer ausgeben. Niemand weiß, wann es eine solche Maschine geben wird, aber Ersparnisse werden über Jahrzehnte gehalten.",
- "288aef5a58": "Dafür ist dieser Markt da. Mit einem Atomic Swap überträgst du Wert von Bitcoin in GNR, dessen Coins durch hashbasierte zk-STARK-Beweise statt durch elliptische Kurven geschützt sind, direkt aus deiner eigenen Wallet: Keine Börse verwahrt deine Coins, kein Konto, keine Identität. Auf demselben Weg kannst du jederzeit zurück in Bitcoin tauschen.",
+ "7788c16580": "Dafür ist dieser Tauschplatz da. Ein Atomic Swap lässt dich Wert von Bitcoin in GNR übertragen, dessen Coins durch hashbasierte zk-STARK-Beweise statt durch elliptische Kurven geschützt sind, direkt aus deiner eigenen Wallet: Keine Börse verwahrt deine Coins, kein Konto, keine Identität. Du kannst jederzeit auf demselben Weg zurück zu Bitcoin tauschen.",
  "843d63d420": "Zum Schutz",
  "33cd3e989b": "Wert, den du in GNR überträgst, hängt nicht mehr von Kryptografie auf elliptischen Kurven ab.",
  "d3578345fe": "Nachgewiesen",

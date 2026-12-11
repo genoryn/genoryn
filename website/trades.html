@@ -15,7 +15,7 @@
 <body data-page="trades">
 <!--NAV-->
 <main id="top" class="wrap">
-  <div class="page-head"><span class="eyebrow">Market · history</span><h1 class="h2 glow">Trade history</h1>
+  <div class="page-head"><span class="eyebrow">Exchange · history</span><h1 class="h2 glow">Trade history</h1>
     <p class="lead">Every completed GNR swap with bitcoin, newest first: the price its two wallets agreed on, the GNR and bitcoin that changed hands, and the proof on the GNR chain. Nothing is estimated: while swaps are few, so are the points.</p></div>
 
   <div class="th-bar">
@@ -49,6 +49,7 @@
         <select id="thPer" aria-label="Swaps per page"><option value="25">25</option><option value="50" selected>50</option><option value="100">100</option><option value="200">200</option></select></div></div>
     <div class="mk-tablewrap th-wrap"><table class="mk-table th-table"><thead><tr><th>When</th><th>Price per GNR</th><th class="num"><svg class="coin coin-th" aria-hidden="true"><use href="#c-gnr"/></svg>GNR</th><th class="num"><svg class="coin coin-th" aria-hidden="true"><use href="#c-btc"/></svg>BTC</th><th class="num">Proof on chain</th></tr></thead><tbody id="thRows"></tbody></table></div>
     <div class="mk-pager" id="thPager"></div>
+    <p class="muted mk-fine px-today">Prices in dollars are worked out at today's BTC price; in bitcoin they are what was paid. The charts show prices in dollars the same way.</p>
   </section>
 
   <section class="mk-book mk-one" aria-labelledby="th-how-h">
@@ -59,7 +60,7 @@
         <li><b>Verified swaps come first.</b> Anyone can report a swap at any price, but nobody can make up a payment on the Bitcoin chain. So the figures and charts show the verified swaps; <b>All reported</b> adds the rest, drawn in grey, and they never set the scale of a chart.</li>
         <li><b>The average price</b> weighs each swap by the bitcoin it moved; <b>the median</b> is the price half of the swaps were below. Swaps whose two wallets reported different amounts are listed but left out of every figure.</li>
         <li><b>The proof</b> of a swap shows both chains: the claim of the GNR in the explorer, the bitcoin paid into the swap's contract and taken out of it on mempool.space, and the secret that opened both, which this page checks against the hash lock itself.</li>
-        <li><b>The market price</b> is computed separately, from the recent verified swaps: <a href="/market#price">how the market price is computed</a>.</li>
+        <li><b>The market price</b> is computed separately, from the recent verified swaps: <a href="/exchange#price">how the market price is computed</a>.</li>
       </ul>
     </div>
   </section>

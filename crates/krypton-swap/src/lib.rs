@@ -573,6 +573,7 @@ pub mod btc;
 pub mod deposit;
 pub mod engine;
 pub mod price;
+pub mod refund;
 pub mod watch;
 
 #[cfg(test)]

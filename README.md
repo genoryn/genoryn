@@ -62,7 +62,7 @@
   </tr>
   <tr>
     <td width="50%"><img src="docs/images/mining.webp" alt="Mining: share of the network, expected earnings and accruing rewards"></td>
-    <td width="50%"><img src="docs/images/market.webp" alt="Market tab on mainnet: the GNR price from completed swaps, the totals on the board and the order book"></td>
+    <td width="50%"><img src="docs/images/market.webp" alt="Exchange tab on mainnet: the GNR price from completed swaps, the totals on the board and the order book"></td>
   </tr>
   <tr>
     <td align="center"><sub>Proportional GPU / CPU mining</sub></td>
@@ -86,7 +86,7 @@
 2. Open the **Mining** tab and choose your GPU (NVIDIA with CUDA, AMD or Intel with OpenCL) or your CPU.
 3. Press **Start mining**. There is no pool, no account and no configuration file: every block pays all miners by their share of the work, and rewards arrive every 360 blocks (about six hours).
 
-Live numbers: [network and hashrate](https://genoryn.io/explorer) · [mining guide and calculator](https://genoryn.io/mining) · [market and price history](https://genoryn.io/market).
+Live numbers: [network and hashrate](https://genoryn.io/explorer) · [mining guide and calculator](https://genoryn.io/mining) · [exchange and price history](https://genoryn.io/exchange).
 
 ---
 ## Why this exists
@@ -662,8 +662,8 @@ and swaps exactly that amount.
 
 
 **Offer codes (1.0.63).** Every offer has a code, such as `GNR-7F3A-92D0-11BC` (the first 12
-hexadecimal digits of its id), and a link to share, `genoryn.io/market#offer=7f3a92d011bc`.
-Paste either into *Find an offer by its code* in the Market, in the wallet or on genoryn.io, and
+hexadecimal digits of its id), and a link to share, `genoryn.io/exchange#offer=7f3a92d011bc`.
+Paste either into *Find an offer by its code* on the Exchange, in the wallet or on genoryn.io, and
 the offer opens. A code only finds an offer; what you take is what the offer itself shows.
 ## Market price
 
@@ -707,7 +707,7 @@ It makes such a swap cost what a real one costs, real bitcoin through a real con
 fees of both chains, and it bounds what any one swap can do. An offer that follows the market
 price therefore never goes past the limit its owner set.
 
-[genoryn.io/market](https://genoryn.io/market) lists every offer and every completed swap with
+[genoryn.io/exchange](https://genoryn.io/exchange) lists every offer and every completed swap with
 what the GNR chain proves: the claim transaction, its block, the hash lock, the revealed secret
 and the refund height.
 
@@ -1049,7 +1049,7 @@ No. Balances are computed only by wallets that hold the keys.
 
 <details><summary><b>How do I buy GNR, and can a swap cheat me?</b></summary>
 
-Quick Swap on the Swap tab buys or sells any amount in one click; on the Market tab, take a
+Quick Swap on the Swap tab buys or sells any amount in one click; on the Exchange tab, take a
 sell offer or publish a buy offer. You pay bitcoin only after the
 seller's GNR is locked for you on chain, and the seller's claim of your bitcoin reveals the
 secret that releases the GNR to you. If anyone stops, timeouts refund both.

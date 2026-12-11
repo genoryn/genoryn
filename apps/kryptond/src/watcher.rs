@@ -414,6 +414,12 @@ pub async fn run(node: Arc<Node>) {
 
 /// One round over every watch: what it learned is kept, the GNR spends it built are
 /// returned to be sent.
+/// Whether the GNR lock was taken by its claim: the rules of the chain let a claim in only
+/// before the refund height and a refund only from it on.
+fn gnr_claimed(spent_at: Option<u64>, refund_height: u64) -> bool {
+    spent_at.is_some_and(|h| h < refund_height)
+}
+
 fn round(node: &Arc<Node>) -> Vec<(String, Transaction)> {
     let Some(api) = btc_api() else { return vec![] };
     let Ok(btc) = krypton_swap::btc::connect(&api) else {
@@ -445,11 +451,14 @@ fn round(node: &Arc<Node>) -> Vec<(String, Transaction)> {
     let mut gone = Vec::new();
     for (key, mut e) in list {
         let terms = e.watch.terms.clone();
-        let spent = chain
+        let spent_at = chain
             .nullifier_height(&terms.nullifier(e.watch.pos))
             .ok()
-            .flatten()
-            .is_some();
+            .flatten();
+        let spent = spent_at.is_some();
+        // A lock spent before its refund height was claimed with the secret: the buyer has
+        // the GNR, so the bitcoin is the seller's even if its claim is not mined yet.
+        let gnr_claimed = gnr_claimed(spent_at, terms.refund_height);
         let cost = 2 * e.paid.len();
         let look = cost > 0 && budget >= cost && now() >= e.looked + every;
         if look {
@@ -529,6 +538,10 @@ fn round(node: &Arc<Node>) -> Vec<(String, Transaction)> {
         // The bitcoin: the buyer's own refund once its lock ended and nobody took it.
         for p in e.paid.iter_mut().filter(|_| look) {
             if p.done || p.w.refunds.is_empty() || btc_tip < p.w.refund_height {
+                continue;
+            }
+            if gnr_claimed {
+                p.done = true;
                 continue;
             }
             let Ok(f) = p.w.funding() else {
@@ -613,4 +626,23 @@ fn round(node: &Arc<Node>) -> Vec<(String, Transaction)> {
     }
     save(&i);
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::gnr_claimed;
+
+    #[test]
+    fn a_lock_spent_before_its_refund_height_was_claimed() {
+        assert!(
+            gnr_claimed(Some(999), 1_000),
+            "a claim: no bitcoin refund for the buyer"
+        );
+        assert!(
+            !gnr_claimed(Some(1_000), 1_000),
+            "the seller's refund: the buyer's goes too"
+        );
+        assert!(!gnr_claimed(Some(1_200), 1_000));
+        assert!(!gnr_claimed(None, 1_000), "not spent yet");
+    }
 }

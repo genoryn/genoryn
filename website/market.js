@@ -1,4 +1,4 @@
-/* genoryn.io/market and /swap: the live offer board, market price and Quick Swap, read from the node's /v1/swap API. */
+/* genoryn.io/exchange and /swap: the live offer board, market price and Quick Swap, read from the node's /v1/swap API. */
 (function () {
   var PER = 20, page = { sell: 0, buy: 0 }, data = { offers: [], pending: [], market: {}, recent: [], btc: 0, now: 0 };
   var $ = function (id) { return document.getElementById(id); };
@@ -113,7 +113,7 @@
       : e(T("none yet"));
     $(kind === "sell" ? "mkSell" : "mkBuy").innerHTML = shown.length
       ? rows(shown, kind, function (o) { return left(Math.max(0, o.expires - data.now)); })
-      : "<tr><td colspan=\"4\" class=\"muted mk-empty\">" + e(kind === "sell" ? T("No sell offers yet. Publish one in the wallet's Market tab.") : T("No buy offers yet. Publish one in the wallet's Market tab.")) + "</td></tr>";
+      : "<tr><td colspan=\"4\" class=\"muted mk-empty\">" + e(kind === "sell" ? T("No sell offers yet. Publish one in the wallet's Exchange tab.") : T("No buy offers yet. Publish one in the wallet's Exchange tab.")) + "</td></tr>";
     var pg = $(kind === "sell" ? "mkSellP" : "mkBuyP");
     pg.innerHTML = pages > 1
       ? "<button class=\"btn\" data-mk=\"" + kind + "\" data-d=\"-1\"" + (page[kind] ? "" : " disabled") + ">‹</button><span>" + (page[kind] + 1) + " / " + pages + "</span><button class=\"btn\" data-mk=\"" + kind + "\" data-d=\"1\"" + (page[kind] < pages - 1 ? "" : " disabled") + ">›</button>"
@@ -128,9 +128,10 @@
       (m.freshness_secs != null ? " · " + T("newest verified swap {t} ago", { t: ago(m.freshness_secs) }) : "");
     $("mkPriceL").textContent = m.price != null ? how + (m.volatile ? " · " + T("catching up with recent swaps") : "") + extra : T("after the first completed swap");
     if ($("mkDepthChart")) gk.depthChart($("mkDepthChart"), data.offers, mprice(), sat);
-    $("mkAsk").textContent = m.best_ask != null ? sat(m.best_ask) : "—"; $("mkAskU").textContent = m.best_ask != null ? usd(m.best_ask) : "";
+    // Dollars first at today's BTC price, the offer's own price in bitcoin under it.
+    $("mkAsk").textContent = m.best_ask != null ? usd(m.best_ask) || sat(m.best_ask) : "—"; $("mkAskU").textContent = m.best_ask != null && usd(m.best_ask) ? sat(m.best_ask) : "";
     $("mkAskN").textContent = m.asks ? "(" + m.asks + ")" : "";
-    $("mkBid").textContent = m.best_bid != null ? sat(m.best_bid) : "—"; $("mkBidU").textContent = m.best_bid != null ? usd(m.best_bid) : "";
+    $("mkBid").textContent = m.best_bid != null ? usd(m.best_bid) || sat(m.best_bid) : "—"; $("mkBidU").textContent = m.best_bid != null && usd(m.best_bid) ? sat(m.best_bid) : "";
     $("mkBidN").textContent = m.bids ? "(" + m.bids + ")" : "";
     $("mkVol").textContent = Tn(m.trades || 0, "{n} swap", "{n} swaps");
     $("mkVolU").textContent = gnr(m.volume_gnr || 0) + " GNR · " + T("{n} running", { n: m.pending || 0 });
@@ -212,12 +213,16 @@
     var at = function (x) { return (x.claim && x.claim.time) || x.at; };
     var all = data.recent.slice().sort(function (a, b) { return at(a) - at(b); });
     var pick = function (f) { return all.map(function (x) { return { t: at(x), v: f(x), h: x.claim ? x.claim.height : null }; }); };
-    var satAxis = function (v, axis) { return axis ? GKCharts.fmtNum(v) + " sat" : sat(v) + (usd(v) ? " · ≈ " + usd(v) : ""); };
-    draw("mkChartPrice", pick(function (x) { return Number(x.price) || 0; }), { kind: "area", straight: true, points: true, fmt: satAxis, label: T("Price per GNR of every completed swap"), height: 230 });
+    // In dollars at today's BTC price when it is known (the same curve, scaled), the price in
+    // bitcoin in the tip.
+    var k = data.btc > 0 ? data.btc / 1e8 : 1;
+    var pxFmt = function (v, axis) { return data.btc > 0 ? (axis ? GKValue.usd(v) : GKValue.usd(v) + " · " + sat(v / k)) : axis ? GKCharts.fmtNum(v) + " sat" : sat(v); };
+    draw("mkChartPrice", pick(function (x) { return (Number(x.price) || 0) * k; }), { kind: "area", straight: true, points: true, fmt: pxFmt,
+      label: data.btc > 0 ? T("Price per GNR of every completed swap, in dollars at today's BTC price") : T("Price per GNR of every completed swap"), height: 230 });
     draw("mkChartVol", pick(function (x) { return Number(x.gnr || 0) / 1e8; }), { kind: "bars", fmt: function (v, axis) { return axis ? GKCharts.fmtNum(v) : gnr(v * 1e8) + " GNR"; }, label: T("GNR traded in each swap"), height: 230 });
     draw("mkChartBtc", pick(function (x) { return Number(x.sats || 0); }), { kind: "bars", fmt: function (v, axis) { return axis ? GKCharts.fmtNum(v) + " sat" : btc(v) + " BTC" + (dollars(v) ? " · ≈ " + dollars(v) : ""); }, label: T("Bitcoin paid in each swap"), height: 200 });
     var last = all[all.length - 1];
-    $("mkHistLast").textContent = last ? T("last {price}", { price: sat(last.price) }) : T("no swaps yet");
+    $("mkHistLast").textContent = last ? T("last {price}", { price: usd(last.price) ? usd(last.price) + " · " + sat(last.price) : sat(last.price) }) : T("no swaps yet");
     $("mkHistVol").textContent = all.length ? gnr(all.reduce(function (a, x) { return a + Number(x.gnr || 0); }, 0)) + " GNR" : "—";
     $("mkHistBtc").textContent = all.length ? btc(all.reduce(function (a, x) { return a + Number(x.sats || 0); }, 0)) + " BTC" : "—";
   }
@@ -251,7 +256,9 @@
         "<span class=\"mk-sw-coin\">" + GKValue.coin("btc") + "<b>" + btc(t.sats) + "</b><em>BTC" + (dollars(t.sats) ? " · ≈ " + dollars(t.sats) : "") + "</em></span></div>" +
         "<span class=\"mk-sw-badge" + (c ? "" : " wait") + "\">" + e(c ? T("Completed") : T("Reported")) + "</span>" +
       "</header>" +
-      "<div class=\"mk-sw-price\">" + e(T("{price} per GNR", { price: sat(t.price) })).replace(e(sat(t.price)), "<b>" + e(sat(t.price)) + "</b>") + (usd(t.price) ? " <span>≈ " + usd(t.price) + "</span>" : "") +
+      "<div class=\"mk-sw-price\">" + (usd(t.price)
+        ? e(T("{price} per GNR", { price: usd(t.price) })).replace(e(usd(t.price)), function (m) { return "<b>" + m + "</b>"; }) + " <span>" + e(sat(t.price)) + (gk.old(c ? c.time : t.at) ? " · " + e(T("dollars at today's BTC price")) : "") + "</span>"
+        : e(T("{price} per GNR", { price: sat(t.price) })).replace(e(sat(t.price)), "<b>" + e(sat(t.price)) + "</b>")) +
         "<span class=\"mk-sw-when\">" + e(c ? when(c.time) + " · " + T("{t} ago", { t: ago(Math.max(0, data.now - c.time)) }) : T("{t} ago", { t: ago(Math.max(0, data.now - t.at)) })) + "</span></div>" +
       "<ol class=\"mk-sw-steps\">" +
         step(true, T("GNR locked"), T("for the buyer only")) +
@@ -422,7 +429,7 @@
     var cb = ev.target.closest ? ev.target.closest("[data-code]") : null;
     if (cb) {
       var hx = cb.getAttribute("data-code");
-      navigator.clipboard && navigator.clipboard.writeText(code(hx) + "  https://genoryn.io/market#offer=" + hx.toLowerCase().replace(/[^0-9a-f]/g, "")).then(function () {
+      navigator.clipboard && navigator.clipboard.writeText(code(hx) + "  https://genoryn.io/exchange#offer=" + hx.toLowerCase().replace(/[^0-9a-f]/g, "")).then(function () {
         var was = cb.textContent; cb.textContent = T("Copied"); setTimeout(function () { cb.textContent = was; }, 1400);
       });
       return;

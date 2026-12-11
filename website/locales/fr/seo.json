@@ -26,6 +26,7 @@
  "6377a06e81": "Oui, exactement comme GNR : le jeton, le montant, l'expéditeur et le destinataire seront cachés par une preuve à divulgation nulle de connaissance. Seules la création et la destruction de jetons seront publiques.",
  "377ed0c796": "Non. Aucun émetteur ne pourra prendre de jetons, voir les soldes ou geler un détenteur en particulier ; tout ce qu'un émetteur pourra faire sera déclaré avant que le jeton n'existe.",
  "c914a0c430": "Non. Gardez votre portefeuille à jour ; son onglet Jetons s'activera de lui-même lorsque les jetons seront activés.",
+ "13e5614ed0": "Genoryn Krypton 1.0.68 : remboursements avec preuves, contacts, un Centre de confidentialité et un prix du Change qui suit les vraies offres",
  "0528a57839": "Genoryn Krypton 1.0.67 : coffres, un prix du marché qui suit les offres approvisionnées, et toutes les cartes graphiques à la fois",
  "da628f2676": "Genoryn Krypton 1.0.66 : un échange ne s'arrête plus pour dire que le serveur Bitcoin a manqué une réponse",
  "1b833ffc5e": "Genoryn Krypton 1.0.65 : chaque portefeuille est un nœud, et chaque nœud rejoint l'unique réseau",
@@ -43,6 +44,5 @@
  "4662007ace": "Genoryn Krypton 1.0.53 : des portefeuilles légers qui vérifient chaque bloc, un prix du marché plus robuste, l'historique des échanges et Tor",
  "84457cacbc": "Genoryn Krypton 1.0.52 : un audit de sécurité complet, et l'échange directement depuis votre solde bitcoin",
  "b3483934d1": "Genoryn Krypton 1.0.51: Échange et Marché, chacun avec son onglet et sa page",
- "6bdb2f2817": "Genoryn Krypton 1.0.50: Les échanges terminés ailleurs se ferment, et chaque portefeuille affiche son propre solde Bitcoin et son mineur",
- "910087c4ff": "Genoryn Krypton 1.0.49: Les tableaux de vente et d'achat du tableau des offres ne se chevauchent plus"
+ "6bdb2f2817": "Genoryn Krypton 1.0.50: Les échanges terminés ailleurs se ferment, et chaque portefeuille affiche son propre solde Bitcoin et son mineur"
 }

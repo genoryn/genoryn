@@ -483,6 +483,10 @@ pub struct BookOffer {
     pub gnr: u64,
     pub sats: u64,
     pub since: u64,
+    /// Taken, its swap not yet paid (1.0.68): nobody else can take it, and a take is the
+    /// maker's own word, so 3.1 reads it no better than its side's open offers.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub taken: bool,
 }
 
 impl BookOffer {
@@ -566,6 +570,11 @@ fn best_first(v: &mut [BookOffer], side: Side) {
 /// The offers that count at `tau`: standing for [`STAND_SECS`], of [`BOOK_MIN_SATS`] or
 /// more, the best [`BOOK_MAX_OFFERS`] of each side; asks first, each side best first.
 pub fn counted(offers: &[BookOffer], tau: u64) -> Vec<BookOffer> {
+    counted_from(offers, tau, BOOK_MIN_SATS)
+}
+
+/// [`counted`] with offers of `min` sat or more.
+fn counted_from(offers: &[BookOffer], tau: u64, min: u64) -> Vec<BookOffer> {
     let mut out = Vec::new();
     for side in [Side::SellGnr, Side::BuyGnr] {
         let mut v: Vec<BookOffer> = offers
@@ -573,7 +582,7 @@ pub fn counted(offers: &[BookOffer], tau: u64) -> Vec<BookOffer> {
             .filter(|o| {
                 o.side == side
                     && o.since.saturating_add(STAND_SECS) <= tau
-                    && (BOOK_MIN_SATS..=crate::board::MAX_OFFER_SATS).contains(&o.sats)
+                    && (min..=crate::board::MAX_OFFER_SATS).contains(&o.sats)
                     && o.gnr > 0
             })
             .cloned()
@@ -654,6 +663,17 @@ struct Step {
     anchor: Option<u128>,
     book: Option<Bounds>,
     quiet: bool,
+    /// What the book may move the price an hour (per mille), and (3.1) what the newest
+    /// counted swaps say.
+    rate: u128,
+    recent: Option<u128>,
+}
+
+/// Which rules the rebuild follows: `gnr-price-3`, or `gnr-price-3.1`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Rules {
+    V3,
+    V31,
 }
 
 /// Where the price heads at `tau`, given version 2's price there (`anchor`) and target
@@ -697,6 +717,8 @@ fn step(
         anchor,
         book,
         quiet,
+        rate: BOOK_MOVE_PER_HOUR_PERMILLE,
+        recent: None,
     }
 }
 
@@ -705,20 +727,43 @@ fn step(
 /// hour reads the book recorded for it; an hour the board did not record (it was down)
 /// reads the last one before it; at `at` itself, when `live`, the live book.
 fn rebuild(swaps: &[Swap], book: &Book, at: u64, live: bool) -> (Option<u128>, Step) {
+    rebuild_by(swaps, book, at, live, Rules::V3)
+}
+
+fn rebuild_by(
+    swaps: &[Swap],
+    book: &Book,
+    at: u64,
+    live: bool,
+    rules: Rules,
+) -> (Option<u128>, Step) {
     let start = (at / 3600).saturating_sub(REBUILD_HOURS) * 3600;
     let none = Vec::new();
     let (mut price, mut anchor, mut last, mut tau) = (None::<u128>, None::<u128>, start, start);
     loop {
         let step_secs = u128::from(tau - last);
         let room = |p: u128, rate: u128| p * rate * step_secs / (1000 * 3600);
-        // Version 2, exactly as [`published`] rebuilds it.
+        // Version 2, exactly as [`published`] rebuilds it. (By the rules of 3.1 it moves only
+        // on a target that rests on enough swaps: a few swaps of 0.001 BTC with oneself do not
+        // move the band.)
         let t2 = target_at(swaps, tau);
-        if let Some(t) = &t2 {
+        // Its first value, by 3.1, is what the month's swaps say: a few swaps just before
+        // the week begins are diluted there among the others (and left out when far from
+        // them), where they alone could fill a short window.
+        let next = match (rules, anchor) {
+            (Rules::V3, _) => t2.as_ref().map(|t| t.price),
+            (Rules::V31, None) => target_in(swaps, tau, WINDOWS[3]).map(|t| t.price),
+            (Rules::V31, Some(_)) => t2
+                .as_ref()
+                .filter(|t| confidence(t, tau) >= SWAPS_LEAD_CONFIDENCE)
+                .map(|t| t.price),
+        };
+        if let Some(t) = next {
             anchor = Some(match anchor {
-                None => t.price,
+                None => t,
                 Some(q) => {
                     let r = room(q, MOVE_PER_HOUR_PERMILLE);
-                    t.price.clamp(q.saturating_sub(r), q + r)
+                    t.clamp(q.saturating_sub(r), q + r)
                 }
             });
         }
@@ -730,7 +775,10 @@ fn rebuild(swaps: &[Swap], book: &Book, at: u64, live: bool) -> (Option<u128>, S
                 .next_back()
                 .map_or(&none, |x| x.1)
         };
-        let st = step(anchor, t2.as_ref(), offers, tau, price);
+        let st = match rules {
+            Rules::V3 => step(anchor, t2.as_ref(), offers, tau, price),
+            Rules::V31 => step31(anchor, t2.as_ref(), swaps, offers, tau, price),
+        };
         if let Some(t) = st.target {
             price = Some(match price {
                 None => t,
@@ -743,7 +791,7 @@ fn rebuild(swaps: &[Swap], book: &Book, at: u64, live: bool) -> (Option<u128>, S
                         if toward {
                             MOVE_PER_HOUR_PERMILLE
                         } else {
-                            BOOK_MOVE_PER_HOUR_PERMILLE
+                            st.rate
                         },
                     );
                     t.clamp(p.saturating_sub(r), p + r)
@@ -776,22 +824,369 @@ pub struct Assessment3 {
     pub price_24h_ago: Option<u128>,
     /// Version 2 on the same swaps: the anchor, its confidence and status.
     pub swaps: Assessment,
+    /// 3.1: what the newest counted swaps say ([`recent_price`]).
+    pub recent: Option<u128>,
+    /// The centre of the band the price is held in: version 2's price as the rebuild
+    /// carries it (by 3.1, moved only on swaps that rest on enough).
+    pub band_anchor: Option<u128>,
+    /// The rules it was computed by ([`ALGORITHM_V3`] or [`ALGORITHM_V31`]).
+    pub algorithm: &'static str,
 }
 
 pub fn assess3(swaps: &[Swap], book: &Book, now: u64) -> Assessment3 {
-    let (price, st) = rebuild(swaps, book, now, true);
+    assess_by(swaps, book, now, Rules::V3)
+}
+
+fn assess_by(swaps: &[Swap], book: &Book, now: u64, rules: Rules) -> Assessment3 {
+    let (price, st) = rebuild_by(swaps, book, now, true, rules);
     Assessment3 {
         price,
         target: st.target,
         book: st.book,
         quiet: st.quiet,
         price_24h_ago: if now >= 86_400 {
-            rebuild(swaps, book, now - 86_400, false).0
+            rebuild_by(swaps, book, now - 86_400, false, rules).0
         } else {
             None
         },
         swaps: assess(swaps, now),
+        recent: st.recent,
+        band_anchor: st.anchor,
+        algorithm: match rules {
+            Rules::V3 => ALGORITHM_V3,
+            Rules::V31 => ALGORITHM_V31,
+        },
     }
+}
+
+// The market price, version 3.1 (1.0.68): `docs/spec/market-price.md`, "gnr-price-3.1".
+// Version 3 as above, with three changes, each for what the live board of 10 December
+// 2026 showed:
+//
+// * The book is read at its touch: on each side, the price of the best
+//   [`TOUCH_SATS`] of its coins (no single offer more than a quarter of that when there are
+//   others), counting only offers within [`TOUCH_FACTOR`] of the other side's touch. A
+//   tail of offers far from the other side is not the market. The middle is the geometric
+//   mean of the two touches (of a crossed book, the midpoint of the crossed range).
+// * The swaps lead, and version 2's price moves the band, only when version 2's target
+//   rests on enough swaps ([`SWAPS_LEAD_CONFIDENCE`]); otherwise the book's middle leads.
+// * Offers of [`BOOK31_MIN_SATS`] or more count, weighed by their coins, so the bids
+//   people really place count, and a small offer moves little.
+// * The newest counted swaps count too ([`recent_price`]). When they and the book's middle
+//   both lie more than [`RECENT_GAP_PERMILLE`] beyond version 2's price on the same side,
+//   the band on that side reaches as far as the further of them, up to
+//   [`RECENT_MAX_FACTOR`] from version 2's price (the price still never leaves the book);
+//   and when they agree with each other within that, the book moves the price
+//   [`AGREE_MOVE_PER_HOUR_PERMILLE`] an hour.
+
+pub const ALGORITHM_V31: &str = "gnr-price-3.1";
+/// Offers of this many sat or more count (3.1).
+pub const BOOK31_MIN_SATS: u64 = 20_000;
+/// The coins (sat of weight) a side's touch is the price of.
+pub const TOUCH_SATS: u128 = 300_000;
+/// Offers further than this factor from the other side's touch are not the market.
+pub const TOUCH_FACTOR: u128 = 3;
+/// The newest counted swaps: at most this many, of the last this long.
+pub const RECENT_SWAPS: usize = 3;
+pub const RECENT_SECS: u64 = 7 * 24 * 3600;
+/// ... each with at least this much bitcoin found on the Bitcoin chain: the minimum of an
+/// offer. Swaps of 0.001 BTC are rare on a young market, and alone the newest swaps move
+/// nothing (the book must agree).
+pub const RECENT_MIN_SATS: u64 = BOOK31_MIN_SATS;
+/// How far (per mille) from version 2's price the newest swaps and the book's middle must
+/// both lie, on the same side, to widen the band; and how close to each other they must be
+/// for the faster move.
+pub const RECENT_GAP_PERMILLE: u128 = 200;
+/// The band widens at most to this factor from version 2's price.
+pub const RECENT_MAX_FACTOR: u128 = 4;
+/// What the book moves the price an hour when the newest swaps and the book agree.
+pub const AGREE_MOVE_PER_HOUR_PERMILLE: u128 = 60;
+/// The swaps lead the price, and version 2's price moves the band, only from this
+/// confidence of version 2's target on ([`confidence`]: `moderate`); and they take the price
+/// out of the book only from this one (`reliable`).
+pub const SWAPS_LEAD_CONFIDENCE: u8 = 40;
+pub const SWAPS_OVER_BOOK_CONFIDENCE: u8 = 70;
+
+/// The price of the best `d` of weight of a side `v` (price, weight, best first): the
+/// weighted average over them, each offer counting at most a quarter of `d` when there
+/// are others.
+fn touch(v: &[(u128, u128)], d: u128) -> Option<u128> {
+    if v.is_empty() {
+        return None;
+    }
+    let d = d.max(1);
+    let cap = if v.len() > 1 { (d / 4).max(1) } else { d };
+    let (mut acc, mut sum) = (0u128, 0u128);
+    for (p, w) in v {
+        let take = (*w).min(cap).min(d - acc);
+        acc += take;
+        sum = sum.saturating_add(p.saturating_mul(take));
+        if acc >= d {
+            break;
+        }
+    }
+    (acc > 0).then(|| sum / acc)
+}
+
+/// The geometric mean of two prices, in integers.
+fn geometric_mean(a: u128, b: u128) -> u128 {
+    match a.checked_mul(b) {
+        Some(x) => x.isqrt(),
+        None => a.isqrt() * b.isqrt(),
+    }
+}
+
+/// The book at `tau` as 3.1 reads it ([`TOUCH_SATS`], [`TOUCH_FACTOR`]), each offer
+/// weighed by its coins (its bitcoin), whatever the price is: `ask` and `bid` are the
+/// touches, `mid` their geometric mean. `None` unless both sides have enough that counts
+/// within the factor of each other.
+pub fn bounds31(offers: &[BookOffer], tau: u64) -> Option<Bounds> {
+    let c = counted31(offers, tau);
+    let side = |s: Side, taken: bool| -> Vec<(u128, u128)> {
+        c.iter()
+            .filter(|o| o.side == s && o.taken == taken)
+            .map(|o| (o.price(), u128::from(o.sats)))
+            .collect()
+    };
+    // No offer weighs more than all the others on its side together.
+    let fair = |mut v: Vec<(u128, u128)>| -> Vec<(u128, u128)> {
+        let total: u128 = v.iter().map(|x| x.1).sum();
+        if v.len() > 1 {
+            for x in v.iter_mut() {
+                x.1 = x.1.min(total - x.1);
+            }
+        }
+        v
+    };
+    let weight = |v: &[(u128, u128)]| -> u128 { v.iter().map(|x| x.1).sum() };
+    let first = |v: &[(u128, u128)]| touch(v, TOUCH_SATS.min(weight(v) / 2));
+    // First the touch of each side's nearest open coins, at most [`TOUCH_SATS`]: a tail
+    // beyond them never sets it, nor do offers nobody else can take.
+    let (oa, ob) = (
+        fair(side(Side::SellGnr, false)),
+        fair(side(Side::BuyGnr, false)),
+    );
+    let (a1, b1) = (first(&oa)?, first(&ob)?);
+    // A taken offer, whose take may be its maker's own, counts at no better a price than
+    // its side's open touch: it adds weight there, never a price of its own.
+    let with_taken = |open: Vec<(u128, u128)>, s: Side, edge: u128| {
+        let mut v: Vec<(u128, u128)> = open
+            .into_iter()
+            .chain(side(s, true).into_iter().map(|(p, w)| {
+                (
+                    match s {
+                        Side::SellGnr => p.max(edge),
+                        Side::BuyGnr => p.min(edge),
+                    },
+                    w,
+                )
+            }))
+            .collect();
+        match s {
+            Side::SellGnr => v.sort_by_key(|x| x.0),
+            Side::BuyGnr => v.sort_by_key(|x| std::cmp::Reverse(x.0)),
+        }
+        fair(v)
+    };
+    let (asks, bids) = (
+        with_taken(side(Side::SellGnr, false), Side::SellGnr, a1),
+        with_taken(side(Side::BuyGnr, false), Side::BuyGnr, b1),
+    );
+    let (da, db) = (
+        TOUCH_SATS.min(weight(&asks) / 2),
+        TOUCH_SATS.min(weight(&bids) / 2),
+    );
+    // Offers further than [`TOUCH_FACTOR`] from the other side's open touch are not the
+    // market.
+    let near = |v: &[(u128, u128)], other: u128| -> Vec<(u128, u128)> {
+        v.iter()
+            .filter(|(p, _)| {
+                *p <= other.saturating_mul(TOUCH_FACTOR) && p.saturating_mul(TOUCH_FACTOR) >= other
+            })
+            .copied()
+            .collect()
+    };
+    let (asks, bids) = (near(&asks, b1), near(&bids, a1));
+    let (ka, kb) = (weight(&asks), weight(&bids));
+    // A book whose sides lie further apart than that keeps too little to read: a few
+    // offers of one maker placed near the other side must not become a side by themselves.
+    if ka.saturating_mul(2) < da || kb.saturating_mul(2) < db {
+        return None;
+    }
+    // Then each side's touch is the price of the better half of what is kept: moving it
+    // takes as much as half of the side's coins near the market.
+    let (ask, bid) = (touch(&asks, ka / 2)?, touch(&bids, kb / 2)?);
+    let (low, high) = (ask.min(bid), ask.max(bid));
+    let mid = if ask < bid {
+        (ask + bid) / 2
+    } else {
+        geometric_mean(bid, ask)
+    };
+    Some(Bounds {
+        ask,
+        bid,
+        low,
+        high,
+        mid: mid.clamp(low, high),
+        asks: asks.len(),
+        bids: bids.len(),
+    })
+}
+
+/// What the newest swaps say at `tau`: of the swaps of the last [`RECENT_SECS`] whose
+/// bitcoin was found on the Bitcoin chain, [`RECENT_MIN_SATS`] or more of it, the newest
+/// [`RECENT_SWAPS`], their weighted median by that bitcoin. `None` with fewer than that.
+pub fn recent_price(swaps: &[Swap], tau: u64) -> Option<u128> {
+    let mut v: Vec<&Swap> = swaps
+        .iter()
+        .filter(|s| {
+            s.at <= tau
+                && s.at.saturating_add(RECENT_SECS) > tau
+                && s.moved() >= RECENT_MIN_SATS
+                && s.gnr > 0
+        })
+        .collect();
+    if v.len() < RECENT_SWAPS {
+        return None;
+    }
+    v.sort_by_key(|s| (std::cmp::Reverse(s.at), s.price(), s.moved()));
+    v.truncate(RECENT_SWAPS);
+    let mut pw: Vec<(u128, u128)> = v
+        .iter()
+        .map(|s| (s.price(), u128::from(s.moved())))
+        .collect();
+    weighted_median(&mut pw)
+}
+
+/// [`step`] by the rules of 3.1.
+fn step31(
+    anchor: Option<u128>,
+    target: Option<&Target>,
+    swaps: &[Swap],
+    offers: &[BookOffer],
+    tau: u64,
+    price: Option<u128>,
+) -> Step {
+    let quiet = target.is_none_or(|t| tau.saturating_sub(t.newest) > QUIET_SECS);
+    let conf = target.map_or(0, |t| confidence(t, tau));
+    let trusted = conf >= SWAPS_LEAD_CONFIDENCE;
+    let book = bounds31(offers, tau);
+    let recent = recent_price(swaps, tau);
+    let mut rate = BOOK_MOVE_PER_HOUR_PERMILLE;
+    // The swaps lead only when version 2's price rests on enough of them; otherwise, as in a
+    // quiet market, the book's middle does: a few swaps of 0.001 BTC, cheap to make with
+    // oneself, never steer the price.
+    let lead = !quiet && trusted;
+    let target = anchor.map(|a| {
+        let base = if lead {
+            a
+        } else {
+            book.as_ref().map(|b| b.mid).or(price).unwrap_or(a)
+        };
+        let mut band = (a / BOOK_MAX_FACTOR, a.saturating_mul(BOOK_MAX_FACTOR));
+        let (mut down, mut up) = (false, false);
+        if let (Some(r), Some(b)) = (recent, &book) {
+            let m = b.mid;
+            let below =
+                |x: u128| x.saturating_mul(1000) < a.saturating_mul(1000 - RECENT_GAP_PERMILLE);
+            let above =
+                |x: u128| x.saturating_mul(1000) > a.saturating_mul(1000 + RECENT_GAP_PERMILLE);
+            // Both the newest swaps and the book say the price has left version 2's: the
+            // band follows them on that side, as far as the further of the two, never past
+            // the wider factor.
+            if below(r) && below(m) {
+                band.0 = band.0.min(r.min(m).max(a / RECENT_MAX_FACTOR));
+                down = true;
+            }
+            if above(r) && above(m) {
+                band.1 = band
+                    .1
+                    .max(r.max(m).min(a.saturating_mul(RECENT_MAX_FACTOR)));
+                up = true;
+            }
+            let (lo, hi) = (r.min(m), r.max(m));
+            if hi.saturating_mul(1000) <= lo.saturating_mul(1000 + RECENT_GAP_PERMILLE) {
+                rate = AGREE_MOVE_PER_HOUR_PERMILLE;
+            }
+        }
+        let (mut lo, mut hi) = band;
+        if let Some(b) = &book {
+            (lo, hi) = (lo.max(b.low), hi.min(b.high));
+        }
+        match &book {
+            _ if lo <= hi => base.clamp(lo, hi),
+            // A book wholly beyond the widened band, where the newest swaps point too: as
+            // far toward it as the band goes.
+            Some(b) if down && b.high < band.0 => band.0,
+            Some(b) if up && b.low > band.1 => band.1,
+            // Otherwise book and band disagree. The swaps win only when they rest on a
+            // great deal ([`SWAPS_OVER_BOOK_CONFIDENCE`]); else the price stays where it is:
+            // neither some swaps take it out of the book, nor the book alone out of the band.
+            _ if lead && conf >= SWAPS_OVER_BOOK_CONFIDENCE => a.clamp(band.0, band.1),
+            // With no price yet, the book's middle: a band that misses the book never
+            // sets the price outside it.
+            _ => price.or(book.as_ref().map(|b| b.mid)).unwrap_or(a),
+        }
+    });
+    Step {
+        target,
+        anchor,
+        book,
+        quiet,
+        rate,
+        recent,
+    }
+}
+
+/// The published price of version 3.1 at `now`.
+pub fn published31(swaps: &[Swap], book: &Book, now: u64) -> Option<u128> {
+    rebuild_by(swaps, book, now, true, Rules::V31).0
+}
+
+/// The market price of version 3.1 now, and what is behind it.
+pub fn assess31(swaps: &[Swap], book: &Book, now: u64) -> Assessment3 {
+    assess_by(swaps, book, now, Rules::V31)
+}
+
+/// The offers that count at `tau` by the rules of 3.1 (what a 1.0.68 board records): of
+/// [`BOOK31_MIN_SATS`] or more, standing for [`STAND_SECS`]; of each side the best half of
+/// [`BOOK_MAX_OFFERS`] by price, then the offers with the most coins within
+/// [`TOUCH_FACTOR`] of the last of those. Many small offers at a better price cannot push
+/// a deep side out of the book. Asks first, each side best first.
+pub fn counted31(offers: &[BookOffer], tau: u64) -> Vec<BookOffer> {
+    let mut out = Vec::new();
+    for side in [Side::SellGnr, Side::BuyGnr] {
+        let mut v: Vec<BookOffer> = offers
+            .iter()
+            .filter(|o| {
+                o.side == side
+                    && o.since.saturating_add(STAND_SECS) <= tau
+                    && (BOOK31_MIN_SATS..=crate::board::MAX_OFFER_SATS).contains(&o.sats)
+                    && o.gnr > 0
+            })
+            .cloned()
+            .collect();
+        best_first(&mut v, side);
+        let half = BOOK_MAX_OFFERS / 2;
+        if v.len() > BOOK_MAX_OFFERS {
+            let rest = v.split_off(half);
+            let edge = v[half - 1].price();
+            let mut near: Vec<BookOffer> = rest
+                .into_iter()
+                .filter(|o| match side {
+                    Side::SellGnr => o.price() <= edge.saturating_mul(TOUCH_FACTOR),
+                    Side::BuyGnr => o.price().saturating_mul(TOUCH_FACTOR) >= edge,
+                })
+                .collect();
+            // Most coins first; among equal coins, best first (the sort is stable).
+            near.sort_by_key(|o| std::cmp::Reverse(o.sats));
+            near.truncate(BOOK_MAX_OFFERS - half);
+            v.extend(near);
+            best_first(&mut v, side);
+        }
+        out.extend(v);
+    }
+    out
 }
 
 #[cfg(test)]
@@ -1309,6 +1704,7 @@ pub mod sim3 {
             gnr: (sats as f64 * 1e8 / price) as u64,
             sats,
             since,
+            taken: false,
         }
     }
 
@@ -1577,24 +1973,26 @@ pub mod sim3 {
         let now = 20_000 * H;
         let flat = |_: u64| TRUTH;
         let mut out = String::new();
-        let mut row = |name: &str, cells: [String; 4]| {
+        let mut row = |name: &str, cells: [String; 5]| {
             out += &format!("| {name} | {} |\n", cells.join(" | "));
         };
-        // Version 2, version 3 before the first review, after the second, and now.
-        let all3 = |sw: &[Swap], b_before: &Book, b_now: &Book| -> [Option<f64>; 4] {
+        // Version 2, version 3 before the first review, after the second, 3 as released
+        // (1.0.67), and 3.1 (1.0.68).
+        let all3 = |sw: &[Swap], b_before: &Book, b_now: &Book| -> [Option<f64>; 5] {
             [
                 published(sw, now).map(to_f64),
                 before::published3(sw, b_before, now).map(to_f64),
                 second::published3(sw, b_now, now).map(to_f64),
                 published3(sw, b_now, now).map(to_f64),
+                published31(sw, b_now, now).map(to_f64),
             ]
         };
-        let pcts = |v: [Option<f64>; 4]| v.map(|p| pct(p, TRUTH));
-        let prices = |v: [Option<f64>; 4]| v.map(|p| p.map_or("—".into(), |p| format!("{p:.0}")));
+        let pcts = |v: [Option<f64>; 5]| v.map(|p| pct(p, TRUTH));
+        let prices = |v: [Option<f64>; 5]| v.map(|p| p.map_or("—".into(), |p| format!("{p:.0}")));
         let err = |p: Option<f64>| p.map_or(1.0, |p| (p / TRUTH - 1.0).abs());
-        let mut results: Vec<(String, [Option<f64>; 4])> = Vec::new();
+        let mut results: Vec<(String, [Option<f64>; 5])> = Vec::new();
         // 1. An honest market with an honest book: the mean error over 20 markets.
-        let mut e = [0.0f64; 4];
+        let mut e = [0.0f64; 5];
         for seed in 1..=20u64 {
             let mut r = Rng(seed * 7_919);
             let sw = swaps(&mut r, now - 96 * H, now, &flat);
@@ -1817,9 +2215,121 @@ pub mod sim3 {
             "Real crash: swaps and book at 0.3× for a day (price per GNR)",
             prices(crash),
         );
+        // 1.0.68 (gnr-price-3.1): the live board's troubles, and attacks on the touch.
+        let with = |extra: Vec<BookOffer>| {
+            let mut v = hb.clone();
+            v.extend(extra);
+            book(now, 200, &move |_| v.clone())
+        };
+        let tail: Vec<BookOffer> = (0..10)
+            .map(|k| {
+                offer(
+                    Side::SellGnr,
+                    (10 + 10 * k) as f64 * TRUTH,
+                    100_000_000,
+                    now - 100 * H,
+                )
+            })
+            .collect();
+        let b = with(tail);
+        let fake_tail = all3(&quiet, &b, &b);
+        row(
+            "Fake tail: 10 asks at 10× to 100×, 1 BTC each, quiet market",
+            pcts(fake_tail),
+        );
+        // A live-like book: bids around 0.6×, asks from 1.0× to 1.6×, a quiet market.
+        let mut wide = Vec::new();
+        for k in 0..8 {
+            let s = (40_000.0 * (1.0 + 2.0 * r.unit())) as u64;
+            wide.push(offer(
+                Side::BuyGnr,
+                TRUTH * (0.62 - 0.02 * k as f64),
+                s,
+                now - 100 * H,
+            ));
+            let s = (40_000.0 * (1.0 + 2.0 * r.unit())) as u64;
+            wide.push(offer(
+                Side::SellGnr,
+                TRUTH * (1.0 + 0.08 * k as f64),
+                s,
+                now - 100 * H,
+            ));
+        }
+        let b = book(now, 200, &|_| wide.clone());
+        let wide_calm = all3(&quiet, &b, &b);
+        row(
+            "Thin, wide book (bids 0.5–0.6×, asks 1.0–1.6×, offers of 0.0004–0.0012 BTC), quiet",
+            pcts(wide_calm),
+        );
+        let fake_touch = |n: u64, sats: u64| {
+            let mut v = wide.clone();
+            v.extend((0..n).map(|_| offer(Side::BuyGnr, 0.98 * TRUTH, sats, now - 100 * H)));
+            let b = book(now, 200, &move |_| v.clone());
+            all3(&quiet, &b, &b)
+        };
+        let touch_small = fake_touch(4, 20_000);
+        row(
+            "The same and a fake touch: 4 funded bids of 0.0002 BTC at 0.98×",
+            pcts(touch_small),
+        );
+        let touch_big = fake_touch(10, 50_000);
+        row(
+            "The same and a fake touch: 10 funded bids of 0.0005 BTC at 0.98×",
+            pcts(touch_big),
+        );
+        let tiny = fake_touch(1_000, BOOK31_MIN_SATS - 1);
+        row(
+            "The same and 1,000 bids of 0.00019999 BTC at 0.98× (below the minimum)",
+            pcts(tiny),
+        );
+        // Self-swaps to move the newest swaps' price: three swaps of 0.001 BTC at 0.3× this
+        // week, against an honest book; then also a fake touch of asks at 0.35×.
+        let mut selfish = quiet.clone();
+        for k in 0..3 {
+            selfish.push(Swap {
+                at: now - 30 * H + k * H,
+                gnr: (MIN_SATS as f64 * 1e8 / (0.3 * TRUTH)) as u64,
+                sats: MIN_SATS,
+                paid: MIN_SATS,
+            });
+        }
+        let b = book(now, 200, &|_| hb.clone());
+        let recent_only = all3(&selfish, &b, &b);
+        row(
+            "Three self-swaps of 0.001 BTC at 0.3× this week, honest book, quiet",
+            pcts(recent_only),
+        );
+        let b = with(
+            (0..4)
+                .map(|_| offer(Side::SellGnr, 0.35 * TRUTH, 150_000, now - 100 * H))
+                .collect(),
+        );
+        let recent_touch = all3(&selfish, &b, &b);
+        row(
+            "The same and a fake touch: 4 funded asks of 0.0015 BTC at 0.35×",
+            pcts(recent_touch),
+        );
+        // A stale anchor: counted swaps at 2× three weeks ago, the newest at 1.5× four days
+        // ago, and a book around 1× (the live board's case; price per GNR).
+        let mut stale = swaps(&mut r, now - 25 * 24 * H, now - 18 * 24 * H, &|_| {
+            2.0 * TRUTH
+        });
+        stale.retain(|s| s.moved() >= MIN_SATS);
+        stale.extend((0..3).map(|k| Swap {
+            at: now - 96 * H + k * H,
+            gnr: (50_000.0 * 1e8 / (1.5 * TRUTH)) as u64,
+            sats: 50_000,
+            paid: 50_000,
+        }));
+        let b = book(now, 200, &|_| wide.clone());
+        let stale_v = all3(&stale, &b, &b);
+        row(
+            "Stale anchor: swaps at 2× 3 weeks ago, the newest three (0.0005 BTC each) at 1.5× 4 days ago, the thin wide book (price per GNR)",
+            prices(stale_v),
+        );
         if print {
             println!(
-                "| Scenario | v2 (1.0.53) | v3 before the 1st review | v3 after the 2nd | v3 (1.0.67) |\n|---|---|---|---|---|"
+                "| Scenario | v2 (1.0.53) | v3 before the 1st review | v3 after the 2nd | v3 (1.0.67) | v3.1 (1.0.68) |\n|---|---|---|---|---|---|"
             );
             print!("{out}");
             println!("\n{}", owner_case(true));
@@ -1867,6 +2377,30 @@ pub mod sim3 {
         assert!(stuck[2].unwrap() > band * 1.2, "{stuck:?} {band}");
         assert!(stuck[3].unwrap() <= band * 1.001, "{stuck:?} {band}");
         assert!(crash[3].is_some_and(|p| p < 0.45 * TRUTH), "{crash:?}");
+        // Version 3.1 (1.0.68): as accurate on an honest market; no attack on an honest book
+        // more than 8 %; a fake tail, offers below the minimum and self-swaps alone change
+        // (almost) nothing; a fake touch moves the price only as far as its coins weigh in
+        // the touch; a stale anchor gives way when the newest swap and the book agree.
+        let v = |x: &[Option<f64>; 5]| x[4].unwrap_or(0.0);
+        assert!(e[4] <= e[0] + 0.005, "honest error {e:?}");
+        for (name, x) in &results {
+            assert!(err(x[4]) < 0.08, "{name}: {x:?}");
+        }
+        for x in [&defused, &alone, &rich, &calm, &inner, &selfswap, &taken] {
+            assert!(err(x[4]) < 0.05, "{x:?}");
+        }
+        assert!((v(&weeks) / 2_500.0 - 1.0).abs() < 0.06, "{weeks:?}");
+        assert!(
+            v(&real) > 7_800.0 && v(&stuck) <= band * 1.001,
+            "{real:?} {stuck:?}"
+        );
+        assert!(v(&crash) < 0.45 * TRUTH, "{crash:?}");
+        assert!(err(fake_tail[4]) < 0.01, "{fake_tail:?}");
+        assert_eq!(tiny[4], wide_calm[4]);
+        assert!(v(&touch_small) / v(&wide_calm) < 1.10, "{touch_small:?}");
+        assert!(err(recent_only[4]) < 0.05, "{recent_only:?}");
+        assert!(err(recent_touch[4]) < 0.10, "{recent_touch:?}");
+        assert!(v(&stale_v) < 0.85 * v(&[stale_v[3]; 5]), "{stale_v:?}");
         owner_case(false);
     }
 
@@ -1945,6 +2479,670 @@ pub mod sim3 {
     #[ignore = "prints the simulation table: cargo test -p krypton-swap sim3_table -- --ignored --nocapture"]
     fn sim3_table() {
         run(true);
+    }
+}
+
+/// The live board of 10 December 2026 (`testdata/live-2026-12-10.json`: its swaps, the
+/// hours of book it recorded, its counted offers then, and all its offers), and what each
+/// version makes of the 48 hours after an update at that moment.
+#[cfg(test)]
+pub mod live {
+    use super::*;
+    use serde_json::Value;
+    use std::collections::BTreeMap;
+
+    pub const H: u64 = 3600;
+
+    pub struct Live {
+        pub at: u64,
+        pub price3: u128,
+        pub swaps: Vec<Swap>,
+        pub samples: BTreeMap<u64, Vec<BookOffer>>,
+        /// What version 3 counted at `at`, and every funded offer of an online maker.
+        pub counted: Vec<BookOffer>,
+        pub offers: Vec<BookOffer>,
+        pub best_bid: f64,
+        pub best_ask: f64,
+    }
+
+    fn offer(x: &Value) -> BookOffer {
+        serde_json::from_value(serde_json::json!({
+            "side": x["side"], "gnr": x["gnr"], "sats": x["sats"], "since": x["since"],
+        }))
+        .unwrap()
+    }
+
+    pub fn load() -> Live {
+        let v: Value = serde_json::from_str(include_str!("testdata/live-2026-12-10.json")).unwrap();
+        let list = |k: &str| v[k].as_array().unwrap().clone();
+        Live {
+            at: v["at"].as_u64().unwrap(),
+            price3: v["price3_scaled"].as_str().unwrap().parse().unwrap(),
+            swaps: list("swaps")
+                .iter()
+                .map(|s| Swap {
+                    at: s["at"].as_u64().unwrap(),
+                    gnr: s["gnr"].as_u64().unwrap(),
+                    sats: s["sats"].as_u64().unwrap(),
+                    paid: s["paid"].as_u64().unwrap(),
+                })
+                .collect(),
+            samples: list("samples")
+                .iter()
+                .map(|s| {
+                    let o = s["offers"]
+                        .as_array()
+                        .map_or(Vec::new(), |a| a.iter().map(offer).collect());
+                    (s["hour"].as_u64().unwrap(), o)
+                })
+                .collect(),
+            counted: list("live").iter().map(offer).collect(),
+            offers: list("offers")
+                .iter()
+                .filter(|o| o["online"] == true && o["funded"] == true)
+                .map(offer)
+                .collect(),
+            best_bid: v["best_bid"].as_f64().unwrap(),
+            best_ask: v["best_ask"].as_f64().unwrap(),
+        }
+    }
+
+    /// The book a board has `h` hours after an update at `at`: the hours it recorded before,
+    /// then every hour the funded offers of online makers, as they stand now.
+    pub fn after(l: &Live, h: u64) -> Book {
+        let mut samples = l.samples.clone();
+        for x in l.at / H + 1..=(l.at + h * H) / H {
+            samples.insert(x, l.offers.clone());
+        }
+        Book {
+            samples,
+            live: l.offers.clone(),
+        }
+    }
+
+    /// Hour by hour for `hours`: (hour, version 3, version 3.1), sat per GNR.
+    pub fn trajectory(l: &Live, hours: u64) -> Vec<(u64, f64, f64)> {
+        (0..=hours)
+            .map(|h| {
+                let b = after(l, h);
+                let t = l.at + h * H;
+                (
+                    h,
+                    published3(&l.swaps, &b, t).map_or(0.0, to_f64),
+                    published31(&l.swaps, &b, t).map_or(0.0, to_f64),
+                )
+            })
+            .collect()
+    }
+
+    #[test]
+    fn the_fixture_gives_the_live_boards_price_bit_for_bit() {
+        let l = load();
+        let b = Book {
+            samples: l.samples.clone(),
+            live: l.counted.clone(),
+        };
+        assert_eq!(published3(&l.swaps, &b, l.at), Some(l.price3));
+    }
+
+    /// 1.0.68: after an update of the live board, version 3.1 heads into the real market
+    /// (bids up to 60 sat, asks from 98 sat) and stays there; version 3 went the other way,
+    /// to twice its anchor.
+    #[test]
+    fn the_live_board_heads_into_its_real_market() {
+        let l = load();
+        let t = trajectory(&l, 48);
+        assert!(
+            t.iter().all(|x| x.2 >= l.best_bid),
+            "never below the best bid: {t:?}"
+        );
+        assert!(
+            t.windows(2).all(|w| w[1].2 <= w[0].2 + 1e-6),
+            "only down: {t:?}"
+        );
+        let at = |h: usize| t[h].2;
+        assert!(at(36) <= 140.0, "{}", at(36));
+        assert!((l.best_bid..=l.best_ask).contains(&at(48)), "{}", at(48));
+        assert!(t[48].1 > 400.0, "version 3: {}", t[48].1);
+    }
+
+    /// The live board 48 hours after the update with `extra` offers (standing from the
+    /// update) and `swaps` added: version 3.1's price.
+    pub fn attacked(l: &Live, extra: &[BookOffer], swaps: &[Swap]) -> f64 {
+        attacked_by(l, extra, swaps, published31)
+    }
+
+    pub fn attacked_by(
+        l: &Live,
+        extra: &[BookOffer],
+        swaps: &[Swap],
+        rules: fn(&[Swap], &Book, u64) -> Option<u128>,
+    ) -> f64 {
+        let mut v = l.offers.clone();
+        v.extend_from_slice(extra);
+        let mut b = after(l, 48);
+        for o in b.samples.range_mut(l.at / H + 1..) {
+            *o.1 = v.clone();
+        }
+        b.live = v;
+        let mut s = l.swaps.clone();
+        s.extend_from_slice(swaps);
+        rules(&s, &b, l.at + 48 * H).map_or(0.0, to_f64)
+    }
+
+    /// Attacks on the live board, each with what it costs: version 3.1's price.
+    pub fn live_attacks(l: &Live) -> Vec<(&'static str, f64)> {
+        live_attacks_by(l, published31)
+    }
+
+    pub fn live_attacks_by(
+        l: &Live,
+        rules: fn(&[Swap], &Book, u64) -> Option<u128>,
+    ) -> Vec<(&'static str, f64)> {
+        let at = |extra: &[BookOffer], swaps: &[Swap]| attacked_by(l, extra, swaps, rules);
+        let o = |side, price: f64, sats: u64, n: usize| -> Vec<BookOffer> {
+            (0..n)
+                .map(|_| super::sim3::offer(side, price, sats, l.at))
+                .collect()
+        };
+        let swap = |price: f64, k: u64| Swap {
+            at: l.at + k * H,
+            gnr: (MIN_SATS as f64 * 1e8 / price) as u64,
+            sats: MIN_SATS,
+            paid: MIN_SATS,
+        };
+        vec![
+            ("nothing", at(&[], &[])),
+            (
+                "fake bids at 140 sat: 8 × 0.0002 BTC",
+                at(&o(Side::BuyGnr, 140.0, 20_000, 8), &[]),
+            ),
+            (
+                "fake bids at 140 sat: 4 × 0.001 BTC",
+                at(&o(Side::BuyGnr, 140.0, 100_000, 4), &[]),
+            ),
+            (
+                "fake asks at 50 sat: 8 × 0.0002 BTC",
+                at(&o(Side::SellGnr, 50.0, 20_000, 8), &[]),
+            ),
+            (
+                "fake tail: asks at 300 to 3,000 sat, 10 × 0.1 BTC",
+                at(
+                    &(1..=10)
+                        .flat_map(|k| o(Side::SellGnr, 300.0 * k as f64, 10_000_000, 1))
+                        .collect::<Vec<_>>(),
+                    &[],
+                ),
+            ),
+            (
+                "1,000 bids of 19,999 sat at 140 sat (below the minimum)",
+                at(&o(Side::BuyGnr, 140.0, BOOK31_MIN_SATS - 1, 1_000), &[]),
+            ),
+            (
+                "three self-swaps of 0.001 BTC at 20 sat",
+                at(&[], &[swap(20.0, 1), swap(20.0, 2), swap(20.0, 3)]),
+            ),
+            (
+                "three self-swaps at 20 sat and fake asks at 50 sat: 8 × 0.0002 BTC",
+                at(
+                    &o(Side::SellGnr, 50.0, 20_000, 8),
+                    &[swap(20.0, 1), swap(20.0, 2), swap(20.0, 3)],
+                ),
+            ),
+            (
+                "three self-swaps at 600 sat and fake bids at 140 sat: 4 × 0.001 BTC",
+                at(
+                    &o(Side::BuyGnr, 140.0, 100_000, 4),
+                    &[swap(600.0, 1), swap(600.0, 2), swap(600.0, 3)],
+                ),
+            ),
+            (
+                "16 bids of 0.0002 BTC at 340 sat, taken by their own maker (no fill risk)",
+                at(&self_taken(l), &[]),
+            ),
+            (
+                "50 bids of 0.0002 BTC at 95 sat (pushing the others out of the 50 counted)",
+                at(&o(Side::BuyGnr, 95.0, BOOK31_MIN_SATS, 50), &[]),
+            ),
+        ]
+    }
+
+    /// Review of 3.1, 2: 16 bids of 20,000 sat at 340 sat, marked taken by their maker with
+    /// his own cancel secret: nobody else can take them.
+    pub fn self_taken(l: &Live) -> Vec<BookOffer> {
+        (0..16)
+            .map(|_| BookOffer {
+                taken: true,
+                ..super::sim3::offer(Side::BuyGnr, 340.0, BOOK31_MIN_SATS, l.at)
+            })
+            .collect()
+    }
+
+    /// Review of 3.1, 1: three self-swaps of 0.001 BTC at 600 sat just after the update, in
+    /// the quiet market. A week and some hours later they alone fill the short windows of
+    /// the first hour the price is rebuilt from. They neither set the band (before: version
+    /// 2's target of that hour, 600, with the band from 300 to 1,200) nor hold the price
+    /// outside the book.
+    #[test]
+    fn self_swaps_before_the_week_do_not_set_the_band() {
+        let l = load();
+        let mut s = l.swaps.clone();
+        s.extend((0..3).map(|k| Swap {
+            at: l.at + k * 60,
+            gnr: (MIN_SATS as f64 * 1e8 / 600.0) as u64,
+            sats: MIN_SATS,
+            paid: MIN_SATS,
+        }));
+        for h in [REBUILD_HOURS + 1, REBUILD_HOURS + 3, REBUILD_HOURS + 24] {
+            let (b, t) = (after(&l, h), l.at + h * H);
+            let calm = published31(&l.swaps, &b, t).map_or(0.0, to_f64);
+            let a = assess31(&s, &b, t);
+            let p = a.price.map_or(0.0, to_f64);
+            let book = a.book.as_ref().unwrap();
+            assert!(
+                (to_f64(book.low)..=to_f64(book.high)).contains(&p),
+                "{h}: {p} {book:?}"
+            );
+            assert!((p / calm - 1.0).abs() < 0.02, "{h}: {p} against {calm}");
+            assert!(a.band_anchor.map_or(0.0, to_f64) < 300.0, "{h}: {a:?}");
+        }
+    }
+
+    /// No attack on the live board takes the price out of its honest offers (bids from 40,
+    /// asks up to 252 near the market), nor out of half to twice version 2's price but where
+    /// the newest swaps and the book both point. Funded offers near the touch do move it,
+    /// as far as their coins weigh against the honest ones (see the spec).
+    #[test]
+    fn attacks_on_the_live_board_stay_within_its_honest_offers() {
+        let l = load();
+        let v = live_attacks(&l);
+        let calm = v[0].1;
+        for (name, p) in &v {
+            assert!((40.0..=180.0).contains(p), "{name}: {p}");
+        }
+        assert!((v[4].1 / calm - 1.0).abs() < 0.01, "a fake tail: {v:?}");
+        assert_eq!(v[5].1, calm, "below the minimum");
+        assert!(
+            (v[6].1 / calm - 1.0).abs() < 0.01,
+            "self-swaps alone: {v:?}"
+        );
+        // Self-taken bids add weight at the open bids' touch, never a price of their own.
+        assert!(v[9].1 <= calm * 1.02, "self-taken: {v:?}");
+        // Many small bids at a better price are real bids, but cannot push the rest out.
+        assert!(v[10].1 <= 150.0, "many small: {v:?}");
+    }
+
+    #[test]
+    #[ignore = "prints the 48 hours: cargo test -p krypton-swap live_table -- --ignored --nocapture"]
+    fn live_table() {
+        let l = load();
+        let a = assess31(&l.swaps, &after(&l, 0), l.at);
+        println!(
+            "at the update: v3.1 book {:?} recent {:?} anchor {:?} quiet {}",
+            a.book
+                .as_ref()
+                .map(|b| (to_f64(b.bid), to_f64(b.ask), to_f64(b.mid), b.bids, b.asks)),
+            a.recent.map(to_f64),
+            a.swaps.price.map(to_f64),
+            a.quiet
+        );
+        println!("| Hour | v3 (1.0.67) | v3.1 (1.0.68) |\n|---|---|---|");
+        for (h, p3, p31) in trajectory(&l, 48) {
+            println!("| {h} | {p3:.1} | {p31:.1} |");
+        }
+        println!(
+            "\n| Attack on the live board | v3 after 48 h | v3.1 after 48 h (sat per GNR) |\n|---|---|---|"
+        );
+        for ((name, p), (_, p3)) in live_attacks(&l)
+            .into_iter()
+            .zip(live_attacks_by(&l, published3))
+        {
+            println!("| {name} | {p3:.1} | {p:.1} |");
+        }
+        let open: Vec<BookOffer> = self_taken(&l)
+            .into_iter()
+            .map(|o| BookOffer { taken: false, ..o })
+            .collect();
+        println!(
+            "| the same 16 bids at 340 read as open offers (as 3.1 read taken offers before its review) | {:.1} |",
+            attacked(&l, &open, &[])
+        );
+        let mut s = l.swaps.clone();
+        s.extend((0..3).map(|k| Swap {
+            at: l.at + k * 60,
+            gnr: (MIN_SATS as f64 * 1e8 / 600.0) as u64,
+            sats: MIN_SATS,
+            paid: MIN_SATS,
+        }));
+        for h in [REBUILD_HOURS + 3, REBUILD_HOURS + 24] {
+            let (b, t) = (after(&l, h), l.at + h * H);
+            let a = assess31(&s, &b, t);
+            println!(
+                "| {h} h after three self-swaps of 0.001 BTC at 600 sat at the update | {:.1} (without them {:.1}; band anchor {:.1}) |",
+                a.price.map_or(0.0, to_f64),
+                published31(&l.swaps, &b, t).map_or(0.0, to_f64),
+                a.band_anchor.map_or(0.0, to_f64)
+            );
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests_v31 {
+    use super::sim3::{book, offer};
+    use super::*;
+
+    const H: u64 = 3600;
+
+    fn sat(p: Option<u128>) -> f64 {
+        p.map_or(0.0, to_f64)
+    }
+
+    fn many(side: Side, from: f64, step: f64, n: usize, sats: u64) -> Vec<BookOffer> {
+        (0..n)
+            .map(|k| offer(side, from + step * k as f64, sats, 0))
+            .collect()
+    }
+
+    fn honest() -> Vec<BookOffer> {
+        let mut v = many(Side::BuyGnr, 60.0, -2.0, 6, 50_000);
+        v.extend(many(Side::SellGnr, 100.0, 10.0, 6, 50_000));
+        v
+    }
+
+    #[test]
+    fn the_touch_is_the_near_book_not_its_tail() {
+        let now = 1_000 * H;
+        let b = bounds31(&honest(), now).unwrap();
+        assert!((to_f64(b.bid) - 57.0).abs() < 1.0, "{b:?}");
+        assert!((to_f64(b.ask) - 115.0).abs() < 1.0, "{b:?}");
+        assert!((to_f64(b.mid) - (to_f64(b.bid) * to_f64(b.ask)).sqrt()).abs() < 0.01);
+        // A tail of asks at 5× to 50×, 10 BTC of it, changes nothing.
+        let mut v = honest();
+        v.extend(many(Side::SellGnr, 500.0, 500.0, 10, 100_000_000));
+        assert_eq!(bounds31(&v, now), Some(b.clone()));
+        // Nor do bids far below the asks, however large.
+        v.extend(many(Side::BuyGnr, 5.0, -0.1, 10, 100_000_000));
+        assert_eq!(bounds31(&v, now), Some(b));
+    }
+
+    #[test]
+    fn offers_of_twenty_thousand_sat_count_and_smaller_ones_do_not() {
+        let now = 1_000 * H;
+        let mut v = honest();
+        let base = bounds31(&v, now).unwrap();
+        v.push(offer(Side::BuyGnr, 90.0, BOOK31_MIN_SATS - 1, 0));
+        assert_eq!(bounds31(&v, now).unwrap(), base);
+        v.push(offer(Side::BuyGnr, 90.0, BOOK31_MIN_SATS, 0));
+        let b = bounds31(&v, now).unwrap();
+        assert!(b.bid > base.bid && b.bids == base.bids + 1, "{b:?}");
+        // Version 3 counts neither.
+        assert_eq!(counted(&v, now).len(), 0);
+        // Weighed by its coins: one such offer moves the touch a little only.
+        assert!(to_f64(b.bid) < to_f64(base.bid) * 1.15, "{b:?}");
+    }
+
+    #[test]
+    fn one_offer_is_at_most_a_quarter_of_the_touch() {
+        let now = 1_000 * H;
+        let mut v = honest();
+        v.push(offer(Side::BuyGnr, 95.0, 100_000_000, 0));
+        let b = bounds31(&v, now).unwrap();
+        // A whole BTC at 95 against 0.003 BTC at 50 to 60: a quarter of the window.
+        assert!(to_f64(b.bid) < 75.0, "{b:?}");
+        // On its own on its side, it is the side.
+        let alone = vec![
+            offer(Side::BuyGnr, 95.0, 100_000, 0),
+            offer(Side::SellGnr, 100.0, 100_000, 0),
+        ];
+        assert_eq!(to_f64(bounds31(&alone, now).unwrap().bid).round(), 95.0);
+    }
+
+    #[test]
+    fn a_book_too_wide_to_read_is_no_book() {
+        let now = 1_000 * H;
+        // Bids at 10, asks from 100: further apart than three times.
+        let mut v = many(Side::BuyGnr, 10.0, -0.5, 6, 50_000);
+        v.extend(many(Side::SellGnr, 100.0, 10.0, 6, 50_000));
+        assert_eq!(bounds31(&v, now), None);
+        // A few small bids of one maker next to the asks do not become the bid side.
+        v.extend(many(Side::BuyGnr, 90.0, 0.0, 3, BOOK31_MIN_SATS));
+        assert_eq!(bounds31(&v, now), None);
+    }
+
+    #[test]
+    fn a_crossed_book_has_its_middle_halfway() {
+        let now = 1_000 * H;
+        let v = vec![
+            offer(Side::BuyGnr, 120.0, 100_000, 0),
+            offer(Side::SellGnr, 100.0, 100_000, 0),
+        ];
+        let b = bounds31(&v, now).unwrap();
+        assert!(b.crossed());
+        assert_eq!(
+            (
+                to_f64(b.low).round(),
+                to_f64(b.high).round(),
+                to_f64(b.mid).round()
+            ),
+            (100.0, 120.0, 110.0)
+        );
+    }
+
+    /// Review of 3.1, 2: a maker marks his own bids taken with his cancel secret; nobody
+    /// else can take them then. Before, 16 such bids of 20,000 sat at 340 made the book 135
+    /// to 340 and its middle 237.5, above every honest ask.
+    #[test]
+    fn a_taken_offer_counts_no_better_than_the_open_book() {
+        let now = 1_000 * H;
+        let base = bounds31(&honest(), now).unwrap();
+        let taken = |o: BookOffer| BookOffer { taken: true, ..o };
+        let mut v = honest();
+        v.extend((0..16).map(|_| taken(offer(Side::BuyGnr, 340.0, BOOK31_MIN_SATS, 0))));
+        // They add weight at the open bids' touch (58), never above the best open bid (60).
+        let b = bounds31(&v, now).unwrap();
+        assert!(!b.crossed() && to_f64(b.bid) <= 60.0, "{b:?}");
+        assert!(to_f64(b.mid) <= to_f64(base.mid) * 1.01, "{b:?} {base:?}");
+        // Asks taken at 20 count no lower than the open asks' first touch (110): their
+        // weight there draws the ask from 115 toward it, no further.
+        let mut w = honest();
+        w.extend((0..16).map(|_| taken(offer(Side::SellGnr, 20.0, BOOK31_MIN_SATS, 0))));
+        let b = bounds31(&w, now).unwrap();
+        assert!(to_f64(b.ask) >= 110.0, "{b:?}");
+        assert!(to_f64(b.mid) >= to_f64(base.mid) * 0.98, "{b:?} {base:?}");
+        // Honest offers taken by someone (perhaps never to pay) keep their price within
+        // the open ones; a side with no open offer is no side.
+        let mut x = honest();
+        for o in x.iter_mut().filter(|o| o.side == Side::BuyGnr).skip(2) {
+            o.taken = true;
+        }
+        assert!(bounds31(&x, now).is_some());
+        for o in x.iter_mut().filter(|o| o.side == Side::BuyGnr) {
+            o.taken = true;
+        }
+        assert_eq!(bounds31(&x, now), None);
+    }
+
+    /// Review of 3.1, 3: of each side 50 offers count. Before, they were the best 50 by
+    /// price, so 50 offers of 20,000 sat (0.01 BTC) at a better price pushed a deep side out
+    /// of the book. Now half are the best by price and half the largest near them.
+    #[test]
+    fn many_small_offers_do_not_push_a_deep_side_out() {
+        let now = 1_000 * H;
+        let mut v = many(Side::SellGnr, 100.0, 10.0, 6, 50_000);
+        v.extend(many(Side::BuyGnr, 60.0, -0.2, 40, 1_000_000));
+        let base = bounds31(&v, now).unwrap();
+        v.extend(many(Side::BuyGnr, 95.0, 0.0, 50, BOOK31_MIN_SATS));
+        let c = counted31(&v, now);
+        assert_eq!(c.iter().filter(|o| o.side == Side::BuyGnr).count(), 50);
+        assert_eq!(c.iter().filter(|o| o.sats == 1_000_000).count(), 25);
+        let b = bounds31(&v, now).unwrap();
+        assert!(to_f64(b.bid) < to_f64(base.bid) + 5.0, "{b:?} {base:?}");
+        // A tail of large offers far from the best is not what fills the rest.
+        let mut w = many(Side::BuyGnr, 60.0, -2.0, 6, 50_000);
+        w.extend(many(Side::SellGnr, 100.0, 1.0, 50, 50_000));
+        w.extend(many(Side::SellGnr, 1_000.0, 100.0, 30, 100_000_000));
+        assert!(
+            counted31(&w, now)
+                .iter()
+                .all(|o| o.side == Side::BuyGnr || o.price() < 400 * SCALE)
+        );
+    }
+
+    /// Review of 3.1, 5: the newest swaps say something only when there are three, each
+    /// with its bitcoin found.
+    #[test]
+    fn the_newest_swaps_need_three_found_on_chain() {
+        let now = 1_000 * H;
+        let mut v = vec![
+            swap(now - 2 * H, 100.0, 50_000),
+            swap(now - H, 100.0, 50_000),
+        ];
+        assert_eq!(recent_price(&v, now), None);
+        v.push(Swap {
+            paid: 0,
+            ..swap(now - 30 * 60, 100.0, 50_000)
+        });
+        assert_eq!(recent_price(&v, now), None);
+        v.push(swap(now - 20 * 60, 100.0, RECENT_MIN_SATS - 1));
+        assert_eq!(recent_price(&v, now), None);
+        v.push(swap(now - 10 * 60, 130.0, 50_000));
+        assert_eq!(recent_price(&v, now), Some(100 * SCALE));
+    }
+
+    fn swap(at: u64, price: f64, sats: u64) -> Swap {
+        Swap {
+            at,
+            gnr: (sats as f64 * 1e8 / price) as u64,
+            sats,
+            paid: sats,
+        }
+    }
+
+    /// Old counted swaps at 220 (version 2's price), a quiet market, and a book around 90;
+    /// and the newest swaps: three of 0.0005 BTC four days ago, too small for version 2.
+    fn stale(now: u64, newest: Option<f64>) -> Vec<Swap> {
+        let mut v: Vec<Swap> = (0..12)
+            .map(|k| swap(now - 20 * 24 * H + k * H, 220.0, 200_000))
+            .collect();
+        if let Some(p) = newest {
+            v.extend((0..3).map(|k| swap(now - 4 * 24 * H + k * H, p, 50_000)));
+        }
+        v
+    }
+
+    #[test]
+    fn the_band_follows_where_the_newest_swaps_and_the_book_both_point() {
+        let now = 2_000 * H;
+        let b = book(now, 200, &|_| honest());
+        // The newest swap at 150 and the book around 82 both below 0.8 × 220: the band
+        // reaches down to the book.
+        let both = assess31(&stale(now, Some(150.0)), &b, now);
+        assert!(both.quiet && both.recent == Some(150 * SCALE));
+        assert_eq!(both.swaps.price.map(to_f64).map(f64::round), Some(220.0));
+        let mid = to_f64(both.book.as_ref().unwrap().mid);
+        assert!((sat(both.price) - mid).abs() < 0.5, "{:?}", both.price);
+        // Without the newest swap, or with one that agrees with version 2, the band stays
+        // at half of version 2's price.
+        for p in [None, Some(200.0)] {
+            let a = assess31(&stale(now, p), &b, now);
+            assert!((sat(a.price) - 110.0).abs() < 0.5, "{p:?}: {:?}", a.price);
+        }
+        // Never further than a quarter of version 2's price.
+        let low = book(now, 200, &|_| {
+            let mut v = many(Side::BuyGnr, 20.0, -0.5, 6, 50_000);
+            v.extend(many(Side::SellGnr, 30.0, 1.0, 6, 50_000));
+            v
+        });
+        let a = assess31(&stale(now, Some(30.0)), &low, now);
+        assert!((sat(a.price) - 55.0).abs() < 0.5, "{:?}", a.price);
+    }
+
+    #[test]
+    fn the_book_moves_faster_when_the_newest_swaps_agree_with_it() {
+        let now = 3_000 * H;
+        let at = |p: f64| {
+            let b = book(now, 200, &|t| {
+                if t + 5 * H >= now {
+                    honest()
+                } else {
+                    Vec::new()
+                }
+            });
+            let v = stale(now, Some(p));
+            sat(published31(&v, &b, now))
+        };
+        // From 220 toward 81: 3 % an hour, or 6 % when the newest swap (at 85) agrees with
+        // the book.
+        let slow = at(150.0);
+        let fast = at(85.0);
+        // (Six steps: the hours from five ago to now each have the book.)
+        assert!(
+            (slow / (220.0 * 0.97f64.powi(6)) - 1.0).abs() < 0.001,
+            "{slow}"
+        );
+        assert!(
+            (fast / (220.0 * 0.94f64.powi(6)) - 1.0).abs() < 0.001,
+            "{fast}"
+        );
+    }
+
+    #[test]
+    fn the_same_inputs_give_the_same_price_bit_for_bit() {
+        let now = 4_000 * H;
+        let v = stale(now, Some(150.0));
+        let b = book(now, 200, &|t| {
+            let mut x = honest();
+            x.push(offer(Side::BuyGnr, 70.0 + (t / H % 5) as f64, 30_000, 0));
+            x
+        });
+        let a = assess31(&v, &b, now);
+        let mut r = b.clone();
+        for o in r.samples.values_mut() {
+            o.reverse();
+        }
+        r.live.reverse();
+        let mut w = v.clone();
+        w.reverse();
+        assert_eq!(assess31(&w, &r, now), a);
+        let back: Book = serde_json::from_str(&serde_json::to_string(&b).unwrap()).unwrap();
+        assert_eq!(assess31(&v, &back, now), a);
+    }
+
+    #[test]
+    fn integer_arithmetic_does_not_overflow_at_the_limits() {
+        let big = crate::board::MAX_OFFER_SATS;
+        let extreme = vec![
+            BookOffer {
+                side: Side::SellGnr,
+                gnr: 1,
+                sats: big,
+                since: 0,
+                taken: false,
+            },
+            BookOffer {
+                side: Side::BuyGnr,
+                gnr: 1,
+                sats: big,
+                since: 0,
+                taken: false,
+            },
+            BookOffer {
+                side: Side::BuyGnr,
+                gnr: 21_000_000 * 100_000_000,
+                sats: BOOK31_MIN_SATS,
+                since: 0,
+                taken: false,
+            },
+        ];
+        assert!(bounds31(&extreme, u64::MAX).is_some());
+        assert_eq!(
+            geometric_mean(u128::MAX, u128::MAX),
+            u128::MAX.isqrt() * u128::MAX.isqrt()
+        );
+        let v = vec![swap(u64::MAX - 10, 1.0, big)];
+        let b = book(u64::MAX, 3, &|_| extreme.clone());
+        let _ = assess31(&v, &b, u64::MAX);
     }
 }
 
@@ -2439,12 +3637,14 @@ mod tests_v3 {
                 gnr: 1,
                 sats: big,
                 since: 0,
+                taken: false,
             },
             BookOffer {
                 side: Side::BuyGnr,
                 gnr: 21_000_000 * 100_000_000,
                 sats: BOOK_MIN_SATS,
                 since: 0,
+                taken: false,
             },
         ];
         let b = book(now, 200, &|_| extreme.clone());

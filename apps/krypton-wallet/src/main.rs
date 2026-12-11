@@ -28,8 +28,10 @@ use std::sync::Arc;
 
 mod assets;
 mod board;
+mod centers;
 mod coins;
 mod console;
+mod contacts;
 mod i18n;
 mod locks;
 mod node;
@@ -347,9 +349,10 @@ pub(crate) enum UiCmd {
 type UiHook = Box<dyn Fn(UiCmd) -> bool + Send + Sync>;
 
 /// The sections a window can be opened for: the page's tabs.
-const WINDOW_TABS: [&str; 17] = [
+const WINDOW_TABS: [&str; 22] = [
     "wallet", "history", "swap", "market", "publish", "swaps", "trades", "coins", "mining",
-    "network", "netmap", "node", "talks", "settings", "console", "security", "about",
+    "network", "netmap", "node", "talks", "settings", "console", "security", "about", "contacts",
+    "refunds", "vaults", "privacy", "dev",
 ];
 
 /// Where a window was, so that it opens there again: its outer position and inner size
@@ -3143,6 +3146,26 @@ async fn open_link(State(app): S, h: HeaderMap, Json(b): Json<Value>) -> Respons
             own = format!("https://mempool.space/tx/{}", id.to_ascii_lowercase());
             own.as_str()
         }
+        // What a proof card shared in Talks names on the Bitcoin main network: the page
+        // checked the card, and every value is checked again here before it is a link.
+        "card-btctx"
+            if id.len() == 64 && id.bytes().all(|c| matches!(c, b'0'..=b'9' | b'a'..=b'f')) =>
+        {
+            own = format!("https://mempool.space/tx/{id}");
+            own.as_str()
+        }
+        "card-btcaddr" if talks::btc_address(id, false) => {
+            own = format!("https://mempool.space/address/{id}");
+            own.as_str()
+        }
+        "card-btcblock"
+            if (1..=9).contains(&id.len())
+                && !id.starts_with('0')
+                && id.bytes().all(|c| c.is_ascii_digit()) =>
+        {
+            own = format!("https://mempool.space/block/{id}");
+            own.as_str()
+        }
         "address" => {
             let Some(short) = app
                 .wallet
@@ -3575,6 +3598,16 @@ async fn serve(
         .route("/api/blocks", get(recent_blocks))
         .route("/api/published", get(published))
         .route("/api/history", get(history_page))
+        .route("/api/contacts", get(contacts::list))
+        .route("/api/contacts/save", post(contacts::save))
+        .route("/api/contacts/delete", post(contacts::delete))
+        .route(
+            "/api/contacts/import",
+            post(contacts::import).layer(axum::extract::DefaultBodyLimit::max(
+                contacts::IMPORT_MAX + (1 << 20),
+            )),
+        )
+        .route("/api/contacts/export", post(contacts::export))
         .route("/api/fees", get(fees))
         .route("/api/resolve", get(resolve))
         .route("/api/address/check", post(address_check_api))
@@ -3593,6 +3626,10 @@ async fn serve(
         .route("/api/talks", get(talks::state))
         .route("/api/talks/feed", get(talks::feed))
         .route("/api/talks/avatar", get(talks::avatar))
+        .route("/api/privacy", get(centers::privacy))
+        .route("/api/privacy/test", post(centers::privacy_test))
+        .route("/api/dev", get(centers::dev))
+        .route("/api/dev/call", get(centers::dev_call))
         .route("/api/talks/start", post(talks::start))
         .route("/api/talks/poll", post(talks::poll))
         .route("/api/talks/open", post(talks::reopen))
@@ -3611,6 +3648,8 @@ async fn serve(
         .route("/api/board/take", post(board::take))
         .route("/api/board/cancel", post(board::cancel))
         .route("/api/board/recover-btc", post(board::recover_btc))
+        .route("/api/refunds", get(board::refunds_list))
+        .route("/api/refunds/check", post(board::refunds_check))
         .route("/api/board/untake", post(board::untake))
         .route("/api/quick/quote", post(board::quick_quote))
         .route("/api/quick/start", post(board::quick_start))

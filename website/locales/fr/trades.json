@@ -1,7 +1,7 @@
 {
  "_review": "machine",
  "0a931ba70c": "Historique des échanges du GNR : chaque échange terminé avec le bitcoin",
- "04b0339cd5": "Marché · historique",
+ "2b77b8f7be": "Change · historique",
  "fa17fb557a": "Historique des échanges",
  "9d7f61f525": "Chaque échange de GNR terminé avec le bitcoin, du plus récent au plus ancien : le prix convenu par ses deux portefeuilles, les GNR et les bitcoins qui ont changé de mains, et la preuve sur la chaîne GNR. Rien n'est estimé : tant que les échanges sont rares, les points le sont aussi.",
  "98895e1f5c": "Échanges vérifiés",
@@ -17,6 +17,7 @@
  "b724078e81": "Échanges par jour",
  "0c46823f72": "Tous les échanges",
  "5b921f95fd": "Preuve sur la chaîne",
+ "51b6f2b2fd": "Les prix en dollars sont calculés au cours actuel du BTC ; en bitcoin, ce sont les montants payés. Les graphiques affichent les prix en dollars de la même manière.",
  "2fc39780ad": "D'où viennent ces chiffres",
  "0531012067": "<0>Chaque échange enregistré par le tableau des offres</0>, une fois sa réclamation de GNR inscrite sur la chaîne GNR. Un échange est un échange atomique entre deux portefeuilles : aucune plateforme d'échange n'y a pris part, et personne n'a détenu les pièces de qui que ce soit.",
  "834f9a1a7d": "<0>Les montants sont privés sur la chaîne.</0> Les GNR et les bitcoins affichés ont été déclarés par les portefeuilles de l’échange eux-mêmes. <1>BTC ✓</1> signifie que le tableau a aussi trouvé les bitcoins de l’échange sur la chaîne Bitcoin, payés dans le contrat de l’échange et retirés avec son secret : un tel échange est <2>vérifié</2>.",

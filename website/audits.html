@@ -25,26 +25,26 @@
   <section class="pg-sec" id="latest">
     <div class="glass au-hero reveal">
       <div class="au-hero-main">
-        <span class="au-date">10 December 2026 · <span translate="no">1.0.67</span></span>
-        <h2>Everything new in 1.0.67, reviewed before release</h2>
-        <p>One review of the whole change, then four reviewers, each in one area in depth and from the attacker's side: vaults and the wallet core, the wallet's own interface, the node with the offer board and the market price, and the miner with updates, the website and Talks. Two more rounds went over the fixes. Every finding has a test that shows the attack failing, and was fixed before 1.0.67 was released.</p>
+        <span class="au-date">11 December 2026 · <span translate="no">1.0.68</span> · <span translate="no">Talks 1.2.4</span></span>
+        <h2>Everything new in 1.0.68, reviewed before release</h2>
+        <p>One review of the whole change, then independent reviewers, each in one area in depth and from the attacker's side: the money paths (refunds, swap contracts, the Bitcoin side, contacts), the market price with the node, the wallet's own interface with the website, and Genoryn Talks. Every finding has a test that shows the attack failing, and the money fixes were also run end to end on a test network before 1.0.68 was released.</p>
         <ul class="au-verdict">
           <li><svg class="ni" aria-hidden="true"><use href="#n-check"/></svg>No consensus rule changed: one network</li>
-          <li><svg class="ni" aria-hidden="true"><use href="#n-check"/></svg>No way to spend or redirect someone else's GNR</li>
-          <li><svg class="ni" aria-hidden="true"><use href="#n-check"/></svg>A forged vault can neither hide nor freeze a wallet's coins</li>
-          <li><svg class="ni" aria-hidden="true"><use href="#n-check"/></svg>The market price stays within half to twice the price of the swaps</li>
+          <li><svg class="ni" aria-hidden="true"><use href="#n-check"/></svg>A refund only ever pays the swap's own refund address, after its time lock</li>
+          <li><svg class="ni" aria-hidden="true"><use href="#n-check"/></svg>A finished swap's bitcoin stays with the seller</li>
+          <li><svg class="ni" aria-hidden="true"><use href="#n-check"/></svg>The market price stays within the real offers</li>
         </ul>
-        <div class="row-btns"><a class="btn btn-primary" href="https://github.com/genoryn/genoryn/blob/main/docs/audit/2026-12-10-security-review-1.0.67.md" rel="noopener"><svg class="ni" aria-hidden="true"><use href="#n-docs"/></svg>Read the full report</a><a class="btn" href="/download"><svg class="ni" aria-hidden="true"><use href="#n-download"/></svg>Get 1.0.67</a></div>
+        <div class="row-btns"><a class="btn btn-primary" href="https://github.com/genoryn/genoryn/blob/main/docs/audit/2026-12-11-security-review-1.0.68.md" rel="noopener"><svg class="ni" aria-hidden="true"><use href="#n-docs"/></svg>Read the full report</a><a class="btn" href="/download"><svg class="ni" aria-hidden="true"><use href="#n-download"/></svg>Get 1.0.68</a></div>
       </div>
       <div class="au-hero-side">
-        <div class="au-big"><b>66</b><span>findings handled in 1.0.67</span></div>
+        <div class="au-big"><b>24</b><span>findings handled in 1.0.68</span></div>
         <div class="au-sev">
           <span class="au-pill crit">Critical <b>0</b></span>
           <span class="au-pill high">High <b>2</b></span>
-          <span class="au-pill med">Medium <b>18</b></span>
-          <span class="au-pill low">Low <b>46</b></span>
+          <span class="au-pill med">Medium <b>6</b></span>
+          <span class="au-pill low">Low <b>15</b></span>
         </div>
-        <p class="muted">65 were fixed; one low is reduced: a library name the miner looks for could still be planted by a program that can already write to the computer. No consensus rule changed: every node and wallet keeps working with every other.</p>
+        <p class="muted">23 were fixed, one of them informational; one low is reduced: bitcoin found at an offer's deposit address is still sent back while the wallet is held for a moment. One medium is older than 1.0.68: in a rare case, a node watching a swap could send the buyer's refund after the buyer had taken the GNR. Please update your node.</p>
       </div>
     </div>
   </section>
@@ -53,9 +53,9 @@
     <span class="eyebrow">What was checked</span>
     <h2>Four areas, each read line by line</h2>
     <div class="pg-grid">
-      <div class="glass pg-card"><span class="pg-ic"><svg aria-hidden="true"><use href="#n-wallet"/></svg></span><h3>Vaults and the wallet core</h3><p>Time vaults, vault words, scheduled transfers and inheritances, recovery from the 24 words, forged vaults, floods, reorganisations, and every note a wallet takes in.</p></div>
-      <div class="glass pg-card"><span class="pg-ic"><svg aria-hidden="true"><use href="#n-check"/></svg></span><h3>The wallet's own interface</h3><p>Every new action and what it asks for: the automatic lock, one wallet's words and backup, pictures from Talks, and every value from the network that reaches a page.</p></div>
-      <div class="glass pg-card"><span class="pg-ic"><svg aria-hidden="true"><use href="#n-node"/></svg></span><h3>Node, offer board and price</h3><p>The market price from the funded offers: what an offer must prove, what one party with money can and cannot move, and what a hostile board can do to a wallet that checks it.</p></div>
+      <div class="glass pg-card"><span class="pg-ic"><svg aria-hidden="true"><use href="#n-wallet"/></svg></span><h3>Refunds and swap contracts</h3><p>Every way bitcoin can come back: refunds, extra payments into a contract, the node that finishes a swap for a wallet that is away, the proofs of a refund and what a forged one can claim, and contacts.</p></div>
+      <div class="glass pg-card"><span class="pg-ic"><svg aria-hidden="true"><use href="#n-node"/></svg></span><h3>Market price and node</h3><p>The price from the offers nearest the market: self-swaps, self-taken offers, many small offers, the checks a wallet makes, and confirmation that no rule of the chain changed.</p></div>
+      <div class="glass pg-card"><span class="pg-ic"><svg aria-hidden="true"><use href="#n-check"/></svg></span><h3>The wallet's interface, the website and Talks</h3><p>The Privacy and Developer Centers, contacts, refunds, proof cards in Talks, links that open, characters that hide or turn text around, and the new pages of genoryn.io.</p></div>
     </div>
   </section>
 
@@ -64,24 +64,26 @@
     <h2>The serious findings, and what changed</h2>
     <p>The full report on GitHub has every finding. In short:</p>
     <div class="table-wrap"><table class="data au-table">
-      <thead><tr><th>Area</th><th>Severity</th><th>What was wrong</th><th>What 1.0.67 does</th></tr></thead>
+      <thead><tr><th>Area</th><th>Severity</th><th>What was wrong</th><th>What 1.0.68 does</th></tr></thead>
       <tbody>
-        <tr><td data-label="Area">Vaults</td><td data-label="Severity"><span class="au-pill high">High</span></td><td data-label="What was wrong">A forged transfer could name a swap's outputs as its own, and the swap's GNR never showed in the wallet.</td><td data-label="What 1.0.67 does">An output counts as a vault's only if the transaction that spends that very vault pays it; a swap's outputs are recognised first.</td></tr>
-        <tr><td data-label="Area">Vaults</td><td data-label="Severity"><span class="au-pill high">High</span></td><td data-label="What was wrong">Cheap forged vaults that could never be paid out kept a wallet busy proving them, again and again.</td><td data-label="What 1.0.67 does">Only vaults that can be paid out are taken in; a failing step waits longer each time; a vault can be removed and brought back.</td></tr>
-        <tr><td data-label="Area">Vaults</td><td data-label="Severity"><span class="au-pill med">Medium</span></td><td data-label="What was wrong">Floods of forged vaults could keep out or push out a real inheritance; guessable vault words were accepted.</td><td data-label="What 1.0.67 does">No vault a wallet follows is ever dropped; a vault word is six or more different words of the word list.</td></tr>
-        <tr><td data-label="Area">Price</td><td data-label="Severity"><span class="au-pill med">Medium</span></td><td data-label="What was wrong">Small or self-taken offers, a single self-reported swap, or failing deposit look-ups could move the market price.</td><td data-label="What 1.0.67 does">The price is anchored on the swaps and stays within half to twice their price; offers count by their proven coins, once each.</td></tr>
-        <tr><td data-label="Area">Miner</td><td data-label="Severity"><span class="au-pill med">Medium</span></td><td data-label="What was wrong">An environment setting could change the payout address; a library planted where the miner was started from would have been loaded.</td><td data-label="What 1.0.67 does">The payout address comes only from the address file and is checked; libraries are not taken from that folder.</td></tr>
-        <tr><td data-label="Area">Updates</td><td data-label="Severity"><span class="au-pill med">Medium</span></td><td data-label="What was wrong">An installer replaced by someone without the signing key would have been downloaded every five minutes.</td><td data-label="What 1.0.67 does">A failed download waits from one hour to a day; nothing unsigned was ever run.</td></tr>
-        <tr><td data-label="Area">All areas</td><td data-label="Severity"><span class="au-pill low">Low</span></td><td data-label="What was wrong">46 smaller issues: limits on answers, the automatic lock, backups, the miner's resume after an update, temperature reading, the node-only update.</td><td data-label="What 1.0.67 does">All fixed but one, which is reduced; each one is in the full report.</td></tr>
+        <tr><td data-label="Area">Price</td><td data-label="Severity"><span class="au-pill high">High</span></td><td data-label="What was wrong">Three small self-swaps made a week earlier could pin the published price far outside every real offer.</td><td data-label="What 1.0.68 does">The band starts from 30 days of swaps, where a few weigh little; a band that misses the offers heads for their middle.</td></tr>
+        <tr><td data-label="Area">Price</td><td data-label="Severity"><span class="au-pill high">High</span></td><td data-label="What was wrong">A maker could mark his own offers as taken, so nobody could fill them, and push the middle of the book.</td><td data-label="What 1.0.68 does">A taken offer counts no better than the open offers of its side; only open offers set which offers count.</td></tr>
+        <tr><td data-label="Area">Refunds</td><td data-label="Severity"><span class="au-pill med">Medium</span></td><td data-label="What was wrong">The new look at swap contracts could have taken back a finished swap's bitcoin whose claim had not reached a block (never released).</td><td data-label="What 1.0.68 does">A swap's own payment is never taken back; only other payments into the contract are returned.</td></tr>
+        <tr><td data-label="Area">Node</td><td data-label="Severity"><span class="au-pill med">Medium</span></td><td data-label="What was wrong">In a rare case, a node watching a swap could send the buyer's refund after the buyer had taken the GNR (older than 1.0.68).</td><td data-label="What 1.0.68 does">The node reads on the GNR chain whether the GNR was claimed, and then never sends that refund. Update your node.</td></tr>
+        <tr><td data-label="Area">Refunds</td><td data-label="Severity"><span class="au-pill med">Medium</span></td><td data-label="What was wrong">A proof of a small extra payment could be shown as the refund of a whole swap.</td><td data-label="What 1.0.68 does">A proof names the swap's own payment; a seller's claim of it is reported.</td></tr>
+        <tr><td data-label="Area">Contacts</td><td data-label="Severity"><span class="au-pill med">Medium</span></td><td data-label="What was wrong">An imported list could add a second "Alice" that only looks the same, with another address.</td><td data-label="What 1.0.68 does">Names with hidden characters, or that look like another contact's, are refused.</td></tr>
+        <tr><td data-label="Area">Price</td><td data-label="Severity"><span class="au-pill med">Medium</span></td><td data-label="What was wrong">Many minimum-size offers could push a deep side out of the price; the price check did not compare what a board shows.</td><td data-label="What 1.0.68 does">Offers that count are chosen by their coins too; verifymarketprice compares the shown price exactly.</td></tr>
+        <tr><td data-label="Area">All areas</td><td data-label="Severity"><span class="au-pill low">Low</span></td><td data-label="What was wrong">15 smaller issues: the refund proofs and their reader, looks at contracts, lying servers, privacy of proofs, the newest swaps, and in Talks hidden "verified" claims, names, the tick on a proof card and characters that turn text around.</td><td data-label="What 1.0.68 does">All fixed but one, which is reduced; each one is in the full report.</td></tr>
       </tbody>
     </table></div>
-    <p class="muted">Findings that are still being worked on are not described until they are fixed, so that nobody can use them first. The findings of the 1.0.65 review are in <a href="https://github.com/genoryn/genoryn/blob/main/docs/audit/2026-12-01-security-review-1.0.65.md" rel="noopener">its report</a>.</p>
+    <p class="muted">Findings that are still being worked on are not described until they are fixed, so that nobody can use them first. The findings of the 1.0.67 review are in <a href="https://github.com/genoryn/genoryn/blob/main/docs/audit/2026-12-10-security-review-1.0.67.md" rel="noopener">its report</a>.</p>
   </section>
 
   <section class="pg-sec" id="history">
     <span class="eyebrow">Every review</span>
     <h2>The record</h2>
     <ol class="au-tl">
+      <li class="glass"><span class="au-date">11 December 2026 · <span translate="no">1.0.68</span> · <span translate="no">Talks 1.2.4</span></span><h3>Everything new in 1.0.68, reviewed before release</h3><p>Refunds and their proofs, the market price from the offers nearest the market, contacts, the Privacy and Developer Centers, proof cards in Talks. 24 findings handled in 1.0.68, two of them high, none critical.</p><a href="https://github.com/genoryn/genoryn/blob/main/docs/audit/2026-12-11-security-review-1.0.68.md" rel="noopener">Full report ↗</a></li>
       <li class="glass"><span class="au-date">10 December 2026 · <span translate="no">1.0.67</span></span><h3>Everything new in 1.0.67, reviewed before release</h3><p>Vaults, the market price from the funded offers, the miner on every card at once, the wallet's new pages, updates. 66 findings handled in 1.0.67, two of them high, none critical.</p><a href="https://github.com/genoryn/genoryn/blob/main/docs/audit/2026-12-10-security-review-1.0.67.md" rel="noopener">Full report ↗</a></li>
       <li class="glass"><span class="au-date">1 December 2026 · <span translate="no">1.0.65</span></span><h3>Everything new in 1.0.65, reviewed before release</h3><p>One connection out to each address, router port mapping, the reachability check and every wallet's own node. 27 findings handled in 1.0.65, two of them high, none critical.</p><a href="https://github.com/genoryn/genoryn/blob/main/docs/audit/2026-12-01-security-review-1.0.65.md" rel="noopener">Full report ↗</a></li>
       <li class="glass"><span class="au-date">1 December 2026 · <span translate="no">1.0.63</span> · <span translate="no">Talks 1.2</span></span><h3>Everything new in 1.0.63, reviewed before release</h3><p>The network map, offer codes, Genoryn Talks in the wallet and the link filter. 26 findings fixed in 1.0.63 and Talks 1.2, none critical or high.</p><a href="https://github.com/genoryn/genoryn/blob/main/docs/audit/2026-12-01-system-audit-1.0.63.md" rel="noopener">Full report ↗</a></li>

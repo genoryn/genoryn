@@ -2145,7 +2145,247 @@ fn extra_bitcoin_left_in_the_contract_comes_back() {
     );
     assert_eq!(b.swap().stage, Stage::Done, "the swap stays done");
     b.engine(&src, &btc, &chain).step(&[]).unwrap();
-    assert!(b.swap().extras_done, "nothing left to look for");
+    assert!(
+        !b.swap().extras_done && b.swap().extras_at.is_some(),
+        "nothing left now: looked at again an hour later, not given up"
+    );
+    // A payment after that: "Look and send back" takes it back at once, the background
+    // round within the hour; to this wallet's refund address only.
+    btc.pay(&htlc, 25_000);
+    btc.mine();
+    let before = btc.received(&btc_addr(2));
+    b.engine(&src, &btc, &chain).step(&[]).unwrap();
+    btc.mine();
+    assert_eq!(btc.received(&btc_addr(2)), before, "not within the hour");
+    let sent = b.engine(&src, &btc, &chain).refund_left().unwrap().sent;
+    btc.mine();
+    assert!(
+        sent.iter()
+            .any(|m| m.contains("more was in the contract; sent back")),
+        "{sent:?}"
+    );
+    assert!(btc.received(&btc_addr(2)) > before + 25_000 - 2_000);
+    assert!(
+        b.engine(&src, &btc, &chain)
+            .refund_left()
+            .unwrap()
+            .sent
+            .is_empty(),
+        "nothing twice"
+    );
+}
+
+/// The swap is done and the buyer's wallet up to its end: the seller's claim falls out of
+/// the mempool unmined. Its contract's own payment is the seller's, and stays in the
+/// contract: neither the hourly look nor "Look and send back" refunds it, past the time
+/// lock too. A payment beside it still comes back (review fix).
+#[test]
+fn a_done_swaps_own_payment_is_never_taken_back_when_the_claim_is_not_mined() {
+    let dir = tempfile::tempdir().unwrap();
+    let chain = new_chain(dir.path());
+    let src = Local {
+        chain: &chain,
+        pool: RefCell::new(vec![]),
+    };
+    let btc = MockBtc::default();
+    let (mut a, mut b) = setup(dir.path(), &chain, &src);
+    let miner = a.wallet.address();
+    let htlc = paid(&mut a, &mut b, &src, &btc, &chain);
+    btc.pay(&htlc, 30_000);
+    btc.mine();
+    a.engine(&src, &btc, &chain).step(&[]).unwrap();
+    assert_eq!(a.swap().stage, Stage::Claiming, "{}", a.swap().status);
+    b.engine(&src, &btc, &chain).step(&[]).unwrap();
+    mine_both(&src, &miner, &mut a, &mut b);
+    for _ in 0..3 {
+        b.engine(&src, &btc, &chain).step(&[]).unwrap();
+    }
+    assert_eq!(b.swap().stage, Stage::Done, "{}", b.swap().status);
+    let claim = Txid::from_str(&a.swap().btc_spend.unwrap()).unwrap();
+    btc.evict(claim);
+    let d = b.swap().deposit.unwrap();
+    let funding = OutPoint::new(Txid::from_str(&d.txid).unwrap(), d.vout);
+    assert!(!btc.is_spent(&funding).unwrap(), "the claim is gone");
+    let refund_btc = b.swap().btc_refund_height.unwrap();
+    while btc.tip().unwrap() <= refund_btc + 1 {
+        btc.mine();
+    }
+    let before = btc.received(&btc_addr(2));
+    for _ in 0..3 {
+        b.engine(&src, &btc, &chain).step(&[]).unwrap();
+    }
+    let left = b.engine(&src, &btc, &chain).refund_left().unwrap();
+    btc.mine();
+    let left2 = b.engine(&src, &btc, &chain).refund_left().unwrap();
+    btc.mine();
+    assert!(
+        !btc.is_spent(&funding).unwrap(),
+        "the swap's own payment stays in the contract"
+    );
+    let got = btc.received(&btc_addr(2)) - before;
+    assert!(
+        got > 30_000 - 2_000 && got < 30_000,
+        "only the extra payment came back: {got}"
+    );
+    assert!(left.errors.is_empty() && left2.errors.is_empty() && left2.sent.is_empty());
+    assert_eq!(b.swap().stage, Stage::Done);
+}
+
+/// The swap of [`paid`] done (the seller took the bitcoin, the buyer claimed the GNR), the
+/// bitcoin lock over, and the buyer's first look at the contract made.
+fn done_past_lock(a: &mut Side, b: &mut Side, src: &Local, btc: &MockBtc, chain: &Chain) {
+    let miner = a.wallet.address();
+    btc.mine();
+    a.engine(src, btc, chain).step(&[]).unwrap();
+    b.engine(src, btc, chain).step(&[]).unwrap();
+    mine_both(src, &miner, a, b);
+    for _ in 0..3 {
+        b.engine(src, btc, chain).step(&[]).unwrap();
+    }
+    assert_eq!(b.swap().stage, Stage::Done, "{}", b.swap().status);
+    let r = b.swap().btc_refund_height.unwrap();
+    while btc.tip().unwrap() <= r + 1 {
+        btc.mine();
+    }
+    b.engine(src, btc, chain).step(&[]).unwrap();
+}
+
+/// A contract that cannot be read in one go (more dust than is looked at) or whose payment
+/// waits for a block is looked at again later, not in every round (review fix).
+#[test]
+fn a_contract_that_cannot_be_taken_back_now_is_looked_at_later_not_every_round() {
+    let dir = tempfile::tempdir().unwrap();
+    let chain = new_chain(dir.path());
+    let src = Local {
+        chain: &chain,
+        pool: RefCell::new(vec![]),
+    };
+    let btc = MockBtc::default();
+    let (mut a, mut b) = setup(dir.path(), &chain, &src);
+    paid(&mut a, &mut b, &src, &btc, &chain);
+    done_past_lock(&mut a, &mut b, &src, &btc, &chain);
+    let htlc = b.swap().htlc_address().unwrap();
+    // Dust beyond what one look reads.
+    for _ in 0..(krypton_swap::btc::STRANGER_LOOKUPS + 6) {
+        btc.pay(&htlc, 546);
+    }
+    btc.mine();
+    let mut s = b.swap();
+    s.extras_at = None;
+    krypton_swap::engine::save(&mut b.wallet, &[s]).unwrap();
+    let t = krypton_core::now();
+    b.engine(&src, &btc, &chain).step(&[]).unwrap();
+    let s = b.swap();
+    assert!(
+        s.extras_at.is_some_and(|a| a >= t) && !s.extras_done,
+        "looked at again in an hour"
+    );
+    let calls = btc.broadcasts();
+    b.engine(&src, &btc, &chain).step(&[]).unwrap();
+    assert_eq!(btc.broadcasts(), calls);
+    // A payment waiting for a block: looked at again in 10 minutes, then later each time.
+    let mut s = b.swap();
+    s.extras_at = None;
+    krypton_swap::engine::save(&mut b.wallet, &[s]).unwrap();
+    let dir2 = tempfile::tempdir().unwrap();
+    let chain2 = new_chain(dir2.path());
+    let src2 = Local {
+        chain: &chain2,
+        pool: RefCell::new(vec![]),
+    };
+    let btc2 = MockBtc::default();
+    let (mut a2, mut b2) = setup(dir2.path(), &chain2, &src2);
+    paid(&mut a2, &mut b2, &src2, &btc2, &chain2);
+    done_past_lock(&mut a2, &mut b2, &src2, &btc2, &chain2);
+    btc2.pay_waiting(&b2.swap().htlc_address().unwrap(), 20_000, 200, 150, true);
+    let mut s2 = b2.swap();
+    s2.extras_at = None;
+    krypton_swap::engine::save(&mut b2.wallet, &[s2]).unwrap();
+    let t = krypton_core::now();
+    b2.engine(&src2, &btc2, &chain2).step(&[]).unwrap();
+    let s2 = b2.swap();
+    assert_eq!(s2.extras_waits, 1);
+    let next = s2.extras_at.unwrap() + 3600;
+    assert!(
+        next >= t + 590 && next <= t + 610,
+        "in 10 minutes: {}",
+        next - t
+    );
+}
+
+/// "Look and send back" carries on past a swap that fails, and keeps what it sent; one
+/// Bitcoin tip past the look-back does not end the look for good, and "Look and send
+/// back" looks again at a swap whose look has ended (review fixes).
+#[test]
+fn looking_back_survives_a_failing_swap_and_a_lying_tip() {
+    let dir = tempfile::tempdir().unwrap();
+    let chain = new_chain(dir.path());
+    let src = Local {
+        chain: &chain,
+        pool: RefCell::new(vec![]),
+    };
+    let btc = MockBtc::default();
+    let (mut a, mut b) = setup(dir.path(), &chain, &src);
+    paid(&mut a, &mut b, &src, &btc, &chain);
+    done_past_lock(&mut a, &mut b, &src, &btc, &chain);
+    let r = b.swap().btc_refund_height.unwrap();
+    let htlc = b.swap().htlc_address().unwrap();
+    // A second record that cannot be looked at (its refund address is broken).
+    let good = b.swap();
+    let mut bad = good.clone();
+    bad.id = "f".repeat(32);
+    bad.btc_address = "not an address".into();
+    krypton_swap::engine::save(&mut b.wallet, &[bad, good.clone()]).unwrap();
+    btc.pay(&htlc, 40_000);
+    btc.mine();
+    let before = btc.received(&btc_addr(2));
+    let left = b.engine(&src, &btc, &chain).refund_left().unwrap();
+    btc.mine();
+    assert_eq!(left.errors.len(), 1, "{:?}", left.errors);
+    assert!(
+        left.sent.iter().any(|m| m.contains("sent back")),
+        "{left:?}"
+    );
+    assert!(btc.received(&btc_addr(2)) > before + 40_000 - 2_000);
+    assert!(
+        b.swap()
+            .log
+            .iter()
+            .any(|(_, m)| m.contains("more was in the contract")),
+        "kept"
+    );
+    let only = b.swap();
+    krypton_swap::engine::save(&mut b.wallet, &[only]).unwrap();
+    // A tip far past the look-back, once: the look goes on.
+    btc.inner.lock().unwrap().height = r + 5_000;
+    let mut s = b.swap();
+    s.extras_at = None;
+    krypton_swap::engine::save(&mut b.wallet, &[s]).unwrap();
+    b.engine(&src, &btc, &chain).step(&[]).unwrap();
+    let s = b.swap();
+    assert!(!s.extras_done && s.extras_past.is_some());
+    // Still there an hour later: the look ends.
+    let mut s = b.swap();
+    s.extras_at = None;
+    s.extras_past = Some(krypton_core::now() - 3_601);
+    krypton_swap::engine::save(&mut b.wallet, &[s]).unwrap();
+    b.engine(&src, &btc, &chain).step(&[]).unwrap();
+    assert!(b.swap().extras_done);
+    // "Look and send back" looks again all the same.
+    btc.pay(&htlc, 35_000);
+    btc.mine();
+    let before = btc.received(&btc_addr(2));
+    let left = b.engine(&src, &btc, &chain).refund_left().unwrap();
+    btc.mine();
+    assert!(
+        left.sent.iter().any(|m| m.contains("sent back")),
+        "{left:?}"
+    );
+    assert!(btc.received(&btc_addr(2)) > before + 35_000 - 2_000);
+    assert!(
+        !b.swap().extras_done,
+        "looked at again by the background round"
+    );
 }
 
 /// A deposit whose sender paid too little waits in the mempool. The wallet says why, and

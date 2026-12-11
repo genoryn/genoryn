@@ -888,7 +888,8 @@ pub struct Market {
     /// The heading is more than [`VOLATILE_GAP`] away from the price: it is catching up.
     #[serde(default)]
     pub volatile: bool,
-    /// The pricing method (1.0.53: `gnr-price-2`; 1.0.67: `gnr-price-3`, see
+    /// The pricing method (1.0.53: `gnr-price-2`; 1.0.67: `gnr-price-3`; 1.0.68:
+    /// `gnr-price-3.1`, see
     /// [`crate::price`]).
     #[serde(default)]
     pub algorithm: String,
@@ -931,6 +932,10 @@ pub struct Market {
     /// No swap that counts for two days: the price heads for the middle of the book.
     #[serde(default)]
     pub quiet: bool,
+    /// What the newest swaps say (1.0.68, `gnr-price-3.1`): the weighted median of the
+    /// newest 3 that count, of the last 7 days.
+    #[serde(default)]
+    pub recent_price: Option<f64>,
 }
 
 /// The funded book as `gnr-price-3` reads it ([`crate::price::bounds`]), in sat per GNR.
@@ -1410,7 +1415,7 @@ pub fn market_with(
         best_ask: ask,
         best_bid: bid,
         offers: offers.len(),
-        algorithm: crate::price::ALGORITHM_V3.into(),
+        algorithm: a3.algorithm.into(),
         reference_price: published,
         market_status: a.status.as_str().into(),
         confidence_score: if published.is_some() { a.confidence } else { 0 },
@@ -1429,6 +1434,7 @@ pub fn market_with(
         anchor_price: a.price.map(crate::price::to_f64),
         book,
         quiet: a3.quiet,
+        recent_price: a3.recent.map(crate::price::to_f64),
     }
 }
 
@@ -2006,6 +2012,7 @@ mod tests {
             gnr: 300_000 * 100_000_000 / price,
             sats: 300_000,
             since: 0,
+            taken: false,
         };
         let offers = vec![at(Side::SellGnr, 3_300), at(Side::BuyGnr, 7_800)];
         let book = Book {

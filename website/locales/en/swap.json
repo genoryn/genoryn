@@ -25,7 +25,7 @@
  "b1c35db65a": "Why swap bitcoin for GNR",
  "7f2cc4c45c": "Move bitcoin's value into a quantum-resistant system.",
  "777dc091e0": "Bitcoin's coins are guarded by elliptic-curve signatures (ECDSA and Schnorr). A large enough quantum computer running Shor's algorithm could break them and spend other people's coins. Nobody knows when such a machine will exist, but savings are kept for decades.",
- "288aef5a58": "That is what this market is for. An atomic swap lets you move value from bitcoin into GNR, whose coins are guarded by hash-based zk-STARK proofs instead of elliptic curves, directly from your own wallet: no exchange holds your coins, no account, no identity. You can swap back to bitcoin the same way whenever you like.",
+ "7788c16580": "That is what this exchange is for. An atomic swap lets you move value from bitcoin into GNR, whose coins are guarded by hash-based zk-STARK proofs instead of elliptic curves, directly from your own wallet: no exchange holds your coins, no account, no identity. You can swap back to bitcoin the same way whenever you like.",
  "843d63d420": "For protection",
  "33cd3e989b": "Value you move into GNR no longer depends on elliptic-curve cryptography.",
  "d3578345fe": "Proven",

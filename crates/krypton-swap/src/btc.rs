@@ -107,6 +107,48 @@ pub trait BtcChain {
     fn fee_estimates(&self) -> Result<Vec<(u32, f64)>> {
         Ok(vec![])
     }
+    /// Transaction `txid` and the block that holds it, when the server knows it; `None`
+    /// when it does not. `hint`: a block it may be in, for a server that finds a confirmed
+    /// transaction only in its block (Bitcoin Core without -txindex). Only read, for what a
+    /// wallet shows and proves of where its bitcoin went.
+    fn find_tx(&self, txid: &Txid, hint: Option<u32>) -> Result<Option<Located>> {
+        let Some(tx) = self.tx(txid)? else {
+            return Ok(None);
+        };
+        let at = match hint {
+            Some(h) if self.in_block(txid, h)? == Some(true) => Some(h),
+            _ => None,
+        };
+        Ok(Some(Located {
+            tx,
+            block: at,
+            time: match at {
+                Some(h) => self.block_time(h)?,
+                None => None,
+            },
+            confirmed: at.map(|_| true),
+        }))
+    }
+    /// When block `height` was made (Unix time), where the server says. Only read.
+    fn block_time(&self, _height: u32) -> Result<Option<u64>> {
+        Ok(None)
+    }
+    /// Whether [`Self::spender`] is one request (an Esplora server), not a read of every
+    /// block since the output (Bitcoin Core).
+    fn spender_direct(&self) -> bool {
+        true
+    }
+}
+
+/// A transaction with where the server says it is ([`BtcChain::find_tx`]).
+#[derive(Clone, Debug)]
+pub struct Located {
+    pub tx: Transaction,
+    /// The block that holds it and that block's time.
+    pub block: Option<u32>,
+    pub time: Option<u64>,
+    /// Whether it is in a block; `None` when the server does not say.
+    pub confirmed: Option<bool>,
 }
 
 /// Estimates as servers give them, made safe to use: finite, above zero, capped, in order.
@@ -687,6 +729,39 @@ impl BtcChain for Esplora {
         );
         Ok(Some(tx))
     }
+    fn find_tx(&self, txid: &Txid, _hint: Option<u32>) -> Result<Option<Located>> {
+        let path = format!("/tx/{txid}");
+        let (status, body) = self.ask(&|base| self.http.get(format!("{base}{path}")))?;
+        // A transaction the server does not know is answered 404 (or 400 by some).
+        if status == reqwest::StatusCode::NOT_FOUND || status == reqwest::StatusCode::BAD_REQUEST {
+            return Ok(None);
+        }
+        if !status.is_success() {
+            bail!("Bitcoin API {path}: {status}");
+        }
+        let v: Value = serde_json::from_str(&body)?;
+        let Some(tx) = self.tx(txid)? else {
+            return Ok(None);
+        };
+        let confirmed = v["status"]["confirmed"].as_bool();
+        Ok(Some(Located {
+            tx,
+            block: v["status"]["block_height"]
+                .as_u64()
+                .filter(|_| confirmed == Some(true))
+                .map(|h| h as u32),
+            time: v["status"]["block_time"]
+                .as_u64()
+                .filter(|_| confirmed == Some(true)),
+            confirmed,
+        }))
+    }
+    fn block_time(&self, height: u32) -> Result<Option<u64>> {
+        let hash =
+            bitcoin::BlockHash::from_str(self.get(&format!("/block-height/{height}"))?.trim())?;
+        let v: Value = serde_json::from_str(&self.get(&format!("/block/{hash}"))?)?;
+        Ok(v["timestamp"].as_u64())
+    }
 }
 
 /// What a server says to a transaction it has in its mempool or in a block already.
@@ -887,6 +962,50 @@ impl BtcChain for CoreRpc {
             "bitcoind returned another transaction"
         );
         Ok(Some(tx))
+    }
+    fn find_tx(&self, txid: &Txid, hint: Option<u32>) -> Result<Option<Located>> {
+        // An error of bitcoind's own ("No such mempool or blockchain transaction") says it
+        // does not have it; one of the connection is passed on.
+        let ours = |e: &anyhow::Error| e.to_string().starts_with("bitcoind ");
+        let mut r = self.call("getrawtransaction", json!([txid.to_string(), true]));
+        if let (Err(e), Some(h)) = (&r, hint)
+            && ours(e)
+        {
+            // Without -txindex a confirmed transaction is found in its block only.
+            let hash = self.call("getblockhash", json!([h]))?;
+            r = self.call("getrawtransaction", json!([txid.to_string(), true, hash]));
+        }
+        let v = match r {
+            Ok(v) => v,
+            Err(e) if ours(&e) => return Ok(None),
+            Err(e) => return Err(e),
+        };
+        let tx: Transaction =
+            bitcoin::consensus::encode::deserialize_hex(v["hex"].as_str().context("raw tx")?)?;
+        anyhow::ensure!(
+            tx.compute_txid() == *txid,
+            "bitcoind returned another transaction"
+        );
+        let (block, time) = match v["blockhash"].as_str() {
+            Some(h) => {
+                let hd = self.call("getblockheader", json!([h]))?;
+                (hd["height"].as_u64().map(|x| x as u32), hd["time"].as_u64())
+            }
+            None => (None, None),
+        };
+        Ok(Some(Located {
+            tx,
+            block,
+            time,
+            confirmed: Some(v["blockhash"].is_string()),
+        }))
+    }
+    fn block_time(&self, height: u32) -> Result<Option<u64>> {
+        let hash = self.call("getblockhash", json!([height]))?;
+        Ok(self.call("getblockheader", json!([hash]))?["time"].as_u64())
+    }
+    fn spender_direct(&self) -> bool {
+        false
     }
 }
 

@@ -7,7 +7,7 @@ import re
 
 SITE = "https://genoryn.io"
 NAME = "Genoryn Krypton"
-VERSION = "1.0.67"
+VERSION = "1.0.68"
 OG = SITE + "/assets/og.png"
 TODAY = datetime.date.today().isoformat()
 KEYWORDS = ("Genoryn Krypton, GNR, quantum-resistant cryptocurrency, post-quantum cryptocurrency, quantum-safe Bitcoin alternative, "
@@ -33,9 +33,10 @@ PAGES = {
     "swap": {"path": "/swap", "file": "swap.html", "priority": "0.9", "freq": "always",
              "og_title": "Swap bitcoin and GNR in one click: Quick Swap",
              "og_desc": "Buy or sell any amount of GNR with bitcoin from your own wallet. Every part is an atomic swap: the seller's GNR is locked on chain first. No exchange, no custody."},
-    "market": {"path": "/market", "file": "market.html", "priority": "0.9", "freq": "always",
-               "og_title": "GNR market: live offers and price of Genoryn Krypton",
-               "og_desc": "Live offer board and market price of GNR from atomic swaps with bitcoin. No exchange, no custody: people set the price."},
+    # Served at /exchange from 1.0.68 (it was /market; the old address redirects).
+    "exchange": {"path": "/exchange", "file": "market.html", "priority": "0.9", "freq": "always",
+                 "og_title": "GNR exchange: live offers and price of Genoryn Krypton",
+                 "og_desc": "Exchange bitcoin and GNR wallet to wallet: the live offer board and the market price from atomic swaps. No middleman, no custody: people set the price."},
     "trades": {"path": "/trades", "file": "trades.html", "priority": "0.8", "freq": "always", "crumb": "Trade history",
                "og_title": "GNR trade history: every completed swap with bitcoin",
                "og_desc": "Every completed GNR atomic swap with bitcoin: prices, volume and swaps day by day, in charts and in full, each with its proof on the GNR chain."},
@@ -93,6 +94,12 @@ PAGES = {
     "audits": {"path": "/audits", "file": "audits.html", "type": "article", "priority": "0.7", "freq": "monthly", "crumb": "Security audits",
                "og_title": "Security audits of Genoryn Krypton: what was checked, and what was fixed",
                "og_desc": "Every security review of the Genoryn Krypton wallet, node, swaps, Bitcoin signing, website and forum: what was checked and found correct, what was found, and how each issue was fixed."},
+    "integrate": {"path": "/integrate", "file": "integrate.html", "type": "article", "priority": "0.8", "freq": "monthly", "crumb": "Integrate GNR",
+                  "og_title": "Integrate GNR: a guide for exchanges, wallets and services",
+                  "og_desc": "The facts of Genoryn Krypton (GNR), running a node, accepting deposits with payment proofs, confirmations, withdrawals, the node API and the official logo files. Anyone may integrate it."},
+    "real-gnr": {"path": "/real-gnr", "file": "real-gnr.html", "type": "article", "priority": "0.8", "freq": "monthly", "crumb": "GNR exists only on its own chain",
+                 "og_title": "GNR exists only on its own chain: tokens on other chains are not GNR",
+                 "og_desc": "Tokens called Genoryn or GNR on Solana or other chains are not GNR and are not backed by it. How to recognize real GNR: gnr1 addresses, the official wallet and signed releases."},
     "contribute": {"path": "/contribute", "file": "contribute.html", "priority": "0.7", "freq": "monthly", "crumb": "Contribute",
                    "og_title": "Contribute to Genoryn Krypton: code, documentation, translations",
                    "og_desc": "Build and test the code, send a change, review what matters most, improve the documentation, and where translations stand. Open source under MIT or Apache-2.0."},
@@ -192,15 +199,16 @@ FAQ_GROUPS = [
         ("Was there a premine, a presale or a developer fee?", "No. The genesis block issues nothing, there was no presale, and every block pays miners only, under the same schedule since block 1."),
     ]),
     ("trading", "Getting and trading GNR", [
-        ("How can I buy GNR?", "In the wallet, with bitcoin, through an atomic swap with another person: Quick Swap on the Swap tab buys any amount in one click, or take a sell offer or publish a buy offer on the Market tab. There is no exchange, no account and no custody. <a href=\"/get\">How to get GNR</a>."),
+        ("How can I buy GNR?", "In the wallet, with bitcoin, through an atomic swap with another person: Quick Swap on the Swap tab buys any amount in one click, or take a sell offer or publish a buy offer on the Exchange tab. There is no exchange, no account and no custody. <a href=\"/get\">How to get GNR</a>."),
         ("Is GNR listed on an exchange?", "No. GNR is earned by mining or exchanged with bitcoin directly between wallets."),
-        ("Where does the GNR price come from?", "From completed swaps whose bitcoin the board found on the Bitcoin chain (the last 24 hours when the market is busy, otherwise up to 30 days): the market price is where half of that bitcoin changed hands below and half above (a weighted median), with a confidence from 0 to 100. From 1.0.67 it is also held inside the funded offers, whose coins the board has proven, and heads for their middle when no swap has counted for two days. Swaps in progress and offers without proven coins never move it. <a href=\"/market\">Live market</a>."),
+        ("Is there a GNR token on Solana or another chain?", "No. GNR exists only on its own chain, and the project has never issued a token anywhere else. Tokens called Genoryn or GNR on other chains, such as a pump.fun token on Solana, are not GNR and are not backed by it: never buy GNR as a token on another chain. Real GNR addresses begin with gnr1 or gnrs1. <a href=\"/real-gnr\">How to recognize real GNR</a>."),
+        ("Where does the GNR price come from?", "From completed swaps whose bitcoin the board found on the Bitcoin chain (the last 24 hours when the market is busy, otherwise up to 30 days): the market price is where half of that bitcoin changed hands below and half above (a weighted median), with a confidence from 0 to 100. From 1.0.67 it is also held inside the funded offers, whose coins the board has proven, and heads for their middle when no swap has counted for two days. Swaps in progress and offers without proven coins never move it. <a href=\"/exchange\">The live exchange</a>."),
         ("Why swap bitcoin for GNR?", "Bitcoin's coins are guarded by elliptic-curve signatures, which a large quantum computer could break. A swap moves value into a system guarded by hash-based proofs, directly from your own wallet."),
-        ("Can someone offer GNR they do not have?", "No. A sell offer is listed only after its GNR is set aside in a note of its own and the offer board has checked a zero-knowledge proof that the seller can spend it. The board takes the offer down the moment that GNR moves, and the same GNR cannot back two offers. <a href=\"/market#rules\">The rules of an offer</a>."),
+        ("Can someone offer GNR they do not have?", "No. A sell offer is listed only after its GNR is set aside in a note of its own and the offer board has checked a zero-knowledge proof that the seller can spend it. The board takes the offer down the moment that GNR moves, and the same GNR cannot back two offers. <a href=\"/exchange#rules\">The rules of an offer</a>."),
         ("Why is my GNR held after I cancel a sell offer?", "Publishing a sell offer commits its GNR for 7 days, so that offers are made in earnest. Within that time the GNR can be sold or put into another sell offer at once, but not sent, also after you cancel or the offer runs its time. It can be sent again 7 days after the day you published."),
         ("Can someone take my sell offer and never pay?", "Not if the offer is for buyers whose bitcoin is already deposited, which is the default from 1.0.43: your wallet checks on the Bitcoin chain that the buyer's bitcoin is waiting before it locks any GNR, and the buyer's wallet pays by itself. If you open an offer to every buyer, one who never pays can keep your GNR locked until its refund block, about 21 hours; your wallet locks for at most two such buyers at a time."),
         ("My swap says the GNR is locked and nothing happens. Is it stuck?", "No. When a buyer takes a sell offer, the seller's GNR is locked on chain for them. If the buyer never pays, nobody can open that lock before its refund block, about 21 hours later; then the seller's wallet takes the GNR back by itself. The swap card shows that block and how long it is. Nothing is lost and nothing needs doing, except keeping the wallet running at that time."),
-        ("Where is the bitcoin of a buy offer?", "At an address of the buyer's own wallet. A bitcoin contract has to name the seller's key and the hash of the seller's secret, and neither exists before a seller takes the offer, so the bitcoin cannot wait in the contract. Instead the buyer pays it to an address only their wallet has the key of; the offer board checks on the Bitcoin chain that it is there and marks the offer. When a seller's GNR is locked and confirmed, the wallet pays the contract by itself. If nobody sells, it sends the bitcoin back. <a href=\"/market#rules\">The rules of an offer</a>."),
+        ("Where is the bitcoin of a buy offer?", "At an address of the buyer's own wallet. A bitcoin contract has to name the seller's key and the hash of the seller's secret, and neither exists before a seller takes the offer, so the bitcoin cannot wait in the contract. Instead the buyer pays it to an address only their wallet has the key of; the offer board checks on the Bitcoin chain that it is there and marks the offer. When a seller's GNR is locked and confirmed, the wallet pays the contract by itself. If nobody sells, it sends the bitcoin back. <a href=\"/exchange#rules\">The rules of an offer</a>."),
         ("I opened the same wallet on two computers. Why does only one show my swap?", "A swap is run by the wallet that started it, and its record is in that wallet's own file, not on the chain. The other computer shows your balance and the GNR that is locked in the swap, with the block at which it returns, but not the swap's progress. Run the offers and swaps of one wallet on one computer."),
         ("Can a swap cheat me?", "Both sides lock their coins under the same hash lock with a time lock. The seller's GNR is locked on chain before the buyer pays, taking the bitcoin reveals the secret that releases the GNR, and if anyone stops, both sides are refunded after the time locks."),
     ]),
@@ -299,9 +307,9 @@ def graph(page):
     elif page == "swap":
         items += [{"@type": "WebPage", "url": url, "name": p["og_title"], "isPartOf": {"@id": SITE + "/#website"}},
                   crumbs("Swap", p["path"])]
-    elif page == "market":
+    elif page == "exchange":
         items += [{"@type": "WebPage", "url": url, "name": p["og_title"], "isPartOf": {"@id": SITE + "/#website"}},
-                  crumbs("Market", p["path"])]
+                  crumbs("Exchange", p["path"])]
     elif page == "updates":
         import updates
         items += [{"@type": "CollectionPage", "url": url, "name": p["og_title"], "isPartOf": {"@id": SITE + "/#website"},

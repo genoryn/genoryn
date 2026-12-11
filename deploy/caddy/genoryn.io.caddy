@@ -86,6 +86,9 @@
 	handle {
 		# Clean addresses: /market, not /market.html (old links move permanently).
 		redir /coins /tokens 301
+		# The Market became the Exchange in 1.0.68, also in every language (/de/market...).
+		@market path_regexp market ^/((?:[a-z]{2}(?:-[a-z]{2})?/)?)market(?:\.html)?$
+		redir @market /{re.market.1}exchange{?query} 301
 		@index path /index.html
 		redir @index / 301
 		@html {

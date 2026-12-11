@@ -8,7 +8,7 @@
  "5c745031c7": "Melhor oferta de venda",
  "8dcebadf7e": "Melhor oferta de compra",
  "a634606cba": "Trocas, 24 h",
- "a8e25a6468": "As trocas no quadro são atômicas, e o GNR do vendedor é bloqueado na cadeia antes de o comprador pagar. Veja todas as ofertas e todas as trocas concluídas na <0>página do mercado</0>.",
+ "9728d10f3e": "As trocas no quadro são atômicas, e os GNR do vendedor ficam bloqueados na blockchain antes de o comprador pagar. Veja cada oferta e cada troca concluída na <0>página do câmbio</0>.",
  "3bccb320e0": "Minere <0>disponível agora</0>",
  "453529635f": "Instale a carteira, abra <0>Mineração</0> e clique em <1>Iniciar mineração</1>. Ela usa sua GPU (NVIDIA ou AMD/Intel) ou sua CPU, e paga você em proporção à sua parte do trabalho.",
  "876e9fe9aa": "Uma RTX 5090 minera hoje",

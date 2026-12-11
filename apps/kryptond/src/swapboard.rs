@@ -384,12 +384,16 @@ impl Inner {
             .collect();
         let (mut first, rest): (Vec<_>, Vec<_>) =
             all.into_iter().partition(|x| counted.contains(&x.0));
+        // The counted ones take at most half of a round, unless the rest needs less: many
+        // counted offers must not leave the others' deposits unlooked-at until they no
+        // longer count. Those left out this round come first in the next.
+        let most = (n / 2).max(n.saturating_sub(rest.len()));
         if !first.is_empty() {
             let k = self.counted_cursor % first.len();
             first.rotate_left(k);
-            self.counted_cursor = k + 1;
+            self.counted_cursor = k + if first.len() > most { most } else { 1 };
         }
-        first.truncate(n);
+        first.truncate(most);
         let room = n - first.len();
         let mark = |v: Vec<(String, String, u64)>, c: bool| {
             v.into_iter()
@@ -612,6 +616,7 @@ impl Inner {
                         gnr: o.gnr,
                         sats: o.sats,
                         since,
+                        taken: self.pending.contains_key(&o.id),
                     },
                     source,
                 ))
@@ -637,7 +642,7 @@ impl Inner {
         let all = self.funded_book(t);
         let offers: Vec<BookOffer> = all.iter().map(|x| x.1.clone()).collect();
         let mut left: Vec<&(String, BookOffer)> = all.iter().collect();
-        price::counted(&offers, t)
+        price::counted31(&offers, t)
             .into_iter()
             .filter_map(|o| {
                 let k = left.iter().position(|x| x.1 == o)?;
@@ -656,7 +661,8 @@ impl Inner {
             return false;
         }
         let offers: Vec<BookOffer> = self.funded_book(t).into_iter().map(|x| x.1).collect();
-        self.book.insert(hour, price::counted(&offers, hour * 3600));
+        self.book
+            .insert(hour, price::counted31(&offers, hour * 3600));
         let keep = hour.saturating_sub(BOOK_HOURS);
         self.book.retain(|h, _| (keep..=hour).contains(h));
         true
@@ -2453,7 +2459,7 @@ impl Priced {
         // Published as it is read: never more than wallets accept (`price::trim_book`).
         price::trim_book(&mut book, t);
         ids.truncate(book.live.len());
-        let a = price::assess3(&board::price_swaps(&i.trades, verified), &book, t);
+        let a = price::assess31(&board::price_swaps(&i.trades, verified), &book, t);
         Priced {
             key,
             at: t,
@@ -2527,7 +2533,7 @@ fn inputs_json(p: &Priced) -> Vec<u8> {
         .ids
         .iter()
         .zip(&p.book.live)
-        .map(|(id, o)| json!({"id": id, "side": o.side, "gnr": o.gnr, "sats": o.sats, "since": o.since}))
+        .map(|(id, o)| json!({"id": id, "side": o.side, "gnr": o.gnr, "sats": o.sats, "since": o.since, "taken": o.taken}))
         .collect();
     let samples: Vec<Value> = p
         .book
@@ -2536,14 +2542,18 @@ fn inputs_json(p: &Priced) -> Vec<u8> {
         .map(|(h, v)| json!({"hour": h, "offers": v}))
         .collect();
     serde_json::to_vec(&json!({
-        "algorithm": price::ALGORITHM_V3,
+        "algorithm": p.a.algorithm,
         "at": p.at,
         // Sat per GNR, and exactly: sat per GNR × 10^6, as a decimal string.
         "price": p.a.price.map(price::to_f64),
         "price_scaled": p.a.price.map(|x| x.to_string()),
         "anchor_price": p.a.swaps.price.map(price::to_f64),
+        // The centre of the band the price is held in (3.1: version 2's price, moved only
+        // on swaps that rest on enough).
+        "band_anchor": p.a.band_anchor.map(price::to_f64),
         "target": p.a.target.map(price::to_f64),
         "quiet": p.a.quiet,
+        "recent_price": p.a.recent.map(price::to_f64),
         "book": p.a.book.as_ref().map(board::BookView::of),
         "live": live,
         "samples": samples,
@@ -2640,6 +2650,9 @@ fn market_body(node: &Arc<Node>) -> Vec<u8> {
         node.board.save_board(&i);
     }
     let m = current_market(&i, t);
+    // The moment and exact value of the published price, from the same computation as
+    // `price-inputs`: a wallet compares the two bit for bit.
+    let p = PRICE_CACHE.with_cache(&i, &i.verified(), t);
     let tip = node.chain.tip().height();
     let recent: Vec<_> = i
         .trades
@@ -2650,7 +2663,8 @@ fn market_body(node: &Arc<Node>) -> Vec<u8> {
         .collect();
     let taken = i.pending.len() - i.pending.keys().filter(|id| i.funded.contains(*id)).count();
     let q = quick(&i, t);
-    serde_json::to_vec(&json!({"market": m, "recent": recent, "window_secs": board::PRICE_WINDOW_SECS, "taken_unpaid": taken, "quick": q, "now": t}))
+    serde_json::to_vec(&json!({"market": m, "recent": recent, "window_secs": board::PRICE_WINDOW_SECS, "taken_unpaid": taken, "quick": q, "now": t,
+        "price_at": p.at, "price_scaled": p.a.price.map(|x| x.to_string())}))
         .unwrap_or_default()
 }
 
@@ -3194,6 +3208,7 @@ mod tests {
             "gnr-7f3a-92d0-11bc",
             " 7f3a92d011bc ",
             "https://genoryn.io/market#offer=7f3a92d011bc",
+            "https://genoryn.io/exchange#offer=7f3a92d011bc",
             id,
         ] {
             let h = offer_code(c).unwrap_or_else(|| panic!("{c}"));
@@ -3568,6 +3583,48 @@ mod tests {
         assert!(Inner::default().next_deposits(60, T).is_empty());
     }
 
+    /// Review of 3.1, 3: the deposits of counted offers came first, every round; with 50 of
+    /// them a round of 60 left 10 for the rest, and the others' deposits went unlooked-at
+    /// for longer than they count. Now the counted ones take at most half a round, and each
+    /// still has its turn every other round. A taken offer is marked so for the price.
+    #[test]
+    fn counted_deposits_take_at_most_half_a_round() {
+        let mut i = Inner::default();
+        for n in 0..80 {
+            let o = Offer {
+                expires: T + 86_400,
+                ..offer(&format!("b{n:02}"), Side::BuyGnr)
+            };
+            assert_eq!(i.list(o, None, at(&format!("addr{n}")), T), Ok(()));
+        }
+        let t = T + 3_600 + 60;
+        for n in 0..50 {
+            i.seen.insert(format!("b{n:02}"), t);
+            i.deposit_ok.insert(format!("b{n:02}"), t);
+        }
+        assert_eq!(i.counted_book(t).len(), 50);
+        let (mut counted, mut others) = (HashSet::new(), HashSet::new());
+        for _ in 0..2 {
+            let v = i.next_deposits(60, t);
+            assert_eq!(v.len(), 60);
+            assert_eq!(v.iter().filter(|x| x.3).count(), 30);
+            for x in v {
+                if x.3 { &mut counted } else { &mut others }.insert(x.0);
+            }
+        }
+        assert_eq!((counted.len(), others.len()), (50, 30));
+        i.start("b00", t);
+        i.pending_seen.insert("b00".into(), t);
+        let book = i.funded_book(t);
+        assert_eq!(
+            book.iter()
+                .filter(|x| x.1.taken)
+                .map(|x| x.0.as_str())
+                .collect::<Vec<_>>(),
+            ["b00"]
+        );
+    }
+
     #[test]
     fn bitcoin_on_its_way_does_not_count() {
         assert!(!covered(&[], 1));
@@ -3927,7 +3984,7 @@ mod tests {
             h0 - 1_800,
         );
         put(
-            priced("d", Side::SellGnr, 2_000, 99_000),
+            priced("d", Side::SellGnr, 2_000, price::BOOK31_MIN_SATS - 1_000),
             backing("n3", "d3"),
             None,
             early,
@@ -4288,6 +4345,7 @@ mod tests {
                 gnr: 100_000_000 + k,
                 sats: 200_000,
                 since: 0,
+                taken: false,
             })
             .collect();
         let old = json!({
@@ -4366,7 +4424,7 @@ mod tests {
         let verified = i.verified();
         let p = Priced::of(&i, &verified, t, (0, 0, 0, None));
         let v: Value = serde_json::from_slice(&inputs_json(&p)).unwrap();
-        assert_eq!(v["algorithm"], "gnr-price-3");
+        assert_eq!(v["algorithm"], "gnr-price-3.1");
         assert_eq!(v["live"].as_array().unwrap().len(), 8);
         // What a wallet does with it.
         let book = price::Book {
@@ -4384,7 +4442,7 @@ mod tests {
             live: serde_json::from_value(v["live"].clone()).unwrap(),
         };
         let at = v["at"].as_u64().unwrap();
-        let again = price::published3(&board::price_swaps(&i.trades, &verified), &book, at);
+        let again = price::published31(&board::price_swaps(&i.trades, &verified), &book, at);
         assert_eq!(
             again.map(|x| x.to_string()),
             v["price_scaled"].as_str().map(String::from)
@@ -4393,10 +4451,11 @@ mod tests {
         let shown = v["price"].as_f64().unwrap();
         assert!((75.0..122.0 * 0.97).contains(&shown), "{shown}");
         assert_eq!(v["anchor_price"].as_f64().map(f64::round), Some(122.0));
+        assert_eq!(v["band_anchor"].as_f64().map(f64::round), Some(122.0));
         let m = current_market(&i, t);
         assert_eq!(
             (m.algorithm.as_str(), m.reference_price),
-            ("gnr-price-3", Some(shown))
+            ("gnr-price-3.1", Some(shown))
         );
         assert!(m.book.is_some_and(|b| b.crossed && b.low < b.high));
     }

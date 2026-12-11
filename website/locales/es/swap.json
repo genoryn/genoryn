@@ -26,7 +26,7 @@
  "b1c35db65a": "Por qué intercambiar bitcoin por GNR",
  "7f2cc4c45c": "Traslada el valor de bitcoin a un sistema resistente a la computación cuántica.",
  "777dc091e0": "Las monedas de Bitcoin están protegidas por firmas de curva elíptica (ECDSA y Schnorr). Una computadora cuántica lo bastante grande que ejecute el algoritmo de Shor podría romperlas y gastar las monedas de otras personas. Nadie sabe cuándo existirá una máquina así, pero los ahorros se guardan durante décadas.",
- "288aef5a58": "Para eso existe este mercado. Un intercambio atómico te permite trasladar valor de bitcoin a GNR, cuyas monedas están protegidas por pruebas zk-STARK basadas en hashes en lugar de curvas elípticas, directamente desde tu propia billetera: ningún exchange guarda tus monedas, sin cuenta, sin identidad. Puedes volver a intercambiar a bitcoin de la misma forma cuando quieras.",
+ "7788c16580": "Para eso sirve este cambio. Un intercambio atómico te permite trasladar valor de bitcoin a GNR, cuyas monedas están protegidas por pruebas zk-STARK basadas en hash en lugar de curvas elípticas, directamente desde tu propia billetera: ningún exchange custodia tus monedas, sin cuenta, sin identidad. Puedes volver a intercambiar a bitcoin de la misma forma cuando quieras.",
  "843d63d420": "Para protegerte",
  "33cd3e989b": "El valor que trasladas a GNR deja de depender de la criptografía de curva elíptica.",
  "d3578345fe": "Demostrado",

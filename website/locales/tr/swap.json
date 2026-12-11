@@ -26,7 +26,7 @@
  "b1c35db65a": "Neden bitcoini GNR ile takas etmeli",
  "7f2cc4c45c": "Bitcoinin değerini kuantuma dayanıklı bir sisteme taşıyın.",
  "777dc091e0": "Bitcoin&#x27;in coinleri eliptik eğri imzalarıyla (ECDSA ve Schnorr) korunur. Shor algoritmasını çalıştıran yeterince büyük bir kuantum bilgisayar bunları kırabilir ve başkalarının coinlerini harcayabilir. Böyle bir makinenin ne zaman var olacağını kimse bilmiyor, ancak birikimler on yıllarca saklanır.",
- "288aef5a58": "Bu piyasa tam olarak bunun için var. Atomik takas, değeri doğrudan kendi cüzdanınızdan bitcoinden GNR&#x27;ye taşımanızı sağlar; GNR&#x27;nin coinleri eliptik eğriler yerine hash tabanlı zk-STARK ispatlarıyla korunur. Coinlerinizi hiçbir borsa tutmaz; hesap yok, kimlik yok. İstediğiniz zaman aynı şekilde bitcoine geri takas yapabilirsiniz.",
+ "7788c16580": "Bu Alım Satım sayfası bunun için var. Bir atomik takas, değeri bitcoinden, coinleri eliptik eğriler yerine hash tabanlı zk-STARK kanıtlarıyla korunan GNR'ye doğrudan kendi cüzdanınızdan taşımanızı sağlar: coinlerinizi hiçbir borsa tutmaz, hesap yok, kimlik yok. İstediğiniz zaman aynı yolla bitcoine geri takas edebilirsiniz.",
  "843d63d420": "Koruma için",
  "33cd3e989b": "GNR&#x27;ye taşıdığınız değer artık eliptik eğri kriptografisine bağlı değildir.",
  "d3578345fe": "Kanıtlanmış",

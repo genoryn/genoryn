@@ -363,6 +363,18 @@ pub struct Swap {
     /// second payment, or one short of the amount) has been looked for and taken back.
     #[serde(default)]
     pub extras_done: bool,
+    /// When the contract was last looked at without anything taken back (unix seconds). It
+    /// is looked at again an hour later (sooner while a payment into it waits for a block),
+    /// until the look-back ends: a payment may still come.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub extras_at: Option<u64>,
+    /// How many looks in a row found a payment into the contract waiting for a block.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub extras_waits: u8,
+    /// When the Bitcoin tip was first seen past the look-back (unix seconds): the look ends
+    /// only once a later look an hour on still sees it there.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub extras_past: Option<u64>,
     /// The other side's help (protocol 3): the buyer's claim (kept by the seller), the
     /// seller's refund (kept by the buyer).
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -402,6 +414,8 @@ pub struct Swap {
 /// How long after the bitcoin lock ends a buyer's wallet still looks for bitcoin left in
 /// the contract (blocks, about two weeks).
 const EXTRAS_LOOK_BLOCKS: u32 = 2_016;
+/// A contract found empty is looked at again this long after (seconds).
+const EXTRAS_EVERY_SECS: u64 = 3600;
 
 /// GNR this wallet locked in a swap that this copy of the wallet has no record of: the
 /// swap was started by the same wallet on another computer (or its record was lost).
@@ -780,6 +794,10 @@ fn btc_away(e: &anyhow::Error) -> String {
     text
 }
 
+fn is_zero(n: &u8) -> bool {
+    *n == 0
+}
+
 fn now() -> u64 {
     krypton_core::now()
 }
@@ -812,6 +830,200 @@ pub fn btc_address(s: &str, n: bitcoin::Network) -> Result<Address> {
         );
     }
     Ok(a)
+}
+
+/// One look at a swap contract for bitcoin to take back, made under the wallet's lock and
+/// carried out without it ([`left_jobs`], [`run_left`], [`apply_left`]).
+pub struct LeftJob {
+    pub id: String,
+    htlc: Htlc,
+    contract: Address,
+    /// The swap's own payment into the contract: never taken back here.
+    funding: OutPoint,
+    dest: bitcoin::ScriptBuf,
+    key: bitcoin::secp256k1::SecretKey,
+}
+
+impl Drop for LeftJob {
+    fn drop(&mut self) {
+        self.key.non_secure_erase();
+    }
+}
+
+impl LeftJob {
+    fn of(w: &Wallet, network: bitcoin::Network, s: &Swap) -> Result<Self> {
+        Ok(Self {
+            id: s.id.clone(),
+            htlc: s.htlc()?,
+            contract: s.htlc_address()?,
+            funding: s.funding()?.outpoint,
+            dest: btc_address(&s.btc_address, network)?.script_pubkey(),
+            key: derive_key(w.swap_seed(), s.index),
+        })
+    }
+}
+
+/// What one look at a contract did.
+#[derive(Clone, Debug, Default)]
+pub struct LeftDone {
+    pub id: String,
+    /// What was sent back, as the swap says it.
+    pub said: Vec<String>,
+    pub sent: bool,
+    /// A payment into the contract waits for a block.
+    pub waiting: bool,
+    pub error: Option<String>,
+}
+
+/// What "Look and send back" did with the swap contracts: what was sent, and what failed.
+#[derive(Clone, Debug, Default)]
+pub struct Left {
+    pub sent: Vec<String>,
+    pub errors: Vec<String>,
+}
+
+impl Left {
+    pub fn of(done: &[LeftDone]) -> Self {
+        Self {
+            sent: done.iter().flat_map(|d| d.said.iter().cloned()).collect(),
+            errors: done
+                .iter()
+                .filter_map(|d| d.error.as_ref().map(|e| format!("swap {}: {e}", d.id)))
+                .collect(),
+        }
+    }
+}
+
+/// One look at the contract of `job`: every confirmed output in it but the swap's own
+/// payment goes back to the swap's refund address by the refund branch.
+fn take_back(chain: &dyn BtcChain, job: &LeftJob) -> LeftDone {
+    let mut d = LeftDone {
+        id: job.id.clone(),
+        ..Default::default()
+    };
+    if let Err(e) = take_back_into(chain, job, &mut d) {
+        d.error = Some(e.to_string());
+    }
+    d
+}
+
+fn take_back_into(chain: &dyn BtcChain, job: &LeftJob, d: &mut LeftDone) -> Result<()> {
+    // Anyone can pay dust to a contract's address: it is read in a bounded number of
+    // requests, and one that cannot be read so is looked at again later.
+    let mut budget = crate::btc::STRANGER_LOOKUPS;
+    let Some(left) = chain.unspent_within(&job.contract, &mut budget)? else {
+        return Ok(());
+    };
+    let mut rate = None;
+    for u in left.iter().filter(|u| u.outpoint != job.funding) {
+        if u.height.is_none() {
+            d.waiting = true;
+            continue;
+        }
+        let r = match rate {
+            Some(r) => r,
+            None => *rate.insert(chain.fee_rate()?),
+        };
+        let f = Funding {
+            outpoint: u.outpoint,
+            value: u.value,
+        };
+        match job.htlc.refund(f, &job.dest, r, &job.key) {
+            // Sent already and waiting for a block, when the broadcast is refused.
+            Ok(tx) => {
+                if let Ok(id) = chain.broadcast(&tx) {
+                    d.sent = true;
+                    d.said.push(format!(
+                        "{} BTC more was in the contract; sent back ({id}).",
+                        u.value.to_btc()
+                    ));
+                }
+            }
+            // Too little to pay its own fee: it stays.
+            Err(crate::SwapError::Dust(_)) => {}
+            Err(e) => return Err(e.into()),
+        }
+    }
+    Ok(())
+}
+
+/// What a look tells the swap, and when it is looked at again: at once after something
+/// was sent (to see it go), sooner while a payment waits for a block (10 minutes, then
+/// longer each time, up to the hour), and an hour on in every other case, an error or
+/// a contract that cannot be read in one go included.
+fn after_look(s: &mut Swap, d: &LeftDone, t: u64) {
+    for m in &d.said {
+        s.say(m.clone());
+    }
+    if let Some(e) = &d.error {
+        s.say(format!("Bitcoin left in the contract: {e}"));
+    }
+    if d.sent {
+        s.extras_at = None;
+        s.extras_waits = 0;
+    } else if d.waiting && d.error.is_none() {
+        let wait = (600u64 << s.extras_waits.min(3)).min(EXTRAS_EVERY_SECS);
+        s.extras_at = Some(t.saturating_sub(EXTRAS_EVERY_SECS - wait));
+        s.extras_waits = s.extras_waits.saturating_add(1);
+    } else {
+        s.extras_at = Some(t);
+        s.extras_waits = 0;
+    }
+}
+
+/// The looks "Look and send back" makes: every ended buyer swap of `w` with its own payment
+/// in the contract and the bitcoin lock over, also one whose look had ended. Made under the
+/// wallet's lock; the swaps whose look cannot be made are returned as done, with why.
+pub fn left_jobs(
+    w: &Wallet,
+    network: bitcoin::Network,
+    btc_tip: u32,
+) -> (Vec<LeftJob>, Vec<LeftDone>) {
+    let (mut jobs, mut failed) = (Vec::new(), Vec::new());
+    for s in load(w).iter().filter(|s| {
+        s.role == Role::BtcSeller
+            && s.gnr_first()
+            && matches!(s.stage, Stage::Done | Stage::Refunded)
+            && s.deposit.is_some()
+            && btc_tip >= s.btc_refund_height.unwrap_or(u32::MAX)
+    }) {
+        match LeftJob::of(w, network, s) {
+            Ok(j) => jobs.push(j),
+            Err(e) => failed.push(LeftDone {
+                id: s.id.clone(),
+                error: Some(e.to_string()),
+                ..Default::default()
+            }),
+        }
+    }
+    (jobs, failed)
+}
+
+/// Carries out `jobs` with the Bitcoin server, without the wallet: one failing does not
+/// stop the others.
+pub fn run_left(chain: &dyn BtcChain, jobs: &[LeftJob]) -> Vec<LeftDone> {
+    jobs.iter().map(|j| take_back(chain, j)).collect()
+}
+
+/// Writes what the looks did into the swaps (under the wallet's lock): what was sent is
+/// always kept. A swap whose look had ended is looked at again by the background round
+/// only if something was sent now.
+pub fn apply_left(w: &mut Wallet, done: &[LeftDone]) -> Result<()> {
+    if done.is_empty() {
+        return Ok(());
+    }
+    let mut swaps = load(w);
+    let t = now();
+    for d in done {
+        if let Some(s) = swaps.iter_mut().find(|s| s.id == d.id) {
+            after_look(s, d, t);
+            if d.sent {
+                s.extras_done = false;
+                s.extras_past = None;
+            }
+        }
+    }
+    save(w, &swaps)
 }
 
 impl Swap {
@@ -1275,6 +1487,9 @@ impl<G: ChainSource> Engine<'_, G> {
             prepaid: fund.is_some(),
             change_to,
             extras_done: false,
+            extras_at: None,
+            extras_waits: 0,
+            extras_past: None,
             peer_help: None,
             btc_refunds: vec![],
             helped: None,
@@ -1510,6 +1725,9 @@ impl<G: ChainSource> Engine<'_, G> {
             prepaid,
             change_to: None,
             extras_done: false,
+            extras_at: None,
+            extras_waits: 0,
+            extras_past: None,
             peer_help: Some(help),
             btc_refunds: vec![],
             helped: None,
@@ -1774,8 +1992,9 @@ impl<G: ChainSource> Engine<'_, G> {
     pub fn step(&mut self, mempool: &[Transaction]) -> Result<Vec<Swap>> {
         self.wallet.learn_secrets(mempool);
         let mut swaps = load(self.wallet);
+        let t = now();
         if swaps.iter().all(|s| {
-            s.stage.finished() && !s.watching() && !self.lock_left(s) && !Self::extras_open(s)
+            s.stage.finished() && !s.watching() && !self.lock_left(s) && !Self::extras_due(s, t)
         }) {
             return Ok(swaps);
         }
@@ -1794,7 +2013,6 @@ impl<G: ChainSource> Engine<'_, G> {
             ))
         });
         let grace = self.timing.server_grace_secs;
-        let t = now();
         let mut changed = false;
         for s in swaps.iter_mut() {
             let before = (s.stage, s.status.clone());
@@ -1863,14 +2081,12 @@ impl<G: ChainSource> Engine<'_, G> {
                 ));
             }
             if s.stage.finished() && !self.lock_left(s) {
-                if Self::extras_open(s)
+                if Self::extras_due(s, t)
                     && let Ok((btc_tip, _)) = tips
                     && btc_tip >= s.btc_refund_height.unwrap_or(u32::MAX)
                 {
                     let ended = before.0;
-                    if let Err(e) = self.refund_extras(s, btc_tip) {
-                        s.say(format!("Bitcoin left in the contract: {e}"));
-                    }
+                    self.refund_extras(s, btc_tip);
                     s.stage = ended;
                     changed = true;
                 }
@@ -2072,50 +2288,73 @@ impl<G: ChainSource> Engine<'_, G> {
             && s.deposit.is_some()
     }
 
-    /// Takes back, once the bitcoin lock has ended, every confirmed output still in the
-    /// contract: a second payment, or one short of the agreed amount, that the swap did not
-    /// use. Marked done once nothing is left (or the look-back has passed).
-    fn refund_extras(&mut self, s: &mut Swap, btc_tip: u32) -> Result<()> {
-        let r = s.btc_refund_height.context("no bitcoin refund height")?;
-        if btc_tip > r.saturating_add(EXTRAS_LOOK_BLOCKS) {
-            s.extras_done = true;
-            return Ok(());
+    /// [`Self::extras_open`], and not found empty within the last hour.
+    fn extras_due(s: &Swap, t: u64) -> bool {
+        Self::extras_open(s)
+            && s.extras_at
+                .is_none_or(|a| a.saturating_add(EXTRAS_EVERY_SECS) <= t)
+    }
+
+    /// Whether a Bitcoin tip past the look-back of `s` can be true: on Bitcoin, no more
+    /// blocks have been made since the swap began than one a minute (they come every ten);
+    /// a test network makes blocks at will.
+    fn tip_believable(&self, s: &Swap, btc_tip: u32, t: u64) -> bool {
+        if self.btc_network != bitcoin::Network::Bitcoin {
+            return true;
         }
-        let htlc = s.htlc()?;
-        // Anyone can pay dust to a contract's address: it is read in a bounded number of
-        // requests, and one that cannot be read so is looked at again later.
-        let mut budget = crate::btc::STRANGER_LOOKUPS;
-        let Some(left) = self.btc.unspent_within(&s.htlc_address()?, &mut budget)? else {
-            return Ok(());
+        let since = u32::try_from(t.saturating_sub(s.created) / 60).unwrap_or(u32::MAX);
+        btc_tip <= s.btc_refund_height.unwrap_or(0).saturating_add(since)
+    }
+
+    /// Takes back, once the bitcoin lock has ended, every confirmed output in the contract
+    /// but the swap's own payment: a second payment, or one short of the agreed amount, that
+    /// the swap did not use, also one paid after the swap's own refund. The swap's own
+    /// payment is never taken here: once the swap is done it is the seller's, also while
+    /// the seller's claim is not in a block. A contract with nothing taken back is looked at
+    /// again an hour later (see [`after_look`]); the look ends once the look-back has passed,
+    /// as two looks an hour apart show.
+    fn refund_extras(&mut self, s: &mut Swap, btc_tip: u32) {
+        let t = now();
+        let Some(r) = s.btc_refund_height else {
+            s.extras_done = true;
+            return;
         };
-        if left.is_empty() {
-            s.extras_done = true;
-            return Ok(());
-        }
-        let dest = btc_address(&s.btc_address, self.btc_network)?.script_pubkey();
-        let key = derive_key(self.wallet.swap_seed(), s.index);
-        let rate = self.btc.fee_rate()?;
-        for u in left.into_iter().filter(|u| u.height.is_some()) {
-            let f = crate::Funding {
-                outpoint: u.outpoint,
-                value: u.value,
-            };
-            match htlc.refund(f, &dest, rate, &key) {
-                // Sent already and waiting for a block, when the broadcast is refused.
-                Ok(tx) => {
-                    if let Ok(id) = self.btc.broadcast(&tx) {
-                        s.say(format!(
-                            "{} BTC more was in the contract; sent back ({id}).",
-                            u.value.to_btc()
-                        ));
+        if btc_tip > r.saturating_add(EXTRAS_LOOK_BLOCKS) {
+            // One server's word is not enough to stop looking for good.
+            if self.tip_believable(s, btc_tip, t) {
+                match s.extras_past {
+                    Some(p) if p.saturating_add(EXTRAS_EVERY_SECS) <= t => {
+                        s.extras_done = true;
+                        return;
                     }
+                    Some(_) => {}
+                    None => s.extras_past = Some(t),
                 }
-                // Too little to pay its own fee: it stays, and is not looked at again.
-                Err(crate::SwapError::Dust(_)) => s.extras_done = true,
-                Err(e) => return Err(e.into()),
             }
+        } else {
+            s.extras_past = None;
         }
-        Ok(())
+        let d = match LeftJob::of(self.wallet, self.btc_network, s) {
+            Ok(job) => take_back(self.btc, &job),
+            Err(e) => LeftDone {
+                id: s.id.clone(),
+                error: Some(e.to_string()),
+                ..Default::default()
+            },
+        };
+        after_look(s, &d, t);
+    }
+
+    /// Takes back now what is left in the contracts of this wallet's ended swaps whose
+    /// bitcoin lock is over ("Look and send back"), as the background round does every hour,
+    /// also of swaps it stopped looking at. It pays only each swap's own refund address,
+    /// and never a swap's own payment. A swap that fails does not stop the others.
+    pub fn refund_left(&mut self) -> Result<Left> {
+        let btc_tip = self.btc.tip()?;
+        let (jobs, mut done) = left_jobs(self.wallet, self.btc_network, btc_tip);
+        done.extend(run_left(self.btc, &jobs));
+        apply_left(self.wallet, &done)?;
+        Ok(Left::of(&done))
     }
 
     /// After the bitcoin refund was sent: the swap is refunded only once a refund of the

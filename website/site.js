@@ -209,6 +209,9 @@
       document.addEventListener("visibilitychange", show);
     },
     // The difficulty of the next block: with the hashrate, the measure of the work itself.
+    // Whether a swap done at time t is old enough that its dollar value, worked out at today's
+    // BTC price (the price of that day is not known here), must say so.
+    old: function (t) { return Date.now() / 1000 - Number(t || 0) > 3600; },
     difficulty: function (info) {
       var d = document.getElementById("sDiff");
       if (d && info && info.difficulty && window.GKCharts) d.textContent = GKCharts.fmtNum(Number(info.difficulty));
@@ -294,11 +297,12 @@
     put("[data-mk-ask-amt]", mk.asks ? Tn(mk.asks, "{n} sell offer", "{n} sell offers") : T("no sell offer yet"));
     var lastAt = function (x) { return (x.claim && x.claim.time) || x.at || 0; };
     var last = (gk.mkRecent || []).slice().sort(function (a, b) { return lastAt(b) - lastAt(a); })[0];
-    var lp = last ? Number(last.price) || 0 : mk.last_price;
-    put("[data-mk-last-full]", lp ? sat(lp) + dollars(lp) : T("no swap yet"));
+    var lp = last ? Number(last.price) || 0 : mk.last_price, lu = GKValue.market(lp, btc);
+    put("[data-mk-last-full]", lp ? (lu != null ? GKValue.usd(lu) : sat(lp)) : T("no swap yet"));
     if (last) {
-      var sv = (Number(last.sats) || 0) / 1e8, uv = btc ? sv * btc : null;
-      put("[data-mk-last-amt]", T("{gnr} GNR for {btc} BTC", { gnr: GKI18N.num((Number(last.gnr) || 0) / 1e8, { maximumFractionDigits: 2 }), btc: GKI18N.num(sv, { maximumFractionDigits: 8 }) }) + (uv != null ? " ≈ " + GKValue.usd(uv) : ""));
+      var sv = (Number(last.sats) || 0) / 1e8;
+      put("[data-mk-last-amt]", (lu != null ? sat(lp) + " · " : "") + T("{gnr} GNR for {btc} BTC", { gnr: GKI18N.num((Number(last.gnr) || 0) / 1e8, { maximumFractionDigits: 2 }), btc: GKI18N.num(sv, { maximumFractionDigits: 8 }) }) +
+        (lu != null && gk.old(lastAt(last)) ? " · " + T("in dollars at today's BTC price") : ""));
     } else put("[data-mk-last-amt]", "");
     put("[data-mk-swaps]", T("{done} done · {running} in progress", { done: GKI18N.num(mk.trades || 0), running: GKI18N.num(mk.pending || 0) }));
     put("[data-mk-usd]", usd != null ? GKValue.usd(usd) : mk.price ? sat(mk.price) : T("no swaps yet"));
@@ -338,9 +342,14 @@
       range = [Math.max(0, lo - pad), hi + pad];
     }
     var note = T("reported; its bitcoin was not found");
-    var series = all.map(function (x) { var grey = ok.length > 0 && x.verified !== true; return { t: at(x), v: Number(x.price) || 0, h: x.claim ? x.claim.height : null, soft: grey, note: grey ? note : undefined }; });
-    var opts = { kind: "area", straight: true, points: true, zero: false, range: range, ordinal: series.length <= 40, height: 190, label: T("Price per GNR of every completed swap"),
-      fmt: function (v, axis) { var u = GKValue.market(v, btc); return axis ? GKCharts.fmtNum(v) + " sat" : GKValue.btc(v) + (u != null ? " · ≈ " + GKValue.usd(u) : ""); } };
+    // In dollars at today's BTC price when it is known (the same curve, scaled), with the
+    // price in bitcoin in the tip.
+    var k = btc > 0 ? btc / 1e8 : 1;
+    if (range) range = [range[0] * k, range[1] * k];
+    var series = all.map(function (x) { var grey = ok.length > 0 && x.verified !== true; return { t: at(x), v: (Number(x.price) || 0) * k, h: x.claim ? x.claim.height : null, soft: grey, note: grey ? note : undefined }; });
+    var opts = { kind: "area", straight: true, points: true, zero: false, range: range, ordinal: series.length <= 40, height: 190,
+      label: btc > 0 ? T("Price per GNR of every completed swap, in dollars at today's BTC price") : T("Price per GNR of every completed swap"),
+      fmt: function (v, axis) { return btc > 0 ? (axis ? GKValue.usd(v) : GKValue.usd(v) + " · " + GKValue.btc(v / k)) : axis ? GKCharts.fmtNum(v) + " sat" : GKValue.btc(v); } };
     if (homePriceChart) homePriceChart.update(series, opts); else homePriceChart = GKCharts.chart(host, series, opts);
   };
   // Home: the latest completed swaps, each with its proof on the Genoryn chain.
@@ -374,7 +383,7 @@
       return "<li class=\"hs-row\">" +
         "<span class=\"hs-pair\"><span class=\"hs-c\">" + GKValue.coin("gnr") + "<b>" + e(gnr(Number(x.gnr) || 0)) + "</b><em>GNR</em></span>" +
         "<i aria-hidden=\"true\">⇄</i><span class=\"hs-c\">" + GKValue.coin("btc") + "<b>" + e(btc(Number(x.sats) || 0)) + "</b><em>BTC</em></span></span>" +
-        "<span class=\"hs-px\"><b>" + e(GKValue.btc(p)) + "</b>" + (u != null ? "<em>≈ " + e(GKValue.usd(u)) + "</em>" : "") + "</span>" +
+        "<span class=\"hs-px\"><b>" + e(u != null ? GKValue.usd(u) : GKValue.btc(p)) + "</b>" + (u != null ? "<em>" + e(GKValue.btc(p)) + "</em>" : "") + "</span>" +
         "<span class=\"hs-when\">" + e(T("{t} ago", { t: ago(Math.max(0, now - at(x))) })) + "</span>" +
         (c ? "<a class=\"hs-proof\" href=\"" + explorer + "#/tx/" + encodeURIComponent(String(c.txid || "")) + "\">" + e(T("Block #{h}", { h: GKI18N.num(Number(c.height) || 0) })) + " ↗</a>"
            : "<span class=\"hs-proof wait\">" + e(T("Reported")) + "</span>") +

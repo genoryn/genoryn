@@ -118,6 +118,35 @@ td.amt{font-family:var(--font-mono);font-variant-numeric:tabular-nums}.amt-in{co
 @media (max-width:640px){.ov-kpis{grid-template-columns:1fr 1fr}.ov-grid{grid-template-columns:1fr}.ov-grid .wide{grid-column:auto}}
 @media (prefers-reduced-motion:reduce){.ov,.blk,.ov-kpi{transition:none}.blk{transform:none}.blk.new{animation:none}}
 .chip-btn{cursor:pointer;font:inherit;font-size:12px}.chip-btn .ic{width:14px;height:14px}.chip-btn b{color:var(--text-primary);font-weight:600;max-width:160px;overflow:hidden;text-overflow:ellipsis}
+.rf-top,.rf-list,.rf-check{margin-bottom:18px}
+.rf-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.rf-k{min-width:0;padding:14px 16px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--bg-inset);display:flex;flex-direction:column;gap:4px}
+.rf-k span{display:flex;align-items:center;gap:7px;color:var(--text-secondary);font-size:12.5px}.rf-k span .ic,.rf-k span .coin{width:15px;height:15px}
+.rf-k b{font:500 clamp(17px,2vw,22px)/1.15 var(--font-mono);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.rf-k em{font-style:normal;color:var(--text-tertiary);font-size:12px;min-height:1em}
+.rf-addr{display:flex;align-items:center;gap:14px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.rf-addr>div:first-child{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.rf-addr span{font-size:12.5px}.rf-addr b{font-size:13.5px;font-weight:400;overflow-wrap:anywhere}.rf-addr em{font-style:normal;font-size:12px}
+.rf-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.rf-seg{margin:12px 0 4px}
+.rf-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 14px;align-items:start;padding:14px 4px;border-bottom:1px solid var(--line)}
+.rf-row:last-child{border-bottom:0}
+.rf-ic{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--line-strong);color:var(--text-primary);background:var(--bg-inset);font:600 14px var(--font-sans)}.rf-ic .ic{width:16px;height:16px}
+.rf-ic.dim{color:var(--text-tertiary);border-color:var(--line)}
+.rf-main{min-width:0}.rf-main>b{font:600 14.5px var(--font-sans);margin-right:6px}
+.rf-sub{margin-top:4px;color:var(--text-secondary);font-size:13.5px;line-height:1.5;overflow-wrap:anywhere}
+.rf-meta{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font:400 12px var(--font-mono);color:var(--text-tertiary)}.rf-meta a{color:var(--text-secondary)}
+.rf-amt{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:8px}.rf-amt b{font:500 15px var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rf-amt .btn{min-height:32px;padding:4px 12px;font-size:12.5px}
+.rf-more{grid-column:2/-1}.rf-more summary{cursor:pointer;font-size:12.5px;color:var(--text-secondary)}.rf-more .row{font-size:13px}.rf-more .row b{font-size:12.5px;max-width:70%}
+.rf-proof{margin:10px 0 0;padding:12px 14px;max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--bg-inset);font:400 12px/1.55 var(--font-mono);white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text-primary)}
+.rf-incl{margin:10px 0 0;padding-left:18px;color:var(--text-secondary);font-size:13px;line-height:1.55}
+#rfIn{min-height:110px}
+.rf-verdict{display:flex;align-items:flex-start;gap:12px;margin-top:14px;padding:14px 16px;border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--bg-inset)}.rf-verdict b{display:block;font:600 15px var(--font-sans)}.rf-verdict span{font-size:13px;color:var(--text-secondary)}
+.rf-verdict.rf-ok{border-color:var(--status-success-line)}.rf-verdict.rf-bad{border-color:var(--status-error-line,var(--status-warning-line));border-width:2px}
+.rf-checks{list-style:none;margin:10px 0 0;padding:0}.rf-checks li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.5;color:var(--text-secondary);overflow-wrap:anywhere}
+.rf-checks li i{font-style:normal;font-weight:700;color:var(--text-primary);text-align:center}.rf-checks li.rf-bad{color:var(--text-primary);font-weight:600}.rf-checks li.rf-bad i{color:var(--status-error,var(--text-primary))}
+.rf-tbl{margin-top:10px;overflow-x:auto}.rf-tbl td{font-size:13px;overflow-wrap:anywhere}.rf-tbl td.amt{white-space:nowrap}
+@media (max-width:760px){.rf-kpis{grid-template-columns:1fr}.rf-addr{flex-direction:column;align-items:stretch}}
+@media (max-width:560px){.rf-row{grid-template-columns:auto minmax(0,1fr)}.rf-amt{grid-column:2;flex-direction:row;align-items:center;justify-content:space-between;text-align:left}.rf-more{grid-column:1/-1}}
 .swsteps{margin:0 0 12px;padding-left:20px;color:var(--text-secondary);font-size:13.5px;line-height:1.55}.swsteps li{margin:6px 0}.swsteps b{color:var(--text-primary)}
 .swbtn,.bdpub{margin-top:14px}.bd-kpis{grid-template-columns:repeat(4,1fr);margin:0 0 18px}
 .bd-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:18px;align-items:start}
@@ -709,13 +738,12 @@ header{padding:14px 30px}
 .sec-w{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--bg-inset)}.sec-wi .coin{width:22px;height:22px}.sec-wn{flex:1;min-width:0}.sec-wn b{display:block;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sec-wn em{display:block;font-style:normal;font-size:12px;color:var(--text-tertiary)}
 .btn-danger-soft{height:34px;padding:0 14px;font-size:12.5px;color:var(--status-error,#f87171);border-color:color-mix(in srgb,var(--status-error,#f87171) 45%,transparent)}.btn-danger-soft:hover{background:color-mix(in srgb,var(--status-error,#f87171) 12%,transparent)}.btn-danger-soft .ic{width:14px;height:14px}
 .menu button.danger{color:var(--status-error,#f87171)}
-/* Trade: Swap, Market, Publish an offer and Your swaps under one heading (1.0.52) */
-.rail-group{display:contents}.rail-gh{display:none}
-@media (min-width:1080px){
-  #app>nav.tabs .rail-group{display:flex;flex-direction:column;gap:2px;margin:6px 0;padding:6px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-  #app>nav.tabs .rail-gh{display:flex;align-items:center;gap:10px;padding:6px 14px 4px;font:600 11.5px var(--font-sans);letter-spacing:.1em;text-transform:uppercase;color:var(--text-tertiary)}.rail-gh .ic{width:15px;height:15px}
-  #app>nav.tabs .rail-sub{min-height:40px;padding:8px 12px 8px 24px;font-size:14px;white-space:normal;text-align:left;line-height:1.25}#app>nav.tabs .rail-sub .ic{width:16px;height:16px}
-}
+/* The sections, sorted under headings (1.0.68): a sidebar on wide windows, a menu that opens
+   on narrow ones. A heading folds its group away. */
+.rail-menu{display:none}
+.rail-list{display:contents}
+.rail-group,.rail-end{display:contents}
+.rail-gh{display:none}
 .tbar{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) auto;gap:0;align-items:stretch;padding:0;margin-bottom:18px;border-radius:var(--radius-lg);overflow:hidden}
 .tb-c{display:flex;align-items:center;gap:14px;padding:16px 22px;min-width:0}.tb-c+.tb-c{border-left:1px solid var(--line)}
 .tb-c>.coin{width:38px;height:38px;flex:none}.tb-c div{min-width:0}
@@ -1208,6 +1236,69 @@ button.recv-qr:active{transform:scale(.985)}
 .nd-legend .lg-link{width:16px;height:1px;border-radius:0;background:rgba(255,255,255,.5)}
 @media (max-width:640px){.nd-over{max-width:calc(100% - 32px);border-radius:14px}.nd-legend{left:16px;right:16px;bottom:52px;justify-content:center}}
 .sec-bak input[type=file]::file-selector-button{margin-right:10px;padding:6px 12px;border:1px solid var(--line-strong);border-radius:var(--radius-xs);background:var(--bg-raised);color:var(--text-primary);font:600 12.5px var(--font-sans);cursor:pointer}
+/* Privacy Center and Developer Center */
+.pv-hero,.dv-hero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px 26px;align-items:center;padding:22px 24px;margin-bottom:16px}
+.pv-ring{position:relative;width:96px;height:96px}
+.pv-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.pv-ring circle{fill:none;stroke-width:5}.pv-ring .t{stroke:var(--line-strong)}
+.pv-ring .v{stroke:var(--text-primary);stroke-linecap:round;transition:stroke-dashoffset .8s cubic-bezier(.2,.7,.2,1)}
+.pv-ring b{position:absolute;inset:0;display:grid;place-items:center;font:700 26px/1 var(--font-display);letter-spacing:-.03em}
+.dv-mark{display:grid;place-items:center;width:72px;height:72px;border-radius:18px;border:1px solid var(--line-strong);background:var(--bg-inset)}
+.dv-mark .ic{width:30px;height:30px}
+.pv-hero h3,.dv-hero h3{margin:0 0 6px;font:700 20px/1.25 var(--font-display)}
+.pv-hero p,.dv-hero p{margin:0;font-size:13.5px;line-height:1.55;color:var(--text-secondary)}
+.pv-acts,.dv-acts{display:flex;flex-direction:column;gap:8px;min-width:0}
+.pv-acts .btn,.dv-acts .btn{justify-content:center;white-space:nowrap}
+.pv-grid,.dv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(330px,30%)),1fr));gap:16px;align-items:start}
+.pv-grid .wide,.dv-grid .wide{grid-column:1/-1}
+.pv-rows{display:flex;flex-direction:column}
+.pv-row{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+.pv-row:first-child{border-top:0;padding-top:2px}
+.pv-dot{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line-strong);color:var(--text-secondary);font:700 11px/1 var(--font-sans)}
+.pv-row.good .pv-dot{border-color:var(--status-success-line);color:var(--status-success)}
+.pv-row.risk .pv-dot{border-color:var(--status-error);color:var(--status-error)}
+[data-theme="light"] .pv-row.good .pv-dot{color:#0b7a4b}[data-theme="light"] .pv-row.risk .pv-dot{color:#b3261e}
+.pv-row b{display:block;font:600 13.5px/1.35 var(--font-sans);color:var(--text-primary)}
+.pv-row p{margin:3px 0 0;font-size:12.5px;line-height:1.5;color:var(--text-secondary);overflow-wrap:anywhere}
+.pv-row .pv-do{margin-top:6px;color:var(--text-primary)}
+.pv-do em{font-style:normal;font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text-tertiary);margin-right:6px}
+.pv-leaks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 24px}
+.pv-leaks .pv-row:first-child{border-top:1px solid var(--line);padding-top:11px}
+.pv-test{margin-top:12px;padding:11px 13px;border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--bg-inset);font-size:12.5px;line-height:1.55;color:var(--text-secondary)}
+.pv-test:empty{display:none}.pv-test b{color:var(--text-primary)}
+.pv-set{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
+.pv-set>div{display:flex;flex-direction:column;padding:13px 14px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg-inset);min-width:0}
+.pv-set b{display:block;font:600 13.5px/1.35 var(--font-sans)}
+.pv-set p{margin:3px 0 10px;font-size:12px;line-height:1.5;color:var(--text-secondary)}
+.pv-set input{margin:0 0 8px;width:100%}
+.pv-set .mcheck{margin:auto 0 0}.pv-set .mcheck input{width:auto;margin:2px 0 0}
+.pv-set .row-flex{margin-top:auto}
+.pv-set .btn{min-height:32px}
+.dv-st{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:10px}
+.dv-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border:1px solid var(--line-strong);border-radius:99px;font:600 12px var(--font-mono);color:var(--text-primary);background:var(--bg-inset);max-width:100%;overflow-wrap:anywhere}
+.dv-chip .nd-dot{width:8px;height:8px}
+.dv-pre{margin:10px 0 0;padding:12px 14px;max-height:380px;overflow:auto;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--bg-field);font:12px/1.55 var(--font-mono);color:var(--text-primary);white-space:pre-wrap;overflow-wrap:anywhere}
+.dv-pre:empty{display:none}
+.dv-try-in{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr) auto;gap:8px;align-items:center}
+.dv-try-in select,.dv-try-in input{margin:0;min-width:0}
+.dv-meta{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font:12px var(--font-mono);color:var(--text-secondary)}
+.dv-tbl{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}
+.dv-tbl td{padding:7px 6px;border-top:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere;color:var(--text-secondary)}
+.dv-tbl td:first-child{width:56px;font:600 11px var(--font-mono);color:var(--text-tertiary)}
+.dv-tbl td:nth-child(2){width:44%}
+.dv-tbl code{font:12px var(--font-mono);color:var(--text-primary)}
+.dv-tbl tr[data-p]{cursor:pointer}.dv-tbl tr[data-p]:hover td{background:var(--bg-inset)}
+.dv-code{position:relative}
+.dv-code .dv-pre{padding-right:74px}
+.dv-code .btn{position:absolute;right:8px;top:8px;min-height:26px;padding:2px 10px;font-size:12px}
+.dv-card h3{margin:16px 0 4px;font:600 13px var(--font-sans);color:var(--text-primary)}
+.dv-card p{font-size:12.5px;line-height:1.55;color:var(--text-secondary);margin:4px 0 0}
+.dv-tool+.dv-tool{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.dv-tool b{display:block;font:600 13.5px var(--font-sans);margin-bottom:6px}
+.dv-tool textarea,.dv-tool input{margin:0 0 8px;width:100%}
+.dv-res{margin-top:8px;font-size:12.5px;line-height:1.5;color:var(--text-secondary)}.dv-res:empty{display:none}.dv-res b{color:var(--text-primary)}
+@media (max-width:860px){.pv-hero,.dv-hero{grid-template-columns:auto minmax(0,1fr)}.pv-acts,.dv-acts{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}.pv-acts .btn,.dv-acts .btn{flex:1 1 160px}}
+@media (max-width:560px){.pv-hero,.dv-hero{grid-template-columns:minmax(0,1fr);padding:18px}.pv-ring{width:80px;height:80px}.dv-mark{width:56px;height:56px}.dv-try-in{grid-template-columns:minmax(0,1fr)}.dv-tbl td:nth-child(2){width:50%}}
 /* On its way */
 .way-dot{display:inline-block;flex:none;width:7px;height:7px;border-radius:50%;background:var(--text-primary);margin-right:7px;vertical-align:1px;animation:wayPulse 2.2s ease-out infinite}
 @keyframes wayPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--text-primary) 40%,transparent)}100%{box-shadow:0 0 0 7px transparent}}
@@ -1503,6 +1594,122 @@ html.sect #splash{transition:opacity .16s ease,visibility .16s}
 .ctx-menu button{display:flex;align-items:center;gap:9px;width:100%;background:none;border:0;text-align:left;padding:9px 10px;border-radius:8px;color:var(--text-primary);font:500 13.5px var(--font-sans);cursor:pointer}
 .ctx-menu button:hover,.ctx-menu button:focus-visible{background:var(--bg-inset);outline:none}
 .ctx-menu .ic{width:16px;height:16px;flex:none;opacity:.8}
+/* ---- 1.0.68: the menu under headings ---- */
+.rail-cv{flex:none;width:6px;height:6px;margin:0 3px 2px 0;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);transition:transform .15s}
+.rail-gh[aria-expanded="false"] .rail-cv{transform:rotate(-45deg);margin-bottom:0}
+@media (min-width:1080px){
+  #app>nav.tabs .rail-menu{display:none}
+  #app>nav.tabs .rail-group,#app>nav.tabs .rail-end{display:flex;flex-direction:column;gap:1px;margin:0;padding:6px 0;border:0;border-top:1px solid var(--line)}
+  #app>nav.tabs .rail-group:first-child{border-top:0;padding-top:0}
+  #app>nav.tabs .rail-gh{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:24px;margin:0;padding:4px 10px;border:0;border-radius:6px;background:none;box-shadow:none;font:500 11px/1.2 var(--font-sans);letter-spacing:.06em;text-transform:uppercase;color:var(--text-tertiary);cursor:pointer}
+  #app>nav.tabs .rail-gh:hover,#app>nav.tabs .rail-gh:focus-visible{color:var(--text-secondary);background:none}
+  #app>nav.tabs .rail-sub{min-height:32px;padding:5px 10px;font-size:13.5px}
+  #app>nav.tabs .rail-group.shut .rail:not(.on){display:none}
+}
+@media (min-width:1080px) and (max-height:980px){
+  #app>nav.tabs .rail,#app>nav.tabs .rail-sub{min-height:29px;padding-top:4px;padding-bottom:4px}
+  #app>nav.tabs .rail-group,#app>nav.tabs .rail-end{padding:4px 0}
+}
+@media (max-width:1079px){
+  #app>nav.tabs{display:block;padding:4px;overflow:visible}
+  #app>nav.tabs .rail-menu{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:6px 12px;color:var(--text-primary);white-space:nowrap}
+  #app>nav.tabs .rail-menu .ic{width:18px;height:18px;opacity:1}
+  .rail-menu-t{display:flex;flex-direction:column;align-items:flex-start;min-width:0;line-height:1.2}
+  .rail-menu-t em{font-style:normal;font-size:11px;font-weight:500;color:var(--text-tertiary)}
+  .rail-menu-t b{font:600 14.5px var(--font-sans);color:var(--text-primary);max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .rail-menu .caret{margin-left:auto;color:var(--text-secondary);transition:transform .2s}
+  nav.tabs.open .rail-menu .caret{transform:rotate(180deg)}
+  #app>nav.tabs .rail-list{display:none}
+  #app>nav.tabs.open .rail-list{display:block;margin:4px 0 0;padding:6px 2px 2px;border-top:1px solid var(--line);column-width:250px;column-gap:14px}
+  #app>nav.tabs .rail-group,#app>nav.tabs .rail-end{display:block;break-inside:avoid;padding:2px 0 6px}
+  #app>nav.tabs .rail-gh{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:40px;margin:0;padding:8px 12px;border:0;background:none;font:600 11.5px var(--font-sans);letter-spacing:.06em;text-transform:uppercase;color:var(--text-tertiary)}
+  #app>nav.tabs .rail-list .rail{display:flex;width:100%;min-height:44px;padding:8px 12px 8px 14px;font-size:14.5px;white-space:normal;text-align:left}
+  #app>nav.tabs .rail-group.nshut .rail{display:none}
+  #app>nav.tabs .rail-end{border-top:1px solid var(--line);padding-top:6px}
+}
+#tab-vaults>.vt{margin-top:0}
+/* ---- 1.0.68: Contacts ---- */
+.ct-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}.ct-head h2{margin:0}.ct-head h2 em{font-style:normal;font-weight:400}
+.ct-acts{display:flex;gap:8px;flex-wrap:wrap}.ct-acts .btn{display:inline-flex;align-items:center;gap:6px}.ct-acts .btn .ic{width:15px;height:15px}
+#ctQ{width:100%;margin:0 0 10px}
+.ct-list{display:grid;gap:0}
+.ct-row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 4px;border-top:1px solid var(--line)}
+.ct-row:first-child{border-top:0}
+.ct-av{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;flex:none;background:var(--bg-raised);border:1px solid var(--line-strong);font:600 15px var(--font-display);color:var(--text-primary)}
+.ct-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ct-t b{font:600 14.5px var(--font-sans);overflow-wrap:anywhere}
+.ct-t span{font-size:12px;color:var(--text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ct-t em{font-style:normal;font-size:12.5px;color:var(--text-tertiary);overflow-wrap:anywhere;white-space:pre-line}
+.ct-kind{font-style:normal;font-family:var(--font-sans);font-size:10.5px;margin-left:8px;padding:1px 7px;border:1px solid var(--line);border-radius:99px;color:var(--text-tertiary)}
+.ct-x{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.ct-x .btn{min-height:32px;padding:4px 12px;font-size:12.5px;display:inline-flex;align-items:center;gap:6px}.ct-x .btn .ic{width:14px;height:14px}
+.ct-none{margin:12px 4px}
+@media (max-width:760px){.ct-row{grid-template-columns:36px minmax(0,1fr)}.ct-x{grid-column:1/-1;justify-content:flex-start}.ct-x .btn{flex:1 1 auto;justify-content:center}}
+.ct-pickbtn{display:inline-flex;align-items:center;gap:5px;margin-left:auto;padding:0 4px;font-size:12.5px}.ct-pickbtn .ic{width:14px;height:14px}
+.lbl-h:has(.ct-pickbtn) .info-btn{margin-left:6px}
+.ct-to{position:relative}
+.ct-sug{position:absolute;left:0;right:0;top:calc(100% - 4px);z-index:30;display:grid;gap:2px;padding:4px;border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--bg-pop,var(--bg-solid));box-shadow:var(--shadow-pop,0 12px 30px rgba(0,0,0,.35))}
+.ct-pk{display:flex;align-items:center;gap:10px;width:100%;padding:7px 9px;border:0;border-radius:8px;background:none;color:var(--text-primary);text-align:left;cursor:pointer;min-width:0}
+.ct-pk:hover,.ct-pk.on{background:var(--bg-inset)}
+.ct-pk .ct-av{width:30px;height:30px;font-size:13px}
+.ct-pks{display:grid;gap:2px;max-height:min(52vh,420px);overflow:auto;margin-top:10px}
+.ct-who{display:flex;align-items:center;gap:6px;margin:6px 0 0;font-size:12.5px;color:var(--text-secondary)}.ct-who .ic{width:14px;height:14px}
+.hd-ct{display:flex;align-items:center;gap:6px}.hd-ct .ic,.hd-ctbtn .ic{width:14px;height:14px}
+.hd-ctbtn{margin-top:10px;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 12px;font-size:12.5px}
+/* ---- 1.0.68: Talks, one live chat in messenger style ---- */
+.tkw-chat{height:min(76vh,860px);min-height:440px}
+.tkw-scroll{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+.tkw-list{flex:1;min-height:0;overflow-x:hidden;overflow-y:auto;padding:14px 16px 12px;gap:0;overscroll-behavior:contain;scrollbar-gutter:stable}
+.tkw-on{position:absolute;top:10px;right:16px;z-index:3;display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg-solid) 82%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-size:11.5px;pointer-events:none}
+.tkw-on.hidden{display:none}
+.tkw-day{display:flex;align-items:center;gap:10px;align-self:stretch;margin:16px 0 4px;padding:0;font-size:11px;color:var(--text-tertiary)}
+.tkw-day::before,.tkw-day::after{content:"";flex:1;height:1px;background:var(--line)}
+.tkw-day span{padding:2px 10px;border:1px solid var(--line);border-radius:99px;white-space:nowrap}
+.tkw-day:first-child{margin-top:4px}
+.tkm{grid-template-columns:36px minmax(0,1fr);column-gap:10px;padding:3px 8px;margin:10px -8px 0;border-radius:10px;position:relative;transition:background .12s}
+.tkm.cont{margin-top:0;padding-top:1px}
+.tkm:hover{background:color-mix(in srgb,var(--text-primary) 4%,transparent)}
+.tkm-av{width:36px;height:36px;font-size:12.5px}
+.tkm-c{min-width:0}
+.tkm-t{font:500 10px/22px var(--font-mono);color:var(--text-tertiary);text-align:right;opacity:0;transition:opacity .12s;white-space:nowrap;overflow:hidden}
+.tkm:hover .tkm-t{opacity:1}
+.tkm-h{gap:8px;margin-bottom:1px}.tkm-h b{font-size:13.5px}.tkm-h small{font-size:11px;color:var(--text-tertiary);font-variant-numeric:tabular-nums}
+.tkm-b{font-size:14px;line-height:1.5}
+.tkm-b.fold{max-height:12em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
+.tkm-more{display:inline-block;margin:2px 0 0;padding:0;font-size:12px}
+.tkm-q{margin:1px 0 3px}
+.tkm-tools{position:absolute;top:-12px;right:8px;z-index:2;display:none;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--bg-solid);box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.tkm:hover .tkm-tools,.tkm:focus-within .tkm-tools{display:flex}.tkm-tools .btn{min-height:24px;padding:2px 9px;font-size:11.5px;border:0}
+.tkw-jump{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:3;display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:99px;border:0;background:var(--text-primary);color:var(--bg-solid);font:600 12.5px var(--font-sans);box-shadow:0 8px 24px rgba(0,0,0,.28);cursor:pointer;animation:fadeUp .25s ease}
+.tkw-jump.hidden{display:none}
+.tkw-form{padding:10px 14px 8px;gap:6px}
+.tkw-compose{display:flex;align-items:flex-end;gap:8px;padding:5px 5px 5px 12px;border:1px solid var(--line-strong);border-radius:14px;background:var(--bg-inset);transition:border-color .15s}
+.tkw-compose:focus-within{border-color:var(--text-secondary)}
+.tkw-form .tkw-compose textarea{flex:1;min-width:0;height:34px;min-height:34px;max-height:180px;margin:0;padding:7px 0;border:0;border-radius:0;background:none;box-shadow:none;outline:none;resize:none;font:400 14px/1.45 var(--font-sans);overflow-y:auto}
+.tkw-form .tkw-compose textarea:focus,.tkw-form .tkw-compose textarea:focus-visible{box-shadow:none!important;outline:none}
+.tkw-send{flex:none;width:38px;height:38px;min-height:38px;padding:0;border-radius:10px;display:grid;place-items:center}.tkw-send .ic{width:16px;height:16px;margin:0}
+.tkw-row{min-height:18px;font-size:12px;gap:8px}.tkw-row #tkAs{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40%}
+.tkw-count{margin-left:auto;font:500 11.5px var(--font-mono);color:var(--text-tertiary);white-space:nowrap}.tkw-count.over{color:var(--status-error,#e5484d)}.tkw-count.hidden{display:none}
+@media (max-width:640px){.tkw-chat{height:calc(100vh - 210px);min-height:420px}.tkw-list{padding:12px 10px 10px}.tkm{grid-template-columns:30px minmax(0,1fr);column-gap:8px}.tkm-av{width:30px;height:30px;font-size:11px}.tkw-form{padding:8px 10px}.tkw-form .tkw-compose textarea{max-height:120px}}
+/* A proof card in the chat */
+.pc{margin:4px 0 2px;padding:12px 14px;border:1px solid var(--line-strong);border-radius:12px;background:var(--bg-inset);max-width:620px;display:grid;gap:8px}
+.pc-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pc-badge{display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--text-primary);color:var(--bg-solid);font:700 13px var(--font-sans)}
+.pc-k{font:600 13.5px var(--font-sans)}
+.pc-amt{margin-left:auto;font:600 13.5px var(--font-mono);overflow-wrap:anywhere}
+.pc-note{margin:0;font-size:13.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.pc-chk{margin:0;font-size:12.5px;line-height:1.45;color:var(--text-secondary)}.pc-chk.no{color:var(--status-error,#e5484d);font-weight:600}
+[data-theme="light"] .pc-chk.no{color:#b3261e}
+.pc-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:0 14px}
+.pc-rows.shut .pc-r:nth-child(n+5){display:none}
+.pc .tkm-more{justify-self:start;margin:0}
+@media (max-width:700px){.thp-acts{width:100%}.thp-acts .btn{flex:1;justify-content:center}}
+.pc-r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);min-width:0}
+.pc-l{grid-column:1/-1;font-size:11px;color:var(--text-tertiary)}
+.pc-v{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.pc-x{display:flex;gap:4px}.pc-x .btn{min-height:24px;padding:2px 8px;font-size:11.5px}
+.pc-who{margin:0;font-size:11.5px;line-height:1.5;color:var(--text-secondary)}.pc-who span{color:var(--text-tertiary)}
+.pc-pre{margin:8px 0 10px;padding:10px 12px;max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--bg-inset);font:12px/1.55 var(--font-mono);white-space:pre-wrap;word-break:break-all}
+.thp-acts{display:flex;gap:6px;flex-wrap:wrap;flex:none}
 </style>
 </head>
 <body>
@@ -1536,6 +1743,10 @@ html.sect #splash{transition:opacity .16s ease,visibility .16s}
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 14.5a7.8 7.8 0 1 1-1.9-8.1l2.9 2.7"/><path d="M20.5 4.6v4.6h-4.6"/></symbol>
   <symbol id="i-wallets" viewBox="0 0 24 24"><rect x="3.5" y="8" width="17" height="12" rx="2.2"/><path d="M6 8V6.6A1.6 1.6 0 0 1 7.6 5h8.8A1.6 1.6 0 0 1 18 6.6V8"/><path d="M8.5 5V4M15.5 5V4"/><circle cx="16.5" cy="14" r="1.2"/></symbol>
+  <symbol id="i-contacts" viewBox="0 0 24 24"><rect x="4.5" y="3.5" width="15" height="17" rx="2.2"/><circle cx="12" cy="10" r="2.6"/><path d="M7.8 17a4.4 4.4 0 0 1 8.4 0"/><path d="M2.8 8h1.7M2.8 12h1.7M2.8 16h1.7"/></symbol>
+  <symbol id="i-refund" viewBox="0 0 24 24"><path d="M9 6.5 4.5 11 9 15.5"/><path d="M4.5 11h10a5 5 0 0 1 0 10H11"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-vault" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M12 8.5V10M12 14v1.5M8.5 12H10M14 12h1.5M6 19.5V21M18 19.5V21"/></symbol>
 </svg>
 <header class="float">
   <div class="brand"><img src="/assets/genoryn-mark-dark.svg" alt="Genoryn"><h1>Genoryn Krypton <small>wallet</small></h1></div>
@@ -1604,25 +1815,47 @@ html.sect #splash{transition:opacity .16s ease,visibility .16s}
 
   <section id="app" class="hidden">
     <nav class="tabs glass" aria-label="Wallet sections">
-      <button class="rail on" data-tab="wallet"><svg class="ic" aria-hidden="true"><use href="#i-wallet"/></svg><span>Wallet</span></button>
-      <button class="rail" data-tab="history"><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg><span>History</span></button>
-      <div class="rail-group" role="group" aria-labelledby="railTradeH"><span class="rail-gh" id="railTradeH"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg><span>Trade</span></span>
-        <button class="rail rail-sub" data-tab="swap"><svg class="ic" aria-hidden="true"><use href="#i-mining"/></svg><span>Swap</span></button>
-        <button class="rail rail-sub" data-tab="market"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><span>Market</span></button>
+      <button type="button" class="rail-menu" id="railMenu" aria-expanded="false" aria-controls="railList"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg><span class="rail-menu-t"><em>Menu</em><b id="railCur">Home</b></span><span class="caret" aria-hidden="true">▾</span></button>
+      <div class="rail-list" id="railList">
+      <div class="rail-group" role="group" aria-labelledby="railGWallet" data-g="wallet"><button type="button" class="rail-gh" id="railGWallet" aria-expanded="true"><span>Wallet</span><i class="rail-cv" aria-hidden="true"></i></button>
+        <button class="rail rail-sub on" data-tab="wallet"><svg class="ic" aria-hidden="true"><use href="#i-wallet"/></svg><span>Home</span></button>
+        <button class="rail rail-sub" data-tab="history"><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg><span>History</span></button>
+        <button class="rail rail-sub" data-tab="contacts"><svg class="ic" aria-hidden="true"><use href="#i-contacts"/></svg><span>Contacts</span></button>
+      </div>
+      <div class="rail-group" role="group" aria-labelledby="railGEx" data-g="exchange"><button type="button" class="rail-gh" id="railGEx" aria-expanded="true"><span>Exchange</span><i class="rail-cv" aria-hidden="true"></i></button>
+        <button class="rail rail-sub" data-tab="market"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><span>Exchange</span></button>
+        <button class="rail rail-sub" data-tab="swap"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg><span>Swap</span></button>
         <button class="rail rail-sub" data-tab="publish"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg><span>Publish an offer</span></button>
         <button class="rail rail-sub" data-tab="swaps"><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg><span>Your swaps</span><em class="tab-badge hidden" id="swBadge"></em></button>
         <button class="rail rail-sub" data-tab="trades"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><span>Trade history</span></button>
+        <button class="rail rail-sub" data-tab="refunds"><svg class="ic" aria-hidden="true"><use href="#i-refund"/></svg><span>Refunds</span></button>
+        <button class="rail rail-sub" data-tab="coins"><svg class="ic" aria-hidden="true"><use href="#i-coins"/></svg><span>Tokens</span><em class="tab-soon">soon</em></button>
       </div>
-      <button class="rail" data-tab="coins"><svg class="ic" aria-hidden="true"><use href="#i-coins"/></svg><span>Tokens</span><em class="tab-soon">soon</em></button>
-      <button class="rail" data-tab="mining"><svg class="ic" aria-hidden="true"><use href="#i-mining"/></svg><span>Mining</span></button>
-      <button class="rail" data-tab="network"><svg class="ic" aria-hidden="true"><use href="#i-network"/></svg><span>Network</span></button>
-      <button class="rail" data-tab="netmap"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg><span>Network map</span></button>
-      <button class="rail" data-tab="node"><svg class="ic" aria-hidden="true"><use href="#i-node"/></svg><span>Your node</span><em class="tab-badge hidden" id="ndBadge"></em></button>
-      <button class="rail" data-tab="talks"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span>Talks</span><em class="tab-badge hidden" id="tkBadge"></em></button>
-      <button class="rail" data-tab="console"><svg class="ic" aria-hidden="true"><use href="#i-console"/></svg><span>Console</span></button>
-      <button class="rail" data-tab="security"><svg class="ic" aria-hidden="true"><use href="#i-security"/></svg><span>Security</span></button>
-      <button class="rail" data-tab="settings"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg><span>Settings</span></button>
-<button class="rail" data-tab="about"><svg class="ic" aria-hidden="true"><use href="#i-about"/></svg><span>About</span></button>
+      <div class="rail-group" role="group" aria-labelledby="railGSec" data-g="security"><button type="button" class="rail-gh" id="railGSec" aria-expanded="true"><span>Security</span><i class="rail-cv" aria-hidden="true"></i></button>
+        <button class="rail rail-sub" data-tab="vaults"><svg class="ic" aria-hidden="true"><use href="#i-vault"/></svg><span>Vaults</span></button>
+        <button class="rail rail-sub" data-tab="privacy"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg><span>Privacy Center</span></button>
+        <button class="rail rail-sub" data-tab="security"><svg class="ic" aria-hidden="true"><use href="#i-security"/></svg><span>Security</span></button>
+      </div>
+      <div class="rail-group" role="group" aria-labelledby="railGNet" data-g="network"><button type="button" class="rail-gh" id="railGNet" aria-expanded="true"><span>Network</span><i class="rail-cv" aria-hidden="true"></i></button>
+        <button class="rail rail-sub" data-tab="node"><svg class="ic" aria-hidden="true"><use href="#i-node"/></svg><span>Your node</span><em class="tab-badge hidden" id="ndBadge"></em></button>
+        <button class="rail rail-sub" data-tab="netmap"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg><span>Network map</span></button>
+        <button class="rail rail-sub" data-tab="network"><svg class="ic" aria-hidden="true"><use href="#i-network"/></svg><span>Network</span></button>
+      </div>
+      <div class="rail-group rail-one" data-g="mining">
+        <button class="rail" data-tab="mining"><svg class="ic" aria-hidden="true"><use href="#i-mining"/></svg><span>Mining</span></button>
+      </div>
+      <div class="rail-group" role="group" aria-labelledby="railGCom" data-g="community"><button type="button" class="rail-gh" id="railGCom" aria-expanded="true"><span>Community</span><i class="rail-cv" aria-hidden="true"></i></button>
+        <button class="rail rail-sub" data-tab="talks"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span>Talks</span><em class="tab-badge hidden" id="tkBadge"></em></button>
+      </div>
+      <div class="rail-group" role="group" aria-labelledby="railGTools" data-g="tools"><button type="button" class="rail-gh" id="railGTools" aria-expanded="true"><span>Tools</span><i class="rail-cv" aria-hidden="true"></i></button>
+        <button class="rail rail-sub" data-tab="dev"><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg><span>Developer Center</span></button>
+        <button class="rail rail-sub" data-tab="console"><svg class="ic" aria-hidden="true"><use href="#i-console"/></svg><span>Console</span></button>
+      </div>
+      <div class="rail-end">
+        <button class="rail" data-tab="settings"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg><span>Settings</span></button>
+        <button class="rail" data-tab="about"><svg class="ic" aria-hidden="true"><use href="#i-about"/></svg><span>About</span></button>
+      </div>
+      </div>
       <div class="rail-win" id="railWin" role="button" tabindex="0" onclick="openWindow()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openWindow()}" title="Opens the section you are on in a window of its own. Put it on another screen: every window stays live."><svg class="ic" aria-hidden="true"><use href="#i-window"/></svg><span>Open in a separate window</span></div>
       <div class="rail-foot"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><span>Keys never leave this computer.</span></div>
     </nav>
@@ -1703,7 +1936,7 @@ html.sect #splash{transition:opacity .16s ease,visibility .16s}
         <b class="wl-btc-n" data-tb="btc">-</b><em class="wl-btc-u" data-tb="btcu">&nbsp;</em>
         <div class="btcp hidden" data-btcp="full" role="status"></div>
         <div class="btca hidden" data-btca data-nocoin></div>
-        <p class="muted">For Swap and Market: buy GNR in one click, and receive the bitcoin of what you sell. An address of this wallet's own, from your 24 words.</p>
+        <p class="muted">For Swap and Exchange: buy GNR in one click, and receive the bitcoin of what you sell. An address of this wallet's own, from your 24 words.</p>
         <div class="row-flex"><button class="btn btn-primary" type="button" onclick="btcAdd()">Add bitcoin</button><button class="btn" type="button" onclick="goTab('swap')"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg>Trade</button></div>
       </div>
       <div class="glass card wl-map" role="button" tabindex="0" onclick="goTab('netmap')" onkeydown="if(event.key==='Enter')goTab('netmap')" title="Open the network map">
@@ -1732,7 +1965,8 @@ html.sect #splash{transition:opacity .16s ease,visibility .16s}
       </div>
       <div class="glass card wl-send">
         <h2><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg>Send privately</h2>
-        <div class="lbl-h"><label for="to">To (address or short address)</label><button type="button" class="info-btn" onclick="addrInfo()" aria-label="About full and short addresses" title="Full and short addresses: what they are">i</button></div><textarea id="to" style="min-height:64px" spellcheck="false" autocomplete="off"></textarea>
+        <div class="lbl-h"><label for="to">To (address, short address or a contact's name)</label><button type="button" class="linkbtn ct-pickbtn" onclick="ctPick()" title="Pick one of your contacts"><svg class="ic" aria-hidden="true"><use href="#i-contacts"/></svg>Contacts</button><button type="button" class="info-btn" onclick="addrInfo()" aria-label="About full and short addresses" title="Full and short addresses: what they are">i</button></div><div class="ct-to"><textarea id="to" style="min-height:64px" spellcheck="false" autocomplete="off" aria-autocomplete="list" aria-controls="toSug"></textarea><div class="ct-sug hidden" id="toSug" role="listbox" aria-label="Contacts"></div></div>
+        <div id="toWho" class="ct-who hidden" aria-live="polite"></div>
         <div id="toCheck" class="addr-check" aria-live="polite"></div>
         <label for="amount">Amount (GNR)</label><div class="amt-in"><input id="amount" placeholder="0.0" inputmode="decimal"><button type="button" class="btn" id="amtMax" onclick="sendMax()" title="Everything this wallet can send in one payment, less the network fees">Max</button></div>
         <label for="memo">Private memo (only the recipient can read it)</label><input id="memo" maxlength="120">
@@ -1846,7 +2080,7 @@ html.sect #splash{transition:opacity .16s ease,visibility .16s}
             <div class="qs-d"><span>For sale</span><b id="qsDSell">-</b><em id="qsDSellN">&nbsp;</em></div>
             <div class="qs-d"><span>Wanted</span><b id="qsDBuy">-</b><em id="qsDBuyN">&nbsp;</em></div>
             <div class="qs-d"><span>Running now</span><b id="qsDRun">-</b><em>Quick Swap parts</em></div>
-            <div class="qs-d qs-dmkt"><span>Market price</span><b id="qsDMkt">-</b><em><button type="button" class="linkbtn" onclick="goTab('market')">Open the market</button></em></div>
+            <div class="qs-d qs-dmkt"><span>Market price</span><b id="qsDMkt">-</b><em><button type="button" class="linkbtn" onclick="goTab('market')">Open the exchange</button></em></div>
           </section>
         </aside>
       </div>
@@ -1889,7 +2123,7 @@ html.sect #splash{transition:opacity .16s ease,visibility .16s}
           <p class="hero-note">An Esplora API (mempool.space by default; mempool.space and blockstream.info stand in for each other when one does not answer, and they can see which swap addresses this wallet looks up) or your own Bitcoin Core node: <code>rpc:http://user:password@127.0.0.1:8332</code>. Leave empty for the default. Any other server you set here is the only one asked.</p>
           <button class="btn" onclick="swapSettings()">Save</button>
           <label for="swRecAddr" style="margin-top:18px">Bitcoin left from buy offers</label><input id="swRecAddr" class="mono" placeholder="bc1q… (where to send it)" spellcheck="false" autocomplete="off">
-          <p class="hero-note">A buy offer keeps its bitcoin at an address of this wallet until it is sold or ends, and sends it back by itself. A wallet restored from its 24 words no longer knows its offers: this looks at its deposit addresses on the Bitcoin chain and sends what it finds to the address above.</p>
+          <p class="hero-note">A buy offer keeps its bitcoin at an address of this wallet until it is sold or ends, then sends it back by itself to your Bitcoin balance (Exchange, Bitcoin balance, Send out moves it from there). A wallet restored from its 24 words no longer knows its offers: this looks at its deposit addresses on the Bitcoin chain, sends what it finds to the address above, and tells you where the rest of your bitcoin is. Every refund, with a proof, is under <button type="button" class="linkbtn" onclick="goTab('refunds')">Refunds</button>.</p>
           <button class="btn" onclick="recoverBtc()">Look and send back</button>
         </div>
       </details>
@@ -1946,7 +2180,7 @@ html.sect #splash{transition:opacity .16s ease,visibility .16s}
           </section>
         </aside>
       </div>
-      <details class="glass card mk-more" id="mkMore"><summary>Market details: totals, depth and how the board works</summary>
+      <details class="glass card mk-more" id="mkMore"><summary>Exchange details: totals, depth and how the board works</summary>
         <section class="sw-totals" aria-label="The bitcoin price and the totals on the board">
           <div class="swt"><span class="swt-k"><svg class="coin coin-btc" aria-hidden="true"><use href="#c-btc"/></svg>Bitcoin price</span><b id="swtBtc">-</b><em id="swtBtcN">per bitcoin</em></div>
           <div class="swt"><span class="swt-k"><svg class="coin coin-btc" aria-hidden="true"><use href="#c-btc"/></svg>Wanted</span><b id="swtBuy">-</b><em id="swtBuyN">buy offers</em></div>
@@ -2315,14 +2549,17 @@ html.sect #splash{transition:opacity .16s ease,visibility .16s}
     <div id="tab-talks" class="hidden">
       <div class="tkw">
         <section class="glass tkw-chat" aria-label="Live chat">
-          <header class="tkw-h"><div><b>#General</b><span class="muted">Talk about anything Genoryn Krypton</span></div><span class="tkw-on"><span class="mk-dot"></span><span id="tkOnline">0</span> <span class="muted">online</span></span></header>
-          <div class="tkw-list" id="tkList" aria-live="polite" translate="no"><p class="muted tkw-empty">Loading the chat…</p></div>
+          <div class="tkw-scroll">
+            <span class="tkw-on hidden" title="Members with the chat open now"><span class="mk-dot"></span><span id="tkOnline">0</span> <span class="muted">online</span></span>
+            <div class="tkw-list" id="tkList" aria-live="polite" translate="no"><p class="muted tkw-empty">Loading the chat…</p></div>
+            <button type="button" class="tkw-jump hidden" id="tkJump" onclick="tkBottom(true)"><span aria-hidden="true">↓</span><span id="tkJumpT">New messages</span></button>
+          </div>
           <form class="tkw-form hidden" id="tkForm" onsubmit="event.preventDefault();tkSend()">
             <div class="tkw-re hidden" id="tkRe"><span id="tkReT"></span><button type="button" class="btn sm" onclick="tkReply(0)">Cancel</button></div>
-            <textarea id="tkText" rows="2" maxlength="1000" placeholder="Write to #General. No links: they are not sent." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();tkSend()}"></textarea>
-            <div class="tkw-row"><span class="muted" id="tkAs"></span><span class="muted" id="tkErr" role="status"></span><button class="btn primary" type="submit" id="tkGo">Send</button></div>
+            <div class="tkw-compose"><textarea id="tkText" rows="1" maxlength="4000" aria-label="Message" placeholder="Write a message. No links: they are not sent." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();tkSend()}"></textarea><button class="btn btn-primary tkw-send" type="submit" id="tkGo" aria-label="Send" title="Send (Enter). Shift+Enter starts a new line."><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></button></div>
+            <div class="tkw-row"><span class="muted" id="tkAs"></span><span class="muted" id="tkErr" role="status"></span><span class="tkw-count hidden" id="tkCount"></span></div>
           </form>
-          <div class="tkw-signin" id="tkSignin"><p>Reading needs no account. To write, link this wallet to your Genoryn Talks account.</p><button class="btn primary" type="button" onclick="tkStart()">Sign in to write</button></div>
+          <div class="tkw-signin" id="tkSignin"><p>Reading needs no account. To write, link this wallet to your Genoryn Talks account.</p><button class="btn btn-primary" type="button" onclick="tkStart()">Sign in to write</button></div>
         </section>
         <aside class="glass tkw-side">
           <div id="tkAcct"></div>
@@ -2472,6 +2709,8 @@ html.sect #splash{transition:opacity .16s ease,visibility .16s}
         <div id="secWallets" class="sec-wl"></div>
       </div>
     </div>
+    </div>
+    <div id="tab-vaults" class="hidden">
     <section class="vt" id="vtBox" aria-labelledby="vtTitle">
       <style>
 .vt{display:grid;gap:18px;margin-top:18px;min-width:0}
@@ -2548,6 +2787,89 @@ html.sect #splash{transition:opacity .16s ease,visibility .16s}
       <p class="hero-note">Vaults use only rules the chain already has: those of atomic swaps. What they cannot do: make every withdrawal wait a week after it is asked for. That would take a new rule of the chain.</p>
     </section>
     </div>
+    <div id="tab-privacy" class="hidden">
+      <section class="glass pv-hero" aria-labelledby="pvState">
+        <div class="pv-ring" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="t" cx="50" cy="50" r="44"/><circle class="v" id="pvRingV" cx="50" cy="50" r="44" stroke-dasharray="276.46" stroke-dashoffset="276.46"/></svg><b id="pvScore">–</b></div>
+        <div><h3 id="pvState">Checking…</h3><p id="pvSum">This page only looks at this wallet's own settings. It asks nobody, except for the test you start yourself.</p></div>
+        <div class="pv-acts"><button class="btn btn-primary" type="button" id="pvTestBtn" onclick="pvTest()"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg>Test the connection</button><button class="btn" type="button" onclick="pvPrivate()"><svg class="ic" aria-hidden="true"><use href="#i-security"/></svg>Most private…</button></div>
+      </section>
+      <div class="pv-grid">
+        <section class="glass card"><h2><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg>IP address protection</h2><div class="pv-rows" id="pvIp"></div></section>
+        <section class="glass card"><h2><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>Tor and proxy</h2><div class="pv-rows" id="pvTor"></div><div class="pv-test" id="pvTestRes" aria-live="polite"></div></section>
+        <section class="glass card"><h2><svg class="ic" aria-hidden="true"><use href="#i-security"/></svg>Connection security</h2><div class="pv-rows" id="pvConn"></div></section>
+        <section class="glass card wide"><h2><svg class="ic" aria-hidden="true"><use href="#i-about"/></svg>What can be seen, by whom, and what to do</h2><div class="pv-leaks" id="pvLeaks"></div></section>
+        <section class="glass card wide"><h2><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg>Privacy settings</h2><div class="pv-set" id="pvSet"></div></section>
+      </div>
+    </div>
+    <div id="tab-dev" class="hidden">
+      <section class="glass dv-hero">
+        <span class="dv-mark" aria-hidden="true"><svg class="ic"><use href="#i-code"/></svg></span>
+        <div><h3>Build on Genoryn</h3><p>Every node serves the same open API: REST under /v1, JSON-RPC 2.0 at /rpc and live events over a WebSocket. Read the chain, follow blocks, check addresses and payment proofs, or build a wallet, an explorer or a shop on it.</p><div class="dv-st" id="dvSt"></div></div>
+        <div class="dv-acts"><button class="btn btn-primary" type="button" onclick="openLink('docs')"><svg class="ic" aria-hidden="true"><use href="#i-docs"/></svg>Documentation ↗</button><button class="btn" type="button" onclick="openLink('source')"><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg>GitHub ↗</button></div>
+      </section>
+      <div class="dv-grid">
+        <section class="glass card wide dv-card"><h2><svg class="ic" aria-hidden="true"><use href="#i-console"/></svg>Try a call</h2>
+          <p>Read-only GET calls to the node on this computer, from a fixed list of paths. Nothing here can send, publish or spend, and the node is asked without this wallet's session token.</p>
+          <div class="dv-try-in" style="margin-top:12px"><select id="dvPreset" aria-label="Example calls"></select><input id="dvPath" class="mono" spellcheck="false" autocomplete="off" aria-label="Path" placeholder="/v1/info" onkeydown="if(event.key==='Enter')dvRun()"><button class="btn btn-primary" type="button" id="dvRunBtn" onclick="dvRun()">Run</button></div>
+          <div class="dv-meta" id="dvMeta"></div>
+          <pre class="dv-pre" id="dvOut" tabindex="0"></pre>
+          <div class="dv-code hidden" id="dvCurlBox"><pre class="dv-pre" id="dvCurl"></pre><button class="btn" type="button" onclick="copyText($('dvCurl').textContent)">Copy</button></div>
+        </section>
+        <section class="glass card dv-card"><h2><svg class="ic" aria-hidden="true"><use href="#i-explorer"/></svg>REST: the most useful calls</h2><table class="dv-tbl" id="dvRest"></table><p>Press a GET row to try it above. Amounts are in krypton (1 GNR = 100,000,000), prices in sat per GNR.</p></section>
+        <section class="glass card dv-card"><h2><svg class="ic" aria-hidden="true"><use href="#i-network"/></svg>JSON-RPC and live events</h2><table class="dv-tbl" id="dvRpc"></table>
+          <h3>Live events</h3><p>Open a WebSocket to /v1/ws for every new block and every new pool transaction, as JSON messages.</p>
+          <div class="dv-code"><pre class="dv-pre" id="dvWs"></pre><button class="btn" type="button" onclick="copyText($('dvWs').textContent)">Copy</button></div></section>
+        <section class="glass card dv-card"><h2><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>JavaScript SDK</h2><p>@genoryn/krypton: a small typed client for browsers, Node.js 18+, Deno and Bun, with no dependencies. Its source is in sdk/js of the repository.</p>
+          <div class="dv-code"><pre class="dv-pre" id="dvSdkIn"></pre><button class="btn" type="button" onclick="copyText($('dvSdkIn').textContent)">Copy</button></div>
+          <div class="dv-code"><pre class="dv-pre" id="dvSdk"></pre><button class="btn" type="button" onclick="copyText($('dvSdk').textContent)">Copy</button></div></section>
+        <section class="glass card dv-card"><h2><svg class="ic" aria-hidden="true"><use href="#i-console"/></svg>curl, ready to copy</h2>
+          <div class="dv-code"><pre class="dv-pre" id="dvCurls"></pre><button class="btn" type="button" onclick="copyText($('dvCurls').textContent)">Copy</button></div>
+          <p>The public node https://genoryn.io answers the same calls. A node of your own answers on 127.0.0.1 only, unless you open it yourself.</p></section>
+        <section class="glass card dv-card"><h2><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg>Tools</h2>
+          <div class="dv-tool"><b>Check an address</b><input id="dvAddr" class="mono" spellcheck="false" autocomplete="off" placeholder="gnr1… or gnrs1…" aria-label="Address"><button class="btn" type="button" onclick="dvAddr()">Check</button><div class="dv-res" id="dvAddrRes" aria-live="polite"></div></div>
+          <div class="dv-tool"><b>Check a payment proof</b><textarea id="dvProof" class="mono" spellcheck="false" placeholder="gnrpay1…" aria-label="Payment proof" style="min-height:64px"></textarea><button class="btn" type="button" onclick="dvProof()">Verify</button><div class="dv-res" id="dvProofRes" aria-live="polite"></div></div>
+          <div class="dv-tool"><b>Look up a transaction</b><input id="dvTx" class="mono" spellcheck="false" autocomplete="off" placeholder="64 hexadecimal digits" aria-label="Transaction ID"><button class="btn" type="button" onclick="dvTx()">Look up</button></div>
+          <div class="dv-tool"><b>Check the market price yourself</b><p>verifymarketprice works the price out again from the completed swaps and their proofs, in the read-only console.</p><button class="btn" type="button" onclick="goTab('console');setTimeout(()=>conPut('verifymarketprice'),300)">Open in the console</button></div>
+        </section>
+      </div>
+    </div>
+    <div id="tab-refunds" class="hidden">
+      <section class="glass card rf-top" aria-label="Where your bitcoin is">
+        <div class="rf-kpis">
+          <div class="rf-k"><span><svg class="coin coin-btc" aria-hidden="true"><use href="#c-btc"/></svg>In your Bitcoin balance</span><b id="rfBal">-</b><em id="rfBalN">&nbsp;</em></div>
+          <div class="rf-k"><span><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>Waiting in swap contracts</span><b id="rfWait">-</b><em id="rfWaitN">&nbsp;</em></div>
+          <div class="rf-k"><span><svg class="ic" aria-hidden="true"><use href="#i-refund"/></svg>At buy offer deposits</span><b id="rfDep">-</b><em id="rfDepN">&nbsp;</em></div>
+        </div>
+        <div class="rf-addr"><div><span class="muted">Your Bitcoin balance address</span><b class="mono" id="rfAddr">-</b><em class="muted" id="rfAddrN">Made from your 24 words. Spending from it needs only this wallet's signature: no hash lock, no time lock.</em></div><div class="rf-acts"><button class="btn" type="button" id="rfAddrCopy">Copy</button><button class="btn" type="button" onclick="rfSendOut()">Send out</button></div></div>
+      </section>
+      <section class="glass card rf-list">
+        <div class="bd-head"><h2><svg class="ic" aria-hidden="true"><use href="#i-refund"/></svg>Every bitcoin that came back <em class="muted" id="rfN"></em></h2><button class="btn" type="button" id="rfRefresh" onclick="rfLoad(true)">Refresh</button></div>
+        <div class="seg rf-seg" id="rfSeg" role="group" aria-label="Which refunds"><button type="button" data-f="all" class="on" aria-pressed="true">All</button><button type="button" data-f="here" aria-pressed="false">In your balance</button><button type="button" data-f="wait" aria-pressed="false">Waiting</button><button type="button" data-f="out" aria-pressed="false">Sent out</button></div>
+        <p class="mtext warn hidden" id="rfAway"></p>
+        <div id="rfRows" aria-live="polite"><p class="muted">Loading…</p></div>
+        <details class="mk-how"><summary>Where your bitcoin goes when an offer ends or a swap does not happen</summary><p class="hero-note"><b>A buy offer</b> keeps its bitcoin at a deposit address of this wallet. When it ends unsold (it ran its time, you cancelled it, or the board took it down), the wallet sends that bitcoin back to your <b>Bitcoin balance</b>, an address of this same wallet made from your 24 words; it does not go anywhere else by itself. <b>A swap that does not happen</b> after your wallet paid its contract: the bitcoin stays in the contract until its time lock ends, then comes back to your balance by the contract's refund branch, sent by your wallet, or, while it is closed, by the seller's wallet or a watching node with the refund your wallet signed in advance. Nobody else can move it anywhere else. Bitcoin in your balance stays there until you send it: <b>Send out</b> moves it to any address. Each row has a proof that anyone can check on mempool.space.</p></details>
+      </section>
+      <section class="glass card rf-check">
+        <h2><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>Check a proof someone sent</h2>
+        <p class="muted">Paste a refund proof, a Bitcoin transaction id or a Bitcoin address. The wallet looks it up on the Bitcoin chain through your Bitcoin server and says what it shows. A proof that does not match the chain is said to be so.</p>
+        <label for="rfIn">Proof, transaction id or address</label>
+        <textarea id="rfIn" class="mono" spellcheck="false" autocomplete="off" placeholder="Genoryn Krypton · Bitcoin refund proof …"></textarea>
+        <div class="rf-acts"><button class="btn btn-primary" type="button" id="rfCheckBtn" onclick="rfCheck()">Check on the Bitcoin chain</button><span class="muted" id="rfVia"></span></div>
+        <div id="rfOut" aria-live="polite"></div>
+      </section>
+    </div>
+    <div id="tab-contacts" class="hidden">
+      <section class="glass card ct-card" aria-labelledby="ctTitle">
+        <div class="ct-head">
+          <h2 id="ctTitle"><svg class="ic" aria-hidden="true"><use href="#i-contacts"/></svg>Contacts <em id="ctN" class="muted"></em></h2>
+          <div class="ct-acts"><button class="btn btn-primary" type="button" onclick="ctEdit()"><span aria-hidden="true">+</span>&nbsp;New contact</button><button class="btn" type="button" onclick="ctImportAsk()"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Import</button><button class="btn" type="button" id="ctExportBtn" onclick="ctExport()">Export</button></div>
+          <input type="file" id="ctFile" accept=".json,application/json" class="hidden" aria-hidden="true" tabindex="-1">
+        </div>
+        <input id="ctQ" type="search" placeholder="Search by name, note or address" aria-label="Search contacts" autocomplete="off">
+        <div id="ctList" class="ct-list" role="list"></div>
+        <p class="hero-note">Contacts are kept in this wallet's encrypted file, for this wallet only. They never leave this computer: no node and not genoryn.io sees them. A contact with only a short address is paid once a node can tell its full address; save the full address when you have it.</p>
+      </section>
+    </div>
     <div id="tab-about" class="hidden">
       <div class="glass about-hero">
         <img src="/assets/genoryn-mark-dark.svg" alt="">
@@ -2572,7 +2894,7 @@ html.sect #splash{transition:opacity .16s ease,visibility .16s}
       </section>
       <div class="about-feats">
         <div class="glass af"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg><b>Private payments</b><span>Amounts, sender and recipient hidden on chain by a zk-STARK proof.</span></div>
-        <div class="glass af"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg><b>Swap and Market</b><span>Bitcoin and GNR between two wallets: atomic, no exchange, no custody.</span></div>
+        <div class="glass af"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg><b>Swap and Exchange</b><span>Bitcoin and GNR between two wallets: atomic, no exchange, no custody.</span></div>
         <div class="glass af"><svg class="ic" aria-hidden="true"><use href="#i-mining"/></svg><b>Fair mining</b><span>GPU or CPU, rewards in proportion to the work, no pools needed.</span></div>
         <div class="glass af"><svg class="ic" aria-hidden="true"><use href="#i-network"/></svg><b>Verified light sync</b><span>Every block it reads is checked here; a full node is optional.</span></div>
         <div class="glass af"><svg class="ic" aria-hidden="true"><use href="#i-security"/></svg><b>Post-quantum keys</b><span>No elliptic curve guards your coins: hashes and ML-KEM.</span></div>
@@ -2625,6 +2947,7 @@ html.sect #splash{transition:opacity .16s ease,visibility .16s}
           <button class="btn" onclick="openLink('talks')"><svg class="ic" aria-hidden="true"><use href="#i-external"/></svg>Genoryn Talks</button>
           <button class="btn" onclick="openLink('help')"><svg class="ic" aria-hidden="true"><use href="#i-about"/></svg>Get help</button>
           <button class="btn" onclick="openLink('bugs')"><svg class="ic" aria-hidden="true"><use href="#i-security"/></svg>Report a bug</button>
+          <button class="btn" type="button" onclick="goTab('dev')" title="The node APIs, the SDK and a read-only console for developers"><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg>Developer Center</button>
         </div>
         <p class="hero-note">Your keys and balance never leave this computer; the explorer only shows public chain data.</p>
       </div>
@@ -2704,7 +3027,7 @@ let S = {};
    not), and a window that was just told keeps quiet for a moment: two windows never keep
    each other busy. */
 const BC=('BroadcastChannel' in window)?new BroadcastChannel('gk-wallet'):null; let bcTold=0, bcTimer=0;
-const BC_QUIET=/^\/api\/(password\/strength|reveal|wallets\/(reveal|export)|window|open|proof|address\/check|update\/check|verify-proof|swap\/decode|quick\/quote|console|trades\/export|coin\/preview|quit|language|talks\/(start|poll|send|signout|open))$/;
+const BC_QUIET=/^\/api\/(password\/strength|reveal|wallets\/(reveal|export)|privacy\/test|window|open|proof|address\/check|update\/check|verify-proof|refunds\/check|swap\/decode|quick\/quote|console|trades\/export|coin\/preview|quit|language|talks\/(start|poll|send|signout|open))$/;
 function tellWindows(what){ if(!BC||Date.now()-bcTold<800) return; try{ BC.postMessage(what||'changed'); }catch(e){} }
 async function api(p, body){ const r = await fetch(p,{method: body?'POST':'GET', headers:{'x-token':token,'content-type':'application/json'}, body: body?JSON.stringify(body):undefined}); const j = await r.json().catch(()=>({})); if(!r.ok){ const e=new Error(TR(j.error)||r.statusText); e.raw=j.error||''; e.data=j; e.status=r.status; throw e; } if(body&&!BC_QUIET.test(p)) tellWindows(); return j; }
 /* The language is saved with the settings and the page reloads in it; the wallet itself keeps
@@ -2959,8 +3282,8 @@ async function removeW(id){
 }
 function toggleRestore(){ restoreMode=!restoreMode; $('addRestore').classList.toggle('hidden',!restoreMode); $('addBtn').textContent=restoreMode?T("Restore wallet"):T("Create new wallet"); $('addMode').textContent=restoreMode?T("Create a new one instead"):T("Restore from recovery phrase"); }
 async function addWallet(){ const name=$('addName').value.trim(), p=$('addPass').value; if(!name) return toast(T("Give the wallet a name"), true); if(p.length<12) return toast(T("Use at least 12 characters for the password"), true);
-  const b=$('addBtn'); b.disabled=true; window.fxBusy=true;
   const owner_password=await ownerPass(); if(owner_password==null) return;
+  const b=$('addBtn'); b.disabled=true; window.fxBusy=true;
   try{ const body={name, password:p, owner_password}; if(restoreMode){ body.mnemonic=$('addWords').value; body.birthday=Number($('addBirthday').value||0); } const r=await api('/api/wallets/add',body); ['addName','addPass','addWords'].forEach(i=>$(i).value=''); const was=restoreMode; if(restoreMode) toggleRestore(); toggleAdd(false); await afterAdd(r, name, false); if(was) legacyNote(r); }catch(e){ toast(e.message,true) }
   window.fxBusy=false; b.disabled=false; }
 async function unlock(){ try{ const r=await api('/api/unlock',{password:$('unlockPass').value}); $('unlockPass').value=''; lockFx('open'); await refresh(); weakWarn(r, (S.active&&S.active.name)?'“'+S.active.name+'”':''); }catch(e){ toast(e.message,true) } }
@@ -3291,10 +3614,91 @@ function histDetail(i){ const h=(H.items||[])[i]; if(!h) return;
   const who=!out?(h.kind==='in'?`<p class="hd-n">${TE("Payments carry no sender address, so the wallet never learns who paid.")}</p>`:'')
     :(h.to?box(TE("Recipient's short address"), h.to, TE("The short form of the address this payment went to. A node gives the full address behind it, and the paying wallet checks that the two belong together.")):`<p class="hd-n">${TE("Recipient: not known to this wallet.")}</p>`)
      +(h.to_full?box(TE("Recipient's full address"), h.to_full):h.to?`<p class="hd-n">${TE("Full address: not known. This payment was sent before the wallet kept full addresses (version 1.0.67); it kept the short form above.")}</p>`:'');
+  const known=out&&h.to&&!ctStale()&&CT.list.find(c=>c.short===h.to);
+  const save=known?`<p class="hd-n hd-ct"><svg class="ic" aria-hidden="true"><use href="#i-contacts"/></svg>${TE("Saved in your contacts as “{name}”.", {name: known.name})}</p>`
+    :out&&h.to_full&&h.to!==S.short?`<button type="button" class="btn hd-ctbtn" onclick="ctEdit('',{address:${jsq(h.to_full)}})"><svg class="ic" aria-hidden="true"><use href="#i-contacts"/></svg>${TE("Save as contact")}</button>`:'';
   ask({title:out?T("Payment sent"):h.kind==='mining'?T("Mining reward"):h.kind==='merge'?T("Notes merged"):T("Payment received"), icon:'history', ok:T("Done"), hideCancel:true,
     body:`<div class="sum">${row(TE("Type"), type)}${row(TE("Amount"), (h.kind==='returned'?'':h.amount<0?'−':'+')+esc(gnr(Math.abs(h.amount)))+' GNR')}${h.fee?row(TE("Network fee"), esc(gnr(h.fee))+' GNR'):''}
       ${row(TE("Block"), h.height!=null?esc(fmtN(h.height)):h.kind==='returned'?TE("none: it did not get into a block in time"):TE("not in a block yet"))}${row(TE("Time"), esc(fmtTime(h.time)))}${h.memo?row(TE("Memo"), esc(h.memo)):''}</div>
-      <div class="hd">${who}${tx?box(TE("Transaction"), h.txid):''}</div>`}); }
+      <div class="hd">${who}${save}${tx?box(TE("Transaction"), h.txid):''}</div>`}); }
+/* ---- Contacts (1.0.68): names for the addresses this wallet pays, kept in its encrypted
+   file. Every name and note is the user's own text and goes on the page escaped. ---- */
+const CT={list:[], loaded:false, q:'', max:1000, sel:-1};
+async function ctLoad(){ const wid=(S.active||{}).id; try{ const r=await api('/api/contacts'); CT.list=r.contacts||[]; CT.max=r.max||1000; CT.loaded=true; CT.wid=wid; }catch(e){ CT.list=[]; CT.loaded=false; } ctRender(); toWho(); if(document.activeElement===$('to')) ctSug(); }
+/* Each wallet has its own list: another wallet made active brings its own. */
+const ctStale=()=>!CT.loaded||CT.wid!==(S.active||{}).id;
+const ctInit=n=>(Array.from(String(n||'').trim())[0]||'?').toUpperCase();
+const ctHas=(c,q)=>!q||c.name.toLowerCase().includes(q)||(c.note||'').toLowerCase().includes(q)||c.address.includes(q)||c.short.includes(q);
+function ctRender(){ const box=$('ctList'); if(!box) return; const q=CT.q.toLowerCase(), l=CT.list.filter(c=>ctHas(c,q));
+  $('ctN').textContent=CT.list.length?'· '+GKI18N.num(CT.list.length):''; $('ctExportBtn').disabled=!CT.list.length;
+  box.innerHTML=!CT.loaded?`<p class="muted ct-none">${TE("Unlock the wallet to see its contacts.")}</p>`
+    :l.length?l.map(c=>`<div class="ct-row" role="listitem"><span class="ct-av" aria-hidden="true">${esc(ctInit(c.name))}</span><div class="ct-t"><b>${esc(c.name)}</b><span class="mono" title="${esc(c.address)}">${esc(midAddr(c.address,16,8))}<i class="ct-kind">${c.full?TE("full address"):TE("short address")}</i></span>${c.note?`<em>${esc(c.note)}</em>`:''}</div><div class="ct-x"><button type="button" class="btn btn-primary" onclick="ctSend(${jsq(c.id)})"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg>${TE("Send")}</button><button type="button" class="btn" data-c="${esc(c.address)}" onclick="copyText(this.dataset.c)">${TE("Copy")}</button><button type="button" class="btn" onclick="ctEdit(${jsq(c.id)})">${TE("Edit")}</button><button type="button" class="btn btn-danger-soft" onclick="ctDel(${jsq(c.id)})">${TE("Delete")}</button></div></div>`).join('')
+    :`<p class="muted ct-none">${CT.list.length?TE("No contact matches the search."):TE("No contacts yet. Add one here, or save the recipient of a payment from its details in History.")}</p>`; }
+$('ctQ').oninput=e=>{ CT.q=e.target.value.trim(); ctRender(); };
+/* A new contact or an edit. What was typed stays in the form when the wallet refuses it. */
+async function ctEdit(id, preset){ const c=id?CT.list.find(x=>x.id===id):null;
+  if(!c&&CT.list.length>=CT.max) return toast(T("The list is full: {n} contacts at most", {n: GKI18N.num(CT.max)}), true);
+  let v=Object.assign({name:'', address:'', note:''}, c||{}, preset||{});
+  for(;;){ setTimeout(()=>{ const f=$('ctName'); if(f&&!f.value) f.focus(); }, 60);
+    const ok=await ask({title:c?T("Edit contact"):T("New contact"), icon:'contacts', ok:c?T("Save"):T("Add contact"),
+      body:`<label for="ctName" class="mpass-l">${TE("Name")}</label><input id="ctName" maxlength="60" value="${esc(v.name)}" autocomplete="off">
+        <label for="ctAddr" class="mpass-l">${TE("Address (full or short)")}</label><textarea id="ctAddr" class="mono" spellcheck="false" autocomplete="off" style="min-height:76px">${esc(v.address)}</textarea>
+        <label for="ctNote" class="mpass-l">${TE("Note (optional)")}</label><input id="ctNote" maxlength="300" value="${esc(v.note)}" autocomplete="off">
+        <p class="mnote">${TE("Check the address with its owner before you save it: a payment goes to the address, whatever the name says.")}</p>`});
+    v={name:($('ctName')||{}).value||'', address:($('ctAddr')||{}).value||'', note:($('ctNote')||{}).value||''};
+    if(!ok) return null;
+    try{ const r=await api('/api/contacts/save',{id:c?c.id:'', name:v.name, address:v.address, note:v.note}); toast(c?T("Contact saved"):T("Contact added")); await ctLoad(); return r.contact; }
+    catch(e){ toast(e.message,true); } } }
+async function ctDel(id){ const c=CT.list.find(x=>x.id===id); if(!c) return;
+  if(!await ask({title:T("Delete “{name}”?", {name: c.name}), icon:'contacts', ok:T("Delete"), danger:true, body:`<p class="mtext">${TE("Only the name goes. Payments to this address stay in your history.")}</p>`})) return;
+  try{ await api('/api/contacts/delete',{id}); toast(T("Contact deleted")); ctLoad(); }catch(e){ toast(e.message,true); } }
+function ctFill(c){ const to=$('to'); to.value=c.address; to.dispatchEvent(new Event('input')); ctSugHide(); }
+function ctSend(id){ const c=CT.list.find(x=>x.id===id); if(!c) return; goTab('wallet'); ctFill(c); homeGo('send'); setTimeout(()=>{ const a=$('amount'); if(a) a.focus({preventScroll:true}); }, 500); }
+/* Send's Contacts button: the list to pick from, searchable. */
+async function ctPick(){ if(ctStale()) await ctLoad();
+  if(!CT.loaded) return toast(T("Unlock the wallet to see its contacts."), true);
+  if(!CT.list.length){ if(await ask({title:T("No contacts yet"), icon:'contacts', ok:T("Open Contacts"), body:`<p class="mtext">${TE("Save the people you pay as contacts, then pick them here by name.")}</p>`})) goTab('contacts'); return; }
+  const rows=q=>CT.list.filter(c=>ctHas(c,q.toLowerCase())).slice(0,200).map(c=>`<button type="button" class="ct-pk" data-id="${esc(c.id)}"><span class="ct-av" aria-hidden="true">${esc(ctInit(c.name))}</span><span class="ct-t"><b>${esc(c.name)}</b><span class="mono">${esc(midAddr(c.address,14,6))}</span></span></button>`).join('')||`<p class="muted">${TE("No contact matches the search.")}</p>`;
+  const p=ask({title:T("Pay a contact"), icon:'contacts', ok:T("Close"), hideCancel:true, body:`<input id="ctPkQ" type="search" placeholder="${TE("Search by name, note or address")}" aria-label="${TE("Search contacts")}" autocomplete="off"><div class="ct-pks" id="ctPks">${rows('')}</div>`});
+  const wire=()=>$('ctPks').querySelectorAll('.ct-pk').forEach(b=>b.onclick=()=>{ const c=CT.list.find(x=>x.id===b.dataset.id); if(c){ ctFill(c); $('mOk').click(); setTimeout(()=>$('amount').focus(), 80); } });
+  wire(); $('ctPkQ').oninput=e=>{ $('ctPks').innerHTML=rows(e.target.value.trim()); wire(); }; setTimeout(()=>$('ctPkQ').focus(), 60); await p; }
+/* Send's address field finds contacts by name as it is typed. An address typed or pasted
+   is never changed; only a name brings suggestions. */
+function ctSugHide(){ $('toSug').classList.add('hidden'); $('to').setAttribute('aria-expanded','false'); $('toCheck').classList.remove('hidden'); CT.sel=-1; }
+function ctSug(){ const v=$('to').value.trim(), box=$('toSug');
+  if(ctStale()||!v||/^[a-z]*s?1[a-z2-7]{20,}$/i.test(v.replace(/\s+/g,''))) return ctSugHide();
+  const q=v.toLowerCase(), l=CT.list.filter(c=>c.name.toLowerCase().includes(q)).sort((a,b)=>a.name.toLowerCase().indexOf(q)-b.name.toLowerCase().indexOf(q)).slice(0,6);
+  if(!l.length) return ctSugHide();
+  CT.sel=Math.min(CT.sel, l.length-1);
+  box.innerHTML=l.map((c,i)=>`<button type="button" role="option" class="ct-pk${i===CT.sel?' on':''}" aria-selected="${i===CT.sel}" data-id="${esc(c.id)}" tabindex="-1"><span class="ct-av" aria-hidden="true">${esc(ctInit(c.name))}</span><span class="ct-t"><b>${esc(c.name)}</b><span class="mono">${esc(midAddr(c.address,14,6))}</span></span></button>`).join('');
+  box.querySelectorAll('.ct-pk').forEach(b=>b.onmousedown=e=>{ e.preventDefault(); const c=CT.list.find(x=>x.id===b.dataset.id); if(c) ctFill(c); });
+  box.classList.remove('hidden'); $('to').setAttribute('aria-expanded','true'); $('toCheck').classList.add('hidden'); }
+/* Under the address: the contact it belongs to, so the name and the address are seen together. */
+function toWho(){ const box=$('toWho'); if(!box) return; const t=$('to').value.replace(/\s+/g,'').toLowerCase();
+  const c=t&&!ctStale()&&CT.list.find(x=>x.address===t||x.short===t);
+  box.classList.toggle('hidden', !c); box.innerHTML=c?`<svg class="ic" aria-hidden="true"><use href="#i-contacts"/></svg>${TE("Your contact “{name}”", {name: c.name})}`:''; }
+$('to').addEventListener('input', ()=>{ ctSug(); toWho(); });
+$('to').addEventListener('focus', ()=>{ if(S.unlocked&&ctStale()) ctLoad(); });
+$('to').addEventListener('blur', ()=>setTimeout(ctSugHide, 120));
+$('to').addEventListener('keydown', e=>{ const box=$('toSug'); if(box.classList.contains('hidden')) return; const n=box.querySelectorAll('.ct-pk').length;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); CT.sel=(CT.sel+(e.key==='ArrowDown'?1:-1)+n)%n; ctSug(); }
+  else if(e.key==='Enter'&&CT.sel>=0){ e.preventDefault(); const b=box.querySelectorAll('.ct-pk')[CT.sel]; const c=b&&CT.list.find(x=>x.id===b.dataset.id); if(c) ctFill(c); }
+  else if(e.key==='Escape') ctSugHide(); });
+/* Import and export as a plain JSON file. Both say first what the file shows: whom this
+   wallet pays. Export asks for the wallet's password. */
+async function ctImportAsk(){ if(!await ask({title:T("Import contacts"), icon:'contacts', ok:T("Choose the file"), body:`<p class="mtext">${TE("A contacts file (JSON) exported by a Genoryn Krypton wallet. Contacts whose address or name is in your list already are left out, so a file cannot put another address under a name you know.")}</p>`})) return; $('ctFile').click(); }
+$('ctFile').onchange=async()=>{ const f=$('ctFile').files&&$('ctFile').files[0]; $('ctFile').value=''; if(!f) return;
+  if(f.size>8*1024*1024) return toast(T("This file is too large for a list of contacts"), true);
+  try{ const r=await api('/api/contacts/import',{data: await f.text()}); await ctLoad();
+    const left=[r.known?Tn(r.known, "{n} already in your list", "{n} already in your list", {n: r.known}):'', r.names?Tn(r.names, "{n} with a name you use for another address", "{n} with a name you use for another address", {n: r.names}):'', r.invalid?Tn(r.invalid, "{n} not valid", "{n} not valid", {n: r.invalid}):'', r.full?Tn(r.full, "{n} past the limit", "{n} past the limit", {n: r.full}):''].filter(Boolean).join(' · ');
+    ask({title:Tn(r.added, "{n} contact imported", "{n} contacts imported", {n: r.added}), icon:'contacts', ok:T("OK"), hideCancel:true, body:`<p class="mtext">${left?TE("Left out: {list}.", {list: left}):TE("Every contact of the file was added.")}</p>`}); }
+  catch(e){ toast(e.message,true); } };
+async function ctExport(){ if(!CT.list.length) return;
+  const ok=await ask({pass:true, title:T("Export your contacts?"), icon:'contacts', ok:T("Export"),
+    body:`<p class="mtext warn">${TE("The file is not encrypted. Anyone who reads it sees whom you pay, by name and address. Keep it where only you can reach it.")}</p><p class="mtext">${TE("Your browser asks where to save it, or puts it in Downloads.")}</p>`}); const pw=takePass(); if(!ok) return;
+  try{ const r=await api('/api/contacts/export',{password:pw}); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([r.data],{type:'application/json'})); a.download=r.name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 5000);
+    toast(Tn(r.count, "{n} contact exported", "{n} contacts exported", {n: r.count})); }
+  catch(e){ toast(e.message,true); } }
 document.querySelectorAll('#hKind button').forEach(b=>b.onclick=()=>{ document.querySelectorAll('#hKind button').forEach(x=>x.classList.toggle('on',x===b)); H.kind=b.dataset.k; H.page=0; loadHistory(); });
 let hqT=null; $('hQ').oninput=e=>{ clearTimeout(hqT); hqT=setTimeout(()=>{ H.q=e.target.value.trim(); H.page=0; loadHistory(); }, 250); };
 $('hPer').onchange=e=>{ H.per=Number(e.target.value); H.page=0; loadHistory(); };
@@ -3597,8 +4001,10 @@ async function quitApp(){ if(!await ask({title:T("Quit Genoryn Krypton?"), icon:
 function copy(id){ copyText(id==='full'?S.address:S.short); }
 const tabOn=t=>{ const e=$('tab-'+t); return !!e&&!e.classList.contains('hidden'); };
 const TRADE=['swap','market','publish','swaps'];
-const TABS=['wallet','history','swap','market','publish','swaps','trades','coins','mining','network','netmap','node','talks','settings','console','security','about'];
-const PG={netmap:[T("Network map"),T("The network, live in 3D: blocks, miners, nodes, and you.")],talks:[T("Talks"),T("The live chat of Genoryn Talks. Reading needs no account.")],node:[T("Your node"),T("Run a full node on this computer and help the network grow.")],wallet:[T("Wallet"),T("Your balance, sending and receiving, and the network at a glance.")],history:[T("History"),T("Every payment, with proofs you can share.")],swap:[T("Swap"),T("Trade GNR and bitcoin directly between two wallets. No exchange, no custody.")],market:[T("Market"),T("The GNR price, every offer on the board, and your own offers.")],publish:[T("Publish an offer"),T("Sell or buy GNR at a price of your own, paid from or into your Bitcoin balance.")],swaps:[T("Your swaps"),T("Every swap of this wallet: running, completed and refunded.")],trades:[T("Trade history"),T("Every completed GNR swap with its price, in charts and in full, and your own trades.")],coins:[T("Quantum tokens"),T("Planned for a future release. Not available yet.")],mining:[T("Mining"),T("Earn GNR with your GPU or CPU, in proportion to your work.")],network:[T("Network"),T("Live charts, peers and the latest blocks.")],settings:[T("Settings"),T("Language, display and how this wallet connects.")],console:[T("Console"),T("Ask the chain and this wallet by command. It only reads.")],security:[T("Security"),T("Passwords and locks of your wallets.")],about:[T("About"),T("Version, updates and links.")]};
+const TABS=['wallet','history','swap','market','publish','swaps','trades','coins','mining','network','netmap','node','talks','settings','console','security','about','contacts','refunds','vaults','privacy','dev'];
+/* Older names of sections, for links and windows that still use them. */
+const TAB_ALIAS={exchange:'market'};
+const PG={netmap:[T("Network map"),T("The network, live in 3D: blocks, miners, nodes, and you.")],talks:[T("Talks"),T("The live chat of Genoryn Talks. Reading needs no account.")],node:[T("Your node"),T("Run a full node on this computer and help the network grow.")],wallet:[T("Wallet"),T("Your balance, sending and receiving, and the network at a glance.")],history:[T("History"),T("Every payment, with proofs you can share.")],swap:[T("Swap"),T("Trade GNR and bitcoin directly between two wallets. No exchange, no custody.")],market:[T("Exchange"),T("The GNR price, every offer on the board, and your own offers.")],contacts:[T("Contacts"),T("The people you pay, by name. Kept in this wallet's encrypted file.")],refunds:[T("Refunds"),T("Every bitcoin that came back to you or stays in your Bitcoin balance, where it is now, and a proof anyone can check.")],vaults:[T("Vaults"),T("GNR put away on the chain until a date you choose.")],privacy:[T("Privacy Center"),T("What this wallet shows, to whom, and how to keep it private.")],dev:[T("Developer Center"),T("The wallet's API, nodes and tools for builders.")],publish:[T("Publish an offer"),T("Sell or buy GNR at a price of your own, paid from or into your Bitcoin balance.")],swaps:[T("Your swaps"),T("Every swap of this wallet: running, completed and refunded.")],trades:[T("Trade history"),T("Every completed GNR swap with its price, in charts and in full, and your own trades.")],coins:[T("Quantum tokens"),T("Planned for a future release. Not available yet.")],mining:[T("Mining"),T("Earn GNR with your GPU or CPU, in proportion to your work.")],network:[T("Network"),T("Live charts, peers and the latest blocks.")],settings:[T("Settings"),T("Language, display and how this wallet connects.")],console:[T("Console"),T("Ask the chain and this wallet by command. It only reads.")],security:[T("Security"),T("Passwords and locks of your wallets.")],about:[T("About"),T("Version, updates and links.")]};
 /* Sections in windows of their own. The page asks the wallet for a native window; a wallet
    that runs in a browser has none, and the browser opens one. Every window is the same live
    wallet. */
@@ -3613,9 +4019,9 @@ async function openWindow(t){ t=TABS.includes(t)?t:CUR; closeNavMenu();
 /* A section's window shows its section alone; its menu button brings the list of sections in. */
 function winButtons(){ const solo=document.documentElement.classList.contains('solo'); $('winNavBtn').classList.toggle('hidden', !WIN); $('winNavBtn').setAttribute('aria-pressed', WIN&&!solo?'true':'false'); $('winOpenBtn').classList.toggle('hidden', solo); }
 function winNav(on){ document.documentElement.classList.toggle('solo', !on); try{ sessionStorage.setItem('gk-nav', on?'1':'0'); }catch(e){} winButtons(); }
-function goTab(t){ CUR=t; closeNavMenu(); closeSwitcher(); try{ sessionStorage.setItem('gk-tab', t); }catch(e){} document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.toggle('on', x.dataset.tab===t)); TABS.forEach(x=>hide('tab-'+x)); show('tab-'+t); const pg=PG[t]||[t,'']; $('pgTitle').textContent=pg[0]; $('pgSub').textContent=pg[1]; winTitle(pg[0]);
+function goTab(t){ t=TAB_ALIAS[t]||t; if(!TABS.includes(t)) t='wallet'; CUR=t; closeNavMenu(); closeSwitcher(); railCur(t); try{ sessionStorage.setItem('gk-tab', t); }catch(e){} document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.toggle('on', x.dataset.tab===t)); TABS.forEach(x=>hide('tab-'+x)); show('tab-'+t); const pg=PG[t]||[t,'']; $('pgTitle').textContent=pg[0]; $('pgSub').textContent=pg[1]; winTitle(pg[0]);
   const el=$('tab-'+t); el.classList.remove('tab-in'); void el.offsetWidth; el.classList.add('tab-in');
-  if(t==='network'){ initNetDash(); loadNetExtras(); } if(t==='history') loadHistory(); if(TRADE.includes(t)){ mkDock(t); loadSwaps(true); btcLoad(true); renderTradeBars(); } if(t==='publish') bdBalSet(); if(t==='trades') loadTrades(); if(t==='coins') loadCoins(); if(t==='wallet'){ fitBig($('bal')); if(S.unlocked) btcLoad(); renderTradeBars(); } if(t==='mining') loadMining(); if(t==='console') loadConsole(); nmTab(t); if(t==='talks') tkLoad(true); if(t==='node') ndLoad(true); }
+  if(t==='network'){ initNetDash(); loadNetExtras(); } if(t==='history') loadHistory(); if(t==='contacts'||(t==='history'&&ctStale())) ctLoad(); if(TRADE.includes(t)){ mkDock(t); loadSwaps(true); btcLoad(true); renderTradeBars(); } if(t==='publish') bdBalSet(); if(t==='trades') loadTrades(); if(t==='coins') loadCoins(); if(t==='wallet'){ fitBig($('bal')); if(S.unlocked) btcLoad(); renderTradeBars(); } if(t==='mining') loadMining(); if(t==='console') loadConsole(); nmTab(t); if(t==='talks') tkLoad(true); if(t==='node') ndLoad(true); if(t==='refunds') rfLoad(); }
 /* Atomic swaps (BTC ⇄ GNR). The wallet advances swaps in the background; this tab shows them. */
 let SW={swaps:[]}, swInit=false;
 const SW_STEPS=[TE("Request"),TE("Accept"),TE("Deposit"),TE("Lock"),TE("Claim"),TE("Done")];
@@ -3700,10 +4106,10 @@ function swReceipt(s){
   const at=((s.log||[]).slice(-1)[0]||[])[0];
   return `<div class="swr"><div class="swr-top"><span class="swr-check" aria-hidden="true">✓</span><div><b>${TE("Swap complete")}</b><span>${at?new Date(at*1000).toLocaleString(GKI18N.lang):''}</span></div><span class="pill">${buy?TE("Bought GNR"):TE("Sold GNR")}</span></div>
     <div class="swr-flow"><div><em>${TE("You paid")}</em><b>${coin(buy?'btc':'gnr','coin-sm')}${paid}</b></div><span class="swr-arrow" aria-hidden="true">→</span><div><em>${TE("You received")}</em><b>${coin(buy?'gnr':'btc','coin-sm')}${got}</b></div></div>
-    <div class="swr-meta"><span>${TH("Price **{price}** per GNR", {price: px!=null?fmtPx(px):'-'})}${px!=null&&u?' · '+GKValue.usd(px*u/1e8):''}</span>${u&&s.sats?`<span>${TH("Worth **{value}**", {value: GKValue.usd(Number(s.sats)/1e8*u)})}</span>`:''}</div></div>`; }
+    <div class="swr-meta"><span>${TH("Price **{price}** per GNR", {price: px!=null?esc(pxMain(px)):'-'})}${px!=null&&u?' · '+esc(pxSub(px, at)):''}</span>${u&&s.sats?`<span>${TH("Worth **{value}**", {value: GKValue.usd(Number(s.sats)/1e8*u)})}${pxOld(at)?' · '+TE("at today's rate"):''}</span>`:''}</div></div>`; }
 function swapDone(s){ const row=(k,v)=>v==null||v===''?'':`<div class="row">${k}<b class="mono">${esc(v)}</b></div>`;
   const at=((s.log||[]).slice(-1)[0]||[])[0]||s.created;
-  return `<div class="swc swc-done">${swReceipt(s)}<div class="swc-acts"><button type="button" class="btn" onclick="swProof(${jsq(s.hash)},${Number(at)||0})"><svg class="ic" aria-hidden="true"><use href="#i-security"/></svg>${TE("Proof on both chains")}</button></div><details><summary>${TE("Details")}</summary>${row(TE("Your Bitcoin address"),s.btc_address)}${row(TE("Contract address"),s.htlc_address)}${row(TE("Our bitcoin transaction"),s.btc_spend)}${row(TE("Swap id"),s.id)}</details></div>`; }
+  return `<div class="swc swc-done">${swReceipt(s)}<div class="swc-acts"><button type="button" class="btn" onclick="swProof(${jsq(s.hash)},${Number(at)||0})"><svg class="ic" aria-hidden="true"><use href="#i-security"/></svg>${TE("Proof on both chains")}</button>${S.network!=='testnet'?`<button type="button" class="btn" onclick="pcShareSwap(${jsq(s.hash)},${Number(at)||0})"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>${TE("Share in Talks")}</button>`:''}</div><details><summary>${TE("Details")}</summary>${row(TE("Your Bitcoin address"),s.btc_address)}${row(TE("Contract address"),s.htlc_address)}${row(TE("Our bitcoin transaction"),s.btc_spend)}${row(TE("Swap id"),s.id)}</details></div>`; }
 function swapCelebrate(s){ ask({title:T("Your swap is complete"), icon:'swap', ok:T("Done"), hideCancel:true, body:swReceipt(s)+'<p class="mtext" style="margin-top:12px">'+TE("Both sides were paid in full. Your balance updates with the next block.")+'</p>'}); }
 function swapCard(s){
   if(s.gnr_first) return swapCard2(s);
@@ -3835,7 +4241,7 @@ function thRender(){
     :T("{n} of them verified", {n: GKI18N.num(Number(raw.verified)||0)});
   $('thG').textContent=a.swaps?thG(a.gnr)+' GNR':'-'; $('thGN').textContent=a.swaps?T("{amount} GNR in the last 24 hours", {amount: thG(d.gnr||0)}):nb;
   $('thB').textContent=a.swaps?thB(a.sats)+' BTC':'-'; $('thBN').textContent=a.swaps&&u?'≈ '+thSatsUsd(a.sats):nb;
-  $('thAvg').textContent=thMain(a.vwap); $('thAvgN').textContent=(a.vwap!=null&&u?thPx(a.vwap)+' · ':'')+T("weighed by the bitcoin moved");
+  $('thAvg').textContent=thMain(a.vwap); $('thAvgN').textContent=(a.vwap!=null&&u?thPx(a.vwap)+' · ':'')+T("weighed by the bitcoin moved")+(a.vwap!=null&&u?' · '+T("USD at today's rate"):'');
   $('thMed').textContent=thMain(a.median); $('thRange').textContent=a.low!=null?T("low {low} · high {high}", {low: thMain(a.low), high: thMain(a.high)}):nb;
   // Every day of the period has its place, with or without a swap: the days come from the
   // board's figures, the empty ones are filled in here.
@@ -3895,7 +4301,7 @@ function thWeeks(days){ const by=new Map();
 const TH_ROWS=new Map(), TH_OPEN=new Set();
 const thMid=h=>{ h=String(h||''); return h.length>26?h.slice(0,14)+'…'+h.slice(-10):h; };
 function thRow(x){ const c=x.claim, t=(c&&c.time)||x.at; TH_ROWS.set(x.hash, x);
-  return `<tr><td>${esc(thWhen(t))}</td><td class="p"><b>${esc(thPx(x.price))}</b><span>${esc(thUsd(x.price))||'&nbsp;'}</span></td><td class="r">${esc(gnrShort(x.gnr))}</td><td class="r p"><b>${esc(btcFmt(x.sats/1e8))}</b><span>${esc(thSatsUsd(x.sats))||'&nbsp;'}</span></td><td class="r th-px"><button type="button" class="btn th-pb" aria-expanded="false" onclick="thProof(this,${jsq(x.hash)})">${TE("Proof")}<span class="caret" aria-hidden="true">▾</span></button>${x.verified?`<span class="th-ok" title="${TE("The board found this swap's bitcoin on the Bitcoin chain")}">BTC ✓</span>`:''}</td></tr>`; }
+  return `<tr><td>${esc(thWhen(t))}</td><td class="p"><b>${esc(pxMain(x.price))}</b><span>${esc(pxSub(x.price, t))||'&nbsp;'}</span></td><td class="r">${esc(gnrShort(x.gnr))}</td><td class="r p"><b>${esc(btcFmt(x.sats/1e8))}</b><span>${esc(thSatsUsd(x.sats))||'&nbsp;'}</span></td><td class="r th-px"><button type="button" class="btn th-pb" aria-expanded="false" onclick="thProof(this,${jsq(x.hash)})">${TE("Proof")}<span class="caret" aria-hidden="true">▾</span></button>${x.verified?`<span class="th-ok" title="${TE("The board found this swap's bitcoin on the Bitcoin chain")}">BTC ✓</span>`:''}</td></tr>`; }
 /* How far a swap of the trade history is proven: its bitcoin found on the Bitcoin chain by
    the board, and its GNR claim in a block of the GNR chain. */
 const thState=x=>x.verified&&x.claim?'ok':x.verified?'half':'no';
@@ -3950,8 +4356,8 @@ function thProofHtml(x, own){ const c=x.claim, b=x.btc, main=S.network==='mainne
     :st==='half'?[TE("Bitcoin side verified"), TE("The board found the bitcoin on the Bitcoin chain. The GNR claim is not in a block yet.")]
     :[TE("Not verified"), TE("Reported by the two wallets. The board has not found its bitcoin on the Bitcoin chain, so it does not count as verified.")];
   const usd=thSatsUsd(x.sats);
-  return `<div class="thp"><div class="thp-st ${st}"><span class="thp-badge" aria-hidden="true">${st==='no'?'?':'✓'}</span><div class="thp-st-t"><b>${head[0]}</b><span>${head[1]}</span></div><button type="button" class="btn" onclick="thCopy(${jsq(x.hash)})"><svg class="ic" aria-hidden="true"><use href="#i-docs"/></svg>${TE("Copy the whole proof")}</button></div>
-    <div class="thp-amt"><div><em>${coin('gnr','coin-sm')}GNR</em><b>${esc(gnrShort(x.gnr))}</b></div><div><em>${coin('btc','coin-sm')}${TE("Bitcoin")}</em><b>${esc(btcFmt(x.sats/1e8))}</b>${usd?`<span>${esc(usd)}</span>`:''}</div><div><em>${TE("Price per GNR")}</em><b>${esc(thPx(x.price))}</b>${thUsd(x.price)?`<span>${esc(thUsd(x.price))}</span>`:''}</div><div><em>${TE("Completed")}</em><b class="thp-when">${esc(thWhen((c&&c.time)||x.at))}</b></div></div>
+  return `<div class="thp"><div class="thp-st ${st}"><span class="thp-badge" aria-hidden="true">${st==='no'?'?':'✓'}</span><div class="thp-st-t"><b>${head[0]}</b><span>${head[1]}</span></div><span class="thp-acts"><button type="button" class="btn" onclick="thCopy(${jsq(x.hash)})"><svg class="ic" aria-hidden="true"><use href="#i-docs"/></svg>${TE("Copy the whole proof")}</button>${S.network!=='testnet'&&x.claim&&x.claim.secret?`<button type="button" class="btn" onclick="pcShareSwap(${jsq(x.hash)},${Number((x.claim&&x.claim.time)||x.at)||0})"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>${TE("Share in Talks")}</button>`:''}</span></div>
+    <div class="thp-amt"><div><em>${coin('gnr','coin-sm')}GNR</em><b>${esc(gnrShort(x.gnr))}</b></div><div><em>${coin('btc','coin-sm')}${TE("Bitcoin")}</em><b>${esc(btcFmt(x.sats/1e8))}</b>${usd?`<span>${esc(usd)}</span>`:''}</div><div><em>${TE("Price per GNR")}</em><b>${esc(pxMain(x.price))}</b>${pxSub(x.price, (c&&c.time)||x.at)?`<span>${esc(pxSub(x.price, (c&&c.time)||x.at))}</span>`:''}</div><div><em>${TE("Completed")}</em><b class="thp-when">${esc(thWhen((c&&c.time)||x.at))}</b></div></div>
     <div class="thp-g"><h4>${coin('gnr','coin-sm')}${TE("On the GNR chain")}</h4>${gnrSide}</div><div class="thp-g"><h4>${TE("The lock both coins shared")}</h4>${lock}</div><div class="thp-g"><h4>${coin('btc','coin-sm')}${TE("On the Bitcoin chain")}</h4>${btcSide}</div>
     <p class="thp-how">${TE("How to check it yourself: the claim on the GNR chain shows the secret; the Bitcoin transaction that took the payment carries the same secret in its witness; and the SHA-256 of that secret is the hash lock. Only a swap that really happened leaves all three. Amounts on the GNR side stay hidden: the price is what the two wallets reported, and for a verified swap the bitcoin is what the Bitcoin chain shows.")}</p></div>`; }
 async function thProof(btn, hash){ const tr=btn.closest('tr'), next=tr.nextElementSibling;
@@ -4000,7 +4406,7 @@ async function loadMyTrades(){
 }
 function thMineRows(){ const l=TRD.mine||[];
   $('thMineMore').classList.toggle('hidden', l.length<=TRD.mineN);
-  $('thMineRows').innerHTML=l.slice(0,TRD.mineN).map(x=>`<tr><td>${esc(thWhen(x.at))}</td><td><span class="th-side">${x.side==='buy'?TE("Bought GNR"):TE("Sold GNR")}</span></td><td class="p"><b>${esc(thPx(x.price))}</b><span>${esc(thUsd(x.price))||'&nbsp;'}</span></td><td class="r">${esc(gnrShort(x.gnr))}</td><td class="r p"><b>${esc(btcFmt(x.sats/1e8))}</b><span>${esc(thSatsUsd(x.sats))||'&nbsp;'}</span></td><td class="r"><button type="button" class="btn th-pb" onclick="swProof(${jsq(x.hash)},${Number(x.at)||0})">${TE("Proof")}</button></td></tr>`).join('');
+  $('thMineRows').innerHTML=l.slice(0,TRD.mineN).map(x=>`<tr><td>${esc(thWhen(x.at))}</td><td><span class="th-side">${x.side==='buy'?TE("Bought GNR"):TE("Sold GNR")}</span></td><td class="p"><b>${esc(pxMain(x.price))}</b><span>${esc(pxSub(x.price, x.at))||'&nbsp;'}</span></td><td class="r">${esc(gnrShort(x.gnr))}</td><td class="r p"><b>${esc(btcFmt(x.sats/1e8))}</b><span>${esc(thSatsUsd(x.sats))||'&nbsp;'}</span></td><td class="r"><button type="button" class="btn th-pb" onclick="swProof(${jsq(x.hash)},${Number(x.at)||0})">${TE("Proof")}</button></td></tr>`).join('');
 }
 async function tradesCsv(){ try{ const r=await api('/api/trades/export',{}); toast(T("Saved to {path}", {path: r.path})); }catch(e){ toast(e.message,true); } }
 document.querySelectorAll('#thRng button').forEach(b=>b.addEventListener('click',()=>{ TRD.range=Number(b.dataset.r)||0; loadTrades(); }));
@@ -4013,6 +4419,12 @@ const btcFmt=v=>!isFinite(v)?'-':v===0?'0':v<1e-8?'< 0.00000001':v>=1?GKI18N.num
 const fmtPx=p=>p==null?'-':btcFmt(p/1e8)+' BTC';
 const btcUsd=()=>Number((BD.market&&BD.market.btc_usd)||(S.market&&S.market.btc_usd))||0;
 const satUsd=p=>{ const u=btcUsd(); return p!=null&&u>0?' · '+GKValue.usd(p*u/1e8):''; };
+/* A price per GNR with dollars first, at the bitcoin price the wallet knows now, and the
+   price in bitcoin beside it. The wallet keeps no bitcoin price of past days, so a swap
+   older than a day is valued at today's and says so (`at`: when it was). */
+const pxMain=p=>{ const u=btcUsd(); return p!=null&&u>0?GKValue.usd(p*u/1e8):fmtPx(p); };
+const pxOld=at=>!!at&&Date.now()/1000-at>86400;
+const pxSub=(p,at)=>{ const u=btcUsd(); return p!=null&&u>0?fmtPx(p)+(pxOld(at)?' · '+T("USD at today's rate"):''):''; };
 const bdAgo=s=>s>=365*86400?T("1 year"):s>=60*86400?(n=>Tn(n, "{n} months", "{n} months", {n}))(Math.floor(s/(30.44*86400))):s>=172800?(n=>Tn(n, "{n} days", "{n} days", {n}))(Math.floor(s/86400)):s>=3600?T("{n} h", {n: Math.floor(s/3600)}):T("{n} min", {n: Math.max(1,Math.floor(s/60))});
 const bdMkt=()=>((BD.market&&BD.market.market)||{});
 /* The state of the market as the board names it (pricing v2, 1.0.53). */
@@ -4048,12 +4460,12 @@ async function loadBoard(){
   // What you can sell at right now (the best buy offer) and buy at (the best sell offer), and
   // the last swap with what changed hands.
   const pxU=p=>p&&u?GKValue.usd(p*u/1e8):'';
-  $('bdAsk').textContent=fmtPx(m.best_ask); $('bdAskN').textContent=m.asks?'('+m.asks+')':''; $('bdAskU').textContent=pxU(m.best_ask);
-  $('bdBid').textContent=fmtPx(m.best_bid); $('bdBidN').textContent=m.bids?'('+m.bids+')':''; $('bdBidU').textContent=pxU(m.best_bid);
+  $('bdAsk').textContent=m.best_ask?pxMain(m.best_ask):'-'; $('bdAskN').textContent=m.asks?'('+m.asks+')':''; $('bdAskU').textContent=m.best_ask?pxSub(m.best_ask):'';
+  $('bdBid').textContent=m.best_bid?pxMain(m.best_bid):'-'; $('bdBidN').textContent=m.bids?'('+m.bids+')':''; $('bdBidU').textContent=m.best_bid?pxSub(m.best_bid):'';
   const lastAt=x=>(x.claim&&x.claim.time)||x.at||0, last=((BD.market&&BD.market.recent)||[]).slice().sort((a,b)=>lastAt(b)-lastAt(a))[0];
   const lp=last?Number(last.price)||0:m.last_price;
-  $('bdLast').textContent=lp?fmtPx(lp)+(u?' ('+GKValue.usd(lp*u/1e8)+')':''):T("No swap yet");
-  $('bdLastU').textContent=last?T("{gnr} GNR for {btc} BTC", {gnr: gnrShort(Number(last.gnr)||0), btc: btcFmt((Number(last.sats)||0)/1e8)})+(u?' ≈ '+GKValue.usd((Number(last.sats)||0)/1e8*u):''):'';
+  $('bdLast').textContent=lp?pxMain(lp):T("No swap yet");
+  $('bdLastU').textContent=lp?[pxSub(lp, last&&lastAt(last)), last?T("{gnr} GNR for {btc} BTC", {gnr: gnrShort(Number(last.gnr)||0), btc: btcFmt((Number(last.sats)||0)/1e8)}):''].filter(Boolean).join(' · '):'';
   $('bdSpread').textContent=m.best_ask&&m.best_bid?T("spread {pct}", {pct: ((m.best_ask/m.best_bid-1)*100).toFixed(1)+'%'}):'';
   $('bdVol').textContent=T("{n} done", {n: m.trades||0})+' · '+T("{n} in progress", {n: m.pending||0});
   renderBook(); renderMine(); bdPer(); swTotals(); qsBoard(); qsOrders(); btcLoad();
@@ -4138,12 +4550,12 @@ function renderBook(){
     const um=btcUsd(); $('bdMid').classList.toggle('hidden', mp==null);
     if(mp!=null) $('bdMid').innerHTML=`<span>${TE("Market price")}</span><b>${fmtPx(mp)}</b>${um?'<em>'+GKValue.usd(mp*um/1e8)+'</em>':''}<i>${esc($('bdSpread').textContent)}</i>`;
     const side=(s,id,empty)=>{ const l=bdOffers(s), r=l.slice(BDV.page*BDV.per,(BDV.page+1)*BDV.per), bg=Math.max(1,...r.map(o=>o.gnr));
-      $(id).innerHTML=r.length?r.map(o=>`<tr class="${o.online===false?'bd-off':''}" title="${TE("Expires in {time}", {time: bdAgo(o.expires_in)})}"><td class="p"><i class="bd-depth" style="width:${Math.max(6,Math.round(o.gnr/bg*100))}%"></i><b>${live(o)}${fmtPx(o.price)}${qtag(o)}</b><span>${[usd(o.price), mp?vs(o.price):''].filter(Boolean).join(' · ')}${o.pending?'':' '+bdCodeBtn(o)}</span></td><td class="mono r" title="${esc(o.gnr_text)} GNR">${gnrShort(o.gnr)}${ok(o)}<span class="bd-sb">${esc(o.btc_text)} BTC${okB(o)}</span></td><td class="mono r bd-cb">${esc(o.btc_text)}${okB(o)}</td><td>${act(o, true)}</td></tr>`).join(''):`<tr><td colspan="4" class="muted">${empty}</td></tr>`; return l.length; };
+      $(id).innerHTML=r.length?r.map(o=>`<tr class="${o.online===false?'bd-off':''}" title="${TE("Expires in {time}", {time: bdAgo(o.expires_in)})}"><td class="p"><i class="bd-depth" style="width:${Math.max(6,Math.round(o.gnr/bg*100))}%"></i><b>${live(o)}${esc(pxMain(o.price))}${qtag(o)}</b><span>${[esc(pxSub(o.price)), mp?vs(o.price):''].filter(Boolean).join(' · ')}${o.pending?'':' '+bdCodeBtn(o)}</span></td><td class="mono r" title="${esc(o.gnr_text)} GNR">${gnrShort(o.gnr)}${ok(o)}<span class="bd-sb">${esc(o.btc_text)} BTC${okB(o)}</span></td><td class="mono r bd-cb">${esc(o.btc_text)}${okB(o)}</td><td>${act(o, true)}</td></tr>`).join(''):`<tr><td colspan="4" class="muted">${empty}</td></tr>`; return l.length; };
     const n=side('sell_gnr','bdAskRows',TE("No sell offers yet. Publish one: it sets the first price."))+side('buy_gnr','bdBidRows',TE("No buy offers yet."));
     $('bdPager').innerHTML=pages>1?`<button class="btn" ${BDV.page?'':'disabled'} onclick="BDV.page--;renderBook()">${TE("‹ Previous")}</button><span>${TE("Page {page} of {pages}", {page: BDV.page+1, pages})} · ${esc(Tn(n, "{n} offers", "{n} offers", {n}))}</span><button class="btn" ${BDV.page<pages-1?'':'disabled'} onclick="BDV.page++;renderBook()">${TE("Next ›")}</button>`:(n?`<span>${esc(Tn(n, "{n} offer", "{n} offers", {n}))}</span>`:'');
     return;
   }
-  $('bdRows').innerHTML=rows.length?rows.map(o=>`<tr class="${o.online===false&&!o.pending&&BDV.tab!=='mine'?'bd-off':''}"><td class="p"><i class="bd-depth" style="width:${Math.max(6,Math.round(o.gnr/big*100))}%"></i><b>${live(o)}${fmtPx(o.price)}${qtag(o)}</b><span>${usd(o.price)}</span></td><td class="mono r">${esc(o.gnr_text)}</td><td class="mono r">${esc(o.btc_text)}</td><td class="mono r">${vs(o.price)}</td><td class="r">${o.pending?TE("started {time} ago", {time: bdAgo(o.age||0)}):o.expired?'-':o.preparing?'<span class="muted">'+TE("not listed yet")+'</span>':bdAgo(o.expires_in)}</td><td>${act(o)}</td></tr>${(o.preparing||(o.fund&&o.fund.closed)||(o.stopped&&o.cancelled))&&(o.stopped||o.status)?`<tr class="bd-note"><td colspan="6">${esc(TR(o.stopped&&o.cancelled?o.stopped:o.status))}</td></tr>`:''}`).join('')
+  $('bdRows').innerHTML=rows.length?rows.map(o=>`<tr class="${o.online===false&&!o.pending&&BDV.tab!=='mine'?'bd-off':''}"><td class="p"><i class="bd-depth" style="width:${Math.max(6,Math.round(o.gnr/big*100))}%"></i><b>${live(o)}${esc(pxMain(o.price))}${qtag(o)}</b><span>${esc(pxSub(o.price))}</span></td><td class="mono r">${esc(o.gnr_text)}</td><td class="mono r">${esc(o.btc_text)}</td><td class="mono r">${vs(o.price)}</td><td class="r">${o.pending?TE("started {time} ago", {time: bdAgo(o.age||0)}):o.expired?'-':o.preparing?'<span class="muted">'+TE("not listed yet")+'</span>':bdAgo(o.expires_in)}</td><td>${act(o)}</td></tr>${(o.preparing||(o.fund&&o.fund.closed)||(o.stopped&&o.cancelled))&&(o.stopped||o.status)?`<tr class="bd-note"><td colspan="6">${esc(TR(o.stopped&&o.cancelled?o.stopped:o.status))}</td></tr>`:''}`).join('')
     :`<tr><td colspan="6" class="muted">${BDV.tab==='mine'?TE("You have no offers. Publish one on the right."):(BD.offers||[]).length?TE("No offers match the filter."):TE("No offers yet. Publish the first one: it sets the first market price.")}</td></tr>`;
   const pg=$('bdPager'); pg.innerHTML=pages>1?`<button class="btn" ${BDV.page?'':'disabled'} onclick="BDV.page--;renderBook()">${TE("‹ Previous")}</button><span>${TE("Page {page} of {pages}", {page: BDV.page+1, pages})} · ${esc(Tn(list.length, "{n} offers", "{n} offers", {n: list.length}))}</span><button class="btn" ${BDV.page<pages-1?'':'disabled'} onclick="BDV.page++;renderBook()">${TE("Next ›")}</button>`:(list.length?`<span>${esc(Tn(list.length, "{n} offer", "{n} offers", {n: list.length}))}</span>`:'');
 }
@@ -4319,14 +4731,139 @@ function bdRulesBuyBal(b){ return `<div class="rules"><b>${TE("How a buy offer w
   <li>${TH("**When a seller takes it, everything happens by itself.** Their wallet locks the GNR for you on chain. Once that lock has confirmed, your wallet pays the swap contract, the seller takes the bitcoin, and your wallet claims the GNR.")}</li>
   <li>${TH("**If you cancel, or nobody sells,** the bitcoin goes back to your Bitcoin balance, less the network fee of that one transaction.")}</li>
   <li>${TH("**Keep the wallet running.** It holds the key, so it must be online to pay, to claim your GNR and to send unsold bitcoin back.")}</li></ol></div>`; }
+/* "Look and send back" sweeps the deposit addresses that no open offer or running swap uses,
+   then says where the rest of the wallet's bitcoin is, from the same list as Refunds: the
+   balance (where ended offers and refunds go, and which only Send out empties), a swap's
+   contract until its time lock, or an open offer's deposit. */
 async function recoverBtc(){
   const a=$('swRecAddr').value.trim(); if(!a) return toast(T("Enter the Bitcoin address the bitcoin should go to"),true);
   const okR=await ask({pass:true, title:T("Look for bitcoin left from buy offers?"), icon:'swap', ok:T("Look and send back"),
-    body:`<p class="mtext">${TE("The wallet looks at its deposit addresses for buy offers on the Bitcoin chain and sends what it finds to {address}. Deposits of offers that are open or in a swap now are left alone. This takes up to a minute.").replace('{address}', ()=>'<span class="mono">'+esc(a)+'</span>')}</p>`}); const pw=takePass(); if(!okR) return;
+    body:`<p class="mtext">${rfH(T("The wallet looks at its deposit addresses for buy offers on the Bitcoin chain and sends what it finds there to {address}. Deposits of offers that are open or in a swap now are left alone. Then it tells you where the rest of your bitcoin is: in your Bitcoin balance (where ended offers and swap refunds go), in a swap contract until its time lock, or at an open offer. This takes up to a minute."), {address: rfA(a)})}</p>`}); const pw=takePass(); if(!okR) return;
   try{ toast(T("Looking at the deposit addresses…")); const r=await api('/api/board/recover-btc',{address:a, password:pw});
-    ask({title:r.sent.length?T("Bitcoin sent back"):T("Nothing found"), icon:'swap', ok:T("OK"), hideCancel:true, body:`<p class="mtext">${r.sent.length?esc(Tn(r.sent.length, "Sent to {address} in {n} transaction:", "Sent to {address} in {n} transactions:", {address: a, n: r.sent.length})):TE("No bitcoin is at the {n} deposit addresses looked at.", {n: r.checked})}</p>${r.sent.map(t=>`<div class="mono addr inset">${esc(t)}</div>`).join('')}${(r.errors||[]).length?`<p class="mtext warn">${esc(r.errors.slice(0,3).map(TR).join('; '))}</p>`:''}`});
+    const w=r.where||{}, rows=w.rows||[]; RF.d=Object.assign(RF.d||{}, {explorer: w.explorer, tip: w.tip});
+    const bal=rows.filter(x=>x.at_balance&&(x.state==='balance'||x.state==='mempool')).reduce((s,x)=>s+x.sats,0);
+    const sent=r.sent.length?`<p class="mtext">${esc(Tn(r.sent.length, "Sent to {address} in {n} transaction:", "Sent to {address} in {n} transactions:", {address: a, n: r.sent.length}))}</p>${r.sent.map(t=>`<div class="mono addr inset">${rfTx(t)}</div>`).join('')}`
+      :`<p class="mtext">${TE("No bitcoin is at the {n} deposit addresses looked at.", {n: r.checked})}</p>`;
+    const where=rows.length?`<p class="mtext"><b>${TE("Where the rest of your bitcoin is")}</b></p><ul class="rf-incl">${rows.map(x=>`<li><b>${esc(RF_KIND[x.kind]||x.kind)}</b>: ${esc(rfAmt(x.sats))}${x.state==='balance'?', '+TE("in your Bitcoin balance."):'. '+rfState(x)}${x.txid?' '+rfH(T("Transaction {txid}."), {txid: rfTx(x.txid)}):''}</li>`).join('')}</ul>`
+      :`<p class="mtext">${TE("None of your bitcoin is in your Bitcoin balance, in a swap contract or at an offer's deposit. Every refund this wallet knows of is listed under Refunds, each with a proof.")}</p>`;
+    const back=(r.contracts||[]).length?`<p class="mtext">${esc(Tn(r.contracts.length, "{n} payment left in a swap contract after its time lock was sent back to your Bitcoin balance:", "{n} payments left in swap contracts after their time lock were sent back to your Bitcoin balance:"))}</p>${r.contracts.map(t=>`<div class="mono addr inset">${rfTx(t)}</div>`).join('')}`:'';
+    const err=(r.errors||[]).length?`<p class="mtext warn">${esc(r.errors.slice(0,3).map(TR).join('; '))}</p>`:'';
+    const hint=bal>0?`<p class="mtext">${rfH(T("{amount} is in your Bitcoin balance at {address}. It is yours: Send out moves it to any address, also {to}."), {amount: esc(rfAmt(bal)), address: rfA(w.balance), to: rfA(a)})}</p>`:'';
+    const go=await ask({title:(r.sent.length||(r.contracts||[]).length)?T("Bitcoin sent back"):rows.length?T("Here is your bitcoin"):T("Nothing found"), icon:'swap', ok:bal>0?T("Send it out"):T("Open Refunds"), cancel:T("Close"), body:sent+back+where+hint+err});
+    RF.at=0; if(!go) return; if(bal>0){ await btcLoad(true); rfSendOut(a); } else goTab('refunds');
   }catch(e){ toast(e.message,true) }
 }
+/* Refunds (1.0.68): every bitcoin that came back or stays in the Bitcoin balance, one row
+   each, with where it is now and a proof anyone can check on the Bitcoin chain; and a
+   checker for proofs, transaction ids and addresses. */
+const RF={d:null, f:'all', at:0, busy:false};
+const RF_KIND={'offer-ended':T("Buy offer ended without a seller"),'offer-cancelled':T("Buy offer cancelled"),'offer-down':T("Buy offer taken down by the board"),'offer-left':T("Left over after a buy offer's swap"),'offer-open':T("Bitcoin of your open buy offer"),'take-returned':T("Purchase that did not start"),'swap-refund':T("Swap that did not happen: refund"),'late-refund':T("Payment that bounced: refund"),'extra-refund':T("Extra payment into a contract: refund"),'contract-waiting':T("In a swap contract, waiting for its refund"),'extra-waiting':T("Extra payment in a swap contract"),'balance-added':T("Added to your balance"),'balance-change':T("Change of a payment you made"),'sale-paid':T("Paid for GNR you sold"),'deposit-returned':T("Sent back from a deposit address"),'contract-returned':T("Refunded from a swap contract"),'recovered':T("Sent by Look and send back")};
+const RF_CHIP={balance:T("In your balance"),sent:T("Sent out"),address:T("At your address"),waiting:T("Waiting for its refund"),due:T("Refund due now"),mempool:T("Unconfirmed"),deposit:T("Being sent back"),open:T("Offer open"),unknown:T("Not known")};
+const RF_IC={balance:'✓',sent:'↗',address:'✓',waiting:'◷',due:'◷',mempool:'…',deposit:'↩',open:'◷',unknown:'?'};
+const rfAmt=s=>btcFmt(Number(s||0)/1e8)+' BTC';
+const rfShort=s=>{ s=String(s||''); return s.length>24?s.slice(0,12)+'…'+s.slice(-8):s; };
+/* A translated sentence, escaped, with values that are HTML of their own. */
+function rfH(s, v){ let o=esc(s); for(const k in v) o=o.split('{'+k+'}').join(v[k]); return o; }
+function rfA(a){ return '<span class="mono">'+esc(a||'?')+'</span>'; }
+function rfTx(id){ if(!id) return ''; const x=RF.d&&RF.d.explorer; return x?`<a class="mono" href="${esc(x)}/tx/${esc(id)}" target="_blank" rel="noopener noreferrer" title="${esc(id)}">${esc(rfShort(id))}</a>`:`<span class="mono" title="${esc(id)}">${esc(rfShort(id))}</span>`; }
+function rfWhen(t){ return t?new Date(t*1000).toLocaleString(GKI18N.lang):''; }
+function rfState(r){
+  const s=r.spent||{};
+  switch(r.state){
+    case 'balance': return rfH(T("In your Bitcoin balance now, at {address}."), {address: rfA(r.address)});
+    case 'sent': return s.how==='offer'?rfH(T("Put into a buy offer's deposit in transaction {txid}."), {txid: rfTx(s.txid)}):s.how==='swap'?rfH(T("Paid into a swap's contract in transaction {txid}."), {txid: rfTx(s.txid)}):s.how==='self'?rfH(T("Moved within your balance in transaction {txid}."), {txid: rfTx(s.txid)}):s.txid?rfH(T("Sent out: {amount} to {address} in transaction {txid}."), {amount: esc(rfAmt(s.sats)), address: rfA(s.to), txid: rfTx(s.txid)}):TE("Spent since.");
+    case 'address': return rfH(T("Paid to your address {address}."), {address: rfA(r.address)});
+    case 'waiting': return r.running?rfH(T("In the contract of a swap that still runs. The seller can take it only with the secret, which lets your wallet claim the GNR; otherwise it comes back to your balance after block {n}, in about {time}."), {n: esc(r.refund_after), time: esc(dur(r.secs_left))})
+      :rfH(T("Waiting for its refund height {n}, in about {time} ({blocks} blocks). Then your wallet sends it back to your balance by itself; if it is closed then, the seller's wallet or a watching node sends the refund your wallet signed."), {n: esc(r.refund_after), time: esc(dur(r.secs_left)), blocks: esc(r.blocks_left)});
+    case 'due': return r.kind==='extra-waiting'?rfH(T("Its time lock is over (block {n}): your wallet sends it back to your balance by itself within the hour, or at once with Look and send back (Exchange, Bitcoin connection)."), {n: esc(r.refund_after)})
+      :rfH(T("Its time lock is over (block {n}): your wallet sends the refund to your balance now. Keep it running."), {n: esc(r.refund_after)});
+    case 'mempool': return r.at_balance?rfH(T("On its way into your Bitcoin balance at {address}: waiting for its first block."), {address: rfA(r.address)}):TE("On its way: waiting for its first block.");
+    case 'deposit': return rfH(T("At the offer's deposit address {address}. Your wallet sends it back to your balance by itself."), {address: rfA(r.address)});
+    case 'open': return rfH(T("At the deposit address of your open buy offer ({address}). It comes back to your balance when the offer ends or you cancel it."), {address: rfA(r.address)});
+    default: return TE("The Bitcoin server did not say where it is now.");
+  }
+}
+function rfLine(r, i){
+  const dim=r.state==='sent'||r.state==='unknown', title=(r.kind==='contract-waiting'&&r.running)?T("In the contract of a running swap"):(RF_KIND[r.kind]||r.kind);
+  const meta=[r.txid?rfH(T("tx {txid}"), {txid: rfTx(r.txid)}):'', r.block?TE("block {h}", {h: r.block}):(r.txid?TE("not in a block yet"):''), r.time?esc(rfWhen(r.time)):''].filter(Boolean).join('<span aria-hidden="true">·</span>');
+  const more=[[T("Amount"), rfAmt(r.sats)],[r.state==='sent'?T("Was at"):T("At"), r.address],[T("Came from"), r.from],[T("Transaction"), r.txid&&(r.txid+(r.vout!=null?':'+r.vout:''))],[T("Refund after block"), r.refund_after],[T("Offer"), r.offer],[T("Swap"), r.swap],[T("GNR"), r.gnr?gnrShort(r.gnr):''],[T("Wallet's note"), TR(r.note)]].filter(x=>x[1]!=null&&x[1]!=='').map(x=>`<div class="row">${esc(x[0])}<b>${esc(x[1])}</b></div>`).join('');
+  return `<div class="rf-row"><span class="rf-ic${dim?' dim':''}" aria-hidden="true">${RF_IC[r.state]||'·'}</span>
+    <div class="rf-main"><b>${esc(title)}</b><span class="pchip${r.state==='balance'||r.state==='address'?' ok':''}">${esc(RF_CHIP[r.state]||r.state)}</span>${r.watcher?`<span class="pchip">${TE("refunded by a watching node")}</span>`:''}
+      <div class="rf-sub">${rfState(r)}${r.watcher?' '+TE("The refund your wallet signed in advance was sent while it was closed, by a watching node or the seller's wallet; it could pay nobody but you."):''}</div>
+      <div class="rf-meta">${meta}</div></div>
+    <div class="rf-amt"><b>${esc(rfAmt(r.sats))}</b>${r.proof?`<button class="btn" type="button" onclick="rfProof(${i})">${TE("Copy proof")}</button>`:''}</div>
+    <details class="rf-more"><summary>${TE("Details")}</summary>${more}</details></div>`;
+}
+function rfShow(){ const d=RF.d; if(!d) return; const rows=d.rows||[];
+  const pick={all:()=>true, here:r=>r.state==='balance'||(r.state==='mempool'&&r.at_balance), wait:r=>['waiting','due','deposit','open','mempool'].includes(r.state), out:r=>r.state==='sent'||r.state==='address'}[RF.f]||(()=>true);
+  const list=rows.map((r,i)=>[r,i]).filter(x=>pick(x[0]));
+  $('rfN').textContent=rows.length?'('+GKI18N.num(rows.length)+')':'';
+  $('rfRows').innerHTML=list.length?list.map(x=>rfLine(x[0], x[1])).join(''):`<p class="muted">${rows.length?TE("Nothing here with this filter."):TE("No bitcoin has come back to this wallet, and its Bitcoin balance is empty.")}</p>`;
+}
+async function rfLoad(fresh){ if(RF.busy) return; if(!fresh&&RF.d&&Date.now()-RF.at<30000){ rfShow(); return; }
+  RF.busy=true; $('rfRefresh').disabled=true; if(!RF.d) $('rfRows').innerHTML=`<p class="muted">${TE("Looking on the Bitcoin chain…")}</p>`;
+  try{ const d=await api('/api/refunds'+(fresh?'?fresh=1':'')); RF.d=d; RF.at=Date.now();
+    const n=(f)=>(d.rows||[]).filter(f).length;
+    $('rfBal').textContent=rfAmt(d.in_balance); $('rfBalN').textContent=Tn(n(r=>r.state==='balance'||(r.state==='mempool'&&r.at_balance)), "{n} coin", "{n} coins");
+    $('rfWait').textContent=rfAmt(d.waiting); $('rfWaitN').textContent=Tn(n(r=>r.state==='waiting'||r.state==='due'), "{n} contract", "{n} contracts");
+    $('rfDep').textContent=rfAmt(d.at_deposits); $('rfDepN').textContent=Tn(n(r=>r.state==='deposit'||r.state==='open'), "{n} deposit", "{n} deposits");
+    $('rfAddr').textContent=d.balance||'-'; $('rfAddrCopy').onclick=()=>copyText(d.balance);
+    $('rfVia').textContent=d.backend?T("via {server}", {server: d.backend}):'';
+    $('rfAway').classList.toggle('hidden', !d.away); if(d.away) $('rfAway').textContent=T("The Bitcoin server does not answer right now ({why}). What the records say is shown; where each coin is now is not.", {why: TR(d.away)});
+    rfShow();
+  }catch(e){ $('rfRows').innerHTML=`<p class="mtext warn">${esc(e.message)}</p>`; }
+  RF.busy=false; $('rfRefresh').disabled=false; }
+document.querySelectorAll('#rfSeg button').forEach(b=>b.addEventListener('click', ()=>{ RF.f=b.dataset.f; document.querySelectorAll('#rfSeg button').forEach(x=>{ x.classList.toggle('on', x===b); x.setAttribute('aria-pressed', x===b?'true':'false'); }); rfShow(); }));
+async function rfSendOut(to){ await btcLoad(true); await btcSend(typeof to==='string'?to:''); rfLoad(true); }
+/* The proof of one row, shown whole before it is copied: what it says is all it holds. */
+async function rfProof(i){ const r=(RF.d&&RF.d.rows||[])[i]; if(!r||!r.proof) return;
+  const bal=RF.d&&RF.d.balance, links=!!bal&&r.proof.includes(bal);
+  const ok=await ask({title:T("Proof of where this bitcoin is"), icon:'refund', ok:T("Copy proof"), cancel:T("Close"),
+    body:`<p class="mtext">${TE("This is the whole proof, exactly as it is copied. Anyone can check it on mempool.space, or in this wallet under Check a proof.")}</p><pre class="rf-proof">${esc(r.proof)}</pre>
+      <ul class="rf-incl"><li>${TH("**Included:** the Bitcoin transaction and output, the amount, the address it was paid to and the one it came from, the block and its time, whether it was spent since (not where to), and for a swap contract its script, refund height and the swap's own payment. All of it is public on the Bitcoin chain.")}</li><li>${TH("**Not included:** no private key, no recovery words, no password, nothing that can move any coin. Your GNR address and balance are not in it either.")}</li></ul>
+      ${links?`<p class="mtext warn">${rfH(T("It names your Bitcoin balance address {address}. Whoever sees this proof can look that address up and link every payment to and from it to you, all your refunds among them."), {address: rfA(bal)})}</p>`:''}`});
+  if(ok) copyText(r.proof); }
+const RF_CK={tx_found:T("The transaction {txid} is on the Bitcoin chain."),output:T("Its output {vout} pays {amount} to {address}."),from:T("It spends from {address}."),block:T("It is in block {block} ({time})."),block_now:T("It is in block {block} ({time})."),mempool:T("It waits in the mempool for its first block."),script:T("The contract script is the contract at {contract}, refundable after block {refund_after}."),refund_branch:T("It took output {output} out of the contract by its refund branch, after block {refund_after}: this output was returned."),
+  refund_not_funding:T("It takes back {spent}, not the swap's own payment {funding}: this was not the refund of the swap."),contract_claimed:T("The swap's own payment was taken by the seller with the secret, in transaction {txid}: the swap happened, its bitcoin was not refunded."),funding_claimed:T("The swap's own payment was taken by the seller with the secret, in transaction {txid} (the swap happened); this was another payment into the contract."),not_swap_payment:T("Output {output} is not the swap's own payment into the contract ({funding})."),extra_is_funding:T("The output is the swap's own payment ({funding}), not another payment into the contract."),
+  kind:T("What it says it was ({kind}) is what the Bitcoin chain shows."),kind_unchecked:T("What it says it was ({kind}) cannot be told from the Bitcoin chain: that is the wallet's own account."),spends_wrong:T("The transaction does not spend {spends}, the output the proof names."),from_witness:T("Its input shows {address} in its witness; the transaction that paid it could not be read to confirm it."),contract_taken:T("The seller took it from the contract with the secret in transaction {txid} (the swap happened)."),
+  bad_txid:T("The proof names no valid Bitcoin transaction."),tx_missing:T("The transaction {txid} is not on the Bitcoin chain this wallet reads. (A Bitcoin Core node without -txindex finds a confirmed transaction only in the block a proof names.)"),output_missing:T("The transaction has no output {vout}."),output_address:T("Output {vout} pays {actual}, not {claimed}."),output_amount:T("Output {vout} pays {actual_amount}, not {claimed_amount}."),from_wrong:T("The transaction does not spend from {claimed} (it spends from {actual})."),block_wrong:T("It is in block {actual}, not in block {claimed}."),not_in_block:T("It is not in a block yet, but the proof names block {claimed}."),script_bad:T("The contract script is not a swap contract."),script_address:T("The contract script is not the contract this proof names (that script is the contract at {contract})."),refund_height:T("The contract refunds after block {actual}, not after block {claimed}."),claimed_not_refunded:T("The contract was taken by the seller with the secret (the swap happened); it was not refunded."),not_refund:T("The transaction does not spend the contract by its refund branch."),
+  unspent:T("Not spent: the bitcoin is still at {address}."),spent:T("Spent since, in transaction {by_txid}, which pays {by_outs}."),contract_waiting:T("Still in the contract: its refund branch opens after block {refund_after} ({blocks} blocks from now)."),contract_refunded:T("It was refunded from the contract in transaction {txid}."),contract_spent:T("It has left the contract."),
+  network:T("This proof is for another Bitcoin network ({proof}); this wallet reads {wallet}."),from_unknown:T("The Bitcoin server could not show whether it spends from {address}."),block_unknown:T("The Bitcoin server could not show the block of this transaction (the proof names block {claimed})."),server:T("The Bitcoin server did not answer: {error}")};
+function rfMine(m){ if(!m) return ''; return m.kind==='balance'?T("your Bitcoin balance"):m.kind==='contract'?T("a swap contract of yours"):T("a deposit address of yours"); }
+function rfCheckLine(c, p, mine){ const v=Object.assign({}, c.vals||{}), h={};
+  for(const k in v){ const x=v[k]; h[k]=x==null?'-':(typeof x==='object'?esc(JSON.stringify(x)):esc(x)); }
+  for(const k of ['address','claimed','contract','spent','funding','output','spends']) if(typeof v[k]==='string'&&v[k].length>25) h[k]=rfA(v[k])+(mine&&mine[v[k]]?' ('+esc(mine[v[k]])+')':'');
+  for(const k of ['txid']) if(v[k]) h[k]=rfTx(v[k]);
+  if(Array.isArray(v.actual)) h.actual=v.actual.map(rfA).join(', '); else if(typeof v.actual==='string') h.actual=rfA(v.actual);
+  if(v.sats!=null) h.amount=esc(rfAmt(v.sats)); if(c.code==='output_amount'){ h.actual_amount=esc(rfAmt(v.actual)); h.claimed_amount=esc(rfAmt(v.claimed)); }
+  if(v.time) h.time=esc(rfWhen(v.time)); else h.time='-';
+  if(v.by){ h.by_txid=rfTx(v.by.txid); h.by_outs=(v.by.outputs||[]).map(o=>esc(rfAmt(o.sats))+' → '+rfA(o.address)).join(', '); }
+  if(c.code==='contract_refunded'&&v.outputs) h.txid=rfTx(v.txid)+' → '+v.outputs.map(o=>esc(rfAmt(o.sats))+' '+rfA(o.address)).join(', ');
+  const sym={ok:'✓',bad:'✗',info:'i',unknown:'?'}[c.level]||'·';
+  const tpl=c.code==='contract_waiting'&&v.blocks===0?T("Still in the contract. Its time lock ended with block {refund_after}: its refund branch, which pays only the swap's buyer, can move it now."):(RF_CK[c.code]||c.code);
+  return `<li class="rf-${c.level}"><i aria-label="${esc(c.level)}">${sym}</i><span>${rfH(tpl, h)}</span></li>`; }
+async function rfCheck(){ const t=$('rfIn').value.trim(); if(!t) return toast(T("Paste a proof, a Bitcoin transaction id or a Bitcoin address"),true);
+  const b=$('rfCheckBtn'); b.disabled=true; $('rfOut').innerHTML=`<p class="muted">${TE("Looking on the Bitcoin chain…")}</p>`;
+  try{ const r=await api('/api/refunds/check',{text:t}); if(!RF.d) RF.d={}; $('rfOut').innerHTML=rfReport(r); }
+  catch(e){ $('rfOut').innerHTML=`<p class="mtext warn">${esc(e.message)}</p>`; }
+  b.disabled=false; }
+function rfReport(r){
+  if(r.kind==='proof'){ const rep=r.report||{}, p=r.proof||{}, mine={};
+    if(r.mine_to) mine[p.to]=rfMine(r.mine_to); if(r.mine_from) mine[p.from]=rfMine(r.mine_from);
+    const v={matches:['ok',T("This proof matches the Bitcoin chain."),T("Every fact it names was found on the Bitcoin chain as it says, what it says it was included.")],mismatch:['bad',T("This proof does NOT match the Bitcoin chain."),T("It is forged or mistaken: see what is marked ✗.")],partial:['',T("This proof could be checked only in part."),T("Nothing contradicts it; what is marked ? could not be checked.")],network:['',T("This proof is for another Bitcoin network."),T("Switch the Bitcoin connection to that network to check it.")]}[rep.verdict]||['',rep.verdict,''];
+    const unchecked=[T("Not checked: who owns these addresses (no proof can show that), and the proof's About and State sentences, which are the wallet's own words.")];
+    if(p.kind==='contract-waiting'||p.kind==='extra-waiting') unchecked.push(T("It does not show who holds the contract's refund key: its bitcoin goes back to whoever does."));
+    return `<div class="rf-verdict${v[0]?' rf-'+v[0]:''}"><span class="rf-ic" aria-hidden="true">${v[0]==='ok'?'✓':v[0]==='bad'?'✗':'?'}</span><div><b>${esc(v[1])}</b><span>${esc(v[2])} ${p.sats?esc(T("It says it is about {amount} ({what}).", {amount: rfAmt(p.sats), what: RF_KIND[p.kind]||p.kind||'?'})):''}</span></div></div>
+      <ul class="rf-checks">${(rep.checks||[]).map(c=>rfCheckLine(c, p, mine)).join('')}</ul>${unchecked.map(t=>`<p class="hero-note">${esc(t)}</p>`).join('')}`; }
+  if(r.kind==='tx'){ const x=r.tx; if(!x) return `<div class="rf-verdict rf-bad"><span class="rf-ic" aria-hidden="true">✗</span><div><b>${TE("This transaction is not on the Bitcoin chain this wallet reads.")}</b><span>${esc(r.txid)}${r.indexed===false?' · '+TE("A Bitcoin Core node without -txindex finds only transactions in its mempool, in its own wallet or in a block it is told; paste the whole proof (it names the block), or check on mempool.space."):''}</span></div></div>`;
+    const row=(a,m)=>rfA(a)+(m?' <span class="pchip ok">'+esc(rfMine(m))+'</span>':'');
+    return `<div class="rf-verdict rf-ok"><span class="rf-ic" aria-hidden="true">✓</span><div><b>${TE("This transaction is on the Bitcoin chain.")}</b><span>${x.block?esc(T("In block {h} ({time}).", {h: x.block, time: rfWhen(x.time)})):TE("It waits in the mempool for its first block.")} ${rfTx(x.txid)}</span></div></div>
+      <div class="rf-tbl"><table><thead><tr><th>${TE("It spends from")}</th></tr></thead><tbody>${(x.inputs||[]).map(i=>`<tr><td>${i.address?row(i.address,i.mine):TE("an address its witness does not show")}${i.contract?' · '+TE("a swap contract, refundable after block {h}", {h: i.contract}):''}</td></tr>`).join('')}</tbody></table>
+      <table><thead><tr><th>${TE("It pays")}</th><th class="r">BTC</th><th>${TE("Now")}</th></tr></thead><tbody>${(x.outputs||[]).map(o=>`<tr><td>${o.address?row(o.address,o.mine):TE("no address (data)")}</td><td class="amt">${esc(btcFmt(o.sats/1e8))}</td><td>${o.spent===true?(o.by?rfH(T("spent in {txid}"), {txid: rfTx(o.by.txid)}):TE("spent")):o.spent===false?TE("not spent"):'-'}</td></tr>`).join('')}</tbody></table></div>`; }
+  if(r.kind==='address'){ const a=r.address||{}, cs=a.coins||[];
+    return `<div class="rf-verdict${cs.length?' rf-ok':''}"><span class="rf-ic" aria-hidden="true">${cs.length?'✓':'i'}</span><div><b>${rfA(a.address)}${a.mine?' <span class="pchip ok">'+esc(rfMine(a.mine))+'</span>':''}</b><span>${cs.length?esc(T("{amount} not spent at this address now; {n} payments to it shown.", {amount: rfAmt(a.unspent_sats), n: GKI18N.num(a.total)})):TE("The Bitcoin server shows no bitcoin at this address.")}</span></div></div>
+      ${cs.length?`<div class="rf-tbl"><table><thead><tr><th>${TE("Payment")}</th><th class="r">BTC</th><th>${TE("Block")}</th><th>${TE("Now")}</th></tr></thead><tbody>${cs.map(c=>`<tr><td>${rfTx(c.txid)}:${esc(c.vout)}</td><td class="amt">${esc(btcFmt(c.sats/1e8))}</td><td>${c.block?esc(c.block):TE("not in a block yet")}</td><td>${c.spent===true?TE("spent"):c.spent===false?TE("not spent"):'-'}</td></tr>`).join('')}</tbody></table></div>`:''}`; }
+  return ''; }
 /* The rules of an offer, shown before it is published. */
 function bdRulesSell(g){ const h=Math.round((BD.hold_secs||604800)/86400); return `<div class="rules"><b>${TE("How a sell offer works")}</b><ol>
   <li>${TH("**Your GNR is set aside first.** {amount} GNR and the fee move into a note of their own (if your GNR is in many small notes, they are merged first, which takes a few blocks). The board lists the offer only after it has checked a zero-knowledge proof that this GNR is there: nobody can offer GNR they do not have.", {amount: g})}</li>
@@ -4498,22 +5035,185 @@ function ndHealth(n, ps){ const box=$('ndhList'); if(!box||!n) return; const L=[
   if(box._h!==html){ box._h=html; box.innerHTML=html; } }
 setInterval(()=>{ if(document.hidden) return; if(CUR==='node') ndLoad(false); else if(Date.now()-ND.at>20000) ndLoad(false); }, 5000);
 document.querySelectorAll('#ndMode button').forEach(b=>b.onclick=()=>{ document.querySelectorAll('#ndMode button').forEach(x=>x.classList.toggle('on', x===b)); ND.mode=b.dataset.m; ND.at=0; ndLoad(true); });
-/* Genoryn Talks: #General, read from genoryn.io/talks through this wallet's own server (as
-   plain text: nothing a member writes is ever put in as HTML), and written in once the
+/* Genoryn Talks: the live chat, read from genoryn.io/talks through this wallet's own server
+   (as plain text: nothing a member writes is ever put in as HTML), and written in once the
    wallet is linked by a code confirmed on the site. */
-const TK={msgs:[], at:0, me:null, signed:false, pending:null, polling:0, reply:0, seen:0, busy:false};
+const TK={msgs:[], at:0, me:null, signed:false, pending:null, polling:0, reply:0, seen:0, busy:false, sig:'', open:new Set(), unread:0, bad:new Set(), chk:new Map()};
+/* Talks 1.2.4 takes 4,000 characters (less from new members, and it says so). Messages
+   longer than 600 characters or 8 lines are folded. */
+const TK_MAX=4000, TK_FOLD_CHARS=600, TK_FOLD_LINES=8;
+/* Direction controls and marks taken out of everything a member wrote, so no text can turn
+   the text around it (the wallet's server takes them out first; this is the second net). */
+const tkClean=s=>String(s??'').replace(/[\u202A-\u202E\u2066-\u2069\u200E\u200F\u061C]/g,'');
 function tkColor(n){ let h=0; for(const c of String(n)) h=(h*31+c.charCodeAt(0))>>>0; return `hsl(${h%360} 42% 42%)`; }
 function tkInitials(n){ const w=String(n).trim().split(/\s+/); return ((w[0]||'?')[0]+(w[1]?w[1][0]:'')).toUpperCase(); }
 function tkTime(t){ return new Date(t*1000).toLocaleTimeString(GKI18N.lang,{hour:'2-digit',minute:'2-digit',hour12:false}); }
 function tkDay(t){ return new Date(t*1000).toLocaleDateString(GKI18N.lang,{day:'numeric',month:'long',year:'numeric'}); }
-function tkRender(){ const box=$('tkList'); if(!box) return; const stick=box.scrollHeight-box.scrollTop-box.clientHeight<80;
-  if(!TK.msgs.length){ box.innerHTML=`<p class="muted tkw-empty">${TE("Quiet right now. Say hello.")}</p>`; return; }
+const tkAtEnd=()=>{ const b=$('tkList'); return !b||b.scrollHeight-b.scrollTop-b.clientHeight<80; };
+function tkBottom(smooth){ const b=$('tkList'); if(!b) return; b.scrollTo({top:b.scrollHeight, behavior:smooth&&!RM?'smooth':'auto'}); TK.unread=0; tkJump(); }
+function tkJump(){ const j=$('tkJump'); if(!j) return; j.classList.toggle('hidden', !TK.unread); $('tkJumpT').textContent=TK.unread?Tn(TK.unread, "{n} new message", "{n} new messages", {n: TK.unread}):''; }
+/* A message's body: its proof card when it carries one that passes every check here, else
+   its text, folded when it is long. */
+function tkBody(m){ const card=TK.bad.has(m.id)?'':pcHtml(m); if(card) return card;
+  const t=tkClean(m.text), long=t.length>TK_FOLD_CHARS||t.split('\n').length>TK_FOLD_LINES, open=TK.open.has(m.id);
+  return `<div class="tkm-b${long&&!open?' fold':''}">${esc(t)}</div>${long?`<button type="button" class="linkbtn tkm-more" aria-expanded="${open}" onclick="tkFold(${Number(m.id)})">${open?TE("Show less"):TE("Show more")}</button>`:''}`; }
+function tkFold(id){ if(TK.open.has(id)) TK.open.delete(id); else TK.open.add(id); TK.sig=''; tkRender(true); }
+/* Drawn again only when something changed (new messages, signing in or out, a fold), so
+   nothing moves while it is read. Messages of one member within five minutes are one group. */
+function tkRender(keep){ const box=$('tkList'); if(!box) return; const stick=tkAtEnd();
+  if(!TK.msgs.length){ TK.sig=''; box.innerHTML=`<p class="muted tkw-empty">${TE("Quiet right now. Say hello.")}</p>`; return; }
+  const sig=[TK.signed?1:0, TK.me||'', GKI18N.lang, ...TK.msgs.map(m=>m.id)].join(',');
+  if(sig===TK.sig) return; TK.sig=sig; const top=box.scrollTop;
   let html='', prev=null, day='';
-  for(const m of TK.msgs){ const d=tkDay(m.t); if(d!==day){ html+=`<div class="tkw-day">${esc(d)}</div>`; day=d; prev=null; }
+  for(const m of TK.msgs){ const d=tkDay(m.t); if(d!==day){ html+=`<div class="tkw-day" role="separator"><span>${esc(d)}</span></div>`; day=d; prev=null; }
     const cont=prev&&prev.uid===m.uid&&m.t-prev.t<300&&!m.reply; const mine=TK.me&&m.name===TK.me;
-    html+=`<div class="tkm${cont?' cont':''}${m.creator?' creator':''}${mine?' me':''}" data-id="${m.id}">${tkAv(m)}<div><div class="tkm-h"><b>${esc(m.name)}</b>${m.creator?`<em>${TE("Creator")}</em>`:(m.rank?`<em>${esc(m.rank)}</em>`:'')}<small>${esc(tkTime(m.t))}</small></div>${m.reply?`<div class="tkm-q">↳ <b>${esc(m.reply.name)}</b> ${esc(m.reply.text)}</div>`:''}<div class="tkm-b">${esc(m.text)}</div></div>${TK.signed?`<div class="tkm-tools"><button type="button" class="btn sm" onclick="tkReply(${m.id})">${TE("Reply")}</button></div>`:''}</div>`;
+    html+=`<div class="tkm${cont?' cont':''}${m.creator?' creator':''}${mine?' me':''}" data-id="${Number(m.id)}">${cont?`<span class="tkm-t" aria-hidden="true">${esc(tkTime(m.t))}</span>`:tkAv(m)}<div class="tkm-c">${cont?'':`<div class="tkm-h"><b>${esc(m.name)}</b>${m.creator?`<em>${TE("Creator")}</em>`:(m.rank?`<em>${esc(m.rank)}</em>`:'')}<small>${esc(tkTime(m.t))}</small></div>`}${m.reply?`<div class="tkm-q">↳ <b>${esc(m.reply.name)}</b> ${esc(m.reply.text)}</div>`:''}${tkBody(m)}</div>${TK.signed?`<div class="tkm-tools"><button type="button" class="btn sm" onclick="tkReply(${Number(m.id)})">${TE("Reply")}</button></div>`:''}</div>`;
     prev=m; }
-  box.innerHTML=html; tkAvFill(box); if(stick||!TK.seen) box.scrollTop=box.scrollHeight; TK.seen=TK.msgs[TK.msgs.length-1].id; }
+  box.innerHTML=html; tkAvFill(box); pcCheck(box);
+  const last=TK.msgs[TK.msgs.length-1].id;
+  if(!TK.seen) box.scrollTop=box.scrollHeight;
+  else if(keep) box.scrollTop=top;
+  else if(stick){ box.scrollTop=top; if(last>TK.seen) tkBottom(true); }
+  else { box.scrollTop=top; TK.unread+=TK.msgs.filter(m=>m.id>TK.seen).length; tkJump(); }
+  TK.seen=Math.max(TK.seen, last); }
+/* The composer grows with what is typed, up to a few lines, and counts from 80 % of the limit. */
+function tkGrow(){ const ta=$('tkText'); if(!ta) return; ta.style.height='auto'; ta.style.height=Math.min(ta.scrollHeight+2, 180)+'px';
+  const n=Array.from(ta.value).length, c=$('tkCount'), show=n>=TK_MAX*0.8; c.classList.toggle('hidden', !show); c.classList.toggle('over', n>TK_MAX); c.textContent=show?GKI18N.num(n)+' / '+GKI18N.num(TK_MAX):''; }
+$('tkText').addEventListener('input', tkGrow);
+$('tkList').addEventListener('scroll', ()=>{ if(TK.unread&&tkAtEnd()){ TK.unread=0; tkJump(); } }, {passive:true});
+/* ---- Proof cards (Talks 1.2.4) ----
+   Talks sends a card's fields with a message, but this wallet trusts none of them: every value
+   is checked here again with the rules Talks applies, links are made only by the wallet from
+   values that passed (and checked once more by the wallet's server before a browser opens
+   them), and a card with anything out of form is shown as the message's text. Talks does not
+   check that a proof is true; the wallet checks that the secret opens the hash lock. */
+const PC_HEX=/^[0-9a-f]{64}$/, PC_H=/^[1-9][0-9]{0,8}$/, PC_GNR=/^(0|[1-9][0-9]{0,11})(\.[0-9]{1,8})?$/, PC_BTC=/^(0|[1-9][0-9]{0,7})(\.[0-9]{1,8})?$/;
+const PC_KEYS=['v','kind','net','note','gnr','btc','btc_contract','btc_lock','btc_vout','btc_claim','btc_to','btc_height','gnr_claim','gnr_height','hash_lock','secret','btc_refund','gnr_lock','gnr_refund'];
+const PC_ORDER=['btc_contract','btc_lock','btc_claim','btc_refund','btc_to','btc_height','gnr_lock','gnr_claim','gnr_refund','gnr_height','hash_lock','secret'];
+const PC_SHOW=['btc_claim','gnr_claim','btc_refund','gnr_refund','btc_lock','btc_contract','btc_to','btc_height','gnr_lock','gnr_height','hash_lock','secret'];
+const PC_LABEL={btc_contract:TE("The swap's contract, a Bitcoin address"), btc_lock:TE("Bitcoin paid into the contract"), btc_claim:TE("Bitcoin taken with the secret"), btc_refund:TE("Bitcoin taken back after the time lock"), btc_to:TE("Where the bitcoin went"), btc_height:TE("Bitcoin block of the claim or refund"), gnr_lock:TE("GNR locked in the swap"), gnr_claim:TE("Claim of the GNR"), gnr_refund:TE("GNR taken back after the time lock"), gnr_height:TE("GNR block of the claim or refund"), hash_lock:TE("Hash lock"), secret:TE("Secret that opens it")};
+const PC_B32='qpzry9x8gf2tvdw0s3jn54khce6mua7l';
+/* A segwit address with its checksum: version 0 (bech32, a program of 20 or 32 bytes) or
+   version 1 (bech32m, 32 bytes), lower case. */
+function pcBech32(s, hrp){ if(!s.startsWith(hrp+'1')||s.length>90) return false; const d=s.slice(hrp.length+1); if(d.length<8) return false;
+  const v=[...d].map(c=>PC_B32.indexOf(c)); if(v.some(x=>x<0)) return false;
+  const G=[0x3b6a57b2,0x26508e6d,0x1ea119fa,0x3d4233dd,0x2a1462b3]; let chk=1;
+  for(const x of [...[...hrp].map(c=>c.charCodeAt(0)>>5), 0, ...[...hrp].map(c=>c.charCodeAt(0)&31), ...v]){ const top=chk>>>25; chk=((chk&0x1ffffff)<<5)^x; for(let i=0;i<5;i++) if((top>>>i)&1) chk^=G[i]; chk>>>=0; }
+  let acc=0, bits=0; const prog=[]; for(const x of v.slice(1, -6)){ acc=((acc<<5)|x)&0x1fff; bits+=5; if(bits>=8){ bits-=8; prog.push((acc>>bits)&255); } }
+  if(bits>=5||(acc&((1<<bits)-1))) return false;
+  return v[0]===0?chk===1&&(prog.length===20||prog.length===32):v[0]===1?chk===0x2bc830a3&&prog.length===32:false; }
+const PC_B58='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+/* A legacy address decoded to its 25 bytes with a version of `versions`; its checksum (double
+   SHA-256) is checked after drawing, by pcCheck. */
+function pcBase58(s, versions){ if(s.length<26||s.length>35) return null; let n=0n; for(const c of s){ const i=PC_B58.indexOf(c); if(i<0) return null; n=n*58n+BigInt(i); }
+  const out=[]; while(n>0n){ out.unshift(Number(n&255n)); n>>=8n; } for(const c of s){ if(c!=='1') break; out.unshift(0); }
+  return out.length===25&&versions.includes(out[0])?out:null; }
+function pcAddr(s, regtest){ if(typeof s!=='string'||s.length>90||!/^[A-Za-z0-9]+$/.test(s)) return false;
+  if(regtest) return /^bcrt1[qp]/.test(s)?pcBech32(s,'bcrt'):/^[mn2]/.test(s)?!!pcBase58(s,[0x6f,0xc4]):false;
+  return /^bc1[qp]/.test(s)?pcBech32(s,'bc'):/^[13]/.test(s)?!!pcBase58(s,[0x00,0x05]):false; }
+const pcAmt=(s, re, max)=>{ if(typeof s!=='string'||!re.test(s)||!/[1-9]/.test(s)) return false; const [i,f='']=s.split('.'), n=Number(i); return n<max||(n===max&&/^0*$/.test(f)); };
+/* A note that calls its card verified or official is not a card (Talks refuses it too). */
+/* As the wallet's server folds it: no invisible or direction characters, compatibility forms
+   as plain letters (fullwidth, mathematical), no accents, lower case, Cyrillic and Greek
+   lookalikes and digits that stand in for letters as those letters. Letters spaced out and
+   text written backwards count too. */
+const PC_LOOK={'а':'a','α':'a','4':'a','@':'a','в':'b','β':'b','8':'b','с':'c','ϲ':'c','е':'e','ё':'e','ε':'e','3':'e','н':'h','η':'h','і':'i','ї':'i','ι':'i','1':'i','!':'i','|':'i','ј':'j','к':'k','κ':'k','м':'m','о':'o','ο':'o','σ':'o','0':'o','р':'p','ρ':'p','ѕ':'s','5':'s','$':'s','т':'t','τ':'t','7':'t','у':'y','υ':'y','х':'x','χ':'x','ν':'v','ԁ':'d','ɡ':'g','ӏ':'l','ԛ':'q','ԝ':'w','ᴢ':'z'};
+const pcFold=s=>[...tkClean(s).replace(/[\u200B-\u200F\u2060-\u2069\uFEFF\u180E\u00AD]/g,'').normalize('NFKC').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase()].map(c=>PC_LOOK[c]||c).join('');
+function pcTrust(n){ const low=pcFold(String(n)), sq=low.replace(/[^\p{L}\p{N}]/gu,''), back=[...sq].reverse().join('');
+  return low.split(/[^\p{L}\p{N}]+/u).some(w=>['verif','official','guarant','certif','approv','endors','authentic','legit'].some(s=>w.startsWith(s)))
+    ||['verified','verify','official','guarantee','certified','certify','authentic','approved','endorsed','checkedbytalks','confirmedbytalks','talkschecked','talksconfirmed'].some(w=>sq.includes(w)||back.includes(w)); }
+const pcHeight=n=>Number.isInteger(n)&&PC_H.test(String(n));
+/* The card when every field is known and in form and the kind's rules hold; else null. */
+function pcValid(c){ if(!c||typeof c!=='object'||Array.isArray(c)||c.v!==1) return null;
+  if(Object.keys(c).some(k=>!PC_KEYS.includes(k))) return null;
+  if(c.kind!=='swap'&&c.kind!=='refund') return null; if(c.net!=='main'&&c.net!=='regtest') return null; const rt=c.net==='regtest';
+  for(const k of Object.keys(c)){ const v=c[k]; let ok;
+    switch(k){ case 'v': case 'kind': case 'net': continue;
+      case 'note': ok=v==null||(typeof v==='string'&&Array.from(v).length<=4000&&!pcTrust(v)); break;
+      case 'gnr': ok=pcAmt(v, PC_GNR, 999999999999); break; case 'btc': ok=pcAmt(v, PC_BTC, 21e6); break;
+      case 'btc_contract': case 'btc_to': ok=pcAddr(v, rt); break;
+      case 'btc_height': case 'gnr_height': ok=pcHeight(v); break;
+      case 'btc_vout': ok=Number.isInteger(v)&&v>=0&&v<=99999; break;
+      default: ok=typeof v==='string'&&PC_HEX.test(v); }
+    if(!ok) return null; }
+  const has=k=>c[k]!=null; if(has('btc_vout')&&!has('btc_lock')) return null;
+  const fits=c.kind==='swap'?has('hash_lock')&&has('secret')&&(has('btc_claim')||has('gnr_claim'))&&!has('btc_refund')&&!has('gnr_refund')
+    :(has('btc_refund')||has('gnr_refund'))&&!has('secret')&&!has('btc_claim')&&!has('gnr_claim');
+  return fits?c:null; }
+/* Where a field's value is looked up: Bitcoin on mempool.space, GNR on genoryn.io's explorer,
+   main network only (a regtest card has nothing to look up). */
+const PC_LINK={btc_contract:'card-btcaddr', btc_to:'card-btcaddr', btc_lock:'card-btctx', btc_claim:'card-btctx', btc_refund:'card-btctx', btc_height:'card-btcblock', gnr_lock:'tx', gnr_claim:'tx', gnr_refund:'tx', gnr_height:'block'};
+function pcHtml(m){ const c=pcTrust(m.name)?null:pcValid(m.card); if(!c) return ''; const rt=c.net==='regtest';
+  const amt=[c.gnr?esc(c.gnr)+' GNR':'', c.btc?esc(c.btc)+' BTC':''].filter(Boolean).join(c.kind==='swap'?' ⇄ ':' · ');
+  const rows=PC_SHOW.filter(k=>c[k]!=null).map(k=>{ const v=String(c[k]), shown=k==='btc_lock'&&c.btc_vout!=null?v+':'+c.btc_vout:v, go=!rt&&PC_LINK[k];
+    return `<div class="pc-r"><span class="pc-l">${PC_LABEL[k]}</span><span class="pc-v mono" title="${esc(shown)}">${esc(k.endsWith('height')?GKI18N.num(Number(v)):midAddr(shown,14,10))}</span><span class="pc-x"><button type="button" class="btn" data-c="${esc(shown)}" onclick="copyText(this.dataset.c)">${TE("Copy")}</button>${go?`<button type="button" class="btn" onclick="openLink(${jsq(go)},${jsq(v)})">${TE("View ↗")}</button>`:''}</span></div>`; }).join('');
+  const n=PC_SHOW.filter(k=>c[k]!=null).length, open=TK.open.has(m.id);
+  const legacy=[c.btc_contract, c.btc_to].filter(a=>a&&!/^(bc|bcrt)1/.test(a)).join(' ');
+  const known=TK.chk.get(c.hash_lock+c.secret);
+  // Its author chose both the secret and the hash lock, so a match proves nothing alone and
+  // is said plainly, never as a check mark; a mismatch is a warning.
+  const chk=c.kind!=='swap'?'':known===true?`<p class="pc-chk eq">${TE("SHA-256 of the secret equals the hash lock (checked in this wallet). This alone does not prove a swap: compare the hash lock with the contract on the Bitcoin chain.")}</p>`:known===false?`<p class="pc-chk no">✗ ${TE("The secret does not open the hash lock. Do not rely on this proof.")}</p>`:`<p class="pc-chk">${TE("Checking the secret…")}</p>`;
+  return `<div class="pc" data-id="${Number(m.id)}"${c.kind==='swap'?` data-hash="${esc(c.hash_lock)}" data-secret="${esc(c.secret)}"`:''}${legacy?` data-b58="${esc(legacy)}"`:''}>
+    <div class="pc-h"><span class="pc-badge" aria-hidden="true">${c.kind==='swap'?'⇄':'↩'}</span><b class="pc-k">${c.kind==='swap'?TE("Swap proof"):TE("Refund proof")}</b>${rt?`<span class="pill">regtest</span>`:''}${amt?`<span class="pc-amt">${amt}</span>`:''}</div>
+    ${c.note?`<p class="pc-note">${esc(tkClean(c.note))}</p>`:''}${chk}<div class="pc-rows${n>4&&!open?' shut':''}">${rows}</div>${n>4?`<button type="button" class="linkbtn tkm-more" aria-expanded="${open}" onclick="tkFold(${Number(m.id)})">${open?TE("Show less"):TE("Show all {n} lines", {n})}</button>`:''}
+    <p class="pc-who">${TE("Shared by {name} · check it yourself", {name: m.name})}<br><span>${TE("Talks does not check proofs.")}${rt?' '+TE("A regtest proof names a test network: there is nothing to look up."):''}</span></p></div>`; }
+/* After drawing: the secret against the hash lock, and the checksum of legacy Bitcoin
+   addresses. A card whose address fails is shown as text from then on. */
+const pcSha=async b=>new Uint8Array(await crypto.subtle.digest('SHA-256', b));
+const pcHexOf=a=>[...a].map(v=>v.toString(16).padStart(2,'0')).join('');
+function pcCheck(box){ box.querySelectorAll('.pc').forEach(async el=>{ const id=Number(el.dataset.id);
+  try{ for(const a of (el.dataset.b58||'').split(' ').filter(Boolean)){ const b=pcBase58(a,[0x00,0x05,0x6f,0xc4]); const sum=b&&await pcSha(await pcSha(new Uint8Array(b.slice(0,21))));
+      if(!b||sum[0]!==b[21]||sum[1]!==b[22]||sum[2]!==b[23]||sum[3]!==b[24]){ TK.bad.add(id); TK.sig=''; tkRender(true); return; } }
+    const h=el.dataset.hash, s=el.dataset.secret; if(!h) return;
+    let ok=TK.chk.get(h+s); if(ok===undefined){ ok=pcHexOf(await pcSha(new Uint8Array(s.match(/../g).map(x=>parseInt(x,16)))))===h; TK.chk.set(h+s, ok); }
+    // The list may have been drawn again meanwhile: the card that is on the page now.
+    const p=document.querySelector(`#tkList .pc[data-id="${id}"] .pc-chk`); if(p){ p.className='pc-chk '+(ok?'eq':'no'); p.textContent=ok?T("SHA-256 of the secret equals the hash lock (checked in this wallet). This alone does not prove a swap: compare the hash lock with the contract on the Bitcoin chain."):'✗ '+T("The secret does not open the hash lock. Do not rely on this proof."); } }
+  catch(e){ const p=el.querySelector('.pc-chk'); if(p&&!p.classList.contains('eq')&&!p.classList.contains('no')) p.textContent=T("This window cannot work out SHA-256; check the secret with any tool."); } }); }
+/* ---- Sharing a proof in Talks ----
+   The text Talks reads as a card ("GNR-PROOF 1", then one "name: value" per line). Only what
+   the swap or refund made public on the two chains goes in, checked by the same rules as a
+   card that is read: never a GNR address, a key, the 24 words or anything of the wallet file.
+   It is put in the chat box after the user has seen it; only the user sends it. */
+const pcNet=()=>S.network==='mainnet'?(SW.btc_network==='main'?'main':null):S.network==='testnet'?null:(SW.btc_network==='regtest'?'regtest':null);
+const pcAmt8=u=>{ u=Math.round(Number(u)); if(!(u>0)||!Number.isSafeInteger(u)) return null; const f=String(u%1e8).padStart(8,'0').replace(/0+$/,''); return Math.floor(u/1e8)+(f?'.'+f:''); };
+function pcProofText(c){ for(const k of Object.keys(c)) if(c[k]==null||c[k]==='') delete c[k]; if(!pcValid(c)) return null;
+  const L=['GNR-PROOF 1', 'kind: '+c.kind, 'net: '+c.net]; ['gnr','btc'].concat(PC_ORDER).forEach(k=>{ if(c[k]!=null) L.push(k+': '+(k==='btc_lock'&&c.btc_vout!=null?c[k]+':'+c.btc_vout:c[k])); });
+  return L.join('\n'); }
+/* A finished swap of the trade history (`x`, as /api/trades gives it) with this wallet's own
+   record of it when it has one (`own`, from /api/swaps): the contract address and, when this
+   wallet sold the GNR, where its bitcoin went. */
+function gkSwapProofText(x, own){ const net=pcNet(); if(!net||!x) return null; const cl=x.claim||{}, b=x.btc||{};
+  const c={v:1, kind:'swap', net, gnr:pcAmt8(x.gnr), btc:pcAmt8(x.sats), hash_lock:x.hash, secret:cl.secret, gnr_claim:cl.txid, gnr_height:cl.height, btc_claim:b.claim};
+  if(b.funding){ const [tx,o]=String(b.funding).split(':'); c.btc_lock=tx; if(o!=null&&/^[0-9]{1,5}$/.test(o)) c.btc_vout=Number(o); }
+  if(own&&own.htlc_address) c.btc_contract=own.htlc_address;
+  if(own&&own.role==='gnr_seller'&&own.btc_address) c.btc_to=own.btc_address;
+  return pcProofText(c); }
+/* A refund proof, for the Refunds section. `r` gives what the wallet knows of the refund:
+   {gnr_units, sats (amounts in krypton and satoshis), btc_contract, btc_to (Bitcoin
+   addresses), btc_lock (txid), btc_vout (number), btc_refund (txid), btc_height (number),
+   gnr_lock, gnr_refund (txids), gnr_height (number)}; each may be missing, and btc_refund or
+   gnr_refund is needed. Transactions are 64 lowercase hex characters. The network is this
+   wallet's. Returns the text to share, or null when it cannot be shared (testnet, nothing
+   refunded, a value out of form). Share it with gkShareProof(text). */
+function gkRefundProofText(r){ const net=pcNet(); if(!net||!r) return null;
+  const c={v:1, kind:'refund', net, gnr:r.gnr_units!=null?pcAmt8(r.gnr_units):null, btc:r.sats!=null?pcAmt8(r.sats):null};
+  ['btc_contract','btc_lock','btc_vout','btc_refund','btc_to','btc_height','gnr_lock','gnr_refund','gnr_height'].forEach(k=>{ if(r[k]!=null) c[k]=r[k]; });
+  return pcProofText(c); }
+/* Shows exactly what becomes public, lets a note be added, and puts it in the chat box. */
+async function gkShareProof(text){ if(!text||!text.startsWith('GNR-PROOF 1\n')) return toast(T("This proof cannot be shared from this wallet."), true);
+  const ok=await ask({title:T("Share this proof in Talks?"), icon:'chat', ok:T("Put it in the chat box"),
+    body:`<p class="mtext">${TE("Everyone who reads Talks will see these lines, under your Talks name, for good:")}</p><pre class="pc-pre">${esc(text)}</pre>
+      <label for="pcNote" class="mpass-l">${TE("A note of your own (optional)")}</label><input id="pcNote" maxlength="600" autocomplete="off">
+      <p class="mnote">${TE("Nothing else is shared: no GNR address, no key, no recovery phrase, nothing of your wallet file. The transactions themselves are public on the two chains already. Talks refuses a note that calls the proof verified or official. You still press Send yourself.")}</p>`});
+  const note=(($('pcNote')||{}).value||'').trim(); if(!ok) return;
+  goTab('talks'); const ta=$('tkText'); ta.value=text+(note?'\n\n'+note:''); tkGrow();
+  const st=await api('/api/talks').catch(()=>({}));
+  if(st.signed_in) setTimeout(()=>{ ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }, 80);
+  else toast(T("The proof is in the chat box. Sign in to Talks to send it.")); }
+async function pcShareSwap(hash, at){ if(!SW.btc_network||!(SW.swaps||[]).length){ try{ SW=await api('/api/swaps'); }catch(e){} }
+  const x=await thFind(hash, at), own=(SW.swaps||[]).find(s=>s.hash===hash&&s.stage==='done')||null;
+  if(!x) return toast(T("The board has not recorded this swap yet. A swap is recorded once its GNR claim is in a block; look again in a few minutes."), true);
+  gkShareProof(gkSwapProofText(x, own)); }
 /* A member's picture, when Talks names one: fetched by this wallet from Talks (the page asks
    nobody else) and kept for the session; until it is there, and without one, the initials. */
 const TKAV=new Map(), TKAVD=new Map();
@@ -4534,12 +5234,12 @@ function tkAcct(){ const a=$('tkAcct'); if(!a) return;
   if(TK.signed) $('tkAs').textContent=T("as {name}", {name: TK.me}); }
 async function tkLoad(force){ if(TK.busy||(!force&&Date.now()-TK.at<3500)) return; TK.busy=true;
   try{ if(force||!TK.at){ const st=await api('/api/talks'); TK.signed=!!st.signed_in; TK.me=st.name||null; if(st.pending&&!TK.pending){ TK.pending=st.pending; tkPoll(); } tkAcct(); }
-    const d=await api('/api/talks/feed'); TK.at=Date.now(); TK.msgs=d.msgs||[]; $('tkOnline').textContent=GKI18N.num(d.online||0); document.querySelector('.tkw-on').classList.toggle('hidden', !d.online); tkRender(); }
+    const d=await api('/api/talks/feed'); TK.at=Date.now(); TK.msgs=(d.msgs||[]).map(m=>Object.assign({}, m, {name:tkClean(m.name), rank:tkClean(m.rank), text:tkClean(m.text), reply:m.reply&&{name:tkClean(m.reply.name), text:tkClean(m.reply.text)}})); $('tkOnline').textContent=GKI18N.num(d.online||0); document.querySelector('.tkw-on').classList.toggle('hidden', !d.online); tkRender(); }
   catch(e){ const box=$('tkList'); if(box&&!TK.msgs.length) box.innerHTML=`<p class="muted tkw-empty">${esc(e.message)}</p>`; }
   finally{ TK.busy=false; } }
 function tkReply(id){ TK.reply=id||0; const m=TK.msgs.find(x=>x.id===id); $('tkRe').classList.toggle('hidden', !m); if(m) $('tkReT').textContent=T("Replying to {name}", {name: m.name}); if(m) $('tkText').focus(); }
 async function tkSend(){ const ta=$('tkText'), er=$('tkErr'); const text=ta.value.trim(); if(!text) return; er.textContent=''; er.classList.remove('bad'); $('tkGo').disabled=true;
-  try{ await api('/api/talks/send',{text, reply_to: TK.reply}); ta.value=''; tkReply(0); TK.at=0; await tkLoad(false); }
+  try{ await api('/api/talks/send',{text, reply_to: TK.reply}); ta.value=''; tkGrow(); tkReply(0); TK.at=0; await tkLoad(false); tkBottom(true); }
   catch(e){ er.textContent=e.message; er.classList.add('bad'); if(e.data&&e.data.signed_out){ TK.signed=false; TK.me=null; tkAcct(); tkRender(); } }
   finally{ $('tkGo').disabled=false; } }
 async function tkStart(){ try{ const r=await api('/api/talks/start',{}); TK.pending=r.code; TK.url=r.opened?'':(r.url||''); tkAcct(); tkPoll(); }catch(e){ toast(e.message,true); } }
@@ -4559,7 +5259,7 @@ document.querySelectorAll('#nmMode button').forEach(b=>b.onclick=()=>{ document.
 const offerCode=id=>{ const h=String(id||'').slice(0,12).toUpperCase(); return 'GNR-'+h.slice(0,4)+'-'+h.slice(4,8)+'-'+h.slice(8,12); };
 const offerHex=t=>{ let x=String(t||'').trim(); x=x.split(/[=\/#]/).pop(); x=x.replace(/^gnr-/i,'').replace(/-/g,'').toLowerCase(); return /^[0-9a-f]{12,32}$/.test(x)?x:null; };
 function bdCodeBtn(o){ return `<button type="button" class="linkbtn bd-code" title="${TE("Copy this offer's code to share it")}" onclick="bdShare(${jsq(o.id)})">${esc(offerCode(o.id))}</button>`; }
-function bdShare(id){ const h=String(id).toLowerCase().replace(/[^0-9a-f]/g,'').slice(0,32); copyText(offerCode(h)+'  https://genoryn.io/market#offer='+h); }
+function bdShare(id){ const h=String(id).toLowerCase().replace(/[^0-9a-f]/g,'').slice(0,32); copyText(offerCode(h)+'  https://genoryn.io/exchange#offer='+h); }
 async function bdFind(text){ const h=offerHex(text);
   if(!h) return toast(T("That is not an offer code: it looks like GNR-7F3A-92D0-11BC"), true);
   if(!BD.offers) await loadBoard();
@@ -4856,9 +5556,9 @@ async function btcAdd(){ let b=QS.bal; if(!b){ await btcLoad(true); b=QS.bal; } 
         <p class="mtext">${TE("Any amount, from any Bitcoin wallet or exchange. The same address every time: it is the balance of this wallet.")}</p></div></div>`});
   try{ const r=await fetch('/api/qr?d='+encodeURIComponent(uri),{headers:{'x-token':token}}); if(r.ok){ const q=$('payQr'); if(q) q.innerHTML=await r.text(); } }catch(e){} }
 let BTC_SENDING=false;
-async function btcSend(){ const b=QS.bal; if(!b||!b.total) return toast(T("There is no bitcoin in the balance"),true); if(BTC_SENDING) return;
+async function btcSend(to){ const b=QS.bal; if(!b||!b.total) return toast(T("There is no bitcoin in the balance"),true); if(BTC_SENDING) return;
   const okS=await ask({title:T("Send bitcoin out of the balance"), icon:'swap', ok:T("Continue"),
-    body:`<p class="mtext">${b.committed?TE("{amount} BTC can be sent ({held} BTC stays for running swaps). The network fee comes out of it.", {amount: btcFmt(b.free/1e8), held: btcFmt(b.committed/1e8)}):TE("{amount} BTC can be sent. The network fee comes out of it.", {amount: btcFmt(b.free/1e8)})}</p><label for="btcTo">${TE("To this Bitcoin address")}</label><input id="btcTo" class="mono" placeholder="bc1q…" spellcheck="false" autocomplete="off"><label for="btcAmt">${TE("Amount (BTC), or max")}</label><input id="btcAmt" class="mono" value="max" autocomplete="off">`});
+    body:`<p class="mtext">${b.committed?TE("{amount} BTC can be sent ({held} BTC stays for running swaps). The network fee comes out of it.", {amount: btcFmt(b.free/1e8), held: btcFmt(b.committed/1e8)}):TE("{amount} BTC can be sent. The network fee comes out of it.", {amount: btcFmt(b.free/1e8)})}</p><label for="btcTo">${TE("To this Bitcoin address")}</label><input id="btcTo" class="mono" placeholder="bc1q…" spellcheck="false" autocomplete="off" value="${esc(typeof to==='string'?to:'')}"><label for="btcAmt">${TE("Amount (BTC), or max")}</label><input id="btcAmt" class="mono" value="max" autocomplete="off">`});
   const addr=(($('btcTo')||{}).value||'').trim(), amt=(($('btcAmt')||{}).value||'max').trim(); if(!okS) return; if(!addr) return toast(T("Enter the Bitcoin address"),true);
   // Checked first (address, network, amount, fee), then confirmed with everything it does.
   let pv; try{ pv=await api('/api/btc/send',{address:addr, amount:amt, preview:true}); }catch(e){ return toast(e.message,true); }
@@ -5024,6 +5724,27 @@ async function cnBurn(id){ const c=(CN.holdings||[]).find(x=>x.id===id)||{};
 async function cnPause(id, pause){ const c=(CN.mine||[]).find(x=>x.id===id)||{};
   if(!await ask({title:pause?T("Pause {ticker}", {ticker: c.ticker||''}):T("Resume {ticker}", {ticker: c.ticker||''}), icon:'lock', ok:pause?T("Pause"):T("Resume"), danger:pause, pass:true, body:`<p class="mtext">${pause?TE("No holder can move this coin until you resume it."):TE("Holders can move the coin again.")}</p>`})) return;
   cnIssuerAct(id, pause?'pause':'unpause'); }
+/* The menu's headings fold their group: on a wide window as the user leaves them (kept on
+   this computer), on a narrow one the menu opens with the group of the section on. */
+const RAIL_NARROW=matchMedia('(max-width:1079px)');
+let RAIL_SHUT=(()=>{ try{ const v=JSON.parse(localStorage.getItem('gk-rail-shut')||'[]'); return Array.isArray(v)?v:[]; }catch(e){ return []; } })();
+function railDraw(){ const narrow=RAIL_NARROW.matches;
+  document.querySelectorAll('nav.tabs .rail-group[data-g]').forEach(g=>{ const h=g.querySelector('.rail-gh'); if(!h) return;
+    const shut=narrow?g.classList.contains('nshut'):RAIL_SHUT.includes(g.dataset.g); g.classList.toggle('shut', !narrow&&shut); h.setAttribute('aria-expanded', String(!shut)); }); }
+function railOpen(on){ const n=document.querySelector('nav.tabs'); n.classList.toggle('open', on); $('railMenu').setAttribute('aria-expanded', String(on));
+  if(on) document.querySelectorAll('nav.tabs .rail-group[data-g]').forEach(g=>g.classList.toggle('nshut', !!g.querySelector('.rail-gh')&&!g.querySelector('.rail.on')));
+  railDraw(); }
+function railCur(t){ const b=document.querySelector('nav.tabs button[data-tab="'+t+'"] span'); if(b) $('railCur').textContent=b.textContent;
+  if(document.querySelector('nav.tabs.open')) railOpen(false); }
+$('railMenu').onclick=()=>railOpen(!document.querySelector('nav.tabs.open'));
+document.querySelectorAll('nav.tabs .rail-gh').forEach(h=>h.onclick=()=>{ const g=h.closest('.rail-group'), k=g.dataset.g;
+  if(RAIL_NARROW.matches) g.classList.toggle('nshut');
+  else { RAIL_SHUT=RAIL_SHUT.includes(k)?RAIL_SHUT.filter(x=>x!==k):RAIL_SHUT.concat(k); try{ localStorage.setItem('gk-rail-shut', JSON.stringify(RAIL_SHUT)); }catch(e){} }
+  railDraw(); });
+RAIL_NARROW.addEventListener('change', ()=>railOpen(false));
+document.addEventListener('pointerdown', e=>{ if(document.querySelector('nav.tabs.open')&&!e.target.closest('nav.tabs')) railOpen(false); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'&&document.querySelector('nav.tabs.open')){ railOpen(false); $('railMenu').focus(); } });
+railDraw();
 { const NAV=document.querySelector('nav.tabs'), on=e=>e.target.closest('button[data-tab]');
   NAV.querySelectorAll('button[data-tab]').forEach(b=>b.onclick=e=>{ if(e.ctrlKey||e.metaKey||e.shiftKey){ openWindow(b.dataset.tab); return; } goTab(b.dataset.tab); });
   // Right click (or the menu key) on a section: its menu. The middle button: its own window.
@@ -5268,6 +5989,137 @@ async function refreshAll(){ if(RF_BUSY) return; RF_BUSY=true; const b=$('rfBtn'
   b.classList.remove('busy'); b.removeAttribute('aria-busy'); RF_BUSY=false; toast(T("Refreshed")); }
 /* F5 and Ctrl+R refresh the same way, instead of loading the page anew (Ctrl+Shift+R still does). */
 addEventListener('keydown', e=>{ if((e.key==='F5'&&!e.ctrlKey&&!e.shiftKey)||((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&(e.key==='r'||e.key==='R'))){ e.preventDefault(); refreshAll(); } });
+/* Privacy Center: the wallet's own connections as it knows them (asking nobody), the one test
+   the owner starts, and the privacy settings of the other sections in one place. */
+const PV={d:null, at:0};
+async function pvLoad(force){ if(!force&&Date.now()-PV.at<1500) return; PV.at=Date.now();
+  try{ PV.d=await api('/api/privacy'); pvRender(); }catch(e){ $('pvState').textContent=e.message; } }
+function pvRow(lv, t, d, fix){ return `<div class="pv-row ${lv}"><span class="pv-dot" aria-hidden="true">${{good:'✓', risk:'!'}[lv]||'i'}</span><div><b>${esc(t)}</b>${d?`<p>${esc(d)}</p>`:''}${fix?`<p class="pv-do"><em>${TE("What to do")}</em>${esc(fix)}</p>`:''}</div></div>`; }
+function pvScore(d){ let s=30; const up=[];
+  if(d.proxy.active&&d.proxy.answers===false) up.push(T("start Tor, or fix the proxy's address"));
+  else if(d.proxy.active) s+=35; else if(d.proxy.set){ s+=10; up.push(T("restart the wallet so the proxy is used")); } else up.push(T("use Tor or another proxy"));
+  if(!(d.node.running&&d.node.listening)) s+=15; else up.push(T("let no other nodes connect to your node"));
+  if(d.btc.local) s+=10; else up.push(T("read Bitcoin from a server on this computer"));
+  if(!d.talks.linked) s+=10; else up.push(T("sign out of Talks"));
+  return {s, up}; }
+function pvRender(){ const d=PV.d; if(!d) return; const {s, up}=pvScore(d), n=d.node, p=n.port, ua='GenorynKryptonWallet/'+(S.version||'');
+  $('pvScore').textContent=s; $('pvRingV').style.strokeDashoffset=(276.46*(1-s/100)).toFixed(2);
+  $('pvState').textContent=!d.proxy.active?T("Your IP address can be seen"):d.proxy.answers===false?T("The proxy does not answer"):s>=85?T("Very private"):T("Private, with a few things to know");
+  $('pvSum').textContent=(d.proxy.active?'':T("Your payments stay shielded either way: what can be seen is the address this computer connects from.")+' ')
+    +(up.length?T("To make it more private: {list}.", {list: up.join(' · ')}):T("The wallet's connections go through the proxy, and nothing here gives this computer's address away."));
+  const ip=[];
+  ip.push(d.proxy.active&&d.proxy.answers===false?pvRow('risk', T("The proxy does not answer"), T("Nothing answers at {host}. The wallet's connections to other computers fail until it does; none of them goes around it.", {host: d.proxy.host}), T("Start Tor (or Tor Browser), or correct the address below."))
+    :d.proxy.active?pvRow('good', T("The wallet's connections go through the proxy"), T("The nodes it reads, the offer board, the Bitcoin server, the BTC price and the update check see the proxy's address, not this computer's. Proxy: {host}.", {host: d.proxy.host}))
+    :d.proxy.set?pvRow('note', T("A proxy is set but not in use yet"), T("It is used from the next start of the wallet. Until then the servers see this computer's address."), T("Restart the wallet."))
+    :pvRow('note', T("No proxy"), T("The servers this wallet talks to (the nodes it reads, the offer board, the Bitcoin server, the update check) see this computer's IP address."), T("For more privacy, run Tor and set its address below: socks5h://127.0.0.1:9050.")));
+  ip.push(!n.running?pvRow('good', T("No node of your own runs"), T("Light mode: only the nodes this wallet reads from see this computer's address."))
+    :n.listening&&(n.mapped||n.reachable)?pvRow('note', T("Your node is public"), T("Other nodes can reach it at this computer's IP address, port {p}. That helps the network, and tells it that a Genoryn node runs at this address.", {p}), T("To keep the address to yourself, turn off Let other nodes connect and Open the router port below."))
+    :n.listening?pvRow('note', T("Your node accepts connections"), T("Nodes that know this computer's address can connect on port {p}; the router has not opened that port to the internet.", {p}))
+    :pvRow('good', T("Your node only connects out"), T("It is not listed as a public node. Its peers still see this computer's IP address.")));
+  ip.push(pvRow('note', T("Your node does not use Tor"), T("The node's own connections never go through the proxy: its peers always see this computer's IP address. Behind a proxy the wallet does not turn its node on by itself, and a node you start there lets nobody in and asks the router for nothing."), n.running&&d.proxy.set?T("With a proxy, light mode keeps every connection behind it."):''));
+  $('pvIp').innerHTML=ip.join('');
+  $('pvTor').innerHTML=pvRow(d.proxy.set?'good':'note', T("Proxy setting"), d.proxy.set?d.proxy.host:T("None."))
+    +(d.proxy.active?pvRow('good', T("In use"), T("Every connection of the wallet to another computer goes through it. Names are resolved by the proxy (socks5h), so no DNS request leaves this computer outside it.")):d.proxy.set?pvRow('note', T("Not in use yet"), T("It is used from the next start of the wallet.")):'')
+    +pvRow('note', T("What the other side sees"), d.proxy.active?T("The address of the proxy's exit (with Tor, a Tor exit), the wallet's name and version ({ua}), and what was asked. Never your keys, addresses or balance.", {ua}):T("This computer's IP address, the wallet's name and version ({ua}), and what was asked. Never your keys, addresses or balance.", {ua}));
+  const cn=[pvRow('good', T("Node to node: post-quantum encryption"), T("Nodes talk over ML-KEM-768 + X25519: what one node sends another cannot be read on the way, now or later by a quantum computer."))];
+  for(const x of d.sources) cn.push(x.local?pvRow('good', T("{host}: on this computer", {host: x.host}), T("Reached directly, never over the network."))
+    :pvRow(x.https?'good':'risk', T("{host}: HTTPS", {host: x.host}), T("Encrypted. The wallet downloads whole blocks and the whole pool of pending transactions, so the node cannot tell which payments are this wallet's.")));
+  cn.push(pvRow('good', T("This window and the wallet: this computer only"), T("The wallet answers on {addr} only, and every request needs this window's secret token.", {addr: location.host})));
+  cn.push(d.btc.local?pvRow('good', T("Bitcoin: {host}, on this computer", {host: d.btc.host}), T("Nobody else sees the Bitcoin addresses of your swaps."))
+    :pvRow('note', T("Bitcoin: {host}", {host: d.btc.host}), T("This server sees the Bitcoin addresses the wallet looks up for your swaps, and this computer's address unless a proxy is used."), T("A Bitcoin Core or Esplora of your own on this computer keeps them to yourself.")));
+  $('pvConn').innerHTML=cn.join('');
+  $('pvLeaks').innerHTML=[
+    pvRow('note', T("Update checks"), T("Every ten minutes the wallet asks GitHub for the latest release. GitHub sees this computer's IP address (or the proxy's) and that it runs Genoryn Krypton."), T("A proxy hides the address. Keep automatic updates on: they bring security fixes.")),
+    pvRow('note', T("Swaps: the Bitcoin side"), T("The Bitcoin chain shows a swap's contract, its amount and its addresses to anyone, for ever. The GNR side stays shielded."), T("Use a new bitcoin address for every swap; the wallet makes one for each.")),
+    pvRow('note', T("Offers on the board"), T("An offer is public: its amount, price and time. The board ({host}) also sees the address it came from.", {host: d.board.host}), T("Publish behind a proxy if that address must not be linked to the offer.")),
+    pvRow(d.talks.linked?'note':'good', T("Talks"), d.talks.linked?T("This wallet is linked to a Talks account: Talks knows which account writes from it, not which wallet or coins."):T("This wallet is not linked to Talks. Reading the chat asks genoryn.io for the messages, as any visitor does."), d.talks.linked?T("Sign out below if you no longer write in the chat."):''),
+    pvRow('note', T("Market price"), T("The BTC price comes through genoryn.io, which asks mempool.space for everyone, so no third party sees this wallet. genoryn.io sees the request."), T("A proxy hides your address from genoryn.io too.")),
+    pvRow('note', T("Your node's peers"), T("Every node your node connects to sees this computer's IP address. This wallet never shows peers by their address."), T("Light mode with a proxy keeps the address hidden.")),
+    pvRow('note', T("Payment proofs"), T("A payment proof shows one payment, its amount, recipient and memo, to whoever you give it, and nothing else of your wallet."), T("Share a proof only with whoever needs it.")),
+    pvRow('note', T("Completed swaps"), d.share_prices?T("Your completed swaps are reported to the board for the market price: amounts, the hash lock and the Bitcoin contract, all of which are on the two chains anyway."):T("Your completed swaps are not reported to the board."))].join('');
+  const st=S.settings||{}, full=n.mode==='full', chk=(id, on, dis, f)=>`<label class="mcheck"><input type="checkbox" id="${id}"${on?' checked':''}${dis?' disabled':''} onchange="${f}"> ${TE("On")}</label>`;
+  const keep=document.activeElement&&['pvProxy','pvBtc'].includes(document.activeElement.id);
+  if(!keep) $('pvSet').innerHTML=`<div><b>${TE("Proxy (Tor)")}</b><p>${TE("The wallet's own connections go through it from the next start. Only socks5h:// is accepted, so names are resolved by the proxy too.")}</p><input id="pvProxy" class="mono" spellcheck="false" autocomplete="off" placeholder="socks5h://127.0.0.1:9050" value="${esc(st.proxy||'')}"><div class="row-flex"><button class="btn" type="button" onclick="pvProxySave()">${TE("Save")}</button></div></div>
+    <div><b>${TE("Let other nodes connect")}</b><p>${TE("Helps the network grow, and shows that a node runs at this computer's address.")}</p>${chk('pvOpen', n.accept_peers, !full||d.proxy.set, "ndSet({open:this.checked}).then(()=>pvLoad(true))")}</div>
+    <div><b>${TE("Open the router port")}</b><p>${TE("Lets nodes on the internet reach yours. Off: only nodes in your own network can.")}</p>${chk('pvPort', n.portmap_on, !full||!n.accept_peers||d.proxy.set, "ndSet({port:this.checked}).then(()=>pvLoad(true))")}</div>
+    <div><b>${TE("Automatic updates")}</b><p>${TE("Signed releases install by themselves. The check every ten minutes shows GitHub your address (or the proxy's). Keep this on: updates fix security problems.")}</p>${chk('pvAuto', d.updates.auto, false, "setAuto(this.checked).then(()=>pvLoad(true))")}</div>
+    <div><b>${TE("Bitcoin server")}</b><p>${TE("Now: {host}. An Esplora (esplora:https://…) or a Bitcoin Core on this computer (rpc:http://user:pass@127.0.0.1:8332).", {host: d.btc.host||'-'})}</p><input id="pvBtc" class="mono" spellcheck="false" autocomplete="off" placeholder="esplora:https://…"><div class="row-flex"><button class="btn" type="button" onclick="pvBtcSave()">${TE("Save")}</button></div></div>
+    <div><b>${TE("Talks link")}</b><p>${d.talks.linked?TE("This wallet writes in the Talks chat. Signing out ends the link on Talks too."):TE("Not linked. Reading the chat needs no account.")}</p>${d.talks.linked?`<div class="row-flex"><button class="btn" type="button" onclick="pvTalksOff()">${TE("Sign out of Talks")}</button></div>`:''}</div>`; }
+async function pvTest(){ const b=$('pvTestBtn'), box=$('pvTestRes'); b.disabled=true; box.innerHTML=esc(T("Testing…"));
+  try{ const r=await api('/api/privacy/test',{});
+    const how=r.local?T("a node on this computer: reached directly, not through the proxy"):r.through_proxy?T("through the proxy"):T("directly, without a proxy");
+    box.innerHTML=(r.ok?`<b>${esc(T("Reached {host} in {ms} ms", {host: r.host, ms: r.ms}))}</b> · ${esc(how)}${r.height!=null?' · '+esc(T("block {height}", {height: fmtN(r.height)})):''}`
+      :`<b>${esc(T("Could not reach {host}", {host: r.host}))}</b> · ${esc(how)}${r.through_proxy?' · '+esc(T("Is Tor running?")):''}`)
+      +(r.proxy_port_open==null?'':'<br>'+esc(r.proxy_port_open?T("The proxy answers on its port."):T("Nothing answers on the proxy's port: start Tor, or check the address.")))
+      +'<br>'+esc(T("The test asked one node for /v1/info, as the wallet does anyway. Nothing else was sent.")); }
+  catch(e){ box.textContent=e.message; }
+  b.disabled=false; }
+async function pvProxySave(){ const st=S.settings||{}, proxy=$('pvProxy').value.trim(); if(proxy===(st.proxy||'')) return toast(T("Saved"));
+  const password=await confirmSource(T("Change how this wallet connects?")); if(password==null) return;
+  try{ const r=await api('/api/settings',{mode: st.mode||'light', nodes: st.nodes||[], accept_peers: st.accept_peers!==false, portmap: st.portmap!==false, proxy, password});
+    st.proxy=proxy||null; if($('proxyUrl')) $('proxyUrl').value=proxy; proxyState();
+    toast(r.restart?T("Saved. The proxy setting is used from the next start of the wallet."):T("Saved")); pvLoad(true); }catch(e){ toast(e.message,true); } }
+async function pvBtcSave(){ const backend=$('pvBtc').value.trim(); if(!backend) return toast(T("Enter the Bitcoin server first"), true);
+  const password=await confirmSource(T("Change where the wallet reads Bitcoin from?")); if(password==null) return;
+  try{ const r=await api('/api/swap/settings',{backend, password}); SW.btc_backend=r.btc_backend; if($('swBackend')) $('swBackend').value=r.btc_backend; $('pvBtc').value=''; toast(T("Saved")); pvLoad(true); }catch(e){ toast(e.message,true); } }
+async function pvTalksOff(){ await tkSignout(); pvLoad(true); }
+/* Most private: says what it turns off and asks first. Automatic updates stay on (they bring
+   security fixes), and a proxy cannot be set for the owner: it needs Tor running. */
+async function pvPrivate(){ const d=PV.d; if(!d) return; const st=S.settings||{}, n=d.node, ch=[];
+  if(n.accept_peers) ch.push(T("Other nodes may no longer connect to yours."));
+  if(n.portmap_on) ch.push(T("Your node no longer asks the router to open its port."));
+  if(d.proxy.set&&n.mode==='full') ch.push(T("Your own node is turned off (light mode), so every connection goes through the proxy."));
+  if(d.talks.linked) ch.push(T("This wallet signs out of Talks."));
+  const kept=`<p class="mtext">${TE("Automatic updates stay on: they bring security fixes.")}</p>`+(d.proxy.set?'':`<p class="mtext">${TE("A proxy cannot be turned on for you: it needs Tor running. Set its address under Proxy (Tor) once it runs.")}</p>`);
+  if(!ch.length) return ask({title:T("Already as private as these settings go"), icon:'security', ok:T("OK"), hideCancel:true, body:kept});
+  if(!await ask({title:T("Make this wallet as private as it goes?"), icon:'security', ok:T("Apply"), body:`<p class="mtext">${TE("This changes:")}</p><ul class="mtext">${ch.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${kept}`})) return;
+  try{ const mode=d.proxy.set?'light':(st.mode||'light');
+    await api('/api/settings',{mode, nodes: st.nodes||[], accept_peers:false, portmap:false, proxy: st.proxy||'', password:''});
+    Object.assign(st, {mode, accept_peers:false, portmap:false});
+    if(d.talks.linked){ await api('/api/talks/signout',{}); TK.signed=false; TK.me=null; tkAcct(); }
+    toast(T("Done: the private settings are on.")); ND.at=0; ndLoad(true); pvLoad(true); }
+  catch(e){ toast(e.message,true); } }
+/* Developer Center: the API of every node, tried read-only against the node on this computer
+   through the wallet (which asks it without its own token and only on fixed paths). */
+const DV={d:null, base:'https://genoryn.io', at:0};
+const DV_REST=[['GET','/v1/info',T("Network, height, tip, difficulty, supply, hashrate, peers")],['GET','/v1/blocks?count=5',T("The latest blocks")],['GET','/v1/block/{height}',T("One block with its transactions, shares and payouts")],['GET','/v1/tx/{txid}',T("A transaction: pending or confirmed, and its confirmations")],['GET','/v1/mempool',T("The pool of pending transactions")],['GET','/v1/fee',T("Fee estimates from the backlog")],['GET','/v1/supply',T("Issued supply, subsidy, next halving")],['GET','/v1/stats?range=24h',T("Time series for charts")],['GET','/v1/peers',T("Connected peers, without their addresses")],['GET','/v1/validate/{address}',T("Address check and short form")],['GET','/v1/swap/market',T("Market price and completed swaps")],['POST','/v1/verify-payment',T("Check a payment proof")],['POST','/v1/tx',T("Submit a transaction (binary): for wallets")]];
+const DV_RPC=[['getblockcount','–',T("the height")],['getbestblockhash','–',T("the tip's hash")],['getblock','height | hash',T("a block")],['gettransaction','txid',T("its status")],['getmempoolinfo','–',T("the pool")],['getnetworkhashps','–',T("hashes per second")],['validateaddress','address',T("the check")],['sendrawtransaction','hex',T("the txid (submits: for wallets)")]];
+const DV_PRESETS=['/v1/info','/v1/blocks?count=5','/v1/fee','/v1/supply','/v1/mempool','/v1/peers','/v1/stats?range=24h','/v1/swap/market'];
+async function dvLoad(force){ if(!force&&Date.now()-DV.at<1500) return; DV.at=Date.now();
+  if(!$('dvPreset').options.length){ $('dvPreset').innerHTML=DV_PRESETS.map(p=>`<option>${esc(p)}</option>`).join(''); $('dvPreset').onchange=()=>{ $('dvPath').value=$('dvPreset').value; }; $('dvPath').value=DV_PRESETS[0]; }
+  try{ DV.d=await api('/api/dev'); }catch(e){ $('dvSt').innerHTML=`<span class="dv-chip">${esc(e.message)}</span>`; return; }
+  const d=DV.d, i=d.info||{}; DV.base=d.target||d.public;
+  $('dvSt').innerHTML=(d.target?`<span class="dv-chip"><span class="nd-dot${d.answers?' on':''}"></span>${esc(d.answers?T("Your node answers"):T("No answer"))}</span><span class="dv-chip">${esc(d.target)}</span>${d.answers?`<span class="dv-chip">${esc(T("block {height}", {height: fmtN(i.height||0)}))}</span><span class="dv-chip">${esc(i.version||'')}</span><span class="dv-chip">${esc(i.network||'')}</span>`:''}`
+    :`<span class="dv-chip"><span class="nd-dot"></span>${esc(T("No node on this computer"))}</span><span class="dv-chip">${esc(T("Your node would answer on {url}", {url: d.own_rpc}))}</span>`);
+  const b=DV.base, ws=b.replace(/^http/,'ws');
+  $('dvRest').innerHTML=DV_REST.map(([m,p,t])=>`<tr${m==='GET'?` data-p="${esc(p)}"`:''}><td>${m}</td><td><code>${esc(p)}</code></td><td>${esc(t)}</td></tr>`).join('');
+  $('dvRest').querySelectorAll('tr[data-p]').forEach(r=>r.onclick=()=>dvTry(r.dataset.p));
+  $('dvRpc').innerHTML=DV_RPC.map(([m,p,t])=>`<tr><td>RPC</td><td><code>${esc(m)}</code> <span class="muted">${esc(p)}</span></td><td>${esc(t)}</td></tr>`).join('');
+  $('dvWs').textContent=`const ws = new WebSocket("${ws}/v1/ws");\nws.onmessage = (m) => console.log(JSON.parse(m.data));\n// {"type":"block","height":…,"hash":"…","txs":…,"reorg_depth":0}\n// {"type":"tx","txid":"…"}`;
+  $('dvSdkIn').textContent='# '+T("not on npm yet: build it from sdk/js of the repository")+'\ngit clone https://github.com/genoryn/genoryn\ncd genoryn/sdk/js\nnpm install\nnpm run build';
+  $('dvSdk').textContent=`import { KryptonClient, formatAmount } from "@genoryn/krypton";\n\nconst k = new KryptonClient("${b}");\nconst info = await k.info();\nconsole.log(info.network, info.height, formatAmount(info.supply));\nconst blocks = await k.blocks(5);\nconst stop = k.subscribe((e) => { if (e.type === "block") console.log("block", e.height); });`;
+  $('dvCurls').textContent=`curl -s ${b}/v1/info\ncurl -s "${b}/v1/blocks?count=5"\ncurl -s ${b}/v1/fee\ncurl -s -X POST ${b}/rpc -H "content-type: application/json" \\\n  -d '{"jsonrpc":"2.0","id":1,"method":"getblockcount","params":[]}'`; }
+function dvTry(p){ const h=(DV.d&&DV.d.info&&DV.d.info.height)||1; if(p.includes('{height}')) p=p.replace('{height}', String(h));
+  $('dvPath').value=p; document.querySelector('#tab-dev .dv-try-in').scrollIntoView({behavior: RM?'auto':'smooth', block:'center'});
+  if(/\{\w+\}/.test(p)){ const i=$('dvPath'); i.focus(); const at=p.indexOf('{'); i.setSelectionRange(at, p.indexOf('}')+1); return; } dvRun(); }
+async function dvRun(){ const p=$('dvPath').value.trim(); if(!p) return; const b=$('dvRunBtn'); b.disabled=true; $('dvMeta').textContent=T("Asking…");
+  try{ const r=await api('/api/dev/call?path='+encodeURIComponent(p));
+    $('dvMeta').innerHTML=[`HTTP ${r.status}`, `${r.ms} ms`, esc(r.url)].map(x=>`<span>${x}</span>`).join('')+(r.cut?`<span>${esc(T("cut at 2 MB"))}</span>`:'');
+    $('dvOut').textContent=typeof r.body==='string'?r.body:JSON.stringify(r.body, null, 2);
+    $('dvCurl').textContent=`curl -s "${DV.base}${p}"`; show('dvCurlBox'); }
+  catch(e){ $('dvMeta').textContent=e.message; $('dvOut').textContent=''; hide('dvCurlBox'); }
+  b.disabled=false; }
+async function dvAddr(){ const v=$('dvAddr').value.trim(), box=$('dvAddrRes'); if(!v) return;
+  try{ const r=await api('/api/address/check',{text:v}); box.innerHTML=r.valid?`<b>${esc(r.kind==='short'?T("Valid short address"):T("Valid full address"))}</b>${r.network?' · '+esc(r.network):''}${r.own?' · '+esc(T("your own wallet “{name}”", {name: r.own})):''}`
+    :`<b>${esc(T("Not a valid address"))}</b>${r.why==='network'?' · '+esc(T("This address is for {network}, not for {here}.", {network: r.network, here: S.network||''})):''}`; }
+  catch(e){ box.textContent=e.message; } }
+async function dvProof(){ const v=$('dvProof').value.trim(), box=$('dvProofRes'); if(!v) return;
+  try{ const r=await api('/api/verify-proof',{proof:v});
+    box.innerHTML=`<b>${esc(r.pending?T("Payment pending"):r.recipient_confirmed||r.recipient_verified?T("Valid payment proof"):T("Real payment, recipient not verified"))}</b> · ${esc(gnr(r.value))} GNR · ${esc(r.pending?T("pending · in the mempool"):T("block {height}", {height: fmtN(r.height)}))}${r.memo?' · “'+esc(r.memo)+'”':''}`; }
+  catch(e){ box.textContent=e.message; } }
+function dvTx(){ const v=$('dvTx').value.trim().toLowerCase(); if(!/^[0-9a-f]{64}$/.test(v)) return toast(T("A transaction ID has 64 hexadecimal digits"), true); dvTry('/v1/tx/'+v); }
+for(const [id, f] of [['privacy', pvLoad], ['dev', dvLoad]]){ const el=$('tab-'+id); if(el) new MutationObserver(()=>{ if(tabOn(id)) f(); }).observe(el, {attributes:true, attributeFilter:['class']}); }
+setInterval(()=>{ if(document.hidden) return; if(tabOn('privacy')) pvLoad(true); if(tabOn('dev')) dvLoad(true); }, 15000);
 let TAB_BACK=false;
 refresh(); setInterval(refresh, 4000); setTimeout(splashDone, 6000);
 </script>
@@ -5395,8 +6247,8 @@ async function vtImport(){ const code=$('vtCode').value.trim(); if(!code) return
   if(!await ask({title:T("Add this vault code?"), icon:'docs', ok:T("Add"), pass:true, body:`<p class="mtext">${TE("The wallet checks that the vault is on the chain where the code says, and from its date sends it to its recipient, nowhere else.")}</p>`})) return;
   const r=await vtDo('/api/vaults/import', {code, password: takePass()}, T("Added. This wallet sends it at its date.")); if(r) $('vtCode').value=''; }
 vtKind('time');
-new MutationObserver(()=>{ if(tabOn('security')) vtLoad(); }).observe($('tab-security'), {attributes:true, attributeFilter:['class']});
-setInterval(()=>{ if(tabOn('security')&&S.unlocked&&!vtBusy) vtLoad(); }, 15000);
+new MutationObserver(()=>{ if(tabOn('vaults')) vtLoad(); }).observe($('tab-vaults'), {attributes:true, attributeFilter:['class']});
+setInterval(()=>{ if(tabOn('vaults')&&S.unlocked&&!vtBusy) vtLoad(); }, 15000);
 </script>
 </body>
 </html>

@@ -8,7 +8,7 @@
  "5c745031c7": "Meilleure offre de vente",
  "8dcebadf7e": "Meilleure offre d'achat",
  "a634606cba": "Échanges, 24 h",
- "a8e25a6468": "Les échanges du tableau sont atomiques et les GNR du vendeur sont verrouillés sur la chaîne avant que l'acheteur ne paie. Consultez chaque offre et chaque échange conclu sur la <0>page du marché</0>.",
+ "9728d10f3e": "Les échanges sur le tableau sont atomiques, et les GNR du vendeur sont verrouillés sur la chaîne avant que l'acheteur ne paie. Voyez chaque offre et chaque échange terminé sur la <0>page Change</0>.",
  "3bccb320e0": "Minez-le <0>disponible maintenant</0>",
  "453529635f": "Installez le portefeuille, ouvrez <0>Minage</0> et appuyez sur <1>Démarrer le minage</1>. Il utilise votre GPU (NVIDIA ou AMD/Intel) ou votre CPU, et vous paie proportionnellement à votre part du travail.",
  "876e9fe9aa": "Une RTX 5090 mine aujourd'hui",

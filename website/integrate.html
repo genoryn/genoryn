@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Integrate GNR: a Guide for Exchanges, Wallets and Services</title>
+<meta name="description" content="How to integrate Genoryn Krypton (GNR): the coin's facts, running a node, accepting deposits with payment proofs, confirmations, withdrawals, the node API and the official logo files.">
+<!--SEO:integrate-->
+<link rel="icon" href="/assets/genoryn-mark-dark.svg" type="image/svg+xml">
+<!--FX_HEAD-->
+<link rel="stylesheet" href="/assets/tokens.css">
+<link rel="stylesheet" href="/assets/fx.css">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body data-page="integrate">
+<!--NAV-->
+<main id="top" class="wrap pg">
+  <header class="pg-head">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span aria-hidden="true">/</span> <a href="/docs">Docs</a> <span aria-hidden="true">/</span> <span>Integrate GNR</span></nav>
+    <span class="eyebrow">For exchanges, wallets and services</span>
+    <h1 class="h2 glow">Integrate GNR</h1>
+    <p class="lead">Everything an exchange, a payment processor or a wallet needs to accept, hold and pay out GNR: what the coin is, how to run a node, how deposits and withdrawals work when every amount is private, the node API, and the logo files.</p>
+    <div class="row-btns"><a class="btn btn-primary" href="#node">Run a node</a><a class="btn" href="#deposits">Accept deposits</a><a class="btn" href="#api">The API</a><a class="btn" href="#logo">Logo files</a></div>
+  </header>
+
+  <div class="pg-note" style="margin-top:0"><svg aria-hidden="true"><use href="#n-check"/></svg><div><p><b>The honest status.</b> GNR is not listed on any exchange yet, and there is no official listing process, fee or contact person: the software is open source and anyone may integrate it. GNR exists only on its own chain. A token called Genoryn or GNR on Solana, Ethereum or any other chain is not GNR (<a href="/real-gnr">how to tell</a>).</p></div></div>
+
+  <section class="pg-sec" id="coin">
+    <span class="eyebrow">The coin</span>
+    <h2>GNR in figures</h2>
+    <div class="pg-facts">
+      <div class="glass pg-fact"><b>GNR</b><span>ticker of Genoryn Krypton, on its own layer-1 chain</span></div>
+      <div class="glass pg-fact"><b>8 decimals</b><span>1 GNR = 100,000,000 krypton</span></div>
+      <div class="glass pg-fact"><b>21,000,000</b><span>GNR at most; 5 GNR a block, halving every 2,100,000 blocks</span></div>
+      <div class="glass pg-fact"><b>≈ 60 s</b><span>a block on average</span></div>
+    </div>
+    <div class="table-wrap"><table class="data">
+      <thead><tr><th>Property</th><th>Value</th></tr></thead>
+      <tbody>
+        <tr><td data-label="Property">Chain</td><td data-label="Value">Its own chain, not a token and not a fork. Chain id <code>genoryn-krypton-mainnet-1</code>, genesis <code>3c10136cd72a74d673257249752522e0102b6268f5b8c348ba34ae36740ca3b3</code>.</td></tr>
+        <tr><td data-label="Property">Proof of work</td><td data-label="Value">KryptoHash v1, memory-bandwidth bound, mined on graphics cards and processors. The difficulty follows the last 91 blocks, every block.</td></tr>
+        <tr><td data-label="Property">Privacy</td><td data-label="Value">Every transfer is a zk-STARK proof: amounts, senders, recipients and memos are hidden from everyone but the parties.</td></tr>
+        <tr><td data-label="Property">Keys</td><td data-label="Value">Post-quantum: no elliptic curve guards coins. Payment data is encrypted with X25519 + ML-KEM-1024, peers connect with X25519 + ML-KEM-768, releases are signed with ML-DSA-87 + SLH-DSA.</td></tr>
+        <tr><td data-label="Property">Addresses</td><td data-label="Value">Full: <code>gnr1…</code>, about 2,600 characters with the post-quantum key and a 128-bit checksum. Short: <code>gnrs1…</code>, a hash of the full address that a node resolves and the wallet checks against that hash.</td></tr>
+        <tr><td data-label="Property">Ports</td><td data-label="Value">Peers <code>30333</code>, node API <code>30334</code> (keep it on localhost or a private network).</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="pg-sec" id="node">
+    <span class="eyebrow">Step 1</span>
+    <h2>Run your own node</h2>
+    <p>Never credit deposits from someone else's node: your own node checks every block and proof itself. On Ubuntu 24.04 or newer, or Debian 13 or newer:</p>
+<pre class="code">curl -fLO https://github.com/genoryn/genoryn/releases/download/v<!--VERSION-->/genoryn-krypton_<!--VERSION-->_amd64.deb
+curl -fLO https://github.com/genoryn/genoryn/releases/download/v<!--VERSION-->/SHA256SUMS
+sha256sum -c SHA256SUMS --ignore-missing
+sudo apt install ./genoryn-krypton_<!--VERSION-->_amd64.deb
+<span class="c"># a user of its own, systemd, sandboxing on</span>
+sudo bash /usr/lib/genoryn-krypton/deploy/setup-server.sh mainnet
+<span class="c"># synced when height equals best_peer_height</span>
+curl -s http://127.0.0.1:30334/v1/info</pre>
+    <p>Other distributions use the <code>linux-x64.tar.gz</code> archive with the same programs, and anyone can build from source with <code>cargo build --release -p kryptond</code>. <code>SHA256SUMS</code> is signed with the project's post-quantum release key (fingerprint <code>e4567fb116258bdd</code>). Every step, with Windows and macOS: <a href="/full-node">Running a full node</a>.</p>
+    <h3>Docker</h3>
+    <p>There is no official image. A container needs nothing but the signed Linux archive:</p>
+<pre class="code">FROM debian:13-slim
+ARG V=<!--VERSION-->
+RUN apt-get update &amp;&amp; apt-get install -y --no-install-recommends ca-certificates curl \
+ &amp;&amp; curl -fLO https://github.com/genoryn/genoryn/releases/download/v$V/genoryn-krypton-$V-linux-x64.tar.gz \
+ &amp;&amp; curl -fLO https://github.com/genoryn/genoryn/releases/download/v$V/SHA256SUMS \
+ &amp;&amp; sha256sum -c SHA256SUMS --ignore-missing \
+ &amp;&amp; tar -xzf genoryn-krypton-$V-linux-x64.tar.gz &amp;&amp; mv genoryn-krypton-$V /opt/krypton \
+ &amp;&amp; rm -rf /var/lib/apt/lists/* genoryn-krypton-* SHA256SUMS
+EXPOSE 30333
+VOLUME /data
+CMD ["/opt/krypton/kryptond", "--network", "mainnet", "--data-dir", "/data", "--rpc", "0.0.0.0:30334"]</pre>
+    <p>Publish only port 30333 to the internet and keep the API private, for example with <code>-p 127.0.0.1:30334:30334</code>.</p>
+  </section>
+
+  <section class="pg-sec" id="deposits">
+    <span class="eyebrow">Step 2</span>
+    <h2>Accept deposits</h2>
+    <p>Transfers are shielded, so nobody, you included, can watch an address on the chain. Your wallet finds what was paid to it by trying to decrypt every new payment with its own key.</p>
+    <ol class="pg-steps">
+      <li><h3>Create a service wallet</h3><p><code>krypton-wallet-cli --node http://127.0.0.1:30334 new</code>. Write the 24-word recovery phrase down offline. <code>krypton-wallet-cli address</code> prints its address, full and short; <code>--publish</code> makes the short form resolve on your node.</p></li>
+      <li><h3>Give each customer a reference</h3><p>A wallet has one address. Ask each customer to put their deposit reference in the payment's memo, which holds up to 128 bytes and is encrypted for you alone, or give large customers a wallet of their own.</p></li>
+      <li><h3>Read what arrived</h3><p><code>krypton-wallet-cli sync</code>, then <code>history</code>: every payment with its block (or <i>pending</i>), its amount and its memo. Run it on a schedule; it verifies every block and proof it reads against your node.</p></li>
+      <li><h3>Wait for 10 confirmations</h3><p>About ten minutes. Wait longer for large amounts. Mining payouts can be spent only 100 blocks after they are paid.</p></li>
+    </ol>
+    <div class="pg-note"><svg aria-hidden="true"><use href="#n-check"/></svg><div><p><b>A deposit without its reference is not lost.</b> Ask the customer for a payment proof: their wallet makes one for any payment they sent (History, <b>Proof</b>, or <code>krypton-wallet-cli prove-payment &lt;txid&gt;</code>), a text that begins with <code>gnrpay1</code>. Check it with <code>krypton-wallet-cli verify-payment &lt;proof&gt;</code> or <code>POST /v1/verify-payment</code> with <code>{"proof": "gnrpay1…", "address": "&lt;your address&gt;"}</code>: it shows the amount, memo, recipient, block and confirmations, checked against the chain, and nothing else about the sender.</p></div></div>
+    <h3 id="confirmations">Why 10 confirmations</h3>
+    <p>The valid chain with the most work wins, so a recent block can be replaced by a heavier branch, and a reorganization undoes the replaced blocks exactly. A payment in a replaced block is unconfirmed again until the new branch includes it, and it is gone if the new branch spends the same coins. Every block on top of a payment makes replacing it cost more mining: 10 confirmations are about ten minutes of the whole network's work. For amounts that matter to you, wait 60 or more, and stop crediting while your node is behind the network (<code>height</code> lower than <code>best_peer_height</code> in <code>/v1/info</code>).</p>
+  </section>
+
+  <section class="pg-sec" id="withdrawals">
+    <span class="eyebrow">Step 3</span>
+    <h2>Pay withdrawals</h2>
+<pre class="code">krypton-wallet-cli --node http://127.0.0.1:30334 send &lt;address&gt; &lt;amount in GNR&gt; --memo &lt;reference&gt;</pre>
+    <ul>
+      <li><b>Check the address first</b> with <code>GET /v1/validate/{address}</code> or JSON-RPC <code>validateaddress</code>. A short <code>gnrs1…</code> address is resolved by the node and checked against its hash by the wallet, so a node cannot change the recipient.</li>
+      <li><b>A transaction spends at most two notes.</b> Run <code>consolidate</code> now and then; the wallet also merges notes by itself when a payment needs it.</li>
+      <li><b>Fees are a market.</b> <code>GET /v1/fee</code> gives an economy, normal and fast rate per KB. A transfer is about 100 KB; the lowest fee nodes relay is about 0.00001 GNR. <code>send</code> pays the normal rate unless you give <code>--fee</code>.</li>
+      <li><b>Keep the hot wallet small.</b> Hold only what withdrawals need there, and the rest in a wallet whose recovery phrase never touches an online computer. Customers may ask for a payment proof of a withdrawal: <code>prove-payment &lt;txid&gt;</code>.</li>
+    </ul>
+  </section>
+
+  <section class="pg-sec" id="api">
+    <span class="eyebrow">Reference</span>
+    <h2>The node API</h2>
+    <p>REST under <code>/v1</code>, JSON-RPC 2.0 at <code>/rpc</code> and a WebSocket at <code>/v1/ws</code>, on <code>127.0.0.1:30334</code>.</p>
+<pre class="code">curl -s localhost:30334/v1/info
+curl -s localhost:30334/v1/tx/&lt;txid&gt;
+curl -s localhost:30334/rpc -d '{"jsonrpc":"2.0","id":1,"method":"getblock","params":[100]}'</pre>
+    <div class="table-wrap"><table class="data">
+      <thead><tr><th>What</th><th>REST</th><th>JSON-RPC</th></tr></thead>
+      <tbody>
+        <tr><td data-label="What">Height, tip, peers, hashrate</td><td data-label="REST"><code>GET /v1/info</code></td><td data-label="JSON-RPC"><code>getinfo</code>, <code>getblockcount</code>, <code>getbestblockhash</code></td></tr>
+        <tr><td data-label="What">Blocks and headers</td><td data-label="REST"><code>GET /v1/block/{id}</code>, <code>/v1/blocks</code>, <code>/v1/header/{height}</code></td><td data-label="JSON-RPC"><code>getblock</code>, <code>getblockhash</code>, <code>getblockheader</code></td></tr>
+        <tr><td data-label="What">A transaction</td><td data-label="REST"><code>GET /v1/tx/{txid}</code></td><td data-label="JSON-RPC"><code>gettransaction</code></td></tr>
+        <tr><td data-label="What">Broadcast</td><td data-label="REST"><code>POST /v1/tx</code></td><td data-label="JSON-RPC"><code>sendrawtransaction</code></td></tr>
+        <tr><td data-label="What">Mempool and fees</td><td data-label="REST"><code>GET /v1/mempool</code>, <code>/v1/fee</code></td><td data-label="JSON-RPC"><code>getmempoolinfo</code></td></tr>
+        <tr><td data-label="What">Supply</td><td data-label="REST"><code>GET /v1/supply</code></td><td data-label="JSON-RPC"><code>getsupply</code></td></tr>
+        <tr><td data-label="What">Addresses</td><td data-label="REST"><code>GET /v1/validate/{address}</code>, <code>/v1/address/{short}</code></td><td data-label="JSON-RPC"><code>validateaddress</code></td></tr>
+        <tr><td data-label="What">Payment proofs</td><td data-label="REST"><code>POST /v1/verify-payment</code></td><td data-label="JSON-RPC">—</td></tr>
+      </tbody>
+    </table></div>
+    <p>Wallets in Rust embed <code>krypton-wallet-core</code>; other languages use the C library for addresses and amounts, and the node API. The complete guide is <a href="https://github.com/genoryn/genoryn/blob/main/docs/integration/README.md" rel="noopener">docs/integration/README.md</a>, and every call is in the <a href="/docs#api">documentation</a>.</p>
+  </section>
+
+  <section class="pg-sec" id="logo">
+    <span class="eyebrow">Brand</span>
+    <h2>Logo files</h2>
+    <p>Free to use to show GNR. Please do not change the mark or its proportions.</p>
+    <div class="ig-logos">
+      <a class="glass ig-logo" href="/assets/genoryn-mark-dark.svg" download><img src="/assets/genoryn-mark-dark.svg" width="72" height="72" alt="The Genoryn mark on a dark tile"><span>Mark, dark tile · SVG</span></a>
+      <a class="glass ig-logo ig-light" href="/assets/genoryn-mark-light.svg" download><img src="/assets/genoryn-mark-light.svg" width="72" height="72" alt="The Genoryn mark on a light tile"><span>Mark, light tile · SVG</span></a>
+      <a class="glass ig-logo ig-light" href="/assets/genoryn-sign-black.svg" download><img src="/assets/genoryn-sign-black.svg" width="72" height="72" alt="The Genoryn sign in black"><span>Sign in black · SVG</span></a>
+      <a class="glass ig-logo ig-dark" href="/assets/genoryn-sign-white.svg" download><img src="/assets/genoryn-sign-white.svg" width="72" height="72" alt="The Genoryn sign in white"><span>Sign in white · SVG</span></a>
+      <a class="glass ig-logo" href="/assets/icon-512.png" download><img src="/assets/icon-512.png" width="72" height="72" alt="The Genoryn icon"><span>Icon · PNG 512 px</span></a>
+    </div>
+    <p><a class="btn btn-primary" href="/assets/genoryn-logos.zip" download><svg class="ni" aria-hidden="true"><use href="#n-download"/></svg>All logo files (ZIP)</a></p>
+  </section>
+
+  <section class="pg-sec" id="status">
+    <span class="eyebrow">Status</span>
+    <h2>Listing GNR</h2>
+    <ul>
+      <li><b>No exchange lists GNR yet.</b> GNR is mined, or exchanged with bitcoin wallet to wallet on the <a href="/exchange">exchange</a>, whose market price comes from completed atomic swaps.</li>
+      <li><b>Anyone may integrate it.</b> There is no listing fee, no agreement to sign and nobody to ask. Whoever offers to "arrange a listing" for money does not speak for the project.</li>
+      <li><b>One chain, one GNR.</b> Real GNR has <code>gnr1</code> or <code>gnrs1</code> addresses and comes from the <a href="/download">official download page</a>. Tokens named Genoryn or GNR on other chains are not GNR: <a href="/real-gnr">GNR exists only on its own chain</a>.</li>
+      <li><b>Questions</b> go to <a href="/help">Get help</a>; problems in the software to the <a href="https://github.com/genoryn/genoryn/issues" rel="noopener">issue tracker</a>.</li>
+    </ul>
+  </section>
+</main>
+<!--FOOTER-->
+<script src="/assets/fx.js" data-base="/assets/" defer></script>
+<script src="/site.js" defer></script>
+</body>
+</html>
