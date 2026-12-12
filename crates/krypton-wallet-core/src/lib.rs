@@ -57,9 +57,35 @@ pub trait ChainSource {
     fn tip_work(&self, _tip: &BlockHeader) -> Result<Option<u128>> {
         Ok(None)
     }
+    /// The ids of every transaction waiting in the source's mempool (the whole pool, so
+    /// the source does not learn which ones are this wallet's). `None` where it cannot
+    /// tell: the wallet then never sends a transaction again on its own.
+    fn mempool_ids(&self) -> Result<Option<Vec<Hash32>>> {
+        Ok(None)
+    }
+    /// How private the way to the source is now: 0 straight out, higher more private (the
+    /// app's own scale). A kept transaction is sent again on its own only through a source
+    /// at least as private as the one it was first sent through.
+    fn privacy(&self) -> u8 {
+        0
+    }
 }
 
+#[cfg(feature = "net")]
 impl ChainSource for krypton_light::client::NodeClient {
+    fn mempool_ids(&self) -> Result<Option<Vec<Hash32>>> {
+        let v = self.mempool()?;
+        let ids: Vec<Hash32> = v["txs"]
+            .as_array()
+            .map(|a| {
+                a.iter()
+                    .filter_map(|t| hex::decode(t["txid"].as_str()?).ok()?.try_into().ok())
+                    .collect()
+            })
+            .unwrap_or_default();
+        // A node lists only part of a long pool, which says nothing about the rest.
+        Ok((v["count"].as_u64() == Some(ids.len() as u64)).then_some(ids))
+    }
     fn verified_tip(
         &self,
         params: &krypton_core::ChainParams,
@@ -94,6 +120,12 @@ impl ChainSource for krypton_light::client::NodeClient {
     }
 }
 
+/// Unix seconds: the system clock, or on WebAssembly the time the embedding set
+/// ([`krypton_light::clock`]).
+pub(crate) fn now() -> u64 {
+    krypton_light::clock::now()
+}
+
 /// Nodes keep note-tree frontier checkpoints every this many blocks.
 const CHECKPOINT: u64 = 64;
 
@@ -114,6 +146,47 @@ pub struct OwnedNote {
     /// The Krypton coin this note holds; `None` is GNR.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub coin: Option<AssetId>,
+    /// The last height at which the pending spend may be mined: past it the note is free
+    /// again. Files before 1.0.69 have none: it is filled in when the wallet is opened.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pending_expiry: Option<u64>,
+}
+
+/// A transaction of this wallet that spends its notes and is not in a block yet, kept
+/// signed so that it can be sent again if the nodes lose it (a node restarted, or the
+/// wallet was closed as it sent). Dropped once it is in a block or can no longer be.
+#[derive(Clone, Serialize, Deserialize)]
+struct Unconfirmed {
+    txid: String,
+    #[serde(with = "hex::serde")]
+    tx: Vec<u8>,
+    expiry: u64,
+    /// The wallet's height when it was sent.
+    sent: u64,
+    /// The height at which it was last sent again, how many times that worked, and why
+    /// the last try failed.
+    #[serde(default)]
+    tried: Option<u64>,
+    #[serde(default)]
+    resent: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    error: Option<String>,
+    /// [`ChainSource::privacy`] of the source it was sent through.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    privacy: u8,
+}
+
+fn is_zero(v: &u8) -> bool {
+    *v == 0
+}
+
+/// The last time notes of a send that never got into a block were freed.
+#[derive(Clone, Copy, Serialize, Deserialize)]
+struct Released {
+    height: u64,
+    time: u64,
+    /// GNR in the freed notes.
+    value: u64,
 }
 
 /// A note kept out of ordinary spending. While `until` is `None` it backs an open sell
@@ -234,7 +307,25 @@ struct State {
     /// Vaults this wallet locked, or that pay it (`vaults.rs`).
     #[serde(default)]
     vaults: vaults::VaultState,
+    /// Own transactions not in a block yet, signed (at most `KEEP_UNCONFIRMED_BYTES`).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    unconfirmed: Vec<Unconfirmed>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    released: Option<Released>,
 }
+
+/// The most transaction bytes the wallet file keeps to send again; a send beyond it is
+/// not kept (its notes are still freed at its expiry).
+const KEEP_UNCONFIRMED_BYTES: usize = 4 << 20;
+/// A transaction the nodes lost is sent again at most once in this many blocks.
+const RESEND_EVERY: u64 = 3;
+/// Every transaction this wallet makes expires at most 120 blocks above the wallet's
+/// height when it was made. A spend whose expiry the file does not say (before 1.0.69,
+/// its history entry gone) is taken to expire this far above the highest block the wallet
+/// knows: twice that bound, so a reorganization of up to 120 blocks is covered as well.
+const ORPHAN_EXPIRY: u64 = 240;
+/// How long the balance says that a send did not go through (seconds).
+const RELEASED_SHOW_SECS: u64 = 86_400;
 
 /// Blocks (about 12 hours) above the heaviest tip a wallet verified after which a chain is
 /// followed even if it claims less work. An honest chain that has grown this far past a
@@ -244,6 +335,15 @@ struct State {
 const BEST_WORK_HORIZON: u64 = 720;
 #[cfg(test)]
 const BEST_WORK_HORIZON: u64 = 3;
+
+/// The recovery phrase leaves memory with the wallet (a locked wallet is dropped).
+impl Drop for Wallet {
+    fn drop(&mut self) {
+        use zeroize::Zeroize;
+        self.state.mnemonic.zeroize();
+        self.state.passphrase.zeroize();
+    }
+}
 
 pub struct Wallet {
     pub keys: Keys,
@@ -260,6 +360,9 @@ pub struct Wallet {
     incoming: Vec<Incoming>,
     /// Coin swaps this wallet started as the buyer and has not finished.
     open_halves: Vec<coin_swap::OpenHalf>,
+    /// Whether a sync since the file was opened looked for own transactions the nodes
+    /// lost (the first one does at once, see [`Wallet::resend_pending`]).
+    resend_checked: bool,
 }
 
 /// A payment to this wallet waiting in the mempool.
@@ -292,6 +395,13 @@ pub struct Balance {
     pub sending: u64,
     /// Set aside (see [`Hold`]): part of `total`, not of `spendable`.
     pub held: u64,
+    /// Of `pending`: notes of transactions the nodes had lost, which this wallet sent
+    /// again (they still wait for a block).
+    pub resent: u64,
+    /// The block at which notes of a send that never got into a block were last freed
+    /// (shown for a day, until the next send), and what they hold.
+    pub released_at: Option<u64>,
+    pub released: u64,
 }
 
 /// A payment that never got into a block ([`Wallet::returned_sends`]).
@@ -324,6 +434,10 @@ pub struct SyncReport {
     /// The source follows a different chain (a relaunch): chain-derived state was
     /// discarded and rebuilt from the birthday. Keys are unaffected.
     pub reset: bool,
+    /// Own transactions the nodes had lost, sent again; notes of sends that can no longer
+    /// get into a block, freed.
+    pub resent: usize,
+    pub released: usize,
 }
 
 const KEEP_CHECKPOINTS: usize = 120;
@@ -344,6 +458,46 @@ impl Wallet {
             "wallet file already exists: {}",
             path.display()
         );
+        Self::create_into(
+            path, None, password, mnemonic, passphrase, network, birthday, kdf,
+        )
+    }
+
+    /// [`Wallet::create`] without a file on disk: the wallet file is kept in the returned
+    /// [`file::MemFile`], in the same format.
+    pub fn create_in_memory(
+        password: &str,
+        mnemonic: &str,
+        passphrase: &str,
+        network: Network,
+        birthday: u64,
+        kdf: krypton_crypto::kdf::Argon2Params,
+    ) -> Result<(Self, file::MemFile)> {
+        let mem = file::MemFile::default();
+        let w = Self::create_into(
+            Path::new(""),
+            Some(mem.clone()),
+            password,
+            mnemonic,
+            passphrase,
+            network,
+            birthday,
+            kdf,
+        )?;
+        Ok((w, mem))
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn create_into(
+        path: &Path,
+        mem: Option<file::MemFile>,
+        password: &str,
+        mnemonic: &str,
+        passphrase: &str,
+        network: Network,
+        birthday: u64,
+        kdf: krypton_crypto::kdf::Argon2Params,
+    ) -> Result<Self> {
         ensure!(
             password.chars().count() >= 8,
             "use a password of at least 8 characters"
@@ -365,17 +519,20 @@ impl Wallet {
             best_height: None,
             holds: vec![],
             vaults: Default::default(),
+            unconfirmed: vec![],
+            released: None,
         };
         let w = Self {
             keys,
             state,
             path: path.to_path_buf(),
-            file_key: file::FileKey::new(password, kdf)?,
+            file_key: file::FileKey::new(password, kdf)?.with_memory(mem),
             verifier: None,
             pow: std::sync::OnceLock::new(),
             verified_tip: None,
             incoming: Vec::new(),
             open_halves: Vec::new(),
+            resend_checked: false,
         };
         w.save()?;
         Ok(w)
@@ -383,7 +540,20 @@ impl Wallet {
 
     pub fn open(path: &Path, password: &str) -> Result<Self> {
         let (file_key, pt) = file::FileKey::open(path, password)?;
-        let state: State = serde_json::from_slice(&pt)?;
+        Self::from_plain(path, file_key, &pt)
+    }
+
+    /// [`Wallet::open`] for the contents of a wallet file; saves go to the returned
+    /// [`file::MemFile`] (which starts with `file`), never to disk.
+    pub fn open_bytes(file: &[u8], password: &str) -> Result<(Self, file::MemFile)> {
+        let (file_key, pt) = file::FileKey::open_bytes(file, password)?;
+        let mem = file::MemFile::new(file.to_vec());
+        let w = Self::from_plain(Path::new(""), file_key.with_memory(Some(mem.clone())), &pt)?;
+        Ok((w, mem))
+    }
+
+    fn from_plain(path: &Path, file_key: file::FileKey, pt: &[u8]) -> Result<Self> {
+        let state: State = serde_json::from_slice(pt)?;
         let keys = Keys::from_mnemonic(&state.mnemonic, &state.passphrase, state.network, 0)?;
         let mut w = Self {
             keys,
@@ -395,6 +565,7 @@ impl Wallet {
             verified_tip: None,
             incoming: Vec::new(),
             open_halves: Vec::new(),
+            resend_checked: false,
         };
         // The work a wallet before 1.0.53 remembered may have been overstated by a node (it
         // could not be outgrown): it is forgotten, and set again by the next sync.
@@ -408,12 +579,17 @@ impl Wallet {
             Ok(v) => w.verifier = v,
             Err(_) => w.reset_chain_state(),
         }
+        if let Some(h) = w.synced_height() {
+            w.fill_pending_expiry(h);
+        }
         Ok(w)
     }
 
     fn reset_chain_state(&mut self) {
         self.state.notes.clear();
         self.state.history.clear();
+        self.state.unconfirmed.clear();
+        self.state.released = None;
         self.state.checkpoints.clear();
         self.state.genesis = None;
         self.state.best_work = None;
@@ -435,7 +611,7 @@ impl Wallet {
             new.chars().count() >= 8,
             "use a password of at least 8 characters"
         );
-        self.file_key = file::FileKey::new(new, kdf)?;
+        self.file_key = file::FileKey::new(new, kdf)?.with_memory(self.file_key.memory());
         self.save()
     }
 
@@ -444,7 +620,22 @@ impl Wallet {
     }
 
     pub fn save(&self) -> Result<()> {
-        let pt = Zeroizing::new(serde_json::to_vec(&self.state)?);
+        // Measured first, then written into a buffer of that size: a growing buffer would
+        // leave copies of the recovery phrase behind in the memory it gives back.
+        struct Count(usize);
+        impl std::io::Write for Count {
+            fn write(&mut self, b: &[u8]) -> std::io::Result<usize> {
+                self.0 += b.len();
+                Ok(b.len())
+            }
+            fn flush(&mut self) -> std::io::Result<()> {
+                Ok(())
+            }
+        }
+        let mut n = Count(0);
+        serde_json::to_writer(&mut n, &self.state)?;
+        let mut pt = Zeroizing::new(Vec::with_capacity(n.0));
+        serde_json::to_writer(&mut *pt, &self.state)?;
         self.file_key.save(&self.path, &pt)
     }
 
@@ -491,7 +682,7 @@ impl Wallet {
                         cm: o.cm,
                         value: note.value,
                         memo: note.memo_text(),
-                        seen: krypton_core::now(),
+                        seen: crate::now(),
                         coin: note.coin(),
                     });
                     new += 1;
@@ -597,7 +788,7 @@ impl Wallet {
     }
 
     pub fn balance(&self) -> Balance {
-        let now = krypton_core::now();
+        let now = crate::now();
         let mut b = Balance::default();
         for n in self
             .state
@@ -608,8 +799,16 @@ impl Wallet {
             b.total += n.value;
             if n.position.is_none() {
                 b.immature += n.value;
-            } else if n.pending_spend.is_some() {
+            } else if let Some(id) = &n.pending_spend {
                 b.pending += n.value;
+                if self
+                    .state
+                    .unconfirmed
+                    .iter()
+                    .any(|u| u.txid == *id && u.resent > 0)
+                {
+                    b.resent += n.value;
+                }
             } else if self.held_at(&n.cm, now) {
                 b.held += n.value;
             } else {
@@ -630,6 +829,12 @@ impl Wallet {
         // Never more than the notes being spent hold.
         b.sending = sending.min(b.pending);
         b.total -= b.sending;
+        if let Some(r) = self.state.released
+            && r.time + RELEASED_SHOW_SECS > now
+        {
+            b.released_at = Some(r.height);
+            b.released = r.value;
+        }
         b
     }
 
@@ -649,7 +854,7 @@ impl Wallet {
 
     /// Notes set aside, with holds that have run out or whose note is spent left out.
     pub fn holds(&self) -> Vec<Hold> {
-        let now = krypton_core::now();
+        let now = crate::now();
         self.state
             .holds
             .iter()
@@ -709,7 +914,7 @@ impl Wallet {
     /// Ends the hold on a note: at once (`None`), or from `until` on. Never sooner than
     /// an earlier release of the same note said ([`Hold::keep`]).
     pub fn release(&mut self, cm: &Hash32, until: Option<u64>) -> Result<()> {
-        let now = krypton_core::now();
+        let now = crate::now();
         self.state.holds.retain_mut(|h| {
             if h.cm != *cm {
                 return true;
@@ -729,7 +934,7 @@ impl Wallet {
 
     /// Drops holds that no longer hold anything: run out, or their note is spent.
     fn tidy_holds(&mut self) {
-        let now = krypton_core::now();
+        let now = crate::now();
         let spent: Vec<Hash32> = self
             .state
             .notes
@@ -903,7 +1108,7 @@ impl Wallet {
         // is checked as a full node checks it, and the chain must pass through the
         // checkpoint itself: a node cannot show the wallet blocks nobody worked for.
         let anchor = params.checkpoint.map_or(0, |c| c.height);
-        let now = krypton_core::now();
+        let now = crate::now();
         if self.verifier.is_none() {
             let start = (self.state.birthday / CHECKPOINT) * CHECKPOINT;
             let start = start.min(tip / CHECKPOINT * CHECKPOINT);
@@ -1007,29 +1212,296 @@ impl Wallet {
         {
             self.remember_work(t, w);
         }
-        self.expire_pending(report.to);
+        // The pool is asked for only when an answer can change something.
+        let pool = if self.pool_needed(report.to) {
+            src.mempool_ids().ok().flatten()
+        } else {
+            None
+        };
+        report.released = self.expire_pending(report.to, pool.as_deref());
+        report.resent = self.resend_pending(src, report.to, pool.as_deref());
         self.save()?;
         Ok(report)
     }
 
+    /// Gives every note being spent the height after which its spend can no longer be
+    /// mined. Files before 1.0.69 have none: the expiry of the send in the history (or of
+    /// the kept transaction), else [`ORPHAN_EXPIRY`] above the highest block known.
+    fn fill_pending_expiry(&mut self, synced: u64) {
+        let seen = synced.max(self.state.best_height.unwrap_or(0));
+        let (history, kept) = (&self.state.history, &self.state.unconfirmed);
+        for n in self.state.notes.iter_mut().filter(|n| {
+            n.spent_height.is_none() && n.pending_expiry.is_none() && n.pending_spend.is_some()
+        }) {
+            let id = n.pending_spend.as_deref().unwrap_or_default();
+            n.pending_expiry = Some(
+                history
+                    .iter()
+                    .find(|h| h.txid == id)
+                    .and_then(|h| h.expiry)
+                    .or_else(|| kept.iter().find(|u| u.txid == id).map(|u| u.expiry))
+                    .unwrap_or(seen + ORPHAN_EXPIRY),
+            );
+        }
+    }
+
+    /// Whether the expiry of the spend `id` comes from the transaction itself (kept, or
+    /// written in its history entry) rather than from [`ORPHAN_EXPIRY`].
+    fn expiry_known(&self, id: &str) -> bool {
+        self.state.unconfirmed.iter().any(|u| u.txid == id)
+            || self
+                .state
+                .history
+                .iter()
+                .any(|h| h.txid == id && h.expiry.is_some())
+    }
+
+    /// Whether the next block may still include the kept transaction `u`, and some note or
+    /// send of this wallet still waits for it.
+    fn still_waiting(&self, u: &Unconfirmed, synced: u64) -> bool {
+        u.expiry >= synced
+            && (self
+                .state
+                .history
+                .iter()
+                .any(|h| h.txid == u.txid && h.height.is_none())
+                || self.state.notes.iter().any(|n| {
+                    n.spent_height.is_none() && n.pending_spend.as_deref() == Some(&u.txid)
+                }))
+    }
+
+    /// Whether a kept transaction is due to be looked for in the pool: at once in the
+    /// first sync after the file was opened, then every [`RESEND_EVERY`] blocks.
+    fn resend_due(&self, u: &Unconfirmed, synced: u64) -> bool {
+        u.expiry > synced
+            && match u.tried {
+                Some(t) => synced >= t + RESEND_EVERY,
+                None => !self.resend_checked || synced >= u.sent + RESEND_EVERY,
+            }
+    }
+
+    fn pool_needed(&self, synced: u64) -> bool {
+        self.state
+            .unconfirmed
+            .iter()
+            .any(|u| self.resend_due(u, synced))
+            || self.state.notes.iter().any(|n| {
+                n.spent_height.is_none()
+                    && n.pending_expiry.is_some_and(|e| e < synced)
+                    && n.pending_spend
+                        .as_deref()
+                        .is_some_and(|id| !self.expiry_known(id))
+            })
+    }
+
+    /// Sends again the kept transactions that the pool no longer has while the next block
+    /// may still include them, each at most once every [`RESEND_EVERY`] blocks. It is the
+    /// same signed transaction (the same nullifiers): it can pay only once. Nothing is
+    /// sent when the pool cannot be seen.
+    fn resend_pending(
+        &mut self,
+        src: &impl ChainSource,
+        synced: u64,
+        pool: Option<&[Hash32]>,
+    ) -> usize {
+        let Some(pool) = pool else {
+            if self.state.unconfirmed.is_empty() {
+                self.resend_checked = true;
+            }
+            return 0;
+        };
+        let (mut sent, mut held) = (0, false);
+        for i in 0..self.state.unconfirmed.len() {
+            let u = &self.state.unconfirmed[i];
+            if !self.resend_due(u, synced) {
+                continue;
+            }
+            let r = match Transaction::from_bytes(&u.tx) {
+                Ok(tx) if pool.contains(&tx.txid()) => None,
+                // Sent again from a less private place, it would tie this computer's address
+                // to it. Looked at again at the next sync, which may be private enough.
+                Ok(_) if u.privacy > src.privacy() => {
+                    self.state.unconfirmed[i].error = Some(
+                        "not sent again: the wallet is less private now than when it sent it"
+                            .into(),
+                    );
+                    held = true;
+                    continue;
+                }
+                Ok(tx) => Some(src.submit(&tx)),
+                Err(e) => Some(Err(e.into())),
+            };
+            let u = &mut self.state.unconfirmed[i];
+            u.tried = Some(synced);
+            match r {
+                None => u.error = None,
+                Some(Ok(_)) => {
+                    u.resent += 1;
+                    u.error = None;
+                    sent += 1;
+                }
+                Some(Err(e)) => u.error = Some(e.to_string().chars().take(200).collect()),
+            }
+        }
+        self.resend_checked = !held;
+        sent
+    }
+
+    /// Marks `spent` as being spent by `tx`, keeps the signed transaction and writes
+    /// `entries` in the history, saves, and only then submits: a wallet closed while it
+    /// sends finds the send again when it is opened (and sends it again if the nodes do
+    /// not have it). Only if every node refuses it ([`krypton_light::Refused`]) is all of
+    /// that undone. After any other failure (a timeout, a dropped connection, an answer
+    /// that cannot be read) a node may have taken and relayed it: the send stays as sent,
+    /// is looked for in the pool at the next sync and sent again if it is not there, and
+    /// [`Wallet::unacknowledged`] says so. Undoing it then could pay twice.
+    pub(crate) fn submit_kept(
+        &mut self,
+        src: &impl ChainSource,
+        tx: &Transaction,
+        spent: &[Hash32],
+        entries: Vec<HistoryEntry>,
+    ) -> Result<Hash32> {
+        let txid = tx.txid();
+        let id = hex::encode(txid);
+        let sent = self.synced_height().unwrap_or(0);
+        let before: Vec<(Hash32, Option<String>, Option<u64>)> = self
+            .state
+            .notes
+            .iter()
+            .filter(|n| spent.contains(&n.cm))
+            .map(|n| (n.cm, n.pending_spend.clone(), n.pending_expiry))
+            .collect();
+        let (history_len, released) = (self.state.history.len(), self.state.released);
+        for n in self.state.notes.iter_mut() {
+            if spent.contains(&n.cm) {
+                n.pending_spend = Some(id.clone());
+                n.pending_expiry = Some(tx.expiry_height);
+            }
+        }
+        let bytes = tx.to_bytes();
+        let kept: usize = self.state.unconfirmed.iter().map(|u| u.tx.len()).sum();
+        let keep = kept + bytes.len() <= KEEP_UNCONFIRMED_BYTES;
+        if keep {
+            self.state.unconfirmed.push(Unconfirmed {
+                txid: id.clone(),
+                tx: bytes,
+                expiry: tx.expiry_height,
+                sent,
+                tried: None,
+                resent: 0,
+                error: None,
+                privacy: src.privacy(),
+            });
+        }
+        self.state.history.extend(entries);
+        self.state.released = None;
+        let failed = match self.save() {
+            Err(e) => e,
+            Ok(()) => match src.submit(tx) {
+                Ok(_) => return Ok(txid),
+                Err(e) if krypton_light::refused(&e) => e,
+                Err(e) => {
+                    let why: String = e.to_string().chars().take(200).collect();
+                    match self.state.unconfirmed.iter_mut().find(|u| u.txid == id) {
+                        Some(u) => u.error = Some(why),
+                        // Kept beyond the bound: the only way to learn what became of it.
+                        None => self.state.unconfirmed.push(Unconfirmed {
+                            txid: id.clone(),
+                            tx: tx.to_bytes(),
+                            expiry: tx.expiry_height,
+                            sent,
+                            tried: None,
+                            resent: 0,
+                            error: Some(why),
+                            privacy: src.privacy(),
+                        }),
+                    }
+                    self.resend_checked = false;
+                    // Unsaved, it is found again from the notes the file marks.
+                    let _ = self.save();
+                    return Ok(txid);
+                }
+            },
+        };
+        for n in self.state.notes.iter_mut() {
+            if let Some((_, p, x)) = before.iter().find(|b| b.0 == n.cm) {
+                n.pending_spend = p.clone();
+                n.pending_expiry = *x;
+            }
+        }
+        if keep {
+            self.state.unconfirmed.retain(|u| u.txid != id);
+        }
+        self.state.history.truncate(history_len);
+        self.state.released = released;
+        // Should this fail too, the file still marks the notes: they are freed at the
+        // expiry of a transaction the nodes refused.
+        let _ = self.save();
+        Err(failed)
+    }
+
+    /// Why no node has confirmed taking this wallet's transaction `txid` yet (it was sent,
+    /// but the answer was a timeout, a dropped connection or unreadable). It is kept as
+    /// sent and sent again while it is not in the pool; `None` once a node took it, or for
+    /// a transaction this wallet does not wait for.
+    pub fn unacknowledged(&self, txid: &Hash32) -> Option<String> {
+        let id = hex::encode(txid);
+        self.state
+            .unconfirmed
+            .iter()
+            .find(|u| u.txid == id && u.resent == 0)
+            .and_then(|u| u.error.clone())
+    }
+
     /// Forgets our sends that can no longer be mined (past their expiry height without
-    /// confirming) and makes the notes they would have spent spendable again.
-    fn expire_pending(&mut self, synced: u64) {
+    /// confirming) and makes the notes they would have spent spendable again. A note whose
+    /// expiry is only [`ORPHAN_EXPIRY`]'s bound is freed once the pool shows its spend is
+    /// not there either. Returns how many notes were freed.
+    fn expire_pending(&mut self, synced: u64, pool: Option<&[Hash32]>) -> usize {
         self.vault_expire(synced);
-        let dead = |h: &HistoryEntry| h.height.is_none() && h.expiry.is_some_and(|e| e < synced);
+        self.fill_pending_expiry(synced);
+        let in_pool = |id: &str| {
+            pool.is_none_or(|p| {
+                hex::decode(id)
+                    .ok()
+                    .and_then(|b| Hash32::try_from(b).ok())
+                    .is_some_and(|h| p.contains(&h))
+            })
+        };
+        let mut freed: Vec<String> = Vec::new();
+        for n in self.state.notes.iter().filter(|n| n.spent_height.is_none()) {
+            if let (Some(id), Some(e)) = (&n.pending_spend, n.pending_expiry)
+                && e < synced
+                && (self.expiry_known(id) || !in_pool(id))
+                && !freed.contains(id)
+            {
+                freed.push(id.clone());
+            }
+        }
+        let dead = |h: &HistoryEntry| {
+            h.height.is_none() && (h.expiry.is_some_and(|e| e < synced) || freed.contains(&h.txid))
+        };
         let expired: Vec<String> = self
             .state
             .history
             .iter()
             .filter(|h| dead(h))
             .map(|h| h.txid.clone())
+            .chain(freed.iter().cloned())
             .collect();
+        let kept = std::mem::take(&mut self.state.unconfirmed);
+        let kept: Vec<Unconfirmed> = kept
+            .into_iter()
+            .filter(|u| !expired.contains(&u.txid) && self.still_waiting(u, synced))
+            .collect();
+        self.state.unconfirmed = kept;
         if expired.is_empty() {
-            return;
+            return 0;
         }
         // What a person sent is written down as it comes back (merges of notes and
         // transfers to oneself are the wallet's own business).
-        let now = krypton_core::now();
+        let now = crate::now();
         let mut back = self.returned_sends();
         back.retain(|r| r.returned + RETURNED_KEEP_SECS > now);
         for h in self.state.history.iter().filter(|h| dead(h)) {
@@ -1053,6 +1525,7 @@ impl Wallet {
             self.state.app.insert(RETURNED_KEY.into(), v);
         }
         self.state.history.retain(|h| !dead(h));
+        let (mut count, mut value) = (0, 0u64);
         for n in self.state.notes.iter_mut() {
             if n.spent_height.is_none()
                 && n.pending_spend
@@ -1060,6 +1533,11 @@ impl Wallet {
                     .is_some_and(|t| expired.contains(t))
             {
                 n.pending_spend = None;
+                n.pending_expiry = None;
+                count += 1;
+                if n.coin.is_none() {
+                    value = value.saturating_add(n.value);
+                }
             }
         }
         for l in self.state.locks.iter_mut() {
@@ -1070,6 +1548,14 @@ impl Wallet {
                 l.pending_spend = None;
             }
         }
+        if count > 0 {
+            self.state.released = Some(Released {
+                height: synced,
+                time: now,
+                value,
+            });
+        }
+        count
     }
 
     /// Steps back until our checkpoint matches the source's chain.
@@ -1147,6 +1633,7 @@ impl Wallet {
                 spent_height: None,
                 pending_spend: None,
                 coin: None,
+                pending_expiry: None,
             });
             report.new_notes += 1;
             self.state.history.push(HistoryEntry {
@@ -1190,6 +1677,7 @@ impl Wallet {
                     spent_height: None,
                     pending_spend: None,
                     coin: None,
+                    pending_expiry: None,
                 });
                 if value > 0 {
                     report.new_notes += 1;
@@ -1244,6 +1732,7 @@ impl Wallet {
                     spent_height: None,
                     pending_spend: None,
                     coin: note.coin(),
+                    pending_expiry: None,
                 });
                 let cm_hex = hex::encode(o.cm);
                 let is_change = self
@@ -1299,6 +1788,7 @@ impl Wallet {
                 if b.nullifiers.contains(&nf) {
                     n.spent_height = Some(height);
                     n.pending_spend = None;
+                    n.pending_expiry = None;
                     report.spent_notes += 1;
                 }
             }
@@ -1350,7 +1840,7 @@ impl Wallet {
     /// One or two spendable notes of `coin` (`None`: GNR) covering `need`. Notes set
     /// aside are never chosen.
     fn select_notes_of(&self, coin: Option<AssetId>, need: u64) -> Result<Vec<OwnedNote>> {
-        let now = krypton_core::now();
+        let now = crate::now();
         let spendable: Vec<&OwnedNote> = self
             .state
             .notes
@@ -1412,7 +1902,7 @@ impl Wallet {
             krypton_core::emission::format_amount(MAX_FEE)
         );
         ensure!(self.verifier.is_some(), "sync the wallet first");
-        let now = krypton_core::now();
+        let now = crate::now();
         let usable = |n: &&OwnedNote| {
             n.position.is_some()
                 && n.spent_height.is_none()
@@ -1699,15 +2189,9 @@ impl Wallet {
         };
         let (_, proof) = krypton_zk::prove(&w).map_err(|e| anyhow::anyhow!("{e}"))?;
         tx.proof = proof;
-        let txid = src.submit(&tx)?;
-        let id = hex::encode(txid);
-        for n in self.state.notes.iter_mut() {
-            if chosen.iter().any(|c| c.cm == n.cm) {
-                n.pending_spend = Some(id.clone());
-            }
-        }
+        let id = hex::encode(tx.txid());
         let to_self = to.owner == me.owner;
-        self.state.history.push(HistoryEntry {
+        let mut entries = vec![HistoryEntry {
             txid: id,
             height: None,
             amount: if to_self {
@@ -1719,7 +2203,7 @@ impl Wallet {
             memo: memo.to_string(),
             to: Some(to.short()),
             to_full: Some(to.encode()),
-            time: krypton_core::now(),
+            time: crate::now(),
             change_cm: Some(hex::encode(cm1)),
             disclosure: (!to_self).then(|| Disclosure {
                 output: 0,
@@ -1729,10 +2213,10 @@ impl Wallet {
             }),
             expiry: Some(tx.expiry_height),
             coin: None,
-        });
+        }];
         if to_self {
             // The payment output is ours too: do not report it as income.
-            self.state.history.push(HistoryEntry {
+            entries.push(HistoryEntry {
                 txid: format!("self:{}", hex::encode(cm0)),
                 height: None,
                 amount: 0,
@@ -1740,14 +2224,15 @@ impl Wallet {
                 memo: "internal".into(),
                 to: None,
                 to_full: None,
-                time: krypton_core::now(),
+                time: crate::now(),
                 change_cm: Some(hex::encode(cm0)),
                 disclosure: None,
                 expiry: Some(tx.expiry_height),
                 coin: None,
             });
         }
-        self.save()?;
+        let spent: Vec<Hash32> = chosen.iter().map(|n| n.cm).collect();
+        let txid = self.submit_kept(src, &tx, &spent, entries)?;
         Ok(Sent {
             txid,
             pay: cm0,
@@ -1774,7 +2259,7 @@ impl Wallet {
         max_txs: usize,
         mut each: impl FnMut(usize, usize),
     ) -> Result<Vec<Hash32>> {
-        let now = krypton_core::now();
+        let now = crate::now();
         let mut notes: Vec<OwnedNote> = self
             .state
             .notes
@@ -1820,7 +2305,7 @@ impl Wallet {
     /// [`Self::send_auto`] takes (the largest notes first, [`MERGE_TXS`] a round); empty
     /// when the payment can be sent at once, or cannot be made at all.
     pub fn merge_plan(&self, amount: u64, fee: u64) -> Vec<usize> {
-        let now = krypton_core::now();
+        let now = crate::now();
         let mut v: Vec<u64> = self
             .state
             .notes
@@ -1949,7 +2434,7 @@ impl Wallet {
     /// a fee are left where they are, as [`Self::consolidate`] leaves them; notes set
     /// aside or already being spent do not count. 0 when nothing can be sent.
     pub fn max_send(&self, fee: u64) -> u64 {
-        let now = krypton_core::now();
+        let now = crate::now();
         let mut v: Vec<u64> = self
             .state
             .notes
@@ -1987,7 +2472,7 @@ impl Wallet {
 
     /// Whether a payment of `amount + fee` needs consolidation first.
     pub fn needs_consolidation(&self, amount: u64, fee: u64) -> bool {
-        let now = krypton_core::now();
+        let now = crate::now();
         let mut v: Vec<u64> = self
             .state
             .notes
@@ -2011,10 +2496,64 @@ impl Wallet {
     pub fn reset_pending(&mut self) -> Result<()> {
         for n in self.state.notes.iter_mut() {
             n.pending_spend = None;
+            n.pending_expiry = None;
         }
         for l in self.state.locks.iter_mut() {
             l.pending_spend = None;
         }
+        self.state.unconfirmed.clear();
+        self.save()
+    }
+
+    /// Undoes a transaction of this wallet that every node refused after the wallet had
+    /// recorded it as sent (a source that submits later, as the browser extension's does):
+    /// what [`Wallet::submit_kept`] undoes for a refusal it sees at once. The notes, lock
+    /// notes and vault coins it would have spent are free again; its kept copy, its history
+    /// entries, and the vaults, swap locks and holds of the notes it would have created
+    /// (none of them in a block) are gone. Nothing else in the wallet changes.
+    pub fn undo_refused(&mut self, tx: &Transaction) -> Result<()> {
+        let id = hex::encode(tx.txid());
+        let outs: Vec<Hash32> = tx.all_outputs().iter().map(|o| o.cm).collect();
+        let out_hex: Vec<String> = outs.iter().map(hex::encode).collect();
+        for n in self.state.notes.iter_mut() {
+            if n.spent_height.is_none() && n.pending_spend.as_deref() == Some(id.as_str()) {
+                n.pending_spend = None;
+                n.pending_expiry = None;
+            }
+        }
+        for l in self.state.locks.iter_mut() {
+            if l.pending_spend.as_deref() == Some(id.as_str()) {
+                l.pending_spend = None;
+            }
+        }
+        self.state
+            .locks
+            .retain(|l| !(l.height.is_none() && outs.contains(&l.cm)));
+        for c in self.state.vaults.coins.iter_mut() {
+            if c.pending_spend.as_deref() == Some(id.as_str()) {
+                c.pending_spend = None;
+                c.pending_expiry = None;
+            }
+        }
+        for v in self.state.vaults.list.iter_mut() {
+            if v.pending_spend.as_deref() == Some(id.as_str()) {
+                v.pending_spend = None;
+                v.pending_expiry = None;
+            }
+        }
+        self.state
+            .vaults
+            .list
+            .retain(|v| !(v.height.is_none() && outs.contains(&v.cm)));
+        self.state.holds.retain(|h| !outs.contains(&h.cm));
+        self.state.unconfirmed.retain(|u| u.txid != id);
+        self.state.history.retain(|h| {
+            h.txid != id
+                && !(h.height.is_none()
+                    && h.txid
+                        .strip_prefix("self:")
+                        .is_some_and(|cm| out_hex.iter().any(|o| o == cm)))
+        });
         self.save()
     }
 }
@@ -2097,5 +2636,7 @@ const MERGE_TXS: usize = 64;
 /// Rounds [`Wallet::send_auto`] goes through before it gives up.
 const MERGE_ROUNDS: usize = 16;
 
+#[cfg(test)]
+mod memory_tests;
 #[cfg(test)]
 mod tests;

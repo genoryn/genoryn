@@ -688,6 +688,17 @@ table.data tbody tr:hover { background: var(--bg-inset); }
 .hero-search:focus-within { border-color: var(--text-tertiary); box-shadow: var(--glass-rim), 0 0 0 4px var(--neon-soft); }
 .hero-search .btn { min-height: 38px; height: auto; padding: 8px 16px; }
 .ob-hero .hero-search { width: min(600px, 100%); max-width: none; margin: 22px auto 0; }
+/* What the lookup found: a payment proof checked in the page, or why nothing opened. */
+.lookup-note { width: min(600px, 100%); margin: 8px auto 0; font-size: 12.5px; line-height: 1.45; color: var(--text-tertiary); text-wrap: pretty; }
+.lookup-note code { font: 11.5px var(--font-mono); color: var(--text-secondary); }
+.lookup-out { width: min(600px, 100%); margin: 10px auto 0; padding: 14px 16px 6px; text-align: left; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--bg-card); }
+.lookup-out[hidden] { display: none; }
+.lookup-out > p { margin: 0 0 10px; font-size: 14px; line-height: 1.5; color: var(--text-secondary); }
+.lookup-out .kv { grid-template-columns: 112px minmax(0, 1fr); border-top: 1px solid var(--line); }
+.lookup-out .kv > div { padding: 8px 2px; font-size: 13.5px; }
+.lookup-out .kv > div:nth-last-child(-n+2) { border-bottom: 0; }
+.lookup-out .lookup-more { margin: 4px 0 8px; font-size: 13px; }
+.lookup-out a { color: var(--text-primary); text-underline-offset: 3px; }
 /* Four facts in one row, divided by hairlines. */
 .lp-facts { list-style: none; margin: 30px auto 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(920px, 100%); text-align: left; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-card); overflow: hidden; }
 .lp-facts li { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; padding: 13px 16px; border-left: 1px solid var(--line); min-width: 0; }
@@ -1567,3 +1578,38 @@ button.nh-row:focus-visible { outline: 2px solid var(--text-secondary); outline-
 [data-theme="light"] .rg-alert { border-color: rgba(198, 40, 40, .4); background: rgba(198, 40, 40, .05); }
 [data-theme="light"] .rg-alert svg { stroke: #c62828; }
 .rg-mint { overflow-wrap: anywhere; word-break: break-all; }
+
+/* Can GNR be listed on exchanges? (/exchanges) */
+.ex-table td:first-child { white-space: nowrap; }
+.ex-fine { max-width: 980px; margin-top: 14px; font-size: 14px !important; color: var(--text-tertiary) !important; }
+
+/* Articles: the list (/articles) and each article (/articles/...). */
+.art-card h3 { font-size: 21px; }
+.art-card:hover { border-color: var(--line-strong); }
+.art-card:hover .pg-go svg { transform: translateX(4px); }
+.art-body { max-width: 860px; }
+.art-body section > p, .art-body li { line-height: 1.7; }
+.art-body ol { padding-left: 22px; }
+.art-body ol > li { margin: 8px 0; }
+.art-body .table-wrap { margin: 14px 0; }
+.art-body .faq { max-width: none; }
+.art-next { margin-top: 18px; font-size: 14.5px; }
+.page-head .eyebrow time { color: inherit; }
+
+/* The browser extension on /download. */
+.ext-dl { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 34px; padding: 28px; margin: 0 0 18px; border-radius: var(--radius-lg); }
+.ext-dl h2 { margin: 0 0 8px; font: 700 26px/1.2 var(--font-display); }
+.ext-dl .muted { margin: 0; font-size: 15px; line-height: 1.6; }
+.ext-can { list-style: none; padding: 0; margin: 16px 0 20px; color: var(--text-secondary); }
+.ext-can li { padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.ext-note { margin: 14px 0 0; font-size: 13.5px; line-height: 1.55; color: var(--text-secondary); }
+.ext-note b { color: var(--text-primary); }
+.ext-note a { color: var(--text-primary); }
+.ext-note code, .ext-steps code { font: 12.5px var(--font-mono); background: var(--bg-field); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; overflow-wrap: anywhere; }
+.ext-steps { padding: 22px 24px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-inset); align-self: start; }
+.ext-steps h3 { margin: 0 0 12px; font: 700 18px/1.25 var(--font-display); }
+.ext-steps ol { list-style: none; counter-reset: ex; margin: 0; padding: 0; }
+.ext-steps ol > li { counter-increment: ex; position: relative; padding: 0 0 14px 40px; font-size: 14.5px; line-height: 1.55; color: var(--text-secondary); }
+.ext-steps ol > li::before { content: counter(ex); position: absolute; left: 0; top: -2px; width: 27px; height: 27px; display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: 50%; font: 600 13px var(--font-mono); color: var(--text-primary); }
+.ext-steps ol > li b { color: var(--text-primary); }
+@media (max-width: 900px) { .ext-dl { grid-template-columns: 1fr; gap: 22px; padding: 22px; } }

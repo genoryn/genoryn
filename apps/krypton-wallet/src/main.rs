@@ -34,11 +34,13 @@ mod console;
 mod contacts;
 mod i18n;
 mod locks;
+mod news;
 mod node;
 mod proxy;
 mod resume;
 mod swaps;
 mod talks;
+mod tor;
 mod trades;
 mod update;
 mod vault;
@@ -179,8 +181,8 @@ struct Settings {
     /// Language of the page ("en", "de", ...); None until the first start has chosen one.
     #[serde(default)]
     language: Option<String>,
-    /// SOCKS5 proxy for the wallet's own connections (`socks5h://host:port`, e.g. Tor);
-    /// used from the next start. None or empty: direct.
+    /// SOCKS5 proxy for the wallet's own connections (`socks5h://host:port`, e.g. Tor on
+    /// another computer) while no private mode is on; used at once. None or empty: direct.
     #[serde(default)]
     proxy: Option<String>,
     /// How many hours an unlocked wallet stays open: 1 or 24 (None or anything else: 24).
@@ -192,6 +194,10 @@ struct Settings {
     /// (0: no limit); None: [`MINER_MAX_TEMP`]. Changed only with a start of the miner.
     #[serde(default)]
     miner_max_temp: Option<u32>,
+    /// Talks is turned off: the wallet asks Talks for nothing. Changed only through
+    /// `/api/talks/enabled`.
+    #[serde(default)]
+    talks_off: bool,
 }
 
 /// The miner's temperature limit unless the owner chose another one (°C).
@@ -243,7 +249,12 @@ fn miner_devices(v: &Value) -> Vec<MinerDevice> {
 /// The environment variables the miner reads (its `--address` and `--node`). They are
 /// cleared for the miners this wallet starts: one left in the environment would decide
 /// where their rewards go, or which node gives them work.
-const MINER_ENV: [&str; 2] = ["KRYPTON_MINER_ADDRESS", "KRYPTON_NODE"];
+const MINER_ENV: [&str; 4] = [
+    "KRYPTON_MINER_ADDRESS",
+    "KRYPTON_NODE",
+    "KRYPTON_CUDA_KERNEL",
+    "KRYPTON_CUDA_LANES",
+];
 
 fn clear_miner_env(cmd: &mut Command) {
     for v in MINER_ENV {
@@ -349,10 +360,10 @@ pub(crate) enum UiCmd {
 type UiHook = Box<dyn Fn(UiCmd) -> bool + Send + Sync>;
 
 /// The sections a window can be opened for: the page's tabs.
-const WINDOW_TABS: [&str; 22] = [
+const WINDOW_TABS: [&str; 23] = [
     "wallet", "history", "swap", "market", "publish", "swaps", "trades", "coins", "mining",
     "network", "netmap", "node", "talks", "settings", "console", "security", "about", "contacts",
-    "refunds", "vaults", "privacy", "dev",
+    "refunds", "vaults", "privacy", "dev", "news",
 ];
 
 /// Where a window was, so that it opens there again: its outer position and inner size
@@ -605,16 +616,14 @@ impl ChainSource for Multi {
     fn tip_work(&self, tip: &krypton_core::BlockHeader) -> Result<Option<u128>> {
         ChainSource::tip_work(self.first()?, tip)
     }
+    fn mempool_ids(&self) -> Result<Option<Vec<krypton_core::Hash32>>> {
+        ChainSource::mempool_ids(self.first()?)
+    }
     fn submit(&self, tx: &krypton_core::Transaction) -> Result<krypton_core::Hash32> {
-        let mut ok = None;
-        let mut err = None;
-        for c in &self.0 {
-            match ChainSource::submit(c, tx) {
-                Ok(id) => ok = Some(id),
-                Err(e) => err = Some(e),
-            }
-        }
-        ok.ok_or_else(|| err.unwrap_or_else(|| anyhow!("no node")))
+        krypton_light::submit_outcome(self.0.iter().map(|c| ChainSource::submit(c, tx)).collect())
+    }
+    fn privacy(&self) -> u8 {
+        proxy::mode().rank()
     }
 }
 impl Multi {
@@ -926,6 +935,7 @@ async fn state(State(app): S, h: HeaderMap) -> Response {
             "recent": wv["recent"],
             "settings": s,
             "proxy_active": proxy::active(),
+            "privacy": proxy::mode().name(),
             "tip": info,
             "node_running": node_running,
             "miner": ms,
@@ -1461,11 +1471,13 @@ async fn send(State(app): S, h: HeaderMap, Json(r): Json<SendReq>) -> Response {
         );
         *a.busy.lock() = String::new();
         *a.progress.lock() = None;
-        Ok(hex::encode(res?))
+        let id = res?;
+        Ok((hex::encode(id), w.unacknowledged(&id)))
     })
     .await
     {
-        Ok(id) => Json(json!({"txid": id})).into_response(),
+        // `unconfirmed`: sent, but no node confirmed taking it yet; it is sent again.
+        Ok((id, unconfirmed)) => Json(json!({"txid": id, "unconfirmed": unconfirmed})).into_response(),
         Err(e) => err(e),
     }
 }
@@ -2055,11 +2067,13 @@ impl Drop for SaveSettingsReq {
     }
 }
 
-/// Puts the settings form's settings in place, keeping the lock time: read and replaced under
-/// one lock, so a time set meanwhile through `/api/auto-lock` is not undone.
+/// Puts the settings form's settings in place, keeping the lock time and the Talks switch:
+/// read and replaced under one lock, so a time set meanwhile through `/api/auto-lock` is not
+/// undone, and a form that does not know the switch cannot turn Talks back on.
 fn replace_settings(slot: &Mutex<Settings>, mut s: Settings) {
     let mut cur = slot.lock();
     s.lock_hours = cur.lock_hours;
+    s.talks_off = cur.talks_off;
     *cur = s;
 }
 
@@ -2086,6 +2100,25 @@ mod settings_tests {
         let s = slot.lock();
         assert_eq!(s.lock_hours, Some(1));
         assert_eq!(s.mode, "full");
+    }
+
+    #[test]
+    fn the_settings_form_keeps_talks_off() {
+        let load = |j: &str| -> super::Settings { serde_json::from_str(j).unwrap() };
+        let slot = parking_lot::Mutex::new(load(r#"{"mode":"light","nodes":[]}"#));
+        assert!(!slot.lock().talks_off, "Talks is on unless turned off");
+        slot.lock().talks_off = true;
+        // The form of the nodes (and the Privacy Center's) never sends the switch.
+        super::replace_settings(&slot, load(r#"{"mode":"full","nodes":["x"]}"#));
+        assert!(slot.lock().talks_off);
+        super::replace_settings(
+            &slot,
+            load(r#"{"mode":"light","nodes":["x"],"talks_off":false}"#),
+        );
+        assert!(slot.lock().talks_off, "only /api/talks/enabled changes it");
+        let saved = serde_json::to_value(&*slot.lock()).unwrap();
+        assert_eq!(saved["talks_off"], true);
+        assert!(load(&saved.to_string()).talks_off);
     }
 }
 
@@ -2181,12 +2214,22 @@ async fn save_settings(State(app): S, h: HeaderMap, Json(r): Json<SaveSettingsRe
     if full {
         let _ = spawn_node(&app);
     }
-    Json(json!({"ok": true, "restart": cur_proxy != new_proxy})).into_response()
+    // The gate takes a new proxy setting at once.
+    if cur_proxy != new_proxy {
+        proxy::set_custom(&new_proxy);
+    }
+    Json(json!({"ok": true, "restart": false})).into_response()
 }
 
 async fn node_start(State(app): S, h: HeaderMap) -> Response {
     if let Err(x) = check(&app, &h) {
         return x;
+    }
+    // Its peers would see this computer's address: a less private mode, chosen as such.
+    if proxy::mode() == proxy::Privacy::Private {
+        return err(
+            "Fully private keeps your node off: choose Private with my node in the Privacy Center to run it",
+        );
     }
     node::WANTED.store(true, std::sync::atomic::Ordering::Relaxed);
     match spawn_node(&app) {
@@ -2417,6 +2460,13 @@ fn start_miner(app: &App, addr: &str, backend: &str, max_cpu: u32) -> Result<()>
             s.nodes.first().cloned().unwrap_or_else(|| app.local_node())
         }
     };
+    // The miner's own connections do not go through Tor.
+    anyhow::ensure!(
+        !proxy::private() || centers::on_this_computer(&node),
+        "in a private mode the miner mines only with a node on this computer (it would reach {} from this computer's address): wait until your own node has caught up, or turn privacy off",
+        app.node_label(&node)
+    );
+    *centers::MINER_NODE.lock() = node.clone();
     let old = app.miner.lock().take();
     if let Some(c) = old {
         stop_miner_process(c, MINER_STOP_PATIENCE);
@@ -2681,9 +2731,9 @@ async fn devices(State(app): S, h: HeaderMap) -> Response {
         return x;
     }
     match blocking(|| {
-        Ok(hidden(&mut Command::new(sibling("krypton-miner")))
-            .arg("--list-devices")
-            .output()?)
+        let mut cmd = Command::new(sibling("krypton-miner"));
+        clear_miner_env(&mut cmd);
+        Ok(hidden(&mut cmd).arg("--list-devices").output()?)
     })
     .await
     {
@@ -3188,6 +3238,8 @@ async fn open_link(State(app): S, h: HeaderMap, Json(b): Json<Value>) -> Respons
         "audits" => "https://genoryn.io/audits",
         "source" => "https://github.com/genoryn/genoryn",
         "releases" => "https://github.com/genoryn/genoryn/releases",
+        "exchange-sdk" => "https://github.com/genoryn/genoryn/tree/main/exchange-sdk",
+        "integrate" => "https://genoryn.io/integrate",
         _ => {
             return (
                 StatusCode::BAD_REQUEST,
@@ -3292,9 +3344,9 @@ fn open_browser(url: &str) {
     #[cfg(windows)]
     let _ = hidden(Command::new("rundll32").args(["url.dll,FileProtocolHandler", url])).spawn();
     #[cfg(target_os = "macos")]
-    let _ = Command::new("open").arg(url).spawn();
+    let _ = proxy::strip(&mut Command::new("open").arg(url)).spawn();
     #[cfg(all(unix, not(target_os = "macos")))]
-    let _ = Command::new("xdg-open").arg(url).spawn();
+    let _ = proxy::strip(&mut Command::new("xdg-open").arg(url)).spawn();
 }
 
 /// Runs the local wallet server. Sends (url, app) once listening; returns after shutdown.
@@ -3344,6 +3396,7 @@ async fn serve(
             proxy: None,
             lock_hours: None,
             miner_max_temp: None,
+            talks_off: false,
         });
     settings.language = settings.language.filter(|l| i18n::known(l));
     if !settings.full_default_applied {
@@ -3387,6 +3440,7 @@ async fn serve(
         let _ = spawn_node(&app);
     }
     tokio::spawn(node::watch(app.clone()));
+    proxy::start(&app.dir);
     // After an in-app update, resume the miner that was running before it once its wallet
     // is unlocked.
     resume::start(&app);
@@ -3628,6 +3682,7 @@ async fn serve(
         .route("/api/talks/avatar", get(talks::avatar))
         .route("/api/privacy", get(centers::privacy))
         .route("/api/privacy/test", post(centers::privacy_test))
+        .route("/api/privacy/mode", post(centers::privacy_mode))
         .route("/api/dev", get(centers::dev))
         .route("/api/dev/call", get(centers::dev_call))
         .route("/api/talks/start", post(talks::start))
@@ -3635,6 +3690,8 @@ async fn serve(
         .route("/api/talks/open", post(talks::reopen))
         .route("/api/talks/send", post(talks::send))
         .route("/api/talks/signout", post(talks::signout))
+        .route("/api/talks/enabled", post(talks::set_enabled))
+        .route("/api/news", get(news::news))
         .route("/api/update", post(install_update))
         .route("/api/verify-proof", post(verify_proof))
         .route("/api/swaps", get(swaps::list))
@@ -3715,6 +3772,7 @@ async fn serve(
     if let Some(mut c) = app.node.lock().take() {
         let _ = c.kill();
     }
+    tor::stop();
     Ok(())
 }
 
@@ -3732,14 +3790,8 @@ fn main() -> Result<()> {
             let _ = std::fs::set_permissions(d, std::fs::Permissions::from_mode(0o700));
         }
     }
-    // Before any thread exists (see `proxy::apply`).
-    if let Some(p) = std::fs::read(dir.join("wallet-settings.json"))
-        .ok()
-        .and_then(|b| serde_json::from_slice::<serde_json::Value>(&b).ok())
-        .and_then(|v| v.get("proxy")?.as_str().map(str::to_string))
-    {
-        proxy::apply(&p);
-    }
+    // Before any thread exists (see `proxy::install`).
+    proxy::install(&dir);
     // Only one wallet may use a data directory: two would overwrite each other's wallet
     // files. The lock is held until this process ends. The lock is taken first: only a
     // wallet that holds it is asked to show itself (a second launch, the desktop icon
@@ -3961,7 +4013,8 @@ mod window {
         };
         let origin = url.split('#').next().unwrap_or(url).to_string();
         let token = url.split_once('#').map(|x| x.1).unwrap_or("").to_string();
-        let Some(webview) = view(&window, url, origin.clone(), None) else {
+        let main_title = Some((event_loop.create_proxy(), window.id()));
+        let Some(webview) = view(&window, url, origin.clone(), main_title) else {
             drop(window);
             return fallback(url, server);
         };
@@ -4103,17 +4156,20 @@ mod window {
                     window.set_focus();
                 }
                 Event::UserEvent(User::Title(id, title)) => {
+                    let t: String = title
+                        .chars()
+                        .filter(|c| !c.is_control())
+                        .take(120)
+                        .collect();
+                    let t = if t.trim().is_empty() {
+                        "Genoryn Krypton"
+                    } else {
+                        &t
+                    };
                     if let Some(x) = extras.get(&id) {
-                        let t: String = title
-                            .chars()
-                            .filter(|c| !c.is_control())
-                            .take(120)
-                            .collect();
-                        x.window.set_title(if t.trim().is_empty() {
-                            "Genoryn Krypton"
-                        } else {
-                            &t
-                        });
+                        x.window.set_title(t);
+                    } else if id == main_id {
+                        window.set_title(t);
                     }
                 }
                 Event::UserEvent(User::Quit) => {
@@ -4391,7 +4447,15 @@ mod window_tests {
             .map(|(k, _)| k.to_string_lossy().into_owned())
             .collect();
         cleared.sort();
-        assert_eq!(cleared, ["KRYPTON_MINER_ADDRESS", "KRYPTON_NODE"]);
+        assert_eq!(
+            cleared,
+            [
+                "KRYPTON_CUDA_KERNEL",
+                "KRYPTON_CUDA_LANES",
+                "KRYPTON_MINER_ADDRESS",
+                "KRYPTON_NODE"
+            ]
+        );
     }
 
     /// The miner's `start` line must name the short form of the address it was started

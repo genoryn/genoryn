@@ -7,7 +7,14 @@ import re
 
 SITE = "https://genoryn.io"
 NAME = "Genoryn Krypton"
-VERSION = "1.0.68"
+VERSION = "1.0.69"
+# The first release with the browser extension: older builds neither link nor describe its zip.
+EXTENSION_SINCE = (1, 0, 69)
+
+
+def released(since):
+    return tuple(int(x) for x in VERSION.split(".")) >= since
+
 OG = SITE + "/assets/og.png"
 TODAY = datetime.date.today().isoformat()
 KEYWORDS = ("Genoryn Krypton, GNR, quantum-resistant cryptocurrency, post-quantum cryptocurrency, quantum-safe Bitcoin alternative, "
@@ -103,7 +110,46 @@ PAGES = {
     "contribute": {"path": "/contribute", "file": "contribute.html", "priority": "0.7", "freq": "monthly", "crumb": "Contribute",
                    "og_title": "Contribute to Genoryn Krypton: code, documentation, translations",
                    "og_desc": "Build and test the code, send a change, review what matters most, improve the documentation, and where translations stand. Open source under MIT or Apache-2.0."},
+    "exchanges": {"path": "/exchanges", "file": "exchanges.html", "type": "article", "priority": "0.8", "freq": "monthly",
+                  "crumb": "Can GNR be listed on exchanges?", "parent": ("Integrate GNR", "/integrate"), "published": "2026-12-12",
+                  "og_title": "Can GNR be listed on exchanges? Yes, by any exchange, without permission",
+                  "og_desc": "Any exchange can list Genoryn Krypton (GNR): run a node and a wallet, credit deposits by memo after 10 confirmations, pay withdrawals with a memo, settle disputes with payment proofs. No fee, no gatekeeper."},
+    "articles": {"path": "/articles", "file": "articles.html", "priority": "0.7", "freq": "monthly", "crumb": "Articles",
+                 "og_title": "Articles: quantum-resistant and private cryptocurrency, explained",
+                 "og_desc": "Long-form guides in plain words: quantum-resistant cryptocurrency, post-quantum cryptography, private payments with zk-STARKs, buying GNR without an exchange, and mining on CPUs and GPUs."},
 }
+
+# Long-form articles, served under /articles/ (newest last). Each has an Article, a FAQPage
+# and a three-level BreadcrumbList; its questions are shown on the page from ARTICLE_FAQ.
+ARTICLES = {
+    "art-quantum": {"path": "/articles/quantum-resistant-cryptocurrency", "file": "article-quantum-resistant.html",
+                    "crumb": "What is a quantum-resistant cryptocurrency?", "published": "2026-12-12",
+                    "og_title": "What is a quantum-resistant cryptocurrency?",
+                    "og_desc": "What a quantum computer could do to today's coins, what makes a cryptocurrency quantum-resistant, and how Genoryn Krypton protects coins and privacy with hashes and NIST post-quantum standards.",
+                    "about": ["quantum-resistant cryptocurrency", "post-quantum cryptography", "Shor's algorithm", "zk-STARK", "ML-KEM"]},
+    "art-pqc": {"path": "/articles/post-quantum-vs-classical-cryptography", "file": "article-pqc-vs-classical.html",
+                "crumb": "Post-quantum cryptography vs today's crypto", "published": "2026-12-12",
+                "og_title": "Post-quantum cryptography vs today's crypto: what breaks and what does not",
+                "og_desc": "Algorithm by algorithm: which cryptography a quantum computer breaks (RSA, elliptic curves), which it only weakens (hashes, symmetric keys) and which is built to resist it (ML-KEM, ML-DSA, SLH-DSA, STARKs).",
+                "about": ["post-quantum cryptography", "elliptic-curve cryptography", "Grover's algorithm", "ML-DSA", "SLH-DSA"]},
+    "art-private": {"path": "/articles/private-cryptocurrency-explained", "file": "article-private-cryptocurrency.html",
+                    "crumb": "Private cryptocurrency explained", "published": "2026-12-12",
+                    "og_title": "Private cryptocurrency explained: shielded payments, zk-STARKs, what is hidden and what is not",
+                    "og_desc": "How shielded payments work, what a zk-STARK proves without showing anything, what stays hidden in Genoryn Krypton, what is public on purpose, and what no software can hide.",
+                    "about": ["private cryptocurrency", "shielded transactions", "zk-STARK", "nullifier", "payment proof"]},
+    "art-buy": {"path": "/articles/buy-gnr-without-an-exchange", "file": "article-buy-without-exchange.html",
+                "crumb": "How to buy GNR without an exchange", "published": "2026-12-12",
+                "og_title": "How to buy GNR without an exchange: atomic swaps with bitcoin",
+                "og_desc": "Buy Genoryn Krypton (GNR) with bitcoin from your own wallet: how an atomic swap works step by step, why the seller's GNR is locked first, how long it takes and what happens if someone stops.",
+                "about": ["atomic swap", "Bitcoin", "Genoryn Krypton", "hash time-locked contract", "peer-to-peer trading"]},
+    "art-mining": {"path": "/articles/mining-a-post-quantum-coin", "file": "article-mining-post-quantum.html",
+                   "crumb": "Mining a post-quantum coin on CPUs and GPUs", "published": "2026-12-12",
+                   "og_title": "Mining a post-quantum coin on CPUs and GPUs",
+                   "og_desc": "How KryptoHash works, why graphics cards are faster than processors, measured hashrates, how every miner is paid by its share of the work without a pool, and how to start.",
+                   "about": ["cryptocurrency mining", "GPU mining", "CPU mining", "KryptoHash", "proof of work"]},
+}
+for _k, _a in ARTICLES.items():
+    PAGES[_k] = dict(_a, type="article", priority="0.8", freq="monthly", parent=("Articles", "/articles"))
 
 ORG = {"@type": "Organization", "@id": SITE + "/#org", "name": NAME, "alternateName": ["Genoryn", "GNR", "Genoryn Krypton (GNR)"],
        "url": SITE + "/", "foundingDate": "2026-11-03", "founder": {"@type": "Person", "name": "Zarazi Sokani"},
@@ -128,12 +174,20 @@ APP = {"@type": "SoftwareApplication", "@id": SITE + "/#wallet", "name": "Genory
        "featureList": ["Quantum-resistant zk-STARK shielded transfers", "Hybrid X25519 + ML-KEM-1024 encryption",
                        "GPU and CPU mining", "Verified light sync without a full node", "Optional full node"],
        "publisher": {"@id": SITE + "/#org"}}
+EXTENSION = {"@type": "SoftwareApplication", "@id": SITE + "/#extension", "name": "Genoryn Krypton browser extension",
+             "applicationCategory": "FinanceApplication", "applicationSubCategory": "Cryptocurrency wallet",
+             "operatingSystem": "Chrome, Brave, Microsoft Edge", "softwareVersion": VERSION,
+             "downloadUrl": f"https://github.com/genoryn/genoryn/releases/download/v{VERSION}/genoryn-extension-{VERSION}.zip",
+             "url": SITE + "/download#extension", "image": OG, "license": "MIT OR Apache-2.0",
+             "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+             "featureList": ["Light wallet in the browser", "Private sends and receipts", "Payment proofs", "Atomic swaps with bitcoin"],
+             "publisher": {"@id": SITE + "/#org"}}
 
 
-def crumbs(name, path):
+def crumbs(name, path, parent=None):
+    trail = [("Home", "/")] + ([parent] if parent else []) + [(name, path)]
     return {"@type": "BreadcrumbList", "itemListElement": [
-        {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
-        {"@type": "ListItem", "position": 2, "name": name, "item": SITE + path}]}
+        {"@type": "ListItem", "position": i + 1, "name": n, "item": SITE + p} for i, (n, p) in enumerate(trail)]}
 
 
 def faq(pairs):
@@ -145,7 +199,7 @@ HOME_FAQ = [
     ("Is Genoryn Krypton really quantum-resistant?", "Spends rely on zk-STARKs (hash functions only), note encryption uses ML-KEM-1024 (FIPS 203) combined with X25519, peers use ML-KEM-768. Shor's algorithm breaks none of these. The code has not had an independent audit yet."),
     ("Was there a premine or an early bonus?", "No. The genesis block issues nothing and every block pays the same schedule: 5 GNR halving every 2,100,000 blocks. The mainnet genesis commits to the hash of Bitcoin block 974,438, the newest Bitcoin block at launch, so no Genoryn Krypton block could be mined before it."),
     ("Do I need to download the whole blockchain?", "No. The light wallet verifies the chain with MMR proofs (FlyClient-style sampling) and checks every block it reads against its header."),
-    ("Should I mine with a GPU or a CPU?", "A GPU is roughly 40 to 50 times faster per device. CPUs still work, which is useful on cloud servers; the miner can cap CPU usage."),
+    ("Should I mine with a GPU or a CPU?", "A GPU is many times faster per device (an RTX 5090 about 90 times a 24-thread CPU, measured with 1.0.69). CPUs still work, which is useful on cloud servers; the miner can cap CPU usage."),
     ("Do small miners earn anything?", "Yes. Every block's reward is shared among all miners by the work they did: about 32 shares per block each earn an equal slice, so 1 % of the hashrate earns about 1 % of the rewards, without a pool."),
     ("Who controls the project?", "Nobody. It was created by the pseudonymous Zarazi Sokani, whose identity will never be revealed. No one can change the rules without the nodes that run them."),
 ]
@@ -193,14 +247,14 @@ FAQ_GROUPS = [
     ]),
     ("mining", "Mining", [
         ("How do I mine GNR?", "Install the wallet, create a wallet, open the Mining tab, choose your GPU or CPU and press Start mining. No account, no pool and no configuration files are needed. <a href=\"/mining\">Mining guide</a>."),
-        ("Should I mine with a GPU or a CPU?", "A GPU is roughly 40 to 50 times faster: an RTX 5090 does about 75 MH/s and a 24-core CPU about 1.4 MH/s. NVIDIA cards mine with CUDA, AMD and Intel cards with OpenCL. CPUs work too, and the miner can cap their usage."),
+        ("Should I mine with a GPU or a CPU?", "A GPU is many times faster: an RTX 5090 does about 125 MH/s (measured with 1.0.69) and a 24-core CPU about 1.4 MH/s. NVIDIA cards mine with CUDA (from the GTX 10 series on), AMD and Intel cards with OpenCL. CPUs work too, and the miner can cap their usage."),
         ("Do I need a mining pool?", "No. Every block's reward is shared among all miners by the work they did: about 32 shares per block each earn an equal slice. With 1 % of the hashrate you earn about 1 % of the rewards, with no pool operator in between."),
         ("When are mining rewards paid?", "Every 360 blocks, about every six hours, each miner receives one payout, which can be spent 100 blocks later."),
         ("Was there a premine, a presale or a developer fee?", "No. The genesis block issues nothing, there was no presale, and every block pays miners only, under the same schedule since block 1."),
     ]),
     ("trading", "Getting and trading GNR", [
         ("How can I buy GNR?", "In the wallet, with bitcoin, through an atomic swap with another person: Quick Swap on the Swap tab buys any amount in one click, or take a sell offer or publish a buy offer on the Exchange tab. There is no exchange, no account and no custody. <a href=\"/get\">How to get GNR</a>."),
-        ("Is GNR listed on an exchange?", "No. GNR is earned by mining or exchanged with bitcoin directly between wallets."),
+        ("Is GNR listed on an exchange?", "Not yet. GNR is earned by mining or exchanged with bitcoin directly between wallets. Any exchange may list it without asking anyone: <a href=\"/exchanges\">how an exchange can list GNR</a>."),
         ("Is there a GNR token on Solana or another chain?", "No. GNR exists only on its own chain, and the project has never issued a token anywhere else. Tokens called Genoryn or GNR on other chains, such as a pump.fun token on Solana, are not GNR and are not backed by it: never buy GNR as a token on another chain. Real GNR addresses begin with gnr1 or gnrs1. <a href=\"/real-gnr\">How to recognize real GNR</a>."),
         ("Where does the GNR price come from?", "From completed swaps whose bitcoin the board found on the Bitcoin chain (the last 24 hours when the market is busy, otherwise up to 30 days): the market price is where half of that bitcoin changed hands below and half above (a weighted median), with a confidence from 0 to 100. From 1.0.67 it is also held inside the funded offers, whose coins the board has proven, and heads for their middle when no swap has counted for two days. Swaps in progress and offers without proven coins never move it. <a href=\"/exchange\">The live exchange</a>."),
         ("Why swap bitcoin for GNR?", "Bitcoin's coins are guarded by elliptic-curve signatures, which a large quantum computer could break. A swap moves value into a system guarded by hash-based proofs, directly from your own wallet."),
@@ -238,6 +292,52 @@ QUANTUM_FAQ = [
     ("Can an existing coin simply upgrade later?", "Signatures can be replaced if every holder moves their coins in time; coins that are lost or never moved stay exposed. Privacy cannot be repaired afterwards: transactions already recorded with elliptic-curve encryption stay decryptable."),
 ]
 
+EXCHANGES_FAQ = [
+    ("Can any exchange list GNR?", "Yes. Genoryn Krypton is open source and has no listing process: any exchange can run its own node and wallet and list GNR without asking anyone, paying anyone or signing anything."),
+    ("Does the project charge for listings or arrange them?", "No. There is no listing fee and nobody arranges listings. Anyone who offers to arrange a GNR listing for money does not speak for the project."),
+    ("Will exchanges get a transparent mode or viewing keys?", "No. Every GNR transfer stays shielded. An exchange sees the deposits paid to its own wallet, as any recipient does, and a customer can show one payment with a payment proof. Nothing else about anyone's wallet is disclosed."),
+    ("Which exchanges list GNR today?", "None yet. GNR is mined, or exchanged with bitcoin wallet to wallet through atomic swaps. A listing would be announced on genoryn.io."),
+]
+
+ART_QUANTUM_FAQ = [
+    ("Is any cryptocurrency fully quantum-proof?", "Nobody can prove that. Quantum-resistant means resistant to the quantum algorithms known today, Shor's and Grover's. That is why Genoryn Krypton combines its post-quantum encryption with X25519 and gives every algorithm a version number, so that a weakened one can be replaced."),
+    ("Does a quantum-resistant coin need a quantum computer?", "No. Post-quantum cryptography runs on ordinary computers. A Genoryn Krypton wallet builds the zk-STARK proof of a payment on a desktop processor in about half a second."),
+    ("Why are post-quantum transactions bigger?", "Hash-based proofs and post-quantum keys are larger than elliptic-curve signatures. A Genoryn Krypton transfer is about 97 KB, most of it the 92 KB proof, and a full address is about 2,600 characters because it carries a post-quantum public key. A short address form exists for everyday use."),
+    ("Are mining and proof of work affected?", "Hardly. Grover's algorithm gives at most a quadratic speed-up against hash functions, and proof of work adjusts its difficulty to whatever hardware mines."),
+]
+
+ART_PQC_FAQ = [
+    ("Does Shor's algorithm break SHA-256?", "No. Shor's algorithm attacks the mathematical structure of RSA and elliptic curves. Against hash functions only Grover's algorithm applies, and it leaves a 256-bit hash with a 128-bit security margin."),
+    ("Why combine X25519 with ML-KEM instead of using ML-KEM alone?", "Hybrid encryption stays secret as long as either part holds. ML-KEM protects against a quantum computer; X25519 is a well-studied fallback in case a flaw is ever found in the newer standard."),
+    ("Are 256-bit symmetric keys safe against quantum computers?", "As far as anyone knows, yes. Grover's algorithm square-roots a brute-force search, so a 256-bit key keeps about 128 bits of security. Genoryn Krypton encrypts payment data and wallet files with 256-bit keys."),
+    ("What are FIPS 203, 204 and 205?", "The first post-quantum standards of the US National Institute of Standards and Technology (NIST), published in August 2024: ML-KEM for key exchange (FIPS 203), ML-DSA for signatures (FIPS 204) and SLH-DSA, a hash-based signature (FIPS 205)."),
+]
+
+ART_PRIVATE_FAQ = [
+    ("Can anyone see my GNR balance?", "No. A balance can only be computed by a wallet that holds the keys: it finds its own payments by trying to decrypt each new one on your computer."),
+    ("Are mining rewards private?", "No. Shares and payouts are public per miner, as block rewards are on every chain, so that every node can check they are fair. Spending mined coins later is as private as any other spend. Mine to a separate wallet if you want your mining unlinked from the address you give to others."),
+    ("How do I prove a payment if everything is hidden?", "With a payment proof: your wallet makes a gnrpay1 text for one payment you sent. Whoever checks it sees that payment's amount, memo, recipient, block and confirmations, and nothing else."),
+    ("Does a private coin hide my IP address?", "Not by itself. The servers a light wallet talks to see your address, as any website does. From 1.0.69 the desktop wallet sends its connections through Tor with one click in its Privacy Center. A full node of your own does not use Tor: its peers see your address."),
+]
+
+ART_BUY_FAQ = [
+    ("Do I need an account to swap?", "No. A swap runs between two wallets. There is no account, and the offer board sees one-time keys, never your address."),
+    ("What if the seller never locks the GNR?", "Then your bitcoin does not move: your wallet pays only after the seller's GNR is locked on chain and confirmed. Quick Swap replaces a part that does not start with another offer."),
+    ("What if I close the wallet during a swap?", "From wallet 1.0.62 a swap finishes even when a wallet is closed: each wallet hands the other one, and the nodes that watch swaps, what finishes its step. Keeping the wallet running still finishes it soonest."),
+    ("How long does a swap take?", "About 10 to 20 minutes for a small part, mostly the wait for the bitcoin confirmation."),
+]
+
+ART_MINING_FAQ = [
+    ("Can I mine GNR with only a CPU?", "Yes. A 24-thread Core Ultra 9 285K does about 1.37 MH/s. A graphics card is much faster, but every share earns the same, and the miner can cap how much of the processor it uses."),
+    ("Do I need a mining pool?", "No. About 32 shares are found per block, and each earns its miner an equal slice of a reward pool held by consensus. There is no pool operator and no pool fee."),
+    ("When can I spend what I mined?", "Payouts arrive as one note every 360 blocks, about every six hours, and can be spent 100 blocks later."),
+    ("Which graphics cards work?", "NVIDIA cards through CUDA from compute capability 6.0, the GTX 10 series, and newer (GTX 10 support is new in 1.0.69 and not yet tested on a real GTX 10 card); older NVIDIA cards, and AMD and Intel cards, through OpenCL. krypton-miner --list-devices tests each card and says whether it is usable."),
+]
+
+# Questions shown on a page (<!--FAQ:key--> in its source) and in its FAQPage JSON-LD.
+PAGE_FAQ = {"exchanges": EXCHANGES_FAQ, "art-quantum": ART_QUANTUM_FAQ, "art-pqc": ART_PQC_FAQ,
+            "art-private": ART_PRIVATE_FAQ, "art-buy": ART_BUY_FAQ, "art-mining": ART_MINING_FAQ}
+
 
 def strip_tags(html):
     return re.sub(r"<[^>]+>", "", html).replace("&amp;", "&")
@@ -252,6 +352,27 @@ def faq_page_html():
     out = [f'    <nav class="faq-toc" aria-label="Topics">{toc}</nav>']
     for gid, title, pairs in FAQ_GROUPS:
         out.append(f'    <section id="{gid}" class="faq">\n      <h2>{title}</h2>\n{faq_html(pairs)}\n    </section>')
+    return "\n".join(out)
+
+
+_ICONS = {"art-quantum": "n-explorer", "art-pqc": "n-check", "art-private": "n-eye", "art-buy": "n-swap", "art-mining": "n-mining"}
+
+
+def read_minutes(key):
+    """Reading time of an article's text, at about 220 words a minute."""
+    doc = (_HERE / PAGES[key]["file"]).read_text(encoding="utf-8")
+    body = doc[doc.find("<article"):doc.find("</article>")]
+    words = len(re.sub(r"<[^>]+>", " ", body).split())
+    return max(1, round(words / 220))
+
+
+def articles_html():
+    """The cards of /articles, one per article."""
+    out = []
+    for k, a in ARTICLES.items():
+        out.append(f'      <a class="glass pg-card art-card" href="{a["path"]}"><span class="pg-ic"><svg aria-hidden="true"><use href="#{_ICONS[k]}"/></svg></span>'
+                   f'<h3>{a["og_title"]}</h3><p>{a["og_desc"]}</p>'
+                   f'<span class="pg-go">{read_minutes(k)} min read<svg aria-hidden="true"><use href="#n-arrow"/></svg></span></a>')
     return "\n".join(out)
 
 
@@ -273,7 +394,7 @@ def graph(page):
                   {"@type": "WebPage", "@id": url, "url": url, "name": p["og_title"], "isPartOf": {"@id": SITE + "/#website"},
                    "about": {"@id": SITE + "/#wallet"}, "primaryImageOfPage": OG, "dateModified": TODAY}]
     elif page == "download":
-        items += [APP, crumbs("Download", p["path"])]
+        items += [APP] + ([EXTENSION] if released(EXTENSION_SINCE) else []) + [crumbs("Download", p["path"])]
     elif page == "mining":
         items += [HOWTO, crumbs("Mining", p["path"])]
     elif page == "docs":
@@ -330,6 +451,19 @@ def graph(page):
                    "author": {"@type": "Person", "name": "Zarazi Sokani"}, "publisher": {"@id": SITE + "/#org"}, "image": OG,
                    "mainEntityOfPage": url, "about": ["full node", "blockchain validation", "Genoryn Krypton", "kryptond"]},
                   crumbs(p["crumb"], p["path"])]
+    elif page == "articles":
+        items += [{"@type": "CollectionPage", "url": url, "name": p["og_title"], "description": p["og_desc"], "inLanguage": "en",
+                   "isPartOf": {"@id": SITE + "/#website"}, "mainEntity": {"@type": "ItemList", "itemListElement": [
+                       {"@type": "ListItem", "position": i + 1, "url": SITE + a["path"], "name": a["og_title"]}
+                       for i, a in enumerate(ARTICLES.values())]}},
+                  crumbs(p["crumb"], p["path"])]
+    elif page in PAGE_FAQ:
+        items += [{"@type": "Article", "headline": p["og_title"], "description": p["og_desc"], "url": url, "inLanguage": "en",
+                   "datePublished": p["published"], "dateModified": lastmod(page),
+                   "author": {"@type": "Person", "name": "Zarazi Sokani"}, "publisher": {"@id": SITE + "/#org"},
+                   "image": OG, "mainEntityOfPage": url, "isPartOf": {"@id": SITE + "/#website"},
+                   **({"about": p["about"]} if "about" in p else {})},
+                  faq(PAGE_FAQ[page]), crumbs(p["crumb"], p["path"], p.get("parent"))]
     elif "crumb" in p:
         kind = "Article" if p.get("type") == "article" else "WebPage"
         entry = {"@type": kind, "url": url, "name": p["og_title"], "isPartOf": {"@id": SITE + "/#website"},
@@ -338,7 +472,8 @@ def graph(page):
             entry.update({"headline": p["og_title"], "author": {"@type": "Person", "name": "Zarazi Sokani"},
                           "publisher": {"@id": SITE + "/#org"}, "image": OG, "mainEntityOfPage": url})
         items += [entry, crumbs(p["crumb"], p["path"])]
-    return json.dumps({"@context": "https://schema.org", "@graph": items}, ensure_ascii=False, separators=(",", ":"))
+    # Inside <script>, "</" could end the element early.
+    return json.dumps({"@context": "https://schema.org", "@graph": items}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
 
 def local_url(path, lang):
@@ -400,8 +535,10 @@ def lastmod(key, lang="en"):
     files = [_HERE / PAGES[key]["file"]]
     if lang != "en":
         files += list((_HERE / "locales" / lang).glob("*.json"))
-    if key in ("faq", "quantum"):
+    if key in ("faq", "quantum", "articles") or key in PAGE_FAQ:
         files.append(_HERE / "seo.py")
+    if key == "articles":
+        files += [_HERE / a["file"] for a in ARTICLES.values()]
     if key in ("updates", "home"):
         files.append(_HERE / "updates.py")
     t = max(f.stat().st_mtime for f in files if f.exists())

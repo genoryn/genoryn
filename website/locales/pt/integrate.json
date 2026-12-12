@@ -63,7 +63,7 @@
  "999c064cf5": "Todos os arquivos de logotipo (ZIP)",
  "11c53babb5": "Listagem do GNR",
  "f651e72759": "<0>Nenhuma corretora lista o GNR ainda.</0> O GNR é minerado, ou trocado por bitcoin de carteira para carteira no <1>câmbio</1>, cujo preço de mercado vem de trocas atômicas concluídas.",
- "d16861565d": "<0>Qualquer pessoa pode integrá-lo.</0> Não há taxa de listagem, nenhum acordo para assinar e ninguém a quem pedir. Quem oferece \"arranjar uma listagem\" em troca de dinheiro não fala pelo projeto.",
+ "b004d8dcc9": "<0>Qualquer pessoa pode integrá-lo.</0> Não há taxa de listagem, acordo para assinar nem ninguém a quem pedir. Quem se oferecer para \"providenciar uma listagem\" por dinheiro não fala pelo projeto. <1>O GNR pode ser listado em corretoras?</1> responde a isso para toda corretora, com o Exchange SDK.",
  "e7658f9976": "<0>Uma blockchain, um GNR.</0> O GNR verdadeiro tem endereços <1/> ou <2/> e vem da <3>página oficial de download</3>. Tokens chamados Genoryn ou GNR em outras blockchains não são GNR: <4>o GNR existe só na sua própria blockchain</4>.",
  "aa8d4157aa": "<0>Dúvidas</0> vão para <1>Obter ajuda</1>; problemas no software, para o <2>rastreador de issues</2>.",
  "76c283b4f8": "Como integrar o Genoryn Krypton (GNR): os dados da moeda, a execução de um nó, a aceitação de depósitos com provas de pagamento, confirmações, saques, a API do nó e os arquivos oficiais de logotipo.",

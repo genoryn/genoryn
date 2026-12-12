@@ -431,7 +431,8 @@ def localize(doc, lang, tr, report, page_key, pages):
                     if p in page_paths(pages):
                         return url + local_path(lang, p)
             return v
-        return '<script type="application/ld+json">' + json.dumps(walk(data), ensure_ascii=False, separators=(",", ":")) + "</script>"
+        return ('<script type="application/ld+json">' + json.dumps(walk(data), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+                + "</script>")
 
     doc = re.sub(r'<script type="application/ld\+json">(.*?)</script>', ld, doc, flags=re.S)
     doc = re.sub(r"<html\b[^>]*>", lambda m: m.group(0).replace('lang="en"', f'lang="{INFO[lang]["lang"]}"'), doc, count=1)

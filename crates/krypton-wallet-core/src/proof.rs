@@ -264,6 +264,7 @@ pub fn verify_for(
     Ok(r)
 }
 
+#[cfg(feature = "net")]
 impl ProofSource for krypton_light::client::NodeClient {
     fn tx_height(&self, txid: &Hash32) -> Result<Option<u64>> {
         self.tx_height(txid)

@@ -23,7 +23,7 @@
  "54aac653f0": "Procesador",
  "ed6d9a7701": "Cualquier procesador x86 de 64 bits de los últimos diez años.",
  "5cc8e8f736": "Dos núcleos o más. La primera sincronización verifica todas las pruebas desde el primer bloque: en un procesador de escritorio rápido (Intel Core Ultra 9 285K) tardó 32 minutos en el bloque 21,800, el 19 de noviembre de 2026; un ordenador más lento necesita más tiempo, y el tiempo crece con la cadena.",
- "3523f2b91c": "Una tarjeta gráfica es muchas veces más rápida (una RTX 5090 alcanza unos 74 MH/s, un procesador de escritorio de 24 hilos unos 1.4 MH/s), pero un procesador también sirve.",
+ "ee63c287fd": "Una tarjeta gráfica es muchas veces más rápida (una RTX 5090 hace unos 125 MH/s, medido con 1.0.69; un procesador de escritorio de 24 hilos, unos 1.4 MH/s), pero un procesador también sirve. Las tarjetas NVIDIA minan con CUDA desde la serie GTX 10 (capacidad de cómputo 6.0) en adelante; la compatibilidad con GTX 10 es nueva en 1.0.69 y aún no se ha probado en una GTX 10 real. Las tarjetas NVIDIA más antiguas pueden minar con OpenCL.",
  "57e8a431de": "Internet",
  "9b6754304f": "Cualquier conexión.",
  "8f7d1c09c7": "Una conexión sin un límite de datos ajustado. Llega un bloque cada 60 segundos.",

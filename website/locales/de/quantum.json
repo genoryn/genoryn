@@ -86,6 +86,7 @@
  "d9aabc123a": "Kann ein bestehender Coin einfach später upgraden?",
  "610b54c1ef": "Signaturen lassen sich ersetzen, wenn jeder Besitzer seine Coins rechtzeitig bewegt; verlorene oder nie bewegte Coins bleiben angreifbar. Die Privatsphäre lässt sich nachträglich nicht reparieren: Bereits mit Verschlüsselung auf elliptischen Kurven aufgezeichnete Transaktionen bleiben entschlüsselbar.",
  "95134b2ffd": "Weitere Antworten: <0>alle Fragen</0> · <1>was Genoryn Krypton ist</1> · <2>wie man es mint</2> · <3>wie man es bekommt</3>.",
+ "a57110a4d7": "Ausführlicher: <0>Was ist eine quantenresistente Kryptowährung?</0> · <1>Post-Quanten-Kryptografie vs. heutige Kryptografie</1> · <2>alle Artikel</2>.",
  "057d9cd62c": "Was ein Quantencomputer bricht (elliptische Kurven) und was nicht (Hashes, ML-KEM), was das für Bitcoin und Privacy Coins bedeutet und wie GNR dagegen gebaut ist.",
  "53fffa50b3": "Quantenresistente Kryptowährung: was Quantencomputer brechen und was nicht",
  "fa01acb4a9": "Welche Kryptografie ein Quantencomputer bricht (elliptische Kurven) und welche nicht (Hashes, ML-KEM), was das für Bitcoin und Privacy Coins bedeutet und wie Genoryn Krypton dagegen gebaut ist.",

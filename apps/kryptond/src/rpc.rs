@@ -58,6 +58,7 @@ async fn same_site_posts(req: axum::extract::Request, next: axum::middleware::Ne
     if req.method() == axum::http::Method::POST
         && let Some(o) = req.headers().get(header::ORIGIN)
         && !origin_ok(o.as_bytes())
+        && !extension_request(&req, o.as_bytes())
     {
         return ApiError(
             StatusCode::FORBIDDEN,
@@ -88,7 +89,7 @@ async fn local_only_for_local(
         let origin_ok = req
             .headers()
             .get(header::ORIGIN)
-            .is_none_or(|o| loopback_origin(o.as_bytes()));
+            .is_none_or(|o| loopback_origin(o.as_bytes()) || extension_request(&req, o.as_bytes()));
         if !host_ok || !origin_ok {
             return ApiError(
                 StatusCode::FORBIDDEN,
@@ -121,6 +122,147 @@ fn loopback_origin(o: &[u8]) -> bool {
         .ok()
         .and_then(|o| o.strip_prefix("http://"))
         .is_some_and(loopback_host)
+}
+
+/// The extension id of a `chrome-extension://` origin: exactly 32 letters `a` to `p`, nothing
+/// after. Chromium-based browsers send it as the `Origin` of their extensions' requests (the
+/// Genoryn Krypton extension's wallet engine, 1.0.69); no website can.
+pub(crate) fn extension_id(o: &[u8]) -> Option<&str> {
+    o.strip_prefix(b"chrome-extension://")
+        .filter(|id| id.len() == 32 && id.iter().all(|b| (b'a'..=b'p').contains(b)))
+        .and_then(|id| std::str::from_utf8(id).ok())
+}
+
+/// Which browser extensions may use the API (`--api-extension`, `KRYPTON_API_EXTENSIONS`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Extensions {
+    /// None named: any extension (the store's build works with a node on this computer).
+    Any,
+    /// Only these extension ids.
+    Only(Vec<String>),
+    /// `none`: no extension at all.
+    Refused,
+}
+
+impl Extensions {
+    pub fn parse(given: &[String]) -> Result<Self, String> {
+        let ids: Vec<String> = given
+            .iter()
+            .map(|s| s.trim().to_ascii_lowercase())
+            .filter(|s| !s.is_empty())
+            .collect();
+        if ids.is_empty() {
+            return Ok(Extensions::Any);
+        }
+        if ids.iter().any(|s| s == "none") {
+            return if ids.len() == 1 {
+                Ok(Extensions::Refused)
+            } else {
+                Err("--api-extension: `none` cannot be given with extension ids".into())
+            };
+        }
+        for id in &ids {
+            if extension_id(format!("chrome-extension://{id}").as_bytes()).is_none() {
+                return Err(format!(
+                    "--api-extension: `{id}` is not an extension id (32 letters a to p)"
+                ));
+            }
+        }
+        Ok(Extensions::Only(ids))
+    }
+
+    fn admits(&self, origin: &[u8]) -> bool {
+        match (self, extension_id(origin)) {
+            (_, None) | (Extensions::Refused, _) => false,
+            (Extensions::Any, Some(_)) => true,
+            (Extensions::Only(l), Some(id)) => l.iter().any(|x| x == id),
+        }
+    }
+}
+
+/// The operator's choice (`--api-extension`); any extension when not set.
+pub static API_EXTENSIONS: std::sync::OnceLock<Extensions> = std::sync::OnceLock::new();
+
+/// What a browser extension's wallet posts: a transaction, its short address, the swap
+/// board's writes, a swap handed to the watcher. Nothing that steers or reveals the node
+/// itself, and nothing the extension does not send.
+const EXTENSION_POSTS: [&str; 11] = [
+    "/v1/tx",
+    "/v1/address",
+    "/v1/swap/offers",
+    "/v1/swap/offers/cancel",
+    "/v1/swap/offers/ping",
+    "/v1/swap/progress",
+    "/v1/swap/inbox",
+    "/v1/swap/trade",
+    "/v1/swap/promise",
+    "/v1/swap/promise/release",
+    "/v1/swap/watch",
+];
+
+/// What a browser extension's wallet reads: the public data every public node serves (a
+/// trailing `*` is one path segment). Not the node's own state (`/v1/node/self`, reach).
+const EXTENSION_READS: [&str; 23] = [
+    "/v1/info",
+    "/v1/supply",
+    "/v1/header/*",
+    "/v1/rawblock/*",
+    "/v1/blocks",
+    "/v1/compact",
+    "/v1/frontier/*",
+    "/v1/subtree/*",
+    "/v1/mmrproof",
+    "/v1/flyclient",
+    "/v1/nullifier/*",
+    "/v1/tx/*",
+    "/v1/mempool",
+    "/v1/fee",
+    "/v1/rawtx/*",
+    "/v1/peers",
+    "/v1/address/*",
+    "/v1/stats",
+    "/v1/swap/offers",
+    "/v1/swap/inbox/*",
+    "/v1/swap/market",
+    "/v1/swap/history",
+    "/v1/swap/history/summary",
+];
+
+fn listed(path: &str, list: &[&str]) -> bool {
+    list.iter().any(|p| match p.strip_suffix('*') {
+        Some(pre) => path
+            .strip_prefix(pre)
+            .is_some_and(|s| !s.is_empty() && !s.contains('/')),
+        None => path == *p,
+    })
+}
+
+/// A POST to one of [`EXTENSION_POSTS`] or a GET of one of [`EXTENSION_READS`] from a
+/// browser extension the operator admits ([`API_EXTENSIONS`]). Everything else stays as it
+/// is for an extension's `Origin` (refused like a foreign site's). Through the site's proxy
+/// these requests count against their client's budget like any other; directly on this
+/// computer, where this computer's own software is not limited, they draw on a budget of
+/// their own, per extension (`guard::limit`).
+fn extension_request(req: &axum::extract::Request, origin: &[u8]) -> bool {
+    extension_request_with(
+        req,
+        origin,
+        API_EXTENSIONS.get().unwrap_or(&Extensions::Any),
+    )
+}
+
+fn extension_request_with(
+    req: &axum::extract::Request,
+    origin: &[u8],
+    admitted: &Extensions,
+) -> bool {
+    let path = req.uri().path();
+    admitted.admits(origin)
+        && match *req.method() {
+            axum::http::Method::POST => listed(path, &EXTENSION_POSTS),
+            axum::http::Method::GET => listed(path, &EXTENSION_READS),
+            _ => false,
+        }
 }
 
 fn origin_ok(o: &[u8]) -> bool {
@@ -166,8 +308,15 @@ fn parse_hash(s: &str) -> R<Hash32> {
         .ok_or_else(|| bad("expected 64 hex characters"))
 }
 
+/// Who may send what from a browser (see [`same_site_posts`], [`local_only_for_local`]).
+/// Outside the per-client guard, which counts every request that passes.
+fn with_origin_policy(api: Router) -> Router {
+    api.layer(axum::middleware::from_fn(same_site_posts))
+        .layer(axum::middleware::from_fn(local_only_for_local))
+}
+
 pub fn router(node: Arc<Node>) -> Router {
-    Router::new()
+    let api = Router::new()
         .route("/v1/info", get(info))
         .route("/v1/supply", get(supply))
         .route("/v1/assets", get(assets_list))
@@ -248,9 +397,8 @@ pub fn router(node: Arc<Node>) -> Router {
         .layer(axum::middleware::from_fn_with_state(
             node.guard.clone(),
             crate::guard::limit,
-        ))
-        .layer(axum::middleware::from_fn(same_site_posts))
-        .layer(axum::middleware::from_fn(local_only_for_local))
+        ));
+    with_origin_policy(api)
         // Other sites may read public data, but never drive writes from a visitor's browser.
         .layer(
             tower_http::cors::CorsLayer::new()
@@ -1549,7 +1697,312 @@ async fn json_rpc(
 
 #[cfg(test)]
 mod tests {
-    use super::{loopback_host, loopback_origin, origin_ok};
+    use super::{Extensions, extension_id, loopback_host, loopback_origin, origin_ok};
+
+    fn extension_origin(o: &[u8]) -> bool {
+        extension_id(o).is_some()
+    }
+
+    const EXT: &str = "chrome-extension://abcdefghijklmnopabcdefghijklmnop";
+
+    #[test]
+    fn a_browser_extension_is_known_by_its_id() {
+        assert!(extension_origin(EXT.as_bytes()));
+        assert!(extension_origin(
+            b"chrome-extension://pppppppppppppppppppppppppppppppp"
+        ));
+        for no in [
+            "chrome-extension://abcdefghijklmnopabcdefghijklmno",
+            "chrome-extension://abcdefghijklmnopabcdefghijklmnopa",
+            "chrome-extension://abcdefghijklmnopabcdefghijklmnoq",
+            "chrome-extension://ABCDEFGHIJKLMNOPABCDEFGHIJKLMNOP",
+            "chrome-extension://abcdefghijklmnopabcdefghijklmnop/",
+            "chrome-extension://abcdefghijklmnopabcdefghijklmnop/page.html",
+            "chrome-extension://abcdefghijklmnopabcdefghijklmnop:80",
+            "moz-extension://abcdefghijklmnopabcdefghijklmnop",
+            "https://abcdefghijklmnopabcdefghijklmnop",
+            "chrome-extension://",
+            " chrome-extension://abcdefghijklmnopabcdefghijklmnop",
+            "",
+        ] {
+            assert!(!extension_origin(no.as_bytes()), "{no}");
+        }
+        // An extension is not a page that may post everywhere, nor this computer.
+        assert!(!origin_ok(EXT.as_bytes()) && !loopback_origin(EXT.as_bytes()));
+    }
+
+    /// The origin policy as the node serves it: the status of `method path` with `origin`,
+    /// sent directly on this computer (`direct`) or through the site's proxy.
+    async fn status(
+        at: std::net::SocketAddr,
+        method: &str,
+        path: &str,
+        origin: Option<&str>,
+        direct: bool,
+    ) -> u16 {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        let mut s = tokio::net::TcpStream::connect(at).await.unwrap();
+        let mut req = format!(
+            "{method} {path} HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\nContent-Length: 0\r\n"
+        );
+        if let Some(o) = origin {
+            req += &format!("Origin: {o}\r\n");
+        }
+        if !direct {
+            req += "X-Real-IP: 203.0.113.5\r\n";
+        }
+        req += "\r\n";
+        s.write_all(req.as_bytes()).await.unwrap();
+        let mut out = String::new();
+        s.read_to_string(&mut out).await.unwrap();
+        out.split_whitespace().nth(1).unwrap().parse().unwrap()
+    }
+
+    #[tokio::test]
+    async fn an_extension_may_post_and_read_what_its_wallet_does_and_nothing_else() {
+        use axum::routing::{get, post};
+        let ok = || async { "ok" };
+        let mut api = axum::Router::new();
+        for p in super::EXTENSION_POSTS {
+            api = api.route(p, post(ok));
+        }
+        for p in [
+            "/v1/mining/submit",
+            "/v1/mining/template",
+            "/rpc",
+            "/v1/swap/coins",
+            "/v1/swap/coin-trade",
+            "/v1/verify-payment",
+        ] {
+            api = api.route(p, post(ok));
+        }
+        let one = |p: &str| p.replace('*', "{x}");
+        for p in super::EXTENSION_READS {
+            api = api.route(&one(p), get(ok));
+        }
+        for p in REFUSED_READS {
+            api = api.route(p, get(ok));
+        }
+        let app = super::with_origin_policy(api);
+        let l = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let at = l.local_addr().unwrap();
+        tokio::spawn(async move {
+            axum::serve(
+                l,
+                app.into_make_service_with_connect_info::<std::net::SocketAddr>(),
+            )
+            .await
+            .unwrap();
+        });
+        // On this computer (the local node) and through genoryn.io's proxy (the public node).
+        for direct in [true, false] {
+            for p in super::EXTENSION_POSTS {
+                assert_eq!(
+                    status(at, "POST", p, Some(EXT), direct).await,
+                    200,
+                    "{p} {direct}"
+                );
+            }
+            for p in [
+                "/v1/mining/submit",
+                "/v1/mining/template",
+                "/rpc",
+                "/v1/swap/coins",
+                "/v1/swap/coin-trade",
+                "/v1/verify-payment",
+            ] {
+                assert_eq!(
+                    status(at, "POST", p, Some(EXT), direct).await,
+                    403,
+                    "{p} {direct}"
+                );
+            }
+            assert_eq!(
+                status(at, "POST", "/v1/verify-payment", None, direct).await,
+                200,
+                "programs still check payments"
+            );
+            // Malformed or other extensions, and websites, as before.
+            for o in [
+                "chrome-extension://abcdefghijklmnopabcdefghijklmnoq",
+                "chrome-extension://abcdefghijklmnopabcdefghijklmnop/x",
+                "moz-extension://abcdefghijklmnopabcdefghijklmnop",
+                "https://evil.example",
+            ] {
+                assert_eq!(
+                    status(at, "POST", "/v1/tx", Some(o), direct).await,
+                    403,
+                    "{o}"
+                );
+            }
+            assert_eq!(status(at, "POST", "/v1/tx", None, direct).await, 200);
+            assert_eq!(
+                status(at, "POST", "/v1/tx", Some("https://genoryn.io"), direct).await,
+                if direct { 403 } else { 200 }
+            );
+        }
+        // Reads of the local node: the extension reads the public data it uses; the node's
+        // own state and everything else stay for this computer's own pages and programs.
+        let path = |p: &str| p.replace('*', "7");
+        for p in super::EXTENSION_READS {
+            assert_eq!(
+                status(at, "GET", &path(p), Some(EXT), true).await,
+                200,
+                "{p}"
+            );
+            assert_eq!(status(at, "GET", &path(p), None, true).await, 200, "{p}");
+            for o in [
+                "chrome-extension://abcdefghijklmnopabcdefghijklmnoq",
+                "chrome-extension://abcdefghijklmnopabcdefghijklmno",
+                "chrome-extension://abcdefghijklmnopabcdefghijklmnop/x",
+                "moz-extension://abcdefghijklmnopabcdefghijklmnop",
+                "https://evil.example",
+            ] {
+                assert_eq!(
+                    status(at, "GET", &path(p), Some(o), true).await,
+                    403,
+                    "{p} {o}"
+                );
+            }
+        }
+        assert_eq!(
+            status(at, "GET", "/v1/mempool?limit=5", Some(EXT), true).await,
+            200
+        );
+        for p in REFUSED_READS {
+            let p = p.replace("{x}", "7").replace("{y}", "8");
+            assert_eq!(status(at, "GET", &p, Some(EXT), true).await, 403, "{p}");
+            assert_eq!(status(at, "GET", &p, None, true).await, 200, "{p}");
+        }
+        // A POST path is not a read, nor a read path a POST.
+        assert_eq!(status(at, "POST", "/v1/info", Some(EXT), true).await, 403);
+    }
+
+    fn request(method: &str, path: &str) -> axum::extract::Request {
+        axum::http::Request::builder()
+            .method(method)
+            .uri(path)
+            .body(axum::body::Body::empty())
+            .unwrap()
+    }
+
+    #[test]
+    fn the_operator_chooses_which_extensions_may_come() {
+        let other = "chrome-extension://ponmlkjihgfedcbaponmlkjihgfedcba";
+        let s = |v: &[&str]| v.iter().map(|x| x.to_string()).collect::<Vec<_>>();
+        // Not set: any extension, as the store's build needs with a node on this computer.
+        let any = Extensions::parse(&[]).unwrap();
+        assert_eq!(any, Extensions::Any);
+        assert_eq!(Extensions::parse(&s(&[" ", ""])).unwrap(), Extensions::Any);
+        // A list: only those.
+        let only = Extensions::parse(&s(&["ABCDEFGHIJKLMNOPABCDEFGHIJKLMNOP"])).unwrap();
+        assert_eq!(
+            only,
+            Extensions::Only(vec!["abcdefghijklmnopabcdefghijklmnop".into()])
+        );
+        // `none`: no extension.
+        let none = Extensions::parse(&s(&["none"])).unwrap();
+        assert_eq!(none, Extensions::Refused);
+        for bad in [
+            &["none", "abcdefghijklmnopabcdefghijklmnop"][..],
+            &["abcdefghijklmnopabcdefghijklmnoq"][..],
+            &["abc"][..],
+            &["chrome-extension://abcdefghijklmnopabcdefghijklmnop"][..],
+        ] {
+            assert!(Extensions::parse(&s(bad)).is_err(), "{bad:?}");
+        }
+        let tx = request("POST", "/v1/tx");
+        let read = request("GET", "/v1/info");
+        for r in [&tx, &read] {
+            assert!(super::extension_request_with(r, EXT.as_bytes(), &any));
+            assert!(super::extension_request_with(r, other.as_bytes(), &any));
+            assert!(super::extension_request_with(r, EXT.as_bytes(), &only));
+            assert!(!super::extension_request_with(r, other.as_bytes(), &only));
+            assert!(!super::extension_request_with(r, EXT.as_bytes(), &none));
+            for m in [
+                "moz-extension://abcdefghijklmnopabcdefghijklmnop",
+                "https://evil.example",
+                "chrome-extension://abcdefghijklmnopabcdefghijklmnop/x",
+            ] {
+                assert!(!super::extension_request_with(r, m.as_bytes(), &any), "{m}");
+            }
+        }
+        assert!(!super::extension_request_with(
+            &request("POST", "/v1/verify-payment"),
+            EXT.as_bytes(),
+            &any
+        ));
+    }
+
+    /// Statuses of `n` POSTs of `/v1/address` from `origin`, direct or through the proxy.
+    async fn posts(
+        at: std::net::SocketAddr,
+        n: usize,
+        origin: Option<&str>,
+        direct: bool,
+    ) -> Vec<u16> {
+        let mut v = Vec::new();
+        for _ in 0..n {
+            v.push(status(at, "POST", "/v1/address", origin, direct).await);
+        }
+        v
+    }
+
+    #[tokio::test]
+    async fn an_extension_on_this_computer_has_a_budget_its_programs_do_not() {
+        use axum::routing::post;
+        let ok = || async { "ok" };
+        let guard = std::sync::Arc::new(crate::guard::Guard::default());
+        let api = axum::Router::new().route("/v1/address", post(ok)).layer(
+            axum::middleware::from_fn_with_state(guard, crate::guard::limit),
+        );
+        let app = super::with_origin_policy(api);
+        let l = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let at = l.local_addr().unwrap();
+        tokio::spawn(async move {
+            axum::serve(
+                l,
+                app.into_make_service_with_connect_info::<std::net::SocketAddr>(),
+            )
+            .await
+            .unwrap();
+        });
+        // An extension: the Address burst, eight clients' worth (5 each), then 429.
+        let v = posts(at, 41, Some(EXT), true).await;
+        assert!(v[..40].iter().all(|s| *s == 200), "{v:?}");
+        assert_eq!(v[40], 429);
+        // Another extension has a budget of its own.
+        let other = "chrome-extension://ponmlkjihgfedcbaponmlkjihgfedcba";
+        assert_eq!(posts(at, 1, Some(other), true).await, [200]);
+        // This computer's own software sends no Origin and is not limited, as before.
+        let v = posts(at, 60, None, true).await;
+        assert!(v.iter().all(|s| *s == 200), "{v:?}");
+        // Through the proxy the client's own budget counts, as before (5, then 429).
+        let v = posts(at, 6, Some(EXT), false).await;
+        assert_eq!(v, [200, 200, 200, 200, 200, 429]);
+        // Websites and other browsers' extensions are still refused before any budget.
+        for o in [
+            "https://evil.example",
+            "moz-extension://abcdefghijklmnopabcdefghijklmnop",
+        ] {
+            assert_eq!(posts(at, 1, Some(o), true).await, [403], "{o}");
+        }
+    }
+
+    /// Reads the extension does not use: the node's own state, and public data it has no
+    /// need of (one route with a second segment, to show `*` is one segment only).
+    const REFUSED_READS: [&str; 10] = [
+        "/v1/node/self",
+        "/v1/reach",
+        "/v1/netmap",
+        "/v1/miner/{x}",
+        "/v1/address-info/{x}",
+        "/v1/witness/{x}",
+        "/v1/block/{x}",
+        "/v1/swap/price-inputs",
+        "/v1/header/{x}/{y}",
+        "/v1/ws",
+    ];
 
     #[test]
     fn the_local_node_knows_this_computer_by_name() {

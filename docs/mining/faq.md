@@ -28,6 +28,9 @@ Never. Anyone who asks for it is trying to steal.
 
 **Which hardware?**
 NVIDIA (CUDA), AMD or Intel (OpenCL) with more than 2 GiB of free memory, or the CPU.
+CUDA needs an NVIDIA card of compute capability 6.0 or newer (the GTX 10 series and newer);
+GTX 10 support is new in 1.0.69 and not yet tested on a real GTX 10 card. Older NVIDIA cards
+can mine with OpenCL.
 
 **Can I mine with Hive OS?**
 Yes, with the custom miner package: [the Hive OS guide](../hiveos/README.md).

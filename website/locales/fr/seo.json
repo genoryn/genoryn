@@ -13,6 +13,7 @@
  "78c1cac589": "Nœud complet, mineur, portefeuilles et moteur d'échange de Genoryn Krypton : transferts protégés zk-STARK, chiffrement ML-KEM, preuve de travail KryptoHash, clients légers et échanges atomiques avec bitcoin.",
  "5308d5a3b7": "Les dépenses reposent sur des zk-STARK (uniquement des fonctions de hachage), le chiffrement des notes utilise ML-KEM-1024 (FIPS 203) combiné à X25519, les pairs utilisent ML-KEM-768. L'algorithme de Shor n'en casse aucun. Le code n'a pas encore fait l'objet d'un audit indépendant.",
  "f39ee5cf7a": "Non. Le portefeuille léger vérifie la chaîne avec des preuves MMR (échantillonnage de type FlyClient) et contrôle chaque bloc qu'il lit par rapport à son en-tête.",
+ "68346fcc7e": "Un GPU est bien plus rapide par appareil (une RTX 5090 environ 90 fois plus qu'un CPU de 24 threads, mesuré avec la 1.0.69). Les CPU fonctionnent toujours, ce qui est utile sur les serveurs cloud ; le mineur peut limiter l'utilisation du CPU.",
  "dfe8d68075": "Personne. Son créateur est Zarazi Sokani, un pseudonyme dont l'identité ne sera jamais révélée. Personne ne peut changer les règles sans les nœuds qui les appliquent.",
  "3e2f252d5d": "Comment miner Genoryn Krypton (GNR)",
  "23cfc9e1ef": "GPU NVIDIA ou AMD, ou n'importe quel CPU x86-64",
@@ -22,10 +23,15 @@
  "c7b6580151": "Choisir votre matériel",
  "42170bf0cb": "Dans l'onglet Minage, sélectionnez Automatique, NVIDIA (CUDA), AMD/Intel (OpenCL) ou CPU et définissez une limite CPU.",
  "eed3644ba7": "Appuyez sur Démarrer le minage. Vos gains sont proportionnels à votre hashrate ; les récompenses sont payées tous les 360 blocs et arrivent à maturité après 100 blocs.",
+ "7c6fb635e5": "Extension de navigateur Genoryn Krypton",
+ "409c32eb0e": "Portefeuille de cryptomonnaie",
+ "51c61f2b23": "Portefeuille léger dans le navigateur",
+ "e96d3dfd9a": "Preuves de paiement",
  "b7d045c904": "Dans une future version. Le réseau les activera à une hauteur de bloc annoncée avec cette mise à jour, afin que chaque nœud et chaque portefeuille puisse d'abord se mettre à jour.",
  "6377a06e81": "Oui, exactement comme GNR : le jeton, le montant, l'expéditeur et le destinataire seront cachés par une preuve à divulgation nulle de connaissance. Seules la création et la destruction de jetons seront publiques.",
  "377ed0c796": "Non. Aucun émetteur ne pourra prendre de jetons, voir les soldes ou geler un détenteur en particulier ; tout ce qu'un émetteur pourra faire sera déclaré avant que le jeton n'existe.",
  "c914a0c430": "Non. Gardez votre portefeuille à jour ; son onglet Jetons s'activera de lui-même lorsque les jetons seront activés.",
+ "264ec00368": "Genoryn Krypton 1.0.69 : un portefeuille en extension de navigateur, Tor en un clic, des sons, CUDA pour les cartes GTX 10 et un SDK pour les plateformes d'échange",
  "13e5614ed0": "Genoryn Krypton 1.0.68 : remboursements avec preuves, contacts, un Centre de confidentialité et un prix du Change qui suit les vraies offres",
  "0528a57839": "Genoryn Krypton 1.0.67 : coffres, un prix du marché qui suit les offres approvisionnées, et toutes les cartes graphiques à la fois",
  "da628f2676": "Genoryn Krypton 1.0.66 : un échange ne s'arrête plus pour dire que le serveur Bitcoin a manqué une réponse",
@@ -44,5 +50,6 @@
  "4662007ace": "Genoryn Krypton 1.0.53 : des portefeuilles légers qui vérifient chaque bloc, un prix du marché plus robuste, l'historique des échanges et Tor",
  "84457cacbc": "Genoryn Krypton 1.0.52 : un audit de sécurité complet, et l'échange directement depuis votre solde bitcoin",
  "b3483934d1": "Genoryn Krypton 1.0.51: Échange et Marché, chacun avec son onglet et sa page",
- "6bdb2f2817": "Genoryn Krypton 1.0.50: Les échanges terminés ailleurs se ferment, et chaque portefeuille affiche son propre solde Bitcoin et son mineur"
+ "6d3134bd7c": "Cryptographie post-quantique et cryptographie actuelle",
+ "93e3dc4fac": "Acheter des GNR sans plateforme d'échange"
 }

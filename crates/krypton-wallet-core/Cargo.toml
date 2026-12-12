@@ -12,7 +12,7 @@ krypton-crypto.workspace = true
 krypton-core.workspace = true
 krypton-zk.workspace = true
 krypton-pow.workspace = true
-krypton-light = { workspace = true, features = ["client"] }
+krypton-light.workspace = true
 anyhow.workspace = true
 serde.workspace = true
 serde_json.workspace = true
@@ -21,6 +21,11 @@ rand.workspace = true
 rand_core.workspace = true
 zeroize.workspace = true
 bip39.workspace = true
+
+[features]
+default = ["net"]
+# The blocking node client; off in the browser extension, which reaches nodes through fetch.
+net = ["krypton-light/client"]
 
 [dev-dependencies]
 tempfile.workspace = true

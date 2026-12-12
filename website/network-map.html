@@ -38,7 +38,7 @@
       <p class="nm-delay">Updated every minute · shows the network about 1 minute late</p>
       <div class="nm-kpis">
         <div><em>Latest block</em><b id="nmTip">—</b><small id="nmTipT"></small></div>
-        <div><em>Powering the network</em><b id="nmComp">—</b><small>computers and servers, estimated from the hashrate</small></div>
+        <div><em>Powering the network</em><b id="nmComp">—</b><small>strong miners, estimated from the hashrate</small></div>
         <div><em>Miners, last hour</em><b id="nmMiners">—</b><small id="nmMinersT"></small></div>
         <div><em>Paid by the latest block</em><b id="nmPaid">—</b><small id="nmPaidT"></small></div>
         <div><em>Network hashrate</em><b id="nmRate">—</b><small>&nbsp;</small></div>
@@ -96,10 +96,10 @@
         <h3><svg class="nh-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M9 1.5 3.5 9H8l-1 5.5L12.5 7H8z"/></svg>Mining power</h3>
         <div class="nh-two">
           <div><em>Network hashrate</em><b id="nhRate">—</b></div>
-          <div><em>Computers and servers</em><b id="nhComp">—</b></div>
+          <div><em>Strong miners</em><b id="nhComp">—</b></div>
         </div>
         <div class="nh-chart" id="nhRateChart"></div>
-        <p class="nh-note">The number of computers and servers is an estimate from the hashrate, explained below, and follows the network every 10 seconds.</p>
+        <p class="nh-note">The number of strong miners is an estimate from the hashrate, explained below, and follows the network every 10 seconds.</p>
       </article>
     </div>
   </section>
@@ -107,7 +107,7 @@
   <section class="glass card nm-about">
     <h2>What you are looking at</h2>
     <p>Every point is public already: blocks, the miners who sent shares for them and the addresses they paid are on the chain, and the explorer shows them. Miners and addresses are named by the first digits of their owner, as in the explorer. Nodes are shown without their address: each has a name that changes whenever genoryn.io restarts, so the map says how many there are and which version they run, never where they are.</p>
-    <p>The number of computers and servers is an estimate. Nobody can count them, so the network's hashrate is divided by what one computer does on average, taken as 5 MH/s: four computers or servers that mine on their processor (about 1.4 MH/s each) for every one with a mid-range graphics card (about 18.5 MH/s).</p>
+    <p>The number of strong miners is an estimate. Nobody can count the machines that mine, so the network's hashrate is divided by 5 MH/s, counted as one strong miner: about what one computer does on average when four mine on their processor (about 1.4 MH/s each) for every one with a mid-range graphics card (about 18.5 MH/s). It is never fewer than the addresses that mined in the last hour.</p>
     <p>The map comes from one snapshot a minute, the same for every visitor, so it never slows the network or the site down, however many people watch. In the wallet the same map marks your own wallet and node in bright green.</p>
   </section>
 </main>

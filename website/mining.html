@@ -18,7 +18,7 @@
   <div class="page-head"><span class="eyebrow">KryptoHash v1</span><h1 class="h2 glow">Mine GNR on your GPU or CPU</h1>
     <p class="lead">Every miner is paid in proportion to its work: 1 % of the hashrate earns about 1 % of the rewards. No pool or permission needed: point the miner at a node and your address.</p></div>
   <div class="stats" style="margin-bottom:26px">
-    <div class="glass stat"><b>74 MH/s</b><span>RTX 5090 (CUDA)</span></div>
+    <div class="glass stat"><b>125 MH/s</b><span>RTX 5090 (CUDA, measured with 1.0.69)</span></div>
     <div class="glass stat"><b>1.4 MH/s</b><span>Core Ultra 9 285K, 24 threads</span></div>
     <div class="glass stat"><b>2 GiB</b><span>Dataset at launch (+4 MiB per epoch)</span></div>
     <div class="glass stat"><b>~1 ms</b><span>Light verification per block</span></div>
@@ -79,6 +79,7 @@ krypton-miner --node http://127.0.0.1:30334 --address-file address.txt --backend
     <p>Rigs on Hive OS use the official custom miner package that ships with every release (<code>genoryn-&lt;version&gt;.tar.gz</code>). In a Flight Sheet choose <b>Custom</b>, paste the package's release link as the installation URL, use your <code>gnrs1…</code> address as the wallet and <code>https://genoryn.io</code>, or your farm's own node, as the pool URL. The package checks the miner's SHA-256 before every start and reports hashrate and shares to the Hive dashboard. Step by step: <a href="https://github.com/genoryn/genoryn/blob/main/docs/hiveos/README.md">the Hive OS guide</a>.</p>
     <h2>Why GPUs are faster</h2>
     <p>Each hash reads 64 random 128-byte pairs from the dataset, so speed follows memory bandwidth. A desktop GPU has hundreds of GB/s, a CPU tens. CPUs remain useful on cloud servers and spare machines. The dataset grows slowly so that memory, not specialised logic, stays the bottleneck.</p>
+    <p>NVIDIA cards mine with CUDA from compute capability 6.0, the GTX 10 series, and newer. GTX 10 support is new in 1.0.69 and not yet tested on a real GTX 10 card. Older NVIDIA cards can mine with OpenCL, as AMD and Intel cards do. A card needs more than 2 GiB of free memory for the dataset.</p>
     <h2>Fair from block one</h2>
     <p>There is no premine and no early bonus. The mainnet genesis commits to the hash of Bitcoin block 974,438, the newest Bitcoin block at launch, so no Genoryn Krypton block could be mined before it. Difficulty retargets every block (LWMA, 90-block window) to keep 60-second blocks.</p>
   </div>

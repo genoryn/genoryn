@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post-Quantum Cryptography vs Today's Crypto: What Breaks</title>
+<meta name="description" content="Algorithm by algorithm: which cryptography a quantum computer breaks (RSA, elliptic curves), which it only weakens (hashes, symmetric keys) and which is built to resist it (ML-KEM, ML-DSA, SLH-DSA).">
+<!--SEO:art-pqc-->
+<link rel="icon" href="/assets/genoryn-mark-dark.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<!--FX_HEAD-->
+<link rel="stylesheet" href="/assets/tokens.css">
+<link rel="stylesheet" href="/assets/fx.css">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body data-page="art-pqc">
+<!--NAV-->
+<main id="top" class="wrap">
+  <div class="page-head">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span aria-hidden="true">/</span> <a href="/articles">Articles</a> <span aria-hidden="true">/</span> <span>Post-quantum vs today's crypto</span></nav>
+    <span class="eyebrow">Article · <time datetime="2026-12-12">12 December 2026</time></span>
+    <h1 class="h2 glow">Post-quantum cryptography vs today's crypto: what breaks and what does not</h1>
+    <p class="lead">"Quantum computers will break crypto" is only half true. They would break one family of algorithms completely, weaken another only a little, and leave a third, built for the purpose, standing. This article goes through them one by one, says which ones cryptocurrencies use, and shows which ones <b>Genoryn Krypton</b> uses for each job.</p>
+  </div>
+
+  <article class="prose docs-body about-body art-body">
+    <section id="families">
+      <h2>Two families of today's cryptography</h2>
+      <p>Almost all cryptography in use today belongs to one of two families, and the difference between them is the whole story.</p>
+      <ul>
+        <li><b>Public-key cryptography</b> lets two parties who have never met agree on a secret, or lets anyone check a signature without being able to make one. Today it is almost all RSA or elliptic curves: ECDSA and Schnorr signatures (Bitcoin, Ethereum), Ed25519 and X25519 (Monero, many network protocols), and elliptic-curve key agreement (ECDH) for encryption.</li>
+        <li><b>Symmetric cryptography and hash functions</b> work with a secret both sides already share, or with no secret at all. Examples are AES and ChaCha20 for encryption, and SHA-256, SHA-3 and BLAKE3 for hashing. Mining, addresses and Merkle trees are built from hashes.</li>
+      </ul>
+    </section>
+
+    <section id="shor">
+      <h2>Shor's algorithm: the end of RSA and elliptic curves</h2>
+      <p>The security of RSA rests on factoring being hard; the security of elliptic curves rests on discrete logarithms being hard. Shor's algorithm, run on a large enough quantum computer, solves both. In practice that means a public key reveals its private key.</p>
+      <p>For a cryptocurrency, the consequences are concrete:</p>
+      <ul>
+        <li><b>Signatures can be forged.</b> Whoever has the private key can spend the coins that key guards.</li>
+        <li><b>Key agreements can be undone.</b> Data encrypted with a key agreed by elliptic-curve Diffie-Hellman can be decrypted, and that includes data recorded years before the attack.</li>
+        <li><b>Elliptic-curve zero-knowledge proofs can be faked.</b> Proof systems such as Groth16, Halo 2 and Bulletproofs rely on elliptic curves; an attacker who breaks the curve could make proofs of false statements.</li>
+      </ul>
+      <p>Making the keys longer does not help: Shor's algorithm scales too well. The only answer is to stop relying on these problems.</p>
+    </section>
+
+    <section id="grover">
+      <h2>Grover's algorithm: hashes and symmetric keys are weakened, not broken</h2>
+      <p>Grover's algorithm speeds up blind search. Finding a key among 2<sup>256</sup> possibilities takes about 2<sup>128</sup> steps instead of 2<sup>256</sup>. That is a large gain in theory and still an impossible amount of work in practice. The defence is simple: use 256-bit hashes and keys, which keep about 128 bits of security.</p>
+      <p>This is why proof-of-work mining is not the weak point of any chain. It relies on hash functions, and if quantum hardware ever mined faster, the difficulty would simply adjust, as it does for every new generation of graphics cards. In Genoryn Krypton, 256-bit hashes and keys keep a 128-bit margin, the 384-bit recovery phrase keeps 192 bits, and the spend proof targets about 160 conjectured bits.</p>
+    </section>
+
+    <section id="table">
+      <h2>Algorithm by algorithm</h2>
+      <div class="table-wrap"><table class="data">
+        <thead><tr><th>Algorithm</th><th>Used for</th><th>Quantum attack</th><th>Result</th><th>In Genoryn Krypton</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Algorithm">RSA</td><td data-label="Used for">Signatures, key exchange (web, email)</td><td data-label="Attack">Shor</td><td data-label="Result">Broken</td><td data-label="In GNR">Not used</td></tr>
+          <tr><td data-label="Algorithm">ECDSA, Schnorr (secp256k1)</td><td data-label="Used for">Coin ownership on Bitcoin, Ethereum and most chains</td><td data-label="Attack">Shor</td><td data-label="Result">Broken</td><td data-label="In GNR">Only on the bitcoin side of a swap, for its few hours</td></tr>
+          <tr><td data-label="Algorithm">Ed25519, X25519</td><td data-label="Used for">Signatures and key agreement</td><td data-label="Attack">Shor</td><td data-label="Result">Broken</td><td data-label="In GNR">X25519 only inside a hybrid with ML-KEM</td></tr>
+          <tr><td data-label="Algorithm">Elliptic-curve zero-knowledge proofs</td><td data-label="Used for">Private transactions, rollups</td><td data-label="Attack">Shor</td><td data-label="Result">Broken: false proofs</td><td data-label="In GNR">Not used</td></tr>
+          <tr><td data-label="Algorithm">SHA-256, SHA3-256, BLAKE3</td><td data-label="Used for">Mining, identifiers, Merkle trees</td><td data-label="Attack">Grover</td><td data-label="Result">Hold, with a 128-bit margin</td><td data-label="In GNR">Identifiers, swap hash locks, KryptoHash</td></tr>
+          <tr><td data-label="Algorithm">ChaCha20, AES with 256-bit keys</td><td data-label="Used for">Encrypting data</td><td data-label="Attack">Grover</td><td data-label="Result">Hold, with a 128-bit margin</td><td data-label="In GNR">XChaCha20-Poly1305 for payment data and wallet files</td></tr>
+          <tr><td data-label="Algorithm">zk-STARK (hash-based)</td><td data-label="Used for">Zero-knowledge proofs</td><td data-label="Attack">Grover</td><td data-label="Result">Hold</td><td data-label="In GNR">Every spend</td></tr>
+          <tr><td data-label="Algorithm">ML-KEM (FIPS 203)</td><td data-label="Used for">Key exchange</td><td data-label="Attack">None known</td><td data-label="Result">Built to resist</td><td data-label="In GNR">ML-KEM-1024 for payment data, ML-KEM-768 for node links</td></tr>
+          <tr><td data-label="Algorithm">ML-DSA (FIPS 204)</td><td data-label="Used for">Signatures</td><td data-label="Attack">None known</td><td data-label="Result">Built to resist</td><td data-label="In GNR">ML-DSA-87 on every release</td></tr>
+          <tr><td data-label="Algorithm">SLH-DSA (FIPS 205)</td><td data-label="Used for">Hash-based signatures</td><td data-label="Attack">Grover only</td><td data-label="Result">Built to resist</td><td data-label="In GNR">SLH-DSA-SHAKE-256s on every release</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="standards">
+      <h2>The new standards</h2>
+      <p>In August 2024 the US National Institute of Standards and Technology published its first three post-quantum standards. They are the building blocks most new systems use.</p>
+      <ul>
+        <li><b>ML-KEM (FIPS 203)</b> is a key-encapsulation mechanism built on lattice problems: it lets two parties agree on a secret key over an open channel, the job ECDH does today. It comes in strengths named after their parameter sets; Genoryn Krypton uses ML-KEM-1024, the strongest (level 5), for payment data, and ML-KEM-768 for the links between nodes.</li>
+        <li><b>ML-DSA (FIPS 204)</b> is a lattice-based signature scheme, the post-quantum replacement for ECDSA in general use. Genoryn Krypton signs every release with ML-DSA-87.</li>
+        <li><b>SLH-DSA (FIPS 205)</b> is a signature scheme built only from hash functions. Its signatures are larger and slower, but its security rests on the most conservative assumption there is. Every Genoryn Krypton release carries an SLH-DSA-SHAKE-256s signature as well, and the wallet installs an update only if both signatures verify, so an attack on lattices alone or on the hash construction alone is not enough.</li>
+      </ul>
+    </section>
+
+    <section id="hybrid">
+      <h2>Why hybrid encryption</h2>
+      <p>The new standards are younger than RSA and elliptic curves and have had fewer years of public scrutiny. A careful design therefore combines a classical algorithm with a post-quantum one, so that the result is secure as long as either holds. Genoryn Krypton encrypts each payment's data with X25519 and ML-KEM-1024 together and derives the key for XChaCha20-Poly1305 from both. A quantum computer that breaks X25519 still faces ML-KEM; a flaw found one day in ML-KEM still leaves X25519. The links between nodes use the same idea with ML-KEM-768 and ChaCha20-Poly1305.</p>
+    </section>
+
+    <section id="zk">
+      <h2>Zero-knowledge proofs: SNARKs and STARKs</h2>
+      <p>Private cryptocurrencies need zero-knowledge proofs: a way to show that a transaction follows the rules without showing its contents. The most widely used systems are built on elliptic curves, which makes them both quantum-vulnerable and, in some cases, dependent on a trusted setup ceremony.</p>
+      <p>A <b>zk-STARK</b> is built differently: its security rests on hash functions and an algebraic test called FRI, and it needs no trusted setup ("transparent"). Genoryn Krypton's spend proof is a STARK over the Rescue-Prime hash, with SHA3-256 Merkle commitments, made with the Winterfell library. It proves that the spent notes exist, that the spender knows their secret keys, that no value is created, and it is bound to the exact transaction, so it replaces a signature too. How that keeps payments private is explained in <a href="/articles/private-cryptocurrency-explained">Private cryptocurrency explained</a>.</p>
+    </section>
+
+    <section id="tradeoffs">
+      <h2>The trade-offs</h2>
+      <p>Post-quantum algorithms are larger and, in places, slower than the ones they replace. In Genoryn Krypton:</p>
+      <ul>
+        <li>A transfer is about 97 KB, of which the proof is about 92 KB. Building the proof takes about half a second on a desktop processor; checking it takes about 2 milliseconds.</li>
+        <li>A full address is about 2,600 characters, because it carries a post-quantum public key; a verified short form (<code>gnrs1…</code>) exists for everyday use.</li>
+        <li>Release signatures are large, but they are checked once per update, not once per payment.</li>
+      </ul>
+      <p>The opposite trade, small and fast today but breakable later, is the one a currency meant to last cannot afford.</p>
+    </section>
+
+    <section id="migration">
+      <h2>Can an existing blockchain just switch?</h2>
+      <p>Partly. A chain can add post-quantum signatures, and holders who move their coins to new addresses are protected from then on. Coins that are lost, forgotten or simply never moved stay behind the old keys. Privacy is harder still: payments already recorded with elliptic-curve encryption stay on the chain, and an upgrade cannot re-encrypt them.</p>
+      <p>Starting from post-quantum algorithms avoids both problems, but no design can rule out that a better attack will be found one day. Genoryn Krypton gives every algorithm a versioned identifier, so the network can move to a new primitive by soft fork if one ever weakens.</p>
+    </section>
+
+    <section id="summary">
+      <h2>In one paragraph</h2>
+      <p>RSA and elliptic curves break; hashes and 256-bit symmetric keys hold with a 128-bit margin; ML-KEM, ML-DSA, SLH-DSA and hash-based STARKs are built to hold. A cryptocurrency is quantum-resistant when every job that matters, ownership, privacy, network links and software updates, uses the last two groups. That is how Genoryn Krypton is built. For what the term means as a whole, read <a href="/articles/quantum-resistant-cryptocurrency">What is a quantum-resistant cryptocurrency?</a>, and for every algorithm and parameter, the <a href="/docs#crypto">cryptography section of the documentation</a>.</p>
+    </section>
+
+    <section id="faq">
+      <h2>Frequently asked questions</h2>
+      <div class="faq">
+<!--FAQ:art-pqc-->
+      </div>
+      <p class="art-next">Read next: <a href="/articles/private-cryptocurrency-explained">Private cryptocurrency explained</a> · <a href="/quantum">Quantum security</a> · <a href="/articles">All articles</a></p>
+    </section>
+  </article>
+</main>
+<!--FOOTER-->
+<script src="/assets/fx.js" data-base="/assets/" defer></script>
+<script src="/site.js" defer></script>
+</body>
+</html>

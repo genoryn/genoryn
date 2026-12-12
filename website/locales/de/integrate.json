@@ -63,7 +63,7 @@
  "999c064cf5": "Alle Logodateien (ZIP)",
  "11c53babb5": "Listing von GNR",
  "f651e72759": "<0>Noch keine Börse listet GNR.</0> GNR wird gemint oder auf dem <1>Tauschplatz</1> von Wallet zu Wallet gegen Bitcoin getauscht, dessen Marktpreis aus abgeschlossenen Atomic Swaps stammt.",
- "d16861565d": "<0>Jeder darf es integrieren.</0> Es gibt keine Listing-Gebühr, keinen Vertrag zum Unterschreiben und niemanden, den man fragen muss. Wer anbietet, gegen Geld „ein Listing zu arrangieren“, spricht nicht für das Projekt.",
+ "b004d8dcc9": "<0>Jeder darf es integrieren.</0> Es gibt keine Listing-Gebühr, keine Vereinbarung zu unterschreiben und niemanden zu fragen. Wer anbietet, gegen Geld „ein Listing zu arrangieren“, spricht nicht für das Projekt. <1>Kann GNR an Börsen gelistet werden?</1> beantwortet das für jede Börse, mit dem Exchange SDK.",
  "e7658f9976": "<0>Eine Chain, ein GNR.</0> Echte GNR haben <1/>- oder <2/>-Adressen und kommen von der <3>offiziellen Download-Seite</3>. Tokens namens Genoryn oder GNR auf anderen Chains sind kein GNR: <4>GNR gibt es nur auf seiner eigenen Chain</4>.",
  "aa8d4157aa": "<0>Fragen</0> gehören zu <1>Hilfe holen</1>; Probleme in der Software in den <2>Issue-Tracker</2>.",
  "76c283b4f8": "So integrierst du Genoryn Krypton (GNR): die Fakten der Coin, der Betrieb eines Nodes, die Annahme von Einzahlungen mit Zahlungsnachweisen, Bestätigungen, Auszahlungen, die Node-API und die offiziellen Logodateien.",

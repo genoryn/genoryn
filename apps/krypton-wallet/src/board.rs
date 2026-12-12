@@ -3899,6 +3899,10 @@ pub struct RecoverReq {
     /// This copy's own lane is always looked through in full.
     #[serde(default)]
     count: Option<u32>,
+    /// Also the browser extension's deposit addresses (same 24 words). Off by default: an
+    /// offer still open in the extension would lose its deposit and fail.
+    #[serde(default)]
+    extension: bool,
 }
 
 /// Looks for bitcoin left at this wallet's deposit addresses for buy offers and sends it
@@ -3931,7 +3935,7 @@ pub async fn recover_btc(
             let w = g.as_ref().context("wallet locked")?;
             let st = load(w);
             let in_use = deposits_in_use(w, &st);
-            refunds::recover_numbers(&st, per_lane)
+            refunds::recover_numbers(&st, per_lane, r.extension)
                 .into_iter()
                 .filter(|d| !in_use.contains(d))
                 .map(|d| (d, deposit::address(w.swap_seed(), d, net)))

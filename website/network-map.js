@@ -20,7 +20,7 @@
   };
   var map = GKNetMap.mount(host, { me: { nodeLabel: "genoryn.io" }, describe: describe, rings: true, aria: T("Live map of the Genoryn network") });
   var at = 0, miners = 0, lag = {};
-  // The computers and servers of the network, estimated from its hashrate, kept live.
+  // The strong miners of the network, estimated from its hashrate, kept live.
   gk.liveComputers("nmComp", function () { return miners; });
 
   /* The map's own buttons, for screens without a wheel. */
@@ -211,7 +211,7 @@
     var r = document.querySelector("#nhBtRows .nh-row b");
     if (r && last && last.tip) { var t = ago(tipAge()); if (r.textContent !== t) r.textContent = t; }
   }
-  // The computers and servers, as the side panel shows them (one estimate, one source).
+  // The strong miners, as the side panel shows them (one estimate, one source).
   var comp = $("nmComp");
   if (comp && $("nhComp")) {
     var copy = function () { set("nhComp", comp.textContent); };

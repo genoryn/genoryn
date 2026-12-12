@@ -133,6 +133,30 @@ curl -s localhost:30334/rpc -d '{"jsonrpc":"2.0","id":1,"method":"getblock","par
 | Payment proofs | `POST /v1/verify-payment` | |
 | Peers | `GET /v1/peers` | `getpeerinfo` |
 
+### Browser extension (1.0.69)
+
+The node answers pages of other websites only with public reads, and a node on your own
+computer answers only programs and pages of that computer. The one exception is the Genoryn
+Krypton browser extension, whose requests carry `Origin: chrome-extension://<id>`: it may read
+the public data its wallet uses and post transactions, its short address and the swap board's
+writes (the list is `EXTENSION_READS` / `EXTENSION_POSTS` in `apps/kryptond/src/rpc.rs`).
+Nothing else, and never the node's own state.
+
+On your own computer, where your wallet and miner are not rate limited, every extension has a
+request budget of its own (eight clients' worth; a full sync from genesis fits in it), and
+`429` beyond it. Which extensions may come at all is yours to choose:
+
+| `--api-extension` / `KRYPTON_API_EXTENSIONS` | Extensions accepted |
+|---|---|
+| not set | any (the extension from the Chrome Web Store works with your node as it is) |
+| `<id>[,<id>...]` | only these (32 letters `a`–`p`, shown in `chrome://extensions`) |
+| `none` | none |
+
+```sh
+kryptond --api-extension abcdefghijklmnopabcdefghijklmnop
+KRYPTON_API_EXTENSIONS=none kryptond
+```
+
 ## Wallets
 
 Embed `krypton-wallet-core` (Rust) and implement `ChainSource`, or use the provided HTTP

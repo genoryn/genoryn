@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can GNR Be Listed on Exchanges? Yes, by Any Exchange</title>
+<meta name="description" content="Any exchange can list Genoryn Krypton (GNR) without permission: run a node and a wallet, credit deposits by memo after 10 confirmations, pay withdrawals with a memo, use payment proofs.">
+<!--SEO:exchanges-->
+<link rel="icon" href="/assets/genoryn-mark-dark.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<!--FX_HEAD-->
+<link rel="stylesheet" href="/assets/tokens.css">
+<link rel="stylesheet" href="/assets/fx.css">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body data-page="exchanges">
+<!--NAV-->
+<main id="top" class="wrap pg">
+  <header class="pg-head">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span aria-hidden="true">/</span> <a href="/integrate">Integrate GNR</a> <span aria-hidden="true">/</span> <span>Listing on exchanges</span></nav>
+    <span class="eyebrow">For exchanges</span>
+    <h1 class="h2 glow">Can GNR be listed on exchanges?</h1>
+    <p class="lead"><b>Yes, on any exchange, and without asking anyone.</b> An exchange runs its own Genoryn Krypton node and wallet, credits deposits by the reference in their memo once they have 10 confirmations, pays withdrawals with a memo, and settles disputed deposits with payment proofs. The software is open source, there is no listing fee and there is nobody whose permission is needed.</p>
+    <div class="row-btns"><a class="btn btn-primary" href="#how">How to list GNR</a><a class="btn" href="https://github.com/genoryn/genoryn/tree/main/exchange-sdk" rel="noopener">The Exchange SDK</a><a class="btn" href="#venues">Exchanges and their rules</a></div>
+  </header>
+
+  <div class="pg-note" style="margin-top:0"><svg aria-hidden="true"><use href="#n-check"/></svg><div><p><b>The honest status.</b> No exchange lists GNR today, and this page does not say that any will. It explains what an exchange needs to do, for whichever exchange decides to. Whether an exchange lists a coin is that exchange's own decision.</p></div></div>
+
+  <section class="pg-sec" id="short">
+    <span class="eyebrow">The short answer</span>
+    <h2>Technically possible for every exchange</h2>
+    <div class="pg-facts">
+      <div class="glass pg-fact"><b>Yes</b><span>any exchange can list GNR with the public software</span></div>
+      <div class="glass pg-fact"><b>0</b><span>paid to the project: Genoryn Krypton has no listing fee</span></div>
+      <div class="glass pg-fact"><b>Nobody</b><span>has to be asked: no agreement, no approval, no contact person</span></div>
+      <div class="glass pg-fact"><b>10</b><span>confirmations, about ten minutes, before a deposit is credited</span></div>
+    </div>
+  </section>
+
+  <section class="pg-sec" id="anyone">
+    <span class="eyebrow">In plain words</span>
+    <h2>Anyone can do it</h2>
+    <p>An exchange, a shop, a payment service or a single person with a server: whoever wants to accept and pay out GNR downloads the software, runs it and starts. There is no form to fill in and no one to wait for.</p>
+    <ul>
+      <li><b>Open source.</b> The node, the wallets and the Exchange SDK are published under MIT or Apache-2.0 at <a href="https://github.com/genoryn/genoryn" rel="noopener">github.com/genoryn/genoryn</a>. Anyone may run them, read them and change them.</li>
+      <li><b>No listing fee.</b> The project asks no money from an exchange that lists GNR. Anyone who offers to "arrange a listing" for money does not speak for the project.</li>
+      <li><b>No gatekeeper.</b> No company, foundation or person controls Genoryn Krypton, and nothing in the protocol decides who may use it. A node treats an exchange's transactions exactly like everyone else's.</li>
+    </ul>
+  </section>
+
+  <section class="pg-sec" id="how">
+    <span class="eyebrow">Step by step</span>
+    <h2>How an exchange lists GNR</h2>
+    <ol class="pg-steps">
+      <li><h3>Run its own node</h3><p>The exchange runs <code>kryptond</code> on its own servers and never credits deposits from someone else's node: its own node checks every block and proof itself. It needs about 0.5 GB of disk today and opens port 30333 to peers; its API (port 30334) stays private. Installation, the signed checksums and Docker: <a href="/integrate#node">Integrate GNR</a> and <a href="/full-node">Running a full node</a>.</p></li>
+      <li><h3>Run a wallet for deposits</h3><p>A service wallet on the same servers, created with <code>krypton-wallet-cli --node http://127.0.0.1:30334 new</code>, its 24-word recovery phrase written down offline. Transfers are shielded, so nobody can watch an address on the chain; the wallet finds what was paid to it by decrypting each new payment with its own key.</p></li>
+      <li><h3>Credit deposits by memo, after 10 confirmations</h3><p>Each customer gets a deposit reference to write in the payment's memo, which holds up to 128 bytes and is encrypted for the exchange alone. The wallet lists every payment with its block, amount and memo; the exchange credits the customer whose reference it is once the payment has 10 confirmations, about ten minutes, and waits longer for large amounts. <a href="/integrate#confirmations">Why 10 confirmations</a>.</p></li>
+      <li><h3>Pay withdrawals with a memo</h3><p><code>krypton-wallet-cli send &lt;address&gt; &lt;amount&gt; --memo &lt;reference&gt;</code>, after checking the address with <code>GET /v1/validate/{address}</code>. The exchange keeps a payment proof of every withdrawal (<code>prove-payment &lt;txid&gt;</code>), so it can show a customer that it paid.</p></li>
+      <li><h3>Settle disputes with payment proofs</h3><p>A deposit without its reference is not lost. The customer's wallet makes a payment proof for the payment they sent, a text that begins with <code>gnrpay1</code>. The exchange checks it with <code>krypton-wallet-cli verify-payment</code> or its own node's <code>POST /v1/verify-payment</code>, and sees the amount, memo, recipient, block and confirmations of that one payment, and nothing else about the customer.</p></li>
+    </ol>
+    <h3 id="sdk">The Exchange SDK</h3>
+    <p>The <a href="https://github.com/genoryn/genoryn/tree/main/exchange-sdk" rel="noopener">Exchange SDK</a> does these steps for an exchange. It is open source, in beta, and runs only on the exchange's own servers, talking only to the exchange's own node: it never contacts genoryn.io or any shared node.</p>
+    <ul>
+      <li><b>Deposits</b> are credited by memo reference after the confirmations the exchange chooses, recorded once per payment, and taken back if a reorganization undoes them.</li>
+      <li><b>Withdrawals</b> are sent with a memo, and their payment proofs are kept for the exchange's records.</li>
+      <li><b>Disputed deposits</b> are settled by checking the customer's payment proof.</li>
+      <li><b>An optional sender check</b>: the customer pays a tiny amount with a challenge from the exchange as the memo and hands over its payment proof. It shows control of the coins that paid it, never who the customer is or where their coins came from.</li>
+      <li><b>A local JSON API</b> with a token, for the exchange's own back office.</li>
+    </ul>
+    <p>Its documentation states what it cannot do, along with its security report and privacy threat model. Exchanges that prefer their own code use the node API and the command-line wallet directly, as described in <a href="/integrate">Integrate GNR</a>.</p>
+  </section>
+
+  <section class="pg-sec" id="privacy">
+    <span class="eyebrow">Privacy</span>
+    <h2>Privacy stays mandatory</h2>
+    <p><b>Genoryn Krypton does not change for exchanges; exchanges integrate with Genoryn Krypton.</b> There is no transparent mode, no special address type and no viewing key handed to anyone. Every transfer to and from an exchange is shielded like every other.</p>
+    <div class="pg-grid two">
+      <div class="glass pg-card"><span class="pg-ic"><svg aria-hidden="true"><use href="#n-check"/></svg></span><h3>What an exchange sees</h3><p>The deposits paid to its own wallet, with their amounts and memos, exactly as any recipient sees its payments. And one payment of a customer when the customer chooses to give it a payment proof.</p></div>
+      <div class="glass pg-card"><span class="pg-ic"><svg aria-hidden="true"><use href="#n-eye"/></svg></span><h3>What it cannot see</h3><p>A customer's balance, their other payments, where their coins came from or where they go after a withdrawal. Nothing in the software discloses any of this, for exchanges or for anyone.</p></div>
+    </div>
+  </section>
+
+  <section class="pg-sec" id="venues">
+    <span class="eyebrow">Who decides</span>
+    <h2>The largest exchanges, and venues that list privacy coins</h2>
+    <p>For every exchange below, listing GNR is technically possible with the steps above. Whether it lists GNR, or any privacy coin, is its own decision under its own rules and the laws where it operates. Many large exchanges restrict privacy coins in some or all countries; that is their choice, not a technical limit. None of them has said it will list GNR.</p>
+    <div class="table-wrap"><table class="data ex-table">
+      <thead><tr><th>Exchange</th><th>Kind</th><th>Technically possible</th><th>Listing policy</th></tr></thead>
+      <tbody>
+        <tr><td data-label="Exchange"><b>Binance</b></td><td data-label="Kind">Large exchange</td><td data-label="Technically possible">Yes</td><td data-label="Listing policy">Its own decision. Many large exchanges restrict privacy coins by their own rules.</td></tr>
+        <tr><td data-label="Exchange"><b>Coinbase</b></td><td data-label="Kind">Large exchange</td><td data-label="Technically possible">Yes</td><td data-label="Listing policy">Its own decision. Many large exchanges restrict privacy coins by their own rules.</td></tr>
+        <tr><td data-label="Exchange"><b>Kraken</b></td><td data-label="Kind">Large exchange</td><td data-label="Technically possible">Yes</td><td data-label="Listing policy">Its own decision. Many large exchanges restrict privacy coins by their own rules.</td></tr>
+        <tr><td data-label="Exchange"><b>OKX</b></td><td data-label="Kind">Large exchange</td><td data-label="Technically possible">Yes</td><td data-label="Listing policy">Its own decision. Many large exchanges restrict privacy coins by their own rules.</td></tr>
+        <tr><td data-label="Exchange"><b>Bybit</b></td><td data-label="Kind">Large exchange</td><td data-label="Technically possible">Yes</td><td data-label="Listing policy">Its own decision. Many large exchanges restrict privacy coins by their own rules.</td></tr>
+        <tr><td data-label="Exchange"><b>Bitget</b></td><td data-label="Kind">Large exchange</td><td data-label="Technically possible">Yes</td><td data-label="Listing policy">Its own decision. Many large exchanges restrict privacy coins by their own rules.</td></tr>
+        <tr><td data-label="Exchange"><b>KuCoin</b></td><td data-label="Kind">Large exchange</td><td data-label="Technically possible">Yes</td><td data-label="Listing policy">Its own decision. Many large exchanges restrict privacy coins by their own rules.</td></tr>
+        <tr><td data-label="Exchange"><b>Gate</b></td><td data-label="Kind">Large exchange</td><td data-label="Technically possible">Yes</td><td data-label="Listing policy">Its own decision. Many large exchanges restrict privacy coins by their own rules.</td></tr>
+        <tr><td data-label="Exchange"><b>MEXC</b></td><td data-label="Kind">Large exchange</td><td data-label="Technically possible">Yes</td><td data-label="Listing policy">Its own decision. Many large exchanges restrict privacy coins by their own rules.</td></tr>
+        <tr><td data-label="Exchange"><b>HTX</b></td><td data-label="Kind">Large exchange</td><td data-label="Technically possible">Yes</td><td data-label="Listing policy">Its own decision. Many large exchanges restrict privacy coins by their own rules.</td></tr>
+        <tr><td data-label="Exchange"><b>NonKYC</b></td><td data-label="Kind">Smaller exchange for mineable and privacy coins</td><td data-label="Technically possible">Yes</td><td data-label="Listing policy">Its own decision. It lists privacy coins today, Monero among them.</td></tr>
+        <tr><td data-label="Exchange"><b>SafeTrade</b></td><td data-label="Kind">Smaller exchange for mineable and privacy coins</td><td data-label="Technically possible">Yes</td><td data-label="Listing policy">Its own decision. It lists privacy coins today, Zcash among them.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="ex-fine">Checked in December 2026 on each venue's own site and news. Two venues once known for privacy coins are closed and left out: TradeOgre, seized by Canadian police in September 2025, and XeggeX, which declared itself insolvent in June 2025. No logos and no affiliate links: this list recommends no exchange.</p>
+  </section>
+
+  <section class="pg-sec" id="one-page">
+    <span class="eyebrow">Why one page</span>
+    <h2>One page for every exchange</h2>
+    <p>The steps are the same for every exchange, large or small: the same node, the same wallet, the same API and the same SDK. There is no special integration, no private channel and no deal to negotiate, so everything an exchange needs is written here and in <a href="/integrate">Integrate GNR</a>, for everyone to read. No exchange needs a private arrangement with the project to list GNR.</p>
+  </section>
+
+  <section class="pg-sec" id="faq">
+    <span class="eyebrow">Questions</span>
+    <h2>Frequently asked questions</h2>
+    <div class="faq">
+<!--FAQ:exchanges-->
+    </div>
+  </section>
+  <div class="pg-next"><a class="glass" href="/integrate"><em>Previous</em><b>Integrate GNR</b></a><a class="glass" href="/get"><em>Next</em><b>Get GNR</b></a></div>
+</main>
+<!--FOOTER-->
+<script src="/assets/fx.js" data-base="/assets/" defer></script>
+<script src="/site.js" defer></script>
+</body>
+</html>

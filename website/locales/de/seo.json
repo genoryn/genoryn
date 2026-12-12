@@ -13,6 +13,7 @@
  "78c1cac589": "Full Node, Miner, Wallets und Swap-Engine von Genoryn Krypton: mit zk-STARK abgeschirmte Überweisungen, ML-KEM-Verschlüsselung, KryptoHash-Proof-of-Work, Light-Clients und Atomic Swaps mit Bitcoin.",
  "5308d5a3b7": "Ausgaben beruhen auf zk-STARKs (nur Hashfunktionen), die Verschlüsselung von Notes nutzt ML-KEM-1024 (FIPS 203) in Kombination mit X25519, Peers nutzen ML-KEM-768. Shors Algorithmus bricht keines davon. Der Code wurde noch nicht unabhängig auditiert.",
  "f39ee5cf7a": "Nein. Die Light-Wallet verifiziert die Chain mit MMR-Beweisen (Stichproben im Stil von FlyClient) und prüft jeden Block, den sie liest, gegen seinen Header.",
+ "68346fcc7e": "Eine GPU ist pro Gerät um ein Vielfaches schneller (eine RTX 5090 etwa 90-mal so schnell wie eine CPU mit 24 Threads, gemessen mit 1.0.69). CPUs funktionieren trotzdem, was auf Cloud-Servern nützlich ist; der Miner kann die CPU-Auslastung begrenzen.",
  "dfe8d68075": "Niemand. Es wurde vom pseudonymen Zarazi Sokani geschaffen, dessen Identität nie enthüllt werden wird. Niemand kann die Regeln ändern ohne die Nodes, die sie ausführen.",
  "3e2f252d5d": "So minest du Genoryn Krypton (GNR)",
  "23cfc9e1ef": "GPU von NVIDIA oder AMD oder eine beliebige x86-64-CPU",
@@ -22,10 +23,15 @@
  "c7b6580151": "Hardware wählen",
  "42170bf0cb": "Wähle im Mining-Tab Automatisch, NVIDIA (CUDA), AMD/Intel (OpenCL) oder CPU und lege ein CPU-Limit fest.",
  "eed3644ba7": "Drück auf Mining starten. Du verdienst im Verhältnis zu deiner Hashrate; Belohnungen werden alle 360 Blöcke ausgezahlt und reifen nach 100 Blöcken.",
+ "7c6fb635e5": "Browser-Erweiterung von Genoryn Krypton",
+ "409c32eb0e": "Kryptowährungs-Wallet",
+ "51c61f2b23": "Light-Wallet im Browser",
+ "e96d3dfd9a": "Zahlungsnachweise",
  "b7d045c904": "In einer künftigen Version. Das Netzwerk aktiviert sie bei einer Blockhöhe, die mit diesem Update angekündigt wird, damit jeder Node und jede Wallet vorher aktualisieren kann.",
  "6377a06e81": "Ja, genau wie bei GNR: Token, Betrag, Absender und Empfänger werden durch einen Zero-Knowledge-Beweis verborgen. Nur das Erzeugen und Vernichten von Token wird öffentlich sein.",
  "377ed0c796": "Nein. Kein Herausgeber wird Token wegnehmen, Guthaben einsehen oder auch nur einen einzigen Inhaber sperren können; alles, was ein Herausgeber tun darf, wird erklärt, bevor der Token existiert.",
  "c914a0c430": "Nein. Halte deine Wallet aktuell; ihr Token-Tab schaltet sich von selbst ein, wenn Token aktiviert werden.",
+ "264ec00368": "Genoryn Krypton 1.0.69: Eine Wallet als Browser-Erweiterung, Tor mit einem Klick, Töne, CUDA für GTX 10-Karten und ein SDK für Börsen",
  "13e5614ed0": "Genoryn Krypton 1.0.68: Rückerstattungen mit Nachweisen, Kontakte, ein Privatsphäre-Center und ein Preis auf dem Tauschplatz, der den echten Angeboten folgt",
  "0528a57839": "Genoryn Krypton 1.0.67: Tresore, ein Marktpreis, der den gedeckten Angeboten folgt, und alle Grafikkarten gleichzeitig",
  "da628f2676": "Genoryn Krypton 1.0.66: Ein Swap hält nicht mehr an, um zu melden, dass der Bitcoin-Server eine Antwort schuldig geblieben ist",
@@ -44,5 +50,6 @@
  "4662007ace": "Genoryn Krypton 1.0.53: Light-Wallets, die jeden Block prüfen, ein robusterer Marktpreis, Handelsverlauf und Tor",
  "84457cacbc": "Genoryn Krypton 1.0.52: Ein vollständiges Sicherheitsaudit, und Handeln direkt aus deinem Bitcoin-Guthaben",
  "b3483934d1": "Genoryn Krypton 1.0.51: Swap und Markt, jeweils mit eigenem Tab und eigener Seite",
- "6bdb2f2817": "Genoryn Krypton 1.0.50: Anderswo beendete Swaps schließen sich, und jede Wallet zeigt ihr eigenes Bitcoin-Guthaben und ihren Miner"
+ "6d3134bd7c": "Post-Quanten-Kryptografie vs. heutige Kryptografie",
+ "93e3dc4fac": "GNR ohne Börse kaufen"
 }

@@ -48,7 +48,7 @@
  "f608900d3e": "Jeder Node kann sie über seine API versorgen. Sie verifizieren, was man ihnen mitteilt.",
  "d308f46745": "Tor, I2P",
  "d2de696c6d": "Nicht integriert",
- "b1e101d394": "Der Node öffnet von sich aus keine Onion-Dienste und nutzt keinen Proxy.",
+ "cf6a94c271": "Der Node öffnet keine Onion-Dienste und nutzt von sich aus keinen Proxy. Ab 1.0.69 können die eigenen Verbindungen der Desktop-Wallet mit einem Klick über Tor laufen (Privatsphäre-Center); die des Nodes weiterhin nicht.",
  "35bba8dbed": "Pruned Nodes",
  "a9549d7d06": "Noch nicht",
  "b69c3c147f": "Jeder Node speichert jeden Block.",

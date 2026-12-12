@@ -22,7 +22,7 @@
  "54aac653f0": "Processor",
  "ed6d9a7701": "Any 64-bit x86 processor of the last ten years.",
  "5cc8e8f736": "Two cores or more. The first sync verifies every proof since the first block: on a fast desktop processor (Intel Core Ultra 9 285K) it took 32 minutes at block 21,800, on 19 November 2026; a slower computer needs longer, and the time grows with the chain.",
- "3523f2b91c": "A graphics card is many times faster (an RTX 5090 does about 74 MH/s, a 24-thread desktop processor about 1.4 MH/s), but a processor works.",
+ "ee63c287fd": "A graphics card is many times faster (an RTX 5090 does about 125 MH/s, measured with 1.0.69; a 24-thread desktop processor about 1.4 MH/s), but a processor works. NVIDIA cards mine with CUDA from the GTX 10 series (compute capability 6.0) on; GTX 10 support is new in 1.0.69 and not yet tested on a real GTX 10 card. Older NVIDIA cards can mine with OpenCL.",
  "57e8a431de": "Internet",
  "9b6754304f": "Any connection.",
  "8f7d1c09c7": "A connection without a tight data cap. A block arrives every 60 seconds.",

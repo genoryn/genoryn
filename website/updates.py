@@ -17,6 +17,19 @@ SITE = "https://genoryn.io"
 RELEASES = "https://github.com/genoryn/genoryn/releases/tag/v"
 
 UPDATES = [
+    {"v": "1.0.69", "date": "2026-12-12", "title": "A browser extension wallet, one-click Tor, sounds, CUDA for GTX 10 cards and an SDK for exchanges",
+     "tags": ["Wallet", "Extension", "Privacy", "Mining", "Exchange", "Website"],
+     "items": [
+         "No change to the rules of the chain: nodes and miners on older versions keep working with this one. Coins, wallets and offers carry over.",
+         ("Added", "The Genoryn Krypton browser extension for Chrome, Brave and Edge: several wallets, private send and receive, history, contacts, payment proofs, vaults and the exchange with Quick Swap, in a popup or a full tab. It checks the chain as the light wallet does and locks itself after the time you choose. It does not mine, run a node or include Talks; for every feature, install the desktop wallet. It is installed from the release's zip file; a Chrome Web Store listing comes later."),
+         ("Added", "Privacy Center: Tor with one click and no proxy to type in. Fully private turns the wallet's own node off so every connection goes through Tor; Private with my node keeps the node running while the wallet's connections use Tor. On Windows the wallet starts the official Tor that comes with its installer."),
+         ("Fixed", "Closing the wallet right after a payment no longer leaves its change shown as on its way until the payment expires: the wallet keeps the signed transaction, sends it again if the network does not have it, and frees its coins once it has expired."),
+         ("Added", "Sounds for a payment received or sent, a swap done, a block found, a vault unlocked and errors, each of which can be turned off. Talks can be turned off entirely, with its own switches for the chat sound and notifications, and unread messages are counted on the menu."),
+         ("Added", "A News page in the wallet, charts and a timeline on the Vaults page, a compact Bitcoin balance card and an Exchanges section in the Developer Center."),
+         ("Added", "Mining: a second CUDA kernel for NVIDIA cards of compute capability 6.0 to 7.4, so GTX 10 series cards can mine with CUDA. It is new and not yet tested on a real GTX 10 card; reports are welcome. The CUDA kernel also reads memory with 8 threads per hash now: an RTX 5090 measured 125 MH/s against 58 MH/s with the previous kernel in the same test."),
+         ("Added", "The Exchange SDK (exchange-sdk in the repository) for exchanges and services: deposits through their own node, withdrawals and payment-proof checks, with privacy unchanged and nothing added to the chain. It still needs an independent review before production use."),
+         ("Added", "genoryn.io: an Exchanges page, a lookup for transactions and payment proofs on the home page, the extension on the Download page, a readable updates feed and new guides in every language. The network map now says the miner count is an estimate from the hashrate."),
+     ]},
     {"v": "1.0.68", "date": "2026-12-11", "title": "Refunds with proofs, contacts, a Privacy Center and an exchange price that follows the real offers",
      "tags": ["Wallet", "Swap", "Security", "Talks", "Website"],
      "items": [
@@ -647,17 +660,33 @@ def markdown():
     return "\n".join(out)
 
 
+XHTML = 'xmlns="http://www.w3.org/1999/xhtml"'
+
+
 def atom():
-    """An Atom feed of the updates."""
+    """An Atom feed of the updates. A browser shows it as a page: through updates.xsl where
+    the browser still has XSLT, otherwise through updates.css (Chrome dropped XSLT in 158)."""
     def entry(u):
         url = f"{SITE}/updates#{_anchor(u)}"
         title = (f"Genoryn Krypton {u['v']}: " if "v" in u else "") + u["title"]
-        body = "<ul>" + "".join(f"<li>{_inline(_text(i))}</li>" for i in u["items"]) + "</ul>"
+        links = f'<a href="{url}">Read on genoryn.io</a>' + (
+            f' · <a href="{RELEASES}{u["v"]}">Release notes and downloads</a>' if "v" in u else "")
+        body = ("<ul>" + "".join(f"<li>{_inline(_text(i))}</li>" for i in u["items"]) + "</ul>"
+                f'<p class="links">{links}</p>')
         return (f"<entry><title>{_html.escape(title)}</title><link href=\"{url}\"/><id>{url}</id>"
-                f"<updated>{u['date']}T00:00:00Z</updated><content type=\"html\">{_html.escape(body)}</content></entry>")
-    return ('<?xml version="1.0" encoding="utf-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom">'
-            f"<title>Genoryn Krypton updates</title><link href=\"{SITE}/updates\"/>"
-            f"<link rel=\"self\" href=\"{SITE}/updates.xml\"/><id>{SITE}/updates</id>"
+                f"<updated>{u['date']}T00:00:00Z</updated>"
+                f"<content type=\"xhtml\"><div {XHTML}>{body}</div></content></entry>")
+    return ('<?xml version="1.0" encoding="utf-8"?>\n'
+            '<?xml-stylesheet type="text/xsl" href="/updates.xsl"?>\n'
+            '<?xml-stylesheet type="text/css" href="/updates.css"?>\n'
+            '<feed xmlns="http://www.w3.org/2005/Atom">'
+            f"<title>Genoryn Krypton updates</title>"
+            f"<subtitle type=\"xhtml\"><div {XHTML}>Every release and change since the mainnet launch, newest first. "
+            f"This is a feed: paste its address into a feed reader to follow it, or read the updates on "
+            f"<a href=\"{SITE}/updates\">genoryn.io/updates</a>.</div></subtitle>"
+            f"<link href=\"{SITE}/updates\"/>"
+            f"<link rel=\"self\" type=\"application/atom+xml\" href=\"{SITE}/updates.xml\"/><id>{SITE}/updates</id>"
+            f"<icon>{SITE}/assets/icon-192.png</icon>"
             f"<updated>{UPDATES[0]['date']}T00:00:00Z</updated><author><name>Zarazi Sokani</name></author>"
             + "".join(entry(u) for u in UPDATES) + "</feed>\n")
 

@@ -48,7 +48,7 @@
  "f608900d3e": "Qualquer nó pode atendê-las pela API. Elas verificam o que recebem.",
  "d308f46745": "Tor, I2P",
  "d2de696c6d": "Não integrado",
- "b1e101d394": "O nó não abre serviços onion nem usa proxy por conta própria.",
+ "cf6a94c271": "O nó não abre serviços onion nem usa proxy sozinho. A partir da 1.0.69, as conexões próprias da carteira de desktop podem passar pelo Tor com um clique (Central de Privacidade); as do nó continuam não passando.",
  "35bba8dbed": "Nós podados",
  "a9549d7d06": "Ainda não",
  "b69c3c147f": "Todo nó guarda todos os blocos.",

@@ -1,7 +1,8 @@
 # Genoryn Krypton (GNR) on Hive OS
 
 A Hive OS custom miner package for `krypton-miner`, the official Genoryn Krypton miner
-(KryptoHash v1 on NVIDIA through CUDA, AMD and Intel through OpenCL, or the CPU).
+(KryptoHash v1 on NVIDIA through CUDA from the GTX 10 series on, AMD and Intel through OpenCL,
+or the CPU).
 
 **No external pools. No pool fees. Every miner is rewarded directly by the blockchain in
 proportion to their valid shares.** You mine through a Genoryn node: your own, or the public
@@ -12,6 +13,7 @@ hours) by the chain itself. See [docs/mining](../../docs/mining/for-miners.md).
 
 - A GNR address from the Genoryn Krypton wallet: the **short address** (`gnrs1...`, about 57 characters) from the wallet's Receive panel, or the full `gnr1...` address. **Never** a recovery phrase, a password or a key: mining needs none of them, and nobody will ever ask for them.
 - A GPU with at least 4 GB of memory (the dataset is 2 GiB and grows by 4 MiB every 16,384 blocks), or a CPU.
+- For CUDA, an NVIDIA card of compute capability 6.0 or newer (the GTX 10 series and newer). GTX 10 support is new in 1.0.69 and not yet tested on a real GTX 10 card. Older NVIDIA cards: `--backend opencl`.
 - A Hive OS image based on Ubuntu 20.04 or later.
 
 ## Flight Sheet
@@ -100,6 +102,7 @@ krypton-release verify release-key.pub SHA256SUMS SHA256SUMS.sig
 | `does not match its checksum` | The package is damaged: reinstall it from the official release |
 | `another Genoryn miner is already running` | Stop the other miner first |
 | `no usable NVIDIA GPU found` | Check the driver (`nvidia-smi`), or use `--backend opencl` / `cpu` |
+| `too old for the CUDA kernel` | The card is older than the GTX 10 series: use `--backend opencl` |
 
 Package sources and tests: [`integrations/hiveos`](.) in
 [genoryn/genoryn](https://github.com/genoryn/genoryn). Run the tests with

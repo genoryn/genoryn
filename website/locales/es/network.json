@@ -48,7 +48,7 @@
  "f608900d3e": "Cualquier nodo puede atenderlas a través de su API. Verifican lo que se les dice.",
  "d308f46745": "Tor, I2P",
  "d2de696c6d": "No integrado",
- "b1e101d394": "El nodo no abre servicios onion ni usa un proxy por sí mismo.",
+ "cf6a94c271": "El nodo no abre servicios onion ni usa un proxy por sí mismo. Desde 1.0.69, las conexiones propias de la billetera de escritorio pueden pasar por Tor con un clic (Centro de privacidad); las del nodo siguen sin hacerlo.",
  "35bba8dbed": "Nodos podados",
  "a9549d7d06": "Todavía no",
  "b69c3c147f": "Cada nodo guarda todos los bloques.",

@@ -2,7 +2,9 @@
 //!
 //! Clients are told apart by IP (IPv6 by /64). Requests that reach the node from a reverse
 //! proxy on this machine carry the real client in `X-Real-IP`; local requests without it
-//! (this computer's wallet and miner) are not limited.
+//! (this computer's wallet and miner) are not limited, except those of a browser extension
+//! (an `Origin` of `chrome-extension://<id>`): any extension installed in this computer's
+//! browser can send those, so each extension has a budget of its own.
 //!
 //! Besides each client's budget, the network it belongs to (IPv4 by /24, IPv6 by /48) has
 //! a larger one, so a block of addresses counts as a few clients, not thousands. A full
@@ -129,6 +131,9 @@ pub struct Guard {
     inflight: Semaphore,
     /// Requests each client has in flight.
     busy: Mutex<HashMap<IpAddr, u32>>,
+    /// Browser extensions on this computer: their budgets and requests in flight, by id.
+    ext: Mutex<HashMap<(String, Class), Bucket>>,
+    ext_busy: Mutex<HashMap<String, u32>>,
     /// Open WebSocket subscriptions, in all and per client.
     pub ws: Arc<Semaphore>,
     ws_each: Mutex<HashMap<IpAddr, u32>>,
@@ -141,6 +146,12 @@ const MAX_WEBSOCKETS_EACH: u32 = 4;
 const MAX_CLIENTS: usize = 100_000;
 /// A network's budget is this many clients' worth.
 const NETWORK_SHARE: f64 = 8.0;
+/// A browser extension's budget on this computer's node is this many clients' worth: the
+/// wallet engine syncs a few wallets from genesis (20 requests of 50 compact blocks a
+/// round, its pending transactions, the tip's proofs, every 5 seconds) well within it.
+const EXTENSION_SHARE: f64 = 8.0;
+/// Extensions with a budget at once; one more waits until a budget has refilled.
+const MAX_EXTENSIONS: usize = 64;
 
 impl Default for Guard {
     fn default() -> Self {
@@ -148,6 +159,8 @@ impl Default for Guard {
             buckets: Mutex::new(Buckets::default()),
             inflight: Semaphore::new(MAX_INFLIGHT),
             busy: Mutex::new(HashMap::new()),
+            ext: Mutex::new(HashMap::new()),
+            ext_busy: Mutex::new(HashMap::new()),
             ws: Arc::new(Semaphore::new(MAX_WEBSOCKETS)),
             ws_each: Mutex::new(HashMap::new()),
         }
@@ -250,6 +263,46 @@ impl Guard {
         ok
     }
 
+    /// Takes one request from browser extension `id`'s budget for `class`.
+    pub fn allow_extension(&self, id: &str, class: Class) -> bool {
+        let (per_min, burst) = class.budget();
+        let (rate, cap) = (per_min * EXTENSION_SHARE, burst * EXTENSION_SHARE);
+        let now = Instant::now();
+        let mut m = self.ext.lock();
+        let key = (id.to_string(), class);
+        if !m.contains_key(&key) && m.len() >= MAX_EXTENSIONS * 10 {
+            m.retain(|_, x| now.duration_since(x.at).as_secs() < 120);
+            if m.len() >= MAX_EXTENSIONS * 10 {
+                return false;
+            }
+        }
+        let e = m.entry(key).or_insert(Bucket {
+            tokens: cap,
+            at: now,
+        });
+        e.tokens = (e.tokens + now.duration_since(e.at).as_secs_f64() * rate / 60.0).min(cap);
+        e.at = now;
+        if e.tokens < 1.0 {
+            return false;
+        }
+        e.tokens -= 1.0;
+        true
+    }
+
+    /// One more request in flight for extension `id`, unless it has its share already.
+    fn start_extension(self: &Arc<Self>, id: &str) -> Option<ExtBusy> {
+        let mut m = self.ext_busy.lock();
+        let n = m.entry(id.to_string()).or_insert(0);
+        if *n >= MAX_INFLIGHT_EACH {
+            return None;
+        }
+        *n += 1;
+        Some(ExtBusy {
+            g: self.clone(),
+            id: id.to_string(),
+        })
+    }
+
     /// One more request in flight for `ip`, unless it has its share already.
     fn start(self: &Arc<Self>, ip: IpAddr) -> Option<Busy> {
         let mut m = self.busy.lock();
@@ -317,6 +370,24 @@ impl Drop for Busy {
     }
 }
 
+/// An extension's request in flight.
+struct ExtBusy {
+    g: Arc<Guard>,
+    id: String,
+}
+
+impl Drop for ExtBusy {
+    fn drop(&mut self) {
+        let mut m = self.g.ext_busy.lock();
+        if let Some(n) = m.get_mut(&self.id) {
+            *n -= 1;
+            if *n == 0 {
+                m.remove(&self.id);
+            }
+        }
+    }
+}
+
 fn busy(m: &str) -> Response {
     (
         StatusCode::TOO_MANY_REQUESTS,
@@ -333,6 +404,23 @@ pub async fn limit(
     next: Next,
 ) -> Response {
     let Some(ip) = client(peer, req.headers()) else {
+        let id = req
+            .headers()
+            .get(axum::http::header::ORIGIN)
+            .and_then(|o| crate::rpc::extension_id(o.as_bytes()))
+            .map(str::to_string);
+        let Some(id) = id else {
+            return next.run(req).await;
+        };
+        if !g.allow_extension(&id, Class::of(req.method(), req.uri().path())) {
+            return busy("too many requests from this browser extension; slow down");
+        }
+        let Some(_mine) = g.start_extension(&id) else {
+            return busy("too many requests at once from this browser extension; slow down");
+        };
+        let Ok(_permit) = g.inflight.try_acquire() else {
+            return busy("the node is busy; try again shortly");
+        };
         return next.run(req).await;
     };
     let class = Class::of(req.method(), req.uri().path());
@@ -498,6 +586,33 @@ mod tests {
             !g.allow("203.0.113.200".parse().unwrap(), Class::Read),
             "a new one waits"
         );
+    }
+
+    #[test]
+    fn each_browser_extension_has_a_budget_of_its_own() {
+        let g = Arc::new(Guard::default());
+        let (a, b) = (
+            "abcdefghijklmnopabcdefghijklmnop",
+            "ponmlkjihgfedcbaponmlkjihgfedcba",
+        );
+        let mut n = 0;
+        while g.allow_extension(a, Class::Address) {
+            n += 1;
+        }
+        assert_eq!(n, 40, "eight clients' worth of the Address burst");
+        assert!(g.allow_extension(a, Class::Read), "per class");
+        assert!(g.allow_extension(b, Class::Address), "per extension");
+        let (rate, burst) = Class::Scan.budget();
+        assert!(
+            rate * EXTENSION_SHARE >= 12.0 * 70.0 * 3.0 && burst * EXTENSION_SHARE >= 210.0,
+            "three wallets syncing, 70 heavy reads a round, a round every 5 s"
+        );
+        let held: Vec<_> = (0..MAX_INFLIGHT_EACH)
+            .map(|_| g.start_extension(a).unwrap())
+            .collect();
+        assert!(g.start_extension(a).is_none() && g.start_extension(b).is_some());
+        drop(held);
+        assert!(g.ext_busy.lock().is_empty());
     }
 
     #[test]

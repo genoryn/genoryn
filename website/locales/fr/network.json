@@ -48,7 +48,7 @@
  "f608900d3e": "N'importe quel nœud peut les servir via son API. Ils vérifient ce qu'on leur dit.",
  "d308f46745": "Tor, I2P",
  "d2de696c6d": "Non intégré",
- "b1e101d394": "Le nœud n'ouvre pas de services onion et n'utilise pas de proxy de lui-même.",
+ "cf6a94c271": "Le nœud n'ouvre pas de services onion et n'utilise pas de proxy de lui-même. À partir de la 1.0.69, les propres connexions du portefeuille de bureau peuvent passer par Tor en un clic (Centre de confidentialité) ; celles du nœud, toujours pas.",
  "35bba8dbed": "Nœuds élagués",
  "a9549d7d06": "Pas encore",
  "b69c3c147f": "Chaque nœud conserve tous les blocs.",

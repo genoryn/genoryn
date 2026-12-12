@@ -83,7 +83,7 @@
 ## Start mining in three steps
 
 1. **Download** the wallet for [Windows or Linux](https://github.com/genoryn/genoryn/releases/latest) and create a wallet (write down its 24 words).
-2. Open the **Mining** tab and choose your GPU (NVIDIA with CUDA, AMD or Intel with OpenCL) or your CPU.
+2. Open the **Mining** tab and choose your GPU (NVIDIA with CUDA from the GTX 10 series on, AMD or Intel with OpenCL) or your CPU.
 3. Press **Start mining**. There is no pool, no account and no configuration file: every block pays all miners by their share of the work, and rewards arrive every 360 blocks (about six hours).
 
 Live numbers: [network and hashrate](https://genoryn.io/explorer) · [mining guide and calculator](https://genoryn.io/mining) · [exchange and price history](https://genoryn.io/exchange).
@@ -472,11 +472,23 @@ so even light clients check proofs of work. Details: [docs/spec/kryptohash.md](d
 
 | Device | Hashrate (measured) |
 |---|---|
-| NVIDIA RTX 5090 (CUDA) | **74–83 MH/s** |
-| NVIDIA RTX 4070 SUPER (CUDA, community report) | **~18.5 MH/s** |
+| NVIDIA RTX 5090 (CUDA, 1.0.69) | **125 MH/s** (124–126) |
+| NVIDIA RTX 4070 SUPER (CUDA 1.0.68, community report) | **~18.5 MH/s** |
 | Intel Core Ultra 9 285K, 24 threads | **1.37 MH/s** |
 | 16-thread desktop CPU (community report) | ~1.35 MH/s |
 | AMD integrated GPU gfx1036 (OpenCL) | ~0.84 MH/s |
+
+NVIDIA cards mine with CUDA from compute capability 6.0 (the GTX 10 series) and newer: the
+miner picks one of two CUDA kernels by the card's compute capability, one for 6.0 to 7.4 and
+one for 7.5 and newer. GTX 10 support is new in 1.0.69 and not yet tested on a real GTX 10
+card. Older NVIDIA cards can mine with OpenCL (`--backend opencl`).
+
+Since 1.0.69 the CUDA kernel lets 8 threads read each 128-byte pair together (one coalesced
+memory access instead of 8 scattered ones). Measured on an RTX 5090 with the mainnet dataset of
+epoch 3 (2 GiB + 12 MiB), median of five one-minute runs: 125 MH/s, against 58 MH/s for the
+kernel of 1.0.68 in the same test, about 57% of the card's memory bandwidth. The miner checks
+the new kernel against the processor when it starts and falls back to the old one if they
+differ; `KRYPTON_CUDA_LANES=1` selects the old kernel, `4` a 4-thread variant.
 
 ```sh
 krypton-miner --list-devices          # tests every GPU: "usable" or "NOT usable: <reason>"

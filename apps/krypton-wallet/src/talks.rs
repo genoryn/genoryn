@@ -142,6 +142,43 @@ async fn answer(mut r: reqwest::Response) -> (StatusCode, Value) {
     (status, serde_json::from_slice(&body).unwrap_or(Value::Null))
 }
 
+/// The answer to anything that would ask Talks while Talks is turned off in Settings.
+fn off(app: &App) -> Option<Response> {
+    app.settings.lock().talks_off.then(|| {
+        (
+            StatusCode::FORBIDDEN,
+            Json(json!({"error": "Talks is turned off in Settings.", "off": true})),
+        )
+            .into_response()
+    })
+}
+
+#[derive(Deserialize)]
+pub struct EnabledReq {
+    on: bool,
+}
+
+/// `POST /api/talks/enabled {"on": bool}`: turns Talks on or off. Off, the wallet asks Talks
+/// for nothing (the chat, pictures, a sign-in) and a sign-in that waits for its code ends;
+/// the link stays, for when Talks is turned on again.
+pub async fn set_enabled(
+    axum::extract::State(app): S,
+    h: HeaderMap,
+    Json(b): Json<EnabledReq>,
+) -> Response {
+    if let Err(x) = check(&app, &h) {
+        return x;
+    }
+    app.settings.lock().talks_off = !b.on;
+    if !b.on {
+        *PENDING.lock() = None;
+    }
+    if let Err(e) = app.save_settings() {
+        return err(e);
+    }
+    Json(json!({"ok": true, "on": b.on})).into_response()
+}
+
 fn unreachable() -> Response {
     (
         StatusCode::BAD_GATEWAY,
@@ -171,6 +208,9 @@ pub async fn state(axum::extract::State(app): S, h: HeaderMap) -> Response {
 /// The newest messages of the live chat, as plain data.
 pub async fn feed(axum::extract::State(app): S, h: HeaderMap) -> Response {
     if let Err(x) = check(&app, &h) {
+        return x;
+    }
+    if let Some(x) = off(&app) {
         return x;
     }
     let Ok(r) = client()
@@ -535,6 +575,9 @@ pub async fn avatar(
     if let Err(x) = check(&app, &h) {
         return x;
     }
+    if let Some(x) = off(&app) {
+        return x;
+    }
     let Some(path) = avatar_path(&Value::String(q.p)) else {
         return StatusCode::NOT_FOUND.into_response();
     };
@@ -605,6 +648,9 @@ pub async fn start(axum::extract::State(app): S, h: HeaderMap) -> Response {
     if let Err(x) = check(&app, &h) {
         return x;
     }
+    if let Some(x) = off(&app) {
+        return x;
+    }
     let Ok(r) = client()
         .post(format!("{}/api/link/start", base()))
         .json(&json!({}))
@@ -656,6 +702,9 @@ pub async fn reopen(axum::extract::State(app): S, h: HeaderMap) -> Response {
     if let Err(x) = check(&app, &h) {
         return x;
     }
+    if let Some(x) = off(&app) {
+        return x;
+    }
     let waiting = PENDING
         .lock()
         .as_ref()
@@ -672,6 +721,9 @@ pub async fn reopen(axum::extract::State(app): S, h: HeaderMap) -> Response {
 /// Whether the code was confirmed on the site; when it was, the wallet is linked.
 pub async fn poll(axum::extract::State(app): S, h: HeaderMap) -> Response {
     if let Err(x) = check(&app, &h) {
+        return x;
+    }
+    if let Some(x) = off(&app) {
         return x;
     }
     let Some((code, poll)) = PENDING
@@ -723,6 +775,9 @@ pub struct SendReq {
 /// member's shorter limit) and its answer is shown as it is.
 pub async fn send(axum::extract::State(app): S, h: HeaderMap, Json(b): Json<SendReq>) -> Response {
     if let Err(x) = check(&app, &h) {
+        return x;
+    }
+    if let Some(x) = off(&app) {
         return x;
     }
     let Some(l) = load(&app) else {

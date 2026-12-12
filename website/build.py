@@ -32,7 +32,10 @@ DOWNLOADS = {
     "win-zip": "genoryn-krypton-{v}-windows-x64-portable.zip",
     "deb": "genoryn-krypton_{v}_amd64.deb",
     "tgz": "genoryn-krypton-{v}-linux-x64.tar.gz",
+    "ext": "genoryn-extension-{v}.zip",
 }
+# Releases before the browser extension do not have its zip.
+SINCE = {"ext": seo.EXTENSION_SINCE}
 KEY = ROOT.parent / "docs" / "release-key.pub"
 _SUMS = {}
 # Pages that moved: the old address keeps working. The server answers it with a permanent
@@ -99,7 +102,7 @@ def release_sums():
         m = re.fullmatch(r"([0-9a-f]{64})  (\S+)", line.strip())
         if m:
             out[m.group(2)] = m.group(1)
-    want = [f.format(v=seo.VERSION) for f in DOWNLOADS.values()]
+    want = [f.format(v=seo.VERSION) for k, f in DOWNLOADS.items() if seo.released(SINCE.get(k, (0,)))]
     if not all(f in out for f in want):
         raise SystemExit(f"SHA256SUMS of {seo.VERSION} does not list every download: {', '.join(f for f in want if f not in out)}")
     print(f"download hashes: {len(want)} files of {seo.VERSION}, signature checked")
@@ -161,10 +164,15 @@ def assemble(page, key, lang, langs, head, nav, foot):
     # Questions and answers come from seo.py, so the page and its JSON-LD never differ.
     html = html.replace("<!--FAQ:all-->", seo.faq_page_html())
     html = html.replace("<!--FAQ:quantum-->", seo.faq_html(seo.QUANTUM_FAQ))
+    for k, pairs in seo.PAGE_FAQ.items():
+        html = html.replace(f"<!--FAQ:{k}-->", seo.faq_html(pairs))
+    html = html.replace("<!--ARTICLES-->", seo.articles_html())
     # Every update since the launch comes from updates.py: the page, the home page's
     # line about the latest one, the feed and the repository's CHANGELOG.md.
     html = html.replace("<!--UPDATES-->", updates.page_html())
     html = html.replace("<!--LATEST_UPDATE-->", updates.latest_html())
+    if not seo.released(seo.EXTENSION_SINCE):
+        html = re.sub(r"<!--EXT-->.*?<!--/EXT-->", "", html, flags=re.S)
     html = sums_html(html).replace("<!--KEYFP-->", key_fingerprint())
     # Guides name the files of the current release.
     return html.replace("<!--VERSION-->", seo.VERSION)
@@ -248,7 +256,7 @@ def main():
             html = html.replace('data-base="/assets/"', f'data-base="/assets/" data-v="{ver}"')
             name = out_name(seo.PAGES[key]["path"]) if key else page.name
             out = DIST / (name if lang == "en" else f"{lang}/{name}")
-            out.parent.mkdir(exist_ok=True)
+            out.parent.mkdir(parents=True, exist_ok=True)
             out.write_text(html, encoding="utf-8")
     for old, new in MOVED.items():
         for lang in langs:
@@ -276,6 +284,8 @@ def main():
     shutil.copy(ROOT / "llms.txt", DIST / "llms.txt")
     (DIST / "llms-full.txt").write_text(llms_full(), encoding="utf-8")
     (DIST / "updates.xml").write_text(updates.atom(), encoding="utf-8")
+    for f in ["updates.xsl", "updates.css"]:
+        shutil.copy(ROOT / f, DIST / f)
     changelog = ROOT.parent / "CHANGELOG.md"
     text = updates.markdown().encode("utf-8")
     if not changelog.exists() or changelog.read_bytes() != text:

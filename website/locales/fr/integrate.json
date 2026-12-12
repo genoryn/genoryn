@@ -63,7 +63,7 @@
  "999c064cf5": "Tous les fichiers du logo (ZIP)",
  "11c53babb5": "Lister le GNR",
  "f651e72759": "<0>Aucune plateforme d'échange ne liste encore le GNR.</0> Le GNR se mine, ou s'échange contre des bitcoins de portefeuille à portefeuille sur le <1>Change</1>, dont le prix du marché provient des échanges atomiques terminés.",
- "d16861565d": "<0>Chacun peut l'intégrer.</0> Il n'y a ni frais de listing, ni accord à signer, ni personne à qui demander. Quiconque propose d'« organiser un listing » contre de l'argent ne parle pas au nom du projet.",
+ "b004d8dcc9": "<0>N'importe qui peut l'intégrer.</0> Il n'y a ni frais de cotation, ni accord à signer, ni personne à qui demander. Quiconque propose d'« organiser une cotation » contre de l'argent ne parle pas au nom du projet. <1>Le GNR peut-il être coté sur des plateformes d'échange ?</1> répond à la question pour chaque plateforme, avec l'Exchange SDK.",
  "e7658f9976": "<0>Une chaîne, un GNR.</0> Le vrai GNR a des adresses <1/> ou <2/> et provient de la <3>page de téléchargement officielle</3>. Les jetons nommés Genoryn ou GNR sur d'autres chaînes ne sont pas du GNR : <4>le GNR n'existe que sur sa propre chaîne</4>.",
  "aa8d4157aa": "<0>Les questions</0> vont sur <1>Obtenir de l'aide</1> ; les problèmes du logiciel sur le <2>suivi des tickets</2>.",
  "76c283b4f8": "Comment intégrer Genoryn Krypton (GNR) : les caractéristiques de la pièce, l'exploitation d'un nœud, l'acceptation de dépôts avec des preuves de paiement, les confirmations, les retraits, l'API du nœud et les fichiers officiels du logo.",

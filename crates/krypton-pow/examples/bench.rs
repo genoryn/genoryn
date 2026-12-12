@@ -2,7 +2,7 @@
 //! `cargo run --release -p krypton-pow --example bench --features cuda -- [cpu THREADS] [gpu]`
 
 use krypton_pow::cpu::{self, Job};
-use krypton_pow::{Cache, Dataset, PowParams, header_words, target_from_difficulty};
+use krypton_pow::{Cache, Dataset, PowParams, header_words};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::{Duration, Instant};
@@ -57,7 +57,7 @@ fn main() {
         println!("gpu {} dataset: {:?}", m.info.name, t.elapsed());
         let job = Job {
             header: hdr,
-            target: target_from_difficulty(u128::MAX),
+            target: krypton_pow::target_from_difficulty(u128::MAX),
             start_nonce: 0,
         };
         let batch = 1u32 << 24;

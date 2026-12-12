@@ -29,6 +29,7 @@ nobody from the project will ever ask for them.
 ## Hardware
 
 - **NVIDIA** GPUs through CUDA, **AMD and Intel** GPUs through OpenCL, or the **CPU**.
+- CUDA needs compute capability 6.0 or newer: the GTX 10 series and newer. GTX 10 support is new in 1.0.69 and not yet tested on a real GTX 10 card. Older NVIDIA cards can mine with OpenCL.
 - KryptoHash keeps a 2 GiB dataset in memory (it grows by 4 MiB every 16,384 blocks), so a GPU needs more than 2 GiB free.
 - Speed depends mostly on memory bandwidth. See the [README's mining section](../../README.md#mining) for measured hashrates people reported.
 

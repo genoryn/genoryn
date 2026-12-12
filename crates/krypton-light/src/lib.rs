@@ -17,6 +17,75 @@
 #[cfg(feature = "client")]
 pub mod client;
 
+/// A node's explicit refusal of a submitted transaction: it answered that it will not take
+/// it. Any other failure of a submission (a timeout, a dropped connection, an answer that
+/// cannot be read) leaves open whether the node took the transaction and relayed it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Refused(pub String);
+
+impl std::fmt::Display for Refused {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "transaction rejected: {}", self.0)
+    }
+}
+
+impl std::error::Error for Refused {}
+
+/// Whether a submission failed because the node refused the transaction ([`Refused`]).
+pub fn refused(e: &anyhow::Error) -> bool {
+    e.downcast_ref::<Refused>().is_some()
+}
+
+/// The outcome of submitting one transaction to several nodes: taken if one node took it;
+/// refused only if every node refused it (or there was none to send it to); otherwise the
+/// first failure that leaves open whether a node took it. (A list, not an iterator: every
+/// node is sent the transaction, whatever the first one answers.)
+pub fn submit_outcome(
+    results: Vec<anyhow::Result<krypton_core::Hash32>>,
+) -> anyhow::Result<krypton_core::Hash32> {
+    let (mut refusal, mut unknown) = (None, None);
+    for r in results {
+        match r {
+            Ok(id) => return Ok(id),
+            Err(e) if refused(&e) => {
+                refusal.get_or_insert(e);
+            }
+            Err(e) => {
+                unknown.get_or_insert(e);
+            }
+        }
+    }
+    Err(unknown
+        .or(refusal)
+        .unwrap_or_else(|| Refused("no node to send it to".into()).into()))
+}
+
+/// The time for the light client's checks. WebAssembly in a browser has no system clock:
+/// there the embedding sets it with [`clock::set`], and until it does the time is 0, so
+/// every check that compares with it fails closed. Everywhere else it is the system clock.
+pub mod clock {
+    #[cfg(target_arch = "wasm32")]
+    static NOW: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+    /// Unix seconds.
+    pub fn now() -> u64 {
+        #[cfg(target_arch = "wasm32")]
+        {
+            NOW.load(std::sync::atomic::Ordering::Relaxed)
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            krypton_core::now()
+        }
+    }
+
+    /// Sets the time on WebAssembly; does nothing where the system clock is used.
+    pub fn set(_secs: u64) {
+        #[cfg(target_arch = "wasm32")]
+        NOW.store(_secs, std::sync::atomic::Ordering::Relaxed);
+    }
+}
+
 use anyhow::{Result, bail, ensure};
 use krypton_core::codec::{Reader, Writer};
 use krypton_core::mmr::{self, MmrNode, MmrProof};
@@ -373,7 +442,7 @@ pub fn verify_flyclient(
     );
     // No header from the future: a chain whose clock runs ahead could lower its own
     // difficulty quickly (two hours of tolerance for this computer's clock).
-    let latest = krypton_core::now() + krypton_core::params::MAX_FUTURE_DRIFT + CLOCK_SKEW_SECS;
+    let latest = clock::now() + krypton_core::params::MAX_FUTURE_DRIFT + CLOCK_SKEW_SECS;
     ensure!(
         p.recent
             .iter()

@@ -64,18 +64,20 @@
           <span class="nm-show-tag"><svg class="ic" aria-hidden="true"><use href="#i-pulse"/></svg>Network map</span>
           <div class="nm-show-bar">
             <span class="nm-show-live"><span class="dot live ok"></span>Live</span>
-            <span class="nm-show-n"><b id="homeMapN">—</b><span id="homeMapT">computers and servers are powering the network right now · estimated from its hashrate</span></span>
+            <span class="nm-show-n"><b id="homeMapN">—</b><span id="homeMapT">strong miners, estimated from the hashrate</span></span>
             <span class="btn btn-primary">Open the network map</span>
           </div>
         </a>
         <div class="floaty f1 drift"><span class="muted">Block reward</span><b>5.00000000 GNR</b></div>
         <div class="floaty f2 drift slow"><span class="muted">Spend proof</span><b>zk-STARK · 92 KB</b></div>
       </div>
-      <form class="glass hero-search" action="/explorer" method="get" role="search" aria-label="Search the chain">
+      <form class="glass hero-search" id="lookup" role="search" aria-label="Look up a transaction or a payment proof">
         <svg class="hs-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
-        <input name="q" type="search" placeholder="Block, transaction or nullifier hash, address, or payment proof" aria-label="Block height, hash, transaction id, address or payment proof" autocomplete="off" spellcheck="false">
-        <button class="btn btn-primary" type="submit">Search</button>
+        <input id="lookupQ" type="search" placeholder="Look up a transaction or a payment proof" aria-label="Transaction id or payment proof (also a block or an address)" aria-describedby="lookupNote" autocomplete="off" spellcheck="false" maxlength="5000">
+        <button class="btn btn-primary" type="submit" disabled>Look up</button>
       </form>
+      <div class="lookup-out" id="lookupOut" aria-live="polite" hidden></div>
+      <p class="lookup-note" id="lookupNote">A payment proof (<code>gnrpay1…</code>) goes over an encrypted connection to the genoryn.io node, through its network provider, only to be checked, and it is not stored. For full privacy, check it in your own wallet instead.</p>
       <ul class="lp-facts" aria-label="Key facts">
         <li><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg><b>21,000,000</b><span>maximum supply</span></li>
         <li><svg class="ic" aria-hidden="true"><use href="#n-coin"/></svg><b>5 GNR</b><span>per block, halving</span></li>
@@ -218,7 +220,7 @@
         <article class="glass bx bx-6 reveal bx-wallet">
           <header class="bx-head"><span class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#n-wallet"/></svg></span><span class="bx-kicker">Wallet</span><a class="bx-go" href="/download">Download<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></header>
           <h3>One app: wallet, miner and optional full node.</h3>
-          <ul class="bx-tags"><li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Windows 10 and 11</li><li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Linux</li><li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Verified light sync</li><li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Signed updates</li></ul>
+          <ul class="bx-tags"><li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Windows 10 and 11</li><li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Linux</li><li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Verified light sync</li><li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>One-click Tor</li><li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Signed updates</li></ul>
           <img class="bx-shot" loading="lazy" src="/assets/shots/mining-720.webp" srcset="/assets/shots/mining-720.webp 720w, /assets/shots/mining-1440.webp 1440w" sizes="(max-width: 980px) 90vw, 640px" width="1440" height="923" alt="The Mining tab of the Genoryn Krypton wallet: hashrate, share of the network and expected earnings">
         </article>
 
@@ -269,7 +271,7 @@
         <article class="glass feature reveal"><div class="tile"><svg viewBox="0 0 24 24"><use href="#i-shield"/></svg></div><h3>Quantum-resistant end to end</h3><p>Spends are authorized by zk-STARK proofs over hashes, notes are encrypted with hybrid X25519 + ML-KEM-1024, peers talk over X25519 + ML-KEM-768. No elliptic-curve signature guards your coins.</p><a class="ft-go" href="/quantum">How it holds<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></article>
         <article class="glass feature reveal"><div class="tile"><svg viewBox="0 0 24 24"><use href="#i-eyeoff"/></svg></div><h3>Private by default</h3><p>Every transfer is shielded: sender, recipient and amount stay hidden. There is no transparent mode to fall back to, so privacy is the same for everyone.</p><a class="ft-go" href="/docs#privacy">Privacy model<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></article>
         <article class="glass feature reveal"><div class="tile"><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></div><h3>No full node required</h3><p>Light wallets check the chain with logarithmic MMR proofs and verify every block they read. Billions of blocks later it still takes seconds. Run a full node only if you want to.</p><a class="ft-go" href="/docs#light">Light clients<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></article>
-        <article class="glass feature reveal"><div class="tile"><svg viewBox="0 0 24 24"><use href="#n-mining"/></svg></div><h3>Mine on GPU or CPU</h3><p>KryptoHash is memory-bandwidth bound: an RTX 5090 does about 74 MH/s, a 24-core CPU about 1.4 MH/s. Use CUDA, OpenCL or plain CPU threads, with a usage cap.</p><a class="ft-go" href="/mining">Mining guide<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></article>
+        <article class="glass feature reveal"><div class="tile"><svg viewBox="0 0 24 24"><use href="#n-mining"/></svg></div><h3>Mine on GPU or CPU</h3><p>KryptoHash is memory-bandwidth bound: an RTX 5090 does about 125 MH/s (measured with 1.0.69), a 24-core CPU about 1.4 MH/s. Use CUDA, OpenCL or plain CPU threads, with a usage cap.</p><a class="ft-go" href="/mining">Mining guide<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></article>
         <article class="glass feature reveal"><div class="tile"><svg viewBox="0 0 24 24"><use href="#i-layers"/></svg></div><h3>Bitcoin-style issuance</h3><p>5 GNR per block, halving every 2,100,000 blocks, at most 21,000,000 GNR. The genesis issues nothing; there is no premine, no developer fund and no early bonus.</p><a class="ft-go" href="/docs#emission">Emission<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></article>
         <article class="glass feature reveal"><div class="tile"><svg viewBox="0 0 24 24"><use href="#n-github"/></svg></div><h3>Easy to integrate</h3><p>REST, JSON-RPC 2.0 and WebSocket APIs, a Rust SDK, C bindings and a TypeScript client. Exchanges and wallets get the same verified light protocol.</p><a class="ft-go" href="/docs#api">API reference<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></article>
       </div>
@@ -365,7 +367,7 @@
   <section class="block" aria-labelledby="faq-h">
     <div class="wrap lp-faq">
       <div class="section-head"><div class="pool" aria-hidden="true"></div><span class="eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg>FAQ</span><h2 id="faq-h" class="h2 glow">Questions, answered honestly.</h2>
-        <div class="row-btns"><a class="btn" href="/faq"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg>All questions and answers</a><a class="btn" href="/quantum"><svg class="ic" aria-hidden="true"><use href="#i-atom"/></svg>Quantum security</a><a class="btn" href="/about"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>What is Genoryn Krypton?</a></div>
+        <div class="row-btns"><a class="btn" href="/faq"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg>All questions and answers</a><a class="btn" href="/quantum"><svg class="ic" aria-hidden="true"><use href="#i-atom"/></svg>Quantum security</a><a class="btn" href="/about"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>What is Genoryn Krypton?</a><a class="btn" href="/articles"><svg class="ic" aria-hidden="true"><use href="#n-news"/></svg>Articles</a></div>
       </div>
       <div class="faq">
         <details class="glass"><summary>Is Genoryn Krypton really quantum-resistant?</summary><p>Spends rely on zk-STARKs (hash functions only), note encryption uses ML-KEM-1024 (FIPS 203) combined with X25519, peers use ML-KEM-768. Shor's algorithm breaks none of these; Grover's algorithm only halves hash security, and 256-bit hashes keep a 128-bit margin. All algorithms are versioned so they can be upgraded by soft fork. The code has not had an independent audit yet.</p></details>

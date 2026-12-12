@@ -189,6 +189,49 @@ fn printable(s: &str) -> String {
     s.chars().filter(|c| !c.is_control()).collect()
 }
 
+/// The exit code of `verify-payment` for a valid proof of a payment in a Krypton coin: it is
+/// no GNR payment, and a script that only looks at the code must not take it for one.
+const NOT_GNR_EXIT: i32 = 3;
+
+/// What `verify-payment` prints for a valid proof. A payment in a Krypton coin is never
+/// called a GNR payment and its amount is in the coin's units.
+fn payment_report(r: &krypton_wallet_core::proof::PaymentReport) -> String {
+    let mut out = Vec::new();
+    match &r.coin {
+        Some(c) => {
+            let id = c.to_hex();
+            out.push(format!(
+                "NOT A GNR PAYMENT: this proof is for a Krypton coin {}…{}",
+                &id[..8],
+                &id[id.len() - 4..]
+            ));
+            out.push(format!(
+                "amount         {} units of the coin, not GNR",
+                r.value
+            ));
+        }
+        None => {
+            out.push("VALID payment proof".to_string());
+            out.push(format!("amount         {} GNR", format_amount(r.value)));
+        }
+    }
+    out.push(format!("recipient      {}", r.recipient));
+    out.push(format!("memo           {}", printable(&r.memo)));
+    out.push(format!(
+        "transaction    {} (block {}, {} confirmations)",
+        r.txid, r.height, r.confirmations
+    ));
+    out.push(match (r.recipient_confirmed, r.recipient_verified) {
+        (Some(true), _) => "paid to        THIS wallet".to_string(),
+        (_, true) => "paid to        the address above (verified)".to_string(),
+        _ => "paid to        UNVERIFIED: the payment is real, but the recipient address above\n               \
+              is only a claim. The recipient can confirm it with their wallet, or publish\n               \
+              their address (`address --publish`) so anyone can check it."
+            .to_string(),
+    });
+    out.join("\n")
+}
+
 fn main() -> Result<()> {
     let cli = Cli::parse();
     let network = Network::parse(&cli.network).context("unknown network")?;
@@ -357,6 +400,11 @@ fn main() -> Result<()> {
                 }
             })?;
             println!("sent: {}", hex::encode(id));
+            if let Some(why) = w.unacknowledged(&id) {
+                eprintln!(
+                    "not confirmed by the network yet ({why}); the wallet keeps it and sends it again at its next sync. Do not send the payment again."
+                );
+            }
         }
         Cmd::Consolidate => {
             let mut w = Wallet::open(&path, &password("Wallet password: ")?)?;
@@ -393,22 +441,9 @@ fn main() -> Result<()> {
                 krypton_core::consensus::genesis_block(&params).hash(),
             );
             let r = krypton_wallet_core::proof::verify_for(&p, src, me.as_ref(), &pow)?;
-            println!("VALID payment proof");
-            println!("amount         {} GNR", format_amount(r.value));
-            println!("recipient      {}", r.recipient);
-            println!("memo           {}", printable(&r.memo));
-            println!(
-                "transaction    {} (block {}, {} confirmations)",
-                r.txid, r.height, r.confirmations
-            );
-            match (r.recipient_confirmed, r.recipient_verified) {
-                (Some(true), _) => println!("paid to        THIS wallet"),
-                (_, true) => println!("paid to        the address above (verified)"),
-                _ => println!(
-                    "paid to        UNVERIFIED: the payment is real, but the recipient address above\n               \
-                     is only a claim. The recipient can confirm it with their wallet, or publish\n               \
-                     their address (`address --publish`) so anyone can check it."
-                ),
+            println!("{}", payment_report(&r));
+            if r.coin.is_some() {
+                std::process::exit(NOT_GNR_EXIT);
             }
         }
         Cmd::Coin { cmd } => coin_cmd(cmd, &path, &clients)?,
@@ -503,18 +538,11 @@ impl ChainSource for Multi<'_> {
     fn tip_work(&self, tip: &krypton_core::BlockHeader) -> Result<Option<u128>> {
         ChainSource::tip_work(&self.0[0], tip)
     }
+    fn mempool_ids(&self) -> Result<Option<Vec<krypton_core::Hash32>>> {
+        ChainSource::mempool_ids(&self.0[0])
+    }
     fn submit(&self, tx: &krypton_core::Transaction) -> Result<krypton_core::Hash32> {
-        let mut last_err = None;
-        let mut ok = None;
-        for c in self.0 {
-            match ChainSource::submit(c, tx) {
-                Ok(id) => ok = Some(id),
-                Err(e) => last_err = Some(e),
-            }
-        }
-        ok.ok_or_else(|| {
-            last_err.unwrap_or_else(|| anyhow::anyhow!("no node accepted the transaction"))
-        })
+        krypton_light::submit_outcome(self.0.iter().map(|c| ChainSource::submit(c, tx)).collect())
     }
 }
 
@@ -773,4 +801,81 @@ fn coin_cmd(cmd: CoinCmd, path: &std::path::Path, clients: &[NodeClient]) -> Res
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use krypton_wallet_core::proof::PaymentReport;
+
+    fn report(coin: Option<krypton_assets::AssetId>) -> PaymentReport {
+        PaymentReport {
+            txid: "ab".repeat(32),
+            height: 120,
+            confirmations: 6,
+            value: 2_500_000_000,
+            coin,
+            memo: "coffee\u{1b}[2J".into(),
+            recipient: "gnr1short".into(),
+            recipient_confirmed: Some(true),
+            recipient_verified: true,
+            time: 0,
+            pending: false,
+        }
+    }
+
+    fn coin() -> krypton_assets::AssetId {
+        krypton_assets::AssetId {
+            a0: 0x0123_4567_89ab_cdef,
+            a1: 0x0fed_cba9_8765_4321,
+            pausable: false,
+        }
+    }
+
+    #[test]
+    fn a_gnr_payment_is_reported_in_gnr() {
+        let t = payment_report(&report(None));
+        assert!(t.starts_with("VALID payment proof\n"), "{t}");
+        assert!(t.contains("amount         25.00000000 GNR"), "{t}");
+        assert!(t.contains("paid to        THIS wallet"), "{t}");
+        assert!(!t.contains('\u{1b}'), "the memo cannot drive the terminal");
+    }
+
+    #[test]
+    fn a_coin_payment_is_never_reported_as_gnr() {
+        let c = coin();
+        let t = payment_report(&report(Some(c)));
+        let id = c.to_hex();
+        assert!(
+            t.starts_with(&format!(
+                "NOT A GNR PAYMENT: this proof is for a Krypton coin {}…{}\n",
+                &id[..8],
+                &id[id.len() - 4..]
+            )),
+            "{t}"
+        );
+        assert!(
+            t.contains("amount         2500000000 units of the coin, not GNR"),
+            "{t}"
+        );
+        assert!(!t.contains("VALID"), "{t}");
+        assert!(
+            !t.contains("25.00000000")
+                && !t
+                    .lines()
+                    .any(|l| l.ends_with(" GNR") && !l.ends_with("not GNR")),
+            "{t}"
+        );
+        assert_ne!(NOT_GNR_EXIT, 0);
+        assert_ne!(NOT_GNR_EXIT, 1, "errors exit with 1");
+    }
+
+    #[test]
+    fn the_wallets_verify_answer_names_the_coin() {
+        // /api/verify-proof and the node's /v1/verify-payment send the report as it serializes.
+        let v = serde_json::to_value(report(Some(coin()))).unwrap();
+        assert_eq!(v["coin"], coin().to_hex());
+        let gnr = serde_json::to_value(report(None)).unwrap();
+        assert!(gnr.get("coin").is_none(), "a GNR payment has no coin");
+    }
 }

@@ -85,6 +85,7 @@
  "d9aabc123a": "Can an existing coin simply upgrade later?",
  "610b54c1ef": "Signatures can be replaced if every holder moves their coins in time; coins that are lost or never moved stay exposed. Privacy cannot be repaired afterwards: transactions already recorded with elliptic-curve encryption stay decryptable.",
  "95134b2ffd": "More answers: <0>all questions</0> · <1>what Genoryn Krypton is</1> · <2>how to mine it</2> · <3>how to get it</3>.",
+ "a57110a4d7": "Longer reads: <0>What is a quantum-resistant cryptocurrency?</0> · <1>Post-quantum cryptography vs today's crypto</1> · <2>all articles</2>.",
  "057d9cd62c": "What a quantum computer breaks (elliptic curves) and what it does not (hashes, ML-KEM), what that means for Bitcoin and privacy coins, and how GNR is built against it.",
  "53fffa50b3": "Quantum-resistant cryptocurrency: what quantum computers break, and what they do not",
  "fa01acb4a9": "Which cryptography a quantum computer breaks (elliptic curves), which it does not (hashes, ML-KEM), what that means for Bitcoin and privacy coins, and how Genoryn Krypton is built against it.",

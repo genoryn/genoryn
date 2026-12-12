@@ -24,9 +24,9 @@ pub trait Device: Send {
     fn search_checked(&mut self, job: &Job, count: u32, cache: &Cache) -> Result<Option<u64>>;
 }
 
-/// Device `i` starts `i << RANGE_BITS` nonces after the round's start: about 10^12 nonces
-/// each, hours at any hashrate, while a round lasts until the next block or share.
-pub const RANGE_BITS: u32 = 40;
+/// Device `i` starts `i << RANGE_BITS` nonces after the round's start: about 1.8 * 10^13
+/// nonces each, a day at 200 MH/s, while a round lasts until the next block or share.
+pub const RANGE_BITS: u32 = 44;
 
 /// How often the node is asked whether its work has changed.
 const STALE_EVERY: Duration = Duration::from_secs(2);
@@ -324,10 +324,11 @@ impl Device for krypton_pow::cuda::CudaMiner {
 
     fn search_checked(&mut self, job: &Job, count: u32, cache: &Cache) -> Result<Option<u64>> {
         let _busy = crate::OnDevice::enter();
-        let s = self
-            .search_verified(job, count, cache)
-            .map_err(|e| anyhow!("{e}"))?;
-        Ok(s.map(|s| s.nonce))
+        let s = self.search_verified(job, count, cache);
+        if let Some(n) = self.take_switch() {
+            eprintln!("CUDA {} {}: {n}", self.info.ordinal, self.info.name);
+        }
+        Ok(s.map_err(|e| anyhow!("{e}"))?.map(|s| s.nonce))
     }
 }
 

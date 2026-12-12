@@ -367,8 +367,9 @@ fn snap(a: &App) -> Result<Snap> {
         .iter()
         .map(|b| (b.deposit.clone(), b.offer.clone()))
         .collect();
-    // The deposit numbers a wallet restored from its phrase looks through.
-    for d in lane_numbers(&st, 3) {
+    // The deposit numbers a wallet restored from its phrase looks through (the list only
+    // shows them, so the extension's are in it too).
+    for d in lane_numbers(&st, 3, true) {
         deposits
             .entry(deposit::address(seed, d, net).to_string())
             .or_default();
@@ -459,17 +460,27 @@ fn snap(a: &App) -> Result<Snap> {
     })
 }
 
+// Where the browser extension, restored from the same 24 words, numbers its buy offers'
+// deposits, in the same lanes.
+use krypton_swap::deposit::EXT_DEPOSITS;
+
 /// The deposit numbers to look through: this copy's own lane in full, then the first
 /// `per_lane` numbers of every lane (another copy of the wallet, or the file this one was
-/// restored in place of).
-fn lane_numbers(st: &State, per_lane: u32) -> Vec<u32> {
+/// restored in place of), and of the browser extension's lanes with `extension`.
+fn lane_numbers(st: &State, per_lane: u32, extension: bool) -> Vec<u32> {
     let own = st.lane.into_iter().flat_map(|l| {
         (0..st.deposits.saturating_add(3)).map(move |c| l + super::DEPOSIT_LANES * c)
     });
-    let all = (0..per_lane)
-        .flat_map(|c| (0..super::DEPOSIT_LANES).map(move |l| l + super::DEPOSIT_LANES * c));
+    let all = |base: u32| {
+        (0..per_lane).flat_map(move |c| {
+            (0..super::DEPOSIT_LANES).map(move |l| base + l + super::DEPOSIT_LANES * c)
+        })
+    };
     let mut seen = HashSet::new();
-    own.chain(all).filter(|d| seen.insert(*d)).collect()
+    own.chain(all(0))
+        .chain(all(EXT_DEPOSITS).filter(move |_| extension))
+        .filter(|d| seen.insert(*d))
+        .collect()
 }
 
 /// The Bitcoin server, asked with a budget, and transactions it showed in a block kept for
@@ -1284,9 +1295,11 @@ pub(super) fn whereabouts(a: &App) -> Value {
     }
 }
 
-/// The deposit numbers "Look and send back" looks through.
-pub(super) fn recover_numbers(st: &State, per_lane: u32) -> Vec<u32> {
-    lane_numbers(st, per_lane)
+/// The deposit numbers "Look and send back" looks through. The browser extension's only
+/// when asked (`extension`): this wallet has no record of the extension's offers, and one
+/// still open there needs its deposit.
+pub(super) fn recover_numbers(st: &State, per_lane: u32, extension: bool) -> Vec<u32> {
+    lane_numbers(st, per_lane, extension)
 }
 
 /// What "Look and send back" sent, so the list shows it too: the transaction, the deposit
@@ -1383,16 +1396,47 @@ mod tests {
             deposits: 4,
             ..Default::default()
         };
-        let n = lane_numbers(&st, 3);
+        let n = lane_numbers(&st, 3, true);
         for c in 0..7 {
             assert!(n.contains(&(5 + super::super::DEPOSIT_LANES * c)));
         }
         for l in 0..super::super::DEPOSIT_LANES {
-            assert!(n.contains(&l));
+            assert!(n.contains(&l) && n.contains(&(EXT_DEPOSITS + l)));
         }
         let mut d = n.clone();
         d.sort_unstable();
         d.dedup();
         assert_eq!(d.len(), n.len(), "no number twice");
+    }
+
+    /// "Look and send back" leaves the browser extension's deposits alone unless asked: an
+    /// offer still open there needs its deposit, and this wallet knows nothing of it.
+    #[test]
+    fn the_extensions_deposits_are_swept_only_when_asked() {
+        let extension_deposit =
+            |d: u32| (EXT_DEPOSITS..krypton_swap::deposit::BALANCE).contains(&d);
+        let st = State {
+            lane: Some(5),
+            deposits: 4,
+            ..Default::default()
+        };
+        let plain = recover_numbers(&st, 3, false);
+        assert!(!plain.is_empty());
+        assert!(plain.iter().all(|d| !extension_deposit(*d)), "{plain:?}");
+        let asked = recover_numbers(&st, 3, true);
+        let ext: Vec<u32> = asked
+            .iter()
+            .copied()
+            .filter(|d| extension_deposit(*d))
+            .collect();
+        assert_eq!(ext.len(), 3 * super::super::DEPOSIT_LANES as usize);
+        assert!(ext.contains(&EXT_DEPOSITS));
+        assert_eq!(
+            asked.iter().filter(|d| !extension_deposit(**d)).count(),
+            plain.len(),
+            "the desktop's numbers are the same either way"
+        );
+        assert!(!extension_deposit(krypton_swap::deposit::BALANCE));
+        assert!(!extension_deposit(EXT_DEPOSITS - 1));
     }
 }

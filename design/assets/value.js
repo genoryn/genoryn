@@ -1,8 +1,8 @@
 /* GNR prices and coin marks, shared by genoryn.io and the wallet. The price of GNR is the
    market price of the offer board only: what people pay each other in atomic swaps. */
 (function () {
-  // One RTX 5090 does about 74 MH/s on KryptoHash (used for "what one GPU mines a day").
-  var REF = { name: "RTX 5090", hashrate: 74e6 };
+  // One RTX 5090 does about 125 MH/s on KryptoHash with the 1.0.69 miner (used for "what one GPU mines a day").
+  var REF = { name: "RTX 5090", hashrate: 125e6 };
   var BLOCKS_PER_DAY = 1440;
   var lang = function () { return window.GKI18N ? GKI18N.lang : "en"; };
   var num = function (v, o) { return window.GKI18N ? GKI18N.num(v, o) : Number(v).toLocaleString("en-US", o); };

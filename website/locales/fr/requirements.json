@@ -23,7 +23,7 @@
  "54aac653f0": "Processeur",
  "ed6d9a7701": "N'importe quel processeur x86 64 bits des dix dernières années.",
  "5cc8e8f736": "Deux cœurs ou plus. La première synchronisation vérifie chaque preuve depuis le premier bloc : sur un processeur de bureau rapide (Intel Core Ultra 9 285K), elle a pris 32 minutes au bloc 21,800, le 19 novembre 2026 ; un ordinateur plus lent met plus de temps, et la durée augmente avec la chaîne.",
- "3523f2b91c": "Une carte graphique est bien plus rapide (une RTX 5090 atteint environ 74 MH/s, un processeur de bureau à 24 threads environ 1.4 MH/s), mais un processeur fonctionne.",
+ "ee63c287fd": "Une carte graphique est bien plus rapide (une RTX 5090 fait environ 125 MH/s, mesuré avec la 1.0.69 ; un processeur de bureau de 24 threads environ 1.4 MH/s), mais un processeur fonctionne. Les cartes NVIDIA minent avec CUDA à partir de la série GTX 10 (compute capability 6.0) ; la prise en charge des GTX 10 est nouvelle dans la 1.0.69 et pas encore testée sur une vraie carte GTX 10. Les cartes NVIDIA plus anciennes peuvent miner avec OpenCL.",
  "57e8a431de": "Internet",
  "9b6754304f": "N'importe quelle connexion.",
  "8f7d1c09c7": "Une connexion sans plafond de données serré. Un bloc arrive toutes les 60 secondes.",

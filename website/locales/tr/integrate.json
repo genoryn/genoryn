@@ -63,7 +63,7 @@
  "999c064cf5": "Tüm logo dosyaları (ZIP)",
  "11c53babb5": "GNR'nin listelenmesi",
  "f651e72759": "<0>Henüz hiçbir borsa GNR'yi listelemiyor.</0> GNR kazılır ya da <1>Alım Satım</1> sayfasında bitcoin karşılığında cüzdandan cüzdana el değiştirir; oradaki piyasa fiyatı tamamlanan atomik takaslardan gelir.",
- "d16861565d": "<0>Herkes onu entegre edebilir.</0> Listeleme ücreti, imzalanacak bir anlaşma veya izin istenecek biri yoktur. Para karşılığında \"listeleme ayarlamayı\" teklif eden kişi proje adına konuşmuyordur.",
+ "b004d8dcc9": "<0>Herkes entegre edebilir.</0> Listeleme ücreti, imzalanacak anlaşma ve sorulacak kimse yoktur. Para karşılığında “listeleme ayarlamayı” teklif eden kişi proje adına konuşmuyordur. <1>GNR borsalarda listelenebilir mi?</1> sayfası bunu Exchange SDK ile birlikte her borsa için yanıtlıyor.",
  "e7658f9976": "<0>Tek zincir, tek GNR.</0> Gerçek GNR'nin <1/> veya <2/> adresleri vardır ve <3>resmî indirme sayfasından</3> gelir. Başka zincirlerde Genoryn veya GNR adlı tokenler GNR değildir: <4>GNR yalnızca kendi zincirinde vardır</4>.",
  "aa8d4157aa": "<0>Sorular</0> <1>Yardım alın</1> sayfasına; yazılımdaki sorunlar <2>hata takipçisine</2>.",
  "76c283b4f8": "Genoryn Krypton (GNR) nasıl entegre edilir: coinin temel bilgileri, düğüm çalıştırma, ödeme kanıtlarıyla yatırma kabul etme, onaylar, çekimler, düğüm API'si ve resmî logo dosyaları.",

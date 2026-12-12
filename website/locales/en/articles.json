@@ -1,0 +1,21 @@
+{
+ "db080dc86a": "Articles: Quantum-Resistant and Private Cryptocurrency, Explained",
+ "c4fb501161": "Quantum-resistant, private money, explained.",
+ "58551a1456": "Long reads in plain words: what quantum computers mean for cryptocurrencies, how private payments work, how to get GNR without an exchange and how to mine it. Every number in them comes from the specifications and the documentation of Genoryn Krypton, and none of them is about price.",
+ "a2516987a9": "What a quantum computer could do to today's coins, what makes a cryptocurrency quantum-resistant, and how Genoryn Krypton protects coins and privacy with hashes and NIST post-quantum standards.",
+ "fd57f52465": "7 min read",
+ "895258e706": "Post-quantum cryptography vs today's crypto: what breaks and what does not",
+ "9bc667015d": "Algorithm by algorithm: which cryptography a quantum computer breaks (RSA, elliptic curves), which it only weakens (hashes, symmetric keys) and which is built to resist it (ML-KEM, ML-DSA, SLH-DSA, STARKs).",
+ "b8a5508af9": "6 min read",
+ "6c3acabecb": "Private cryptocurrency explained: shielded payments, zk-STARKs, what is hidden and what is not",
+ "502ba8e8f9": "How shielded payments work, what a zk-STARK proves without showing anything, what stays hidden in Genoryn Krypton, what is public on purpose, and what no software can hide.",
+ "8e64a651ab": "How to buy GNR without an exchange: atomic swaps with bitcoin",
+ "ee591ece9b": "Buy Genoryn Krypton (GNR) with bitcoin from your own wallet: how an atomic swap works step by step, why the seller's GNR is locked first, how long it takes and what happens if someone stops.",
+ "de4c67d379": "Mining a post-quantum coin on CPUs and GPUs",
+ "b3d3742067": "How KryptoHash works, why graphics cards are faster than processors, measured hashrates, how every miner is paid by its share of the work without a pool, and how to start.",
+ "6bce982b05": "Go deeper",
+ "8495690f9b": "Where the details are",
+ "2a7882d090": "The <0>documentation</0> covers everything from the wallet to the API, the <1>specifications</1> define every rule, and the <2>FAQ</2> answers the questions people ask most. For the short version of the quantum question, see <3>Quantum security</3>.",
+ "43cfbf9252": "Long-form guides in plain words: quantum-resistant cryptocurrency, post-quantum cryptography, private payments with zk-STARKs, buying GNR without an exchange, and mining on CPUs and GPUs.",
+ "0f27d5533a": "Articles: quantum-resistant and private cryptocurrency, explained"
+}

@@ -1,18 +1,91 @@
 //! The Privacy Center and the Developer Center.
 //!
-//! The Privacy Center reads what the wallet already knows about its own connections (the
-//! settings, the own node, the proxy) and asks nobody: the one outside request is the test
-//! the owner presses, the same `/v1/info` the wallet asks its nodes anyway. The Developer
-//! Center is a read-only window onto the API of the node on this computer: GET calls on a
-//! fixed list of paths, never forwarded anywhere else, never with the wallet's token.
+//! The Privacy Center turns privacy on with one click: a private mode sends every connection
+//! of the wallet through Tor (found on this computer, or started by the wallet: see
+//! [`crate::tor`]), and "Fully private" also turns the own node off. Otherwise it reads what
+//! the wallet already knows about its own connections (the settings, the own node, Tor) and
+//! asks nobody: the one outside request is the test the owner presses, the same `/v1/info`
+//! the wallet asks its nodes anyway, and in a private mode Tor's own check of its exit.
+//!
+//! The Developer Center is a read-only window onto the API of the node on this computer: GET
+//! calls on a fixed list of paths, never forwarded anywhere else, never with the wallet's
+//! token.
 
+use crate::proxy::Privacy;
 use crate::{App, PUBLIC_NODE, S, blocking, check, err, node, proxy};
+use anyhow::Result;
 use axum::Json;
 use axum::http::HeaderMap;
 use axum::response::{IntoResponse, Response};
-use serde::Deserialize;
+use parking_lot::Mutex;
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};
+
+/// Tor's own check of a connection: whether it arrived from a Tor exit, and from which.
+const TOR_CHECK: &str = "https://check.torproject.org/api/ip";
+
+/// The node settings a privacy mode decides.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) struct NodeSet {
+    pub mode: String,
+    pub accept_peers: Option<bool>,
+    pub portmap: Option<bool>,
+}
+
+/// The privacy mode, and the node settings it replaced (put back when privacy goes off).
+#[derive(Default, Serialize, Deserialize)]
+pub(crate) struct Saved {
+    #[serde(default)]
+    pub mode: Privacy,
+    #[serde(default)]
+    pub before: Option<NodeSet>,
+}
+
+/// The node settings that a change to `to` puts in place. Fully private: no own node.
+/// Private with my node: the own node runs, lets nobody in and asks the router for nothing.
+/// Off: what was there before the first private mode.
+pub(crate) fn plan(cur: &NodeSet, saved: &mut Saved, to: Privacy) -> NodeSet {
+    if saved.mode == Privacy::Off && to != Privacy::Off {
+        saved.before = Some(cur.clone());
+    }
+    let closed = |mode: &str| NodeSet {
+        mode: mode.into(),
+        accept_peers: Some(false),
+        portmap: Some(false),
+    };
+    let next = match to {
+        Privacy::Private => closed("light"),
+        Privacy::PrivateNode => closed("full"),
+        Privacy::Off => saved.before.take().unwrap_or_else(|| cur.clone()),
+    };
+    saved.mode = to;
+    next
+}
+
+/// A change that gives something away (a lower mode) is confirmed with the password.
+pub(crate) fn lowers(from: Privacy, to: Privacy) -> bool {
+    to.rank() < from.rank()
+}
+
+/// The privacy shown at the top of the page: what is in effect now, not only what was chosen.
+/// Without the gate a private mode cannot be in effect.
+pub(crate) fn effective(
+    mode: Privacy,
+    gate_ok: bool,
+    tor_ready: bool,
+    node_on: bool,
+    own_proxy: bool,
+) -> &'static str {
+    match mode {
+        Privacy::Off if own_proxy => "proxy",
+        Privacy::Off => "off",
+        _ if !gate_ok || !tor_ready => "waiting",
+        _ if node_on => "private_node",
+        _ => "private",
+    }
+}
 
 /// Host and port of a URL, without any user name or password in it.
 fn host_of(url: &str) -> String {
@@ -27,7 +100,7 @@ fn host_of(url: &str) -> String {
 }
 
 /// Whether a URL names this computer.
-fn on_this_computer(url: &str) -> bool {
+pub(crate) fn on_this_computer(url: &str) -> bool {
     reqwest::Url::parse(url.trim()).is_ok_and(|u| {
         matches!(
             u.host_str().map(|h| h.to_ascii_lowercase()).as_deref(),
@@ -72,8 +145,25 @@ pub async fn privacy(axum::extract::State(app): S, h: HeaderMap) -> Response {
         .collect();
     let btc = btc_source(&crate::swaps::backend_spec(&app));
     let board = crate::board::board_url(&app);
+    let mode = proxy::mode();
+    let node_on = o.running || node::WANTED.load(Ordering::Relaxed);
+    let status = effective(
+        mode,
+        proxy::gate_ok(),
+        crate::tor::socks().is_some(),
+        node_on,
+        !proxy_set.is_empty(),
+    );
+    let room =
+        s.mode == "full" || fs4::available_space(&app.dir).is_ok_and(|r| r >= node::MIN_FREE_DISK);
     Json(json!({
         "network": app.network.as_str(),
+        "mode": mode.name(),
+        "status": status,
+        "tor": crate::tor::status(),
+        "gate": {"ok": proxy::gate_ok(), "counts": proxy::stats()},
+        "lower_needs_password": !app.vault.reg.lock().wallets.is_empty(),
+        "room_for_node": room,
         "proxy": {
             "set": !proxy_set.is_empty(),
             "host": host_of(proxy_set),
@@ -102,14 +192,22 @@ pub async fn privacy(axum::extract::State(app): S, h: HeaderMap) -> Response {
     .into_response()
 }
 
-/// `POST /api/privacy/test`: one `/v1/info` from a node this wallet reads anyway, through
-/// the proxy when one is in use, and whether the proxy's port answers. Changes nothing.
+/// `POST /api/privacy/test`: one `/v1/info` from a node this wallet reads anyway, the way
+/// every connection of the wallet goes now (through Tor, the owner's proxy or straight), and
+/// behind Tor or a proxy Tor's own check of where the connection came out. In a private mode
+/// without a working Tor nothing is sent. Changes nothing.
 pub async fn privacy_test(axum::extract::State(app): S, h: HeaderMap) -> Response {
     if let Err(x) = check(&app, &h) {
         return x;
     }
     let a = app.clone();
     match blocking(move || {
+        let private = proxy::private();
+        if private && crate::tor::socks().is_none() {
+            return Ok(
+                json!({"ok": false, "blocked": true, "private": true, "tor": crate::tor::status()}),
+            );
+        }
         let s = a.settings.lock().clone();
         let target = s
             .nodes
@@ -122,12 +220,13 @@ pub async fn privacy_test(axum::extract::State(app): S, h: HeaderMap) -> Respons
         let port_open = s
             .proxy
             .as_deref()
-            .filter(|p| !p.trim().is_empty())
+            .filter(|p| !p.trim().is_empty() && !private)
             .map(|p| proxy_answers(p.trim()));
-        // Built here, so it takes the proxy from the environment as every client does.
+        let tor_before = proxy::stats()["tor"].as_u64().unwrap_or(0);
+        // Built here, so it takes the gate from the environment as every client does.
         let client = reqwest::blocking::Client::builder()
             .user_agent(concat!("GenorynKryptonWallet/", env!("CARGO_PKG_VERSION")))
-            .timeout(Duration::from_secs(20))
+            .timeout(Duration::from_secs(if proxy::active() { 45 } else { 20 }))
             .redirect(reqwest::redirect::Policy::none())
             .build()?;
         let t = Instant::now();
@@ -137,32 +236,200 @@ pub async fn privacy_test(axum::extract::State(app): S, h: HeaderMap) -> Respons
             .and_then(|r| r.error_for_status())
             .and_then(|r| r.json::<Value>());
         let ms = t.elapsed().as_millis() as u64;
-        Ok(match r {
+        // Without Tor or a proxy this would show this computer's address to torproject.org.
+        // Asked twice at most: a Tor exit now and then drops a new connection.
+        let exit = proxy::active().then(|| {
+            let t = Instant::now();
+            let ask = || {
+                client
+                    .get(TOR_CHECK)
+                    .send()
+                    .and_then(|r| r.error_for_status())
+                    .and_then(|r| r.json::<Value>())
+            };
+            let r = ask().or_else(|_| ask());
+            let ms = t.elapsed().as_millis() as u64;
+            match r {
+                Ok(v) => json!({
+                    "ok": true,
+                    "ms": ms,
+                    "is_tor": v["IsTor"].as_bool() == Some(true),
+                    "ip": v["IP"].as_str().map(|ip| ip.chars().take(45).collect::<String>()),
+                }),
+                Err(e) => json!({"ok": false, "ms": ms, "why": failure(&e)}),
+            }
+        });
+        let via_tor = proxy::stats()["tor"].as_u64().unwrap_or(0) > tor_before;
+        let mut v = match r {
             Ok(v) => json!({
                 "ok": v["network"].as_str() == Some(a.network.as_str()),
-                "ms": ms,
-                "host": host_of(&target),
-                "local": local,
-                "through_proxy": proxy::active() && !local,
-                "proxy_port_open": port_open,
                 "height": v["height"].as_u64(),
                 "network": v["network"].as_str(),
             }),
-            Err(_) => json!({
-                "ok": false,
-                "ms": ms,
-                "host": host_of(&target),
-                "local": local,
-                "through_proxy": proxy::active() && !local,
-                "proxy_port_open": port_open,
-            }),
-        })
+            Err(e) => json!({"ok": false, "why": failure(&e)}),
+        };
+        v["ms"] = json!(ms);
+        v["host"] = json!(host_of(&target));
+        v["local"] = json!(local);
+        v["through_proxy"] = json!(proxy::active() && !local);
+        v["proxy_port_open"] = json!(port_open);
+        v["private"] = json!(private);
+        v["exit"] = json!(exit);
+        v["via_tor"] = json!(via_tor);
+        Ok(v)
     })
     .await
     {
         Ok(v) => Json(v).into_response(),
         Err(e) => err(e),
     }
+}
+
+/// Why a request of the test failed, in a word the page can show.
+fn failure(e: &reqwest::Error) -> String {
+    if let Some(s) = e.status() {
+        format!("HTTP {}", s.as_u16())
+    } else if e.is_timeout() {
+        "timeout".into()
+    } else if e.is_connect() {
+        "connect".into()
+    } else if e.is_decode() {
+        "answer".into()
+    } else {
+        "request".into()
+    }
+}
+
+#[derive(Deserialize)]
+pub struct ModeReq {
+    mode: Privacy,
+    /// Needed for a change to a lower mode (see [`lowers`]).
+    #[serde(default)]
+    password: String,
+}
+
+impl Drop for ModeReq {
+    fn drop(&mut self) {
+        zeroize::Zeroize::zeroize(&mut self.password);
+    }
+}
+
+/// `POST /api/privacy/mode`: one of the three modes, in effect at once. A higher mode takes
+/// one click; a lower one gives something away and takes the open wallet's password.
+pub async fn privacy_mode(
+    axum::extract::State(app): S,
+    h: HeaderMap,
+    Json(r): Json<ModeReq>,
+) -> Response {
+    if let Err(x) = check(&app, &h) {
+        return x;
+    }
+    let to = r.mode;
+    let (a, password) = (app.clone(), zeroize::Zeroizing::new(r.password.clone()));
+    match blocking(move || set_privacy(&a, to, &password)).await {
+        Ok(()) => Json(json!({"ok": true, "mode": to.name()})).into_response(),
+        Err(e) => err(e),
+    }
+}
+
+/// The node of the running miner (`--node`), or empty.
+pub(crate) static MINER_NODE: Mutex<String> = Mutex::new(String::new());
+
+/// Why a private mode cannot be turned on now: without the gate it would not be in effect,
+/// and a miner that mines with another computer's node keeps connecting from this
+/// computer's address.
+pub(crate) fn private_blocked(gate_ok: bool, miner_node: Option<&str>) -> Option<String> {
+    if !gate_ok {
+        return Some("the wallet could not open its connection gate, so a private mode would not be in effect: restart the wallet".into());
+    }
+    let node = miner_node.filter(|n| !on_this_computer(n))?;
+    Some(format!(
+        "the miner mines with {} from this computer's address, outside Tor: stop the miner first (in a private mode it mines only with a node on this computer)",
+        host_of(node)
+    ))
+}
+
+/// Puts a privacy mode in place: saved first (a wallet that stops halfway starts in it),
+/// then the settings, the gate, Tor and the own node. Under one lock from the check to the
+/// end, so the mode compared with is the one that is replaced.
+fn set_privacy(app: &App, to: Privacy, password: &str) -> Result<()> {
+    static ONE: Mutex<()> = Mutex::new(());
+    let _one = ONE.lock();
+    if lowers(proxy::mode(), to) && !app.vault.reg.lock().wallets.is_empty() {
+        anyhow::ensure!(
+            app.wallet.lock().is_some(),
+            "unlock the wallet to make it less private"
+        );
+        crate::confirm_password(app, password)?;
+    }
+    if to != Privacy::Off {
+        let miner = app
+            .miner_running()
+            .then(|| MINER_NODE.lock().clone())
+            .filter(|n| !n.is_empty());
+        if let Some(why) = private_blocked(proxy::gate_ok(), miner.as_deref()) {
+            anyhow::bail!(why);
+        }
+    }
+    let path = app.dir.join(proxy::PRIVACY_FILE);
+    let mut saved: Saved = std::fs::read(&path)
+        .ok()
+        .and_then(|b| serde_json::from_slice(&b).ok())
+        .unwrap_or_default();
+    saved.mode = proxy::mode();
+    let (cur, was_proxied) = {
+        let s = app.settings.lock();
+        let cur = NodeSet {
+            mode: s.mode.clone(),
+            accept_peers: s.accept_peers,
+            portmap: s.portmap,
+        };
+        (cur, crate::proxied(&s))
+    };
+    let next = plan(&cur, &mut saved, to);
+    if next.mode == "full" && cur.mode != "full" {
+        let room = fs4::available_space(&app.dir).unwrap_or(0);
+        anyhow::ensure!(
+            room >= node::MIN_FREE_DISK,
+            "your own node needs at least 5 GB of free disk space; choose Fully private, or free some space"
+        );
+    }
+    crate::write_settings(&path, &serde_json::to_vec_pretty(&saved)?)?;
+    {
+        let mut s = app.settings.lock();
+        s.mode = next.mode.clone();
+        s.accept_peers = next.accept_peers;
+        s.portmap = next.portmap;
+    }
+    app.save_settings()?;
+    proxy::set_mode(to);
+    crate::tor::want(&app.dir, to != Privacy::Off);
+    // As the settings form does: light mode stops the node, full-node mode starts it, and a
+    // running node starts again when who may connect to it changed.
+    let (full, was_full) = (next.mode == "full", cur.mode == "full");
+    let listen_changed = was_proxied != crate::proxied(&app.settings.lock())
+        || cur.accept_peers != next.accept_peers
+        || cur.portmap != next.portmap;
+    if full != was_full {
+        node::WANTED.store(full, Ordering::Relaxed);
+        if !full {
+            node::forget();
+            if let Some(mut c) = app.node.lock().take() {
+                let _ = c.kill();
+            }
+        }
+    }
+    if full
+        && listen_changed
+        && let Some(mut c) = app.node.lock().take()
+    {
+        let _ = c.kill();
+        let _ = c.wait();
+    }
+    if full {
+        let _ = crate::spawn_node(app);
+    }
+    Ok(())
 }
 
 /// Whether something answers on the proxy's host and port.
@@ -383,6 +650,125 @@ mod tests {
             assert!(!allowed(bad), "{bad}");
         }
         assert!(!allowed(&format!("/v1/validate/{}", "a".repeat(3001))));
+    }
+
+    fn set(mode: &str, accept: Option<bool>, portmap: Option<bool>) -> NodeSet {
+        NodeSet {
+            mode: mode.into(),
+            accept_peers: accept,
+            portmap,
+        }
+    }
+
+    #[test]
+    fn each_mode_puts_its_node_settings_in_place_and_off_puts_back_the_old_ones() {
+        use Privacy::*;
+        let mine = set("full", None, Some(true));
+        let mut saved = Saved::default();
+        assert_eq!(
+            plan(&mine, &mut saved, Private),
+            set("light", Some(false), Some(false)),
+            "fully private: no own node, nobody let in, the router asked for nothing"
+        );
+        assert_eq!(saved.mode, Private);
+        assert_eq!(saved.before, Some(mine.clone()));
+        let now = set("light", Some(false), Some(false));
+        assert_eq!(
+            plan(&now, &mut saved, PrivateNode),
+            set("full", Some(false), Some(false)),
+            "with my node: it runs, closed"
+        );
+        assert_eq!(
+            saved.before,
+            Some(mine.clone()),
+            "a change between private modes keeps what was there before both"
+        );
+        assert_eq!(plan(&now, &mut saved, Off), mine, "off: back to normal");
+        assert_eq!(saved.mode, Off);
+        assert_eq!(saved.before, None);
+        let mut lost = Saved {
+            mode: Private,
+            before: None,
+        };
+        assert_eq!(
+            plan(&now, &mut lost, Off),
+            now,
+            "nothing saved: nothing changed"
+        );
+    }
+
+    #[test]
+    fn a_lower_mode_takes_the_password_a_higher_one_a_click() {
+        use Privacy::*;
+        for (from, to) in [(Private, PrivateNode), (Private, Off), (PrivateNode, Off)] {
+            assert!(lowers(from, to), "{from:?} -> {to:?}");
+        }
+        for (from, to) in [
+            (Off, Private),
+            (Off, PrivateNode),
+            (PrivateNode, Private),
+            (Off, Off),
+            (Private, Private),
+        ] {
+            assert!(!lowers(from, to), "{from:?} -> {to:?}");
+        }
+    }
+
+    #[test]
+    fn the_page_says_private_only_when_tor_carries_the_connections() {
+        use Privacy::*;
+        assert_eq!(effective(Private, true, false, false, false), "waiting");
+        assert_eq!(effective(PrivateNode, true, false, true, false), "waiting");
+        assert_eq!(effective(Private, true, true, false, false), "private");
+        assert_eq!(
+            effective(Private, false, true, false, false),
+            "waiting",
+            "without the gate nothing is private"
+        );
+        assert_eq!(
+            effective(Private, true, true, true, false),
+            "private_node",
+            "a node started by hand gives this computer's address to its peers"
+        );
+        assert_eq!(
+            effective(PrivateNode, true, true, true, true),
+            "private_node"
+        );
+        assert_eq!(effective(Off, true, true, true, true), "proxy");
+        assert_eq!(effective(Off, true, true, false, false), "off");
+        assert_eq!(effective(Off, false, false, false, false), "off");
+    }
+
+    #[test]
+    fn no_private_mode_without_the_gate_or_with_a_miner_outside_tor() {
+        assert!(private_blocked(true, None).is_none());
+        assert!(private_blocked(false, None).is_some_and(|w| w.contains("gate")));
+        for local in [
+            "http://127.0.0.1:34301",
+            "http://localhost:30334",
+            "http://[::1]:30334",
+        ] {
+            assert!(private_blocked(true, Some(local)).is_none(), "{local}");
+        }
+        for remote in ["https://genoryn.io", "http://127.0.0.1.evil.example:1"] {
+            assert!(
+                private_blocked(true, Some(remote)).is_some_and(|w| w.contains("stop the miner")),
+                "{remote}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_saved_mode_reads_back() {
+        let s: Saved = serde_json::from_str(
+            r#"{"mode":"private_node","before":{"mode":"full","accept_peers":null,"portmap":true}}"#,
+        )
+        .unwrap();
+        assert_eq!(s.mode, Privacy::PrivateNode);
+        assert_eq!(s.before, Some(set("full", None, Some(true))));
+        let s: Saved = serde_json::from_str("{}").unwrap();
+        assert_eq!(s.mode, Privacy::Off);
+        assert!(serde_json::from_str::<Saved>(r#"{"mode":"tor"}"#).is_err());
     }
 
     #[test]

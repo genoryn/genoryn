@@ -263,23 +263,41 @@ impl NodeClient {
         Ok((path, root))
     }
 
+    /// Submits a transaction. The error is a [`crate::Refused`] only when the node answered
+    /// that it refuses the transaction (HTTP 4xx with its reason); after any other error the
+    /// node may have taken and relayed it.
     pub fn submit(&self, tx: &Transaction) -> Result<Hash32> {
         let r = self
             .http
             .post(format!("{}/v1/tx", self.base))
             .body(tx.to_bytes())
-            .send()?;
-        if !r.status().is_success() {
+            .send()
+            .context("the node did not confirm the transaction")?;
+        let status = r.status();
+        if !status.is_success() {
             let body = read_limited(r, 4096).unwrap_or_default();
+            let reason = serde_json::from_slice::<serde_json::Value>(&body)
+                .ok()
+                .and_then(|v| v["error"].as_str().map(str::to_string));
+            // 408 and 429 say the node did not get to the transaction, not what it is.
+            if status.is_client_error()
+                && status != reqwest::StatusCode::REQUEST_TIMEOUT
+                && status != reqwest::StatusCode::TOO_MANY_REQUESTS
+                && let Some(reason) = reason
+            {
+                return Err(crate::Refused(reason.chars().take(300).collect()).into());
+            }
             bail!(
-                "transaction rejected: {}",
+                "the node did not confirm the transaction (HTTP {}): {}",
+                status.as_u16(),
                 String::from_utf8_lossy(&body)
                     .chars()
                     .take(300)
                     .collect::<String>()
             );
         }
-        let v: serde_json::Value = serde_json::from_slice(&read_limited(r, 64 * 1024)?)?;
+        let v: serde_json::Value = serde_json::from_slice(&read_limited(r, 64 * 1024)?)
+            .context("the node's answer to the transaction cannot be read")?;
         let id = v["txid"].as_str().context("txid")?;
         hex::decode(id)?
             .try_into()

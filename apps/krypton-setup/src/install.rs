@@ -168,13 +168,14 @@ fn legacy_desktop_lnk() -> Option<PathBuf> {
     })
 }
 
-/// Stops wallet, node and miner processes started from `dir` (upgrade in place).
+/// Stops wallet, node and miner processes started from `dir` (upgrade in place), and the
+/// wallet's own Tor (`tor\tor.exe` in it; a Tor installed elsewhere is not touched).
 fn stop_running(dir: &Path) {
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
         let script = format!(
-            "Get-Process krypton-wallet,kryptond,krypton-miner -ErrorAction SilentlyContinue | Where-Object {{ $_.Path -like '{}\\*' }} | Stop-Process -Force",
+            "Get-Process krypton-wallet,kryptond,krypton-miner,tor -ErrorAction SilentlyContinue | Where-Object {{ $_.Path -like '{}\\*' }} | Stop-Process -Force",
             dir.display().to_string().replace('\'', "''")
         );
         let _ = std::process::Command::new(system_tool(r"WindowsPowerShell\v1.0\powershell.exe"))
@@ -520,8 +521,13 @@ fn register(dir: &Path, uninst: &Path, icon: &Path) -> Result<()> {
     use winreg::RegKey;
     use winreg::enums::HKEY_CURRENT_USER;
     let (k, _) = RegKey::predef(HKEY_CURRENT_USER).create_subkey(UNINSTALL_KEY)?;
-    let size_kb: u32 = std::fs::read_dir(dir)?
+    // The folder and the Tor folder in it (when the release has one).
+    let size_kb: u32 = [dir.to_path_buf(), dir.join("tor")]
+        .iter()
+        .filter_map(|d| std::fs::read_dir(d).ok())
+        .flatten()
         .filter_map(|e| e.ok()?.metadata().ok())
+        .filter(|m| m.is_file())
         .map(|m| (m.len() / 1024) as u32)
         .sum();
     k.set_value("DisplayName", &APP_NAME)?;
