@@ -14,6 +14,39 @@ use std::time::Duration;
 pub struct NodeClient {
     pub base: String,
     http: reqwest::blocking::Client,
+    /// How often a GET is tried again after the connection failed or timed out.
+    retries: u32,
+    /// Past this moment every GET ends at once with [`Deadline`].
+    deadline: Option<std::time::Instant>,
+}
+
+/// The waits before the tries again of a GET on a slow link ([`NodeClient::slow_link`]).
+#[cfg(not(test))]
+const RETRY_AFTER: [Duration; 2] = [Duration::from_secs(2), Duration::from_secs(5)];
+#[cfg(test)]
+const RETRY_AFTER: [Duration; 2] = [Duration::from_millis(10), Duration::from_millis(20)];
+/// One request of a slow link, and all the requests of one slow-link client together (a
+/// wallet makes one per sync round, which holds the wallet while it runs).
+const SLOW_REQUEST: Duration = Duration::from_secs(45);
+const SLOW_ROUND: Duration = Duration::from_secs(120);
+
+/// The time of a slow-link client ran out: the node did not answer in time, and the next
+/// round asks again.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Deadline;
+
+impl std::fmt::Display for Deadline {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("the node did not answer in time")
+    }
+}
+
+impl std::error::Error for Deadline {}
+
+/// Whether a failed request never reached an answer of the node (no connection, a reset,
+/// a timeout): asking again may work. An answer the node gave is not asked again.
+fn transient(e: &reqwest::Error) -> bool {
+    e.status().is_none() && (e.is_connect() || e.is_timeout() || e.is_request())
 }
 
 #[derive(Debug, Clone, Deserialize, serde::Serialize)]
@@ -111,6 +144,22 @@ impl NodeClient {
         Self::with_timeout(base, Duration::from_secs(5))
     }
 
+    /// For a slow link such as Tor, where a new circuit can take a while and a connection
+    /// sometimes fails: each GET waits up to 45 s and is asked again (twice at most) when it
+    /// got no answer at all, and all GETs of this client together end two minutes after it
+    /// was made ([`Deadline`]), so whoever waits for them is never held for long.
+    pub fn slow_link(base: &str) -> Result<Self> {
+        Self::slow_link_for(base, SLOW_ROUND)
+    }
+
+    /// [`Self::slow_link`] whose GETs together end `round` after now.
+    pub fn slow_link_for(base: &str, round: Duration) -> Result<Self> {
+        let mut c = Self::with_timeout(base, SLOW_REQUEST)?;
+        c.retries = RETRY_AFTER.len() as u32;
+        c.deadline = Some(std::time::Instant::now() + round);
+        Ok(c)
+    }
+
     fn with_timeout(base: &str, t: Duration) -> Result<Self> {
         let http = reqwest::blocking::Client::builder()
             .timeout(t)
@@ -119,15 +168,37 @@ impl NodeClient {
         Ok(Self {
             base: base.trim_end_matches('/').to_string(),
             http,
+            retries: 0,
+            deadline: None,
         })
     }
 
+    /// The time left before the deadline (`None`: no deadline); zero once it has passed.
+    fn left(&self) -> Option<Duration> {
+        self.deadline
+            .map(|d| d.saturating_duration_since(std::time::Instant::now()))
+    }
+
     fn get(&self, path: &str) -> Result<Body> {
-        let r = self
-            .http
-            .get(format!("{}{}", self.base, path))
-            .send()
-            .with_context(|| format!("GET {path}"))?;
+        let url = format!("{}{}", self.base, path);
+        let mut tried = 0;
+        let r = loop {
+            let mut req = self.http.get(&url);
+            if let Some(left) = self.left() {
+                if left.is_zero() {
+                    return Err(anyhow::Error::new(Deadline).context(format!("GET {path}")));
+                }
+                req = req.timeout(left.min(SLOW_REQUEST));
+            }
+            match req.send() {
+                Err(e) if transient(&e) && tried < self.retries => {
+                    let wait = RETRY_AFTER[(tried as usize).min(RETRY_AFTER.len() - 1)];
+                    std::thread::sleep(self.left().map_or(wait, |l| l.min(wait)));
+                    tried += 1;
+                }
+                r => break r.with_context(|| format!("GET {path}"))?,
+            }
+        };
         if !r.status().is_success() {
             let status = r.status();
             let body = read_limited(r, 4096).unwrap_or_default();
@@ -644,4 +715,119 @@ pub struct SubtreeResp {
 
 fn krypton_zk_depth() -> usize {
     40
+}
+
+#[cfg(test)]
+mod retry_tests {
+    use super::*;
+    use std::io::{Read, Write};
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicU32, Ordering};
+
+    /// A node on this computer that hangs up on the first `drop` connections without an
+    /// answer, then answers `status` with `body`. Counts the connections.
+    fn node(drop: u32, status: u16, body: &'static str) -> (String, Arc<AtomicU32>) {
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}", l.local_addr().unwrap());
+        let seen = Arc::new(AtomicU32::new(0));
+        let n = seen.clone();
+        std::thread::spawn(move || {
+            for c in l.incoming() {
+                let Ok(mut c) = c else { continue };
+                let mut buf = [0u8; 2048];
+                let _ = c.read(&mut buf);
+                if n.fetch_add(1, Ordering::SeqCst) < drop {
+                    continue;
+                }
+                let _ = write!(
+                    c,
+                    "HTTP/1.1 {status} X\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}",
+                    body.len()
+                );
+            }
+        });
+        (url, seen)
+    }
+
+    #[test]
+    fn a_slow_link_asks_again_when_there_was_no_answer() {
+        let (url, seen) = node(2, 200, r#"{"x":1}"#);
+        let v: serde_json::Value = NodeClient::slow_link(&url)
+            .unwrap()
+            .get("/v1/header/0")
+            .unwrap()
+            .json()
+            .unwrap();
+        assert_eq!(v["x"], 1);
+        assert_eq!(seen.load(Ordering::SeqCst), 3);
+
+        let (url, seen) = node(3, 200, "{}");
+        let e = NodeClient::slow_link(&url)
+            .unwrap()
+            .get("/v1/header/0")
+            .err()
+            .unwrap();
+        assert!(format!("{e:#}").starts_with("GET /v1/header/0"), "{e:#}");
+        assert_eq!(seen.load(Ordering::SeqCst), 3, "twice again at most");
+    }
+
+    /// A node that takes every connection and never answers; counts them.
+    fn silent() -> (String, Arc<AtomicU32>) {
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}", l.local_addr().unwrap());
+        let seen = Arc::new(AtomicU32::new(0));
+        let n = seen.clone();
+        std::thread::spawn(move || {
+            let mut held = Vec::new();
+            for c in l.incoming().flatten() {
+                n.fetch_add(1, Ordering::SeqCst);
+                held.push(c);
+            }
+        });
+        (url, seen)
+    }
+
+    #[test]
+    fn a_slow_link_gives_up_at_its_deadline_and_holds_nobody_after() {
+        let (url, seen) = silent();
+        let c = NodeClient::slow_link_for(&url, Duration::from_millis(400)).unwrap();
+        let t = std::time::Instant::now();
+        let e = c.get("/v1/header/0").err().unwrap();
+        assert!(t.elapsed() < Duration::from_secs(3), "{:?}", t.elapsed());
+        let timed_out = e.chain().any(|x| {
+            x.downcast_ref::<Deadline>().is_some()
+                || x.downcast_ref::<reqwest::Error>()
+                    .is_some_and(|r| r.is_timeout())
+        });
+        assert!(timed_out, "{e:#}");
+        assert!(format!("{e:#}").starts_with("GET /v1/header/0"), "{e:#}");
+        let before = seen.load(Ordering::SeqCst);
+        let t = std::time::Instant::now();
+        let e = c.get("/v1/compact?from=1&count=50").err().unwrap();
+        assert!(t.elapsed() < Duration::from_millis(100), "at once");
+        assert!(
+            e.chain()
+                .any(|x| x.downcast_ref::<Deadline>() == Some(&Deadline))
+        );
+        std::thread::sleep(Duration::from_millis(50));
+        assert_eq!(seen.load(Ordering::SeqCst), before, "nothing more is asked");
+        // A plain client has no deadline.
+        assert!(NodeClient::new(&url).unwrap().left().is_none());
+        assert!(NodeClient::slow_link(&url).unwrap().left() > Some(Duration::from_secs(100)));
+    }
+
+    #[test]
+    fn a_plain_client_and_an_answer_are_not_asked_again() {
+        let (url, seen) = node(1, 200, "{}");
+        assert!(NodeClient::new(&url).unwrap().get("/v1/info").is_err());
+        assert_eq!(seen.load(Ordering::SeqCst), 1);
+        let (url, seen) = node(0, 503, r#"{"error":"busy"}"#);
+        let e = NodeClient::slow_link(&url)
+            .unwrap()
+            .get("/v1/info")
+            .err()
+            .unwrap();
+        assert!(e.to_string().contains("HTTP 503"), "{e}");
+        assert_eq!(seen.load(Ordering::SeqCst), 1, "the node answered");
+    }
 }

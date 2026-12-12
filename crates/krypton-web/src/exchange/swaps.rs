@@ -85,23 +85,14 @@ pub async fn list<X: ExchangeWallet>(x: &X) -> Result<Value> {
             board::linked_ids(w),
             board::gone_ids(w),
             board::mirrored(w),
-            w.synced_height().unwrap_or(0),
+            w.synced_height(),
             engine::elsewhere(w, &swaps),
         ))
     });
     let (swaps, linked, gone, (mirrored, mirrored_sells), tip, stray) =
         snapshot.unwrap_or_default();
-    let at = net.params().lock_height;
-    let why = (tip.saturating_add(1) < at).then(|| {
-        if at == u64::MAX {
-            format!(
-                "Atomic swaps need a GNR network upgrade that has not been scheduled on {} yet. They already run on devnet for testing.",
-                net.as_str()
-            )
-        } else {
-            format!("Atomic swaps activate at block {at}.")
-        }
-    });
+    let why = super::why_inactive(net, tip);
+    let tip = tip.unwrap_or(0);
     let elsewhere: Vec<Value> = stray
         .into_iter()
         .filter(|l| !mirrored_sells.contains(&l.swap))

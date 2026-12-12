@@ -1227,15 +1227,16 @@
  "bf214dffc1": "Bitcoin fiyatı henüz bilinmiyor; BTC seçin",
  "af0450bb99": "Bitcoin fiyatı henüz bilinmiyor; GNR seçin",
  "cb1a3925b8": "Bir miktar yazın: cüzdan panodaki en iyi fiyatları en fazla üç teklif arasında bulur.",
- "b5ef2cc9b7": "Fiyat koruması: hiçbir parça piyasa fiyatından %{pct}'ten fazla uzak değil.",
  "4504b0fd8b": "yaklaşık {n}",
+ "c9e4af4b18": "Şu anda takas yapılacak bir şey yok.",
+ "0a476f73ab": "Panodaki teklifler",
  "2f93a16322": "GNR başına ortalama fiyat",
  "569fadfb06": "Bitcoin ağ ücreti",
  "7894bf6106": "Tek bir teklifle tek bir atomik takas",
  "eb46e4954e": "Kısım {n}: {price} fiyattan {amount} GNR",
+ "d661c44d8b": "Bu teklifte daha az var: yalnızca {amount} takas edilir, daha fazlası değil.",
  "6c27578942": "Panoda şu anda bundan daha azı var: bu işlem {amount} takas eder. Kalanı için daha sonra yeniden takas yapın.",
  "f63042989f": "Bu, Quick Swap'ın şu anda piyasa fiyatına yakın takas edebileceğinin yarısından fazlası; bu yüzden son parçalar daha pahalı. Daha küçük bir miktar piyasaya daha yakın bir fiyat alır.",
- "c9e4af4b18": "Şu anda takas yapılacak bir şey yok.",
  "9c0e74e6c0": "Şimdi al",
  "26fc32b063": "Şimdi sat",
  "de8748a2ca": "Cüzdanınız her kısmı, satıcının GNR'si sizin için zincir üzerinde kilitlendiğinde Bitcoin bakiyenizden öder.",
@@ -1253,7 +1254,6 @@
  "9288122cdf": "Şu anda satılık bir şey yok",
  "daa04c3b3f": "Ödenmeye hazır {amount} BTC",
  "5ce93dc65a": "Şu anda alıcı yok",
- "01e95f9100": "Şu anda piyasa fiyatına yakın bir şey yok",
  "7936f4b76d": "{price} fiyattan başlayan",
  "c5864ebdbd": "çevrimiçi yok",
  "5b54f2f95e": "en fazla {price}",
@@ -1597,7 +1597,6 @@
  "a5e9df5bcc": "Takaslar: Bitcoin tarafı",
  "d75c3a672c": "Bitcoin zinciri bir takasın sözleşmesini, tutarını ve adreslerini herkese, sonsuza dek gösterir. GNR tarafı korumalı kalır.",
  "2ab3fef4b1": "Her takas için yeni bir bitcoin adresi kullanın; cüzdan her biri için bir tane oluşturur.",
- "0a476f73ab": "Panodaki teklifler",
  "33063bd0e6": "Bir teklif herkese açıktır: tutarı, fiyatı ve zamanı. Pano ({host}) ayrıca onun geldiği adresi de görür (bir gizli modda bir Tor çıkışı).",
  "2c652e7c3b": "O adresin teklifle ilişkilendirilmemesi gerekiyorsa, yayımlamadan önce bir gizli mod seçin.",
  "b13d6c002c": "Bu cüzdan bir Talks hesabına bağlı: Talks ondan hangi hesabın yazdığını bilir, hangi cüzdanın veya hangi coinlerin olduğunu bilmez.",
@@ -2039,9 +2038,9 @@
   "one": "Talks'ta {n} yeni mesaj",
   "other": "Talks'ta {n} yeni mesaj"
  },
- "66a305593e": {
-  "one": "Daha uzak {n} teklif ({amount} GNR) dışarıda bırakıldı.",
-  "other": "Daha uzak {n} teklif ({amount} GNR) dışarıda bırakıldı."
+ "61aac4444e": {
+  "one": "{n} teklif üzerinden",
+  "other": "{n} teklif üzerinden"
  },
  "e9b666e84e": {
   "one": "Ortalama GNR başına {price}{usd}, {n} kısımda.",
@@ -2050,10 +2049,6 @@
  "7a44caeb3c": {
   "one": "Quick Swap başladı: {n} kısım. Aşağıdan izleyin.",
   "other": "Quick Swap başladı: {n} kısım. Aşağıdan izleyin."
- },
- "9f108be4d8": {
-  "one": "{n} piyasadan uzak, dışarıda bırakıldı",
-  "other": "{n} piyasadan uzak, dışarıda bırakıldı"
  },
  "1540b3b4ed": {
   "one": "Quick Swap teklifiniz panoda: başkaları onunla takas yapabilir",

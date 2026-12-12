@@ -969,7 +969,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-assets"
-version = "1.0.69"
+version = "1.0.70"
 dependencies = [
  "hex",
  "krypton-crypto",
@@ -979,7 +979,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-core"
-version = "1.0.69"
+version = "1.0.70"
 dependencies = [
  "hex",
  "krypton-assets",
@@ -998,7 +998,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-crypto"
-version = "1.0.69"
+version = "1.0.70"
 dependencies = [
  "anyhow",
  "argon2",
@@ -1020,7 +1020,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-light"
-version = "1.0.69"
+version = "1.0.70"
 dependencies = [
  "anyhow",
  "hex",
@@ -1035,7 +1035,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-pow"
-version = "1.0.69"
+version = "1.0.70"
 dependencies = [
  "krypton-crypto",
  "num_cpus",
@@ -1047,7 +1047,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-wallet-core"
-version = "1.0.69"
+version = "1.0.70"
 dependencies = [
  "anyhow",
  "bip39",
@@ -1066,7 +1066,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-zk"
-version = "1.0.69"
+version = "1.0.70"
 dependencies = [
  "krypton-crypto",
  "rand 0.8.8",

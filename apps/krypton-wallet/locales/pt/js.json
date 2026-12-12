@@ -1227,15 +1227,16 @@
  "bf214dffc1": "O preço do bitcoin ainda não é conhecido; escolha BTC",
  "af0450bb99": "O preço do bitcoin ainda não é conhecido; escolha GNR",
  "cb1a3925b8": "Digite um valor: a carteira encontra os melhores preços no quadro, em até três ofertas.",
- "b5ef2cc9b7": "Proteção de preço: nenhuma parte a mais de {pct} % do preço de mercado.",
  "4504b0fd8b": "cerca de {n}",
+ "c9e4af4b18": "Nada para trocar no momento.",
+ "0a476f73ab": "Ofertas no quadro",
  "2f93a16322": "Preço médio por GNR",
  "569fadfb06": "Taxa da rede Bitcoin",
  "7894bf6106": "Uma troca atômica com uma oferta",
  "eb46e4954e": "Parte {n}: {amount} GNR a {price}",
+ "d661c44d8b": "Esta oferta tem menos: só {amount} é trocado, nada mais.",
  "6c27578942": "O quadro tem menos que isso neste momento: esta troca cobre {amount}. Troque de novo mais tarde para o restante.",
  "f63042989f": "Isso é mais da metade do que o Quick Swap consegue trocar perto do preço de mercado agora, então as últimas partes custam mais. Um valor menor consegue um preço mais perto do mercado.",
- "c9e4af4b18": "Nada para trocar no momento.",
  "9c0e74e6c0": "Comprar agora",
  "26fc32b063": "Vender agora",
  "de8748a2ca": "Sua carteira paga cada parte a partir do seu saldo de Bitcoin assim que os GNR do vendedor estiverem bloqueados para você na cadeia.",
@@ -1253,7 +1254,6 @@
  "9288122cdf": "Nada à venda no momento",
  "daa04c3b3f": "{amount} BTC prontos para pagar",
  "5ce93dc65a": "Nenhum comprador no momento",
- "01e95f9100": "Nada perto do preço de mercado agora",
  "7936f4b76d": "a partir de {price}",
  "c5864ebdbd": "nenhum online",
  "5b54f2f95e": "até {price}",
@@ -1597,7 +1597,6 @@
  "a5e9df5bcc": "Trocas: o lado do Bitcoin",
  "d75c3a672c": "A blockchain do Bitcoin mostra o contrato de uma troca, o valor e os endereços dele a qualquer pessoa, para sempre. O lado do GNR continua protegido.",
  "2ab3fef4b1": "Use um novo endereço bitcoin para cada troca; a carteira cria um para cada uma.",
- "0a476f73ab": "Ofertas no quadro",
  "33063bd0e6": "Uma oferta é pública: o valor, o preço e a hora dela. O quadro ({host}) também vê o endereço de onde ela veio (uma saída do Tor em um modo privado).",
  "2c652e7c3b": "Escolha um modo privado antes de publicar se esse endereço não puder ser ligado à oferta.",
  "b13d6c002c": "Esta carteira está vinculada a uma conta do Talks: o Talks sabe qual conta escreve a partir dela, não qual carteira nem quais moedas.",
@@ -2088,10 +2087,10 @@
   "many": "{n} de novas mensagens no Talks",
   "other": "{n} novas mensagens no Talks"
  },
- "66a305593e": {
-  "one": "{n} oferta ({amount} GNR) mais distante fica de fora.",
-  "many": "{n} ofertas ({amount} GNR) mais distantes ficam de fora.",
-  "other": "{n} ofertas ({amount} GNR) mais distantes ficam de fora."
+ "61aac4444e": {
+  "one": "em {n} oferta",
+  "many": "em {n} de ofertas",
+  "other": "em {n} ofertas"
  },
  "e9b666e84e": {
   "one": "{price} por GNR em média{usd}, em {n} parte.",
@@ -2102,11 +2101,6 @@
   "one": "Quick Swap iniciada: {n} parte. Acompanhe abaixo.",
   "many": "Quick Swap iniciada: {n} partes. Acompanhe abaixo.",
   "other": "Quick Swap iniciada: {n} partes. Acompanhe abaixo."
- },
- "9f108be4d8": {
-  "one": "{n} longe do mercado, deixada de fora",
-  "many": "{n} longe do mercado, deixadas de fora",
-  "other": "{n} longe do mercado, deixadas de fora"
  },
  "1540b3b4ed": {
   "one": "sua oferta Quick Swap está publicada: outras pessoas podem trocar com ela",

@@ -1,7 +1,7 @@
 //! The Exchange of the engine against a real devnet node and a real Bitcoin Core regtest
 //! node: wallet A publishes a Quick Swap sell offer, wallet B buys it with Quick Swap and the
 //! swap completes; B's buy offer runs its time and its bitcoin comes back to the balance;
-//! Refunds lists that with a proof that checks. Both engines are dropped and made again
+//! Refunds lists that with a proof that checks; and so does C's, a wallet that never swapped. Both engines are dropped and made again
 //! from their storage at every step (the service worker can be stopped at any moment), and
 //! the first GNR transaction and the first Bitcoin payment are lost on their way once (the
 //! worker stopped right after it wrote them down).
@@ -115,6 +115,7 @@ type E = Engine<NativeHost>;
 
 const PW_A: &str = "exchange test password A 71";
 const PW_B: &str = "exchange test password B 72";
+const PW_C: &str = "exchange test password C 73";
 const GNR: u64 = 100_000_000;
 
 async fn api(e: &E, method: &str, path: &str, body: Value) -> Value {
@@ -321,7 +322,11 @@ fn run() {
                 json!({"backend": backend, "network": "regtest", "password": pw}),
             )
             .await;
-            assert_eq!(r["btc_backend"], backend.as_str());
+            // Shown with the node's password taken out.
+            assert_eq!(
+                r["btc_backend"],
+                krypton_web::exchange::split_secret(&backend).0
+            );
             assert_eq!(r["btc_network"], "regtest");
         }
         let bad = try_api(
@@ -564,10 +569,10 @@ fn run() {
             assert!(t.elapsed() < Duration::from_secs(120), "A's bitcoin: {i}");
             tokio::time::sleep(Duration::from_secs(2)).await;
         }
-        for e in [&a, &b] {
+        for (e, pw) in [(&a, PW_A), (&b, PW_B)] {
             let m = api(e, "GET", "/api/trades/mine", Value::Null).await;
             assert_eq!(m["trades"].as_array().unwrap().len(), 1, "{m}");
-            let x = api(e, "POST", "/api/trades/export", Value::Null).await;
+            let x = api(e, "POST", "/api/trades/export", json!({"password": pw})).await;
             assert!(x["csv"].as_str().unwrap().lines().count() == 2, "{x}");
         }
         let m = api(&b, "GET", "/api/trades/mine", Value::Null).await;
@@ -722,6 +727,116 @@ fn run() {
         let i = api(&b, "GET", "/api/btc", Value::Null).await;
         assert_eq!(i["committed"], 0, "{i}");
         eprintln!("B's balance: {} sat confirmed", i["confirmed"]);
+    });
+
+    // C has never swapped: its buy offer is its only business. When the offer runs its
+    // time, nothing else keeps the round going, and its bitcoin must still come back.
+    let mut c = Engine::with_network(NativeHost::default(), krypton_core::Network::Devnet);
+    let bal_c = rt.block_on(async {
+        api(&c, "POST", "/api/settings", nodes.clone()).await;
+        api(&c, "POST", "/api/create", json!({"password": PW_C})).await;
+        api(
+            &c,
+            "POST",
+            "/api/swap/settings",
+            json!({"backend": backend, "network": "regtest", "password": PW_C}),
+        )
+        .await;
+        let addr = api(&c, "GET", "/api/btc", Value::Null).await["address"]
+            .as_str()
+            .unwrap()
+            .to_string();
+        btc.call(Some("buyer"), "sendtoaddress", json!([addr, 0.01]))
+            .await
+            .unwrap();
+        btc.mine(1, &mine_to).await;
+        let t = Instant::now();
+        loop {
+            let _ = c.tick().await;
+            let i = api(&c, "GET", "/api/btc", Value::Null).await;
+            if i["confirmed"].as_u64() == Some(1_000_000) {
+                break;
+            }
+            assert!(t.elapsed() < Duration::from_secs(120), "C's balance: {i}");
+            tokio::time::sleep(Duration::from_secs(2)).await;
+        }
+        addr
+    });
+    let buy_c = rt.block_on(async {
+        let r = api(&c, "POST", "/api/board/publish", json!({"side": "buy_gnr", "gnr": "1", "btc": "0.0005", "address": "", "password": PW_C, "hours": 1})).await;
+        r["id"].as_str().unwrap().to_string()
+    });
+    rt.block_on(async {
+        let t = Instant::now();
+        let mut round = 0u32;
+        loop {
+            round += 1;
+            restart(&mut c, PW_C).await;
+            let _ = c.tick().await;
+            if round.is_multiple_of(3) {
+                btc.mine(1, &mine_to).await;
+            }
+            let listed = board("/v1/swap/offers").await.is_some_and(|v| {
+                v["offers"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .any(|o| o["id"] == buy_c.as_str() && o["deposited"] == true)
+            });
+            if listed {
+                break;
+            }
+            assert!(
+                t.elapsed() < Duration::from_secs(300),
+                "C's buy offer is not listed"
+            );
+            tokio::time::sleep(Duration::from_secs(2)).await;
+        }
+        let s = api(&c, "GET", "/api/swaps", Value::Null).await;
+        assert!(swap_of(&s, None).is_none(), "C has no swap: {s}");
+        ExchangeWallet::with_wallet(&c, |w: &mut krypton_wallet_core::Wallet| {
+            let mut st = w.app_data("board").cloned().unwrap();
+            assert!(st["links"].as_array().is_none_or(|l| l.is_empty()));
+            for o in st["offers"].as_array_mut().unwrap() {
+                if o["offer"]["id"] == buy_c.as_str() {
+                    o["offer"]["expires"] = json!(krypton_core::now() - 1);
+                }
+            }
+            w.set_app_data("board", st)
+        })
+        .unwrap();
+        c.save_wallet().await.unwrap();
+        let t = Instant::now();
+        let mut round = 0u32;
+        let back = loop {
+            round += 1;
+            restart(&mut c, PW_C).await;
+            let _ = c.tick().await;
+            if round.is_multiple_of(3) {
+                btc.mine(1, &mine_to).await;
+            }
+            let rf = api(&c, "GET", "/api/refunds?fresh=1", Value::Null).await;
+            if let Some(r) = rf["rows"].as_array().unwrap().iter().find(|r| {
+                r["kind"] == "offer-ended"
+                    && r["offer"] == buy_c.as_str()
+                    && r["state"] == "balance"
+            }) {
+                break r.clone();
+            }
+            assert!(
+                t.elapsed() < Duration::from_secs(120),
+                "C's ended offer's bitcoin: {}",
+                rf["rows"]
+            );
+            tokio::time::sleep(Duration::from_secs(2)).await;
+        };
+        assert_eq!(back["address"], bal_c.as_str());
+        eprintln!(
+            "C's ended offer's {} sat are back in its balance after {:?} ({})",
+            back["sats"],
+            t.elapsed(),
+            back["txid"]
+        );
     });
     drop(procs);
     let _ = std::fs::remove_dir_all(&dir);

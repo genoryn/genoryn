@@ -33,6 +33,7 @@
  "5fb9a1faa6": "<0>Turn on Developer mode</0>: the switch at the top right in Chrome and Brave, on the left in Edge.",
  "2a84bb93ff": "<0>Press Load unpacked</0> and choose the unzipped folder. Pin the extension from the puzzle-piece menu to keep it at hand.",
  "0a6ef05dbe": "To update, download the new zip, replace the contents of the same folder with it and press the reload arrow on the extension's card. Removing the extension removes its wallets from the browser, so keep every wallet's 24 words on paper.",
+ "283f3ca596": "The extension on mainnet, in a full tab and in its popup.",
  "4f7d640176": "Coming soon",
  "b2cae6f331": "The same light wallet: verified sync, private sends, atomic swaps.",
  "6d612a86be": "Android",
@@ -48,5 +49,7 @@
  "02558451a4": "Light wallets need no node at all. A full node validates every block, every STARK proof and every rule itself, and can serve light wallets.",
  "1a63f3364d": "Download the Genoryn Krypton wallet for Windows and Linux: quantum-resistant, private, with a built-in GPU and CPU miner and an optional full node. Open source.",
  "db0173b59b": "Download the Genoryn Krypton wallet for Windows and Linux",
- "027b42bbf5": "Quantum-resistant private wallet with built-in miner and optional full node. Windows installer, Linux packages, source code."
+ "027b42bbf5": "Quantum-resistant private wallet with built-in miner and optional full node. Windows installer, Linux packages, source code.",
+ "d832a401a8": "The extension in a full tab: the Exchange page with the GNR price and the order book",
+ "814f1fd42c": "The extension's popup: balance, Send, Receive and Swap"
 }

@@ -57,6 +57,16 @@ export function gnrText(v) {
 /* Text that is, or could be, an address (full or short, any network): never a contact's name. */
 export const addrLike = (t) => /^[a-z]*s?1[a-z2-7]{20,}$/i.test(String(t || "").replace(/\s+/g, ""));
 
+/* An engine message cut to one line: no request (GET /v1/...?...), a server named by its
+   host only, no empty causes, at most `max` characters. */
+export function shortReason(s, max = 90) {
+  const t = String(s || "")
+    .replace(/\b(GET|POST)\s+\/\S*/g, "")
+    .replace(/https?:\/\/[^\s"'<>]+/g, (u) => { try { return new URL(u).host; } catch (e) { return ""; } })
+    .replace(/\s*:(\s*:)+/g, ":").replace(/^[\s:]+|[\s:]+$/g, "").replace(/\s{2,}/g, " ");
+  return t.length > max ? t.slice(0, max - 1).replace(/[\s,:;]+\S*$/, "") + "…" : t;
+}
+
 /* A server address with its password hidden (user:****@host). */
 export const URL_MASK = "****";
 export const maskUrl = (s) => String(s || "").replace(/^((?:[a-z]+:)?[a-z][a-z0-9+.-]*:\/\/[^/@\s:]*:)[^@/\s]+@/i, `$1${URL_MASK}@`);

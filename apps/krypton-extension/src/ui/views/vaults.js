@@ -125,7 +125,7 @@ export const vaults = {
     $("vtLocked").textContent = T("{amount} GNR in vaults", { amount: VT.locked_text || "0" });
     $("vtCreateBtn").disabled = !VT.active;
     put("vtSum", (VT.vaults || []).length ? `<section class="glass card">${summary()}</section>` : "");
-    put("vtList", (VT.vaults || []).length ? VT.vaults.map(card).join("") : `<p class="muted vt-none">${TE("No vaults yet. The form below makes one.")}</p>`);
+    put("vtList", (VT.vaults || []).length ? VT.vaults.map(card).join("") : `<p class="muted vt-none empty">${icon("vault")}${TE("No vaults yet. The form below makes one.")}</p>`);
     $("vtFees").textContent = !VT.active && VT.reason ? TR(VT.reason) : VT.spend_fee_text ? T("Locking costs one ordinary fee. When the vault opens, {fee} GNR of it pays the fee of its own transaction, fixed now so that it finds a block even years later.", { fee: VT.spend_fee_text }) : "";
     when();
   },

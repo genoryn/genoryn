@@ -1371,15 +1371,16 @@
  "bf214dffc1": "The bitcoin price is not known yet; choose BTC",
  "af0450bb99": "The bitcoin price is not known yet; choose GNR",
  "cb1a3925b8": "Type an amount: the wallet finds the best prices on the board, across up to three offers.",
- "b5ef2cc9b7": "Price guard: no part more than {pct} % from the market price.",
  "4504b0fd8b": "about {n}",
+ "c9e4af4b18": "Nothing to swap with right now.",
+ "0a476f73ab": "Offers on the board",
  "2f93a16322": "Average price per GNR",
  "569fadfb06": "Bitcoin network fee",
  "7894bf6106": "One atomic swap with one offer",
  "eb46e4954e": "Part {n}: {amount} GNR at {price}",
+ "d661c44d8b": "This offer holds less than that: only {amount} is swapped, nothing more.",
  "6c27578942": "The board has less than that at this moment: this swaps {amount}. Swap again later for the rest.",
  "f63042989f": "This is more than half of what Quick Swap can swap near the market price right now, so its last parts cost more. A smaller amount gets a price closer to the market.",
- "c9e4af4b18": "Nothing to swap with right now.",
  "9c0e74e6c0": "Buy now",
  "26fc32b063": "Sell now",
  "de8748a2ca": "Your wallet pays each part from your Bitcoin balance once the seller's GNR is locked for you on chain.",
@@ -1397,7 +1398,6 @@
  "9288122cdf": "Nothing for sale right now",
  "daa04c3b3f": "{amount} BTC ready to pay",
  "5ce93dc65a": "No buyer right now",
- "01e95f9100": "Nothing near the market price right now",
  "1b9916931f": "No Quick Swap offer online right now",
  "7936f4b76d": "from {price}",
  "c5864ebdbd": "none online",
@@ -1750,7 +1750,6 @@
  "a5e9df5bcc": "Swaps: the Bitcoin side",
  "d75c3a672c": "The Bitcoin chain shows a swap's contract, its amount and its addresses to anyone, for ever. The GNR side stays shielded.",
  "2ab3fef4b1": "Use a new bitcoin address for every swap; the wallet makes one for each.",
- "0a476f73ab": "Offers on the board",
  "33063bd0e6": "An offer is public: its amount, price and time. The board ({host}) also sees the address it came from (a Tor exit in a private mode).",
  "2c652e7c3b": "Choose a private mode before you publish if that address must not be linked to the offer.",
  "b13d6c002c": "This wallet is linked to a Talks account: Talks knows which account writes from it, not which wallet or coins.",
@@ -2234,9 +2233,9 @@
   "one": "{n} new message in Talks",
   "other": "{n} new messages in Talks"
  },
- "66a305593e": {
-  "one": "{n} offer ({amount} GNR) further away is left out.",
-  "other": "{n} offers ({amount} GNR) further away are left out."
+ "61aac4444e": {
+  "one": "across {n} offer",
+  "other": "across {n} offers"
  },
  "e9b666e84e": {
   "one": "{price} per GNR on average{usd}, in {n} part.",
@@ -2245,10 +2244,6 @@
  "7a44caeb3c": {
   "one": "Quick Swap started: {n} part. Follow it below.",
   "other": "Quick Swap started: {n} parts. Follow it below."
- },
- "9f108be4d8": {
-  "one": "{n} far from the market, left out",
-  "other": "{n} far from the market, left out"
  },
  "1540b3b4ed": {
   "one": "your Quick Swap offer is listed: others can swap with it",

@@ -34,6 +34,7 @@
  "5fb9a1faa6": "<0>Ative o Modo do desenvolvedor</0> (no Edge, Modo de desenvolvedor): o botão no canto superior direito no Chrome e no Brave, à esquerda no Edge.",
  "2a84bb93ff": "<0>Clique em Carregar sem compactação</0> (no Edge, Carregar descompactada) e escolha a pasta descompactada. Fixe a extensão pelo menu da peça de quebra-cabeça para tê-la sempre à mão.",
  "0a6ef05dbe": "Para atualizar, baixe o novo zip, substitua o conteúdo da mesma pasta por ele e clique na seta de recarregar no cartão da extensão. Remover a extensão remove as carteiras dela do navegador, então guarde as 24 palavras de cada carteira em papel.",
+ "283f3ca596": "A extensão na mainnet, em uma aba inteira e no seu popup.",
  "4f7d640176": "Em breve",
  "b2cae6f331": "A mesma carteira leve: sincronização verificada, envios privados, trocas atômicas.",
  "6d612a86be": "Android",
@@ -49,5 +50,7 @@
  "02558451a4": "Carteiras leves não precisam de nó algum. Um nó completo valida por conta própria cada bloco, cada prova STARK e cada regra, e pode servir carteiras leves.",
  "1a63f3364d": "Baixe a carteira Genoryn Krypton para Windows e Linux: resistente à computação quântica, privada, com minerador de GPU e CPU integrado e nó completo opcional. Código aberto.",
  "db0173b59b": "Baixe a carteira Genoryn Krypton para Windows e Linux",
- "027b42bbf5": "Carteira privada resistente à computação quântica, com minerador integrado e nó completo opcional. Instalador para Windows, pacotes para Linux, código-fonte."
+ "027b42bbf5": "Carteira privada resistente à computação quântica, com minerador integrado e nó completo opcional. Instalador para Windows, pacotes para Linux, código-fonte.",
+ "d832a401a8": "A extensão em uma aba inteira: a página Câmbio com o preço do GNR e o livro de ofertas",
+ "814f1fd42c": "O popup da extensão: saldo, Enviar, Receber e Troca"
 }

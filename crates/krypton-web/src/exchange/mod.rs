@@ -34,6 +34,29 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::future::Future;
 
+/// Why swaps cannot be used yet, if they cannot. `tip` is the wallet's synced height: before
+/// the first sync it is unknown, which is not the same as a chain below the upgrade.
+pub(crate) fn why_inactive(net: Network, tip: Option<u64>) -> Option<String> {
+    let at = net.params().lock_height;
+    if at == u64::MAX {
+        return Some(format!(
+            "Atomic swaps need a GNR network upgrade that has not been scheduled on {} yet. They already run on devnet for testing.",
+            net.as_str()
+        ));
+    }
+    match tip {
+        _ if at <= 1 => None,
+        None => Some(
+            "The wallet is still syncing. Swaps start once it has caught up with the network."
+                .into(),
+        ),
+        Some(tip) if tip.saturating_add(1) < at => {
+            Some(format!("Atomic swaps activate at block {at}."))
+        }
+        Some(_) => None,
+    }
+}
+
 /// What the Exchange needs from the wallet engine of the extension.
 ///
 /// The engine runs on one thread; `with_wallet` hands out the active wallet for the length
@@ -318,23 +341,8 @@ impl<'a, X: ExchangeWallet> Cx<'a, X> {
 
     /// Why swaps cannot be used on this network yet, if they cannot.
     fn inactive(&self) -> Option<String> {
-        let net = self.x.network();
-        let at = net.params().lock_height;
-        let tip = self
-            .w(|w| Ok(w.synced_height()))
-            .ok()
-            .flatten()
-            .unwrap_or(0);
-        (tip.saturating_add(1) < at).then(|| {
-            if at == u64::MAX {
-                format!(
-                    "Atomic swaps need a GNR network upgrade that has not been scheduled on {} yet. They already run on devnet for testing.",
-                    net.as_str()
-                )
-            } else {
-                format!("Atomic swaps activate at block {at}.")
-            }
-        })
+        let tip = self.w(|w| Ok(w.synced_height())).ok().flatten();
+        why_inactive(self.x.network(), tip)
     }
 
     fn require_active(&self) -> Result<()> {

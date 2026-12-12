@@ -31,6 +31,7 @@
  "6377a06e81": "Evet, tıpkı GNR gibi: token, miktar, gönderici ve alıcı bir sıfır bilgi kanıtıyla gizlenecek. Yalnızca tokenlerin oluşturulması ve yok edilmesi herkese açık olacak.",
  "377ed0c796": "Hayır. Hiçbir ihraççı token alamayacak, bakiyeleri göremeyecek veya tek bir sahibin varlıklarını donduramayacak; bir ihraççının yapabileceği her şey token var olmadan önce beyan edilecek.",
  "c914a0c430": "Hayır. Cüzdanınızı güncel tutun; Tokenler sekmesi, tokenler etkinleştirildiğinde kendiliğinden açılır.",
+ "69cecb1625": "Genoryn Krypton 1.0.70: Quick Swap her teklifi gösteriyor, Tor artık cüzdanı durdurmuyor ve tarayıcı eklentisi mainnet üzerinde eşitleniyor",
  "264ec00368": "Genoryn Krypton 1.0.69: Tarayıcı eklentisi cüzdanı, tek tıklamayla Tor, sesler, GTX 10 kartları için CUDA ve borsalar için bir SDK",
  "13e5614ed0": "Genoryn Krypton 1.0.68: Kanıtlı iadeler, kişiler, bir Gizlilik Merkezi ve Alım Satım'da gerçek teklifleri izleyen bir fiyat",
  "0528a57839": "Genoryn Krypton 1.0.67: Kasalar, fonlanmış teklifleri izleyen bir piyasa fiyatı ve aynı anda tüm ekran kartları",
@@ -49,7 +50,6 @@
  "3fa8d0b2f5": "Genoryn Krypton 1.0.54: Takılıp kalmayan takas iadeleri; iki kez ödenen bitcoin geri gelir",
  "4662007ace": "Genoryn Krypton 1.0.53: Her bloğu kontrol eden hafif cüzdanlar, daha sağlam bir piyasa fiyatı, işlem geçmişi ve Tor",
  "84457cacbc": "Genoryn Krypton 1.0.52: Tam bir güvenlik denetimi ve doğrudan Bitcoin bakiyenizden takas",
- "b3483934d1": "Genoryn Krypton 1.0.51: Takas ve Piyasa, her biri kendi sekmesinde ve kendi sayfasında",
  "6d3134bd7c": "Post-kuantum kriptografi ve bugünün kriptografisi",
  "93e3dc4fac": "Borsa olmadan GNR nasıl alınır"
 }

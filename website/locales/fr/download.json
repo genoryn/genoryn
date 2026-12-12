@@ -34,6 +34,7 @@
  "5fb9a1faa6": "<0>Activez le Mode développeur</0> : l'interrupteur en haut à droite dans Chrome et Brave, à gauche dans Edge.",
  "2a84bb93ff": "<0>Appuyez sur Charger l'extension non empaquetée</0> et choisissez le dossier décompressé. Épinglez l'extension depuis le menu en forme de pièce de puzzle pour la garder à portée de main.",
  "0a6ef05dbe": "Pour mettre à jour, téléchargez le nouveau zip, remplacez par son contenu celui du même dossier et appuyez sur la flèche de rechargement de la carte de l'extension. Supprimer l'extension supprime ses portefeuilles du navigateur : gardez donc les 24 mots de chaque portefeuille sur papier.",
+ "283f3ca596": "L'extension sur le mainnet, dans un onglet entier et dans sa fenêtre contextuelle.",
  "4f7d640176": "Bientôt disponible",
  "b2cae6f331": "Le même portefeuille léger : synchronisation vérifiée, envois privés, échanges atomiques.",
  "6d612a86be": "Android",
@@ -49,5 +50,7 @@
  "02558451a4": "Les portefeuilles légers n'ont besoin d'aucun nœud. Un nœud complet valide lui-même chaque bloc, chaque preuve STARK et chaque règle, et peut servir les portefeuilles légers.",
  "1a63f3364d": "Téléchargez le portefeuille Genoryn Krypton pour Windows et Linux : résistant aux ordinateurs quantiques, privé, avec un mineur GPU et CPU intégré et un nœud complet facultatif. Open source.",
  "db0173b59b": "Télécharger le portefeuille Genoryn Krypton pour Windows et Linux",
- "027b42bbf5": "Portefeuille privé résistant aux ordinateurs quantiques, avec mineur intégré et nœud complet facultatif. Installateur Windows, paquets Linux, code source."
+ "027b42bbf5": "Portefeuille privé résistant aux ordinateurs quantiques, avec mineur intégré et nœud complet facultatif. Installateur Windows, paquets Linux, code source.",
+ "d832a401a8": "L'extension dans un onglet entier : la page Change avec le prix du GNR et le carnet d'ordres",
+ "814f1fd42c": "La fenêtre contextuelle de l'extension : solde, Envoyer, Recevoir et Échange"
 }

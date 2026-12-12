@@ -504,7 +504,17 @@ impl App {
         } else {
             s.nodes
         };
-        urls.iter().map(|u| NodeClient::new(u)).collect()
+        // Through Tor a new circuit can take a minute and a connection sometimes fails.
+        let slow = proxy::private();
+        urls.iter()
+            .map(|u| {
+                if slow && !centers::on_this_computer(u) {
+                    NodeClient::slow_link(u)
+                } else {
+                    NodeClient::new(u)
+                }
+            })
+            .collect()
     }
     fn miner_running(&self) -> bool {
         self.miner
@@ -3543,6 +3553,11 @@ async fn serve(
             let a = bg.clone();
             if !round.is_multiple_of(3) {
                 let _ = tokio::task::spawn_blocking(move || {
+                    let wait = centers::tor_wait(&a.settings.lock().nodes);
+                    centers::wait_over(&mut a.last_error.lock(), wait);
+                    if wait.is_some() {
+                        return;
+                    }
                     let Ok(sources) = a.sources() else { return };
                     let src = Multi(sources);
                     if let Some(mut g) = a.wallet.try_lock()
@@ -3558,6 +3573,13 @@ async fn serve(
             }
             let _ = tokio::task::spawn_blocking(move || {
                 vault::expire(&a);
+                // A private mode sends nothing until Tor carries it: the card says so, and
+                // the sync starts by itself once Tor is ready.
+                let wait = centers::tor_wait(&a.settings.lock().nodes);
+                if let Some(wait) = wait {
+                    *a.last_error.lock() = wait.to_string();
+                    return;
+                }
                 let Ok(sources) = a.sources() else { return };
                 let src = Multi(sources);
                 // Lock order everywhere: registry, then active wallet, then others.
@@ -3568,7 +3590,15 @@ async fn serve(
                 {
                     match src.cross_check().and_then(|_| w.sync(&src, |_, _| {})) {
                         Ok(_) => a.last_error.lock().clear(),
-                        Err(e) => *a.last_error.lock() = format!("sync: {e}"),
+                        Err(e) => {
+                            let host = src
+                                .0
+                                .first()
+                                .map(|c| a.node_label(&c.base))
+                                .unwrap_or_default();
+                            *a.last_error.lock() =
+                                centers::sync_problem(&e, proxy::private(), &host);
+                        }
                     }
                     if let Some((txs, ids)) = &pool {
                         w.scan_mempool(txs, ids);
@@ -3872,6 +3902,8 @@ mod window {
             ShowMain,
             /// The page of a section's window named itself.
             Title(WindowId, String),
+            /// The main window goes out of sight, once its closing sound has played.
+            HideMain,
         }
         /// A section's own window. The view goes before its window.
         struct Extra {
@@ -4066,6 +4098,8 @@ mod window {
         const FLUSH: std::time::Duration = std::time::Duration::from_secs(2);
         let mut dirty = false;
         let mut written = std::time::Instant::now();
+        // The main window was asked to close and waits for its closing sound.
+        let mut closing = false;
         event_loop.run(move |event, target, flow| {
             *flow = ControlFlow::Wait;
             let mut write = false;
@@ -4080,13 +4114,35 @@ mod window {
                                 // The main window goes out of sight. Sections in their own
                                 // windows stay; with none of them open, the wallet keeps
                                 // running only while it has work (the desktop icon shows
-                                // the window again; Quit stops everything).
-                                Some(a) => {
-                                    window.set_visible(false);
-                                    if extras.is_empty() {
-                                        quit_if_idle(a);
+                                // the window again; Quit stops everything). It goes once
+                                // the page has played its closing sound: at most 0.6 s
+                                // later, whatever the page does.
+                                Some(_) if !closing => {
+                                    closing = true;
+                                    let late = titles.clone();
+                                    std::thread::spawn(move || {
+                                        std::thread::sleep(std::time::Duration::from_millis(600));
+                                        let _ = late.send_event(User::HideMain);
+                                    });
+                                    let soon = titles.clone();
+                                    let asked = _keep.0.evaluate_script_with_callback(
+                                        "typeof sndStop==='function'?sndStop():0",
+                                        move |r| {
+                                            let ms = r.trim().parse::<u64>().unwrap_or(0).min(550);
+                                            let soon = soon.clone();
+                                            std::thread::spawn(move || {
+                                                std::thread::sleep(
+                                                    std::time::Duration::from_millis(ms),
+                                                );
+                                                let _ = soon.send_event(User::HideMain);
+                                            });
+                                        },
+                                    );
+                                    if asked.is_err() {
+                                        let _ = titles.send_event(User::HideMain);
                                     }
                                 }
+                                Some(_) => {}
                                 None => *flow = ControlFlow::Exit,
                             }
                         } else if let Some(x) = extras.remove(&window_id) {
@@ -4159,10 +4215,21 @@ mod window {
                     }
                 }
                 Event::UserEvent(User::ShowMain) => {
+                    closing = false;
                     window.set_visible(true);
                     window.set_minimized(false);
                     window.set_focus();
                 }
+                Event::UserEvent(User::HideMain) if closing => {
+                    closing = false;
+                    window.set_visible(false);
+                    if extras.is_empty()
+                        && let Some(a) = &app
+                    {
+                        quit_if_idle(a);
+                    }
+                }
+                Event::UserEvent(User::HideMain) => {}
                 Event::UserEvent(User::Title(id, title)) => {
                     let t: String = title
                         .chars()

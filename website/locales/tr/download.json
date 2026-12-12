@@ -34,6 +34,7 @@
  "5fb9a1faa6": "<0>Geliştirici modunu açın</0>: Chrome ve Brave'de sağ üstteki, Edge'de soldaki anahtar.",
  "2a84bb93ff": "<0>Paketlenmemiş öğe yükle düğmesine basın</0> ve çıkarılmış klasörü seçin. Eklentiyi elinizin altında tutmak için yapboz parçası menüsünden sabitleyin.",
  "0a6ef05dbe": "Güncellemek için yeni zip dosyasını indirin, aynı klasörün içeriğini onunla değiştirin ve eklentinin kartındaki yeniden yükle okuna basın. Eklentiyi kaldırmak cüzdanlarını tarayıcıdan siler; bu yüzden her cüzdanın 24 kelimesini kâğıt üzerinde saklayın.",
+ "283f3ca596": "Eklenti mainnet üzerinde; tam bir sekmede ve açılır penceresinde.",
  "4f7d640176": "Çok yakında",
  "b2cae6f331": "Aynı hafif cüzdan: doğrulanmış senkronizasyon, gizli gönderimler, atomik takaslar.",
  "6d612a86be": "Android",
@@ -49,5 +50,7 @@
  "02558451a4": "Hafif cüzdanların hiç düğüme ihtiyacı yoktur. Bir tam düğüm her bloğu, her STARK kanıtını ve her kuralı kendisi doğrular ve hafif cüzdanlara hizmet verebilir.",
  "1a63f3364d": "Windows ve Linux için Genoryn Krypton cüzdanını indirin: kuantuma dayanıklı, gizli, yerleşik GPU ve CPU madencisi ve isteğe bağlı tam düğümle. Açık kaynak.",
  "db0173b59b": "Windows ve Linux için Genoryn Krypton cüzdanını indirin",
- "027b42bbf5": "Yerleşik madenci ve isteğe bağlı tam düğüme sahip, kuantuma dayanıklı gizli cüzdan. Windows yükleyicisi, Linux paketleri, kaynak kodu."
+ "027b42bbf5": "Yerleşik madenci ve isteğe bağlı tam düğüme sahip, kuantuma dayanıklı gizli cüzdan. Windows yükleyicisi, Linux paketleri, kaynak kodu.",
+ "d832a401a8": "Tam bir sekmede eklenti: GNR fiyatı ve emir defteriyle Alım Satım sayfası",
+ "814f1fd42c": "Eklentinin açılır penceresi: bakiye, Gönder, Al ve Takas"
 }

@@ -709,6 +709,8 @@ pub const BUMP_COSTLY: &str = "costly";
 pub const BUMP_FEE_SHARE: u64 = 20;
 /// The most waiting payments looked up for one address.
 const MAX_BUMP_PARENTS: usize = 4;
+/// Virtual size of one input from a deposit address (pay-to-witness-public-key-hash).
+const INPUT_VSIZE: u64 = 68;
 
 /// A lock this wallet funded that none of its swap records knows: unspent, and no swap
 /// with its number.
@@ -2429,11 +2431,16 @@ impl<G: ChainSource> Engine<'_, G> {
     /// the Bitcoin server gives it: a signature commits to the amount of the output it spends
     /// only, so the amounts a payment is signed for are never the server's word alone.
     fn checked_coins(&self, n: u32) -> Result<Vec<Utxo>> {
+        self.checked(n, self.deposit_coins(n)?)
+    }
+
+    /// [`Self::checked_coins`] for the coins `coins` of deposit address `n` only.
+    fn checked(&self, n: u32, coins: Vec<Utxo>) -> Result<Vec<Utxo>> {
         let script = self.deposit_address(n).script_pubkey();
         let hex = script.to_hex_string();
         let own = own_list(self.wallet);
         let mut out = Vec::new();
-        for c in self.deposit_coins(n)? {
+        for c in coins {
             // What this wallet paid to itself it knows from the payment it built.
             let op = c.outpoint.to_string();
             if let Some((_, sats, _, _)) = own.iter().find(|(o, _, s, _)| *o == op && *s == hex) {
@@ -2473,6 +2480,15 @@ impl<G: ChainSource> Engine<'_, G> {
     /// confirmed or not, less what this wallet spent itself moments ago, and with the
     /// change of its own payments of moments ago that the Bitcoin server does not list yet.
     pub fn deposit_coins(&self, n: u32) -> Result<Vec<Utxo>> {
+        let mut coins = self.all_deposit_coins(n)?;
+        // Anyone can pay an address: dust sent to it must not stand in the way. One
+        // transaction spends the largest outputs; a later one takes the rest.
+        coins.truncate(crate::deposit::MAX_COINS);
+        Ok(coins)
+    }
+
+    /// [`Self::deposit_coins`], every one of them, the largest first.
+    fn all_deposit_coins(&self, n: u32) -> Result<Vec<Utxo>> {
         let spent = spent_coins(self.wallet);
         let mut coins: Vec<Utxo> = self
             .btc
@@ -2527,10 +2543,7 @@ impl<G: ChainSource> Engine<'_, G> {
                 });
             }
         }
-        // Anyone can pay an address: dust sent to it must not stand in the way. One
-        // transaction spends the largest outputs; a later one takes the rest.
         coins.sort_by_key(|c| std::cmp::Reverse(c.value));
-        coins.truncate(crate::deposit::MAX_COINS);
         Ok(coins)
     }
 
@@ -2576,14 +2589,38 @@ impl<G: ChainSource> Engine<'_, G> {
     /// Sends everything at deposit address `n` to `dest` (the buyer's own address): the
     /// bitcoin of a buy offer that ended unsold goes back. `None` if nothing is there.
     pub fn sweep_deposit(&mut self, n: u32, dest: &str) -> Result<Option<Txid>> {
+        Ok(self.sweep_deposit_leaving(n, dest)?.0)
+    }
+
+    /// [`Self::sweep_deposit`], with what a later one can still send (sat): coins past the
+    /// largest `MAX_COINS` that are worth more than the fee of spending them.
+    ///
+    /// At an offer's deposit, past the largest coin, a coin worth no more than that fee
+    /// stays (anyone can pay dust to an address, and it must not use up a transaction's
+    /// room or fee). The wallet's own balances (`deposit::BALANCE` and the numbers after it)
+    /// send every coin, as "Max" shows them.
+    pub fn sweep_deposit_leaving(&mut self, n: u32, dest: &str) -> Result<(Option<Txid>, u64)> {
         let dest = btc_address(dest, self.btc_network)?.script_pubkey();
-        let coins = self.checked_coins(n)?;
+        let coins = self.all_deposit_coins(n)?;
         if coins.is_empty() {
-            return Ok(None);
+            return Ok((None, 0));
         }
+        let rate = self.btc.fee_rate()?;
+        let spend_fee = rate.fee_vb(INPUT_VSIZE).map_or(u64::MAX, |a| a.to_sat());
+        let balance = n >= crate::deposit::BALANCE;
+        let (mut send, mut left) = (Vec::new(), 0u64);
+        for (i, c) in coins.into_iter().enumerate() {
+            let worth = c.value.to_sat() > spend_fee;
+            if i < crate::deposit::MAX_COINS && (balance || i == 0 || worth) {
+                send.push(c);
+            } else if worth {
+                left = left.saturating_add(c.value.to_sat());
+            }
+        }
+        let coins = self.checked(n, send)?;
         let key = crate::deposit::key(self.wallet.swap_seed(), n);
-        let tx = crate::deposit::spend(&coins, &key, None, &dest, self.btc.fee_rate()?)?;
-        Ok(Some(self.broadcast_spend(&tx)?))
+        let tx = crate::deposit::spend(&coins, &key, None, &dest, rate)?;
+        Ok((Some(self.broadcast_spend(&tx)?), left))
     }
 
     /// Why the bitcoin at deposit address `n` is not in a block yet: what the slowest of

@@ -285,6 +285,69 @@ pub async fn privacy_test(axum::extract::State(app): S, h: HeaderMap) -> Respons
     }
 }
 
+/// What the wallet says instead of syncing while a private mode waits for Tor: nothing goes
+/// out until Tor carries it, and nodes on this computer need no Tor. `None`: go ahead.
+pub(crate) fn tor_wait(nodes: &[String]) -> Option<&'static str> {
+    let phase = crate::tor::status()["phase"]
+        .as_str()
+        .unwrap_or("")
+        .to_string();
+    waiting(
+        proxy::private(),
+        crate::tor::socks().is_some(),
+        &phase,
+        nodes.iter().all(|u| on_this_computer(u)),
+    )
+}
+
+/// A wait for Tor that is over is no longer said (the sync it held back follows within
+/// seconds).
+pub(crate) fn wait_over(said: &mut String, now: Option<&str>) {
+    let was = [
+        waiting(true, false, "starting", false),
+        waiting(true, false, "unavailable", false),
+    ];
+    if now.is_none() && was.contains(&Some(said.as_str())) {
+        said.clear();
+    }
+}
+
+pub(crate) fn waiting(
+    private: bool,
+    tor_ready: bool,
+    phase: &str,
+    all_local: bool,
+) -> Option<&'static str> {
+    if !private || tor_ready || all_local {
+        return None;
+    }
+    Some(if phase == "unavailable" {
+        "Tor is not available, so this private mode sends nothing. See the Privacy Center."
+    } else {
+        "Connecting through Tor…"
+    })
+}
+
+/// A sync that failed, as the balance card says it: what went wrong and that it is tried
+/// again, not the bare request. A node's own answer (its words and HTTP status) is kept.
+pub(crate) fn sync_problem(e: &anyhow::Error, private: bool, host: &str) -> String {
+    let late = e.chain().any(|c| {
+        c.downcast_ref::<krypton_light::client::Deadline>()
+            .is_some()
+    });
+    let timeout = match e.chain().find_map(|c| c.downcast_ref::<reqwest::Error>()) {
+        _ if late => true,
+        Some(r) if r.status().is_none() => r.is_timeout(),
+        _ => return format!("sync: {e}"),
+    };
+    match (private, timeout) {
+        (true, true) => format!("Through Tor, {host} did not answer in time. Trying again."),
+        (true, false) => format!("Through Tor, the connection to {host} failed. Trying again."),
+        (false, true) => format!("{host} did not answer in time. Trying again."),
+        (false, false) => format!("Cannot reach {host}. Trying again."),
+    }
+}
+
 /// Why a request of the test failed, in a word the page can show.
 fn failure(e: &reqwest::Error) -> String {
     if let Some(s) = e.status() {
@@ -737,6 +800,89 @@ mod tests {
         assert_eq!(effective(Off, true, true, true, true), "proxy");
         assert_eq!(effective(Off, true, true, false, false), "off");
         assert_eq!(effective(Off, false, false, false, false), "off");
+    }
+
+    #[test]
+    fn a_private_mode_waits_for_tor_instead_of_failing() {
+        assert_eq!(waiting(false, false, "off", false), None, "off: no wait");
+        assert_eq!(
+            waiting(true, true, "running", false),
+            None,
+            "Tor carries it"
+        );
+        assert_eq!(
+            waiting(true, false, "starting", true),
+            None,
+            "only nodes here"
+        );
+        for phase in ["looking", "starting", ""] {
+            assert_eq!(
+                waiting(true, false, phase, false),
+                Some("Connecting through Tor…")
+            );
+        }
+        assert!(
+            waiting(true, false, "unavailable", false)
+                .is_some_and(|w| w.contains("Privacy Center"))
+        );
+        let mut said = "Connecting through Tor…".to_string();
+        wait_over(&mut said, Some("Connecting through Tor…"));
+        assert_eq!(said, "Connecting through Tor…", "still waiting");
+        wait_over(&mut said, None);
+        assert_eq!(said, "", "Tor is ready");
+        let mut said = "sync: something else".to_string();
+        wait_over(&mut said, None);
+        assert_eq!(said, "sync: something else", "other news stays");
+    }
+
+    #[test]
+    fn a_failed_sync_says_what_happened_not_the_bare_request() {
+        // A connection that cannot be made, and one that never answers.
+        let refused = reqwest::blocking::Client::new()
+            .get("http://127.0.0.1:1/v1/header/0")
+            .send()
+            .unwrap_err();
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let silent = reqwest::blocking::Client::builder()
+            .timeout(Duration::from_millis(300))
+            .build()
+            .unwrap()
+            .get(format!("http://{}/v1/header/0", l.local_addr().unwrap()))
+            .send()
+            .unwrap_err();
+        let wrap = |e: reqwest::Error| anyhow::Error::new(e).context("GET /v1/header/0");
+        let p = sync_problem(&wrap(refused), true, "genoryn.io");
+        assert_eq!(
+            p,
+            "Through Tor, the connection to genoryn.io failed. Trying again."
+        );
+        let p = sync_problem(&wrap(silent), true, "genoryn.io");
+        assert_eq!(
+            p,
+            "Through Tor, genoryn.io did not answer in time. Trying again."
+        );
+        let refused = reqwest::blocking::Client::new()
+            .get("http://127.0.0.1:1/")
+            .send()
+            .unwrap_err();
+        assert_eq!(
+            sync_problem(&wrap(refused), false, "genoryn.io"),
+            "Cannot reach genoryn.io. Trying again."
+        );
+        assert!(!p.contains("/v1/"), "{p}");
+        let late = anyhow::Error::new(krypton_light::client::Deadline).context("GET /v1/compact");
+        assert_eq!(
+            sync_problem(&late, true, "genoryn.io"),
+            "Through Tor, genoryn.io did not answer in time. Trying again.",
+            "the round's time ran out"
+        );
+        let answered = anyhow::anyhow!("too many requests (HTTP 429, /v1/header/0)");
+        assert_eq!(
+            sync_problem(&answered, true, "genoryn.io"),
+            "sync: too many requests (HTTP 429, /v1/header/0)",
+            "the node's own words are kept"
+        );
+        drop(l);
     }
 
     #[test]

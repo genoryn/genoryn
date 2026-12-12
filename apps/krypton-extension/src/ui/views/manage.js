@@ -25,7 +25,7 @@ function walletRows() {
         ${w.active ? "" : `<button class="btn" data-action="w-use" data-id="${id}">${TE("Use")}</button>`}
         <button class="btn" data-action="w-rename" data-id="${id}">${TE("Rename")}</button>
         <button class="btn btn-danger-soft" data-action="w-remove" data-id="${id}">${TE("Delete")}</button></div></div>`;
-  }).join("") || `<div class="wempty">${TE("No wallets yet.")}</div>`;
+  }).join("") || `<div class="wempty empty">${icon("wallets")}${TE("No wallets yet.")}</div>`;
 }
 export const wallets = {
   icon: "wallets",

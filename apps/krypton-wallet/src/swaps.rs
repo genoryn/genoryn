@@ -50,17 +50,24 @@ pub(crate) fn backend_spec(a: &App) -> String {
 /// Why swaps cannot be used on this network yet, if they cannot.
 pub(crate) fn inactive(a: &App, w: Option<&Wallet>) -> Option<String> {
     let at = a.network.params().lock_height;
-    let tip = w.and_then(|w| w.synced_height()).unwrap_or(0);
-    (tip.saturating_add(1) < at).then(|| {
-        if at == u64::MAX {
-            format!(
-                "Atomic swaps need a GNR network upgrade that has not been scheduled on {} yet. They already run on devnet for testing.",
-                a.network.as_str()
-            )
-        } else {
-            format!("Atomic swaps activate at block {at}.")
+    if at == u64::MAX {
+        return Some(format!(
+            "Atomic swaps need a GNR network upgrade that has not been scheduled on {} yet. They already run on devnet for testing.",
+            a.network.as_str()
+        ));
+    }
+    // Before the first sync the height is unknown, which is not a chain below the upgrade.
+    match w.and_then(|w| w.synced_height()) {
+        _ if at <= 1 => None,
+        None => Some(
+            "The wallet is still syncing. Swaps start once it has caught up with the network."
+                .into(),
+        ),
+        Some(tip) if tip.saturating_add(1) < at => {
+            Some(format!("Atomic swaps activate at block {at}."))
         }
-    })
+        Some(_) => None,
+    }
 }
 
 fn view(s: &Swap, via_board: bool) -> Value {

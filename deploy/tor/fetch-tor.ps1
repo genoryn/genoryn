@@ -75,10 +75,15 @@ if ($gpg) {
     Remove-Item gnupg -Recurse -Force -ErrorAction SilentlyContinue
     New-Item -ItemType Directory gnupg | Out-Null
     $ErrorActionPreference = 'Continue'
-    & $gpg --homedir gnupg --batch --quiet --import (Split-Path -Leaf $key) 2>&1 | Out-Null
-    $status = & $gpg --homedir gnupg --batch --status-fd 1 --verify (Split-Path -Leaf $asc) $File 2>$null
+    # No agent: one left running keeps the caller's output pipe open, and a release waits on it.
+    & $gpg --homedir gnupg --batch --no-autostart --quiet --import (Split-Path -Leaf $key) 2>&1 | Out-Null
+    $status = & $gpg --homedir gnupg --batch --no-autostart --status-fd 1 --verify (Split-Path -Leaf $asc) $File 2>$null
     $ErrorActionPreference = 'Stop'
-  } finally { Pop-Location }
+  } finally {
+    $gpgconf = Join-Path (Split-Path $gpg) 'gpgconf.exe'
+    if (Test-Path $gpgconf) { & $gpgconf --homedir gnupg --kill gpg-agent 2>&1 | Out-Null }
+    Pop-Location
+  }
   $valid = $status | Where-Object { $_ -match '^\[GNUPG:\] VALIDSIG ' -and $_.Trim().EndsWith(" $Signer") }
   if (-not $valid) { Fail "no valid signature of the Tor Browser Developers ($Signer) on $File" }
   Say "signature of the Tor Browser Developers ($Signer) is valid"

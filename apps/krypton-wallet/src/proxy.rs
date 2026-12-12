@@ -87,6 +87,8 @@ pub struct Stats {
     proxy: AtomicU64,
     tor: AtomicU64,
     refused: AtomicU64,
+    /// Connections through Tor that failed, or brought nothing back.
+    tor_failed: AtomicU64,
 }
 
 impl Stats {
@@ -96,6 +98,7 @@ impl Stats {
             proxy: AtomicU64::new(0),
             tor: AtomicU64::new(0),
             refused: AtomicU64::new(0),
+            tor_failed: AtomicU64::new(0),
         }
     }
     pub fn json(&self) -> Value {
@@ -104,6 +107,7 @@ impl Stats {
             "proxy": self.proxy.load(Ordering::Relaxed),
             "tor": self.tor.load(Ordering::Relaxed),
             "refused": self.refused.load(Ordering::Relaxed),
+            "tor_failed": self.tor_failed.load(Ordering::Relaxed),
         })
     }
 }
@@ -432,6 +436,7 @@ async fn handle(
     else {
         return Ok(());
     };
+    let mut circuit: Option<String> = None;
     let (up, counter) = match route() {
         Route::Refuse => {
             stats.refused.fetch_add(1, Ordering::Relaxed);
@@ -445,8 +450,8 @@ async fn handle(
             // Tor: a user name per destination, so each server is reached over circuits of
             // its own and none can be linked to another by the exit they come from.
             let auth = if tor {
-                let host: String = target.to_string().chars().take(200).collect();
-                Some((format!("gk-{host}"), "gk".to_string()))
+                circuit = Some(target.to_string().chars().take(200).collect::<String>());
+                circuit.as_deref().map(|h| (isolation(h), "gk".to_string()))
             } else {
                 auth
             };
@@ -458,18 +463,81 @@ async fn handle(
             )
         }
     };
+    let failed = |stats: &Stats| {
+        if let Some(h) = &circuit {
+            stats.tor_failed.fetch_add(1, Ordering::Relaxed);
+            new_circuit(h);
+        }
+    };
     let mut up = match up {
         Ok(Ok(u)) => u,
-        Ok(Err(e)) => return reply(&mut c, code(&e)).await,
-        Err(_) => return reply(&mut c, 4).await,
+        Ok(Err(e)) => {
+            failed(stats);
+            return reply(&mut c, code(&e)).await;
+        }
+        Err(_) => {
+            failed(stats);
+            return reply(&mut c, 4).await;
+        }
     };
     counter.fetch_add(1, Ordering::Relaxed);
     reply(&mut c, 0).await?;
-    tokio::select! {
-        _ = tokio::io::copy_bidirectional(&mut c, &mut up) => {}
-        _ = round.changed() => {}
+    let (sent, got) = relay(&mut c, &mut up, &mut round).await;
+    // The client asked and gave up before a single byte came back: that circuit does not
+    // carry this server's answers, so the next connection to it takes another one.
+    if sent > 0 && got == 0 {
+        failed(stats);
     }
     Ok(())
+}
+
+/// Passes bytes both ways until either side hangs up (a client that hangs up is done:
+/// nothing is kept open for it) or the way out changes. Bytes sent and received.
+async fn relay(
+    c: &mut TcpStream,
+    up: &mut TcpStream,
+    round: &mut watch::Receiver<u64>,
+) -> (u64, u64) {
+    let (mut cr, mut cw) = c.split();
+    let (mut ur, mut uw) = up.split();
+    let (mut a, mut b) = (vec![0u8; 16 << 10], vec![0u8; 16 << 10]);
+    let (mut sent, mut got) = (0u64, 0u64);
+    loop {
+        tokio::select! {
+            n = cr.read(&mut a) => match n {
+                Ok(n) if n > 0 && uw.write_all(&a[..n]).await.is_ok() => sent += n as u64,
+                _ => break,
+            },
+            n = ur.read(&mut b) => match n {
+                Ok(n) if n > 0 && cw.write_all(&b[..n]).await.is_ok() => got += n as u64,
+                _ => break,
+            },
+            _ = round.changed() => break,
+        }
+    }
+    (sent, got)
+}
+
+/// Which Tor circuit each destination is on: a number that goes up when one failed.
+static CIRCUITS: Mutex<Option<std::collections::HashMap<String, u32>>> = Mutex::new(None);
+
+/// The SOCKS user name for `host`: Tor keeps destinations with different names on different
+/// circuits, and a new name after a failure gets a new circuit.
+pub(crate) fn isolation(host: &str) -> String {
+    match CIRCUITS.lock().as_ref().and_then(|m| m.get(host)) {
+        None | Some(0) => format!("gk-{host}"),
+        Some(n) => format!("gk-{host}-{n}"),
+    }
+}
+
+pub(crate) fn new_circuit(host: &str) {
+    let mut m = CIRCUITS.lock();
+    let m = m.get_or_insert_with(Default::default);
+    if m.len() > 1000 && !m.contains_key(host) {
+        m.clear();
+    }
+    let n = m.entry(host.to_string()).or_insert(0);
+    *n = n.wrapping_add(1);
 }
 
 fn same(a: &[u8], b: &[u8]) -> bool {
@@ -791,6 +859,16 @@ pub(crate) mod tests {
     /// A SOCKS5 server standing in for Tor: records the user name and the destination it
     /// was asked for, and connects every request to 127.0.0.1:`to`.
     pub(crate) fn fake_tor(to: u16, seen: Arc<Mutex<Vec<(String, String)>>>) -> u16 {
+        fake_tor_with(to, seen, None)
+    }
+
+    /// [`fake_tor`] whose circuit for the user name `stall` accepts the connection and then
+    /// brings nothing back, as a bad Tor circuit does.
+    fn fake_tor_with(
+        to: u16,
+        seen: Arc<Mutex<Vec<(String, String)>>>,
+        stall: Option<&'static str>,
+    ) -> u16 {
         let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let port = l.local_addr().unwrap().port();
         std::thread::spawn(move || {
@@ -820,12 +898,16 @@ pub(crate) mod tests {
                     let mut name = vec![0u8; l[0] as usize + 2];
                     c.read_exact(&mut name).unwrap();
                     name.truncate(l[0] as usize);
-                    seen.lock().push((
-                        String::from_utf8(u).unwrap(),
-                        String::from_utf8(name).unwrap(),
-                    ));
-                    let mut up = std::net::TcpStream::connect(("127.0.0.1", to)).unwrap();
+                    let user = String::from_utf8(u).unwrap();
+                    seen.lock()
+                        .push((user.clone(), String::from_utf8(name).unwrap()));
                     c.write_all(&[5, 0, 0, 1, 127, 0, 0, 1, 0, 0]).unwrap();
+                    if stall == Some(user.as_str()) {
+                        let mut sink = [0u8; 4096];
+                        while c.read(&mut sink).is_ok_and(|n| n > 0) {}
+                        return;
+                    }
+                    let mut up = std::net::TcpStream::connect(("127.0.0.1", to)).unwrap();
                     let mut c2 = c.try_clone().unwrap();
                     let mut up2 = up.try_clone().unwrap();
                     std::thread::spawn(move || {
@@ -927,6 +1009,41 @@ pub(crate) mod tests {
             ]
         );
         assert_eq!(g.stats.json()["tor"], 2);
+    }
+
+    /// A Tor circuit that takes the request and brings nothing back (the client times out):
+    /// the next connection to that server goes over another circuit, and gets through.
+    #[test]
+    fn a_circuit_that_brings_nothing_back_is_left_for_another() {
+        let web = http_server("answer");
+        let seen = Arc::new(Mutex::new(Vec::new()));
+        let tor = fake_tor_with(web, seen.clone(), Some("gk-stall.example"));
+        let g = gate(move || route_for(Privacy::Private, None, Some(tor)));
+        let quick = reqwest::blocking::Client::builder()
+            .proxy(reqwest::Proxy::all(&g.url).unwrap())
+            .timeout(Duration::from_secs(2))
+            .build()
+            .unwrap();
+        assert!(
+            quick
+                .get("http://stall.example/v1/header/0")
+                .send()
+                .is_err()
+        );
+        let t = std::time::Instant::now();
+        while g.stats.json()["tor_failed"] == 0 && t.elapsed() < Duration::from_secs(5) {
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        assert_eq!(g.stats.json()["tor_failed"], 1);
+        let r = quick
+            .get("http://stall.example/v1/header/0")
+            .send()
+            .unwrap();
+        assert_eq!(r.text().unwrap(), "answer");
+        let users: Vec<String> = seen.lock().iter().map(|(u, _)| u.clone()).collect();
+        assert_eq!(users, ["gk-stall.example", "gk-stall.example-1"]);
+        assert_eq!(isolation("stall.example"), "gk-stall.example-1");
+        assert_eq!(isolation("never.example"), "gk-never.example");
     }
 
     #[test]

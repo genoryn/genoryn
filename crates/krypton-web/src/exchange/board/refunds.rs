@@ -3,7 +3,7 @@
 //! desktop's `board/refunds.rs`; its look at the chain runs as it is, against answers
 //! fetched ahead ([`super::super::replay::read`]).
 
-use super::{DEPOSIT_LANES, FUND_WATCH_SECS, State, load};
+use super::{DEPOSIT_LANES, FUND_WATCH_SECS, State, balance_scripts, load, pays_to, stuck};
 use crate::exchange::{Cx, EXT_BALANCE, EXT_DEPOSITS, ExchangeWallet, replay};
 use crate::host::Host;
 use anyhow::Result;
@@ -123,6 +123,19 @@ enum Where {
     Unknown,
 }
 
+/// What becomes of bitcoin at the deposit of an ended offer.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Going {
+    /// Its deposit is closed and watched: it is being sent back.
+    Now,
+    /// The background round closes the deposit, or tries again, the next time it runs.
+    Next,
+    /// The wallet no longer sends it back by itself: only "Look and send back" moves it.
+    Stays,
+    /// The deposit of a taken offer whose swap runs: the swap pays from it.
+    Swap,
+}
+
 #[derive(Clone, Debug, Serialize)]
 struct Row {
     key: String,
@@ -153,6 +166,8 @@ struct Row {
     note: String,
     #[serde(skip)]
     script: String,
+    #[serde(skip)]
+    going: Going,
     proof: Option<String>,
 }
 
@@ -186,6 +201,7 @@ impl Row {
             ended: None,
             note: String::new(),
             script: String::new(),
+            going: Going::Next,
             proof: None,
         }
     }
@@ -201,6 +217,8 @@ struct Back {
     open: bool,
     closed: Option<u64>,
     seen: u64,
+    /// Tried again after its watch (`super::stuck`).
+    retry: bool,
     status: String,
 }
 
@@ -236,6 +254,7 @@ fn snap_of(w: &Wallet, net: Network, spec: &str) -> Snap {
     let st: State = load(w);
     let seed = w.swap_seed();
     let balance = deposit::address(seed, EXT_BALANCE, net).to_string();
+    let balances = balance_scripts(w);
     let t = krypton_light::clock::now();
     let mut backs = Vec::new();
     for m in &st.offers {
@@ -265,6 +284,7 @@ fn snap_of(w: &Wallet, net: Network, spec: &str) -> Snap {
             open,
             closed: f.closed,
             seen: f.seen,
+            retry: stuck(f, pays_to(&m.btc_address, &balances), t),
             status: f.status.clone(),
         });
     }
@@ -283,6 +303,7 @@ fn snap_of(w: &Wallet, net: Network, spec: &str) -> Snap {
             open: f.closed.is_none() && !x.gone,
             closed: f.closed,
             seen: f.seen,
+            retry: stuck(f, pays_to(&x.btc_address, &balances), t),
             status: f.status.clone(),
         });
     }
@@ -297,6 +318,7 @@ fn snap_of(w: &Wallet, net: Network, spec: &str) -> Snap {
             open: false,
             closed: Some(x.at),
             seen: 0,
+            retry: false,
             status: String::new(),
         });
     }
@@ -825,6 +847,11 @@ fn rows(snap: &Snap, chain: &dyn BtcChain) -> (Vec<Row>, Option<u32>) {
             r.ended = b.closed;
             r.note = b.status.clone();
             r.state = if b.open { Where::Open } else { Where::Deposit };
+            r.going = if b.kind == Kind::OfferLeft && b.closed.is_none() {
+                Going::Swap
+            } else {
+                going(b.closed, b.retry, t)
+            };
             if let Some(f) = ask.tx(&u.outpoint.txid, u.height) {
                 r.time = f.time;
                 r.from = refund::input_addresses(&f.tx, snap.net)
@@ -943,6 +970,16 @@ fn rows(snap: &Snap, chain: &dyn BtcChain) -> (Vec<Row>, Option<u32>) {
     (out, tip)
 }
 
+/// What becomes of bitcoin at a deposit closed at `closed` (`retry`: tried again after its
+/// watch), as `settle_funds` decides.
+fn going(closed: Option<u64>, retry: bool, now: u64) -> Going {
+    match closed {
+        Some(at) if at + FUND_WATCH_SECS > now => Going::Now,
+        Some(_) if !retry => Going::Stays,
+        _ => Going::Next,
+    }
+}
+
 fn note_of(snap: &Snap, a: &str) -> &'static str {
     if a == snap.balance {
         "this wallet's Bitcoin balance"
@@ -975,7 +1012,18 @@ fn state_text(r: &Row, tip: Option<u32>) -> String {
             r.refund_after.unwrap_or(0)
         ),
         Where::Mempool => "Waiting in the mempool for its first block.".into(),
-        Where::Deposit => format!("At the deposit address{at}, being sent back."),
+        Where::Deposit => match r.going {
+            Going::Now => format!("At the deposit address{at}, being sent back."),
+            Going::Next => format!(
+                "At the deposit address{at}. The wallet sends it back on its next round, while it is open."
+            ),
+            Going::Stays => format!(
+                "At the deposit address{at}. The wallet no longer sends it back by itself; \"Look and send back\" can try."
+            ),
+            Going::Swap => {
+                format!("At the deposit address{at}. The offer was taken; its swap pays from here.")
+            }
+        },
         Where::Open => format!("At the deposit address of an open buy offer{at}."),
         Where::Unknown => String::new(),
     }
@@ -1265,6 +1313,30 @@ mod tests {
             assert!(k.about().ends_with('.'));
         }
         assert_eq!(Kind::SwapRefund.code(), "swap-refund");
+    }
+
+    /// "Being sent back" only for a deposit the wallet closed and still watches; one it has
+    /// yet to close says when, and one it let be says so.
+    #[test]
+    fn a_deposit_says_being_sent_back_only_while_it_is() {
+        let t = 2_000_000_000;
+        let text = |closed: Option<u64>, retry: bool| {
+            let mut r = Row::new(Kind::OfferEnded, "k".into());
+            r.state = Where::Deposit;
+            r.going = going(closed, retry, t);
+            state_text(&r, Some(979_850))
+        };
+        assert_eq!(
+            text(Some(t - 60), false),
+            "At the deposit address as of Bitcoin block 979850, being sent back."
+        );
+        let next = "At the deposit address as of Bitcoin block 979850. The wallet sends it back on its next round, while it is open.";
+        assert_eq!(text(None, false), next);
+        assert_eq!(text(Some(t - FUND_WATCH_SECS - 1), true), next);
+        assert!(text(Some(t - FUND_WATCH_SECS - 1), false).contains("Look and send back"));
+        let mut r = Row::new(Kind::OfferLeft, "k".into());
+        (r.state, r.going) = (Where::Deposit, Going::Swap);
+        assert!(state_text(&r, None).contains("its swap pays from here"));
     }
 
     #[test]

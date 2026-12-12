@@ -149,7 +149,7 @@ async function needBtc(e) {
 }
 
 /* ---- Quick Swap ---- */
-const QS = { side: "buy", unit: "btc", q: null, seq: 0, t: null, busy: false };
+const QS = { side: "buy", unit: "btc", q: null, seq: 0, t: null, busy: false, pick: "" };
 function qsLabels() {
   const buy = QS.side === "buy";
   return QS.unit === "gnr" ? { inL: buy ? T("You get") : T("You sell"), outL: buy ? T("You pay about") : T("You receive about"), inC: "GNR", outC: "btc" }
@@ -207,17 +207,40 @@ async function qsQuote() {
   catch (e) { if (my === QS.seq) { QS.q = null; $("qsQuote").innerHTML = `<div class="qs-why">${esc(e.message)}</div>`; } return; }
   if (my !== QS.seq || current() !== "quick") return;
   QS.q = q;
-  const w = qsLabels(), u = Number(q.btc_usd) || btcUsd();
-  $("qsOut").textContent = q.parts.length ? (w.outC === "gnr" ? gnrShort(q.gnr) + " GNR" : btcFmt(q.sats / 1e8) + " BTC") : "0";
-  $("qsOutSub").textContent = q.parts.length && u ? "≈ " + usd((q.sats / 1e8) * u) + (q.vs_market != null ? " · " + T("{pct}% vs market", { pct: (q.vs_market >= 0 ? "+" : "") + q.vs_market.toFixed(1) }) : "") : "";
-  const row = (k, v2) => `<span>${k}</span><b>${v2}</b>`;
-  $("qsQuote").innerHTML = q.parts.length ? `<div class="qs-q">${row(q.parts.length > 1 ? TE("Average price per GNR") : TE("Price per GNR"), esc(fmtPx(q.price) + (u ? " · " + usd((q.price * u) / 1e8) : "")))}${row(q.buying ? TE("You pay") : TE("You receive"), esc(btcFmt(q.sats / 1e8)) + " BTC")}${row(q.buying ? TE("You get") : TE("You sell"), esc(gnrShort(q.gnr)) + " GNR")}${row(TE("Bitcoin network fee"), "≈ " + esc(btcFmt(q.fee / 1e8)) + " BTC")}</div>
-    <div class="qs-parts">${q.parts.map((p, i) => `<i>${TE("Part {n}: {amount} GNR at {price}", { n: i + 1, amount: p.gnr_text, price: fmtPx(p.price) })}</i>`).join("")}</div>
-    ${q.short ? `<div class="qs-why">${TE("The board has less than that at this moment: this swaps {amount}. Swap again later for the rest.", { amount: q.buying ? gnrShort(q.gnr) + " GNR" : btcFmt(q.sats / 1e8) + " BTC" })}</div>` : ""}
-    ${q.guard && q.guard.pct ? `<div class="qs-guard">${TE("Price guard: no part more than {pct} % from the market price.", { pct: q.guard.pct })}</div>` : ""}
-    ${!q.can && q.why ? `<div class="qs-why">${esc(TR(q.why))}</div>` : ""}`
-    : `<div class="qs-why">${esc(TR(q.why) || T("Nothing to swap with right now."))}</div>`;
-  $("qsGo").disabled = !(q.can && !QS.busy);
+  const ops = q.options || [], u = Number(q.btc_usd) || btcUsd(), combo = q.parts.length > 1;
+  if (!ops.some((o) => o.id === QS.pick)) QS.pick = combo || !ops.length ? "" : ops[0].id;
+  if (!ops.length && !q.parts.length) {
+    $("qsQuote").innerHTML = `<div class="qs-why">${esc(TR(q.why) || T("Nothing to swap with right now."))}</div><button type="button" class="btn wide qs-pub" data-action="qs-publish">${icon("globe")}${TE("Publish an offer")}</button>`;
+    return qsPick();
+  }
+  const opt = (id, i, o, more) => `<button type="button" class="qs-opt" data-action="qs-pick" data-v="${esc(id)}" style="--i:${Math.min(i, 8)}" aria-pressed="false"><b>${esc(fmtPx(o.price))}</b><em>${u ? esc("≈ " + usd((o.price * u) / 1e8)) : ""}</em><span>${TE("{gnr} GNR for {btc} BTC", { gnr: gnrShort(o.gnr), btc: btcFmt(o.sats / 1e8) })}${more ? " · " + esc(more) : ""}</span><em>${esc(qsVs(o.vs_market))}</em></button>`;
+  $("qsQuote").innerHTML = `<div class="qs-opts" role="group" aria-label="${TE("Offers on the board")}">${combo ? opt("", 0, q, Tn(q.parts.length, "across {n} offer", "across {n} offers", { n: q.parts.length })) : ""}${ops.map((o, i) => opt(o.id, i + (combo ? 1 : 0), o)).join("")}</div><div id="qsSel"></div>`;
+  qsPick();
+}
+/* What the user picked: one offer from the list (any price, shown against the market price),
+   or the best prices across up to three offers (QS.pick ""). */
+function qsSel() {
+  const q = QS.q;
+  if (!q) return null;
+  const o = (q.options || []).find((x) => x.id === QS.pick);
+  if (o) return { id: o.id, gnr: o.gnr, sats: o.sats, price: o.price, fee: o.fee, vs: o.vs_market, short: o.short, n: 1 };
+  return q.parts.length ? { id: "", gnr: q.gnr, sats: q.sats, price: q.price, fee: q.fee, vs: q.vs_market, short: q.short, n: q.parts.length, limit: q.limit } : null;
+}
+const qsVs = (v) => (v != null ? T("{pct}% vs market", { pct: (v >= 0 ? "+" : "") + v.toFixed(1) }) : "");
+/* Shows the picked offer's terms: the amount box, the rows under the list and the button. */
+function qsPick() {
+  const q = QS.q;
+  if (!q || !$("qsQuote")) return;
+  const s = qsSel(), w = qsLabels(), u = Number(q.btc_usd) || btcUsd();
+  document.querySelectorAll("#qsQuote .qs-opt").forEach((b) => { const on = !!s && b.dataset.v === s.id; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+  $("qsOut").textContent = s ? (w.outC === "gnr" ? gnrShort(s.gnr) + " GNR" : btcFmt(s.sats / 1e8) + " BTC") : "0";
+  $("qsOutSub").textContent = s && u ? "≈ " + usd((s.sats / 1e8) * u) + (s.vs != null ? " · " + qsVs(s.vs) : "") : "";
+  const row = (k, v2) => `<span>${k}</span><b>${v2}</b>`, box = $("qsSel");
+  if (box) box.innerHTML = s ? `<div class="qs-q">${row(s.n > 1 ? TE("Average price per GNR") : TE("Price per GNR"), esc(fmtPx(s.price) + (u ? " · " + usd((s.price * u) / 1e8) : "")))}${row(q.buying ? TE("You pay") : TE("You receive"), esc(btcFmt(s.sats / 1e8)) + " BTC")}${row(q.buying ? TE("You get") : TE("You sell"), esc(gnrShort(s.gnr)) + " GNR")}${row(TE("Bitcoin network fee"), "≈ " + esc(btcFmt(s.fee / 1e8)) + " BTC")}</div>
+    ${s.n > 1 ? `<div class="qs-parts">${q.parts.map((p, i) => `<i>${TE("Part {n}: {amount} GNR at {price}", { n: i + 1, amount: p.gnr_text, price: fmtPx(p.price) })}</i>`).join("")}</div>` : ""}
+    ${s.short ? `<div class="qs-why">${s.id ? TE("This offer holds less than that: only {amount} is swapped, nothing more.", { amount: q.buying ? gnrShort(s.gnr) + " GNR" : btcFmt(s.sats / 1e8) + " BTC" }) : TE("The board has less than that at this moment: this swaps {amount}. Swap again later for the rest.", { amount: q.buying ? gnrShort(s.gnr) + " GNR" : btcFmt(s.sats / 1e8) + " BTC" })}</div>` : ""}
+    ${!s.id && !q.can && q.why ? `<div class="qs-why">${esc(TR(q.why))}</div>` : ""}` : "";
+  $("qsGo").disabled = !(s && (s.id || q.can) && !QS.busy);
 }
 
 /* ---- Publish an offer ---- */
@@ -244,7 +267,7 @@ export const publish = {
         : `<p class="muted small">${TE("Paid from my Bitcoin balance")} · ${esc(T("{btc} BTC free and confirmed", { btc: btcFmt(btcFree(store.BTC) / 1e8) }))}</p>`}
       <button class="btn btn-primary wide" data-action="pub-go">${icon("globe")}${TE("Publish")}</button>
     </section>
-    <section class="glass card"><h2>${icon("book")}${TE("Your open offers")}</h2>${mine.length ? mine.map((o) => `<div class="bd-mine"><span>${o.side === "sell_gnr" ? TE("Selling {amount} GNR", { amount: o.gnr_text }) : TE("Buying {amount} GNR", { amount: o.gnr_text })} · ${esc(fmtPx(o.price))}</span><button class="btn" data-action="offer-cancel" data-id="${esc(o.id)}">${TE("Cancel")}</button></div>`).join("") : `<p class="muted">${TE("No open offers yet. The form above publishes one.")}</p>`}</section>`;
+    <section class="glass card"><h2>${icon("book")}${TE("Your open offers")}</h2>${mine.length ? mine.map((o) => `<div class="bd-mine"><span>${o.side === "sell_gnr" ? TE("Selling {amount} GNR", { amount: o.gnr_text }) : TE("Buying {amount} GNR", { amount: o.gnr_text })} · ${esc(fmtPx(o.price))}</span><button class="btn" data-action="offer-cancel" data-id="${esc(o.id)}">${TE("Cancel")}</button></div>`).join("") : `<p class="muted empty">${icon("book")}${TE("No open offers yet. The form above publishes one.")}</p>`}</section>`;
   },
   async after() { await Promise.all([loadBoard(), loadBtc()]); if (current() === "publish") { paintBar(); } },
 };
@@ -283,7 +306,7 @@ export const swaps = {
     if (SWS.seen && done.some((id) => !SWS.seen.has(id))) sound("swap");
     SWS.seen = new Set(done);
     put("swList", (SWS.d.active ? "" : `<div class="glass card warn-card">${esc(TR(SWS.d.reason) || "")}</div>`)
-      + `<h3 class="sec-h">${TE("In progress")} <span class="muted">${live.length || ""}</span></h3>` + (live.length ? live.map(swapCard).join("") : `<p class="muted">${TE("No swap in progress. Take an offer from the board, or publish your own.")}</p>`)
+      + `<h3 class="sec-h">${TE("In progress")} <span class="muted">${live.length || ""}</span></h3>` + (live.length ? live.map(swapCard).join("") : `<p class="muted empty">${icon("swap")}${TE("No swap in progress. Take an offer from the board, or publish your own.")}</p>`)
       + (past.length ? `<h3 class="sec-h">${TE("Finished")} <span class="muted">${past.length}</span></h3>` + past.slice(0, 50).map(swapCard).join("") : ""));
   },
   poll() { this.after(true); },
@@ -323,7 +346,7 @@ export const trades = {
     let r;
     try { r = await api(`/api/trades?offset=${TRD.page * TRD.per}&limit=${TRD.per}`); } catch (e) { return put("thRows", `<p class="muted">${esc(e.message)}</p>`); }
     const total = Number(r.total) || 0, pages = Math.max(1, Math.ceil(total / TRD.per));
-    put("thRows", ((r.swaps || []).length ? `<div class="th-tbl">${r.swaps.map((x) => `<div class="th-row"><span>${esc(ago(x.at))}</span><b>${esc(px(x.price))}</b><span class="mono">${esc(gnrShort(x.gnr))} GNR</span><span class="mono">${esc(btcFmt(x.sats / 1e8))} BTC${x.verified ? ` <i class="bd-ok" title="${TE("Found on the Bitcoin chain")}">✓</i>` : ""}</span></div>`).join("")}</div>` : `<p class="muted">${TE("No completed swaps yet.")}</p>`)
+    put("thRows", ((r.swaps || []).length ? `<div class="th-tbl">${r.swaps.map((x) => `<div class="th-row"><span>${esc(ago(x.at))}</span><b>${esc(px(x.price))}</b><span class="mono">${esc(gnrShort(x.gnr))} GNR</span><span class="mono">${esc(btcFmt(x.sats / 1e8))} BTC${x.verified ? ` <i class="bd-ok" title="${TE("Found on the Bitcoin chain")}">✓</i>` : ""}</span></div>`).join("")}</div>` : `<p class="muted empty">${icon("history")}${TE("No completed swaps yet.")}</p>`)
       + (pages > 1 ? `<div class="pager"><button class="btn" data-action="th-page" data-p="${TRD.page - 1}" ${TRD.page ? "" : "disabled"} aria-label="${TE("Previous page")}">‹</button><span>${TE("Page {n} of {m}", { n: fmtN(TRD.page + 1), m: fmtN(pages) })}</span><button class="btn" data-action="th-page" data-p="${TRD.page + 1}" ${TRD.page < pages - 1 ? "" : "disabled"} aria-label="${TE("Next page")}">›</button></div>` : ""));
   },
 };
@@ -509,22 +532,31 @@ actions({
     if (QS.unit === "gnr") return set(g / 1e8);
     try { const q = await api("/api/quick/quote", { side: "sell", amount: btcIn(g / 1e8), unit: "gnr" }); const s = Number(q.sats || 0) * 0.995, u = btcUsd(); set(QS.unit === "usd" ? Math.floor((s / 1e8) * u * 100) / 100 : Math.floor(s) / 1e8); } catch (e) { toast(e.message, true); }
   },
+  "qs-pick"(el) { if (!QS.busy) { QS.pick = el.dataset.v; qsPick(); } },
+  "qs-publish"() {
+    const n = Number(($("qsAmt").value || "").replace(/,/g, "")), u = btcUsd(), unit = QS.unit;
+    PUB.side = QS.side === "buy" ? "buy_gnr" : "sell_gnr";
+    go("publish");
+    const f = $(unit === "gnr" ? "pubGnr" : "pubBtc"), x = unit === "usd" ? (u ? n / u : 0) : n;
+    if (f && x > 0) { f.value = btcIn(x); f.dispatchEvent(new Event("input", { bubbles: true })); f.focus(); }
+  },
   async "qs-go"() {
-    const q = QS.q;
-    if (!q || !q.can) return;
+    const q = QS.q, s = qsSel();
+    if (!q || !s || !(s.id || q.can)) return;
     const u = Number(q.btc_usd) || btcUsd(), buy = q.buying;
-    const okQ = await ask({ pass: true, icon: "swap", ok: buy ? T("Buy now") : T("Sell now"), title: buy ? T("Buy {gnr} GNR for {btc} BTC?", { gnr: gnrShort(q.gnr), btc: btcFmt(q.sats / 1e8) }) : T("Sell {gnr} GNR for {btc} BTC?", { gnr: gnrShort(q.gnr), btc: btcFmt(q.sats / 1e8) }),
-      body: `<div class="sum"><div class="sum-amt"><b>${esc(gnrShort(q.gnr))} GNR</b><span>${TE("for {amount} BTC", { amount: btcFmt(q.sats / 1e8) })}${u ? " · " + esc(usd((q.sats / 1e8) * u)) : ""}</span></div><div class="row">${TE("Average price per GNR")}<b>${esc(fmtPx(q.price))}</b></div><div class="row">${TE("Bitcoin network fee")}<b>≈ ${esc(btcFmt(q.fee / 1e8))} BTC</b></div></div>
+    const okQ = await ask({ pass: true, icon: "swap", ok: buy ? T("Buy now") : T("Sell now"), title: buy ? T("Buy {gnr} GNR for {btc} BTC?", { gnr: gnrShort(s.gnr), btc: btcFmt(s.sats / 1e8) }) : T("Sell {gnr} GNR for {btc} BTC?", { gnr: gnrShort(s.gnr), btc: btcFmt(s.sats / 1e8) }),
+      body: `<div class="sum"><div class="sum-amt"><b>${esc(gnrShort(s.gnr))} GNR</b><span>${TE("for {amount} BTC", { amount: btcFmt(s.sats / 1e8) })}${u ? " · " + esc(usd((s.sats / 1e8) * u)) : ""}</span></div><div class="row">${s.n > 1 ? TE("Average price per GNR") : TE("Price per GNR")}<b>${esc(fmtPx(s.price) + (s.vs != null ? " · " + qsVs(s.vs) : ""))}</b></div><div class="row">${TE("Bitcoin network fee")}<b>≈ ${esc(btcFmt(s.fee / 1e8))} BTC</b></div></div>
       <div class="rules"><b>${TE("How a Quick Swap works")}</b><ol><li>${TH("**Each part is its own atomic swap.** Both sides are paid, or both keep their coins.")} ${buy ? TE("You never pay before the GNR is locked for you.") : TE("Your GNR is locked only for a buyer whose bitcoin waits at an address of their own wallet.")}</li>
       <li>${TH("**About {n} minutes**, mostly waiting for the bitcoin confirmation. Keep the wallet running and unlocked until it is done.", { n: q.minutes || 15 })}</li></ol></div>` });
     const pw = takePass();
     if (!okQ) return;
     QS.busy = true; $("qsGo").disabled = true;
     try {
-      const r = await api("/api/quick/start", { side: QS.side, amount: $("qsAmt").value.trim(), unit: QS.unit, limit: q.limit, password: pw });
+      const terms = s.id ? { offer: s.id, gnr: s.gnr, sats: s.sats } : { limit: s.limit };
+      const r = await api("/api/quick/start", { side: QS.side, amount: $("qsAmt").value.trim(), unit: QS.unit, ...terms, password: pw });
       toast(Tn(r.parts, "Quick Swap started: {n} part. Follow it below.", "Quick Swap started: {n} parts. Follow it below.", { n: r.parts }));
       $("qsAmt").value = ""; await loadBoard(); put("qsOrders", qsOrders()); qsAsk();
-    } catch (e) { needBtc(e); } finally { QS.busy = false; }
+    } catch (e) { needBtc(e); if (/prices moved|no longer on the board/.test(e.message)) qsAsk(); } finally { QS.busy = false; if (QS.q && $("qsSel")) qsPick(); }
   },
   "pub-side"(el) { PUB.side = el.dataset.v; go("publish", true); },
   "pub-bal"(el) { show("pubAddrBox", !el.checked); },

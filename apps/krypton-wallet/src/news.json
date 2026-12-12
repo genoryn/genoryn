@@ -1,6 +1,47 @@
 {
  "releases": [
   {
+   "version": "1.0.70",
+   "date": "2026-12-12",
+   "title": "Quick Swap shows every offer, Tor no longer stalls the wallet, and the browser extension syncs on mainnet",
+   "tags": [
+    "Wallet",
+    "Extension",
+    "Exchange",
+    "Privacy"
+   ],
+   "items": [
+    {
+     "tag": "",
+     "text": "No change to the rules of the chain: nodes and miners on older versions keep working with this one. Coins, wallets and offers carry over."
+    },
+    {
+     "tag": "Changed",
+     "text": "Quick Swap lists every offer on the board for the amount you type, best price first: the price per GNR in BTC and dollars, how much it fills, the total and how far it is from the market price. You pick one and confirm once. If the offer changed after you saw it, nothing is paid and the new terms are shown."
+    },
+    {
+     "tag": "Fixed",
+     "text": "With Tor on, the wallet could stop syncing and show only \"GET /v1/header/0\". It now waits until Tor is ready, takes a new Tor circuit after a failure, waits longer for answers through Tor and tries again, and says what is happening. Nothing is ever sent around Tor."
+    },
+    {
+     "tag": "Fixed",
+     "text": "When a buy offer ran its time while nothing else was happening in the exchange, its bitcoin could stay at the offer's deposit address. Once the wallet has updated, it sends that bitcoin back to the wallet's own Bitcoin balance by itself, even for offers that ended weeks ago."
+    },
+    {
+     "tag": "Fixed",
+     "text": "The browser extension could not sync a wallet on mainnet, so balances did not show: a check refused the long request that verifies the chain. Please use the extension of 1.0.70 instead of the one in 1.0.69."
+    },
+    {
+     "tag": "Changed",
+     "text": "The browser extension opens every time: it shows a loading screen at once and recovers by itself when the browser has stopped it in the background. Its design is refined, and the full tab uses the whole width."
+    },
+    {
+     "tag": "Added",
+     "text": "Short sounds when the wallet opens and closes, each of which can be turned off. The site, the wallet and the extension now show their text in the Inter typeface as intended, and the proof of a swap is easier to read."
+    }
+   ]
+  },
+  {
    "version": "1.0.69",
    "date": "2026-12-12",
    "title": "A browser extension wallet, one-click Tor, sounds, CUDA for GTX 10 cards and an SDK for exchanges",
@@ -1264,58 +1305,6 @@
     {
      "tag": "",
      "text": "A seller whose buyer cancelled or did not pay is told so, with the block at which the GNR returns."
-    }
-   ]
-  },
-  {
-   "version": "1.0.40",
-   "date": "2026-11-18",
-   "title": "Sell offers prove their GNR",
-   "tags": [
-    "Swap",
-    "Security",
-    "Site"
-   ],
-   "items": [
-    {
-     "tag": "",
-     "text": "A sell offer is listed only after its GNR is set aside in a note of its own and the offer board has checked a zero-knowledge proof that it is there. Nobody can offer GNR they do not have."
-    },
-    {
-     "tag": "",
-     "text": "The board takes an offer down the moment the GNR behind it moves. The same GNR cannot back two offers, or an offer and a swap in progress."
-    },
-    {
-     "tag": "",
-     "text": "The wallet shows the rules before you publish. GNR of a cancelled sell offer is free again 24 hours later (or when the offer would have ended, if sooner) and can go into a new offer at once."
-    },
-    {
-     "tag": "",
-     "text": "A take locks exactly the GNR that was set aside, so a seller's lock no longer waits for notes to be merged."
-    },
-    {
-     "tag": "",
-     "text": "GNR set aside for an offer that ran its time, or whose swap ended, is free again by itself, also while the board cannot be reached."
-    },
-    {
-     "tag": "",
-     "text": "A swap accepted just before the wallet was closed carries on when the wallet starts again."
-    },
-    {
-     "tag": "",
-     "text": "The offer board was cleared when it switched to these rules: every offer on it now follows them."
-    },
-    {
-     "tag": "",
-     "text": "The market shows offers that were taken but not paid apart from swaps whose bitcoin has been paid; only the latter count as running."
-    },
-    {
-     "tag": "",
-     "text": "Miners: next to the addresses mining in the last 6 hours, the number active in 24 hours."
-    },
-    {
-     "tag": "",
-     "text": "This page: every update since the launch, with a feed."
     }
    ]
   }

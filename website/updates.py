@@ -17,6 +17,17 @@ SITE = "https://genoryn.io"
 RELEASES = "https://github.com/genoryn/genoryn/releases/tag/v"
 
 UPDATES = [
+    {"v": "1.0.70", "date": "2026-12-12", "title": "Quick Swap shows every offer, Tor no longer stalls the wallet, and the browser extension syncs on mainnet",
+     "tags": ["Wallet", "Extension", "Exchange", "Privacy"],
+     "items": [
+         "No change to the rules of the chain: nodes and miners on older versions keep working with this one. Coins, wallets and offers carry over.",
+         ("Changed", "Quick Swap lists every offer on the board for the amount you type, best price first: the price per GNR in BTC and dollars, how much it fills, the total and how far it is from the market price. You pick one and confirm once. If the offer changed after you saw it, nothing is paid and the new terms are shown."),
+         ("Fixed", "With Tor on, the wallet could stop syncing and show only \"GET /v1/header/0\". It now waits until Tor is ready, takes a new Tor circuit after a failure, waits longer for answers through Tor and tries again, and says what is happening. Nothing is ever sent around Tor."),
+         ("Fixed", "When a buy offer ran its time while nothing else was happening in the exchange, its bitcoin could stay at the offer's deposit address. Once the wallet has updated, it sends that bitcoin back to the wallet's own Bitcoin balance by itself, even for offers that ended weeks ago."),
+         ("Fixed", "The browser extension could not sync a wallet on mainnet, so balances did not show: a check refused the long request that verifies the chain. Please use the extension of 1.0.70 instead of the one in 1.0.69."),
+         ("Changed", "The browser extension opens every time: it shows a loading screen at once and recovers by itself when the browser has stopped it in the background. Its design is refined, and the full tab uses the whole width."),
+         ("Added", "Short sounds when the wallet opens and closes, each of which can be turned off. The site, the wallet and the extension now show their text in the Inter typeface as intended, and the proof of a swap is easier to read."),
+     ]},
     {"v": "1.0.69", "date": "2026-12-12", "title": "A browser extension wallet, one-click Tor, sounds, CUDA for GTX 10 cards and an SDK for exchanges",
      "tags": ["Wallet", "Extension", "Privacy", "Mining", "Exchange", "Website"],
      "items": [

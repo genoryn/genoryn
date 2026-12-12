@@ -27,11 +27,17 @@ const TIMEOUT_MS: u32 = 60_000;
 const CHUNK_LEVEL: u8 = 12;
 const TREE_DEPTH: usize = 40;
 
-/// Whether the engine may talk to `u`: https to a named host, or plain http to this
-/// computer; never with a user name or password in it.
+/// Whether `u` may be saved as a node or service address: https to a named host, or plain
+/// http to this computer; never with a user name or password in it.
 pub fn url_ok(u: &str) -> bool {
+    u.trim().len() <= 200 && request_ok(u)
+}
+
+/// Whether the engine may send a request to `u`. The same rules as [`url_ok`], with room for
+/// long queries (a FlyClient sample lists dozens of heights).
+pub fn request_ok(u: &str) -> bool {
     let u = u.trim();
-    if u.len() > 200 || u.chars().any(|c| c.is_whitespace() || c.is_control()) {
+    if u.len() > 4096 || u.chars().any(|c| c.is_whitespace() || c.is_control()) {
         return false;
     }
     let Ok(p) = url::Url::parse(u) else {
@@ -58,7 +64,7 @@ pub fn url_ok(u: &str) -> bool {
     }
 }
 
-/// A request to `url` through the host, refused unless [`url_ok`].
+/// A request to `url` through the host, refused unless [`request_ok`].
 pub async fn fetch<H: Host>(
     host: &H,
     method: &str,
@@ -67,7 +73,10 @@ pub async fn fetch<H: Host>(
     max: u32,
     timeout_ms: u32,
 ) -> Result<(u16, Vec<u8>)> {
-    ensure!(url_ok(url), "only https:// addresses are reached: {url}");
+    ensure!(
+        request_ok(url),
+        "only https:// addresses are reached: {url}"
+    );
     let headers = if body.is_some() {
         vec![(
             "content-type".to_string(),
@@ -579,6 +588,31 @@ mod tests {
     use super::*;
     use crate::host::HttpResponse;
     use std::cell::RefCell;
+
+    #[test]
+    fn a_long_flyclient_sample_may_be_requested() {
+        let heights: Vec<String> = (0..60).map(|i| (55_000 + i * 11).to_string()).collect();
+        let sample = format!(
+            "https://genoryn.io/v1/flyclient?heights={}",
+            heights.join(",")
+        );
+        assert!(sample.len() > 200);
+        assert!(request_ok(&sample));
+        assert!(!url_ok(&sample), "a saved address stays short");
+        assert!(url_ok("https://genoryn.io"));
+        for bad in [
+            "http://192.0.2.1:30334/v1/info",
+            "https://user:pw@genoryn.io/v1/info",
+            "ftp://genoryn.io/v1/info",
+            "https://genoryn.io/v1/info?x= y",
+        ] {
+            assert!(!request_ok(bad), "{bad}");
+        }
+        assert!(!request_ok(&format!(
+            "https://genoryn.io/{}",
+            "a".repeat(4100)
+        )));
+    }
 
     /// A node that gives one answer (or a transport error) to everything.
     struct Scripted(RefCell<Option<(u16, Vec<u8>)>>);

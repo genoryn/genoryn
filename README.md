@@ -53,7 +53,7 @@
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/wallet.webp" alt="Network tab on mainnet: hashrate, mining addresses, supply and live charts"></td>
+    <td width="50%"><img src="docs/images/wallet.webp" alt="Network tab on mainnet: hashrate, block height, supply and live charts"></td>
     <td width="50%"><img src="docs/images/swap.webp" alt="Swap tab on mainnet: Quick Swap, the Bitcoin balance and what is on the board now"></td>
   </tr>
   <tr>
@@ -66,19 +66,33 @@
   </tr>
   <tr>
     <td align="center"><sub>Proportional GPU / CPU mining</sub></td>
-    <td align="center"><sub>Market: the price and the order book</sub></td>
+    <td align="center"><sub>Exchange: the price and the order book</sub></td>
   </tr>
   <tr>
-    <td width="50%"><a href="https://genoryn.io"><img src="docs/images/site.webp" alt="genoryn.io: the home page, with the network live and the wallet below"></a></td>
-    <td width="50%"><a href="https://genoryn.io/talks"><img src="docs/images/talks.webp" alt="Genoryn Talks, the live chat: rooms, messages with the members' pictures, an answer from the author set apart (test accounts)"></a></td>
+    <td width="50%"><img src="docs/images/privacy.webp" alt="Privacy Center: Fully private, Private with my node or Off, and what each server can see"></td>
+    <td width="50%"><img src="docs/images/news.webp" alt="News page in the wallet: what changed in each release, built into the wallet"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Privacy Center: Tor in one click</sub></td>
+    <td align="center"><sub>News: the release notes, inside the wallet</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><a href="https://genoryn.io"><img src="docs/images/site.webp" alt="genoryn.io: the home page, with the live network map below"></a></td>
+    <td width="50%"><a href="https://genoryn.io/talks"><img src="docs/images/talks.webp" alt="Genoryn Talks in the wallet: the live public chat, read without an account"></a></td>
   </tr>
   <tr>
     <td align="center"><sub><a href="https://genoryn.io">genoryn.io</a>: the network, live</sub></td>
     <td align="center"><sub><a href="https://genoryn.io/talks">Genoryn Talks</a>: the forum and live chat</sub></td>
   </tr>
+  <tr>
+    <td colspan="2"><a href="https://genoryn.io/download#extension"><img src="docs/images/extension.webp" alt="The Genoryn Krypton browser extension: the Exchange page in a full tab and the wallet in the popup"></a></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><sub><a href="https://genoryn.io/download#extension">Browser extension</a> for Chrome, Brave and Edge: a full tab and a popup</sub></td>
+  </tr>
 </table>
 
-<p align="center"><sub>The wallet, the website and Genoryn Talks share one design: black, white and grey, solid surfaces divided by hairlines. The screenshots are from a wallet made for them (empty, never mining) and from test accounts.</sub></p>
+<p align="center"><sub>The wallet, the website and Genoryn Talks share one design: black, white and grey, solid surfaces divided by hairlines. The screenshots are from wallets made for them on mainnet (empty, never mining).</sub></p>
 
 ## Start mining in three steps
 

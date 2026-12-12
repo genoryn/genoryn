@@ -1612,4 +1612,8 @@ button.nh-row:focus-visible { outline: 2px solid var(--text-secondary); outline-
 .ext-steps ol > li { counter-increment: ex; position: relative; padding: 0 0 14px 40px; font-size: 14.5px; line-height: 1.55; color: var(--text-secondary); }
 .ext-steps ol > li::before { content: counter(ex); position: absolute; left: 0; top: -2px; width: 27px; height: 27px; display: grid; place-items: center; border: 1px solid var(--line-strong); border-radius: 50%; font: 600 13px var(--font-mono); color: var(--text-primary); }
 .ext-steps ol > li b { color: var(--text-primary); }
-@media (max-width: 900px) { .ext-dl { grid-template-columns: 1fr; gap: 22px; padding: 22px; } }
+.ext-shots { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 236px); gap: 18px; align-items: end; margin: 0; }
+.ext-shots img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-solid); }
+.ext-shots figcaption { grid-column: 1 / -1; font-size: 13.5px; color: var(--text-tertiary); }
+@media (max-width: 900px) { .ext-dl { grid-template-columns: 1fr; gap: 22px; padding: 22px; } .ext-shots { grid-template-columns: minmax(0, 1fr) minmax(0, 150px); gap: 12px; } }
+@media (max-width: 520px) { .ext-shots { grid-template-columns: 1fr; } .ext-shots .ext-pop { max-width: 240px; justify-self: center; } }

@@ -31,6 +31,7 @@
  "6377a06e81": "Sim, exatamente como o GNR: o token, o valor, o remetente e o destinatário serão ocultados por uma prova de conhecimento zero. Somente a criação e a destruição de tokens serão públicas.",
  "377ed0c796": "Não. Nenhum emissor poderá tomar tokens, ver saldos ou congelar um único detentor; tudo o que um emissor puder fazer será declarado antes de o token existir.",
  "c914a0c430": "Não. Mantenha sua carteira atualizada; a aba Tokens dela se liga sozinha quando os tokens forem ativados.",
+ "69cecb1625": "Genoryn Krypton 1.0.70: Quick Swap mostra todas as ofertas, o Tor não trava mais a carteira e a extensão de navegador sincroniza na mainnet",
  "264ec00368": "Genoryn Krypton 1.0.69: uma carteira em extensão de navegador, Tor com um clique, sons, CUDA para placas GTX 10 e um SDK para corretoras",
  "13e5614ed0": "Genoryn Krypton 1.0.68: reembolsos com provas, contatos, uma Central de Privacidade e um preço de câmbio que acompanha as ofertas reais",
  "0528a57839": "Genoryn Krypton 1.0.67: cofres, um preço de mercado que acompanha as ofertas financiadas e todas as placas de vídeo ao mesmo tempo",
@@ -49,7 +50,6 @@
  "3fa8d0b2f5": "Genoryn Krypton 1.0.54: Reembolsos de troca que não ficam presos, e bitcoin pago duas vezes volta",
  "4662007ace": "Genoryn Krypton 1.0.53: Carteiras leves que verificam cada bloco, um preço de mercado mais robusto, histórico de trocas e Tor",
  "84457cacbc": "Genoryn Krypton 1.0.52: uma auditoria de segurança completa, e negociar direto do seu saldo de bitcoin",
- "b3483934d1": "Genoryn Krypton 1.0.51: Troca e Mercado, cada um com sua própria aba e sua própria página",
  "6d3134bd7c": "Criptografia pós-quântica vs. a criptografia de hoje",
  "93e3dc4fac": "Como comprar GNR sem uma corretora"
 }

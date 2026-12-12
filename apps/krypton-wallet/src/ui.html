@@ -622,6 +622,14 @@ header{padding:14px 30px}
 .qs-parts i{font-style:normal;font-size:11.5px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--text-secondary);animation:fadeUp .4s ease backwards}
 .qs-parts i:nth-child(2){animation-delay:.06s}.qs-parts i:nth-child(3){animation-delay:.12s}
 .qs-why{grid-column:1/-1;margin:6px 0 0;padding:9px 12px;border-radius:var(--radius-sm);border:1px dashed var(--line-strong);color:var(--text-primary);font-size:12.5px;line-height:1.45}
+.qs-opts{grid-column:1/-1;display:grid;gap:6px;margin:4px 0 2px}
+.qs-opt{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;text-align:left;padding:9px 12px;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--bg-inset);color:var(--text-primary);font:inherit;cursor:pointer;transition:border-color .18s,background .18s,box-shadow .18s;animation:fadeUp .3s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i,0)*45ms)}
+.qs-opt:hover{border-color:var(--line-strong)}
+.qs-opt.on{border-color:var(--text-primary);background:var(--bg-raised);box-shadow:0 0 0 1px var(--text-primary) inset}
+.qs-opt b{font:600 14px var(--font-mono)}.qs-opt em{font-style:normal;color:var(--text-tertiary);font-size:12px;text-align:right}
+.qs-opt span{color:var(--text-secondary);font-size:12px}.qs-opt span+em{align-self:end}
+.qs-pub{grid-column:1/-1;margin-top:8px}.qs-sel{display:contents}
+@media (prefers-reduced-motion:reduce){.qs-opt{animation:none;transition:none}}
 .swt-depth{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 18px;margin:2px 4px 0;font-size:12.5px;color:var(--text-secondary)}.swt-depth:empty{display:none}.swt-depth em{font-style:normal;color:var(--text-tertiary);flex-basis:100%}.swt-depth b{color:var(--text-primary);font-weight:600;margin-right:4px}
 .qs-guard{grid-column:1/-1;margin:6px 0 0;color:var(--text-tertiary);font-size:12px;line-height:1.45}
 .bd-far,.bd-q{font-style:normal;font-size:10px;font-weight:600;letter-spacing:.04em;border:1px dashed var(--line-strong);border-radius:99px;padding:1px 6px;margin-left:6px;color:var(--text-tertiary);white-space:nowrap;vertical-align:1px}
@@ -1753,7 +1761,14 @@ html.sect #splash{transition:opacity .16s ease,visibility .16s}
 .pc-x{display:flex;gap:4px}.pc-x .btn{min-height:24px;padding:2px 8px;font-size:11.5px}
 .pc-who{margin:0;font-size:11.5px;line-height:1.5;color:var(--text-secondary)}.pc-who span{color:var(--text-tertiary)}
 .pc-pre{margin:8px 0 10px;padding:10px 12px;max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--bg-inset);font:12px/1.55 var(--font-mono);white-space:pre-wrap;word-break:break-all}
-.thp-acts{display:flex;gap:6px;flex-wrap:wrap;flex:none}
+.thp-acts{display:flex;gap:6px;flex-wrap:wrap;flex:0 1 auto;margin-left:auto}
+/* The verdict's text keeps its width: the buttons go under it when the row is short of room
+   (always in a dialog), lined up with the text. */
+.thp-st{flex-wrap:wrap;align-items:flex-start}.thp-st .thp-badge{margin-top:1px}.thp-st .btn{white-space:nowrap}
+.thp-st-t{flex:1 1 180px}
+.thp-dlg .thp-acts{flex:1 1 100%;margin-left:0;padding-left:42px}
+@container (max-width:760px){.thp-acts{flex:1 1 100%;margin-left:0;padding-left:42px}}
+@media (max-width:700px){.thp-dlg .thp-acts{padding-left:0}}
 .rail-group:has(.rail:not(.hidden) .tab-badge:not(.hidden))>.rail-gh[aria-expanded="false"]>span::after,nav.tabs:has(.rail:not(.hidden) .tab-badge:not(.hidden)) .rail-menu[aria-expanded="false"] .rail-menu-t em::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--text-primary);margin-left:7px;vertical-align:1px}
 .snd-cats{margin-top:6px;border-top:1px solid var(--line)}
 .snd-row{display:flex;align-items:center;gap:10px;padding:4px 0;border-bottom:1px solid var(--line)}.snd-row .mcheck{flex:1;min-width:0;margin:0;padding:6px 0}
@@ -2719,6 +2734,8 @@ html.sect #splash{transition:opacity .16s ease,visibility .16s}
           <div class="snd-row"><label class="mcheck"><input type="checkbox" data-snd="block"> Block found or mining payout</label><button class="btn sm snd-play" type="button" data-play="block" aria-label="Play: Block found or mining payout" title="Play"><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg></button></div>
           <div class="snd-row"><label class="mcheck"><input type="checkbox" data-snd="vault"> Vault opened or paid</label><button class="btn sm snd-play" type="button" data-play="vault" aria-label="Play: Vault opened or paid" title="Play"><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg></button></div>
           <div class="snd-row"><label class="mcheck"><input type="checkbox" data-snd="error"> Errors</label><button class="btn sm snd-play" type="button" data-play="error" aria-label="Play: Errors" title="Play"><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg></button></div>
+          <div class="snd-row"><label class="mcheck"><input type="checkbox" data-snd="start"> Wallet opened</label><button class="btn sm snd-play" type="button" data-play="start" aria-label="Play: Wallet opened" title="Play"><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg></button></div>
+          <div class="snd-row"><label class="mcheck"><input type="checkbox" data-snd="stop"> Wallet closed</label><button class="btn sm snd-play" type="button" data-play="stop" aria-label="Play: Wallet closed" title="Play"><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg></button></div>
         </div>
         <label for="sndVol" class="snd-vol-l">Volume <b id="sndVolV">60</b>%</label><input id="sndVol" class="snd-vol" type="range" min="5" max="100" step="5" value="60" oninput="sndSet('vol', this.value/100)">
         <label class="mcheck"><input type="checkbox" id="sndBg" onchange="sndSet('bg', this.checked)"> Play sounds in the background, while the window is hidden</label>
@@ -3309,15 +3326,20 @@ function animNum(el, krypton){
 function toast(m, bad){ const t=$('toast'); t.textContent=m; t.className='toast float '+(bad?'bad':''); setTimeout(()=>t.classList.add('hidden'), 6000); if(bad) sndPlay('error'); }
 /* Sounds: short tones made in the page with WebAudio (no sound files, nothing downloaded),
    one tune per kind of event. The choices are kept in this browser profile. */
-const SND=(()=>{ const d={on:true, vol:0.6, bg:false, cats:{recv:true, sent:true, swap:true, block:true, vault:true, chat:true, error:true}};
+const SND=(()=>{ const d={on:true, vol:0.6, bg:false, cats:{recv:true, sent:true, swap:true, block:true, vault:true, chat:true, error:true, start:true, stop:true}};
   try{ const s=JSON.parse(localStorage.getItem('gk-sound')||'null');
     if(s&&typeof s==='object'){ if(typeof s.on==='boolean') d.on=s.on; if(typeof s.bg==='boolean') d.bg=s.bg; if(Number.isFinite(s.vol)) d.vol=Math.min(1, Math.max(0.05, s.vol));
       if(s.cats&&typeof s.cats==='object') for(const k in d.cats) if(typeof s.cats[k]==='boolean') d.cats[k]=s.cats[k]; } }catch(e){}
   return d; })();
-/* [frequency in Hz, start and length in seconds, wave]; the first frequency of each tune is its own. */
+/* [frequency in Hz, start and length in seconds, wave, attack in seconds, level]; the first
+   frequency of each tune is its own. The wallet's opening rises through C major and its
+   closing falls back, both through a soft low-pass that opens and closes with them. */
 const SND_TUNE={recv:[[659.25,0,.18],[987.77,.09,.36]], sent:[[783.99,0,.14],[523.25,.08,.3]],
   swap:[[523.25,0,.14],[659.25,.08,.14],[783.99,.16,.16],[1046.5,.24,.46]], block:[[880,0,.12,'triangle'],[1318.51,.07,.18,'triangle'],[1760,.15,.52]],
-  vault:[[440,0,.24,'triangle'],[659.25,.12,.44]], chat:[[1318.51,0,.09],[1760,.06,.16]], error:[[311.13,0,.16,'triangle'],[233.08,.12,.32,'triangle']]};
+  vault:[[440,0,.24,'triangle'],[659.25,.12,.44]], chat:[[1318.51,0,.09],[1760,.06,.16]], error:[[311.13,0,.16,'triangle'],[233.08,.12,.32,'triangle']],
+  start:[[261.63,0,1.25,'triangle',.06,.42],[392,.09,1.12,'sine',.05,.5],[523.25,.2,1,'sine',.04,.55],[659.25,.32,.9,'sine',.03,.5],[783.99,.44,.8,'sine',.025,.45],[1046.5,.56,.7,'sine',.02,.32]],
+  stop:[[1046.5,0,.42,'sine',.015,.42],[783.99,.09,.42,'sine',.015,.45],[659.25,.18,.4,'sine',.02,.45],[523.25,.27,.38,'triangle',.02,.4]]};
+const SND_SWEEP={start:[900,5200,.8], stop:[3600,700,.6]};
 let SNDX=null;
 function sndCtx(){ const C=window.AudioContext||window.webkitAudioContext; if(!C) return null;
   if(!SNDX){ try{ SNDX=new C(); }catch(e){ return null; } }
@@ -3325,11 +3347,13 @@ function sndCtx(){ const C=window.AudioContext||window.webkitAudioContext; if(!C
   return SNDX; }
 function sndTones(kind){ const tune=SND_TUNE[kind], x=tune&&sndCtx(); if(!x) return;
   const t0=x.currentTime+.02, out=x.createGain(); out.gain.value=SND.vol*SND.vol*.3; out.connect(x.destination);
-  for(const [f, at, len, wave] of tune){
-    for(const [mul, level] of wave?[[1,1]]:[[1,1],[2,.16]]){ const o=x.createOscillator(), g=x.createGain(), end=t0+at+len*(mul>1?.6:1);
+  let into=out; const sw=SND_SWEEP[kind];
+  if(sw&&x.createBiquadFilter){ const lp=x.createBiquadFilter(); lp.type='lowpass'; lp.Q.value=.7; lp.frequency.setValueAtTime(sw[0], t0); lp.frequency.exponentialRampToValueAtTime(sw[1], t0+sw[2]); lp.connect(out); into=lp; }
+  for(const [f, at, len, wave, attack, gain] of tune){
+    for(const [mul, part] of wave==='triangle'?[[1,1]]:[[1,1],[2,.16]]){ const o=x.createOscillator(), g=x.createGain(), end=t0+at+len*(mul>1?.6:1), level=part*(gain||1);
       o.type=wave||'sine'; o.frequency.setValueAtTime(f*mul, t0+at);
-      g.gain.setValueAtTime(0.0001, t0+at); g.gain.exponentialRampToValueAtTime(level, t0+at+.012); g.gain.exponentialRampToValueAtTime(0.0001, end);
-      o.connect(g); g.connect(out); o.start(t0+at); o.stop(end+.03); } } }
+      g.gain.setValueAtTime(0.0001, t0+at); g.gain.exponentialRampToValueAtTime(level, t0+at+(attack||.012)); g.gain.exponentialRampToValueAtTime(0.0001, end);
+      o.connect(g); g.connect(into); o.start(t0+at); o.stop(end+.03); } } }
 /* An event's sound: only when sounds and its kind are on, and while the window is seen unless
    sounds in the background are allowed. Every window of the wallet sees the same events, so
    one tune of a kind plays at most once in five seconds across them. */
@@ -3338,6 +3362,18 @@ function sndPlay(kind){ if(!SND.on||!SND.cats[kind]||(document.hidden&&!SND.bg))
   if(now-last<5000&&now>=last) return false;
   try{ localStorage.setItem(key, String(now)); }catch(e){}
   try{ sndTones(kind); }catch(e){} return true; }
+/* The opening sound, in the main window: once per start of the wallet (a reload, a new
+   language or another window does not play it again; the page's token is new with every
+   start), and only right away: a page the browser keeps silent until it is touched skips it. */
+async function sndStart(){ if(WIN||!SND.on||!SND.cats.start||(document.hidden&&!SND.bg)||!window.crypto||!crypto.subtle) return;
+  let id=''; try{ id=[...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('gk-start:'+token)))].slice(0,8).map(b=>b.toString(16).padStart(2,'0')).join(''); }catch(e){ return; }
+  try{ if(localStorage.getItem('gk-snd-start')===id) return; localStorage.setItem('gk-snd-start', id); }catch(e){ return; }
+  const x=sndCtx(); if(!x) return;
+  if(x.state!=='running'){ await Promise.race([Promise.resolve(x.resume&&x.resume()).catch(()=>{}), new Promise(r=>setTimeout(r, 250))]); if(x.state!=='running') return; }
+  sndPlay('start'); }
+/* The closing sound of the main window. Returns how long the window should stay for it (ms);
+   the wallet closes the window after that, or after 0.6 s at most. */
+function sndStop(){ return !WIN&&sndPlay('stop')?550:0; }
 function sndSave(){ try{ localStorage.setItem('gk-sound', JSON.stringify(SND)); }catch(e){} }
 function sndSet(k, v){ if(k==='on'||k==='bg') SND[k]=!!v; else if(k==='vol') SND.vol=Math.min(1, Math.max(0.05, Number(v)||0.6)); else if(k in SND.cats) SND.cats[k]=!!v; else return;
   sndSave(); sndForm(); if(k==='on'&&v) sndCtx(); }
@@ -4246,7 +4282,7 @@ async function changePass(){
 function weakWarn(r, name){ if(!r||!r.weak_password) return;
   ask({title:T("Use a stronger password"), icon:'security', ok:T("Change it now"), cancel:T("Later"),
     body:`<p class="mtext">${TE("The password of {name} is easy to guess for a computer. Anyone who copies the wallet file could try passwords offline. A long passphrase of several random words makes that impossible.", {name: name||T("this wallet")})}</p>`}).then(go=>{ if(go){ goTab('security'); $('cpOld').focus(); } }); }
-async function quitApp(){ if(!await ask({title:T("Quit Genoryn Krypton?"), icon:'power', ok:T("Quit"), danger:true, body:'<p class="mtext">'+TE("The miner and your own node stop too. To keep mining, just close the window instead.")+'</p>'})) return; try{ await api('/api/quit',{}); }catch(e){} document.querySelector('main').innerHTML='<div class="center glass card"><h2>'+TE("Closed")+'</h2><p class="muted">'+TE("Genoryn Krypton has stopped. You can close this tab and start it again from the desktop icon.")+'</p></div>'; }
+async function quitApp(){ if(!await ask({title:T("Quit Genoryn Krypton?"), icon:'power', ok:T("Quit"), danger:true, body:'<p class="mtext">'+TE("The miner and your own node stop too. To keep mining, just close the window instead.")+'</p>'})) return; if(sndPlay('stop')) await new Promise(r=>setTimeout(r, 550)); try{ await api('/api/quit',{}); }catch(e){} document.querySelector('main').innerHTML='<div class="center glass card"><h2>'+TE("Closed")+'</h2><p class="muted">'+TE("Genoryn Krypton has stopped. You can close this tab and start it again from the desktop icon.")+'</p></div>'; }
 function copy(id){ copyText(id==='full'?S.address:S.short); }
 const tabOn=t=>{ const e=$('tab-'+t); return !!e&&!e.classList.contains('hidden'); };
 const TRADE=['swap','market','publish','swaps'];
@@ -5733,51 +5769,67 @@ function qsAsk(){ clearTimeout(QS.t); const v=$('qsAmt').value.trim();
   QS.t=setTimeout(qsQuote, 380); }
 async function qsQuote(){ const my=++QS.seq, v=$('qsAmt').value.trim();
   let q; try{ q=await api('/api/quick/quote',{side:QS.side, amount:v, unit:QS.unit}); }catch(e){ if(my!==QS.seq) return; QS.q=null; $('qsOutBox').classList.remove('wait'); $('qsQuote').innerHTML=`<div class="qs-why">${esc(e.message)}</div>`; return; }
-  if(my!==QS.seq) return; QS.q=q; qsShow(); }
-/* The price guard: how far from the market price Quick Swap goes, and what it left out. */
-function qsGuardNote(q){ const g=q.guard||{}, f=q.far||{};
-  if(!g.pct) return '';
-  return `<div class="qs-guard">${TE("Price guard: no part more than {pct} % from the market price.", {pct: g.pct})}${f.offers?' '+esc(Tn(f.offers, "{n} offer ({amount} GNR) further away is left out.", "{n} offers ({amount} GNR) further away are left out.", {n: f.offers, amount: f.gnr_text})):''}</div>`; }
-function qsShow(){ const q=QS.q; if(!q) return; const w=qsWant(), u=Number(q.btc_usd)||btcUsd();
+  if(my!==QS.seq) return; QS.q=q;
+  const ops=q.options||[]; if(!ops.some(o=>o.id===QS.pick)) QS.pick=q.parts.length>1||!ops.length?'':ops[0].id;
+  qsShow(); }
+/* What the user picked: one offer from the list (any price, shown against the market price),
+   or the best prices across up to three offers (QS.pick ''). */
+function qsSel(){ const q=QS.q; if(!q) return null; const o=(q.options||[]).find(x=>x.id===QS.pick);
+  if(o) return {id:o.id, gnr:o.gnr, sats:o.sats, price:o.price, fee:o.fee, vs:o.vs_market, short:o.short, n:1};
+  return q.parts.length?{id:'', gnr:q.gnr, sats:q.sats, price:q.price, fee:q.fee, vs:q.vs_market, short:q.short, n:q.parts.length, limit:q.limit}:null; }
+const qsVs=v=>v!=null?T("{pct}% vs market", {pct: (v>=0?'+':'')+v.toFixed(1)}):'';
+function qsShow(){ const q=QS.q; if(!q) return; const u=Number(q.btc_usd)||btcUsd(), ops=q.options||[], combo=q.parts.length>1;
   $('qsOutBox').classList.remove('wait');
-  const out=w.outC==='gnr'?gnrShort(q.gnr):btcFmt(q.sats/1e8);
-  $('qsOut').textContent=q.parts.length?out:'0';
-  $('qsOutSub').textContent=q.parts.length&&u?'≈ '+GKValue.usd(q.sats/1e8*u)+(w.outC==='gnr'?'':'')+(q.vs_market!=null?' · '+T("{pct}% vs market", {pct: (q.vs_market>=0?'+':'')+q.vs_market.toFixed(1)}):''):'';
   $('qsMin').textContent=q.minutes?T("about {n}", {n: q.minutes}):'10–20';
-  const row=(k,v)=>`<span>${k}</span><b>${v}</b>`;
-  $('qsQuote').innerHTML=q.parts.length?`<div class="qs-q">${row(q.parts.length>1?TE("Average price per GNR"):TE("Price per GNR"), fmtPx(q.price)+(u?' · '+GKValue.usd(q.price*u/1e8):''))}${row(q.buying?TE("You pay"):TE("You receive"), btcFmt(q.sats/1e8)+' BTC')}${row(q.buying?TE("You get"):TE("You sell"), gnrShort(q.gnr)+' GNR')}${row(TE("Bitcoin network fee"), '≈ '+btcFmt(q.fee/1e8)+' BTC')}
-    <div class="qs-parts">${q.parts.map((p,i)=>`<i title="${TE("One atomic swap with one offer")}">${TE("Part {n}: {amount} GNR at {price}", {n: i+1, amount: p.gnr_text, price: fmtPx(p.price)})}</i>`).join('')}</div>
-    ${q.short?`<div class="qs-why">${TE("The board has less than that at this moment: this swaps {amount}. Swap again later for the rest.", {amount: q.buying?gnrShort(q.gnr)+' GNR':btcFmt(q.sats/1e8)+' BTC'})}</div>`:''}
-    ${q.big?`<div class="qs-why">${TE("This is more than half of what Quick Swap can swap near the market price right now, so its last parts cost more. A smaller amount gets a price closer to the market.")}</div>`:''}
-    ${qsGuardNote(q)}
-    ${!q.can&&q.why?`<div class="qs-why">${esc(TR(q.why))}</div>`:''}</div>`
-    :`<div class="qs-why">${esc(TR(q.why)||T("Nothing to swap with right now."))}</div>${qsGuardNote(q)}`;
-  $('qsGo').disabled=!(q.can&&SW.active&&!QS.busy); }
-$('qsGo').onclick=async()=>{ const q=QS.q; if(!q||!q.can) return; if(!SW.active) return bdNotYet();
-  const u=Number(q.btc_usd)||btcUsd(), buy=q.buying, lim=q.limit;
-  const okQ=await ask({pass:true, icon:'swap', ok:buy?T("Buy now"):T("Sell now"), title:buy?T("Buy {gnr} GNR for {btc} BTC?", {gnr: gnrShort(q.gnr), btc: btcFmt(q.sats/1e8)}):T("Sell {gnr} GNR for {btc} BTC?", {gnr: gnrShort(q.gnr), btc: btcFmt(q.sats/1e8)}),
-    body:`${swapSummary(buy, q.gnr, q.sats, q.price, q.fee)}<p class="mtext">${esc(Tn(q.parts.length, "{price} per GNR on average{usd}, in {n} part.", "{price} per GNR on average{usd}, in {n} parts.", {price: fmtPx(q.price), usd: u?' ('+GKValue.usd(q.price*u/1e8)+')':'', n: q.parts.length}))} ${buy?TE("Your wallet pays each part from your Bitcoin balance once the seller's GNR is locked for you on chain."):TE("Your wallet locks each part's GNR for a buyer whose bitcoin is already there; the bitcoin comes to your Bitcoin balance.")}</p>
+  if(!ops.length&&!q.parts.length){
+    $('qsQuote').innerHTML=`<div class="qs-q"><div class="qs-why">${esc(TR(q.why)||T("Nothing to swap with right now."))}</div><button type="button" class="btn qs-pub" id="qsPub">${TE("Publish an offer")}</button></div>`;
+    $('qsPub').onclick=qsPublish; return qsPick(); }
+  const opt=(id,i,o,more)=>`<button type="button" class="qs-opt" data-o="${esc(id)}" style="--i:${Math.min(i,8)}" aria-pressed="false"><b>${esc(fmtPx(o.price))}</b><em>${u?'≈ '+esc(GKValue.usd(o.price*u/1e8)):''}</em><span>${TE("{gnr} GNR for {btc} BTC", {gnr: gnrShort(o.gnr), btc: btcFmt(o.sats/1e8)})}${more?' · '+esc(more):''}</span><em>${esc(qsVs(o.vs_market))}</em></button>`;
+  $('qsQuote').innerHTML=`<div class="qs-q"><div class="qs-opts" role="group" aria-label="${TE("Offers on the board")}">${combo?opt('',0,q,Tn(q.parts.length, "across {n} offer", "across {n} offers", {n: q.parts.length})):''}${ops.map((o,i)=>opt(o.id,i+(combo?1:0),o)).join('')}</div><div class="qs-sel" id="qsSel"></div></div>`;
+  qsPick(); }
+/* Shows the picked offer's terms: the amount box, the rows under the list and the button. */
+function qsPick(){ const q=QS.q; if(!q) return; const s=qsSel(), w=qsWant(), u=Number(q.btc_usd)||btcUsd();
+  document.querySelectorAll('#qsQuote .qs-opt').forEach(b=>{ const on=!!s&&b.dataset.o===s.id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  $('qsOut').textContent=s?(w.outC==='gnr'?gnrShort(s.gnr):btcFmt(s.sats/1e8)):'0';
+  $('qsOutSub').textContent=s&&u?'≈ '+GKValue.usd(s.sats/1e8*u)+(s.vs!=null?' · '+qsVs(s.vs):''):'';
+  const row=(k,v)=>`<span>${k}</span><b>${v}</b>`, box=$('qsSel');
+  if(box) box.innerHTML=s?`${row(s.n>1?TE("Average price per GNR"):TE("Price per GNR"), fmtPx(s.price)+(u?' · '+GKValue.usd(s.price*u/1e8):''))}${row(q.buying?TE("You pay"):TE("You receive"), btcFmt(s.sats/1e8)+' BTC')}${row(q.buying?TE("You get"):TE("You sell"), gnrShort(s.gnr)+' GNR')}${row(TE("Bitcoin network fee"), '≈ '+btcFmt(s.fee/1e8)+' BTC')}
+    ${s.n>1?`<div class="qs-parts">${q.parts.map((p,i)=>`<i title="${TE("One atomic swap with one offer")}">${TE("Part {n}: {amount} GNR at {price}", {n: i+1, amount: p.gnr_text, price: fmtPx(p.price)})}</i>`).join('')}</div>`:''}
+    ${s.short?`<div class="qs-why">${s.id?TE("This offer holds less than that: only {amount} is swapped, nothing more.", {amount: q.buying?gnrShort(s.gnr)+' GNR':btcFmt(s.sats/1e8)+' BTC'}):TE("The board has less than that at this moment: this swaps {amount}. Swap again later for the rest.", {amount: q.buying?gnrShort(s.gnr)+' GNR':btcFmt(s.sats/1e8)+' BTC'})}</div>`:''}
+    ${!s.id&&q.big?`<div class="qs-why">${TE("This is more than half of what Quick Swap can swap near the market price right now, so its last parts cost more. A smaller amount gets a price closer to the market.")}</div>`:''}
+    ${!s.id&&!q.can&&q.why?`<div class="qs-why">${esc(TR(q.why))}</div>`:''}`:'';
+  $('qsGo').disabled=!(s&&(s.id||q.can)&&SW.active&&!QS.busy); }
+$('qsQuote').addEventListener('click', e=>{ const b=e.target.closest('.qs-opt'); if(!b||QS.busy) return; QS.pick=b.dataset.o; qsPick(); });
+/* No offer on this side: the offer form, on the same side, with the amount typed. */
+function qsPublish(){ const v=$('qsAmt').value.trim(), n=Number(v.replace(/,/g,'')), u=btcUsd();
+  goTab('publish'); const sb=document.querySelector('#bdSide [data-s="'+(QS.side==='buy'?'buy_gnr':'sell_gnr')+'"]'); if(sb) sb.click();
+  const f=QS.unit==='gnr'?$('bdGnr'):$('bdBtc'), x=QS.unit==='usd'?(u?n/u:0):n;
+  if(f&&x>0){ f.value=btcIn(x); f.dispatchEvent(new Event('input', {bubbles:true})); f.focus(); } }
+$('qsGo').onclick=async()=>{ const q=QS.q, s=qsSel(); if(!q||!s||!(s.id||q.can)) return; if(!SW.active) return bdNotYet();
+  const u=Number(q.btc_usd)||btcUsd(), buy=q.buying, lim=s.id?s.price:s.limit;
+  const okQ=await ask({pass:true, icon:'swap', ok:buy?T("Buy now"):T("Sell now"), title:buy?T("Buy {gnr} GNR for {btc} BTC?", {gnr: gnrShort(s.gnr), btc: btcFmt(s.sats/1e8)}):T("Sell {gnr} GNR for {btc} BTC?", {gnr: gnrShort(s.gnr), btc: btcFmt(s.sats/1e8)}),
+    body:`${swapSummary(buy, s.gnr, s.sats, s.price, s.fee)}<p class="mtext">${esc(Tn(s.n, "{price} per GNR on average{usd}, in {n} part.", "{price} per GNR on average{usd}, in {n} parts.", {price: fmtPx(s.price), usd: u?' ('+GKValue.usd(s.price*u/1e8)+')':'', n: s.n}))}${s.vs!=null?' '+esc(qsVs(s.vs))+'.':''} ${buy?TE("Your wallet pays each part from your Bitcoin balance once the seller's GNR is locked for you on chain."):TE("Your wallet locks each part's GNR for a buyer whose bitcoin is already there; the bitcoin comes to your Bitcoin balance.")}</p>
     <div class="rules"><b>${TE("How a Quick Swap works")}</b><ol>
       <li>${TH("**Each part is its own atomic swap.** Both sides are paid, or both keep their coins.")} ${buy?TE("You never pay before the GNR is locked for you."):TE("Your GNR is locked only for a buyer whose bitcoin waits at an address of their own wallet.")}</li>
       <li>${buy?TH("**Never a worse price.** If a part cannot start (someone else took that offer a moment earlier, its maker went offline), the wallet tries another, never above {price} per GNR.", {price: fmtPx(lim)}):TH("**Never a worse price.** If a part cannot start (someone else took that offer a moment earlier, its maker went offline), the wallet tries another, never above {price} per GNR (never below, when selling).", {price: fmtPx(lim)})}</li>
       <li>${TH("**About {n} minutes**, mostly waiting for the bitcoin confirmation. Keep the wallet running and unlocked until it is done.", {n: q.minutes||15})}</li></ol></div>${lockSoonMsg()}`}); const pw=takePass(); if(!okQ) return;
   QS.busy=true; $('qsGo').classList.add('busy'); $('qsGo').disabled=true; $('qsGoT').textContent=T("Contacting the makers…");
-  try{ const r=await api('/api/quick/start',{side:QS.side, amount:$('qsAmt').value.trim(), unit:QS.unit, limit:lim, password:pw});
+  const terms=s.id?{offer:s.id, gnr:s.gnr, sats:s.sats}:{limit:lim};
+  try{ const r=await api('/api/quick/start',{side:QS.side, amount:$('qsAmt').value.trim(), unit:QS.unit, ...terms, password:pw});
     toast(Tn(r.parts, "Quick Swap started: {n} part. Follow it below.", "Quick Swap started: {n} parts. Follow it below.", {n: r.parts})); $('qsAmt').value=''; qsAsk(); loadBoard(); loadSwaps(); btcLoad(true);
     setTimeout(()=>$('qsOrdersBox').scrollIntoView({behavior:'smooth', block:'nearest'}), 400);
-  }catch(e){ toast(e.message,true); if(/prices moved/.test(e.raw||e.message)) qsAsk(); }
-  finally{ QS.busy=false; $('qsGo').classList.remove('busy'); qsLabels(); if(QS.q) qsShow(); } };
+  }catch(e){ toast(e.message,true); if(/prices moved|no longer on the board/.test(e.raw||e.message)) qsAsk(); }
+  finally{ QS.busy=false; $('qsGo').classList.remove('busy'); qsLabels(); if(QS.q&&!$('qsOutBox').classList.contains('wait')) qsPick(); } };
 /* What Quick Swap can do now, from the board's market data. */
 function qsBoard(){ const k=(BD.market&&BD.market.quick)||null, u=btcUsd();
   const money=s=>u?GKValue.usd(s*u/1e8):btcFmt(s/1e8)+' BTC';
   if(!k){ $('qsLive').textContent=T("The board does not offer Quick Swap yet"); $('qsLiveBox').classList.add('off'); return; }
-  const s=k.sell||{}, b=k.buy||{}, n=(s.offers||0)+(b.offers||0), far=(s.far_offers||0)+(b.far_offers||0);
-  const left=x=>(x.far_offers?' · '+Tn(x.far_offers, "{n} far from the market, left out", "{n} far from the market, left out", {n: x.far_offers}):'')
-    +(x.mine?' · '+Tn(x.mine, "your Quick Swap offer is listed: others can swap with it", "your {n} Quick Swap offers are listed: others can swap with them", {n: x.mine}):'');
-  $('qsLiveBox').classList.toggle('off', !n);
-  $('qsLive').textContent=n?(QS.side==='buy'?(s.offers?T("{amount} GNR ready to buy", {amount: gnrShort(s.gnr)}):T("Nothing for sale right now")):(b.offers?T("{amount} BTC ready to pay", {amount: btcFmt(b.sats/1e8)}):T("No buyer right now"))):far?T("Nothing near the market price right now"):T("No Quick Swap offer online right now");
-  $('qsDSell').textContent=s.offers?gnrShort(s.gnr)+' GNR':'-'; $('qsDSellN').textContent=(s.offers?Tn(s.offers, "{n} offer", "{n} offers", {n: s.offers})+' · '+T("from {price}", {price: fmtPx(s.best)})+(u?' · '+GKValue.usd(s.best*u/1e8):''):T("none online"))+left(s);
-  $('qsDBuy').textContent=b.offers?money(b.sats):'-'; $('qsDBuyN').textContent=(b.offers?btcFmt(b.sats/1e8)+' BTC · '+Tn(b.offers, "{n} offer", "{n} offers", {n: b.offers})+' · '+T("up to {price}", {price: fmtPx(b.best)}):T("none online"))+left(b);
+  const s=k.sell||{}, b=k.buy||{}, sn=(s.offers||0)+(s.far_offers||0), bn=(b.offers||0)+(b.far_offers||0), sg=(s.gnr||0)+(s.far_gnr||0), bs=(b.sats||0)+(b.far_sats||0);
+  const mine=x=>x.mine?' · '+Tn(x.mine, "your Quick Swap offer is listed: others can swap with it", "your {n} Quick Swap offers are listed: others can swap with them", {n: x.mine}):'';
+  $('qsLiveBox').classList.toggle('off', !(sn+bn));
+  $('qsLive').textContent=sn+bn?(QS.side==='buy'?(sn?T("{amount} GNR ready to buy", {amount: gnrShort(sg)}):T("Nothing for sale right now")):(bn?T("{amount} BTC ready to pay", {amount: btcFmt(bs/1e8)}):T("No buyer right now"))):T("No Quick Swap offer online right now");
+  $('qsDSell').textContent=sn?gnrShort(sg)+' GNR':'-'; $('qsDSellN').textContent=(sn?Tn(sn, "{n} offer", "{n} offers", {n: sn})+(s.offers&&s.best!=null?' · '+T("from {price}", {price: fmtPx(s.best)})+(u?' · '+GKValue.usd(s.best*u/1e8):''):''):T("none online"))+mine(s);
+  $('qsDBuy').textContent=bn?money(bs):'-'; $('qsDBuyN').textContent=(bn?btcFmt(bs/1e8)+' BTC · '+Tn(bn, "{n} offer", "{n} offers", {n: bn})+(b.offers&&b.best!=null?' · '+T("up to {price}", {price: fmtPx(b.best)}):''):T("none online"))+mine(b);
   $('qsDRun').textContent=Number(k.parts_in_progress||0);
   const mp=bdMkt().price; $('qsDMkt').textContent=mp!=null?fmtPx(mp)+(u?' · '+GKValue.usd(mp*u/1e8):''):'-'; }
 /* The Quick Swap ticket and the offer form exist once each, so their fields and what the
@@ -5816,7 +5868,7 @@ async function btcLoad(force){ if(!force&&Date.now()-QS.balAt<15000) return; QS.
   $('btcNet').textContent=b.network==='main'?'Bitcoin':b.network;
   $('btcBal').textContent=btcFmt(b.total/1e8)+' BTC';
   $('btcBalSub').textContent=[u?'≈ '+GKValue.usd(b.total/1e8*u):'', b.pending?btcPendText(b):'', b.committed?T("{amount} BTC promised to running swaps", {amount: btcFmt(b.committed/1e8)}):b.total?(btcReady(b)?T("ready to buy"):''):T("add bitcoin to buy in one click")].filter(Boolean).join(' · ');
-  if(QS.q) qsShow(); renderTradeBars(); btcProgress(); btcAddrs(); btcSum(); if(tabOn('publish')||(tabOn('market')&&$('mkPub').open)) bdBalSet(); }
+  if(QS.q&&!$('qsOutBox').classList.contains('wait')) qsPick(); renderTradeBars(); btcProgress(); btcAddrs(); btcSum(); if(tabOn('publish')||(tabOn('market')&&$('mkPub').open)) bdBalSet(); }
 /* The wallet's own Bitcoin addresses: the balance's, and one for each buy offer that holds
    bitcoin. All of them come from the 24 words. The cards keep only the balance's address, so
    they stay the same size however many offers there are; the offers' addresses are listed
@@ -6527,7 +6579,7 @@ function dvTx(){ const v=$('dvTx').value.trim().toLowerCase(); if(!/^[0-9a-f]{64
 for(const [id, f] of [['privacy', pvLoad], ['dev', dvLoad]]){ const el=$('tab-'+id); if(el) new MutationObserver(()=>{ if(tabOn(id)) f(); }).observe(el, {attributes:true, attributeFilter:['class']}); }
 setInterval(()=>{ if(document.hidden) return; if(tabOn('privacy')) pvLoad(true); if(tabOn('dev')) dvLoad(true); }, 15000);
 let TAB_BACK=false;
-refresh(); setInterval(refresh, 4000); setTimeout(splashDone, 6000);
+refresh(); setInterval(refresh, 4000); setTimeout(splashDone, 6000); sndStart();
 </script>
 <script>
 /* Vaults (under Security): GNR locked on chain until a date, by the rules of atomic swaps.

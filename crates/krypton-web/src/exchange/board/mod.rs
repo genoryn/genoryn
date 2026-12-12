@@ -10,7 +10,7 @@ use crate::host::Host;
 use anyhow::{Context, Result, anyhow, bail, ensure};
 use krypton_core::Network;
 use krypton_core::emission::{format_amount, parse_amount};
-use krypton_swap::bitcoin::{Amount, Denomination};
+use krypton_swap::bitcoin::{Amount, Denomination, ScriptBuf};
 use krypton_swap::board::{self, MAX_OFFER_SATS, Note, Offer, Side, Trade, offer_key};
 use krypton_swap::deposit;
 use krypton_swap::engine::{self, Msg, Role, Stage};
@@ -273,6 +273,9 @@ struct Fund {
     returned: Vec<String>,
     #[serde(default)]
     from_balance: bool,
+    /// Tries to send back what was still at the address after its watch (see [`stuck`]).
+    #[serde(default)]
+    stuck_tries: u32,
 }
 
 enum Pay {
@@ -282,6 +285,138 @@ enum Pay {
 }
 
 const FUND_WATCH_SECS: u64 = 3 * 24 * 3600;
+/// After that, a deposit that goes back to a balance and still held at least this much
+/// when last looked at (less may not pay for its own transaction) is tried again: after a
+/// pause that doubles from an hour up to a day, at most `STUCK_TRIES` times, for at most
+/// `STUCK_SECS`, and at most `STUCK_PER_ROUND` deposits in one round.
+const STUCK_MIN_SATS: u64 = deposit::MIN_FEE_RESERVE;
+const STUCK_RETRY_SECS: u64 = 3600;
+const STUCK_RETRY_MAX_SECS: u64 = 24 * 3600;
+const STUCK_TRIES: u32 = 40;
+const STUCK_SECS: u64 = 30 * 24 * 3600;
+const STUCK_PER_ROUND: usize = 3;
+
+/// The extension's balance, or the desktop's of the same 24 words: never swept.
+fn is_balance(d: u32) -> bool {
+    d == EXT_BALANCE || d == deposit::BALANCE
+}
+
+/// The scripts of both balances (the same on every Bitcoin network).
+fn balance_scripts(w: &Wallet) -> [ScriptBuf; 2] {
+    [EXT_BALANCE, deposit::BALANCE].map(|d| {
+        deposit::address(w.swap_seed(), d, krypton_swap::bitcoin::Network::Bitcoin).script_pubkey()
+    })
+}
+
+/// Whether `address` pays to one of `scripts`.
+fn pays_to(address: &str, scripts: &[ScriptBuf]) -> bool {
+    use krypton_swap::bitcoin::{Address, address::NetworkUnchecked};
+    address
+        .trim()
+        .parse::<Address<NetworkUnchecked>>()
+        .is_ok_and(|a| scripts.contains(&a.assume_checked().script_pubkey()))
+}
+
+/// A buy offer that ran its time with its deposit still open: the next round closes it.
+fn ran_out(m: &MyOffer, t: u64) -> bool {
+    !m.taken
+        && !m.cancelled
+        && m.offer.expires <= t
+        && m.fund
+            .as_ref()
+            .is_some_and(|f| f.closed.is_none() && !f.handed)
+}
+
+/// A purchase called off before its swap started (the seller's wallet said the offer is
+/// gone) with its deposit still open: the next round closes it.
+fn called_off(x: &MyTake) -> bool {
+    x.gone
+        && x.swap_id.is_none()
+        && x.fund
+            .as_ref()
+            .is_some_and(|f| f.closed.is_none() && !is_balance(f.d))
+}
+
+/// A closed deposit past its watch that still held bitcoin when last looked at and goes
+/// back to a balance of this wallet (`to_balance`), while it is tried again.
+fn stuck(f: &Fund, to_balance: bool, t: u64) -> bool {
+    to_balance
+        && !f.handed
+        && !is_balance(f.d)
+        && f.seen >= STUCK_MIN_SATS
+        && f.stuck_tries < STUCK_TRIES
+        && f.closed.is_some_and(|at| {
+            let end = at + FUND_WATCH_SECS;
+            end <= t && t <= end + STUCK_SECS
+        })
+}
+
+/// The pause before the next try of a stuck deposit.
+fn stuck_wait(f: &Fund) -> u64 {
+    (STUCK_RETRY_SECS << f.stuck_tries.min(5)).min(STUCK_RETRY_MAX_SECS)
+}
+
+/// Closes the deposits of buy offers that ran their time and of purchases called off: from
+/// then on what is at them goes back. A deposit that goes back to an address its owner gave
+/// is closed as of when it ended, so one that ended long ago is not sent there by itself now
+/// ("Look and send back" lets its owner choose).
+fn end_ran_out(st: &mut State, t: u64, balances: &[ScriptBuf]) {
+    for m in st.offers.iter_mut().filter(|m| ran_out(m, t)) {
+        close_fund(
+            m,
+            false,
+            "The offer ran its time without a seller. Your bitcoin is sent back to you.",
+        );
+        if !pays_to(&m.btc_address, balances)
+            && let Some(f) = m.fund.as_mut()
+        {
+            let ended = m.offer.expires.min(t);
+            f.closed = Some(ended);
+            if ended + FUND_WATCH_SECS <= t {
+                f.status = LEFT_TO_LOOK.into();
+            }
+        }
+    }
+    for x in st.takes.iter_mut().filter(|x| called_off(x)) {
+        let ended = if pays_to(&x.btc_address, balances) {
+            t
+        } else {
+            x.ended.max(x.at).min(t)
+        };
+        if let Some(f) = x.fund.as_mut() {
+            f.closed = Some(ended);
+            f.last_check = 0;
+            f.status = if ended + FUND_WATCH_SECS <= t {
+                LEFT_TO_LOOK
+            } else {
+                "The purchase was called off before it started. What is at its deposit address is sent back to you."
+            }
+            .into();
+        }
+    }
+}
+
+/// The status of a deposit closed as of long ago, to an address its owner gave.
+const LEFT_TO_LOOK: &str =
+    "The wallet no longer sends this bitcoin back by itself; \"Look and send back\" can try.";
+
+/// Whether this wallet's buy offer `m` can still be taken at `t`.
+fn takeable(m: &MyOffer, t: u64) -> bool {
+    !m.taken
+        && !m.cancelled
+        && m.offer.expires > t
+        && m.fund.as_ref().is_none_or(|f| f.closed.is_none())
+}
+
+/// Deposit numbers that a swap still running pays from or leaves change at.
+fn held_by_swaps(w: &Wallet) -> std::collections::HashSet<u32> {
+    engine::load(w)
+        .iter()
+        .filter(|s| !s.stage.finished())
+        .flat_map(|s| [s.fund, s.change_to])
+        .flatten()
+        .collect()
+}
 
 /// Deposit numbers come in lanes: number = base + lane + `DEPOSIT_LANES` × count (the
 /// desktop counts from 0, the extension from [`EXT_DEPOSITS`]).
@@ -326,13 +461,7 @@ fn deposits_in_use(w: &Wallet, st: &State) -> std::collections::HashSet<u32> {
                 .filter(|f| f.closed.is_none()),
         )
         .map(|f| f.d)
-        .chain(
-            engine::load(w)
-                .iter()
-                .filter(|s| !s.stage.finished())
-                .flat_map(|s| [s.fund, s.change_to])
-                .flatten(),
-        )
+        .chain(held_by_swaps(w))
         .chain(
             st.offers
                 .iter()
@@ -554,6 +683,9 @@ struct QuickOrder {
     done: bool,
     #[serde(default)]
     last_plan: u64,
+    /// One offer the user picked: exactly that one part, never topped up or replaced.
+    #[serde(default)]
+    picked: bool,
 }
 
 const QUICK_FILL_SECS: u64 = 10 * 60;
@@ -1667,33 +1799,59 @@ async fn settle_funds<X: ExchangeWallet>(cx: &Cx<'_, X>, st: &mut State) -> bool
         fund.as_mut().map(|f| (f, btc_address.clone()))
     });
     let all: Vec<(&mut Fund, String)> = offers.chain(takes).collect();
+    let Ok((balances, held)) = cx.w(|w| Ok((balance_scripts(w), held_by_swaps(w)))) else {
+        return false;
+    };
+    let mut stuck_left = STUCK_PER_ROUND;
     for (f, back) in all {
         let Some(at) = f.closed else { continue };
-        if f.d == EXT_BALANCE || f.d == deposit::BALANCE {
+        // The balances stay where they are, and a running swap's deposit is the swap's.
+        if is_balance(f.d) || held.contains(&f.d) {
             continue;
         }
-        if f.handed || t > at + FUND_WATCH_SECS {
+        let watched = t <= at + FUND_WATCH_SECS;
+        let retry = !watched && stuck(f, pays_to(&back, &balances), t);
+        if f.handed || !(watched || retry) {
             continue;
         }
-        let every = if t < at + 3600 { 30 } else { 600 };
+        let every = if t < at + 3600 {
+            30
+        } else if watched {
+            600
+        } else {
+            stuck_wait(f)
+        };
         if f.last_check + every > t {
             continue;
+        }
+        if retry {
+            if stuck_left == 0 {
+                continue;
+            }
+            stuck_left -= 1;
+            f.stuck_tries += 1;
         }
         f.last_check = t;
         changed = true;
         let d = f.d;
-        match cx.run(|e| e.sweep_deposit(d, &back)).await {
-            Ok(Some(id)) => {
+        match cx.run(|e| e.sweep_deposit_leaving(d, &back)).await {
+            Ok((Some(id), left)) => {
                 f.returned.push(id.to_string());
-                f.seen = 0;
+                // What one transaction could not take is tried again.
+                f.seen = if left >= STUCK_MIN_SATS { left } else { 0 };
                 f.confirmed = 0;
                 f.status = format!("Your bitcoin was sent back to {back} ({id}).");
             }
-            Ok(None) => {
+            Ok((None, _)) => {
+                f.seen = 0;
+                f.confirmed = 0;
                 if f.returned.is_empty() {
-                    f.seen = 0;
-                    f.confirmed = 0;
-                    f.status = "No bitcoin is at the deposit address. If a payment still arrives there in the next three days, it is sent back to you.".into();
+                    f.status = if watched {
+                        "No bitcoin is at the deposit address. If a payment still arrives there in the next three days, it is sent back to you."
+                    } else {
+                        "No bitcoin is at the deposit address any more."
+                    }
+                    .into();
                 }
             }
             Err(x) => {
@@ -2350,20 +2508,8 @@ pub async fn poll<X: ExchangeWallet>(cx: &Cx<'_, X>) -> Result<()> {
             }
         }
     }
-    for m in st.offers.iter_mut().filter(|m| {
-        !m.taken
-            && !m.cancelled
-            && m.offer.expires <= t
-            && m.fund
-                .as_ref()
-                .is_some_and(|f| f.closed.is_none() && !f.handed)
-    }) {
-        close_fund(
-            m,
-            false,
-            "The offer ran its time without a seller. Your bitcoin is sent back to you.",
-        );
-    }
+    let balances = cx.w(|w| Ok(balance_scripts(w)))?;
+    end_ran_out(&mut st, t, &balances);
     let mut keys: Vec<u32> = st
         .offers
         .iter()
@@ -2855,7 +3001,7 @@ async fn handle<X: ExchangeWallet>(
                 }
                 bail!("a take for an unknown offer");
             };
-            if st.offers[i].taken || st.offers[i].cancelled {
+            if !takeable(&st.offers[i], now()) {
                 return send_note(cx, from, key, &Note::Gone { offer }).await;
             }
             ensure!(
@@ -3075,12 +3221,25 @@ pub fn has_work(w: &Wallet) -> bool {
         || st.takes.iter().any(|x| !x.gone && x.swap_id.is_none())
         || !st.links.is_empty()
         || quick::busy(&st)
-        || st
-            .offers
-            .iter()
-            .filter_map(|o| o.fund.as_ref())
-            .chain(st.takes.iter().filter_map(|x| x.fund.as_ref()))
-            .any(|f| !f.handed && f.closed.is_some_and(|at| at + FUND_WATCH_SECS > t))
+        || st.offers.iter().any(|o| ran_out(o, t))
+        || st.takes.iter().any(called_off)
+        || {
+            let balances = balance_scripts(w);
+            st.offers
+                .iter()
+                .filter_map(|o| o.fund.as_ref().map(|f| (f, &o.btc_address)))
+                .chain(
+                    st.takes
+                        .iter()
+                        .filter_map(|x| x.fund.as_ref().map(|f| (f, &x.btc_address))),
+                )
+                .any(|(f, back)| {
+                    (!f.handed
+                        && !is_balance(f.d)
+                        && f.closed.is_some_and(|at| at + FUND_WATCH_SECS > t))
+                        || stuck(f, pays_to(back, &balances), t)
+                })
+        }
 }
 
 pub fn quick_work(w: &Wallet) -> bool {
@@ -3714,6 +3873,392 @@ pub async fn cancel<X: ExchangeWallet>(cx: &Cx<'_, X>, r: CancelReq) -> Result<V
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::exchange::replay::Replay;
+    use crate::exchange::{Chain, Settings};
+    use crate::host::{HttpRequest, HttpResponse};
+    use krypton_core::Hash32;
+    use krypton_core::types::Transaction as GnrTx;
+    use krypton_crypto::field::Digest;
+    use krypton_swap::bitcoin::consensus::encode::{deserialize_hex, serialize_hex};
+    use krypton_swap::bitcoin::{
+        self, OutPoint, Transaction, TxIn, TxOut, absolute::LockTime, transaction::Version,
+    };
+
+    const NET: bitcoin::Network = bitcoin::Network::Regtest;
+    const BASE: &str = "http://127.0.0.1:3/api";
+
+    /// An Esplora server in memory: one confirmed payment to a deposit address, and every
+    /// transaction broadcast (a broadcast spends that payment).
+    struct Esplora {
+        funding: Transaction,
+        to: String,
+        sent: RefCell<Vec<Transaction>>,
+    }
+
+    impl Host for Esplora {
+        async fn http(&self, req: HttpRequest) -> Result<HttpResponse> {
+            let path = req.url.strip_prefix(BASE).unwrap_or_default();
+            let id = self.funding.compute_txid().to_string();
+            let spent = !self.sent.borrow().is_empty();
+            let body = match (req.method.as_str(), path) {
+                ("POST", "/tx") => {
+                    let hex = String::from_utf8(req.body.unwrap_or_default())?;
+                    let tx: Transaction = deserialize_hex(&hex)?;
+                    let txid = tx.compute_txid().to_string();
+                    self.sent.borrow_mut().push(tx);
+                    txid
+                }
+                (_, "/fee-estimates") => r#"{"3": 2.0, "6": 2.0}"#.into(),
+                (_, "/blocks/tip/height") => "979850".into(),
+                (_, p) if p == format!("/address/{}/utxo", self.to) && !spent => json!([{
+                    "txid": id, "vout": 0, "value": 32_820,
+                    "status": {"confirmed": true, "block_height": 978_322}
+                }])
+                .to_string(),
+                (_, p) if p.starts_with("/address/") && p.ends_with("/utxo") => "[]".into(),
+                (_, p) if p == format!("/tx/{id}/hex") => serialize_hex(&self.funding),
+                (_, p) if p.contains("/outspend/") => json!({ "spent": spent }).to_string(),
+                _ => {
+                    return Ok(HttpResponse {
+                        status: 404,
+                        body: b"not found".to_vec(),
+                    });
+                }
+            };
+            Ok(HttpResponse {
+                status: 200,
+                body: body.into_bytes(),
+            })
+        }
+        async fn get(&self, _: &str) -> Result<Option<Vec<u8>>> {
+            Ok(None)
+        }
+        async fn set(&self, _: &str, _: &[u8]) -> Result<()> {
+            Ok(())
+        }
+        async fn delete(&self, _: &str) -> Result<()> {
+            Ok(())
+        }
+        fn now_ms(&self) -> u64 {
+            now() * 1000
+        }
+        async fn sleep(&self, _: u32) {}
+    }
+
+    /// The extension with one unlocked wallet, reading the Esplora server above.
+    struct Web {
+        host: Esplora,
+        w: RefCell<Wallet>,
+    }
+
+    impl ExchangeWallet for Web {
+        type H = Esplora;
+        fn host(&self) -> &Esplora {
+            &self.host
+        }
+        fn network(&self) -> Network {
+            Network::Devnet
+        }
+        fn wallet_id(&self) -> Option<String> {
+            Some("test".into())
+        }
+        fn has_wallets(&self) -> bool {
+            true
+        }
+        fn with_wallet<T>(&self, f: impl FnOnce(&mut Wallet) -> Result<T>) -> Result<T> {
+            f(&mut self.w.borrow_mut())
+        }
+        async fn save_wallet(&self) -> Result<()> {
+            Ok(())
+        }
+        async fn sync_wallet(&self) -> Result<()> {
+            Ok(())
+        }
+        async fn confirm_password(&self, _: &str) -> Result<()> {
+            Ok(())
+        }
+        fn node_urls(&self) -> Vec<String> {
+            vec![]
+        }
+        async fn gnr_witness(&self, _: u64) -> Result<(Vec<Digest>, Digest)> {
+            Err(anyhow!("no node"))
+        }
+        async fn gnr_submit(&self, _: &GnrTx) -> Result<Hash32> {
+            Err(anyhow!("no node"))
+        }
+        async fn gnr_block_txs(&self, _: u64) -> Result<Vec<GnrTx>> {
+            Ok(vec![])
+        }
+        async fn gnr_mempool(&self) -> Result<Vec<GnrTx>> {
+            Ok(vec![])
+        }
+        async fn sleep(&self, _: u32) {}
+    }
+
+    fn test_wallet() -> (std::path::PathBuf, Wallet) {
+        let dir = std::env::temp_dir().join(format!("gk-web-board-{}", rand::random::<u64>()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let w = Wallet::create(
+            &dir.join("w.krypton"),
+            "a test password 123",
+            &krypton_wallet_core::keys::new_mnemonic(),
+            "",
+            Network::Devnet,
+            0,
+            krypton_crypto::kdf::Argon2Params::TEST,
+        )
+        .unwrap();
+        (dir, w)
+    }
+
+    /// A buy offer published from the balance as Evo's was: its bitcoin confirmed at deposit
+    /// `d`, the offer on the board, its deposit not closed.
+    fn evo(w: &Wallet, d: u32, expires: u64) -> MyOffer {
+        let seed = w.swap_seed();
+        serde_json::from_value(json!({
+            "n": 1,
+            "offer": {
+                "id": "ab".repeat(16), "network": "devnet", "btc_network": "regtest",
+                "side": "buy_gnr", "gnr": 1_000_000_000u64, "sats": 31_820, "key": "",
+                "expires": expires, "cancel": "", "nonce": 0
+            },
+            "cancel_secret": "",
+            "btc_address": deposit::address(seed, EXT_BALANCE, NET).to_string(),
+            "taken": false,
+            "cancelled": false,
+            "fund": {
+                "d": d, "address": deposit::address(seed, d, NET).to_string(), "need": 32_820,
+                "seen": 32_820, "confirmed": 32_820, "posted": true, "marked": true,
+                "from_balance": true
+            }
+        }))
+        .unwrap()
+    }
+
+    fn fund(st: &State) -> &Fund {
+        st.offers[0].fund.as_ref().unwrap()
+    }
+
+    /// Evo's state in the extension: a buy offer that ran its time without a seller and no
+    /// swap ever. The round goes on, one round closes the deposit, and its bitcoin goes back
+    /// to the extension's balance.
+    #[test]
+    fn an_expired_buy_offer_with_no_other_work_is_closed_and_swept_to_the_balance() {
+        let (dir, mut w) = test_wallet();
+        let t = now();
+        let d = EXT_DEPOSITS + 7;
+        let mut st = State {
+            offers: vec![evo(&w, d, t - 1)],
+            lane: Some(7),
+            deposits: 1,
+            ..Default::default()
+        };
+        save(&mut w, &st).unwrap();
+        assert!(has_work(&w) && crate::exchange::swaps::has_work(&w));
+        end_ran_out(&mut st, t, &balance_scripts(&w));
+        assert!(fund(&st).closed.is_some() && !ran_out(&st.offers[0], t));
+        let dep = deposit::address(w.swap_seed(), d, NET);
+        let bal = deposit::address(w.swap_seed(), EXT_BALANCE, NET);
+        let funding = Transaction {
+            version: Version::TWO,
+            lock_time: LockTime::ZERO,
+            input: vec![TxIn::default()],
+            output: vec![TxOut {
+                value: Amount::from_sat(32_820),
+                script_pubkey: dep.script_pubkey(),
+            }],
+        };
+        let coin = OutPoint::new(funding.compute_txid(), 0);
+        let web = Web {
+            host: Esplora {
+                funding,
+                to: dep.to_string(),
+                sent: RefCell::new(vec![]),
+            },
+            w: RefCell::new(w),
+        };
+        let spec = format!("esplora:{BASE}");
+        let chain = Chain::connect(&spec).unwrap();
+        let cx = Cx {
+            x: &web,
+            rp: Replay::new(&chain),
+            chain,
+            net: NET,
+            spec,
+            base: BASE.into(),
+            settings: Settings::default(),
+        };
+        // While a swap still runs from the deposit, it is the swap's.
+        let swap = |stage: &str| {
+            let z = "00".repeat(32);
+            json!([{
+                "id": "s1", "index": 1, "role": "btc_seller",
+                "gnr_network": Network::Devnet, "btc_network": "regtest",
+                "gnr": 100_000_000u64, "sats": 31_820, "hash": z,
+                "claim_fee": 1000, "claim_outputs": [z, z],
+                "btc_refund_pub": "", "btc_claim_pub": null, "gnr_refund_height": null,
+                "refund_outputs": null, "refund_fee": null, "btc_refund_height": null,
+                "deposit": null, "btc_address": "", "stage": stage, "code": null,
+                "lock_cm": null, "btc_spend": null, "status": "", "log": [], "created": 0,
+                "fund": d, "paid_tx": null,
+            }])
+        };
+        let held = |stage: &str| {
+            let mut w = web.w.borrow_mut();
+            w.set_app_data("swaps", swap(stage)).unwrap();
+            assert_eq!(engine::load(&w).len(), 1);
+        };
+        held("locked");
+        assert!(!futures::executor::block_on(settle_funds(&cx, &mut st)));
+        assert!(web.host.sent.borrow().is_empty());
+        held("done");
+        assert!(futures::executor::block_on(settle_funds(&cx, &mut st)));
+        {
+            let sent = web.host.sent.borrow();
+            assert_eq!(sent.len(), 1);
+            let tx = &sent[0];
+            assert_eq!(tx.input[0].previous_output, coin);
+            assert_eq!(tx.output.len(), 1);
+            assert_eq!(tx.output[0].script_pubkey, bal.script_pubkey());
+            let back = tx.output[0].value.to_sat();
+            assert!(back < 32_820 && back > 32_820 - 1_000, "{back}");
+            assert_eq!(fund(&st).returned, vec![tx.compute_txid().to_string()]);
+        }
+        assert_eq!(fund(&st).seen, 0);
+        assert!(!futures::executor::block_on(settle_funds(&cx, &mut st)));
+        assert_eq!(web.host.sent.borrow().len(), 1, "not sent twice");
+        drop(cx);
+        let mut w = web.w.into_inner();
+        save(&mut w, &st).unwrap();
+        assert!(has_work(&w), "watched for late payments");
+        assert!(!deposits_in_use(&w, &st).contains(&d));
+        drop(w);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Open offers and handed deposits are left as they were; an unfunded expired offer
+    /// counts only until closed and watched; a deposit still holding bitcoin after its watch
+    /// counts (dust does not); a purchase called off with its deposit open is closed.
+    #[test]
+    fn what_keeps_the_round_going_and_what_stops_it() {
+        let (dir, mut w) = test_wallet();
+        let t = now();
+        let open = evo(&w, EXT_DEPOSITS + 1, t + 600);
+        let bal = balance_scripts(&w);
+        let ext = deposit::address(w.swap_seed(), EXT_BALANCE, NET).to_string();
+        let elsewhere = deposit::address(w.swap_seed(), EXT_DEPOSITS + 99, NET).to_string();
+        let mut check = |st: &State| {
+            save(&mut w, st).unwrap();
+            has_work(&w)
+        };
+        let mut st = State {
+            offers: vec![open],
+            ..Default::default()
+        };
+        assert!(check(&st));
+        assert!(takeable(&st.offers[0], t));
+        end_ran_out(&mut st, t, &bal);
+        assert!(fund(&st).closed.is_none(), "an open offer stays open");
+
+        st.offers[0].offer.expires = t - 1;
+        assert!(
+            !takeable(&st.offers[0], t),
+            "a take after its time finds it gone"
+        );
+        st.offers[0].fund.as_mut().unwrap().handed = true;
+        assert!(!check(&st));
+        end_ran_out(&mut st, t, &bal);
+        assert!(fund(&st).closed.is_none(), "a handed deposit is not closed");
+        st.offers[0].fund.as_mut().unwrap().closed = Some(t - 10 * 86_400);
+        assert!(!check(&st), "nor counted when closed long ago");
+
+        let f = st.offers[0].fund.as_mut().unwrap();
+        (f.handed, f.closed, f.posted, f.seen, f.confirmed) = (false, None, false, 0, 0);
+        assert!(check(&st), "unfunded and expired: one round closes it");
+        end_ran_out(&mut st, t, &bal);
+        assert!(fund(&st).closed.is_some());
+        st.offers[0].offer.expires = t + 600;
+        assert!(
+            !takeable(&st.offers[0], t),
+            "nor after its deposit was closed"
+        );
+        st.offers[0].offer.expires = t - 1;
+        assert!(check(&st), "watched for three days");
+        st.offers[0].fund.as_mut().unwrap().closed = Some(t - FUND_WATCH_SECS - 1);
+        assert!(!check(&st), "then nothing keeps the round going");
+
+        st.offers[0].fund.as_mut().unwrap().seen = 32_820;
+        assert!(check(&st), "still holding bitcoin after its watch");
+        assert!(stuck(fund(&st), true, t));
+        st.offers[0].fund.as_mut().unwrap().stuck_tries = STUCK_TRIES;
+        assert!(!check(&st), "given up after its tries");
+        st.offers[0].fund.as_mut().unwrap().stuck_tries = 0;
+        st.offers[0].fund.as_mut().unwrap().closed = Some(t - FUND_WATCH_SECS - STUCK_SECS - 1);
+        assert!(!check(&st), "and after `STUCK_SECS`");
+        st.offers[0].fund.as_mut().unwrap().closed = Some(t - FUND_WATCH_SECS - 1);
+        st.offers[0].btc_address = elsewhere.clone();
+        assert!(
+            !check(&st),
+            "not tried by itself towards an address its owner gave"
+        );
+        st.offers[0].btc_address = ext.clone();
+        st.offers[0].fund.as_mut().unwrap().seen = STUCK_MIN_SATS - 1;
+        assert!(!check(&st), "too little to send back");
+
+        let take = |d: u32, to: &str| -> MyTake {
+            serde_json::from_value(json!({
+                "n": 2, "offer": st.offers[0].offer, "btc_address": to, "swap_id": null,
+                "gone": true, "at": t - 40 * 86_400,
+                "fund": {"d": d, "address": "", "need": 20_000, "seen": 20_000}
+            }))
+            .unwrap()
+        };
+        let mut st2 = State {
+            takes: vec![take(EXT_DEPOSITS + 2, &ext)],
+            ..Default::default()
+        };
+        assert!(check(&st2));
+        end_ran_out(&mut st2, t, &bal);
+        assert_eq!(st2.takes[0].fund.as_ref().unwrap().closed, Some(t));
+        let mut st3 = State {
+            takes: vec![take(EXT_BALANCE, &ext)],
+            ..Default::default()
+        };
+        assert!(!check(&st3));
+        end_ran_out(&mut st3, t, &bal);
+        assert!(st3.takes[0].fund.as_ref().unwrap().closed.is_none());
+        // A purchase paid from the balance whose swap is over is not watched as a deposit.
+        let mut paid = take(EXT_BALANCE, &ext);
+        paid.swap_id = Some("s1".into());
+        paid.fund.as_mut().unwrap().closed = Some(t - 60);
+        assert!(!check(&State {
+            takes: vec![paid],
+            ..Default::default()
+        }));
+        // Called off long ago towards an address its owner gave: closed as of then.
+        let mut st4 = State {
+            takes: vec![take(EXT_DEPOSITS + 3, &elsewhere)],
+            ..Default::default()
+        };
+        end_ran_out(&mut st4, t, &bal);
+        assert_eq!(
+            st4.takes[0].fund.as_ref().unwrap().closed,
+            Some(t - 40 * 86_400)
+        );
+        assert_eq!(st4.takes[0].fund.as_ref().unwrap().status, LEFT_TO_LOOK);
+        // An offer of an address its owner gave, ended long ago: the same.
+        let mut old = evo(&w, EXT_DEPOSITS + 4, t - 40 * 86_400);
+        old.btc_address = elsewhere.clone();
+        let mut st5 = State {
+            offers: vec![old],
+            ..Default::default()
+        };
+        end_ran_out(&mut st5, t, &bal);
+        assert_eq!(fund(&st5).closed, Some(t - 40 * 86_400));
+        assert_eq!(fund(&st5).status, LEFT_TO_LOOK);
+        drop(w);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     /// A take goes ahead only on exactly the terms the owner confirmed: the GNR, the
     /// bitcoin and the side; missing terms are refused as well.

@@ -34,6 +34,7 @@
  "5fb9a1faa6": "<0>Schalte den Entwicklermodus ein</0>: der Schalter oben rechts in Chrome und Brave, links in Edge.",
  "2a84bb93ff": "<0>Klicke auf „Entpackte Erweiterung laden“</0> und wähle den entpackten Ordner. Pinne die Erweiterung über das Puzzleteil-Menü an, damit du sie griffbereit hast.",
  "0a6ef05dbe": "Zum Aktualisieren lade die neue ZIP-Datei herunter, ersetze damit den Inhalt desselben Ordners und klicke auf den Pfeil zum Neuladen auf der Karte der Erweiterung. Wer die Erweiterung entfernt, entfernt ihre Wallets aus dem Browser, also bewahre die 24 Wörter jeder Wallet auf Papier auf.",
+ "283f3ca596": "Die Erweiterung im mainnet, in einem ganzen Tab und in ihrem Popup.",
  "4f7d640176": "Demnächst",
  "b2cae6f331": "Dieselbe Light-Wallet: verifizierte Synchronisierung, private Überweisungen, Atomic Swaps.",
  "6d612a86be": "Android",
@@ -49,5 +50,7 @@
  "02558451a4": "Light-Wallets brauchen überhaupt keinen Node. Ein Full Node validiert jeden Block, jeden STARK-Beweis und jede Regel selbst und kann Light-Wallets versorgen.",
  "1a63f3364d": "Lade die Wallet von Genoryn Krypton für Windows und Linux herunter: quantenresistent, privat, mit integriertem GPU- und CPU-Miner und optionalem Full Node. Open Source.",
  "db0173b59b": "Die Wallet von Genoryn Krypton für Windows und Linux herunterladen",
- "027b42bbf5": "Quantenresistente private Wallet mit integriertem Miner und optionalem Full Node. Windows-Installer, Linux-Pakete, Quellcode."
+ "027b42bbf5": "Quantenresistente private Wallet mit integriertem Miner und optionalem Full Node. Windows-Installer, Linux-Pakete, Quellcode.",
+ "d832a401a8": "Die Erweiterung in einem ganzen Tab: die Seite Tauschplatz mit dem GNR-Preis und dem Orderbuch",
+ "814f1fd42c": "Das Popup der Erweiterung: Guthaben, Senden, Empfangen und Swap"
 }

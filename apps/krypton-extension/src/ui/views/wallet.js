@@ -1,6 +1,6 @@
 /* Home, Send, Receive, History and Contacts. */
 import { T, TE, TH, Tn, TR } from "../i18n.js";
-import { esc, gnr, gnrShort, gnrText, fmtN, fmtTime, midAddr, btcFmt, parseGnr, addrLike } from "../format.js";
+import { esc, gnr, gnrShort, gnrText, fmtN, fmtTime, midAddr, btcFmt, parseGnr, addrLike, shortReason } from "../format.js";
 import { $, actions, ask, takePass, toast, icon, coin, put, copyText, clipHolds, download, show } from "../dom.js";
 import { api } from "../api.js";
 import { store, refresh, valueOf } from "../state.js";
@@ -64,9 +64,9 @@ export const home = {
       <div class="card-h"><h2>${coin("btc", "coin-h")}${TE("Bitcoin balance")}</h2><button type="button" class="linkbtn" data-action="go" data-to="bitcoin">${TE("Details")}</button></div>
       <b class="btc-n" id="btcMiniN">-</b><em class="muted" id="btcMiniU">&nbsp;</em>
     </section>
-    <section class="glass card">
+    <section class="glass card recent">
       <div class="card-h"><h2>${icon("history")}${TE("Latest transactions")}</h2><button type="button" class="linkbtn" data-action="go" data-to="history">${TE("All history")}</button></div>
-      <div class="rc-list" id="recent">${recent.length ? recent.map((h, i) => rcRow(h, { src: "recent", i })).join("") : `<p class="muted rc-none">${TE("Nothing yet. What you receive, mine or send shows here, the latest five.")}</p>`}</div>
+      <div class="rc-list" id="recent">${recent.length ? recent.map((h, i) => rcRow(h, { src: "recent", i })).join("") : `<p class="muted rc-none empty">${icon("history")}${TE("Nothing yet. What you receive, mine or send shows here, the latest five.")}</p>`}</div>
     </section>
     ${store.prefs.noteHidden ? "" : desktopNote(false, true)}`;
   },
@@ -79,11 +79,21 @@ export const home = {
     const bv = $("balVal");
     if (bv) { bv.textContent = v; show(bv, !!v); }
     put("balRows", balanceRows(b, S));
-    put("busy", S.busy ? `<span class="bb-line"><i class="mk-dot" aria-hidden="true"></i><span>${esc(TR(S.busy))}</span></span>` : S.error ? `<span class="bb-err">${icon("about")}<span>${esc(TR(S.error))}</span></span>` : "");
+    const err = S.error ? engineLine(S.error) : null;
+    put("busy", S.busy ? `<span class="bb-line"><i class="mk-dot" aria-hidden="true"></i><span>${esc(TR(S.busy))}</span></span>`
+      : err ? `<button type="button" class="bb-err" data-action="err-detail" title="${esc(err.full)}">${icon("about")}<span>${esc(err.line)}</span></button>` : "");
     const recent = S.recent || [];
-    put("recent", recent.length ? recent.map((h, i) => rcRow(h, { src: "recent", i })).join("") : `<p class="muted rc-none">${TE("Nothing yet. What you receive, mine or send shows here, the latest five.")}</p>`);
+    put("recent", recent.length ? recent.map((h, i) => rcRow(h, { src: "recent", i })).join("") : `<p class="muted rc-none empty">${icon("history")}${TE("Nothing yet. What you receive, mine or send shows here, the latest five.")}</p>`);
   },
 };
+
+/* The engine's last background error as one short line, and in full for the details. */
+function engineLine(e) {
+  const m = /^(sync|swaps):\s*/.exec(e), rest = m ? e.slice(m[0].length) : e, full = TR(rest);
+  const reason = shortReason(full);
+  const line = !m ? reason : m[1] === "sync" ? T("Can't sync right now: {reason}", { reason }) : T("Swaps are paused right now: {reason}", { reason });
+  return { line, full: (m ? (m[1] === "sync" ? T("Sync") : T("Swaps")) + ": " : "") + full };
+}
 
 async function btcMini() {
   try { store.BTC = await api("/api/btc"); } catch (e) { return; }
@@ -375,7 +385,7 @@ async function loadHistory(poll) {
   HIST = H.items;
   const s = r.sums || {};
   put("hSums", `<div><em>${TE("Received")}</em><b>${gnr(s.received)}</b></div><div><em>${TE("Sent")}</em><b>${gnr(Math.abs(s.sent || 0))}</b></div><div><em>${TE("Mining")}</em><b>${gnr(s.mining)}</b></div><div><em>${TE("Fees")}</em><b>${gnr(s.fees)}</b></div>`);
-  put("hist", H.items.length ? H.items.map((h, i) => rcRow(h, { src: "hist", i })).join("") : `<p class="muted rc-none">${r.all ? TE("Nothing matches this filter.") : TE("No transactions yet")}</p>`);
+  put("hist", H.items.length ? H.items.map((h, i) => rcRow(h, { src: "hist", i })).join("") : `<p class="muted rc-none empty">${icon("history")}${r.all ? TE("Nothing matches this filter.") : TE("No transactions yet")}</p>`);
   const pages = Math.max(1, Math.ceil(r.total / H.per));
   put("hPager", pages > 1 ? `<button class="btn" data-action="h-page" data-p="${H.page - 1}" ${H.page ? "" : "disabled"} aria-label="${TE("Previous page")}">‹</button><span>${TE("Page {page} of {pages}", { page: H.page + 1, pages })}</span><button class="btn" data-action="h-page" data-p="${H.page + 1}" ${H.page < pages - 1 ? "" : "disabled"} aria-label="${TE("Next page")}">›</button>` : r.total ? `<span>${esc(Tn(r.total, "{n} entry", "{n} entries"))}</span>` : "");
 }
@@ -439,7 +449,7 @@ function ctRender() {
   const q = CT.q.toLowerCase(), l = CT.list.filter((c) => ctHas(c, q));
   box.innerHTML = l.length ? l.map((c) => `<div class="ct-row" role="listitem"><span class="ct-av" aria-hidden="true">${esc(ctInit(c.name))}</span><div class="ct-t"><b>${esc(c.name)}</b><span class="mono" title="${esc(c.address)}">${esc(midAddr(c.address, 14, 8))}<i class="ct-kind">${c.full ? TE("full address") : TE("short address")}</i></span>${c.note ? `<em>${esc(c.note)}</em>` : ""}</div>
     <div class="ct-x"><button type="button" class="btn btn-primary" data-action="ct-send" data-id="${esc(c.id)}">${icon("send")}${TE("Send")}</button><button type="button" class="btn" data-action="copy" data-c="${esc(c.address)}">${TE("Copy")}</button><button type="button" class="btn" data-action="ct-edit" data-id="${esc(c.id)}">${TE("Edit")}</button><button type="button" class="btn btn-danger-soft" data-action="ct-del" data-id="${esc(c.id)}">${TE("Delete")}</button></div></div>`).join("")
-    : `<p class="muted ct-none">${CT.list.length ? TE("No contact matches the search.") : TE("No contacts yet. Add one here, or save the recipient of a payment from its details in History.")}</p>`;
+    : `<p class="muted ct-none empty">${icon("contacts")}${CT.list.length ? TE("No contact matches the search.") : TE("No contacts yet. Add one here, or save the recipient of a payment from its details in History.")}</p>`;
   const n = $("ctN");
   if (n) n.textContent = CT.list.length ? "· " + fmtN(CT.list.length) : "";
 }
@@ -521,6 +531,13 @@ actions({
     if (h) txDetail(h);
   },
   "copy-proof"(el) { copyProof(el.dataset.tx); },
+  "err-detail"() {
+    const S = store.S;
+    if (!S.error) return;
+    const err = engineLine(S.error);
+    ask({ title: T("What the wallet reports"), icon: "about", ok: T("OK"), hideCancel: true, wide: true,
+      body: `<p class="mtext">${esc(err.line)}</p><pre class="err-full">${esc(err.full)}</pre><p class="mnote">${TE("The wallet tries again by itself every few seconds. If this stays, check the nodes under Settings.")}</p>` });
+  },
   copy(el) { copyText(el.dataset.c); },
   fee(el) {
     FEE.speed = el.dataset.s;

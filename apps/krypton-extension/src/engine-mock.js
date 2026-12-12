@@ -237,6 +237,15 @@ class MockEngine {
     const route = this.routes()[method + " " + p];
     if (!route) throw `${p} is not available in the extension`;
     await sleep(40 + Math.random() * 60);
+    // Test knobs (kept across a restart of the worker): the next state slow, or failing.
+    const k = this.s.knobs;
+    if (k && !poll && method === "GET" && p === "/api/state" && (k.fail > 0 || k.slow_ms > 0)) {
+      const slow = k.slow_ms;
+      if (k.fail > 0) k.fail--; else k.slow_ms = 0;
+      await this.save();
+      if (slow > 0) await sleep(slow);
+      else throw "the engine could not read its storage";
+    }
     try {
       const out = await route.call(this, body, q);
       return JSON.stringify(out == null ? { ok: true } : out);
@@ -329,10 +338,14 @@ class MockEngine {
         await this.save();
         return { ok: true, btc_backend: this.btcShown(this.btcBackend()), btc_network: "regtest" };
       },
+      /* Test only: an error of the background round, and the next state slow or failing. */
+      "POST /api/mock/knobs": async (b) => { this.s.knobs = { error: String(b.error || ""), slow_ms: Number(b.slow_ms) || 0, fail: Number(b.fail) || 0 }; await this.save(); },
       /* Test only: bitcoin arrives in the balance (a "max" payment would now be larger). */
       "POST /api/mock/btc-arrive": async (b) => { const w = this.need(); w.btc.confirmed += Number(b.sats) || 10000; await this.save(); return { confirmed: w.btc.confirmed }; },
       /* Test only: the board's copy of an offer gets new terms (its maker changed it). */
       "POST /api/mock/move-offer": (b) => { const o = OFFERS.find((x) => x.id === b.id) || fail("no such offer"); o.sats += 1000; o.price = Math.round(o.sats / (o.gnr / COIN)); o.btc_text = btcText(o.sats); return { sats: o.sats }; },
+      /* Test only: a Quick Swap offer far from the market price (half again above it). */
+      "POST /api/mock/far-offer": () => { const gnr = 40 * COIN, price = Math.round(9700 * 1.5), sats = Math.round(gnr / COIN * price), id = "o" + hex(2000, 12); if (!OFFERS.some((o) => o.id === id)) OFFERS.push({ id, side: "sell_gnr", gnr, sats, price, gnr_text: fmt(gnr), btc_text: btcText(sats), online: true, auto: true, backed: true, deposited: false, expires_in: 7200, created: now() }); return { id, gnr, sats, price }; },
       "GET /api/trades/summary": this.tradeSummary,
       "GET /api/trades": this.trades,
       "GET /api/trades/mine": () => { const w = this.need(); return { trades: w.swaps.filter((s) => s.stage === "done").map((s) => ({ at: s.created, side: s.role === "btc_seller" ? "buy" : "sell", price: Math.round(s.sats / (parseAmount(s.gnr_text) / COIN)), gnr: parseAmount(s.gnr_text), sats: s.sats, hash: s.hash })) }; },
@@ -357,7 +370,7 @@ class MockEngine {
       proxy_active: false,
       tip: { height: this.tipNow(), network: "devnet", version: "1.0.69" },
       node_running: false, payout_interval: 4,
-      busy: this.busy, progress: this.progress, error: this.lastError || "", maturity: 2, min_fee: MIN_FEE, version: "1.0.69",
+      busy: this.busy, progress: this.progress, error: this.lastError || (s.knobs && s.knobs.error) || "", maturity: 2, min_fee: MIN_FEE, version: "1.0.69",
       update: null, update_status: "", extension: true,
     };
   }
@@ -701,9 +714,14 @@ class MockEngine {
     }
     const price = gnr ? Math.round(sats / (gnr / COIN)) : 0;
     const enough = wantGnr != null ? gnr >= wantGnr - 1 : sats >= wantSats - 1;
+    /* Every offer on this side, whatever its distance from the market price, one part each. */
+    const options = OFFERS.filter((o) => o.side === (buy ? "sell_gnr" : "buy_gnr") && o.online !== false).map((o) => {
+      const g = Math.min(o.gnr, Math.floor(wantGnr != null ? wantGnr : wantSats / o.price * COIN)), s = Math.round(g / COIN * o.price);
+      return { id: o.id, gnr: g, sats: s, gnr_text: fmt(g), btc_text: btcText(s), price: o.price, vs_market: (o.price / 9700 - 1) * 100, far: Math.abs(o.price / 9700 - 1) > 0.1, fee: 2200, short: wantGnr != null ? g < wantGnr - 1 : s < wantSats - 1 };
+    }).filter((o) => o.gnr > 0).sort((x, y) => (buy ? x.price - y.price : y.price - x.price) || y.gnr - x.gnr).slice(0, 20);
     return {
-      buying: buy, gnr, sats, price, fee: 2200, parts, can: parts.length > 0, why: parts.length ? "" : "Nothing to swap with right now.",
-      short: !enough && parts.length > 0, big: false, guard: { pct: 10 }, far: { offers: 1, gnr_text: "40.00000000" }, minutes: 15, limit: Math.round(price * (buy ? 1.02 : 0.98)),
+      buying: buy, gnr, sats, price, fee: 2200, parts, options, can: parts.length > 0, why: parts.length || options.length ? "" : "Nothing to swap with right now.",
+      short: !enough && parts.length > 0, big: false, guard: { pct: 10 }, minutes: 15, limit: Math.round(price * (buy ? 1.02 : 0.98)),
       vs_market: price ? (price / 9700 - 1) * 100 : null, btc_usd: usd,
     };
   }
@@ -712,11 +730,16 @@ class MockEngine {
     const w = this.need();
     this.confirm(w, b.password);
     const q = this.quote(b);
-    if (!q.can) fail(q.why);
-    if (q.buying && q.sats + 3000 > w.btc.confirmed) fail(`Add bitcoin to your balance first: it has ${btcText(w.btc.confirmed)} BTC free, this needs ${btcText(q.sats + 3000)} BTC.`);
-    w.quick.unshift({ id: "q" + hex(Date.now() >>> 0, 8), buying: q.buying, created: now(), done: false, status: "Contacting the makers.", want: q.buying ? { gnr: q.gnr } : { sats: q.sats }, parts: q.parts.map((p) => ({ ...p, state: "running", stage: "requested", status: "Waiting for the maker's wallet." })) });
+    let parts = q.parts, gnr = q.gnr, sats = q.sats;
+    if (b.offer) {
+      const p = q.options.find((o) => o.id === b.offer) || fail("this offer is no longer on the board");
+      if (Number(b.gnr) !== p.gnr || Number(b.sats) !== p.sats) fail("prices moved since you looked: look at the new quote and swap again");
+      parts = [{ gnr_text: p.gnr_text, btc_text: p.btc_text, price: p.price, id: p.id }]; gnr = p.gnr; sats = p.sats;
+    } else if (!q.can) fail(q.why);
+    if (q.buying && sats + 3000 > w.btc.confirmed) fail(`Add bitcoin to your balance first: it has ${btcText(w.btc.confirmed)} BTC free, this needs ${btcText(sats + 3000)} BTC.`);
+    w.quick.unshift({ id: "q" + hex(Date.now() >>> 0, 8), buying: q.buying, created: now(), done: false, status: "Contacting the makers.", want: q.buying ? { gnr } : { sats }, parts: parts.map((p) => ({ ...p, state: "running", stage: "requested", status: "Waiting for the maker's wallet." })) });
     await this.save();
-    return { parts: q.parts.length };
+    return { parts: parts.length };
   }
 
   tradeSummary() {

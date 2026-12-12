@@ -10,7 +10,7 @@
 //! * **The Bitcoin balance**: one address of the wallet's own (`deposit::BALANCE`).
 
 use super::*;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 /// A Quick Swap offer on the board: as listed, as an offer, and its setting.
 pub(super) struct Listed {
@@ -147,6 +147,7 @@ pub(super) fn guard_summary(
         s["mine"] = json!(mine_n);
         s["far_offers"] = json!(far.len());
         s["far_gnr"] = json!(far.iter().map(|x| x.0).sum::<u64>());
+        s["far_sats"] = json!(far.iter().map(|x| x.1).sum::<u64>());
         s["guard"] = json!(limit);
     }
     quick["guard_pct"] = json!((band * 100.0).round());
@@ -176,6 +177,58 @@ fn plan_in(
         .collect();
     board::plan(&v, buying, want, max)
 }
+
+/// Every offer of `book` that can swap `want` (or as much of it as it holds), one part
+/// each, best price first, with whether it is beyond the price guard: the user picks one,
+/// whatever its distance from the market price.
+fn options_in(book: &[Listed], buying: bool, want: board::Want) -> Vec<(board::Part, bool)> {
+    let mut v: Vec<(board::Part, bool)> = book
+        .iter()
+        .filter(|l| (l.offer.side == Side::SellGnr) == buying)
+        .filter_map(|l| {
+            board::plan(&[(l.offer.clone(), l.auto.clone())], buying, want, 1)
+                .into_iter()
+                .next()
+                .map(|p| (p, l.far))
+        })
+        .collect();
+    v.sort_by(|a, b| {
+        let (pa, pb) = (price_of(a.0.gnr, a.0.sats), price_of(b.0.gnr, b.0.sats));
+        let by = if buying {
+            pa.total_cmp(&pb)
+        } else {
+            pb.total_cmp(&pa)
+        };
+        by.then(b.0.gnr.cmp(&a.0.gnr))
+    });
+    v
+}
+
+/// The part of offer `id` for `want`, only when it is exactly what the user confirmed
+/// (`gnr`, `sats`): a maker that changed its price lists a new offer, and a part that
+/// came out otherwise is refused.
+fn pick(
+    book: &[Listed],
+    buying: bool,
+    want: board::Want,
+    id: &str,
+    gnr: u64,
+    sats: u64,
+) -> Result<board::Part> {
+    let p = options_in(book, buying, want)
+        .into_iter()
+        .map(|x| x.0)
+        .find(|p| p.id == id)
+        .context("this offer is no longer on the board")?;
+    ensure!(
+        (p.gnr, p.sats) == (gnr, sats),
+        "prices moved since you looked: look at the new quote and swap again"
+    );
+    Ok(p)
+}
+
+/// The most offers a quote lists to pick from.
+const MAX_OPTIONS: usize = 20;
 
 fn price_of(gnr: u64, sats: u64) -> f64 {
     if gnr == 0 {
@@ -492,6 +545,58 @@ fn want_of(w: board::Want) -> u64 {
     }
 }
 
+/// A picked offer's Quick Swap wants exactly the part confirmed, in the unit typed.
+fn picked_want(typed: board::Want, p: &board::Part) -> board::Want {
+    match typed {
+        board::Want::Gnr(_) => board::Want::Gnr(p.gnr),
+        board::Want::Sats(_) => board::Want::Sats(p.sats),
+    }
+}
+
+const PICKED_FAILED: &str = "The offer you picked did not go through, and no other offer was taken instead. Nothing more was paid.";
+
+/// How a Quick Swap stands, from its parts.
+struct Step {
+    covered: u64,
+    active: usize,
+    done: usize,
+    all: usize,
+    left: u64,
+    /// It still looks for offers for what is left.
+    filling: bool,
+    /// Replacement parts are to be looked for now (at most every quarter minute).
+    refill: bool,
+}
+
+/// A picked offer is exactly its one part: it never looks for others, whatever happens to it.
+fn quick_step(q: &QuickOrder, takes: &[MyTake], swaps: &[engine::Swap], t: u64) -> Step {
+    let parts: Vec<(&MyTake, PartState)> = takes
+        .iter()
+        .filter(|x| q.takes.contains(&x.n))
+        .map(|x| (x, part_state(x, swaps)))
+        .collect();
+    let covered = parts
+        .iter()
+        .filter(|(_, s)| matches!(s, PartState::Asking | PartState::Running | PartState::Done))
+        .map(|(x, _)| counts(q.want, x))
+        .sum::<u64>();
+    let active = parts
+        .iter()
+        .filter(|(_, s)| matches!(s, PartState::Asking | PartState::Running))
+        .count();
+    let left = want_of(q.want).saturating_sub(covered);
+    let filling = !q.picked && t < q.created + QUICK_FILL_SECS && q.tried.len() < 12;
+    Step {
+        covered,
+        active,
+        done: parts.iter().filter(|(_, s)| *s == PartState::Done).count(),
+        all: parts.len(),
+        left,
+        filling,
+        refill: left > 0 && filling && active < board::MAX_PARTS && q.last_plan + 15 <= t,
+    }
+}
+
 /// Carries Quick Swaps on: lets go of parts whose maker did not answer, replaces parts
 /// that did not start, and says how each one stands.
 pub(super) fn advance_quick(e: &mut Engine<'_, Multi>, base: &str, st: &mut State) {
@@ -507,17 +612,34 @@ pub(super) fn advance_quick(e: &mut Engine<'_, Multi>, base: &str, st: &mut Stat
         .filter(|s| s.stage == Stage::Requested && s.cancellable())
         .map(|s| s.id.clone())
         .collect();
+    let picked: Vec<String> = st
+        .quick
+        .iter()
+        .filter(|q| q.picked)
+        .map(|q| q.id.clone())
+        .collect();
     for x in st.takes.iter_mut().filter(|x| {
         x.quick.is_some()
             && !x.gone
             && x.at + QUICK_ANSWER_SECS < t
             && x.swap_id.as_ref().is_none_or(|id| silent.contains(id))
     }) {
+        let one = x.quick.as_ref().is_some_and(|q| picked.contains(q));
         x.gone = true;
         x.ended = t;
-        x.why = "The other wallet did not answer within two minutes; another offer is tried. Nothing was locked or paid.".into();
+        x.why = if one {
+            "The other wallet did not answer within two minutes. Nothing was locked or paid."
+        } else {
+            "The other wallet did not answer within two minutes; another offer is tried. Nothing was locked or paid."
+        }
+        .into();
         if let Some(id) = &x.swap_id {
-            let _ = e.cancel(id, "The seller's wallet did not answer within two minutes; another offer is tried. Nothing was locked or paid.");
+            let why = if one {
+                "The seller's wallet did not answer within two minutes. Nothing was locked or paid."
+            } else {
+                "The seller's wallet did not answer within two minutes; another offer is tried. Nothing was locked or paid."
+            };
+            let _ = e.cancel(id, why);
         }
         let key = key_of(e.wallet, x.n);
         let _ = send_note(
@@ -536,35 +658,17 @@ pub(super) fn advance_quick(e: &mut Engine<'_, Multi>, base: &str, st: &mut Stat
             continue;
         }
         let q = st.quick[qi].clone();
-        let (covered, active, done, all) = {
-            let parts: Vec<(&MyTake, PartState)> = st
-                .takes
-                .iter()
-                .filter(|x| q.takes.contains(&x.n))
-                .map(|x| (x, part_state(x, &swaps)))
-                .collect();
-            let live = |s: PartState| {
-                matches!(s, PartState::Asking | PartState::Running | PartState::Done)
-            };
-            (
-                parts
-                    .iter()
-                    .filter(|(_, s)| live(*s))
-                    .map(|(x, _)| counts(q.want, x))
-                    .sum::<u64>(),
-                parts
-                    .iter()
-                    .filter(|(_, s)| matches!(s, PartState::Asking | PartState::Running))
-                    .count(),
-                parts.iter().filter(|(_, s)| *s == PartState::Done).count(),
-                parts.len(),
-            )
-        };
-        let left = want_of(q.want).saturating_sub(covered);
-        let filling = t < q.created + QUICK_FILL_SECS && q.tried.len() < 12;
+        let Step {
+            covered,
+            active,
+            done,
+            all,
+            left,
+            filling,
+            refill,
+        } = quick_step(&q, &st.takes, &swaps, t);
         let mut status = String::new();
-        // Replacement parts for what is not covered, at most every quarter minute.
-        if left > 0 && filling && active < board::MAX_PARTS && q.last_plan + 15 <= t {
+        if refill {
             st.quick[qi].last_plan = t;
             if listing.is_none() {
                 listing = book(e, base, st).ok();
@@ -628,6 +732,8 @@ pub(super) fn advance_quick(e: &mut Engine<'_, Multi>, base: &str, st: &mut Stat
             "Done.".into()
         } else if filling {
             "Looking for another offer at your price.".into()
+        } else if q.picked {
+            PICKED_FAILED.into()
         } else if covered == 0 {
             "No Quick Swap offer could be swapped with at your price. Nothing was locked or paid."
                 .into()
@@ -1012,13 +1118,28 @@ fn quote_json(
         }
         bal = json!({"gnr_free": have, "gnr_free_text": format_amount(have)});
     }
-    let short = gnr > 0
-        && match want {
-            board::Want::Gnr(g) => gnr < g,
-            board::Want::Sats(s) => sats + 10_000 < s,
-        };
+    let less = |gnr: u64, sats: u64| match want {
+        board::Want::Gnr(g) => gnr < g,
+        board::Want::Sats(s) => sats + 10_000 < s,
+    };
+    let short = gnr > 0 && less(gnr, sats);
+    let options: Vec<Value> = options_in(book, buying, want)
+        .into_iter()
+        .take(MAX_OPTIONS)
+        .map(|(p, far)| {
+            let px = price_of(p.gnr, p.sats);
+            json!({
+                "id": p.id, "gnr": p.gnr, "sats": p.sats,
+                "gnr_text": format_amount(p.gnr), "btc_text": btc_text(p.sats),
+                "price": px,
+                "vs_market": market.filter(|m| *m > 0.0 && px > 0.0).map(|m| (px / m - 1.0) * 100.0),
+                "far": far, "fee": fee, "short": less(p.gnr, p.sats),
+            })
+        })
+        .collect();
     json!({
         "buying": buying,
+        "options": options,
         "parts": plan.iter().map(|p| json!({
             "id": p.id, "gnr": p.gnr, "sats": p.sats,
             "gnr_text": format_amount(p.gnr), "btc_text": btc_text(p.sats),
@@ -1112,17 +1233,47 @@ fn book_from(e: &Engine<'_, Multi>, v: &Value, st: &State) -> Vec<Listed> {
             })
         })
         .collect();
+    let twins = twins(v);
+    book.retain(|l| !twins.contains(l.offer.id.as_str()));
     let m = &cached_market()["market"];
     mark_far(&mut book, market_price(m), guard_band(m));
     book
+}
+
+/// The ids the board lists more than once. Such an id is not one offer: every entry with it
+/// is left out, so what is picked and what is taken cannot be two different listings.
+fn twins(v: &Value) -> HashSet<&str> {
+    let mut seen: HashMap<&str, usize> = HashMap::new();
+    for id in v["offers"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|o| o["id"].as_str())
+    {
+        *seen.entry(id).or_default() += 1;
+    }
+    seen.into_iter()
+        .filter(|(_, n)| *n > 1)
+        .map(|(id, _)| id)
+        .collect()
 }
 
 #[derive(Deserialize)]
 pub struct StartReq {
     #[serde(flatten)]
     q: QuoteReq,
-    /// The worst price (sat per GNR) the user accepts for any part.
+    /// The worst price (sat per GNR) the user accepts for any part of the best prices
+    /// across up to three offers.
+    #[serde(default)]
     limit: f64,
+    /// Or one offer the user picked from the quote's options, with the part of it they
+    /// confirmed (GNR, sat).
+    #[serde(default)]
+    offer: Option<String>,
+    #[serde(default)]
+    gnr: Option<u64>,
+    #[serde(default)]
+    sats: Option<u64>,
     #[serde(default)]
     password: String,
 }
@@ -1139,22 +1290,35 @@ pub async fn start(
     match blocking(move || {
         crate::confirm_password(&a, &r.password)?;
         let (buying, want) = want_from(&r.q)?;
-        ensure!(r.limit.is_finite() && r.limit > 0.0, "no price to swap at");
-        ensure!(
-            !paused(&cached_market()["market"]),
-            "Swaps are trading far from the market price right now, and the price is catching up. Quick Swap waits until it has; the offer board works as usual."
-        );
+        if r.offer.is_none() {
+            ensure!(r.limit.is_finite() && r.limit > 0.0, "no price to swap at");
+            ensure!(
+                !paused(&cached_market()["market"]),
+                "Swaps are trading far from the market price right now, and the price is catching up. Quick Swap waits until it has; the offer board works as usual."
+            );
+        }
         with_engine(&a, true, |e, base| {
             let st = load(e.wallet);
             let b = book(e, base, &st)?;
-            let mut plan = plan_in(&b, buying, want, &[], board::MAX_PARTS);
-            ensure!(!plan.is_empty(), "no Quick Swap offer can be swapped with right now; look again in a moment");
-            let n = plan.len();
-            plan.retain(|p| within(buying, p, r.limit));
-            ensure!(
-                plan.len() == n,
-                "prices moved since you looked: look at the new quote and swap again"
-            );
+            let (plan, limit, want) = match r.offer.as_deref() {
+                Some(id) => {
+                    let p = pick(&b, buying, want, id, r.gnr.unwrap_or(0), r.sats.unwrap_or(0))?;
+                    let limit = price_of(p.gnr, p.sats);
+                    let want = picked_want(want, &p);
+                    (vec![p], limit, want)
+                }
+                None => {
+                    let mut plan = plan_in(&b, buying, want, &[], board::MAX_PARTS);
+                    ensure!(!plan.is_empty(), "no Quick Swap offer can be swapped with right now; look again in a moment");
+                    let n = plan.len();
+                    plan.retain(|p| within(buying, p, r.limit));
+                    ensure!(
+                        plan.len() == n,
+                        "prices moved since you looked: look at the new quote and swap again"
+                    );
+                    (plan, r.limit, want)
+                }
+            };
             let (gnr, sats) = plan.iter().fold((0u64, 0u64), |(g, s), p| {
             (g.saturating_add(p.gnr), s.saturating_add(p.sats))
         });
@@ -1178,13 +1342,14 @@ pub async fn start(
                 id: hex::encode(rand::random::<[u8; 8]>()),
                 buying,
                 want,
-                limit: r.limit,
+                limit,
                 created: now(),
                 takes: vec![],
                 tried: vec![],
                 status: "Asking the makers' wallets.".into(),
                 done: false,
                 last_plan: now(),
+                picked: r.offer.is_some(),
             };
             let (started, errors) = start_parts(e, base, &b, &mut q, &plan);
             let mut st = load(e.wallet);
@@ -1699,5 +1864,168 @@ mod guard_tests {
             (q["sell"]["offers"].clone(), q["sell"]["far_offers"].clone()),
             (json!(1), json!(6))
         );
+    }
+
+    /// A Quick Swap sell offer (`gnr` GNR for `sats` sat) as the board lists it.
+    fn listed(id: &str, gnr: u64, sats: u64) -> Listed {
+        let offer = Offer {
+            id: id.into(),
+            network: "devnet".into(),
+            btc_network: "regtest".into(),
+            side: Side::SellGnr,
+            gnr,
+            sats,
+            key: String::new(),
+            expires: u64::MAX,
+            cancel: String::new(),
+            nonce: 0,
+        };
+        Listed {
+            raw: serde_json::to_value(&offer).unwrap(),
+            offer,
+            auto: board::Auto {
+                min: board::MIN_PART_GNR,
+            },
+            far: false,
+        }
+    }
+
+    const G: u64 = 100_000_000;
+
+    #[test]
+    fn every_offer_is_an_option_whatever_its_distance_from_the_market() {
+        // 10 GNR at the market price (100,000 sat per GNR), 10 GNR at five times it.
+        let mut book = vec![
+            listed("far", 10 * G, 5_000_000),
+            listed("near", 10 * G, 1_000_000),
+        ];
+        mark_far(&mut book, Some(100_000.0), QUICK_GUARD);
+        assert!(book[0].far && !book[1].far);
+        // The best prices across offers leave the far one out; the options list both,
+        // best price first, each for the whole amount.
+        let best = plan_in(&book, true, board::Want::Gnr(2 * G), &[], board::MAX_PARTS);
+        assert_eq!(best.len(), 1);
+        assert_eq!(best[0].id, "near");
+        let o = options_in(&book, true, board::Want::Gnr(2 * G));
+        assert_eq!(o.len(), 2);
+        assert_eq!((o[0].0.id.as_str(), o[0].1), ("near", false));
+        assert_eq!((o[1].0.id.as_str(), o[1].1), ("far", true));
+        assert_eq!((o[1].0.gnr, o[1].0.sats), (2 * G, 1_000_000));
+        let o = options_in(&book, true, board::Want::Gnr(15 * G));
+        assert!(
+            o.iter().all(|(p, _)| p.gnr == 10 * G),
+            "each fills what it has"
+        );
+        assert!(options_in(&book, false, board::Want::Gnr(2 * G)).is_empty());
+    }
+
+    #[test]
+    fn a_picked_offer_is_taken_only_on_the_terms_confirmed() {
+        let mut book = vec![
+            listed("near", 10 * G, 1_000_000),
+            listed("far", 10 * G, 5_000_000),
+        ];
+        mark_far(&mut book, Some(100_000.0), QUICK_GUARD);
+        let want = board::Want::Gnr(2 * G);
+        // The far offer, at its own price, with one confirmation: nothing more is asked.
+        let p = pick(&book, true, want, "far", 2 * G, 1_000_000).unwrap();
+        assert_eq!((p.id.as_str(), p.gnr, p.sats), ("far", 2 * G, 1_000_000));
+        // Other terms than those confirmed, or an offer that has gone: refused.
+        let e = pick(&book, true, want, "far", 2 * G, 999_999).unwrap_err();
+        assert!(e.to_string().contains("prices moved"), "{e}");
+        let e = pick(&book, true, want, "gone", 2 * G, 1_000_000).unwrap_err();
+        assert!(e.to_string().contains("no longer on the board"), "{e}");
+        let moved = vec![listed("far2", 10 * G, 6_000_000)];
+        assert!(pick(&moved, true, want, "far", 2 * G, 1_000_000).is_err());
+    }
+
+    fn order(want: board::Want, picked: bool) -> QuickOrder {
+        QuickOrder {
+            id: "q1".into(),
+            buying: true,
+            want,
+            limit: 100_000.0,
+            created: 1_000,
+            takes: vec![1],
+            tried: vec!["a".into()],
+            status: String::new(),
+            done: false,
+            last_plan: 0,
+            picked,
+        }
+    }
+
+    fn part_take(gnr: u64, sats: u64, gone: bool) -> MyTake {
+        let mut x = take("a", sats, None, gone);
+        x.part = Some((gnr, sats));
+        x.quick = Some("q1".into());
+        x
+    }
+
+    /// A picked offer that holds less than typed (10 of 15 GNR) is exactly that part: a
+    /// second offer on the board never tops it up, in GNR or in sat.
+    #[test]
+    fn a_short_pick_is_never_topped_up() {
+        let book = vec![
+            listed("a", 10 * G, 1_000_000),
+            listed("b", 10 * G, 1_000_000),
+        ];
+        let typed = board::Want::Gnr(15 * G);
+        let p = pick(&book, true, typed, "a", 10 * G, 1_000_000).unwrap();
+        let q = order(picked_want(typed, &p), true);
+        assert_eq!(want_of(q.want), 10 * G);
+        let running = vec![part_take(10 * G, 1_000_000, false)];
+        for t in [1_020, 1_100, 1_000 + QUICK_FILL_SECS - 1] {
+            let s = quick_step(&q, &running, &[], t);
+            assert_eq!(
+                (s.left, s.active, s.filling, s.refill),
+                (0, 1, false, false)
+            );
+        }
+        // In sat: a remainder of 5,000 sat is not a part to add (nor its fee).
+        let typed = board::Want::Sats(1_005_000);
+        let q = order(picked_want(typed, &p), true);
+        let s = quick_step(&q, &running, &[], 1_020);
+        assert_eq!((s.left, s.refill), (0, false));
+        // The best prices across offers: what is left is still looked for, as before.
+        let q = order(typed, false);
+        let s = quick_step(&q, &running, &[], 1_020);
+        assert!(s.left > 0 && s.filling && s.refill);
+    }
+
+    /// A picked offer whose maker does not answer, or whose part fails, is not replaced:
+    /// the Quick Swap ends there and nothing more is paid. The best prices across offers
+    /// replace such a part, as before.
+    #[test]
+    fn a_failed_pick_ends_without_a_replacement() {
+        let q = order(board::Want::Gnr(10 * G), true);
+        let silent = vec![part_take(10 * G, 1_000_000, true)];
+        let s = quick_step(&q, &silent, &[], 1_200);
+        assert_eq!(
+            (s.covered, s.active, s.filling, s.refill),
+            (0, 0, false, false)
+        );
+        assert!(
+            s.active == 0 && (s.left == 0 || !s.filling),
+            "the order is over"
+        );
+        let mut failed = part_take(10 * G, 1_000_000, false);
+        failed.swap_id = Some("s1".into());
+        let gone = vec![failed];
+        let s = quick_step(&q, &gone, &[], 1_200);
+        assert_eq!((s.covered, s.active, s.refill), (0, 0, false));
+        let q = order(board::Want::Gnr(10 * G), false);
+        let s = quick_step(&q, &silent, &[], 1_200);
+        assert!(s.left == 10 * G && s.filling && s.refill);
+    }
+
+    /// An id the board lists twice is left out, both entries.
+    #[test]
+    fn offers_listed_twice_are_left_out() {
+        let v = json!({"offers": [{"id": "a"}, {"id": "b"}, {"id": "a"}, {"id": "c"}]});
+        let t = twins(&v);
+        assert_eq!(t.len(), 1);
+        assert!(t.contains("a") && !t.contains("b") && !t.contains("c"));
+        assert!(twins(&json!({})).is_empty());
     }
 }

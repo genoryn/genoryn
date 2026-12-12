@@ -1227,15 +1227,16 @@
  "bf214dffc1": "Der Bitcoin-Preis ist noch nicht bekannt; wähle BTC",
  "af0450bb99": "Der Bitcoin-Preis ist noch nicht bekannt; wähle GNR",
  "cb1a3925b8": "Gib einen Betrag ein: Die Wallet findet die besten Preise auf der Angebotstafel, über bis zu drei Angebote hinweg.",
- "b5ef2cc9b7": "Preisschutz: kein Teil mehr als {pct} % vom Marktpreis entfernt.",
  "4504b0fd8b": "etwa {n}",
+ "c9e4af4b18": "Gerade gibt es nichts zum Swappen.",
+ "0a476f73ab": "Angebote auf der Tafel",
  "2f93a16322": "Durchschnittspreis pro GNR",
  "569fadfb06": "Bitcoin-Netzwerkgebühr",
  "7894bf6106": "Ein Atomic Swap mit einem Angebot",
  "eb46e4954e": "Teil {n}: {amount} GNR zu {price}",
+ "d661c44d8b": "Dieses Angebot enthält weniger: Nur {amount} werden getauscht, nicht mehr.",
  "6c27578942": "Die Angebotstafel hat gerade weniger als das: Hiermit werden {amount} geswappt. Swappe später erneut für den Rest.",
  "f63042989f": "Das ist mehr als die Hälfte dessen, was Quick Swap gerade nahe am Marktpreis tauschen kann, daher kosten die letzten Teile mehr. Ein kleinerer Betrag bekommt einen Preis näher am Markt.",
- "c9e4af4b18": "Gerade gibt es nichts zum Swappen.",
  "9c0e74e6c0": "Jetzt kaufen",
  "26fc32b063": "Jetzt verkaufen",
  "de8748a2ca": "Deine Wallet zahlt jeden Teil aus deinem Bitcoin-Guthaben, sobald die GNR des Verkäufers on-chain für dich gesperrt sind.",
@@ -1253,7 +1254,6 @@
  "9288122cdf": "Gerade nichts im Verkauf",
  "daa04c3b3f": "{amount} BTC zahlungsbereit",
  "5ce93dc65a": "Gerade kein Käufer",
- "01e95f9100": "Gerade nichts nahe am Marktpreis",
  "7936f4b76d": "ab {price}",
  "c5864ebdbd": "keiner online",
  "5b54f2f95e": "bis {price}",
@@ -1597,7 +1597,6 @@
  "a5e9df5bcc": "Swaps: die Bitcoin-Seite",
  "d75c3a672c": "Die Bitcoin-Chain zeigt den Kontrakt eines Swaps, seinen Betrag und seine Adressen jedem, für immer. Die GNR-Seite bleibt abgeschirmt.",
  "2ab3fef4b1": "Verwende für jeden Swap eine neue Bitcoin-Adresse; die Wallet erstellt für jeden eine.",
- "0a476f73ab": "Angebote auf der Tafel",
  "33063bd0e6": "Ein Angebot ist öffentlich: sein Betrag, sein Preis und seine Zeit. Die Tafel ({host}) sieht auch die Adresse, von der es kam (in einem privaten Modus einen Tor-Exit).",
  "2c652e7c3b": "Wähle vor dem Veröffentlichen einen privaten Modus, wenn diese Adresse nicht mit dem Angebot verknüpft werden darf.",
  "b13d6c002c": "Diese Wallet ist mit einem Talks-Konto verknüpft: Talks weiß, welches Konto von ihr aus schreibt, nicht welche Wallet oder welche Coins.",
@@ -2039,9 +2038,9 @@
   "one": "{n} neue Nachricht in Talks",
   "other": "{n} neue Nachrichten in Talks"
  },
- "66a305593e": {
-  "one": "{n} Angebot ({amount} GNR) weiter weg wird ausgelassen.",
-  "other": "{n} Angebote ({amount} GNR) weiter weg werden ausgelassen."
+ "61aac4444e": {
+  "one": "aus {n} Angebot",
+  "other": "aus {n} Angeboten"
  },
  "e9b666e84e": {
   "one": "{price} pro GNR im Durchschnitt{usd}, in {n} Teil.",
@@ -2050,10 +2049,6 @@
  "7a44caeb3c": {
   "one": "Quick Swap gestartet: {n} Teil. Verfolge den Fortschritt unten.",
   "other": "Quick Swap gestartet: {n} Teile. Verfolge den Fortschritt unten."
- },
- "9f108be4d8": {
-  "one": "{n} weit vom Markt, ausgelassen",
-  "other": "{n} weit vom Markt, ausgelassen"
  },
  "1540b3b4ed": {
   "one": "dein Angebot mit Quick Swap steht auf der Tafel: andere können damit tauschen",

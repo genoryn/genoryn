@@ -43,6 +43,7 @@ function watch(page, label) {
 }
 
 async function settle(page, ms = 450) { await page.waitForTimeout(ms); }
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function shot(page, name) { await page.screenshot({ path: path.join(SHOTS, name + ".png") }); }
 async function checkPage(page, name) {
   const r = await page.evaluate(() => {
@@ -289,6 +290,32 @@ await popup.fill("#qsAmt", "0.002");
 await settle(popup, 1200);
 await shot(popup, "popup-quick-quote");
 ok("quick swap quote", (await popup.textContent("#qsQuote")).includes("GNR"));
+/* Quick Swap lists every offer for the amount, far from the market too, and takes the one
+   picked with one confirm, on the terms confirmed; changed terms are refused. */
+const far = (await eng(popup, "POST", "/api/mock/far-offer", {})).data;
+await eng(popup, "POST", "/api/mock/btc-arrive", { sats: 400000 });
+await nav(popup, "quick");
+await popup.fill("#qsAmt", "0.002");
+await popup.waitForSelector(`.qs-opt[data-v="${far.id}"]`, { timeout: 10000 }).catch(() => {});
+const optTxt = (await popup.textContent("#qsQuote")) || "";
+ok("quick swap lists every offer, far ones too, with the distance from the market", (await popup.locator(".qs-opt").count()) > 1 && optTxt.includes("+50.0% vs market"), optTxt.slice(0, 240));
+ok("the best offer is picked first", (await popup.locator(".qs-opt").first().getAttribute("aria-pressed")) === "true" && (await popup.locator(".qs-opt.on").count()) === 1);
+await popup.click(`.qs-opt[data-v="${far.id}"]`);
+ok("the picked offer is highlighted", ((await popup.getAttribute(`.qs-opt[data-v="${far.id}"]`, "class")) || "").includes("on") && (await popup.locator(".qs-opt.on").count()) === 1);
+await settle(popup, 400);
+await shot(popup, "popup-quick-options");
+await popup.click("#qsGo");
+await popup.waitForSelector("#mPass", { timeout: 10000 });
+const farSum = (await popup.textContent("#mBody")) || "";
+await popup.fill("#mPass", PASSWORD);
+await popup.click("#mOk");
+await settle(popup, 900);
+const qAfter = (await eng(popup, "GET", "/api/board")).data.quick || [];
+ok("a far offer is taken with one confirm, on its own terms", !!qAfter[0] && qAfter[0].parts.length === 1 && qAfter[0].parts[0].id === far.id && farSum.includes("+50.0% vs market"), JSON.stringify(qAfter[0] && qAfter[0].parts) + " " + farSum.slice(0, 160));
+const fq = (await eng(popup, "POST", "/api/quick/quote", { side: "buy", amount: "0.002", unit: "btc" })).data, fo = (fq.options || []).find((o) => o.id === far.id) || {};
+await eng(popup, "POST", "/api/mock/move-offer", { id: far.id });
+const stale = await eng(popup, "POST", "/api/quick/start", { side: "buy", amount: "0.002", unit: "btc", offer: far.id, gnr: fo.gnr, sats: fo.sats, password: PASSWORD });
+ok("a picked offer whose terms changed is refused", !stale.ok && /prices moved/.test(stale.error || ""), stale.error);
 await nav(popup, "vaults");
 await settle(popup, 600);
 ok("vault rings drawn", (await popup.locator(".vt-ring").count()) > 0);
@@ -381,6 +408,124 @@ await popup.fill("#unlockPass", PASSWORD);
 await popup.click('[data-action="unlock"]');
 await popup.waitForSelector('[data-action="lock-now"]', { timeout: 15000 });
 ok("unlocked again with the right password", true);
+
+/* The popup opens every time: something on the screen at once, then the wallet, also with the
+   worker stopped, stopped in the middle of the first request, or opened again quickly. */
+async function stopWorkers() {
+  const c = await ctx.newCDPSession(popup);
+  await c.send("ServiceWorker.enable");
+  await c.send("ServiceWorker.stopAllWorkers");
+  await c.detach().catch(() => {});
+}
+async function openTimed(during, label = "open") {
+  const p = await ctx.newPage();
+  watch(p, label);
+  await p.setViewportSize({ width: 360, height: 600 });
+  await p.goto(`chrome-extension://${id}/popup.html`, { waitUntil: "commit" });
+  const first = await p.waitForFunction(() => {
+    const vis = (x) => { const e = document.getElementById(x); return e && !e.classList.contains("hidden") && e.getBoundingClientRect().width > 0; };
+    return vis("boot") || vis("shell") ? Math.round(performance.now()) : false;
+  }, null, { polling: "raf", timeout: 5000 }).then((h) => h.jsonValue(), () => null);
+  if (during) await during(p);
+  const view = await p.waitForFunction(() => {
+    if (document.querySelector("[data-boot-failed]")) return "failed";
+    const s = document.getElementById("shell");
+    return s && !s.classList.contains("hidden") && document.getElementById("main").children.length ? "view" : false;
+  }, null, { polling: 50, timeout: 10000 }).then((h) => h.jsonValue(), () => "timeout");
+  return { p, first, view };
+}
+const opens = { cold: [], killed: [], rapid: [] };
+for (let i = 0; i < 5; i++) {
+  await stopWorkers();
+  await sleep(200);
+  const o = await openTimed(null, "cold open");
+  opens.cold.push(o.first != null && o.first <= 300 && o.view === "view");
+  await o.p.close();
+}
+ok("cold worker: the popup paints at once and opens 5/5", opens.cold.every(Boolean), JSON.stringify(opens.cold));
+for (let i = 0; i < 10; i++) {
+  const o = await openTimed(async () => { await sleep(20 + i * 15); await stopWorkers(); }, "killed open");
+  opens.killed.push(o.view);
+  await o.p.close();
+}
+ok("worker stopped mid-request: the popup still opens 10/10", opens.killed.every((v) => v === "view"), JSON.stringify(opens.killed));
+for (let i = 0; i < 4; i++) {
+  for (let k = 0; k < 5; k++) { const q = await ctx.newPage(); q.goto(`chrome-extension://${id}/popup.html`).catch(() => {}); await sleep(40 + k * 30); await q.close().catch(() => {}); }
+  const o = await openTimed(null, "rapid open");
+  opens.rapid.push(o.view);
+  await o.p.close();
+}
+ok("opened again quickly several times: it opens 4/4", opens.rapid.every((v) => v === "view"), JSON.stringify(opens.rapid));
+
+/* A slow engine: the loading screen says so, then the wallet opens by itself. */
+await eng(popup, "POST", "/api/mock/knobs", { slow_ms: 3000 });
+{
+  const o = await openTimed(async (p) => { await sleep(1800); opens.slowMsg = await p.textContent("#bootMsg").catch(() => ""); });
+  ok("a slow engine: 'Opening the wallet…' shown, then the wallet", /Opening the wallet/.test(opens.slowMsg || "") && o.view === "view", `${opens.slowMsg} / ${o.view}`);
+  await o.p.close();
+}
+/* An engine that fails: a clear message and Try again, which then opens the wallet. */
+await eng(popup, "POST", "/api/mock/knobs", { fail: 1 });
+{
+  const o = await openTimed(null, "failing open");
+  const msg = await o.p.textContent("#bootMsg").catch(() => "");
+  await o.p.screenshot({ path: path.join(SHOTS, "popup-boot-failed.png") });
+  ok("a failing engine: message and Try again instead of an empty page", o.view === "failed" && /did not start/.test(msg) && (await o.p.isVisible("#bootRetry")), msg);
+  await o.p.click("#bootRetry");
+  const again = await o.p.waitForSelector("#shell:not(.hidden)", { timeout: 10000 }).then(() => true, () => false);
+  ok("Try again opens the wallet", again);
+  await o.p.close();
+}
+/* A sync error is one short line; the whole text is behind it. */
+const longUrl = "https://genoryn.io/v1/flyclient?heights=" + Array.from({ length: 60 }, (_, i) => i * 997).join(",");
+await eng(popup, "POST", "/api/mock/knobs", { error: `sync: GET /v1/flyclient?heights=${longUrl.split("=")[1]}: only https:// addresses are reached: ${longUrl}` });
+await eng(popup, "POST", "/api/unlock", { password: PASSWORD });
+{
+  const o = await openTimed(null, "sync error");
+  await nav(o.p, "home");
+  await settle(o.p, 800);
+  const line = (await o.p.textContent("#busy")) || "";
+  await o.p.screenshot({ path: path.join(SHOTS, "popup-sync-error.png") });
+  ok("a sync error is one short, friendly line without the URL", /^Can't sync right now: /.test(line.trim()) && line.length < 130 && !/heights|\?/.test(line), line);
+  await o.p.click('[data-action="err-detail"]');
+  await settle(o.p, 400);
+  ok("the whole text is shown on click", /heights=0,997/.test(await o.p.textContent("#mBody")));
+  await o.p.screenshot({ path: path.join(SHOTS, "popup-sync-error-detail.png") });
+  await o.p.close();
+}
+await eng(popup, "POST", "/api/mock/knobs", {});
+
+/* An action whose worker stopped meanwhile is never sent again, and says it may have gone through. */
+{
+  const p = await ctx.newPage();
+  await p.goto(`chrome-extension://${id}/popup.html`);
+  await p.waitForSelector("#shell:not(.hidden)", { timeout: 15000 });
+  await eng(p, "POST", "/api/unlock", { password: PASSWORD });
+  const outBefore = ((await eng(p, "GET", "/api/history?kind=out&limit=100")).data.items || []).length;
+  const pending = p.evaluate(async (b) => { const { api } = await import(chrome.runtime.getURL("ui/api.js")); try { await api("/api/send", b); return "sent"; } catch (e) { return e.message; } },
+    { to: ana.short, amount: "0.1", memo: "", fee: "0.00002560", max_fee: "2560", password: PASSWORD });
+  await sleep(600);
+  await stopWorkers();
+  const msg = await pending;
+  ok("a payment whose worker stopped says it may already have gone through", /may already have gone through\. Check History or Your swaps/.test(msg), msg);
+  await sleep(2500);
+  const d = await p.evaluate(() => chrome.runtime.sendMessage({ type: "diag" }));
+  await eng(p, "POST", "/api/unlock", { password: PASSWORD });
+  const outAfter = (((await eng(p, "GET", "/api/history?kind=out&limit=100")).data || {}).items || []).length;
+  ok("it is not sent again by itself", !(d.recent || []).some((x) => x.p === "/api/send") && outAfter === outBefore, JSON.stringify({ recent: (d.recent || []).map((x) => x.p), outBefore, outAfter }));
+  /* Secrets are answered directly, never kept as a job; kept results go when the wallet locks. */
+  const wid = (await eng(p, "GET", "/api/state")).data.active.id;
+  const rev = await p.evaluate((b) => chrome.runtime.sendMessage({ type: "api", method: "POST", path: "/api/wallets/reveal", body: b, job: true }), { id: wid, password: PASSWORD });
+  ok("the 24 words are never a job", rev.ok && !rev.job && typeof rev.data.mnemonic === "string");
+  const j = await p.evaluate(() => chrome.runtime.sendMessage({ type: "api", method: "POST", path: "/api/password/strength", body: { password: "x" }, job: true }));
+  await sleep(500);
+  const before = (await p.evaluate(() => chrome.runtime.sendMessage({ type: "diag" }))).jobs;
+  await p.evaluate(() => chrome.runtime.sendMessage({ type: "api", method: "POST", path: "/api/lock", body: {}, job: true }));
+  const after = (await p.evaluate(() => chrome.runtime.sendMessage({ type: "diag" }))).jobs;
+  ok("kept job results are dropped when the wallet locks", !!j.job && before >= 1 && after === 0, JSON.stringify({ job: !!j.job, before, after }));
+  await p.close();
+  await eng(popup, "POST", "/api/unlock", { password: PASSWORD });
+}
 
 /* The full tab at 1280 and 1920, dark and light. */
 const tab = await ctx.newPage();

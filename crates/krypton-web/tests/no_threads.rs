@@ -57,9 +57,13 @@ const KNOWN: [(&str, &str, &str); 7] = [
     ),
 ];
 
-/// Modules declared under `#[cfg(feature = "cuda")]` / `#[cfg(feature = "opencl")]` in
-/// krypton-pow's lib.rs; the browser build never enables either feature.
-const GPU_ONLY: [&str; 2] = ["krypton-pow/src/cuda.rs", "krypton-pow/src/opencl.rs"];
+/// Modules declared under a feature the browser build never enables: `cuda` / `opencl` in
+/// krypton-pow's lib.rs, and krypton-light's blocking HTTP `client`.
+const GPU_ONLY: [&str; 3] = [
+    "krypton-pow/src/cuda.rs",
+    "krypton-pow/src/opencl.rs",
+    "krypton-light/src/client.rs",
+];
 
 /// Lines with a thread primitive outside items built only for tests, for the desktop's
 /// blocking backends (`net`), for other targets, or for GPU mining.
@@ -148,6 +152,13 @@ fn nothing_reachable_in_the_browser_uses_threads() {
     ] {
         assert!(pow.contains(m), "krypton-pow no longer gates: {m}");
     }
+    let light = std::fs::read_to_string(crates.join("krypton-light/src/lib.rs"))
+        .unwrap()
+        .replace("\r\n", "\n");
+    assert!(
+        light.contains("#[cfg(feature = \"client\")]\npub mod client;"),
+        "krypton-light no longer gates its blocking client"
+    );
     let mut found = Vec::new();
     let mut seen_known = vec![false; KNOWN.len()];
     for c in [

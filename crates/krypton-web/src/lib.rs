@@ -34,7 +34,7 @@ mod vaults;
 mod views;
 mod wallets;
 
-pub use node::url_ok;
+pub use node::{request_ok, url_ok};
 pub use source::{Need, Source, is_missing};
 
 use anyhow::{Context, Result};

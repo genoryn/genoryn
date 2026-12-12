@@ -62,7 +62,7 @@ impl Host for JsHost {
         // Every request of the engine (the Exchange's too) goes through here: nowhere but
         // https, or http to this computer.
         anyhow::ensure!(
-            crate::url_ok(&req.url),
+            crate::request_ok(&req.url),
             "only https:// addresses are reached: {}",
             req.url
         );

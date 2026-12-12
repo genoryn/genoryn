@@ -10,6 +10,7 @@ const ID = chrome.runtime.id;
 const ORIGIN = `chrome-extension://${ID}`;
 const PATH = /^\/api\/[a-z0-9][a-z0-9/-]{0,80}(\?[\x21-\x7e]{0,4000})?$/i;
 const TICK_OPEN_MS = 5000;
+const FIRST_TICK_MS = 1500;
 /* When this worker started: a page can tell that Chrome stopped and restarted it. */
 const STARTED = Date.now();
 
@@ -18,6 +19,9 @@ function engine() {
   if (!enginePromise) enginePromise = createEngine(host).catch((e) => { enginePromise = null; throw e; });
   return enginePromise;
 }
+/* Whatever woke this worker (most often a page that opens), the engine starts loading at once:
+   the page's first request then finds it ready instead of waiting for the wasm. */
+engine().catch(() => {});
 
 const text = (e) => (typeof e === "string" ? e : e && e.message ? e.message : String(e));
 
@@ -26,12 +30,31 @@ let ticking = null, tickAt = 0;
 function tick() {
   if (!ticking) {
     tickAt = Date.now();
+    awake(true);
     ticking = engine()
       .then((e) => e.tick())
       .catch((e) => { console.warn("tick:", text(e)); keep(tickErrors, { at: Date.now(), error: text(e).slice(0, 300) }, 10); })
-      .finally(() => { ticking = null; });
+      .finally(() => { ticking = null; awake(false); });
   }
   return ticking;
+}
+
+/* Chrome stops a worker that had no event for 30 seconds, even in the middle of a sync step or
+   a payment that waits for blocks: while work runs, an extension call every 20 s counts as one. */
+/* At most AWAKE_MAX_MS per stretch of work: a promise that never settles must not keep the
+   worker (and an unlocked wallet) running for good. */
+const AWAKE_MAX_MS = 15 * 60000;
+let busy = 0, awakeTimer = null, awakeSince = 0;
+function awake(on) {
+  busy = Math.max(0, busy + (on ? 1 : -1));
+  if (busy && !awakeTimer && !awakeSince) {
+    awakeSince = Date.now();
+    awakeTimer = setInterval(() => {
+      if (Date.now() - awakeSince > AWAKE_MAX_MS) { clearInterval(awakeTimer); awakeTimer = null; return; }
+      chrome.runtime.getPlatformInfo().catch(() => {});
+    }, 20000);
+  }
+  if (!busy) { if (awakeTimer) clearInterval(awakeTimer); awakeTimer = null; awakeSince = 0; }
 }
 
 function ensureAlarm() {
@@ -39,7 +62,24 @@ function ensureAlarm() {
 }
 chrome.runtime.onInstalled.addListener(ensureAlarm);
 chrome.runtime.onStartup.addListener(ensureAlarm);
-chrome.alarms.onAlarm.addListener((a) => { if (a.name === "tick") tick(); });
+/* A round still running (a long sync step) would hold back the wallets' auto-lock, which runs
+   at the start of a round or a request: a timer's request (`_poll=1`, not counted as use)
+   lets the engine lock the wallets whose time is over. */
+chrome.alarms.onAlarm.addListener((a) => {
+  if (a.name !== "tick") return;
+  if (ticking) engine().then((e) => e.handle("GET", "/api/state?_poll=1", "")).then(lockedNow, () => {});
+  tick();
+});
+/* Once no wallet is unlocked, results of finished jobs are dropped (they may hold a wallet's data). */
+function lockedNow(out) {
+  // A job still running (an unlock in its key derivation) is kept: its page is waiting for it.
+  try {
+    const s = typeof out === "string" ? JSON.parse(out) : out;
+    if (s && s.unlocked === false && !(s.wallet_names || []).some((w) => w.unlocked)) {
+      for (const [k, j] of jobs) if (j.done) jobs.delete(k);
+    }
+  } catch (e) {}
+}
 ensureAlarm();
 
 /* Only this extension's own pages: no web page, no other extension (there is no
@@ -65,6 +105,7 @@ async function api(msg) {
   if (body != null && (typeof body !== "object" || Array.isArray(body))) return { ok: false, error: "bad request" };
   const t = performance.now(), id = ++seq, p = path.split("?")[0];
   pending.set(id, { m: method, p, at: Date.now() });
+  awake(true);
   try {
     const out = await (await engine()).handle(method, path, body == null ? "" : JSON.stringify(body));
     return { ok: true, data: JSON.parse(out), ms: Math.round(performance.now() - t) };
@@ -72,8 +113,39 @@ async function api(msg) {
     return { ok: false, error: text(e), ms: Math.round(performance.now() - t) };
   } finally {
     pending.delete(id);
+    awake(false);
     keep(recent, { m: method, p, ms: Math.round(performance.now() - t) }, 40);
   }
+}
+
+/* A request that may take long (a payment that first merges notes waits for blocks) is a job:
+   the page gets its number at once and asks for the result every moment. Chrome stops a worker
+   whose single message stays unanswered for 5 minutes; short questions never come near that. */
+const jobs = new Map();
+let jobSeq = 0;
+const JOB_KEEP_MS = 60000;
+/* Answers that carry a wallet's secrets (its 24 words, a backup, an export, a vault's code,
+   a new wallet's words) are never kept for later: always asked and answered directly. */
+const NO_JOB = /^\/api\/(reveal|create|wallets\/(reveal|export|add)|contacts\/export|trades\/export|vaults\/code)(\?|$)/;
+/* Requests that lock wallets: every kept result goes with them. */
+const LOCKS = /^\/api\/(lock|wallets\/lock|wallets\/lock-all)(\?|$)/;
+function startJob(msg) {
+  const id = `${STARTED}-${++jobSeq}`;
+  const job = { done: false, out: null };
+  jobs.set(id, job);
+  api(msg).then((out) => {
+    job.done = true; job.out = out;
+    // A result nobody fetches (the page was closed) is dropped after a minute.
+    setTimeout(() => { if (jobs.get(id) === job) jobs.delete(id); }, JOB_KEEP_MS);
+  });
+  return id;
+}
+function jobResult(id) {
+  const j = jobs.get(id);
+  if (!j) return { ok: true, lost: true };
+  if (!j.done) return { ok: true, done: false };
+  jobs.delete(id);
+  return { ok: true, done: true, out: j.out };
 }
 
 /* Uncaught errors of this worker (a panic of the engine surfaces as one). */
@@ -85,7 +157,7 @@ console.error = (...a) => { keep(uncaught, { at: Date.now(), error: a.map(text).
 
 function diag() {
   const now = Date.now();
-  return { pending: [...pending.values()].map((x) => ({ m: x.m, p: x.p, age_ms: now - x.at })), recent, tick_errors: tickErrors, tick_age_ms: ticking ? now - tickAt : null, uncaught,
+  return { pending: [...pending.values()].map((x) => ({ m: x.m, p: x.p, age_ms: now - x.at })), recent, tick_errors: tickErrors, tick_age_ms: ticking ? now - tickAt : null, uncaught, jobs: jobs.size, awake_ms: awakeSince ? now - awakeSince : 0,
     host: { running: [...activity.running.values()].map((x) => ({ what: x.what, age_ms: now - x.at })), last_http: activity.http.slice(-12), sleeps: activity.sleeps, slept_ms: activity.slept_ms } };
 }
 
@@ -99,8 +171,21 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     reply(diag());
     return false;
   }
+  if (msg.type === "job") {
+    reply(jobResult(String(msg.id || "")));
+    return false;
+  }
   if (msg.type !== "api") return false;
-  api(msg).then(reply);
+  const p = typeof msg.path === "string" ? msg.path : "";
+  if (msg.job && msg.method === "POST" && !NO_JOB.test(p) && !LOCKS.test(p)) {
+    reply({ ok: true, job: startJob(msg) });
+    return false;
+  }
+  api(msg).then((out) => {
+    if (LOCKS.test(p)) jobs.clear();
+    else if (p.startsWith("/api/state") && out.ok) lockedNow(out.data);
+    reply(out);
+  });
   return true;
 });
 
@@ -117,5 +202,7 @@ chrome.runtime.onConnect.addListener((port) => {
     if (!ports.size && fast) { clearInterval(fast); fast = null; }
   });
   if (!fast) fast = setInterval(tick, TICK_OPEN_MS);
-  tick();
+  // The page that just opened asks for its first view now: background work waits a moment,
+  // so that view is never queued behind a sync step.
+  setTimeout(tick, FIRST_TICK_MS);
 });
