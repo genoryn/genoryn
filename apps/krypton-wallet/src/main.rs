@@ -3345,7 +3345,12 @@ fn open_browser(url: &str) {
     let _ = hidden(Command::new("rundll32").args(["url.dll,FileProtocolHandler", url])).spawn();
     #[cfg(unix)]
     {
-        let mut cmd = Command::new(if cfg!(target_os = "macos") { "open" } else { "xdg-open" });
+        let opener = if cfg!(target_os = "macos") {
+            "open"
+        } else {
+            "xdg-open"
+        };
+        let mut cmd = Command::new(opener);
         cmd.arg(url);
         proxy::strip(&mut cmd);
         let _ = cmd.spawn();
