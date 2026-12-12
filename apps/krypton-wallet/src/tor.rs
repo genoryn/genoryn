@@ -338,6 +338,7 @@ pub(crate) fn exits_through_tor(port: u16, url: &str) -> bool {
 }
 
 /// A `tor.exe`, or Tor Browser's `firefox.exe`.
+#[cfg(windows)]
 pub(crate) fn tor_image(p: &Path) -> bool {
     p.file_name()
         .and_then(|n| n.to_str())
@@ -755,6 +756,7 @@ mod tests {
         );
     }
 
+    #[cfg(windows)]
     #[test]
     fn only_tor_programs_may_listen_for_the_wallet() {
         for ok in [
