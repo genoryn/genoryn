@@ -3343,10 +3343,13 @@ fn project_link(url: &str) -> bool {
 fn open_browser(url: &str) {
     #[cfg(windows)]
     let _ = hidden(Command::new("rundll32").args(["url.dll,FileProtocolHandler", url])).spawn();
-    #[cfg(target_os = "macos")]
-    let _ = proxy::strip(&mut Command::new("open").arg(url)).spawn();
-    #[cfg(all(unix, not(target_os = "macos")))]
-    let _ = proxy::strip(&mut Command::new("xdg-open").arg(url)).spawn();
+    #[cfg(unix)]
+    {
+        let mut cmd = Command::new(if cfg!(target_os = "macos") { "open" } else { "xdg-open" });
+        cmd.arg(url);
+        proxy::strip(&mut cmd);
+        let _ = cmd.spawn();
+    }
 }
 
 /// Runs the local wallet server. Sends (url, app) once listening; returns after shutdown.
