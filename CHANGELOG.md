@@ -4,6 +4,24 @@ Everything that changed in Genoryn Krypton, newest first. The same list, with a 
 [genoryn.io/updates](https://genoryn.io/updates). This file is written by `website/build.py` from
 `website/updates.py`; edit that file, not this one.
 
+## [1.0.69](https://github.com/genoryn/genoryn/releases/tag/v1.0.69) · 2026-12-12: A browser extension wallet, one-click Tor, sounds, CUDA for GTX 10 cards and an SDK for exchanges
+
+- No change to the rules of the chain: nodes and miners on older versions keep working with this one. Coins, wallets and offers carry over.
+
+### Added
+
+- The Genoryn Krypton browser extension for Chrome, Brave and Edge: several wallets, private send and receive, history, contacts, payment proofs, vaults and the exchange with Quick Swap, in a popup or a full tab. It checks the chain as the light wallet does and locks itself after the time you choose. It does not mine, run a node or include Talks; for every feature, install the desktop wallet. It is installed from the release's zip file; a Chrome Web Store listing comes later.
+- Privacy Center: Tor with one click and no proxy to type in. Fully private turns the wallet's own node off so every connection goes through Tor; Private with my node keeps the node running while the wallet's connections use Tor. On Windows the wallet starts the official Tor that comes with its installer.
+- Sounds for a payment received or sent, a swap done, a block found, a vault unlocked and errors, each of which can be turned off. Talks can be turned off entirely, with its own switches for the chat sound and notifications, and unread messages are counted on the menu.
+- A News page in the wallet, charts and a timeline on the Vaults page, a compact Bitcoin balance card and an Exchanges section in the Developer Center.
+- Mining: a second CUDA kernel for NVIDIA cards of compute capability 6.0 to 7.4, so GTX 10 series cards can mine with CUDA. It is new and not yet tested on a real GTX 10 card; reports are welcome. The CUDA kernel also reads memory with 8 threads per hash now: an RTX 5090 measured 125 MH/s against 58 MH/s with the previous kernel in the same test.
+- The Exchange SDK (exchange-sdk in the repository) for exchanges and services: deposits through their own node, withdrawals and payment-proof checks, with privacy unchanged and nothing added to the chain. It still needs an independent review before production use.
+- genoryn.io: an Exchanges page, a lookup for transactions and payment proofs on the home page, the extension on the Download page, a readable updates feed and new guides in every language. The network map now says the miner count is an estimate from the hashrate.
+
+### Fixed
+
+- Closing the wallet right after a payment no longer leaves its change shown as on its way until the payment expires: the wallet keeps the signed transaction, sends it again if the network does not have it, and frees its coins once it has expired.
+
 ## [1.0.68](https://github.com/genoryn/genoryn/releases/tag/v1.0.68) · 2026-12-11: Refunds with proofs, contacts, a Privacy Center and an exchange price that follows the real offers
 
 - No change to the rules of the chain: nodes and miners on older versions keep working with this one. Coins, wallets and offers carry over.

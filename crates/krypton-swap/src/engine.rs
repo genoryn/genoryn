@@ -799,7 +799,7 @@ fn is_zero(n: &u8) -> bool {
 }
 
 fn now() -> u64 {
-    krypton_core::now()
+    krypton_light::clock::now()
 }
 
 fn parse_net(s: &str) -> Result<bitcoin::Network> {

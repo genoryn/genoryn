@@ -1357,34 +1357,29 @@ impl Wallet {
             asset: None,
         };
         tx.proof = krypton_zk::prove(&w).map_err(|e| anyhow::anyhow!("{e}"))?.1;
-        let txid = src.submit(&tx)?;
-        let id = hex::encode(txid);
+        let id = hex::encode(tx.txid());
         let expiry = tx.expiry_height;
-        for n in self.state.notes.iter_mut() {
-            if notes.contains(&n.cm) {
-                n.pending_spend = Some(id.clone());
-            }
-        }
-        if let Some(cm) = coin
-            && let Some(c) = self.state.vaults.coins.iter_mut().find(|c| c.cm == cm)
-        {
-            c.pending_spend = Some(id.clone());
-            c.pending_expiry = Some(expiry);
-        }
-        self.state.history.push(HistoryEntry {
-            txid: id,
+        let entry = HistoryEntry {
+            txid: id.clone(),
             height: None,
             amount: if coin.is_some() { 0 } else { -(need as i128) },
             fee: if coin.is_some() { 0 } else { spec.fee },
             memo: format!("{} locked", spec.kind.text()),
             to: spec.recipient.as_ref().map(|r| r.short()),
             to_full: spec.recipient.as_ref().map(|r| r.encode()),
-            time: krypton_core::now(),
+            time: crate::now(),
             change_cm: Some(hex::encode(cm1)),
             disclosure: None,
             expiry: Some(expiry),
             coin: None,
-        });
+        };
+        let txid = self.submit_kept(src, &tx, &notes, vec![entry])?;
+        if let Some(cm) = coin
+            && let Some(c) = self.state.vaults.coins.iter_mut().find(|c| c.cm == cm)
+        {
+            c.pending_spend = Some(id.clone());
+            c.pending_expiry = Some(expiry);
+        }
         let v = Vault {
             role: VaultRole::Owner,
             kind: spec.kind,
@@ -1407,7 +1402,7 @@ impl Wallet {
             recipient: spec.recipient.as_ref().map(|r| r.encode()),
             help: None,
             label: spec.label.clone(),
-            created: krypton_core::now(),
+            created: crate::now(),
             expiry: Some(expiry),
             period: spec.period,
             renew: false,
@@ -1582,7 +1577,7 @@ impl Wallet {
                 memo: job.label.clone(),
                 to: None,
                 to_full: None,
-                time: krypton_core::now(),
+                time: crate::now(),
                 change_cm: Some(hex::encode(cm0)),
                 disclosure: None,
                 expiry: Some(expiry),
@@ -2019,7 +2014,7 @@ impl Wallet {
                 memo: "from the vault wallet".into(),
                 to: (to.owner != me).then(|| to.short()),
                 to_full: (to.owner != me).then(|| to.encode()),
-                time: krypton_core::now(),
+                time: crate::now(),
                 change_cm: Some(hex::encode(cm0)),
                 disclosure: None,
                 expiry: Some(tx.expiry_height),
@@ -2260,6 +2255,7 @@ impl Wallet {
                     spent_height: None,
                     pending_spend: None,
                     coin: None,
+                    pending_expiry: None,
                 });
                 if o.value > 0 {
                     self.state.history.push(HistoryEntry {
@@ -2325,7 +2321,7 @@ impl Wallet {
             recipient: (!ours).then(|| to.encode()),
             help: Some(help),
             label: String::new(),
-            created: krypton_core::now(),
+            created: crate::now(),
             expiry: None,
             period: None,
             renew: false,
@@ -2434,6 +2430,7 @@ impl Wallet {
                 spent_height: None,
                 pending_spend: None,
                 coin: None,
+                pending_expiry: None,
             });
             if o.value > 0 {
                 report.new_notes += 1;
@@ -2728,7 +2725,7 @@ impl Wallet {
                 fee,
             }),
             label: String::new(),
-            created: krypton_core::now(),
+            created: crate::now(),
             expiry: None,
             period: None,
             renew: false,

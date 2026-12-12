@@ -13,6 +13,7 @@
  "78c1cac589": "Genoryn Krypton'un tam düğümü, madencisi, cüzdanları ve takas motoru: zk-STARK korumalı transferler, ML-KEM şifreleme, KryptoHash iş kanıtı, hafif istemciler ve bitcoin ile atomik takaslar.",
  "5308d5a3b7": "Harcamalar zk-STARK'lara (yalnızca hash fonksiyonları) dayanır, not şifrelemesi X25519 ile birleştirilmiş ML-KEM-1024 (FIPS 203) kullanır, eşler ise ML-KEM-768 kullanır. Shor algoritması bunların hiçbirini kırmaz. Kod henüz bağımsız bir denetimden geçmedi.",
  "f39ee5cf7a": "Hayır. Hafif cüzdan zinciri MMR kanıtlarıyla (FlyClient tarzı örnekleme) doğrular ve okuduğu her bloğu başlığıyla karşılaştırarak kontrol eder.",
+ "68346fcc7e": "Bir GPU cihaz başına kat kat daha hızlıdır (bir RTX 5090, 24 iş parçacıklı bir CPU'nun yaklaşık 90 katı, 1.0.69 ile ölçüldü). CPU'lar yine de çalışır, bu da bulut sunucularında işe yarar; madenci CPU kullanımını sınırlayabilir.",
  "dfe8d68075": "Hiç kimse. Kimliği asla açıklanmayacak olan, takma adlı Zarazi Sokani tarafından oluşturuldu. Kuralları çalıştıran düğümler olmadan hiç kimse kuralları değiştiremez.",
  "3e2f252d5d": "Genoryn Krypton (GNR) madenciliği nasıl yapılır",
  "23cfc9e1ef": "NVIDIA veya AMD GPU ya da herhangi bir x86-64 CPU",
@@ -22,10 +23,15 @@
  "c7b6580151": "Donanımınızı seçin",
  "42170bf0cb": "Madencilik sekmesinde Otomatik, NVIDIA (CUDA), AMD/Intel (OpenCL) veya CPU seçeneğini seçin ve bir CPU sınırı belirleyin.",
  "eed3644ba7": "Madenciliği başlat düğmesine basın. Hashrate'inizle orantılı olarak kazanırsınız; ödüller her 360 blokta bir ödenir ve 100 blok sonra olgunlaşır.",
+ "7c6fb635e5": "Genoryn Krypton tarayıcı eklentisi",
+ "409c32eb0e": "Kripto para cüzdanı",
+ "51c61f2b23": "Tarayıcıda hafif cüzdan",
+ "e96d3dfd9a": "Ödeme kanıtları",
  "b7d045c904": "Gelecekteki bir sürümde. Ağ, her düğüm ve cüzdan önce güncellenebilsin diye onları o güncellemeyle birlikte duyurulan bir blok yüksekliğinde etkinleştirir.",
  "6377a06e81": "Evet, tıpkı GNR gibi: token, miktar, gönderici ve alıcı bir sıfır bilgi kanıtıyla gizlenecek. Yalnızca tokenlerin oluşturulması ve yok edilmesi herkese açık olacak.",
  "377ed0c796": "Hayır. Hiçbir ihraççı token alamayacak, bakiyeleri göremeyecek veya tek bir sahibin varlıklarını donduramayacak; bir ihraççının yapabileceği her şey token var olmadan önce beyan edilecek.",
  "c914a0c430": "Hayır. Cüzdanınızı güncel tutun; Tokenler sekmesi, tokenler etkinleştirildiğinde kendiliğinden açılır.",
+ "264ec00368": "Genoryn Krypton 1.0.69: Tarayıcı eklentisi cüzdanı, tek tıklamayla Tor, sesler, GTX 10 kartları için CUDA ve borsalar için bir SDK",
  "13e5614ed0": "Genoryn Krypton 1.0.68: Kanıtlı iadeler, kişiler, bir Gizlilik Merkezi ve Alım Satım'da gerçek teklifleri izleyen bir fiyat",
  "0528a57839": "Genoryn Krypton 1.0.67: Kasalar, fonlanmış teklifleri izleyen bir piyasa fiyatı ve aynı anda tüm ekran kartları",
  "da628f2676": "Genoryn Krypton 1.0.66: Bir takas artık Bitcoin sunucusunun bir yanıtı kaçırdığını söylemek için durmuyor",
@@ -44,5 +50,6 @@
  "4662007ace": "Genoryn Krypton 1.0.53: Her bloğu kontrol eden hafif cüzdanlar, daha sağlam bir piyasa fiyatı, işlem geçmişi ve Tor",
  "84457cacbc": "Genoryn Krypton 1.0.52: Tam bir güvenlik denetimi ve doğrudan Bitcoin bakiyenizden takas",
  "b3483934d1": "Genoryn Krypton 1.0.51: Takas ve Piyasa, her biri kendi sekmesinde ve kendi sayfasında",
- "6bdb2f2817": "Genoryn Krypton 1.0.50: Başka yerde biten takaslar kapanır ve her cüzdan kendi Bitcoin bakiyesini ve madencisini gösterir"
+ "6d3134bd7c": "Post-kuantum kriptografi ve bugünün kriptografisi",
+ "93e3dc4fac": "Borsa olmadan GNR nasıl alınır"
 }

@@ -87,6 +87,16 @@ struct Args {
     /// X-Real-IP (better: let the proxy set X-Real-IP to the client's address)
     #[arg(long = "api-host", env = "KRYPTON_API_HOSTS", value_delimiter = ',')]
     api_hosts: Vec<String>,
+    /// Browser extensions (Chrome extension ids, 32 letters a to p; repeatable or
+    /// comma-separated) that may use this node's API from this computer: the Genoryn Krypton
+    /// extension's wallet. Not given: any extension (each has a request budget of its own);
+    /// `none`: no extension
+    #[arg(
+        long = "api-extension",
+        env = "KRYPTON_API_EXTENSIONS",
+        value_delimiter = ','
+    )]
+    api_extensions: Vec<String>,
 }
 
 pub fn default_data_dir(network: Network) -> PathBuf {
@@ -125,6 +135,8 @@ async fn main() -> Result<()> {
         .init();
     let a = Args::parse();
     let network = Network::parse(&a.network).context("unknown network")?;
+    let extensions = rpc::Extensions::parse(&a.api_extensions).map_err(anyhow::Error::msg)?;
+    let _ = rpc::API_EXTENSIONS.set(extensions);
     let p = network.params();
     let dir = a
         .data_dir

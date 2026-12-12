@@ -98,6 +98,20 @@ pub fn mine(tag: &str, body: &[u8], bits: u32) -> u64 {
     base.update(tag.as_bytes());
     base.update((body.len() as u64).to_le_bytes());
     base.update(body);
+    // WebAssembly (the browser extension) has no threads: one loop, the same nonces.
+    if cfg!(target_arch = "wasm32") {
+        let mut n = 0u64;
+        loop {
+            let mut h = base.clone();
+            h.update(8u64.to_le_bytes());
+            h.update(n.to_le_bytes());
+            let d: [u8; 32] = h.finalize().into();
+            if leading_zero_bits(&d) >= bits {
+                return n;
+            }
+            n += 1;
+        }
+    }
     let threads = std::thread::available_parallelism().map_or(1, |n| n.get()) as u64;
     let done = AtomicBool::new(false);
     let found = AtomicU64::new(0);
@@ -135,7 +149,7 @@ impl Offer {
         serde_json::to_vec(&o).expect("serializable")
     }
     pub fn seal_pow(&mut self) {
-        let bits = offer_bits(self.expires.saturating_sub(krypton_core::now()));
+        let bits = offer_bits(self.expires.saturating_sub(krypton_light::clock::now()));
         self.nonce = mine("Krypton/board/offer", &self.body(), bits);
     }
     /// Whether the offer carries enough work for the time it still has to run at `now`.
@@ -500,7 +514,7 @@ impl CoinOffer {
         serde_json::to_vec(&o).expect("serializable")
     }
     pub fn seal_pow(&mut self) {
-        let bits = offer_bits(self.expires.saturating_sub(krypton_core::now()));
+        let bits = offer_bits(self.expires.saturating_sub(krypton_light::clock::now()));
         self.nonce = mine("Krypton/board/coin-offer", &self.body(), bits);
     }
     pub fn pow_ok_at(&self, now: u64) -> bool {

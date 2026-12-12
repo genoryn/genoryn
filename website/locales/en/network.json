@@ -47,7 +47,7 @@
  "f608900d3e": "Any node can serve them through its API. They verify what they are told.",
  "d308f46745": "Tor, I2P",
  "d2de696c6d": "Not built in",
- "b1e101d394": "The node does not open onion services or use a proxy by itself.",
+ "cf6a94c271": "The node does not open onion services or use a proxy by itself. From 1.0.69 the desktop wallet's own connections can go through Tor with one click (Privacy Center); the node's still do not.",
  "35bba8dbed": "Pruned nodes",
  "a9549d7d06": "Not yet",
  "b69c3c147f": "Every node keeps every block.",

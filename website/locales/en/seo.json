@@ -12,6 +12,7 @@
  "78c1cac589": "Full node, miner, wallets and swap engine of Genoryn Krypton: zk-STARK shielded transfers, ML-KEM encryption, KryptoHash proof of work, light clients and atomic swaps with bitcoin.",
  "5308d5a3b7": "Spends rely on zk-STARKs (hash functions only), note encryption uses ML-KEM-1024 (FIPS 203) combined with X25519, peers use ML-KEM-768. Shor's algorithm breaks none of these. The code has not had an independent audit yet.",
  "f39ee5cf7a": "No. The light wallet verifies the chain with MMR proofs (FlyClient-style sampling) and checks every block it reads against its header.",
+ "68346fcc7e": "A GPU is many times faster per device (an RTX 5090 about 90 times a 24-thread CPU, measured with 1.0.69). CPUs still work, which is useful on cloud servers; the miner can cap CPU usage.",
  "dfe8d68075": "Nobody. It was created by the pseudonymous Zarazi Sokani, whose identity will never be revealed. No one can change the rules without the nodes that run them.",
  "3e2f252d5d": "How to mine Genoryn Krypton (GNR)",
  "23cfc9e1ef": "NVIDIA or AMD GPU, or any x86-64 CPU",
@@ -21,10 +22,15 @@
  "c7b6580151": "Choose your hardware",
  "42170bf0cb": "In the Mining tab select Automatic, NVIDIA (CUDA), AMD/Intel (OpenCL) or CPU and set a CPU limit.",
  "eed3644ba7": "Press Start mining. You earn in proportion to your hashrate; rewards are paid every 360 blocks and mature after 100 blocks.",
+ "7c6fb635e5": "Genoryn Krypton browser extension",
+ "409c32eb0e": "Cryptocurrency wallet",
+ "51c61f2b23": "Light wallet in the browser",
+ "e96d3dfd9a": "Payment proofs",
  "b7d045c904": "In a future release. The network turns them on at a block height announced with that update, so every node and wallet can update first.",
  "6377a06e81": "Yes, exactly like GNR: the token, the amount, the sender and the recipient will be hidden by a zero-knowledge proof. Only the creation and destruction of tokens will be public.",
  "377ed0c796": "No. No issuer will be able to take tokens, see balances or freeze a single holder; anything an issuer may do will be declared before the token exists.",
  "c914a0c430": "No. Keep your wallet up to date; its Tokens tab turns on by itself when tokens are activated.",
+ "264ec00368": "Genoryn Krypton 1.0.69: A browser extension wallet, one-click Tor, sounds, CUDA for GTX 10 cards and an SDK for exchanges",
  "13e5614ed0": "Genoryn Krypton 1.0.68: Refunds with proofs, contacts, a Privacy Center and an exchange price that follows the real offers",
  "0528a57839": "Genoryn Krypton 1.0.67: Vaults, a market price that follows the funded offers, and every graphics card at once",
  "da628f2676": "Genoryn Krypton 1.0.66: A swap no longer stops to say that the Bitcoin server missed an answer",
@@ -43,5 +49,6 @@
  "4662007ace": "Genoryn Krypton 1.0.53: Light wallets that check every block, a sturdier market price, trade history and Tor",
  "84457cacbc": "Genoryn Krypton 1.0.52: A full security audit, and trading straight from your Bitcoin balance",
  "b3483934d1": "Genoryn Krypton 1.0.51: Swap and Market, each on a tab and a page of its own",
- "6bdb2f2817": "Genoryn Krypton 1.0.50: Swaps that ended elsewhere close, and each wallet shows its own Bitcoin balance and miner"
+ "6d3134bd7c": "Post-quantum cryptography vs today's crypto",
+ "93e3dc4fac": "How to buy GNR without an exchange"
 }

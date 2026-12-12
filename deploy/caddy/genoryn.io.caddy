@@ -104,8 +104,12 @@
 		root * /var/www/genoryn-krypton
 		header /assets/* Cache-Control "public, max-age=604800"
 		# Files crawlers and language models read: refreshed within the hour after a change.
-		@crawl path /robots.txt /sitemap.xml /llms.txt /llms-full.txt
+		@crawl path /robots.txt /sitemap.xml /llms.txt /llms-full.txt /updates.xml /updates.xsl /updates.css
 		header @crawl Cache-Control "public, max-age=3600"
+		# The feed is shown in the browser, not downloaded, and its XSLT must be served as XML
+		# (Chrome and Edge 158+ style it with updates.css; browsers with XSLT use updates.xsl).
+		@feed path /updates.xml /updates.xsl
+		header @feed Content-Type "text/xml; charset=utf-8"
 		header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
 		try_files {path} {path}.html
 		file_server

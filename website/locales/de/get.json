@@ -15,7 +15,7 @@
  "600262fd1c": "Wert dieser GNR",
  "dd9d747762": "Wallet herunterladen",
  "f25419c134": "An einer Börse kaufen <0>noch nicht</0>",
- "11f946520a": "GNR ist noch nirgends gelistet. Wir bewerben uns bei Börsen, die datenschutzorientierte Proof-of-Work-Coins listen. Listungen werden nur auf genoryn.io und auf <0>GitHub</0> angekündigt; betrachte bis dahin jeden anderen „GNR-Markt“ als Betrug.",
+ "8fff1df058": "GNR ist noch nirgends gelistet. Es wurde bei keiner Börse ein Antrag gestellt. Jede Börse kann GNR integrieren, ohne jemanden zu fragen: <0>so funktioniert es</0>. Listings werden nur auf genoryn.io und auf <1>GitHub</1> angekündigt; behandle bis dahin jeden anderen „GNR-Markt“ als Betrug.",
  "020363df3f": "BTC ⇄ GNR in der Wallet tauschen <0>live</0>",
  "986426ccf8": "Atomic Swaps tauschen Bitcoin und GNR direkt zwischen zwei Personen: Entweder erhalten beide Seiten ihre Coins, oder beide bekommen ihre eigenen zurück. Es gibt keine Börse, keine Verwahrung und kein Konto. Der Tab <0>Swap</0> der Wallet hat eine <1>Angebotstafel</1>: Veröffentliche ein Angebot zu deinem eigenen Preis oder nimm das eines anderen an. Du fügst dem Bitcoin-Guthaben der Wallet einmal Bitcoin hinzu; die GNR des Verkäufers werden zuerst on-chain für dich gesperrt, und deine Wallet zahlt erst dann von selbst aus dem Guthaben, wenn diese Sperre bestätigt ist. So kann dir niemand GNR verkaufen, die er nicht hat. Wie es funktioniert, steht in <2>docs/spec/atomic-swaps.md</2>.",
  "3177921157": "Bleib sicher",

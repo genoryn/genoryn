@@ -11,3 +11,26 @@ deploy/** text eol=lf
 integrations/hiveos/** text eol=lf
 website/locales/** text eol=lf
 apps/krypton-wallet/locales/** text eol=lf
+
+# The browser extension and the design assets it packs: LF everywhere, so its release zip is
+# byte for byte the same on every computer. Binary files are never converted.
+apps/krypton-extension/** text eol=lf
+design/assets/** text eol=lf
+apps/krypton-extension/**/*.png -text
+apps/krypton-extension/**/*.wasm -text
+apps/krypton-extension/**/*.woff2 -text
+apps/krypton-extension/**/*.zip -text
+apps/krypton-extension/**/*.webp -text
+design/assets/**/*.png -text
+design/assets/**/*.jpg -text
+design/assets/**/*.ico -text
+design/assets/**/*.woff2 -text
+design/assets/**/*.woff -text
+design/assets/**/*.ttf -text
+design/assets/**/*.otf -text
+design/assets/**/*.webp -text
+design/assets/**/*.gif -text
+design/assets/**/*.zip -text
+design/assets/**/*.pdf -text
+# Signed or hashed bytes (again, after the rule above): never converted.
+design/assets/coins/*.svg -text

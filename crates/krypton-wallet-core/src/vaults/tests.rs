@@ -37,10 +37,12 @@ impl ChainSource for Local<'_> {
     }
     fn submit(&self, tx: &Transaction) -> Result<Hash32> {
         let floor = tx.size().div_ceil(1024) as u64 * krypton_core::params::MIN_FEE_PER_KB;
-        ensure!(tx.total_fee() >= floor, "fee below the relay floor");
+        if tx.total_fee() < floor {
+            return Err(krypton_light::Refused("fee below the relay floor".into()).into());
+        }
         self.chain
             .check_mempool_tx(tx)
-            .map_err(|e| anyhow::anyhow!("{e}"))?;
+            .map_err(|e| krypton_light::Refused(e.to_string()))?;
         self.pool.borrow_mut().push(tx.clone());
         Ok(tx.txid())
     }

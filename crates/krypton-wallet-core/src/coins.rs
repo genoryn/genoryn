@@ -250,28 +250,19 @@ impl Wallet {
                 .expect("fee action")
                 .proof = p;
         }
-        let txid = src.submit(&tx)?;
-        let id = hex::encode(txid);
         let spent: Vec<Hash32> = main
             .notes
             .iter()
             .chain(fee.iter().flat_map(|f| f.notes.iter()))
             .map(|n| n.cm)
             .collect();
-        for n in self.state.notes.iter_mut() {
-            if spent.contains(&n.cm) {
-                n.pending_spend = Some(id.clone());
-            }
-        }
         // The transaction confirms when one of our GNR change outputs appears.
         let change = fee.as_ref().map_or(&main.outs[0], |f| &f.outs[0]);
-        entry.txid = id;
+        entry.txid = hex::encode(tx.txid());
         entry.change_cm = Some(hex::encode(change.output.cm));
         entry.expiry = Some(tx.expiry_height);
         entry.fee = tx.total_fee();
-        self.state.history.push(entry);
-        self.save()?;
-        Ok(txid)
+        self.submit_kept(src, &tx, &spent, vec![entry])
     }
 
     pub(crate) fn entry(
@@ -289,7 +280,7 @@ impl Wallet {
             memo: memo.to_string(),
             to,
             to_full: None,
-            time: krypton_core::now(),
+            time: crate::now(),
             change_cm: None,
             disclosure: None,
             expiry: None,

@@ -23,7 +23,7 @@
  "54aac653f0": "Prozessor",
  "ed6d9a7701": "Jeder 64-Bit-x86-Prozessor der letzten zehn Jahre.",
  "5cc8e8f736": "Zwei Kerne oder mehr. Die erste Synchronisierung verifiziert jeden Beweis seit dem ersten Block: Auf einem schnellen Desktop-Prozessor (Intel Core Ultra 9 285K) dauerte sie bei Block 21,800 am 19. November 2026 32 Minuten; ein langsamerer Computer braucht länger, und die Zeit wächst mit der Chain.",
- "3523f2b91c": "Eine Grafikkarte ist um ein Vielfaches schneller (eine RTX 5090 schafft etwa 74 MH/s, ein Desktop-Prozessor mit 24 Threads etwa 1.4 MH/s), aber ein Prozessor funktioniert auch.",
+ "ee63c287fd": "Eine Grafikkarte ist um ein Vielfaches schneller (eine RTX 5090 schafft etwa 125 MH/s, gemessen mit 1.0.69; ein Desktop-Prozessor mit 24 Threads etwa 1.4 MH/s), aber ein Prozessor funktioniert auch. NVIDIA-Karten minen mit CUDA ab der GTX 10-Serie (Compute Capability 6.0); die Unterstützung für GTX 10 ist neu in 1.0.69 und noch nicht auf einer echten GTX 10-Karte getestet. Ältere NVIDIA-Karten können mit OpenCL minen.",
  "57e8a431de": "Internet",
  "9b6754304f": "Jede Verbindung.",
  "8f7d1c09c7": "Eine Verbindung ohne knappes Datenvolumen. Alle 60 Sekunden kommt ein Block.",

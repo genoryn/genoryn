@@ -23,7 +23,7 @@
  "54aac653f0": "İşlemci",
  "ed6d9a7701": "Son on yılın herhangi bir 64 bit x86 işlemcisi.",
  "5cc8e8f736": "İki veya daha fazla çekirdek. İlk senkronizasyon, ilk bloktan bu yana her kanıtı doğrular: hızlı bir masaüstü işlemcide (Intel Core Ultra 9 285K) 19 Kasım 2026'da, blok yüksekliği 21,800 iken 32 dakika sürdü; daha yavaş bir bilgisayarda daha uzun sürer ve süre zincirle birlikte artar.",
- "3523f2b91c": "Ekran kartı kat kat daha hızlıdır (bir RTX 5090 yaklaşık 74 MH/s, 24 iş parçacıklı bir masaüstü işlemci yaklaşık 1.4 MH/s sağlar), ancak işlemci de çalışır.",
+ "ee63c287fd": "Bir ekran kartı kat kat daha hızlıdır (bir RTX 5090 yaklaşık 125 MH/s yapar, 1.0.69 ile ölçüldü; 24 iş parçacıklı bir masaüstü işlemci yaklaşık 1.4 MH/s), ama işlemci de çalışır. NVIDIA kartları GTX 10 serisinden (hesaplama yeteneği 6.0) itibaren CUDA ile madencilik yapar; GTX 10 desteği 1.0.69'da yenidir ve henüz gerçek bir GTX 10 kartında test edilmemiştir. Daha eski NVIDIA kartları OpenCL ile madencilik yapabilir.",
  "57e8a431de": "İnternet",
  "9b6754304f": "Herhangi bir bağlantı.",
  "8f7d1c09c7": "Sıkı bir veri kotası olmayan bir bağlantı. Her 60 saniyede bir blok gelir.",

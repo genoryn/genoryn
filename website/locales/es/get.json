@@ -15,7 +15,7 @@
  "600262fd1c": "Esos GNR valen",
  "dd9d747762": "Descargar la billetera",
  "f25419c134": "Comprar en un exchange <0>todavía no</0>",
- "11f946520a": "GNR todavía no cotiza en ningún sitio. Estamos solicitando la admisión en exchanges que listan monedas de prueba de trabajo centradas en la privacidad. Las admisiones se anunciarán solo en genoryn.io y en <0>GitHub</0>; hasta entonces, considera una estafa cualquier otro «mercado de GNR».",
+ "8fff1df058": "GNR todavía no cotiza en ningún sitio. No se ha presentado ninguna solicitud a ningún exchange. Cualquier exchange puede integrar GNR sin pedir permiso a nadie: <0>cómo funciona</0>. Los listados se anunciarán solo en genoryn.io y en <1>GitHub</1>; hasta entonces, considera una estafa cualquier otro «mercado de GNR».",
  "020363df3f": "Intercambia BTC ⇄ GNR en la billetera <0>en vivo</0>",
  "986426ccf8": "Los intercambios atómicos cambian Bitcoin y GNR directamente entre dos personas: o ambas partes reciben sus monedas, o ambas recuperan las suyas. No hay exchange, ni custodia, ni cuenta. La pestaña <0>Intercambio</0> de la billetera tiene un <1>tablón de ofertas</1>: publica una oferta a tu propio precio o toma la de otra persona. Añades bitcoin una sola vez al saldo de Bitcoin de la billetera; primero se bloquean para ti en la cadena los GNR del vendedor, y tu billetera paga desde el saldo por sí sola solo cuando ese bloqueo se ha confirmado, así que nadie puede venderte GNR que no tiene. Lee cómo funciona en <2>docs/spec/atomic-swaps.md</2>.",
  "3177921157": "Protégete",

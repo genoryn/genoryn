@@ -161,10 +161,13 @@
   window.exProof = function () {
     var out = document.getElementById("pfr"), e = gk.esc;
     out.innerHTML = '<p class="muted">' + e(T("Checking…")) + "</p>";
-    post("/v1/verify-payment", { proof: document.getElementById("pf").value.trim(), address: document.getElementById("pfa").value.trim() || null }).then(function (r) {
-      var txid = /^[0-9a-f]{64}$/.test(r.txid) ? r.txid : "", h = Number(r.height) || 0;
+    var pf = document.getElementById("pf").value;
+    post("/v1/verify-payment", { proof: gk.proofIn(pf) || pf.trim(), address: document.getElementById("pfa").value.trim() || null }).then(function (r) {
+      var txid = /^[0-9a-f]{64}$/.test(r.txid) ? r.txid : "", h = Number(r.height) || 0, coin = gk.proofCoin(r);
       var say = function (cls, title, text) { return '<p class="' + cls + '"><b>' + e(title) + "</b> " + e(text) + "</p>"; };
-      var head = r.pending
+      var head = coin
+        ? say("bad", T("Not a GNR payment:"), T("this proof is for a Krypton coin ({coin}), not for GNR.", { coin: coin }))
+        : r.pending
         ? say("warn", T("Payment pending."), T("The payment was sent and is waiting in the mempool, but it is not in a block yet. Check again after the next block (about a minute): only a confirmed payment is final."))
         : r.recipient_confirmed === false
         ? say("bad", T("Not a payment to that address."), T("The transaction exists, but it did not pay the address you entered."))
@@ -172,7 +175,7 @@
           ? say("ok", T("Valid payment proof."), T("The payment below went to the recipient shown."))
           : say("warn", T("Real payment, recipient not verified."), T("The amount below was paid on chain, but the recipient short address was written by the sender and nothing confirms it. Paste the recipient's full address above, or ask them to publish their short address, then check again."));
       out.innerHTML = head + kv([
-        [L.amount, "<b>" + gk.gnr(r.value) + " GNR</b>"],
+        [L.amount, coin ? e(T("{n} units of coin {coin}", { n: GKI18N.num(Number(r.value) || 0), coin: coin })) : "<b>" + gk.gnr(r.value) + " GNR</b>"],
         [e(T("Recipient")), '<span class="mono">' + gk.esc(r.recipient) + "</span>" + (r.recipient_confirmed === false ? ' <span class="bad">· ' + e(T("does not match")) + "</span>" : r.recipient_verified ? ' <span class="ok">· ' + e(T("verified")) + "</span>" : ' <span class="warn">· ' + e(T("unverified")) + "</span>")],
         [e(T("Memo")), gk.esc(r.memo) || "—"], [e(T("Transaction")), '<a class="mono" href="#/tx/' + txid + '">' + short(txid) + "</a>"],
         r.pending ? [L.block, '<span class="warn">' + e(T("pending · waiting in the mempool")) + "</span>"] : [L.block, '<a href="#/block/' + h + '">' + h + "</a> · " + e(Tn(Number(r.confirmations) || 0, "{n} confirmation", "{n} confirmations"))],
@@ -219,7 +222,7 @@
   window.exSearch = function (e) {
     e.preventDefault();
     var q = document.getElementById("q").value.trim().replace(/\s+/g, "");
-    if (/^[a-z]*pay1/.test(q)) { location.hash = "#/proof"; setTimeout(function () { var f = document.getElementById("pf"); if (f) f.value = q; }, 50); return false; }
+    if (gk.looksLikeProof(q)) { var pq = gk.proofIn(q) || q; location.hash = "#/proof"; setTimeout(function () { var f = document.getElementById("pf"); if (f) f.value = pq; }, 50); return false; }
     if (/^[a-z]*gnrs?1[a-z2-7]+$/.test(q)) { location.hash = "#/address/" + q; return false; }
     if (/^\d+$/.test(q)) location.hash = "#/block/" + q;
     else if (/^[0-9a-fA-F]{64}$/.test(q)) {

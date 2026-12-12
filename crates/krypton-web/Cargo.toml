@@ -1,0 +1,48 @@
+[package]
+name = "krypton-web"
+description = "Genoryn Krypton wallet engine for the browser extension (WebAssembly)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+krypton-core.workspace = true
+krypton-crypto.workspace = true
+krypton-pow.workspace = true
+krypton-light.workspace = true
+krypton-wallet-core = { path = "../krypton-wallet-core", default-features = false }
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+hex.workspace = true
+rand.workspace = true
+zeroize.workspace = true
+sha2.workspace = true
+futures.workspace = true
+url = "2"
+qrcode = { version = "0.14", default-features = false, features = ["svg"] }
+unicode-normalization = "0.1"
+# Wipes the key derivation's memory blocks when they are dropped (same derivation).
+argon2 = { workspace = true, features = ["zeroize"] }
+krypton-swap = { path = "../krypton-swap", optional = true, default-features = false }
+
+[features]
+default = ["exchange"]
+# The Exchange (board, Quick Swap, swaps, Bitcoin balance): src/exchange/.
+exchange = ["dep:krypton-swap"]
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "=0.2.130"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+getrandom = { version = "0.2", features = ["js"] }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+tokio = { workspace = true }
+reqwest = { workspace = true }
+krypton-light = { workspace = true, features = ["client"] }

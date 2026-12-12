@@ -36,6 +36,33 @@
       <ul><li><code>cargo build --release</code></li><li>Signed checksums for every release</li></ul>
       <a class="btn" href="https://github.com/genoryn/genoryn">Source code</a><a class="btn" href="https://github.com/genoryn/genoryn/releases">All releases</a></article>
   </div>
+  <!--EXT--><section class="glass ext-dl reveal" id="extension" aria-labelledby="ext-h">
+    <div class="ext-main">
+      <div class="plat-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 3.5a2 2 0 0 1 4 0V5h3a1 1 0 0 1 1 1v3h-1.5a2 2 0 0 0 0 4H18v4a1 1 0 0 1-1 1h-4v-1.5a2 2 0 0 0-4 0V18H6a1 1 0 0 1-1-1v-4h1.5a2 2 0 0 0 0-4H5V6a1 1 0 0 1 1-1h4Z"/></svg></div>
+      <h2 id="ext-h">Browser extension</h2>
+      <p class="muted">A Genoryn Krypton wallet in Chrome, Brave and Edge. It verifies the chain itself as the light wallet does, builds every proof in the browser, and keeps your keys in the browser on your computer.</p>
+      <ul class="ext-can">
+        <li>Create, restore and switch between several wallets</li>
+        <li>Send and receive privately, with history, contacts and payment proofs</li>
+        <li>Vaults, and the exchange: the offer board, Quick Swap and the Bitcoin balance</li>
+        <li>No mining, no node, no Tor, no Talks and no console: those stay in the desktop wallet</li>
+      </ul>
+      <a class="btn btn-primary" href="https://github.com/genoryn/genoryn/releases/download/v<!--VERSION-->/genoryn-extension-<!--VERSION-->.zip">Download the extension (.zip)</a>
+      <!--SUM:ext-->
+      <p class="ext-note"><b>For every feature, install the desktop wallet.</b> The Chrome Web Store listing comes later; until then the extension is installed from the release's zip, which is listed in the signed <code>SHA256SUMS</code> like every other file (<a href="#verify">verify it</a>).</p>
+    </div>
+    <div class="ext-steps">
+      <h3>Install it in Chrome, Brave or Edge</h3>
+      <ol>
+        <li><b>Check the zip</b> before you open it: its SHA-256 must be the one shown above, which comes from the signed <code>SHA256SUMS</code>. On Windows: <code>Get-FileHash .\genoryn-extension-<!--VERSION-->.zip -Algorithm SHA256</code>; on Linux: <code>sha256sum -c SHA256SUMS --ignore-missing</code> (<a href="#verify">more</a>).</li>
+        <li><b>Unzip</b> the file into a folder you keep. The browser loads the extension from that folder, so do not delete it.</li>
+        <li><b>Open the extensions page:</b> <code>chrome://extensions</code> in Chrome, <code>brave://extensions</code> in Brave, <code>edge://extensions</code> in Edge.</li>
+        <li><b>Turn on Developer mode</b>: the switch at the top right in Chrome and Brave, on the left in Edge.</li>
+        <li><b>Press Load unpacked</b> and choose the unzipped folder. Pin the extension from the puzzle-piece menu to keep it at hand.</li>
+      </ol>
+      <p class="ext-note">To update, download the new zip, replace the contents of the same folder with it and press the reload arrow on the extension's card. Removing the extension removes its wallets from the browser, so keep every wallet's 24 words on paper.</p>
+    </div>
+  </section><!--/EXT-->
   <div class="soon-head"><h2>Coming soon</h2><span class="muted">The same light wallet: verified sync, private sends, atomic swaps.</span></div>
   <div class="platforms" style="margin-bottom:34px">
     <article class="glass soon reveal tilt-card"><span class="pill">Coming soon</span>

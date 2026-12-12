@@ -1,0 +1,22 @@
+{
+ "_review": "machine",
+ "db080dc86a": "Artikel: Quantenresistente und private Kryptowährung, erklärt",
+ "c4fb501161": "Quantenresistentes, privates Geld, erklärt.",
+ "58551a1456": "Ausführliche Texte in einfachen Worten: was Quantencomputer für Kryptowährungen bedeuten, wie private Zahlungen funktionieren, wie man GNR ohne Börse bekommt und wie man es mint. Jede Zahl darin stammt aus den Spezifikationen und der Dokumentation von Genoryn Krypton, und keiner davon handelt vom Preis.",
+ "a2516987a9": "Was ein Quantencomputer heutigen Coins antun könnte, was eine Kryptowährung quantenresistent macht und wie Genoryn Krypton Coins und Privatsphäre mit Hashes und Post-Quanten-Standards des NIST schützt.",
+ "fd57f52465": "7 Min. Lesezeit",
+ "895258e706": "Post-Quanten-Kryptografie vs. heutige Kryptografie: was bricht und was nicht",
+ "9bc667015d": "Algorithmus für Algorithmus: welche Kryptografie ein Quantencomputer bricht (RSA, elliptische Kurven), welche er nur schwächt (Hashes, symmetrische Schlüssel) und welche gebaut ist, ihm zu widerstehen (ML-KEM, ML-DSA, SLH-DSA, STARKs).",
+ "b8a5508af9": "6 Min. Lesezeit",
+ "6c3acabecb": "Private Kryptowährung erklärt: abgeschirmte Zahlungen, zk-STARKs, was verborgen ist und was nicht",
+ "502ba8e8f9": "Wie abgeschirmte Zahlungen funktionieren, was ein zk-STARK beweist, ohne etwas zu zeigen, was in Genoryn Krypton verborgen bleibt, was mit Absicht öffentlich ist und was keine Software verbergen kann.",
+ "8e64a651ab": "GNR ohne Börse kaufen: Atomic Swaps mit Bitcoin",
+ "ee591ece9b": "Kauf Genoryn Krypton (GNR) mit Bitcoin aus deiner eigenen Wallet: wie ein Atomic Swap Schritt für Schritt funktioniert, warum die GNR des Verkäufers zuerst gesperrt werden, wie lange es dauert und was passiert, wenn jemand aufhört.",
+ "de4c67d379": "Einen post-quanten Coin auf CPUs und GPUs minen",
+ "b3d3742067": "Wie KryptoHash funktioniert, warum Grafikkarten schneller sind als Prozessoren, gemessene Hashraten, wie jeder Miner ohne Pool nach seinem Anteil an der Arbeit bezahlt wird und wie du anfängst.",
+ "6bce982b05": "Tiefer einsteigen",
+ "8495690f9b": "Wo die Details stehen",
+ "2a7882d090": "Die <0>Dokumentation</0> deckt alles von der Wallet bis zur API ab, die <1>Spezifikationen</1> definieren jede Regel, und die <2>FAQ</2> beantworten die häufigsten Fragen. Die Kurzfassung der Quantenfrage findest du unter <3>Quantensicherheit</3>.",
+ "43cfbf9252": "Ausführliche Leitfäden in einfachen Worten: quantenresistente Kryptowährung, Post-Quanten-Kryptografie, private Zahlungen mit zk-STARKs, GNR ohne Börse kaufen und Mining auf CPUs und GPUs.",
+ "0f27d5533a": "Artikel: quantenresistente und private Kryptowährung, erklärt"
+}

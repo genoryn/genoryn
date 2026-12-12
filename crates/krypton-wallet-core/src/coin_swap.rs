@@ -203,6 +203,7 @@ impl Wallet {
         for n in self.state.notes.iter_mut() {
             if s.notes.iter().any(|c| c.cm == n.cm) {
                 n.pending_spend = Some(id.clone());
+                n.pending_expiry = Some(half.expiry);
             }
         }
         let mut e = self.entry(
@@ -272,22 +273,15 @@ impl Wallet {
             .and_then(|a| a.fee_action.as_mut())
             .expect("fee action")
             .proof = proof;
-        let txid = src.submit(&tx)?;
-        let open = self.open_halves.remove(i);
-        let id = hex::encode(txid);
-        for n in self.state.notes.iter_mut() {
-            if open.notes.iter().any(|c| c.cm == n.cm) {
-                n.pending_spend = Some(id.clone());
-            }
-        }
         let fee = open.half.action.fee;
         let mut e = self.entry(-((terms.gnr + fee) as i128), "swap", None, None);
-        e.txid = id;
+        e.txid = hex::encode(tx.txid());
         e.fee = fee;
         e.change_cm = Some(hex::encode(open.half.action.outputs[1].cm));
         e.expiry = Some(tx.expiry_height);
-        self.state.history.push(e);
-        self.save()?;
+        let spent: Vec<Hash32> = open.notes.iter().map(|n| n.cm).collect();
+        let txid = self.submit_kept(src, &tx, &spent, vec![e])?;
+        let open = self.open_halves.remove(i);
         Ok(SwapReceipt {
             txid,
             terms,

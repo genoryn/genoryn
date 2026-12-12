@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Private Cryptocurrency Explained: Shielded Payments, zk-STARKs</title>
+<meta name="description" content="How shielded payments work, what a zk-STARK proves without showing anything, what stays hidden in Genoryn Krypton, what is public on purpose, and what no software can hide.">
+<!--SEO:art-private-->
+<link rel="icon" href="/assets/genoryn-mark-dark.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<!--FX_HEAD-->
+<link rel="stylesheet" href="/assets/tokens.css">
+<link rel="stylesheet" href="/assets/fx.css">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body data-page="art-private">
+<!--NAV-->
+<main id="top" class="wrap">
+  <div class="page-head">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span aria-hidden="true">/</span> <a href="/articles">Articles</a> <span aria-hidden="true">/</span> <span>Private cryptocurrency explained</span></nav>
+    <span class="eyebrow">Article · <time datetime="2026-12-12">12 December 2026</time></span>
+    <h1 class="h2 glow">Private cryptocurrency explained: shielded payments, zk-STARKs, what is hidden and what is not</h1>
+    <p class="lead">On most blockchains, anyone can read who paid whom and how much, forever. A <b>private cryptocurrency</b> lets the network check that every payment follows the rules without showing what the payment was. This article explains how that works in <b>Genoryn Krypton</b>, where every transfer is shielded, and is just as clear about what stays visible.</p>
+  </div>
+
+  <article class="prose docs-body about-body art-body">
+    <section id="transparent">
+      <h2>The problem with a transparent ledger</h2>
+      <p>Bitcoin is often called anonymous, but its ledger is public. Every transaction shows the addresses it spends from, the addresses it pays and the amounts. Addresses are pseudonyms, not secrets: once one of them is linked to a person, through an exchange, a shop or a post with an address in it, everything that flows through it can be followed in both directions. Companies do exactly this for a living.</p>
+      <p>For money, that is unusual. A bank statement is not published for the world to read. A salary paid in a transparent currency tells the employer's other staff what everyone earns; a shop's receipts tell its competitors its turnover; a donation tells everyone who supported whom. Privacy is not about hiding wrongdoing. It is how ordinary money has always worked.</p>
+    </section>
+
+    <section id="approaches">
+      <h2>Ways to make payments private</h2>
+      <p>Several designs exist. Some mix many payments together; some, like Monero, hide the real spender among decoys; some, like Zcash, offer a shielded pool next to a transparent one. Genoryn Krypton takes the strictest option: <b>every transfer is shielded, and there is no transparent mode</b>. That matters because privacy is a crowd. If only a few payments are private, those few stand out. When every payment looks the same, each one hides among all the others, and the crowd is the whole network.</p>
+    </section>
+
+    <section id="notes">
+      <h2>Notes, commitments and nullifiers</h2>
+      <p>Genoryn Krypton does not keep balances. Coins exist as <b>notes</b>. A note is three things: who owns it, how much it is worth, and a random number. The chain never stores a note itself. It stores a <b>commitment</b> to it, a hash that is impossible to reverse but binds the note's contents, in a Merkle tree of depth 40 that every node keeps.</p>
+      <p>To spend a note, the owner publishes its <b>nullifier</b>: a hash of a secret key that only the owner has and of the note's position in the tree. Every note has exactly one nullifier, so nodes refuse a second spend of the same note simply by remembering nullifiers. And because the nullifier is computed with the owner's secret key, nobody else can tell which commitment it belongs to. The chain learns that some note was spent, never which one.</p>
+      <p>A transaction therefore shows two nullifiers (the notes spent), two new commitments (the notes created, one usually change for the sender), a fee, and a proof that ties them together.</p>
+    </section>
+
+    <section id="stark">
+      <h2>What the zk-STARK proves</h2>
+      <p>If the chain cannot see the notes, how does it know that a payment is honest? The answer is a <b>zero-knowledge proof</b>: a short piece of data that convinces anyone that a statement is true without revealing why. Genoryn Krypton uses a <b>zk-STARK</b> (a scalable, transparent argument of knowledge), which rests on hash functions only and needs no trusted setup.</p>
+      <p>Each transfer's proof shows, without revealing any of the hidden values:</p>
+      <ul>
+        <li>that each spent note really is in the note tree with the published root;</li>
+        <li>that each published nullifier was computed correctly for that note, with the owner's secret key;</li>
+        <li>that the spender knows that secret key, which is what authorizes the spend;</li>
+        <li>that the new commitments contain exactly the values claimed, each below 2<sup>60</sup>, and that what goes in equals what comes out plus the fee, so no value is created;</li>
+        <li>and that the proof belongs to this exact transaction: the hash of the whole transaction is part of what is proven, which replaces a signature.</li>
+      </ul>
+      <p>The proof is about 92 KB. A wallet builds it in about half a second on a desktop processor, and a node checks it in about 2 milliseconds. Because it rests on hashes, it is also resistant to quantum computers; see <a href="/articles/quantum-resistant-cryptocurrency">What is a quantum-resistant cryptocurrency?</a></p>
+      <p>Proving that something is true is not the same as proving it without leaking anything. The library Genoryn Krypton uses, Winterfell, has no zero-knowledge mode of its own, so the prover masks its data with random values, a standard technique. The specification says plainly that this masking has not yet had a formal review and should be audited.</p>
+    </section>
+
+    <section id="receive">
+      <h2>How the recipient finds the payment</h2>
+      <p>If nobody can see who was paid, how does the recipient know? Each new note comes with its contents encrypted for the recipient: the value, the random number and an optional memo of up to 128 bytes. The encryption combines X25519 with ML-KEM-1024, NIST's post-quantum standard, so recorded payments stay unreadable even to a future quantum computer.</p>
+      <p>A wallet downloads new blocks and tries to decrypt every new note with its own key, on your computer. What it can open is yours. A node that serves the wallet never learns which notes those were. To spend a note later, the wallet needs its path in the tree; it asks for a whole part of the tree, 4,096 notes at a time, and finds the path itself, so the node learns only which part was asked for.</p>
+    </section>
+
+    <section id="table">
+      <h2>What is hidden, and what is visible</h2>
+      <div class="table-wrap"><table class="data">
+        <thead><tr><th>Anyone can see</th><th>Nobody can see</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Visible">That a transfer happened, its size, its fee and when</td><td data-label="Hidden">Who sent it and who received it</td></tr>
+          <tr><td data-label="Visible">Commitments and nullifiers, which look like random numbers</td><td data-label="Hidden">The amount and the memo</td></tr>
+          <tr><td data-label="Visible">Which miner found which share, and what each miner is paid</td><td data-label="Hidden">Where mined coins go afterwards</td></tr>
+          <tr><td data-label="Visible">That GNR was locked for a swap, its hash lock, and the secret once claimed</td><td data-label="Hidden">The amount swapped and the addresses of both sides</td></tr>
+        </tbody>
+      </table></div>
+      <p>No one can compute a balance except a wallet that holds the keys.</p>
+    </section>
+
+    <section id="public">
+      <h2>What is public on purpose</h2>
+      <ul>
+        <li><b>Mining income.</b> Shares and payouts are public per miner, as block rewards are on every chain. That is what lets every node check that rewards are paid fairly. Spending mined coins later is as private as any other spend; mine to a wallet of its own if you do not want your mining linked to the address you give to others.</li>
+        <li><b>The bitcoin side of a swap.</b> An atomic swap with bitcoin pays an ordinary Bitcoin transaction, as public as any other. On the offer board, each offer carries a one-time key, never your address, and the board cannot read the messages two wallets pass through it.</li>
+        <li><b>A published short address.</b> Publishing the short form of your address lets nodes resolve it to the full one. It shows that the address exists, nothing about what it received.</li>
+      </ul>
+    </section>
+
+    <section id="network">
+      <h2>Privacy on the network</h2>
+      <p>The chain is only half of privacy; the other half is who sees you use it. Genoryn Krypton's links between nodes are encrypted with X25519 and ML-KEM-768. Your own transactions are first handed to one random peer and announced to everyone only 20 seconds later, so the first node to announce one is not the one it came from. Wallets download the whole list of waiting transactions, so nodes cannot tell which pending payment is whose.</p>
+      <p>Your <b>internet address</b> is not on the chain, but the servers a light wallet talks to see it, as any website sees its visitors. The wallet can send its own connections through Tor, so those servers see Tor's address instead of yours. A full node has no such setting: its peers see the address of the computer it runs on. If that matters to you, use the light wallet over Tor.</p>
+    </section>
+
+    <section id="proofs">
+      <h2>Proving a payment without opening your wallet</h2>
+      <p>Privacy by default would be a problem if you could never prove that you paid. So the wallet makes a <b>payment proof</b> for any payment you sent: a text that begins with <code>gnrpay1</code>. Whoever you give it to can check it in their wallet, on the <a href="/explorer">explorer</a> or on the <a href="/">home page</a>, and sees that one payment's amount, memo, recipient, block and confirmations, checked against the chain. The proof discloses the one-time key of that single output and the recipient's owner tag and short address, which stay the same for every payment to that address. It does not disclose your balance, your other payments or your keys. A 128-bit checksum rejects altered proofs. Only you decide whether a proof exists and who gets it.</p>
+    </section>
+
+    <section id="limits">
+      <h2>What no software can hide</h2>
+      <ul>
+        <li>What you tell other people: an address posted next to your name is linked to your name.</li>
+        <li>What happens outside the chain: an exchange, a shop or a buyer knows what they traded with you.</li>
+        <li>A computer someone else controls. Keep your recovery phrase on paper, offline.</li>
+        <li>Timing: someone who watches both you and the chain closely may guess that a transfer at that moment was yours.</li>
+      </ul>
+      <p>The full model, with what an observer of the chain and a hostile node can and cannot do, is in the <a href="/docs#privacy">documentation</a> and on the <a href="/privacy">Privacy</a> page.</p>
+    </section>
+
+    <section id="faq">
+      <h2>Frequently asked questions</h2>
+      <div class="faq">
+<!--FAQ:art-private-->
+      </div>
+      <p class="art-next">Read next: <a href="/articles/buy-gnr-without-an-exchange">How to buy GNR without an exchange</a> · <a href="/articles/quantum-resistant-cryptocurrency">What is a quantum-resistant cryptocurrency?</a> · <a href="/articles">All articles</a></p>
+    </section>
+  </article>
+</main>
+<!--FOOTER-->
+<script src="/assets/fx.js" data-base="/assets/" defer></script>
+<script src="/site.js" defer></script>
+</body>
+</html>

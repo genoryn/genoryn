@@ -23,5 +23,5 @@ cross-checked in tests.
 
 | Device | Measured |
 |---|---|
-| RTX 5090, CUDA | 74.2 MH/s, dataset built in 0.11 s |
+| RTX 5090, CUDA | 125 MH/s with 1.0.69 (8 threads per hash; 124–126 MH/s over five one-minute runs on the mainnet dataset of epoch 3), dataset built in 0.11 s |
 | Core Ultra 9 285K, 24 threads | 1.37 MH/s, dataset built in 4.2 s |

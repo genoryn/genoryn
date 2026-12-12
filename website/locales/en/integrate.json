@@ -62,7 +62,7 @@
  "999c064cf5": "All logo files (ZIP)",
  "11c53babb5": "Listing GNR",
  "f651e72759": "<0>No exchange lists GNR yet.</0> GNR is mined, or exchanged with bitcoin wallet to wallet on the <1>exchange</1>, whose market price comes from completed atomic swaps.",
- "d16861565d": "<0>Anyone may integrate it.</0> There is no listing fee, no agreement to sign and nobody to ask. Whoever offers to \"arrange a listing\" for money does not speak for the project.",
+ "b004d8dcc9": "<0>Anyone may integrate it.</0> There is no listing fee, no agreement to sign and nobody to ask. Whoever offers to \"arrange a listing\" for money does not speak for the project. <1>Can GNR be listed on exchanges?</1> answers it for every exchange, with the Exchange SDK.",
  "e7658f9976": "<0>One chain, one GNR.</0> Real GNR has <1/> or <2/> addresses and comes from the <3>official download page</3>. Tokens named Genoryn or GNR on other chains are not GNR: <4>GNR exists only on its own chain</4>.",
  "aa8d4157aa": "<0>Questions</0> go to <1>Get help</1>; problems in the software to the <2>issue tracker</2>.",
  "76c283b4f8": "How to integrate Genoryn Krypton (GNR): the coin's facts, running a node, accepting deposits with payment proofs, confirmations, withdrawals, the node API and the official logo files.",

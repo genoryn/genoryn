@@ -1,0 +1,22 @@
+{
+ "_review": "machine",
+ "db080dc86a": "Makaleler: Kuantuma Dayanıklı ve Gizli Kripto Para, Açıklandı",
+ "c4fb501161": "Kuantuma dayanıklı, gizli para, açıklandı.",
+ "58551a1456": "Sade bir dille uzun yazılar: kuantum bilgisayarların kripto paralar için ne anlama geldiği, gizli ödemelerin nasıl çalıştığı, borsa olmadan GNR'nin nasıl edinileceği ve madenciliğinin nasıl yapılacağı. İçlerindeki her rakam Genoryn Krypton'un spesifikasyonlarından ve belgelerinden gelir ve hiçbiri fiyatla ilgili değildir.",
+ "a2516987a9": "Bir kuantum bilgisayarın bugünün coinlerine ne yapabileceği, bir kripto parayı neyin kuantuma dayanıklı yaptığı ve Genoryn Krypton'un coinleri ve gizliliği hash'ler ve NIST post-kuantum standartlarıyla nasıl koruduğu.",
+ "fd57f52465": "7 dk okuma",
+ "895258e706": "Post-kuantum kriptografi ve bugünün kriptografisi: ne kırılır, ne kırılmaz",
+ "9bc667015d": "Algoritma algoritma: bir kuantum bilgisayar hangi kriptografiyi kırar (RSA, eliptik eğriler), hangisini yalnızca zayıflatır (hash'ler, simetrik anahtarlar) ve hangisi ona dayanmak için tasarlanmıştır (ML-KEM, ML-DSA, SLH-DSA, STARK'lar).",
+ "b8a5508af9": "6 dk okuma",
+ "6c3acabecb": "Gizli kripto para açıklandı: korumalı ödemeler, zk-STARK'lar, ne gizli ve ne değil",
+ "502ba8e8f9": "Korumalı ödemeler nasıl çalışır, bir zk-STARK hiçbir şey göstermeden neyi kanıtlar, Genoryn Krypton'da ne gizli kalır, ne bilerek herkese açıktır ve hiçbir yazılım neyi gizleyemez.",
+ "8e64a651ab": "Borsa olmadan GNR nasıl alınır: bitcoin ile atomik takaslar",
+ "ee591ece9b": "Kendi cüzdanınızdan bitcoin ile Genoryn Krypton (GNR) alın: bir atomik takas adım adım nasıl çalışır, satıcının GNR'si neden önce kilitlenir, ne kadar sürer ve biri durursa ne olur.",
+ "de4c67d379": "CPU ve GPU'larda post-kuantum bir coin madenciliği",
+ "b3d3742067": "KryptoHash nasıl çalışır, ekran kartları neden işlemcilerden daha hızlıdır, ölçülen hashrate'ler, her madenciye havuz olmadan işteki payına göre nasıl ödeme yapılır ve nasıl başlanır.",
+ "6bce982b05": "Daha derine inin",
+ "8495690f9b": "Ayrıntılar nerede",
+ "2a7882d090": "<0>Belgeler</0> cüzdandan API'ye kadar her şeyi kapsar, <1>spesifikasyonlar</1> her kuralı tanımlar ve <2>SSS</2> en çok sorulan soruları yanıtlar. Kuantum sorusunun kısa versiyonu için <3>Kuantum güvenliği</3> sayfasına bakın.",
+ "43cfbf9252": "Sade bir dille uzun kılavuzlar: kuantuma dayanıklı kripto para, post-kuantum kriptografi, zk-STARK'larla gizli ödemeler, borsa olmadan GNR almak ve CPU ile GPU'larda madencilik.",
+ "0f27d5533a": "Makaleler: kuantuma dayanıklı ve gizli kripto para, açıklandı"
+}

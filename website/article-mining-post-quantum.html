@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mining a Post-Quantum Coin on CPUs and GPUs: KryptoHash</title>
+<meta name="description" content="How KryptoHash works, why graphics cards are faster than processors, measured hashrates, how every miner is paid by its share of the work without a pool, and how to start.">
+<!--SEO:art-mining-->
+<link rel="icon" href="/assets/genoryn-mark-dark.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<!--FX_HEAD-->
+<link rel="stylesheet" href="/assets/tokens.css">
+<link rel="stylesheet" href="/assets/fx.css">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body data-page="art-mining">
+<!--NAV-->
+<main id="top" class="wrap">
+  <div class="page-head">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span aria-hidden="true">/</span> <a href="/articles">Articles</a> <span aria-hidden="true">/</span> <span>Mining a post-quantum coin</span></nav>
+    <span class="eyebrow">Article · <time datetime="2026-12-12">12 December 2026</time></span>
+    <h1 class="h2 glow">Mining a post-quantum coin on CPUs and GPUs</h1>
+    <p class="lead"><b>Genoryn Krypton (GNR)</b> is mined with proof of work, like Bitcoin, but on ordinary graphics cards and processors, and every miner is paid by its share of the work without joining a pool. This article explains the mining algorithm, why proof of work is not the part a quantum computer threatens, what hardware does, how rewards are paid and how to start.</p>
+  </div>
+
+  <article class="prose docs-body about-body art-body">
+    <section id="quantum">
+      <h2>Why proof of work survives quantum computers</h2>
+      <p>Proof of work is a race to find a hash below a target. It uses no keys and no signatures, so Shor's algorithm, which breaks elliptic curves, has nothing to attack. Against hash functions only Grover's algorithm applies, and it gives at most a quadratic speed-up. Even if quantum hardware ever mined faster, the network would do what it does for every new generation of chips: raise the difficulty. Genoryn Krypton's difficulty is recalculated every block (LWMA over the last 90 solve times) to keep a block about every 60 seconds.</p>
+      <p>What a quantum computer does threaten is ownership and privacy, and those are protected in Genoryn Krypton by hash-based zk-STARKs and post-quantum encryption instead of elliptic curves. Mining a post-quantum coin means mining a coin whose rewards stay yours afterwards. The background is in <a href="/articles/quantum-resistant-cryptocurrency">What is a quantum-resistant cryptocurrency?</a></p>
+    </section>
+
+    <section id="kryptohash">
+      <h2>How KryptoHash works</h2>
+      <p>Genoryn Krypton mines with <b>KryptoHash v1</b>, a memory-hard hash built on BLAKE3. Its design goal is simple: the speed of mining should depend on memory bandwidth, which every graphics card and processor has, rather than on logic that a specialised chip could do much faster.</p>
+      <ul>
+        <li><b>A large dataset.</b> Every miner builds a dataset in memory: 2 GiB at launch, growing by 4 MiB every epoch of 16,384 blocks (about 11 days), up to 12 GiB. An RTX 5090 builds it in about 0.11 seconds, a 24-thread processor in about 4 seconds.</li>
+        <li><b>Random reads.</b> Each hash reads 64 random 128-byte pairs from that dataset, chosen by the data itself, so the next read cannot be known before the last one is done. Speed follows how fast memory can answer.</li>
+        <li><b>Cheap to verify.</b> Checking a block's proof of work needs only a 16 MiB cache and takes about 1 millisecond, so even light wallets check the proof of work of every block they read.</li>
+      </ul>
+      <p>The CUDA and OpenCL versions share one C core, the processor version is written in Rust, and all three are cross-checked in tests; every solution a graphics card finds is verified again on the processor before it is sent. The full definition is in the <a href="https://github.com/genoryn/genoryn/blob/main/docs/spec/kryptohash.md" rel="noopener">KryptoHash specification</a>.</p>
+    </section>
+
+    <section id="hardware">
+      <h2>GPUs and CPUs: measured hashrates</h2>
+      <p>A desktop graphics card moves hundreds of gigabytes a second to and from its memory; a processor moves tens. That is why a graphics card is many times faster per device (an RTX 5090 about 90 times a 24-thread processor):</p>
+      <div class="table-wrap"><table class="data">
+        <thead><tr><th>Device</th><th class="num">Hashrate</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Device">NVIDIA RTX 5090 (CUDA, measured with 1.0.69)</td><td data-label="Hashrate" class="num">125 MH/s (124–126)</td></tr>
+          <tr><td data-label="Device">NVIDIA RTX 4070 SUPER (CUDA, community report, 1.0.68)</td><td data-label="Hashrate" class="num">about 18.5 MH/s</td></tr>
+          <tr><td data-label="Device">Intel Core Ultra 9 285K, 24 threads</td><td data-label="Hashrate" class="num">1.37 MH/s</td></tr>
+          <tr><td data-label="Device">16-thread desktop processor (community report)</td><td data-label="Hashrate" class="num">about 1.35 MH/s</td></tr>
+          <tr><td data-label="Device">AMD integrated graphics gfx1036 (OpenCL)</td><td data-label="Hashrate" class="num">about 0.84 MH/s</td></tr>
+        </tbody>
+      </table></div>
+      <p>NVIDIA cards mine with CUDA, AMD and Intel cards with OpenCL, and every processor with plain threads. From release 1.0.69 the miner picks its CUDA kernel by the card's compute capability: GTX 10 cards and other Pascal and Volta cards (compute capability 6.0 up to, but not including, 7.5) get a kernel of their own, and cards of 7.5 and newer keep the one they use today. GTX 10 support is new in 1.0.69 and not yet tested on a real GTX 10 card; older NVIDIA cards can mine with OpenCL. The CUDA kernel of 1.0.69 also reads memory with 8 threads per hash, each 128-byte piece of the dataset in one access, which made an RTX 5090 about 2.1 times as fast as with the previous kernel in the same test. <code>krypton-miner --list-devices</code> tests every card and says whether it is usable, and why not if it is not.</p>
+      <p><b>Processors still matter.</b> Every hash counts the same, whoever computes it. Processors are useful on servers and spare machines, and the miner can cap how much of the processor it uses (<code>--max-cpu 50</code>, or a CPU limit in the wallet), so a computer stays usable while it mines.</p>
+    </section>
+
+    <section id="shares">
+      <h2>Paid by your share of the work, without a pool</h2>
+      <p>On most proof-of-work chains, a block's whole reward goes to whoever finds it. A small miner might wait months for a block, so almost everyone joins a pool, which collects the rewards and pays its members after a fee. Genoryn Krypton builds the pool into the rules instead.</p>
+      <p>Every hash is checked against a <b>share target</b> 32 times easier than the block target, so the network finds about 32 shares per block. Each block adds its 5 GNR and its fees to a <b>reward pool held by consensus</b>, and every share earns its miner an equal slice of it, whoever finds the block. With 1 % of the hashrate you earn about 1 % of the rewards.</p>
+      <div class="table-wrap"><table class="data">
+        <thead><tr><th>Your share of the network hashrate</th><th class="num">Shares per hour</th><th class="num">Expected GNR per day</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Share">10 %</td><td data-label="Shares per hour" class="num">≈ 192</td><td data-label="GNR per day" class="num">≈ 720</td></tr>
+          <tr><td data-label="Share">1 %</td><td data-label="Shares per hour" class="num">≈ 19</td><td data-label="GNR per day" class="num">≈ 72</td></tr>
+          <tr><td data-label="Share">0.1 %</td><td data-label="Shares per hour" class="num">≈ 2</td><td data-label="GNR per day" class="num">≈ 7.2</td></tr>
+        </tbody>
+      </table></div>
+      <ul>
+        <li><b>Payouts</b> arrive as one note per miner every 360 blocks, about every six hours, and can be spent 100 blocks later. Payout notes are built by consensus from public data, so light wallets can verify them.</li>
+        <li><b>Censorship gains nothing.</b> A share's credit never depends on which other shares a block includes, and a share left out of one block is credited by a later one, any of the next 32.</li>
+        <li><b>No operator, no fee.</b> Nobody stands between miners and their coins, and nobody can change who gets paid.</li>
+      </ul>
+      <p>Shares count only once they reach the network, so keep the miner online. The rules are in the <a href="https://github.com/genoryn/genoryn/blob/main/docs/spec/rewards.md" rel="noopener">rewards specification</a>.</p>
+    </section>
+
+    <section id="start">
+      <h2>How to start</h2>
+      <ol>
+        <li><b>Install the wallet</b> for Windows or Linux from the <a href="/download">download page</a>, create a wallet and write down its 24 words with their numbers.</li>
+        <li><b>Open the Mining tab</b> and choose Automatic, NVIDIA (CUDA), AMD / Intel (OpenCL) or CPU, with a CPU limit if you want one.</li>
+        <li><b>Press Start mining.</b> There is no account, no pool and no configuration file. The tab shows your hashrate, your share of the network, the GNR per day it implies and the rewards accruing to you.</li>
+      </ol>
+      <p>Since release 1.0.67, every graphics card of one miner works at the same time, the wallet shows each card's hashrate, temperature and power, and pauses a card that reaches a temperature limit (85 °C unless you choose another or none). It also works out what the electricity costs against what the mining earns, and has a full-screen mining mode that shows no balance and no address.</p>
+      <p>On the command line, the same miner runs against your own node or genoryn.io:</p>
+<pre class="code">krypton-miner --list-devices
+krypton-miner --node http://127.0.0.1:30334 --address-file my-address.txt --backend auto
+krypton-miner --node http://127.0.0.1:30334 --address-file my-address.txt --backend cpu --max-cpu 50</pre>
+      <p>Rigs on Hive OS use the custom miner package that ships with every release; it checks the miner's SHA-256 before every start. See the <a href="https://github.com/genoryn/genoryn/blob/main/docs/hiveos/README.md" rel="noopener">Hive OS guide</a>.</p>
+    </section>
+
+    <section id="supply">
+      <h2>What is being mined</h2>
+      <p>Genoryn Krypton follows Bitcoin's monetary design. Each block issues 5 GNR into the reward pool, 7,200 GNR a day in the first era, and the reward halves every 2,100,000 blocks, about every four years. There will never be more than 21,000,000 GNR, and every node rejects a block that would exceed that. There was no premine and there is no developer fee: the genesis block issues nothing, and it commits to the hash of Bitcoin block 974,438, the newest Bitcoin block at launch, so no GNR could be mined before it, not even by its author.</p>
+    </section>
+
+    <section id="privacy">
+      <h2>Is mining private?</h2>
+      <p>Not entirely, and on purpose. Shares and payouts are public per miner, as block rewards are on every chain, because that is what lets every node check that rewards are paid fairly. Spending mined coins later is as private as any other payment. If you do not want your mining linked to the address you give to others, mine to a wallet of its own. More in <a href="/articles/private-cryptocurrency-explained">Private cryptocurrency explained</a>.</p>
+    </section>
+
+    <section id="honest">
+      <h2>Honest expectations</h2>
+      <p>The more machines mine, the smaller each one's share of the same 5 GNR per block, and every halving cuts the reward in half. The <a href="/mining#calc">mining calculator</a> shows what a given number of graphics cards would mine at the network's live hashrate, and its price models are "what if" figures, not forecasts. Mining or holding GNR is not a promise of value; the real price is only what people pay each other.</p>
+    </section>
+
+    <section id="faq">
+      <h2>Frequently asked questions</h2>
+      <div class="faq">
+<!--FAQ:art-mining-->
+      </div>
+      <p class="art-next">Read next: <a href="/mining">The mining guide and calculator</a> · <a href="/articles/buy-gnr-without-an-exchange">How to buy GNR without an exchange</a> · <a href="/articles">All articles</a></p>
+    </section>
+  </article>
+</main>
+<!--FOOTER-->
+<script src="/assets/fx.js" data-base="/assets/" defer></script>
+<script src="/site.js" defer></script>
+</body>
+</html>

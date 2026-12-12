@@ -1,0 +1,22 @@
+{
+ "_review": "machine",
+ "db080dc86a": "Artigos: criptomoeda privada e resistente à computação quântica, explicada",
+ "c4fb501161": "Dinheiro privado e resistente à computação quântica, explicado.",
+ "58551a1456": "Leituras longas em palavras simples: o que os computadores quânticos significam para as criptomoedas, como funcionam os pagamentos privados, como obter GNR sem uma corretora e como minerá-lo. Todo número nelas vem das especificações e da documentação do Genoryn Krypton, e nenhuma delas fala de preço.",
+ "a2516987a9": "O que um computador quântico poderia fazer com as moedas de hoje, o que torna uma criptomoeda resistente à computação quântica e como o Genoryn Krypton protege as moedas e a privacidade com hashes e padrões pós-quânticos do NIST.",
+ "fd57f52465": "7 min de leitura",
+ "895258e706": "Criptografia pós-quântica vs. a criptografia de hoje: o que se quebra e o que não",
+ "9bc667015d": "Algoritmo por algoritmo: qual criptografia um computador quântico quebra (RSA, curvas elípticas), qual ele só enfraquece (hashes, chaves simétricas) e qual é feita para resistir a ele (ML-KEM, ML-DSA, SLH-DSA, STARKs).",
+ "b8a5508af9": "6 min de leitura",
+ "6c3acabecb": "Criptomoeda privada explicada: pagamentos protegidos, zk-STARKs, o que fica oculto e o que não",
+ "502ba8e8f9": "Como funcionam os pagamentos protegidos, o que um zk-STARK prova sem mostrar nada, o que fica oculto no Genoryn Krypton, o que é público de propósito e o que nenhum software consegue esconder.",
+ "8e64a651ab": "Como comprar GNR sem uma corretora: trocas atômicas com bitcoin",
+ "ee591ece9b": "Compre Genoryn Krypton (GNR) com bitcoin a partir da sua própria carteira: como funciona uma troca atômica passo a passo, por que os GNR do vendedor são bloqueados primeiro, quanto tempo leva e o que acontece se alguém parar.",
+ "de4c67d379": "Minerar uma moeda pós-quântica em CPUs e GPUs",
+ "b3d3742067": "Como o KryptoHash funciona, por que as placas de vídeo são mais rápidas que os processadores, hashrates medidos, como cada minerador é pago pela sua parte do trabalho sem pool e como começar.",
+ "6bce982b05": "Para ir mais fundo",
+ "8495690f9b": "Onde estão os detalhes",
+ "2a7882d090": "A <0>documentação</0> cobre tudo, da carteira à API, as <1>especificações</1> definem cada regra, e o <2>FAQ</2> responde às perguntas mais feitas. Para a versão curta da questão quântica, veja <3>Segurança quântica</3>.",
+ "43cfbf9252": "Guias longos em palavras simples: criptomoeda resistente à computação quântica, criptografia pós-quântica, pagamentos privados com zk-STARKs, comprar GNR sem uma corretora e minerar em CPUs e GPUs.",
+ "0f27d5533a": "Artigos: criptomoeda privada e resistente à computação quântica, explicada"
+}

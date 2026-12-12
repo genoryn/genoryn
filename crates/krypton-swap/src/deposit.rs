@@ -37,6 +37,10 @@ pub const MAX_COINS: usize = 50;
 /// that it keeps bitcoin at for Quick Swaps. Buying pays from it, selling is paid to it,
 /// and a Quick Swap buy offer is funded from it. Outside the numbers of offer deposits.
 pub const BALANCE: u32 = 0xB000_0000;
+/// The browser extension's deposit addresses for buy offers start here, far from the
+/// desktop's (lanes counted from 0) and from the balance numbers. A desktop wallet restored
+/// from the same 24 words finds them here.
+pub const EXT_DEPOSITS: u32 = 0x9000_0000;
 /// The most payments one transaction from a deposit makes.
 pub const MAX_PAYMENTS: usize = 8;
 

@@ -47,7 +47,7 @@ impl ChainSource for Local<'_> {
     fn submit(&self, tx: &GnrTx) -> Result<Hash32> {
         self.chain
             .check_mempool_tx(tx)
-            .map_err(|e| anyhow::anyhow!("{e}"))?;
+            .map_err(|e| krypton_light::Refused(e.to_string()))?;
         self.pool.borrow_mut().push(tx.clone());
         Ok(tx.txid())
     }

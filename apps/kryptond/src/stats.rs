@@ -10,8 +10,8 @@ use serde_json::{Value, json};
 use std::collections::HashSet;
 
 const MAX_POINTS: usize = 240;
-/// Hashrate of one RTX 5090 on KryptoHash, for the "GPU equivalents" estimate.
-pub const REFERENCE_GPU_HS: f64 = 74e6;
+/// Hashrate of one RTX 5090 on KryptoHash with the 1.0.69 miner, for the "GPU equivalents" estimate.
+pub const REFERENCE_GPU_HS: f64 = 125e6;
 /// Payout owners seen in shares over this many blocks count as active miners.
 pub const ACTIVE_WINDOW: u64 = 360;
 /// A day of blocks.
@@ -156,7 +156,7 @@ impl Stats {
             // Addresses come and go: over a day there are more than in any six hours.
             "miners_24h": self.active_miners(DAY_WINDOW),
             "gpu_equivalents": (hr / REFERENCE_GPU_HS).max(0.0),
-            "reference_gpu": "RTX 5090 ≈ 74 MH/s",
+            "reference_gpu": "RTX 5090 ≈ 125 MH/s",
             "hashrate": hr,
             "issued": issued_through(height),
             "remaining": MAX_SUPPLY - issued_through(height),

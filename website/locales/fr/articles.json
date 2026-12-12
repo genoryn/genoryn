@@ -1,0 +1,22 @@
+{
+ "_review": "machine",
+ "db080dc86a": "Articles : la cryptomonnaie résistante aux ordinateurs quantiques et privée, expliquée",
+ "c4fb501161": "Une monnaie privée et résistante aux ordinateurs quantiques, expliquée.",
+ "58551a1456": "Des lectures approfondies en mots simples : ce que les ordinateurs quantiques signifient pour les cryptomonnaies, comment fonctionnent les paiements privés, comment obtenir des GNR sans plateforme d'échange et comment les miner. Chaque chiffre provient des spécifications et de la documentation de Genoryn Krypton, et aucun article ne parle de prix.",
+ "a2516987a9": "Ce qu'un ordinateur quantique pourrait faire aux monnaies actuelles, ce qui rend une cryptomonnaie résistante aux ordinateurs quantiques, et comment Genoryn Krypton protège les pièces et la confidentialité avec des hachages et les normes post-quantiques du NIST.",
+ "fd57f52465": "7 min de lecture",
+ "895258e706": "Cryptographie post-quantique et cryptographie actuelle : ce qui casse et ce qui tient",
+ "9bc667015d": "Algorithme par algorithme : quelle cryptographie un ordinateur quantique casse (RSA, courbes elliptiques), laquelle il ne fait qu'affaiblir (hachages, clés symétriques) et laquelle est conçue pour lui résister (ML-KEM, ML-DSA, SLH-DSA, STARK).",
+ "b8a5508af9": "6 min de lecture",
+ "6c3acabecb": "La cryptomonnaie privée expliquée : paiements protégés, zk-STARK, ce qui est caché et ce qui ne l'est pas",
+ "502ba8e8f9": "Comment fonctionnent les paiements protégés, ce que prouve un zk-STARK sans rien montrer, ce qui reste caché dans Genoryn Krypton, ce qui est public volontairement, et ce qu'aucun logiciel ne peut cacher.",
+ "8e64a651ab": "Acheter des GNR sans plateforme d'échange : les échanges atomiques avec du bitcoin",
+ "ee591ece9b": "Achetez des Genoryn Krypton (GNR) avec des bitcoins depuis votre propre portefeuille : comment fonctionne un échange atomique étape par étape, pourquoi les GNR du vendeur sont verrouillés en premier, combien de temps cela prend et ce qui se passe si quelqu'un s'arrête.",
+ "de4c67d379": "Miner une monnaie post-quantique sur CPU et GPU",
+ "b3d3742067": "Comment fonctionne KryptoHash, pourquoi les cartes graphiques sont plus rapides que les processeurs, des hashrates mesurés, comment chaque mineur est payé selon sa part du travail sans pool, et comment commencer.",
+ "6bce982b05": "Aller plus loin",
+ "8495690f9b": "Où trouver les détails",
+ "2a7882d090": "La <0>documentation</0> couvre tout, du portefeuille à l'API, les <1>spécifications</1> définissent chaque règle, et la <2>FAQ</2> répond aux questions les plus fréquentes. Pour la version courte de la question quantique, voyez <3>Sécurité quantique</3>.",
+ "43cfbf9252": "Des guides détaillés en mots simples : cryptomonnaie résistante aux ordinateurs quantiques, cryptographie post-quantique, paiements privés avec des zk-STARK, acheter des GNR sans plateforme d'échange, et miner sur CPU et GPU.",
+ "0f27d5533a": "Articles : la cryptomonnaie résistante aux ordinateurs quantiques et privée, expliquée"
+}

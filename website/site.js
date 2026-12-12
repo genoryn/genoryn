@@ -94,6 +94,11 @@
     if (e.target.getAttribute("data-act") === "search" && window.exSearch) window.exSearch(e);
   });
 
+  // Payment proofs (gnrpay1…) are never put into an address (history, server and CDN logs):
+  // any text that holds "pay1" is treated as a proof, and the proof is taken out of it.
+  var looksLikeProof = function (s) { return /pay1/i.test(String(s || "")); };
+  var proofIn = function (s) { var m = String(s || "").replace(/\s+/g, "").match(/[a-z]{0,4}pay1[a-z2-7]{40,}/i); return m ? m[0] : ""; };
+
   // Search (Ctrl+K): every page by a few letters of its name, and the chain by a block height,
   // a hash or an address. What is typed stays in the page until a result is opened.
   if (window.GKCmd) {
@@ -129,6 +134,9 @@
       query: function (q) {
         q = q.replace(/\s+/g, "");
         if (q.length < 1 || q.length > 4000) return [];
+        // A payment proof never goes into an address: the explorer's checker takes it pasted.
+        if (looksLikeProof(q)) return [{ group: T("On the chain"), label: T("Check a payment proof"), hint: T("Paste the proof there; it is not put in the address"),
+          icon: "#n-explorer", href: GKI18N.path("/explorer") + "#/proof" }];
         var hex = /^[0-9a-fA-F]{64}$/.test(q), num = /^\d{1,10}$/.test(q), addr = /^[a-z]*gnrs?1[a-z2-7]+$/.test(q.toLowerCase());
         if (!hex && !num && !addr && q.length < 24) return [];
         var short = q.length > 26 ? q.slice(0, 12) + "…" + q.slice(-10) : q;
@@ -164,6 +172,16 @@
   }
 
   window.gk = {
+    looksLikeProof: looksLikeProof,
+    proofIn: proofIn,
+    // The Krypton coin a verified payment is counted in, shortened and safe for HTML, or ""
+    // for GNR (/v1/verify-payment sends `coin` only for a coin other than GNR).
+    proofCoin: function (r) {
+      var c = r && r.coin;
+      if (c == null || c === "") return "";
+      c = String(c);
+      return /^[0-9a-f]+$/i.test(c) ? (c.length > 16 ? c.slice(0, 8) + "…" + c.slice(-6) : c) : "?";
+    },
     api: function (p) { return fetch(p, { headers: { accept: "application/json" } }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); },
     gnr: function (v, d) { return GKI18N.num(Number(v || 0) / 1e8, { minimumFractionDigits: d == null ? 2 : d, maximumFractionDigits: d == null ? 8 : d }); },
     // The blocks of /v1/stats?range=1h, one by one: [{h, t, miners, shares}], where miners is
@@ -181,12 +199,12 @@
       var s = Math.max(0, Math.floor(Date.now() / 1000 - t));
       return s < 60 ? T("{n} s ago", { n: s }) : s < 3600 ? T("{n} min ago", { n: Math.floor(s / 60) }) : T("{n} h ago", { n: Math.floor(s / 3600) });
     },
-    // How many computers and servers the network has, roughly. Nobody can count them, so the
-    // network's hashrate is divided by what one does on average. That is taken as 5 MH/s:
-    // four computers or servers that mine on their processor (about 1.4 MH/s each) for every
-    // one with a mid-range graphics card (about 18.5 MH/s); most are not top cards (74 MH/s
-    // and more). Never fewer than the addresses
-    // that mined in the last hour, each of which is one computer at least. 0 while the hashrate is not known.
+    // How many strong miners the network has, roughly. Nobody can count the machines, so the
+    // network's hashrate is divided by 5 MH/s, counted as one strong miner: four computers
+    // that mine on their processor (about 1.4 MH/s each) for every one with a mid-range
+    // graphics card (about 18.5 MH/s with 1.0.68); most are not top cards (an RTX 5090 does about 125 MH/s with 1.0.69). Never fewer
+    // than the addresses that mined in the last hour, each of which is one machine at least.
+    // 0 while the hashrate is not known.
     computers: function (hashrate, miners) {
       var est = Number(hashrate || 0) / 5e6;
       if (!(est > 0)) return 0;
@@ -397,11 +415,81 @@
     var loadMap = function () {
       gk.api("/v1/netmap").then(function (d) { hm.update(d); homeMiners = d.miners_total || 0; }).catch(function () {});
     };
-    // The computers and servers of the network, estimated from its hashrate, kept live.
+    // The strong miners of the network, estimated from its hashrate, kept live.
     var homeMiners = 0;
     gk.liveComputers("homeMapN", function () { return homeMiners; });
     loadMap();
     setInterval(function () { if (!document.hidden) loadMap(); }, 60000);
+  }
+  // Home: look up a transaction or a payment proof. A transaction id opens the explorer once the
+  // node knows it. A proof is checked here by the node's own /v1/verify-payment, which keeps
+  // nothing; the page never puts it in the address bar or in storage, and empties the field once
+  // it checks out. Anything else (a block height, an address) goes to the explorer's search.
+  var lookup = document.getElementById("lookup");
+  if (lookup) {
+    var lkIn = document.getElementById("lookupQ"), lkOut = document.getElementById("lookupOut"), lkExp = GKI18N.path("/explorer");
+    var lkBtn = lookup.querySelector("button[type=submit]");
+    var lkShow = function (html) { lkOut.innerHTML = html; lkOut.hidden = !html; };
+    var lkSay = function (cls, title, text) { return '<p class="' + cls + '"><b>' + gk.esc(title) + "</b> " + gk.esc(text) + "</p>"; };
+    var lkDown = function () { lkShow(lkSay("bad", T("Not available."), T("The node API is not reachable right now."))); };
+    var lkFind = function (id) {
+      lkShow('<p class="muted">' + gk.esc(T("Checking…")) + "</p>");
+      gk.api("/v1/tx/" + id).then(function () { location.href = lkExp + "#/tx/" + id; }).catch(function (x) {
+        if (x.message !== "404") return lkDown();
+        gk.api("/v1/block/" + id).then(function () { location.href = lkExp + "#/block/" + id; }).catch(function (y) {
+          if (y.message !== "404" && y.message !== "400") return lkDown();
+          lkShow(lkSay("bad", T("Not found."), T("The node knows no transaction or block with this id. A payment that was just sent appears within seconds; check the id and try again.")));
+        });
+      });
+    };
+    var lkProof = function (r) {
+      var e = gk.esc, txid = /^[0-9a-f]{64}$/.test(r.txid) ? r.txid : "", h = Number(r.height) || 0, coin = gk.proofCoin(r);
+      var head = coin
+        ? lkSay("bad", T("Not a GNR payment:"), T("this proof is for a Krypton coin ({coin}), not for GNR.", { coin: coin }))
+        : r.pending
+        ? lkSay("warn", T("Payment pending."), T("The payment was sent and is waiting in the mempool, but it is not in a block yet. Check again after the next block (about a minute): only a confirmed payment is final."))
+        : r.recipient_verified
+          ? lkSay("ok", T("Valid payment proof."), T("The payment below went to the recipient shown."))
+          : lkSay("warn", T("Real payment, recipient not verified."), T("The amount below was paid on chain, but the recipient short address was written by the sender and nothing confirms it. To confirm the recipient, check the proof with their full address in the explorer."));
+      var rows = [
+        [T("Amount"), coin ? e(T("{n} units of coin {coin}", { n: GKI18N.num(Number(r.value) || 0), coin: coin })) : "<b>" + gk.gnr(r.value) + " GNR</b>"],
+        [T("Recipient"), '<span class="mono wrap-any">' + e(r.recipient) + "</span>" + (r.recipient_verified ? ' <span class="ok">· ' + e(T("verified")) + "</span>" : ' <span class="warn">· ' + e(T("unverified")) + "</span>")],
+        [T("Memo"), e(r.memo) || "—"],
+        [T("Transaction"), txid ? '<a class="mono" href="' + lkExp + "#/tx/" + txid + '">' + txid.slice(0, 10) + "…" + txid.slice(-8) + "</a>" : "—"],
+        [T("Block"), r.pending ? '<span class="warn">' + e(T("pending · waiting in the mempool")) + "</span>"
+          : '<a href="' + lkExp + "#/block/" + h + '">' + h + "</a> · " + e(Tn(Number(r.confirmations) || 0, "{n} confirmation", "{n} confirmations"))]
+      ];
+      return head + '<div class="kv">' + rows.map(function (x) { return "<div>" + e(x[0]) + "</div><div>" + x[1] + "</div>"; }).join("") + "</div>" +
+        '<p class="lookup-more"><a href="' + lkExp + '#/proof">' + e(T("Check a proof with the recipient's full address")) + "</a></p>";
+    };
+    var lkVerify = function (proof) {
+      lkShow('<p class="muted">' + gk.esc(T("Checking…")) + "</p>");
+      fetch("/v1/verify-payment", { method: "POST", cache: "no-store", credentials: "omit",
+        headers: { "content-type": "application/json", accept: "application/json" }, body: JSON.stringify({ proof: proof, address: null }) })
+        .then(function (r) {
+          return r.json().catch(function () { return null; }).then(function (j) {
+            if (j == null) throw new Error(T("the node did not answer (HTTP {status}); try again in a moment", { status: r.status }));
+            if (!r.ok) throw new Error(j.error || r.status);
+            return j;
+          });
+        })
+        .then(function (r) { lkIn.value = ""; lkShow(lkProof(r)); })
+        .catch(function (x) { lkShow('<p class="bad"><b>' + gk.esc(T("Not valid:")) + "</b> " + gk.esc(x.message) + "</p>"); });
+    };
+    lookup.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var q = lkIn.value.replace(/\s+/g, "");
+      if (!q) { lkShow(""); lkIn.focus(); return; }
+      if (gk.looksLikeProof(q)) {
+        var proof = gk.proofIn(q);
+        if (proof) lkVerify(proof);
+        else lkShow(lkSay("bad", T("Not valid:"), T("this does not look like a whole payment proof. Copy the full gnrpay1… text and try again.")));
+      } else if (/^[0-9a-f]{64}$/i.test(q)) lkFind(q.toLowerCase());
+      else location.href = lkExp + "?q=" + encodeURIComponent(q);
+    });
+    // The form has no action and the button stays disabled until this handler exists, so
+    // Enter before the script runs submits nothing anywhere.
+    if (lkBtn) lkBtn.disabled = false;
   }
   if (document.querySelector("[data-mk-usd], [data-main], [data-mk-price]")) {
     var loadMarket = function () {

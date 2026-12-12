@@ -1,0 +1,1521 @@
+//! Quick Swap (1.0.46) from the wallet's side, and the Bitcoin balance: the desktop's
+//! `board/quick.rs`. The extension's balance is its own address ([`EXT_BALANCE`]).
+
+use super::*;
+use std::collections::HashSet;
+
+pub(super) struct Listed {
+    raw: Value,
+    offer: Offer,
+    auto: board::Auto,
+    far: bool,
+}
+
+pub const QUICK_GUARD: f64 = 0.20;
+pub const QUICK_GUARD_THIN: f64 = 0.10;
+
+pub(super) fn guard_band(m: &Value) -> f64 {
+    if m["status"] == "verified" && m["depth"] != "thin" {
+        QUICK_GUARD
+    } else {
+        QUICK_GUARD_THIN
+    }
+}
+
+pub(super) fn paused(m: &Value) -> bool {
+    m["volatile"].as_bool().unwrap_or(false)
+}
+
+pub(super) fn guard_limit(
+    side: Side,
+    market: Option<f64>,
+    prices: &[f64],
+    band: f64,
+) -> Option<f64> {
+    let ok = prices.iter().copied().filter(|p| p.is_finite() && *p > 0.0);
+    let best = match side {
+        Side::SellGnr => ok.min_by(f64::total_cmp),
+        Side::BuyGnr => ok.max_by(f64::total_cmp),
+    };
+    let reference = market.filter(|m| m.is_finite() && *m > 0.0).or(best)?;
+    Some(match side {
+        Side::SellGnr => reference * (1.0 + band),
+        Side::BuyGnr => reference * (1.0 - band),
+    })
+}
+
+pub(super) fn near(side: Side, price: f64, limit: Option<f64>) -> bool {
+    limit.is_none_or(|l| match side {
+        Side::SellGnr => price <= l * (1.0 + 1e-9),
+        Side::BuyGnr => price >= l * (1.0 - 1e-9),
+    })
+}
+
+fn mark_far(book: &mut [Listed], market: Option<f64>, band: f64) {
+    for side in [Side::SellGnr, Side::BuyGnr] {
+        let prices: Vec<f64> = book
+            .iter()
+            .filter(|l| l.offer.side == side)
+            .map(|l| l.offer.price())
+            .collect();
+        let limit = guard_limit(side, market, &prices, band);
+        for l in book.iter_mut().filter(|l| l.offer.side == side) {
+            l.far = !near(side, l.offer.price(), limit);
+        }
+    }
+}
+
+pub(super) fn guard_summary(
+    quick: &mut Value,
+    offers: &[Value],
+    market: Option<f64>,
+    band: f64,
+    mine: &[&String],
+) {
+    type Live = (u64, u64, f64);
+    let own = |o: &Value| {
+        o["id"]
+            .as_str()
+            .is_some_and(|id| mine.iter().any(|m| m.as_str() == id))
+    };
+    for (key, side) in [("sell", Side::SellGnr), ("buy", Side::BuyGnr)] {
+        let of_side =
+            |o: &&Value| serde_json::from_value::<Side>(o["side"].clone()).ok() == Some(side);
+        let mine_n = offers
+            .iter()
+            .filter(of_side)
+            .filter(|o| o["auto"].is_object() && own(o))
+            .count();
+        let live: Vec<Live> = offers
+            .iter()
+            .filter(|o| !own(o))
+            .filter(|o| o["auto"].is_object() && o["online"].as_bool().unwrap_or(false))
+            .filter(|o| serde_json::from_value::<Side>(o["side"].clone()).ok() == Some(side))
+            .filter(|o| match side {
+                Side::SellGnr => o["backed"].as_bool().unwrap_or(false),
+                Side::BuyGnr => o["deposited"].as_bool().unwrap_or(false),
+            })
+            .filter_map(|o| {
+                let (g, s) = (o["gnr"].as_u64()?, o["sats"].as_u64()?);
+                (g > 0).then(|| (g, s, price_of(g, s)))
+            })
+            .collect();
+        let prices: Vec<f64> = live.iter().map(|x| x.2).collect();
+        let limit = guard_limit(side, market, &prices, band);
+        let (ok, far): (Vec<Live>, Vec<Live>) =
+            live.into_iter().partition(|x| near(side, x.2, limit));
+        let best = match side {
+            Side::SellGnr => ok.iter().map(|x| x.2).min_by(f64::total_cmp),
+            Side::BuyGnr => ok.iter().map(|x| x.2).max_by(f64::total_cmp),
+        };
+        let s = &mut quick[key];
+        if !s.is_object() {
+            *s = json!({});
+        }
+        s["offers"] = json!(ok.len());
+        s["gnr"] = json!(ok.iter().map(|x| x.0).sum::<u64>());
+        s["sats"] = json!(ok.iter().map(|x| x.1).sum::<u64>());
+        s["best"] = json!(best);
+        s["mine"] = json!(mine_n);
+        s["far_offers"] = json!(far.len());
+        s["far_gnr"] = json!(far.iter().map(|x| x.0).sum::<u64>());
+        s["guard"] = json!(limit);
+    }
+    quick["guard_pct"] = json!((band * 100.0).round());
+}
+
+async fn book<X: ExchangeWallet>(cx: &Cx<'_, X>, st: &State) -> Result<Vec<Listed>> {
+    let v = cx.get("/v1/swap/offers").await?;
+    Ok(book_from(cx, &v, st))
+}
+
+fn plan_in(
+    book: &[Listed],
+    buying: bool,
+    want: board::Want,
+    skip: &[String],
+    max: usize,
+) -> Vec<board::Part> {
+    let v: Vec<(Offer, board::Auto)> = book
+        .iter()
+        .filter(|l| !l.far && !skip.contains(&l.offer.id))
+        .map(|l| (l.offer.clone(), l.auto.clone()))
+        .collect();
+    board::plan(&v, buying, want, max)
+}
+
+fn price_of(gnr: u64, sats: u64) -> f64 {
+    if gnr == 0 {
+        0.0
+    } else {
+        sats as f64 / (gnr as f64 / 1e8)
+    }
+}
+
+fn within(buying: bool, p: &board::Part, limit: f64) -> bool {
+    let x = price_of(p.gnr, p.sats);
+    if buying {
+        x <= limit * (1.0 + 1e-9)
+    } else {
+        x >= limit * (1.0 - 1e-9)
+    }
+}
+
+/// The Bitcoin balance: what is there, confirmed and in all, and what running purchases
+/// will still pay.
+pub(super) struct Balance {
+    pub confirmed: u64,
+    pub total: u64,
+    pub committed: u64,
+    pub change: u64,
+    pub pending_coins: usize,
+    pub pending_since: Option<u64>,
+    pub pending_ids: Vec<krypton_swap::bitcoin::OutPoint>,
+}
+
+thread_local! {
+    static FIRST_SEEN: RefCell<Vec<(krypton_swap::bitcoin::OutPoint, u64)>> =
+        const { RefCell::new(Vec::new()) };
+    static CHANGE_SEEN: RefCell<Vec<ChangeSeen>> = const { RefCell::new(Vec::new()) };
+    static WAIT_NOTE: RefCell<Option<WaitNote>> = const { RefCell::new(None) };
+}
+
+fn pending_since(coins: &[krypton_swap::btc::Utxo]) -> Option<u64> {
+    let now = krypton_light::clock::now();
+    FIRST_SEEN.with(|seen| {
+        let mut seen = seen.borrow_mut();
+        seen.retain(|(_, t)| now.saturating_sub(*t) < 14 * 86_400);
+        let mut oldest = None;
+        for c in coins.iter().filter(|c| c.height.is_none()) {
+            let t = match seen.iter().find(|(op, _)| *op == c.outpoint) {
+                Some((_, t)) => *t,
+                None => {
+                    seen.push((c.outpoint, now));
+                    now
+                }
+            };
+            oldest = Some(oldest.map_or(t, |o: u64| o.min(t)));
+        }
+        oldest
+    })
+}
+
+fn committed(w: &Wallet, st: &State) -> u64 {
+    committed_in(&engine::load(w), st)
+}
+
+fn committed_in(swaps: &[engine::Swap], st: &State) -> u64 {
+    let owes = |s: &engine::Swap| !s.stage.finished() && s.paid_tx.is_none() && !s.ended_unlocked();
+    let takes: Vec<&MyTake> = st
+        .takes
+        .iter()
+        .filter(|x| x.fund.as_ref().is_some_and(|f| f.d == EXT_BALANCE))
+        .collect();
+    let taken = takes
+        .iter()
+        .filter(|x| !x.gone)
+        .filter(|x| match &x.swap_id {
+            None => true,
+            Some(id) => swaps.iter().find(|s| s.id == *id).is_some_and(owes),
+        })
+        .map(|x| x.amounts().1)
+        .fold(0u64, u64::saturating_add);
+    let direct = swaps
+        .iter()
+        .filter(|s| s.role == engine::Role::BtcSeller && s.fund == Some(EXT_BALANCE))
+        .filter(|s| owes(s))
+        .filter(|s| {
+            !takes
+                .iter()
+                .any(|x| x.swap_id.as_deref() == Some(s.id.as_str()))
+        })
+        .map(|s| s.sats)
+        .fold(0u64, u64::saturating_add);
+    taken.saturating_add(direct)
+}
+
+type ChangeSeen = (krypton_swap::bitcoin::OutPoint, bool, u64);
+const CHANGE_LOOKS: usize = 4;
+
+async fn change_in<X: ExchangeWallet>(cx: &Cx<'_, X>, coins: &[krypton_swap::btc::Utxo]) -> u64 {
+    let now = krypton_light::clock::now();
+    let known: Vec<ChangeSeen> = CHANGE_SEEN.with(|k| {
+        let mut k = k.borrow_mut();
+        k.retain(|(_, _, t)| now.saturating_sub(*t) < 14 * 86_400);
+        k.clone()
+    });
+    let (mut sum, mut looked, mut found) = (0u64, 0usize, Vec::new());
+    for c in coins.iter().filter(|c| c.height.is_none()) {
+        let own = match known.iter().find(|(op, _, _)| *op == c.outpoint) {
+            Some((_, true, _)) => true,
+            Some((_, false, t)) if now.saturating_sub(*t) < 60 => false,
+            _ if looked < CHANGE_LOOKS => {
+                looked += 1;
+                let own = cx
+                    .run(|e| Ok(e.is_change(EXT_BALANCE, c)))
+                    .await
+                    .unwrap_or(false);
+                found.push((c.outpoint, own, now));
+                own
+            }
+            _ => false,
+        };
+        if own {
+            sum = sum.saturating_add(c.value.to_sat());
+        }
+    }
+    if !found.is_empty() {
+        CHANGE_SEEN.with(|k| {
+            let mut k = k.borrow_mut();
+            k.retain(|(op, _, _)| !found.iter().any(|(f, _, _)| f == op));
+            k.extend(found);
+        });
+    }
+    sum
+}
+
+pub(super) async fn balance<X: ExchangeWallet>(cx: &Cx<'_, X>, st: &State) -> Result<Balance> {
+    let coins = cx.run(|e| e.deposit_coins(EXT_BALANCE)).await?;
+    let committed = cx.w(|w| Ok(committed(w, st)))?;
+    Ok(Balance {
+        confirmed: coins
+            .iter()
+            .filter(|c| c.height.is_some())
+            .map(|c| c.value.to_sat())
+            .sum(),
+        total: coins.iter().map(|c| c.value.to_sat()).sum(),
+        committed,
+        change: change_in(cx, &coins).await,
+        pending_coins: coins.iter().filter(|c| c.height.is_none()).count(),
+        pending_since: pending_since(&coins),
+        pending_ids: {
+            let mut v: Vec<_> = coins
+                .iter()
+                .filter(|c| c.height.is_none())
+                .map(|c| c.outpoint)
+                .collect();
+            v.sort();
+            v
+        },
+    })
+}
+
+const WAIT_NOTE_SECS: u64 = 60;
+
+type WaitNote = (u64, Vec<krypton_swap::bitcoin::OutPoint>, Value);
+
+async fn bump_for<X: ExchangeWallet>(
+    cx: &Cx<'_, X>,
+    b: &Balance,
+) -> Result<std::result::Result<engine::Bump, &'static str>> {
+    Ok(match cx.run(|e| e.bump_plan(EXT_BALANCE)).await? {
+        Ok(p) if b.total.saturating_sub(p.fee) < b.committed => Err("committed"),
+        Ok(p) => Ok(p),
+        Err(why) => Err(why),
+    })
+}
+
+async fn waiting_note<X: ExchangeWallet>(cx: &Cx<'_, X>, b: &Balance) -> Value {
+    if b.pending_ids.is_empty() {
+        return Value::Null;
+    }
+    let t = krypton_light::clock::now();
+    let cached = WAIT_NOTE.with(|n| {
+        n.borrow()
+            .as_ref()
+            .filter(|(at, ids, _)| *ids == b.pending_ids && t.saturating_sub(*at) < WAIT_NOTE_SECS)
+            .map(|(_, _, v)| v.clone())
+    });
+    if let Some(v) = cached {
+        return v;
+    }
+    let w = cx.run(|e| e.waiting(EXT_BALANCE)).await.ok().flatten();
+    let speedup = match bump_for(cx, b).await {
+        Ok(Ok(p)) => json!({
+            "ok": true, "fee": p.fee, "fee_text": btc_text(p.fee),
+            "rate": p.rate, "together": p.together,
+        }),
+        Ok(Err(code)) => json!({"ok": false, "code": code}),
+        Err(_) => json!({"ok": false, "code": "server"}),
+    };
+    let v = json!({
+        "rate": w.as_ref().and_then(|w| w.rate),
+        "together": w.as_ref().is_some_and(|w| w.together),
+        "next": w.as_ref().and_then(|w| w.next),
+        "blocks": w.as_ref().and_then(|w| w.blocks),
+        "since": w.as_ref().and_then(|w| w.since),
+        "speedup": speedup,
+    });
+    WAIT_NOTE.with(|n| *n.borrow_mut() = Some((t, b.pending_ids.clone(), v.clone())));
+    v
+}
+
+/// What a Quick Swap part will cost in network fees, roughly.
+pub(super) async fn btc_fee<X: ExchangeWallet>(cx: &Cx<'_, X>) -> u64 {
+    cx.chain
+        .fee_rate(cx.x)
+        .await
+        .ok()
+        .and_then(|r| r.fee_vb(deposit::PAY_VSIZE))
+        .map(|a| a.to_sat())
+        .unwrap_or(deposit::MIN_FEE_RESERVE)
+        .max(500)
+}
+
+async fn start_parts<X: ExchangeWallet>(
+    cx: &Cx<'_, X>,
+    book: &[Listed],
+    q: &mut QuickOrder,
+    plan: &[board::Part],
+) -> Result<(usize, Vec<String>)> {
+    let bal = cx.balance_address()?;
+    let (mut started, mut errors) = (0, Vec::new());
+    for p in plan {
+        q.tried.push(p.id.clone());
+        let Some(l) = book.iter().find(|l| l.offer.id == p.id) else {
+            continue;
+        };
+        match take_listed(cx, &l.raw, &bal, Some((p.gnr, p.sats)), Some(q.id.clone())).await {
+            Ok(_) => {
+                if let Some(x) = cx
+                    .w(|w| Ok(load(w)))?
+                    .takes
+                    .iter()
+                    .rev()
+                    .find(|x| x.offer.id == p.id)
+                {
+                    q.takes.push(x.n);
+                }
+                started += 1;
+            }
+            Err(x) => errors.push(x.to_string()),
+        }
+    }
+    Ok((started, errors))
+}
+
+#[derive(PartialEq, Eq, Clone, Copy)]
+enum PartState {
+    Asking,
+    Running,
+    Done,
+    Failed,
+    Refunded,
+}
+
+fn part_state(x: &MyTake, swaps: &[engine::Swap]) -> PartState {
+    match &x.swap_id {
+        None if x.gone => PartState::Failed,
+        None => PartState::Asking,
+        Some(id) => match swaps.iter().find(|s| s.id == *id) {
+            None => PartState::Failed,
+            Some(s) if s.stage == Stage::Done => PartState::Done,
+            Some(s) if s.ended_unlocked() => PartState::Failed,
+            Some(s) if s.stage.finished() => PartState::Refunded,
+            Some(_) => PartState::Running,
+        },
+    }
+}
+
+fn counts(want: board::Want, x: &MyTake) -> u64 {
+    let (g, s) = x.amounts();
+    match want {
+        board::Want::Gnr(_) => g,
+        board::Want::Sats(_) => s,
+    }
+}
+
+fn want_of(w: board::Want) -> u64 {
+    match w {
+        board::Want::Gnr(g) | board::Want::Sats(g) => g,
+    }
+}
+
+/// Carries Quick Swaps on: lets go of parts whose maker did not answer, replaces parts
+/// that did not start, and says how each one stands.
+pub(super) async fn advance_quick<X: ExchangeWallet>(cx: &Cx<'_, X>, st: &mut State) {
+    let t = now();
+    if st.quick.iter().all(|q| q.done) {
+        return;
+    }
+    let silent: Vec<String> = cx
+        .w(|w| Ok(engine::load(w)))
+        .unwrap_or_default()
+        .iter()
+        .filter(|s| s.stage == Stage::Requested && s.cancellable())
+        .map(|s| s.id.clone())
+        .collect();
+    for x in st.takes.iter_mut().filter(|x| {
+        x.quick.is_some()
+            && !x.gone
+            && x.at + QUICK_ANSWER_SECS < t
+            && x.swap_id.as_ref().is_none_or(|id| silent.contains(id))
+    }) {
+        x.gone = true;
+        x.ended = t;
+        x.why = "The other wallet did not answer within two minutes; another offer is tried. Nothing was locked or paid.".into();
+        if let Some(id) = x.swap_id.clone() {
+            let _ = cx.run(|e| e.cancel(&id, "The seller's wallet did not answer within two minutes; another offer is tried. Nothing was locked or paid.")).await;
+        }
+        if let Ok(key) = cx.w(|w| Ok(key_of(w, x.n))) {
+            let _ = send_note(
+                cx,
+                &x.offer.key,
+                &key,
+                &Note::Gone {
+                    offer: x.offer.id.clone(),
+                },
+            )
+            .await;
+        }
+    }
+    let swaps = cx.w(|w| Ok(engine::load(w))).unwrap_or_default();
+    let mut listing: Option<Vec<Listed>> = None;
+    for qi in 0..st.quick.len() {
+        if st.quick[qi].done {
+            continue;
+        }
+        let q = st.quick[qi].clone();
+        let (covered, active, done, all) = {
+            let parts: Vec<(&MyTake, PartState)> = st
+                .takes
+                .iter()
+                .filter(|x| q.takes.contains(&x.n))
+                .map(|x| (x, part_state(x, &swaps)))
+                .collect();
+            let live = |s: PartState| {
+                matches!(s, PartState::Asking | PartState::Running | PartState::Done)
+            };
+            (
+                parts
+                    .iter()
+                    .filter(|(_, s)| live(*s))
+                    .map(|(x, _)| counts(q.want, x))
+                    .sum::<u64>(),
+                parts
+                    .iter()
+                    .filter(|(_, s)| matches!(s, PartState::Asking | PartState::Running))
+                    .count(),
+                parts.iter().filter(|(_, s)| *s == PartState::Done).count(),
+                parts.len(),
+            )
+        };
+        let left = want_of(q.want).saturating_sub(covered);
+        let filling = t < q.created + QUICK_FILL_SECS && q.tried.len() < 12;
+        let mut status = String::new();
+        if left > 0 && filling && active < board::MAX_PARTS && q.last_plan + 15 <= t {
+            st.quick[qi].last_plan = t;
+            if listing.is_none() {
+                listing = book(cx, st).await.ok();
+            }
+            if let Some(b) = listing.as_ref() {
+                let want = match q.want {
+                    board::Want::Gnr(_) => board::Want::Gnr(left),
+                    board::Want::Sats(_) => board::Want::Sats(left),
+                };
+                let mut plan = plan_in(b, q.buying, want, &q.tried, board::MAX_PARTS - active);
+                plan.retain(|p| within(q.buying, p, q.limit));
+                if q.buying && !plan.is_empty() {
+                    match balance(cx, st).await {
+                        Ok(bal) => {
+                            let fee = btc_fee(cx).await;
+                            let mut room = bal.confirmed.saturating_sub(bal.committed);
+                            plan.retain(|p| {
+                                let ok = room >= p.sats + fee;
+                                if ok {
+                                    room -= p.sats + fee;
+                                }
+                                ok
+                            });
+                            if plan.is_empty() {
+                                status = "Your Bitcoin balance does not cover more right now (bitcoin that just arrived, or change of a payment, needs one confirmation).".into();
+                            }
+                        }
+                        Err(_) => plan.clear(),
+                    }
+                }
+                if !plan.is_empty() {
+                    let mut q2 = st.quick[qi].clone();
+                    let _ = cx.w(|w| save(w, st));
+                    let n = start_parts(cx, b, &mut q2, &plan)
+                        .await
+                        .map(|x| x.0)
+                        .unwrap_or(0);
+                    if let Ok(fresh) = cx.w(|w| Ok(load(w))) {
+                        st.takes = fresh.takes;
+                        st.links = fresh.links;
+                        st.deposits = fresh.deposits;
+                        st.lane = fresh.lane;
+                    }
+                    st.quick[qi] = q2;
+                    if n > 0 {
+                        continue;
+                    }
+                }
+            }
+        }
+        if active == 0 && (left == 0 || !filling) {
+            st.quick[qi].done = true;
+        }
+        st.quick[qi].status = if !status.is_empty() {
+            status
+        } else if active > 0 {
+            format!(
+                "{active} of {all} part{} running, {done} done.",
+                if all == 1 { "" } else { "s" },
+            )
+        } else if left == 0 {
+            "Done.".into()
+        } else if filling {
+            "Looking for another offer at your price.".into()
+        } else if covered == 0 {
+            "No Quick Swap offer could be swapped with at your price. Nothing was locked or paid."
+                .into()
+        } else {
+            "Done as far as the board allowed at your price.".into()
+        };
+    }
+    let n = st.quick.len();
+    if n > 50 {
+        st.quick.drain(..n - 50);
+    }
+}
+
+/// Lists again what is left of Quick Swap offers after a part of them was swapped.
+pub(super) async fn list_rests<X: ExchangeWallet>(
+    cx: &Cx<'_, X>,
+    st: &mut State,
+    swaps: &[engine::Swap],
+) {
+    struct Rest {
+        from: usize,
+        gnr: u64,
+        sats: u64,
+        reserve: Option<Reserve>,
+        hold: Option<krypton_core::Hash32>,
+        fund: Option<Fund>,
+        viable: bool,
+    }
+    let t = now();
+    let mut rests = Vec::new();
+    for i in 0..st.offers.len() {
+        let m = &st.offers[i];
+        let (Some(_), Some((g, _))) = (m.auto.as_ref(), m.part) else {
+            continue;
+        };
+        if m.rest_done {
+            continue;
+        }
+        let Some(l) = st.links.iter().find(|l| l.offer == m.offer.id) else {
+            continue;
+        };
+        let Some(s) = swaps.iter().find(|s| s.id == l.swap_id) else {
+            continue;
+        };
+        let (lot_g, lot_s) = (m.offer.gnr as u128, m.offer.sats as u128);
+        match m.offer.side {
+            Side::SellGnr => {
+                if s.lock_cm.is_none() {
+                    if s.stage.finished() {
+                        st.offers[i].rest_done = true;
+                    }
+                    continue;
+                }
+                let memo = format!("swap {}: GNR locked", s.index);
+                let reserve_note = m.reserve.as_ref().and_then(Reserve::note);
+                let Ok(Some((cm, txid, value))) = cx.w(|w| {
+                    let Some(h) = w.history().iter().find(|h| h.memo == memo) else {
+                        return Ok(None);
+                    };
+                    let Some(cm) = h.change_cm.as_deref().and_then(h32) else {
+                        return Ok(None);
+                    };
+                    let value = reserve_note.and_then(|n| w.note(&n).map(|x| x.value));
+                    Ok(Some((cm, h.txid.clone(), value)))
+                }) else {
+                    continue;
+                };
+                let value = value.unwrap_or(m.offer.gnr + board::RESERVE_FEE);
+                let change = value.saturating_sub(g + krypton_wallet_core::DEFAULT_FEE);
+                let gnr = change.saturating_sub(board::RESERVE_FEE);
+                let sats = (gnr as u128 * lot_s).div_ceil(lot_g.max(1)) as u64;
+                let listed = m.reserve.as_ref().map(|r| r.listed).unwrap_or(0);
+                rests.push(Rest {
+                    from: i,
+                    gnr,
+                    sats,
+                    reserve: Some(Reserve {
+                        cm: Some(hex::encode(cm)),
+                        txid: Some(txid),
+                        status: "Swapping a part of this offer; the rest is published again after the next block.".into(),
+                        listed,
+                        ..Default::default()
+                    }),
+                    hold: Some(cm),
+                    fund: None,
+                    viable: true,
+                });
+            }
+            Side::BuyGnr => {
+                let Some(d) = m.rest_deposit else {
+                    st.offers[i].rest_done = true;
+                    continue;
+                };
+                if s.paid_tx.is_none() {
+                    if s.stage.finished() {
+                        st.offers[i].rest_done = true;
+                    }
+                    continue;
+                }
+                let Ok(coins) = cx.run(|e| e.deposit_coins(d)).await else {
+                    continue;
+                };
+                let have: u64 = coins.iter().map(|c| c.value.to_sat()).sum();
+                if have == 0 {
+                    continue;
+                }
+                let reserve = cx
+                    .chain
+                    .fee_rate(cx.x)
+                    .await
+                    .map(deposit::fee_reserve)
+                    .unwrap_or(deposit::MIN_FEE_RESERVE);
+                let sats = have.saturating_sub(reserve);
+                let gnr = (sats as u128 * lot_g).div_ceil(lot_s.max(1)) as u64;
+                let Ok(address) = cx.deposit_address(d) else {
+                    continue;
+                };
+                rests.push(Rest {
+                    from: i,
+                    gnr,
+                    sats,
+                    reserve: None,
+                    hold: None,
+                    fund: Some(Fund {
+                        d,
+                        address: address.to_string(),
+                        need: have,
+                        since: t,
+                        status: "Swapping a part of this offer; the rest is published again once its bitcoin is confirmed.".into(),
+                        ..Default::default()
+                    }),
+                    viable: true,
+                });
+            }
+        }
+    }
+    for mut r in rests {
+        let m = st.offers[r.from].clone();
+        st.offers[r.from].rest_done = true;
+        r.viable = r.sats >= board::MIN_PART_SATS
+            && r.gnr > 2 * krypton_wallet_core::DEFAULT_FEE
+            && m.offer.expires > t + 900;
+        let n = fresh_n(st);
+        let Ok(key) = cx.w(|w| Ok(key_of(w, n))) else {
+            continue;
+        };
+        let secret: [u8; 32] = rand::random();
+        let offer = Offer {
+            id: hex::encode(rand::random::<[u8; 16]>()),
+            gnr: r.gnr,
+            sats: r.sats,
+            key: hex::encode(key.public().to_bytes()),
+            cancel: board::cancel_hash(&secret),
+            nonce: 0,
+            ..m.offer.clone()
+        };
+        let auto = m.auto.clone().map(|a| AutoCfg {
+            min: a.min.min(r.gnr),
+            group: a.group,
+        });
+        let mut rest = MyOffer {
+            n,
+            offer,
+            cancel_secret: hex::encode(secret),
+            btc_address: m.btc_address.clone(),
+            taken: false,
+            cancelled: !r.viable,
+            republished: false,
+            pending_sent: false,
+            pending_cleared: false,
+            pending_at: 0,
+            reserve: None,
+            funded_sent: false,
+            fund: None,
+            prepaid_only: m.prepaid_only,
+            follow: m.follow.clone(),
+            was: Vec::new(),
+            auto,
+            part: None,
+            rest_deposit: None,
+            rest_done: false,
+            promise: None,
+            stopped: None,
+        };
+        if r.viable {
+            if let (Some(cm), Some(res)) = (r.hold, r.reserve.take()) {
+                let id = rest.offer.id.clone();
+                let _ = cx.w(|w| w.hold(cm, &id));
+                rest.reserve = Some(res);
+            }
+            rest.fund = r.fund.take();
+        } else if let Some(mut f) = r.fund.take() {
+            f.closed = Some(t);
+            f.last_check = 0;
+            f.status = "What was left of this offer was too little to publish again; it is sent back to you.".into();
+            rest.fund = Some(f);
+        }
+        if r.viable || rest.fund.is_some() {
+            st.offers.push(rest);
+        }
+    }
+}
+
+/// Takes promises back from the board once their swap is paid or over.
+pub(super) async fn end_promises<X: ExchangeWallet>(
+    cx: &Cx<'_, X>,
+    st: &mut State,
+    swaps: &[engine::Swap],
+) {
+    let over = |id: &str| {
+        swaps
+            .iter()
+            .find(|s| s.id == id)
+            .is_none_or(|s| s.deposit.is_some() || s.paid_tx.is_some() || s.stage.finished())
+    };
+    for m in st.offers.iter_mut().filter(|m| m.promise.is_some()) {
+        let Some(l) = st.links.iter().find(|l| l.offer == m.offer.id) else {
+            continue;
+        };
+        if over(&l.swap_id) {
+            release_promise(cx, m.promise.as_ref()).await;
+            m.promise = None;
+        }
+    }
+    for x in st.takes.iter_mut().filter(|x| x.promise.is_some()) {
+        if x.swap_id.as_deref().is_none_or(over) {
+            release_promise(cx, x.promise.as_ref()).await;
+            x.promise = None;
+        }
+    }
+}
+
+/// A Quick Swap buy offer whose seller has not answered its request in time.
+pub(super) async fn part_answers<X: ExchangeWallet>(
+    cx: &Cx<'_, X>,
+    st: &State,
+    swaps: &[engine::Swap],
+    t: u64,
+) {
+    for m in st
+        .offers
+        .iter()
+        .filter(|m| m.taken && m.auto.is_some() && m.offer.side == Side::BuyGnr)
+    {
+        for l in st.links.iter().filter(|l| l.offer == m.offer.id) {
+            if let Some(s) = swaps.iter().find(|s| s.id == l.swap_id)
+                && s.stage == Stage::Requested
+                && s.created + PART_ANSWER_SECS < t
+            {
+                let id = s.id.clone();
+                let _ = cx
+                    .run(|e| {
+                        e.cancel(
+                            &id,
+                            "The seller did not answer within three minutes; the offer is published again. Nothing was locked or paid.",
+                        )
+                    })
+                    .await;
+            }
+        }
+    }
+}
+
+// The requests.
+
+#[derive(Deserialize)]
+pub struct QuoteReq {
+    side: String,
+    amount: String,
+    #[serde(default)]
+    unit: String,
+}
+
+fn want_from(r: &QuoteReq) -> Result<(bool, board::Want)> {
+    let buying = match r.side.as_str() {
+        "buy" => true,
+        "sell" => false,
+        _ => bail!("buy or sell"),
+    };
+    let a = r.amount.trim();
+    let want = match r.unit.as_str() {
+        "btc" => board::Want::Sats(
+            Amount::from_str_in(a, Denomination::Bitcoin)
+                .map_err(|e| anyhow!("invalid BTC amount: {e}"))?
+                .to_sat(),
+        ),
+        "usd" => {
+            let usd: f64 = a
+                .replace(',', "")
+                .parse()
+                .map_err(|_| anyhow!("invalid dollar amount"))?;
+            let rate = cached_market()["btc_usd"]
+                .as_f64()
+                .filter(|r| *r > 0.0)
+                .context(
+                    "the bitcoin price is not known right now; give the amount in GNR or BTC",
+                )?;
+            ensure!(usd.is_finite() && usd > 0.0, "invalid dollar amount");
+            board::Want::Sats((usd / rate * 1e8).round() as u64)
+        }
+        _ => board::Want::Gnr(parse_amount(a).context("invalid GNR amount")?),
+    };
+    ensure!(want_of(want) > 0, "say how much");
+    Ok((buying, want))
+}
+
+async fn quote_json<X: ExchangeWallet>(
+    cx: &Cx<'_, X>,
+    st: &State,
+    book: &[Listed],
+    buying: bool,
+    want: board::Want,
+) -> Value {
+    let plan = plan_in(book, buying, want, &[], board::MAX_PARTS);
+    let (gnr, sats) = plan.iter().fold((0u64, 0u64), |(g, s), p| {
+        (g.saturating_add(p.gnr), s.saturating_add(p.sats))
+    });
+    let worst = plan
+        .iter()
+        .map(|p| price_of(p.gnr, p.sats))
+        .fold(None::<f64>, |a, x| {
+            Some(match a {
+                None => x,
+                Some(a) if buying => a.max(x),
+                Some(a) => a.min(x),
+            })
+        });
+    let side = || {
+        book.iter()
+            .filter(|l| (l.offer.side == Side::SellGnr) == buying)
+    };
+    let (av_gnr, av_sats, av_n) = side()
+        .filter(|l| !l.far)
+        .fold((0u64, 0u64, 0usize), |(g, s, n), l| {
+            (g + l.offer.gnr, s + l.offer.sats, n + 1)
+        });
+    let (far_gnr, far_n) = side()
+        .filter(|l| l.far)
+        .fold((0u64, 0usize), |(g, n), l| (g + l.offer.gnr, n + 1));
+    let kind = if buying { Side::SellGnr } else { Side::BuyGnr };
+    let prices: Vec<f64> = side().map(|l| l.offer.price()).collect();
+    let fee = btc_fee(cx).await;
+    let fees = fee * plan.len() as u64;
+    let m = cached_market()["market"].clone();
+    let market = market_price(&m);
+    let band = guard_band(&m);
+    let guard = guard_limit(kind, market, &prices, band);
+    let price = price_of(gnr, sats);
+    let timing = krypton_swap::Timing::for_network(cx.net);
+    let biggest = plan.iter().map(|p| p.sats).max().unwrap_or(0);
+    let minutes = timing.gnr_confs_for(biggest) + 10 * timing.btc_confs_for(biggest) as u64 + 3;
+    let (mut can, mut why) = (!plan.is_empty(), String::new());
+    if paused(&m) {
+        can = false;
+        why = "Swaps are trading far from the market price right now, and the price is catching up. Quick Swap waits until it has; the offer board works as usual.".into();
+    } else if plan.is_empty() {
+        why = if av_n == 0 && far_n > 0 && buying {
+            "Every Quick Swap offer online asks more above the market price than Quick Swap accepts, so none is bought in one click. Take an offer on the board if you accept its price.".into()
+        } else if av_n == 0 && far_n > 0 {
+            "Every Quick Swap offer online pays more below the market price than Quick Swap accepts, so none is sold in one click. Take an offer on the board if you accept its price.".into()
+        } else if av_n == 0 {
+            "No Quick Swap offer is online on this side right now.".into()
+        } else {
+            "The amount is smaller than the smallest part the offers take (at least 10,000 sat)."
+                .into()
+        };
+    }
+    let mut bal = json!(null);
+    if buying {
+        if let Ok(b) = balance(cx, st).await {
+            let room = b.confirmed.saturating_sub(b.committed);
+            if can && room < sats + fees {
+                can = false;
+                why = if b.total.saturating_sub(b.committed) >= sats + fees {
+                    "Your Bitcoin balance covers this once it has one confirmation (about ten minutes).".into()
+                } else {
+                    format!(
+                        "Your Bitcoin balance has {} BTC free; this needs {} BTC with its network fee. Add bitcoin to your balance first.",
+                        btc_text(room),
+                        btc_text(sats + fees)
+                    )
+                };
+            }
+            bal = json!({"confirmed": b.confirmed, "total": b.total, "committed": b.committed, "free": room, "free_text": btc_text(room)});
+        }
+    } else {
+        let have = cx
+            .w(|w| Ok(available(w)))
+            .unwrap_or(0)
+            .saturating_sub(selling_now(st));
+        let need = gnr + plan.len() as u64 * krypton_wallet_core::DEFAULT_FEE;
+        if can && have < need {
+            can = false;
+            why = format!(
+                "This wallet has {} GNR free; this needs {} GNR with its fees.",
+                format_amount(have),
+                format_amount(need)
+            );
+        }
+        bal = json!({"gnr_free": have, "gnr_free_text": format_amount(have)});
+    }
+    let short = gnr > 0
+        && match want {
+            board::Want::Gnr(g) => gnr < g,
+            board::Want::Sats(s) => sats + 10_000 < s,
+        };
+    json!({
+        "buying": buying,
+        "parts": plan.iter().map(|p| json!({
+            "id": p.id, "gnr": p.gnr, "sats": p.sats,
+            "gnr_text": format_amount(p.gnr), "btc_text": btc_text(p.sats),
+            "price": price_of(p.gnr, p.sats),
+        })).collect::<Vec<_>>(),
+        "gnr": gnr, "sats": sats,
+        "gnr_text": format_amount(gnr), "btc_text": btc_text(sats),
+        "price": price, "worst": worst,
+        "limit": worst.map(|w| if buying { w * (1.0 + QUICK_SLIP) } else { w * (1.0 - QUICK_SLIP) }),
+        "market": market,
+        "vs_market": market.filter(|m| *m > 0.0 && price > 0.0).map(|m| (price / m - 1.0) * 100.0),
+        "short": short,
+        "available": {"offers": av_n, "gnr": av_gnr, "sats": av_sats, "gnr_text": format_amount(av_gnr), "btc_text": btc_text(av_sats)},
+        "far": {"offers": far_n, "gnr": far_gnr, "gnr_text": format_amount(far_gnr)},
+        "guard": {"pct": (band * 100.0).round(), "limit": guard},
+        "paused": paused(&m),
+        "big": gnr > 0 && gnr * 2 > av_gnr,
+        "fee": fees, "fee_text": btc_text(fees),
+        "minutes": minutes,
+        "can": can, "why": why,
+        "balance": bal,
+        "btc_usd": cached_market()["btc_usd"],
+    })
+}
+
+pub async fn quote<X: ExchangeWallet>(cx: &Cx<'_, X>, r: QuoteReq) -> Result<Value> {
+    let (buying, want) = want_from(&r)?;
+    let raw = cx.get("/v1/swap/offers").await?;
+    let st = cx.w(|w| Ok(load(w)))?;
+    let b = book_from(cx, &raw, &st);
+    Ok(quote_json(cx, &st, &b, buying, want).await)
+}
+
+fn book_from<X: ExchangeWallet>(cx: &Cx<'_, X>, v: &Value, st: &State) -> Vec<Listed> {
+    let mine: HashSet<&str> = st.offers.iter().map(|m| m.offer.id.as_str()).collect();
+    let taken: HashSet<&str> = st
+        .takes
+        .iter()
+        .filter(|x| !x.gone)
+        .map(|x| x.offer.id.as_str())
+        .collect();
+    let t = now();
+    let net = cx.x.network().as_str().to_string();
+    let btc = cx.net.to_core_arg().to_string();
+    let mut book: Vec<Listed> = v["offers"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|raw| {
+            let auto: board::Auto = serde_json::from_value(raw["auto"].clone()).ok()?;
+            let offer: Offer = serde_json::from_value(raw.clone()).ok()?;
+            let ready = match offer.side {
+                Side::SellGnr => raw["backed"].as_bool().unwrap_or(false),
+                Side::BuyGnr => raw["deposited"].as_bool().unwrap_or(false),
+            };
+            let ok = ready
+                && raw["online"].as_bool().unwrap_or(false)
+                && offer.btc_network == btc
+                && offer.expires > t + 900
+                && !mine.contains(offer.id.as_str())
+                && !taken.contains(offer.id.as_str())
+                && board::auto_ok(&offer, &auto).is_ok()
+                && offer.validate(&net, t).is_ok();
+            ok.then(|| Listed {
+                raw: raw.clone(),
+                offer,
+                auto,
+                far: false,
+            })
+        })
+        .collect();
+    let m = &cached_market()["market"];
+    mark_far(&mut book, market_price(m), guard_band(m));
+    book
+}
+
+#[derive(Deserialize)]
+pub struct StartReq {
+    #[serde(flatten)]
+    q: QuoteReq,
+    limit: f64,
+    #[serde(default)]
+    password: String,
+}
+
+pub async fn start<X: ExchangeWallet>(cx: &Cx<'_, X>, r: StartReq) -> Result<Value> {
+    confirm(cx, &r.password).await?;
+    let (buying, want) = want_from(&r.q)?;
+    ensure!(r.limit.is_finite() && r.limit > 0.0, "no price to swap at");
+    ensure!(
+        !paused(&cached_market()["market"]),
+        "Swaps are trading far from the market price right now, and the price is catching up. Quick Swap waits until it has; the offer board works as usual."
+    );
+    cx.require_active()?;
+    let st = cx.w(|w| Ok(load(w)))?;
+    let b = book(cx, &st).await?;
+    let mut plan = plan_in(&b, buying, want, &[], board::MAX_PARTS);
+    ensure!(
+        !plan.is_empty(),
+        "no Quick Swap offer can be swapped with right now; look again in a moment"
+    );
+    let n = plan.len();
+    plan.retain(|p| within(buying, p, r.limit));
+    ensure!(
+        plan.len() == n,
+        "prices moved since you looked: look at the new quote and swap again"
+    );
+    let (gnr, sats) = plan.iter().fold((0u64, 0u64), |(g, s), p| {
+        (g.saturating_add(p.gnr), s.saturating_add(p.sats))
+    });
+    let fees = btc_fee(cx).await * plan.len() as u64;
+    if buying {
+        let bal = balance(cx, &st).await?;
+        ensure!(
+            bal.confirmed.saturating_sub(bal.committed) >= sats + fees,
+            "your Bitcoin balance does not cover {} BTC and its network fee yet (bitcoin needs one confirmation first)",
+            btc_text(sats)
+        );
+    } else {
+        let have = cx.w(|w| Ok(available(w)))?.saturating_sub(selling_now(&st));
+        ensure!(
+            have >= gnr + plan.len() as u64 * krypton_wallet_core::DEFAULT_FEE,
+            "this wallet has {} GNR free",
+            format_amount(have)
+        );
+    }
+    let mut q = QuickOrder {
+        id: hex::encode(rand::random::<[u8; 8]>()),
+        buying,
+        want,
+        limit: r.limit,
+        created: now(),
+        takes: vec![],
+        tried: vec![],
+        status: "Asking the makers' wallets.".into(),
+        done: false,
+        last_plan: now(),
+    };
+    let (started, errors) = start_parts(cx, &b, &mut q, &plan).await?;
+    let mut st = cx.w(|w| Ok(load(w)))?;
+    ensure!(
+        started > 0,
+        "the swap could not start: {}",
+        errors.first().cloned().unwrap_or_default()
+    );
+    let id = q.id.clone();
+    st.quick.push(q);
+    store(cx, &st).await?;
+    Ok(
+        json!({"id": id, "parts": started, "gnr_text": format_amount(gnr), "btc_text": btc_text(sats)}),
+    )
+}
+
+pub(super) fn quick_view(w: &Wallet, st: &State) -> Vec<Value> {
+    let swaps = engine::load(w);
+    let t = now();
+    st.quick
+        .iter()
+        .rev()
+        .filter(|q| !q.done || q.created + 24 * 3600 > t)
+        .take(10)
+        .map(|q| {
+            let parts: Vec<Value> = st
+                .takes
+                .iter()
+                .filter(|x| q.takes.contains(&x.n))
+                .map(|x| {
+                    let (g, s) = x.amounts();
+                    let sw = x.swap_id.as_ref().and_then(|id| swaps.iter().find(|s| s.id == *id));
+                    let state = match part_state(x, &swaps) {
+                        PartState::Asking => "asking",
+                        PartState::Running => "running",
+                        PartState::Done => "done",
+                        PartState::Failed => "failed",
+                        PartState::Refunded => "refunded",
+                    };
+                    json!({
+                        "gnr_text": format_amount(g), "btc_text": btc_text(s),
+                        "price": price_of(g, s), "state": state,
+                        "stage": sw.map(|s| s.stage), "status": sw.map(|s| s.status.clone()).unwrap_or_else(|| x.why.clone()),
+                        "swap": x.swap_id, "since": x.at,
+                    })
+                })
+                .collect();
+            let (g, s) = st
+                .takes
+                .iter()
+                .filter(|x| q.takes.contains(&x.n))
+                .filter(|x| part_state(x, &swaps) == PartState::Done)
+                .map(MyTake::amounts)
+                .fold((0u64, 0u64), |(a, b), (g, s)| (a + g, b + s));
+            json!({
+                "id": q.id, "buying": q.buying, "created": q.created, "done": q.done,
+                "want": q.want, "status": q.status, "parts": parts,
+                "done_gnr_text": format_amount(g), "done_btc_text": btc_text(s),
+            })
+        })
+        .collect()
+}
+
+pub(super) fn busy(st: &State) -> bool {
+    st.quick.iter().any(|q| !q.done)
+}
+
+// The Bitcoin balance.
+
+pub async fn btc_info<X: ExchangeWallet>(cx: &Cx<'_, X>) -> Result<Value> {
+    let st = cx.w(|w| Ok(load(w)))?;
+    let b = balance(cx, &st).await?;
+    let address = cx.balance_address()?;
+    let waiting = waiting_note(cx, &b).await;
+    let since = waiting["since"].as_u64().or(b.pending_since);
+    let deposits: Vec<Value> = st
+        .offers
+        .iter()
+        .filter_map(|m| m.fund.as_ref().map(|f| (m, f)))
+        .filter(|(_, f)| !f.handed && (f.closed.is_none() || f.seen > 0))
+        .map(|(m, f)| {
+            json!({
+                "address": f.address, "offer": m.offer.id, "sats": f.seen,
+                "confirmed": f.confirmed, "need": f.need, "open": f.closed.is_none(),
+                "gnr_text": krypton_core::emission::format_amount(m.offer.gnr),
+            })
+        })
+        .collect();
+    let rate = cx.chain.fee_rate(cx.x).await.ok();
+    let pay_fee = rate
+        .and_then(|r| r.fee_vb(deposit::PAY_VSIZE))
+        .map(|a| a.to_sat())
+        .unwrap_or(deposit::MIN_FEE_RESERVE)
+        .max(500);
+    let offer_reserve = rate
+        .map(deposit::fee_reserve)
+        .unwrap_or(deposit::MIN_FEE_RESERVE);
+    Ok(json!({
+        "address": address,
+        "deposits": deposits,
+        "pay_fee": pay_fee, "offer_reserve": offer_reserve,
+        "confirmed": b.confirmed, "total": b.total, "committed": b.committed,
+        "pending": b.total.saturating_sub(b.confirmed),
+        "change": b.change, "change_text": btc_text(b.change),
+        "pending_coins": b.pending_coins, "pending_since": since,
+        "waiting": waiting,
+        "now": krypton_light::clock::now(),
+        "free": b.total.saturating_sub(b.committed),
+        "confirmed_text": btc_text(b.confirmed), "total_text": btc_text(b.total),
+        "pending_text": btc_text(b.total.saturating_sub(b.confirmed)),
+        "committed_text": btc_text(b.committed),
+        "free_text": btc_text(b.total.saturating_sub(b.committed)),
+        "btc_usd": cached_market()["btc_usd"],
+        "network": cx.net.to_core_arg(),
+    }))
+}
+
+#[derive(Deserialize)]
+pub struct SpeedReq {
+    #[serde(default)]
+    password: String,
+    #[serde(default)]
+    preview: bool,
+    #[serde(default)]
+    fee: u64,
+}
+
+pub async fn btc_speedup<X: ExchangeWallet>(cx: &Cx<'_, X>, r: SpeedReq) -> Result<Value> {
+    if !r.preview {
+        confirm(cx, &r.password).await?;
+    }
+    let st = cx.w(|w| Ok(load(w)))?;
+    let b = balance(cx, &st).await?;
+    let plan = match bump_for(cx, &b).await? {
+        Ok(p) => p,
+        Err("none") => bail!("nothing in the balance is waiting for a block"),
+        Err("enough") => bail!("it already pays enough for the next blocks"),
+        Err("parents") => {
+            bail!(
+                "the payment before it is not in a block either; a higher fee here would not be enough"
+            )
+        }
+        Err("costly") => bail!("it would cost more than a twentieth of the deposit"),
+        Err("committed") => bail!("running swaps still have to pay from this bitcoin"),
+        Err(_) => bail!("the Bitcoin server does not say what this payment pays"),
+    };
+    let out = json!({
+        "fee": plan.fee, "fee_text": btc_text(plan.fee),
+        "rate": plan.rate, "together": plan.together,
+        "value": plan.value, "value_text": btc_text(plan.value),
+        "left": plan.value - plan.fee, "left_text": btc_text(plan.value - plan.fee),
+        "address": cx.balance_address()?,
+        "network": cx.net.to_core_arg(),
+    });
+    if r.preview {
+        return Ok(out);
+    }
+    ensure!(
+        plan.fee <= r.fee,
+        "the fee changed to {} BTC; look at it again",
+        btc_text(plan.fee)
+    );
+    let id = cx.run(|e| e.bump_deposit(EXT_BALANCE, &plan)).await?;
+    WAIT_NOTE.with(|n| *n.borrow_mut() = None);
+    let mut out = out;
+    out["txid"] = json!(id.to_string());
+    Ok(out)
+}
+
+#[derive(Deserialize)]
+pub struct SendReq {
+    address: String,
+    amount: String,
+    #[serde(default)]
+    password: String,
+    #[serde(default)]
+    preview: bool,
+    /// The amount in sat the owner confirmed (the preview's `amount`). With "max" the amount
+    /// is worked out again at sending: a different one, or none, is refused.
+    #[serde(default)]
+    sats: Option<Value>,
+}
+
+/// Whether the amount worked out now is the one the owner confirmed (none sent: refused).
+pub fn amount_confirmed(confirmed: Option<&Value>, now: u64) -> Result<()> {
+    let sats = match confirmed {
+        Some(Value::Number(n)) => n.as_u64(),
+        Some(Value::String(s)) => s.trim().parse().ok(),
+        _ => None,
+    };
+    ensure!(
+        sats == Some(now),
+        "The amount or the fee changed since you looked. Check it again."
+    );
+    Ok(())
+}
+
+pub async fn btc_send<X: ExchangeWallet>(cx: &Cx<'_, X>, r: SendReq) -> Result<Value> {
+    if !r.preview {
+        confirm(cx, &r.password).await?;
+    }
+    let dest = engine::btc_address(&r.address, cx.net)?;
+    ensure!(
+        dest != cx.deposit_address(EXT_BALANCE)?,
+        "that is this balance's own address"
+    );
+    let st = cx.w(|w| Ok(load(w)))?;
+    let b = balance(cx, &st).await?;
+    let free = b.total.saturating_sub(b.committed);
+    ensure!(free > 0, "there is no bitcoin free in the balance");
+    if r.preview {
+        let fee = btc_fee(cx).await;
+        let max = r.amount.trim().eq_ignore_ascii_case("max");
+        let amount = if max {
+            let keep = if b.committed == 0 {
+                fee
+            } else {
+                b.committed + fee * 2
+            };
+            b.total.saturating_sub(keep)
+        } else {
+            Amount::from_str_in(r.amount.trim(), Denomination::Bitcoin)
+                .map_err(|e| anyhow!("invalid BTC amount: {e}"))?
+                .to_sat()
+        };
+        ensure!(amount >= 1_000, "send at least 0.00001 BTC");
+        ensure!(
+            amount + fee <= free,
+            "the balance has {} BTC free (running swaps still have to pay {} BTC)",
+            btc_text(free),
+            btc_text(b.committed)
+        );
+        return Ok(json!({
+            "address": dest.to_string(),
+            "amount": amount,
+            "fee": fee,
+            "total": amount + fee,
+            "free": free,
+            "left": free.saturating_sub(amount + fee),
+            "max": max,
+            "network": cx.net.to_core_arg(),
+        }));
+    }
+    let id = if r.amount.trim().eq_ignore_ascii_case("max") {
+        // The preview's figure, as it would be now.
+        let fee = btc_fee(cx).await;
+        let keep = if b.committed == 0 {
+            fee
+        } else {
+            b.committed + fee * 2
+        };
+        amount_confirmed(r.sats.as_ref(), b.total.saturating_sub(keep))?;
+        if b.committed == 0 {
+            let to = dest.to_string();
+            cx.run(|e| e.sweep_deposit(EXT_BALANCE, &to))
+                .await?
+                .context("there is no bitcoin in the balance")?
+        } else {
+            let amount = b.total.saturating_sub(keep);
+            ensure!(amount >= 1_000, "too little is free to send");
+            let pay = [(dest.clone(), amount)];
+            cx.run(|e| e.pay_from(EXT_BALANCE, &pay, EXT_BALANCE))
+                .await?
+        }
+    } else {
+        let amount = Amount::from_str_in(r.amount.trim(), Denomination::Bitcoin)
+            .map_err(|e| anyhow!("invalid BTC amount: {e}"))?
+            .to_sat();
+        amount_confirmed(r.sats.as_ref(), amount)?;
+        ensure!(amount >= 1_000, "send at least 0.00001 BTC");
+        ensure!(
+            amount + btc_fee(cx).await <= free,
+            "the balance has {} BTC free (running swaps still have to pay {} BTC)",
+            btc_text(free),
+            btc_text(b.committed)
+        );
+        let pay = [(dest.clone(), amount)];
+        cx.run(|e| e.pay_from(EXT_BALANCE, &pay, EXT_BALANCE))
+            .await?
+    };
+    Ok(json!({"txid": id.to_string()}))
+}
+
+#[cfg(test)]
+mod guard_tests {
+    use super::*;
+
+    /// "max" is worked out again when the bitcoin goes out: an amount other than the one
+    /// confirmed (the balance or the fee moved), or none at all, is refused.
+    #[test]
+    fn a_max_payment_is_the_one_confirmed() {
+        assert!(amount_confirmed(Some(&json!(12_345)), 12_345).is_ok());
+        assert!(amount_confirmed(Some(&json!("12345")), 12_345).is_ok());
+        let said = "The amount or the fee changed since you looked. Check it again.";
+        assert_eq!(
+            amount_confirmed(None, 12_345).unwrap_err().to_string(),
+            said
+        );
+        for bad in [
+            json!(12_344),
+            json!("12346"),
+            json!("max"),
+            json!(""),
+            json!(null),
+            json!(-1),
+        ] {
+            let e = amount_confirmed(Some(&bad), 12_345).unwrap_err();
+            assert_eq!(e.to_string(), said, "{bad}");
+        }
+        // A body without `sats` reaches the check as none.
+        let r: SendReq = serde_json::from_value(json!({"address": "x", "amount": "max"})).unwrap();
+        assert!(amount_confirmed(r.sats.as_ref(), 12_345).is_err());
+    }
+
+    fn swap(id: &str, sats: u64, fund: Option<u32>, stage: &str, paid: bool) -> engine::Swap {
+        let z = "00".repeat(32);
+        serde_json::from_value(json!({
+            "id": id, "index": 1, "role": "btc_seller",
+            "gnr_network": Network::Devnet, "btc_network": "regtest",
+            "gnr": 100_000_000u64, "sats": sats, "hash": z,
+            "claim_fee": 1000, "claim_outputs": [z, z],
+            "btc_refund_pub": "", "btc_claim_pub": null, "gnr_refund_height": null,
+            "refund_outputs": null, "refund_fee": null, "btc_refund_height": null,
+            "deposit": null, "btc_address": "", "stage": stage, "code": null,
+            "lock_cm": null, "btc_spend": null, "status": "", "log": [], "created": 0,
+            "fund": fund, "paid_tx": paid.then_some("tx"),
+        }))
+        .expect("a swap record")
+    }
+
+    fn take(id: &str, sats: u64, swap: Option<&str>, gone: bool) -> MyTake {
+        MyTake {
+            n: 1,
+            offer: Offer {
+                id: id.into(),
+                network: "devnet".into(),
+                btc_network: "regtest".into(),
+                side: Side::SellGnr,
+                gnr: 100_000_000,
+                sats,
+                key: String::new(),
+                expires: 0,
+                cancel: String::new(),
+                nonce: 0,
+            },
+            btc_address: String::new(),
+            swap_id: swap.map(String::from),
+            gone,
+            fund: Some(Fund {
+                d: EXT_BALANCE,
+                need: sats,
+                ..Default::default()
+            }),
+            at: 0,
+            ended: 0,
+            why: String::new(),
+            part: None,
+            quick: None,
+            promise: None,
+        }
+    }
+
+    /// The desktop's test, on the extension's own balance.
+    #[test]
+    fn what_the_balance_still_owes_is_kept_aside() {
+        let mut st = State::default();
+        assert_eq!(committed_in(&[], &st), 0);
+        st.takes.push(take("o1", 30_000, Some("s1"), false));
+        let s1 = swap("s1", 30_000, Some(EXT_BALANCE), "requested", false);
+        assert_eq!(committed_in(std::slice::from_ref(&s1), &st), 30_000);
+        let d1 = swap("d1", 45_000, Some(EXT_BALANCE), "accepted", false);
+        assert_eq!(committed_in(&[s1.clone(), d1.clone()], &st), 75_000);
+        // What pays from the desktop's balance of the same words is not the extension's.
+        let desktop = swap("x0", 77_000, Some(deposit::BALANCE), "accepted", false);
+        let other = swap("x1", 99_000, Some(7), "accepted", false);
+        let by_hand = swap("x2", 88_000, None, "accepted", false);
+        assert_eq!(
+            committed_in(&[s1.clone(), d1.clone(), desktop, other, by_hand], &st),
+            75_000
+        );
+        let d_paid = swap("d1", 45_000, Some(EXT_BALANCE), "deposited", true);
+        assert_eq!(committed_in(&[s1.clone(), d_paid], &st), 30_000);
+        let d_failed = swap("d1", 45_000, Some(EXT_BALANCE), "failed", false);
+        let s_done = swap("s1", 30_000, Some(EXT_BALANCE), "done", true);
+        assert_eq!(committed_in(&[s_done, d_failed], &st), 0);
+    }
+
+    #[test]
+    fn the_guard_is_a_band_around_the_market_worse_for_the_taker() {
+        assert_eq!(
+            guard_limit(Side::SellGnr, Some(100.0), &[500.0], 0.2),
+            Some(120.0)
+        );
+        assert_eq!(
+            guard_limit(Side::BuyGnr, Some(100.0), &[10.0], 0.2),
+            Some(80.0)
+        );
+        assert_eq!(guard_limit(Side::SellGnr, None, &[], 0.2), None);
+        assert_eq!(
+            guard_band(&json!({"status": "verified", "depth": "deep"})),
+            0.2
+        );
+        assert_eq!(guard_band(&json!({})), 0.1);
+        assert!(paused(&json!({"volatile": true})) && !paused(&json!({})));
+    }
+}

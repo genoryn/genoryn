@@ -27,14 +27,19 @@ impl ChainSource for Local<'_> {
         self.chain.auth_path(pos)
     }
     fn submit(&self, tx: &Transaction) -> Result<Hash32> {
-        // The relay floor every node applies (kryptond's mempool).
+        // The relay floor every node applies (kryptond's mempool). A node's verdict.
         let floor = tx.size().div_ceil(1024) as u64 * krypton_core::params::MIN_FEE_PER_KB;
-        anyhow::ensure!(tx.total_fee() >= floor, "fee below the relay floor");
+        if tx.total_fee() < floor {
+            return Err(krypton_light::Refused("fee below the relay floor".into()).into());
+        }
         self.chain
             .check_mempool_tx(tx)
-            .map_err(|e| anyhow::anyhow!("{e}"))?;
+            .map_err(|e| krypton_light::Refused(e.to_string()))?;
         self.pool.borrow_mut().push(tx.clone());
         Ok(tx.txid())
+    }
+    fn mempool_ids(&self) -> Result<Option<Vec<Hash32>>> {
+        Ok(Some(self.pool.borrow().iter().map(|t| t.txid()).collect()))
     }
     /// Exercises the full light-client path: a FlyClient proof built from the store.
     fn verified_tip(
@@ -1860,3 +1865,6 @@ fn sync_checks_every_header_as_a_node_does() {
     w.sync(&src, |_, _| {}).unwrap();
     assert_eq!(w.synced_height(), Some(chain.tip().height()));
 }
+
+mod resend;
+mod undo;

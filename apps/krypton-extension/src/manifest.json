@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Genoryn Krypton Wallet",
+  "short_name": "Genoryn Krypton",
+  "version": "0.0.0",
+  "description": "Quantum-resistant, private GNR wallet: shielded payments, vaults and atomic swaps with bitcoin. Open source; keys stay in the extension.",
+  "homepage_url": "https://genoryn.io/download",
+  "minimum_chrome_version": "120",
+  "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
+  "action": {
+    "default_title": "Genoryn Krypton Wallet",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png" }
+  },
+  "options_ui": { "page": "app.html", "open_in_tab": true },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "permissions": ["storage", "unlimitedStorage", "alarms"],
+  "host_permissions": ["https://genoryn.io/*", "https://mempool.space/*", "https://blockstream.info/*"],
+  "optional_host_permissions": ["https://*/*", "http://127.0.0.1/*", "http://localhost/*"],
+  "content_security_policy": { "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self' data:" },
+  "incognito": "not_allowed"
+}

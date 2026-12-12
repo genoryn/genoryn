@@ -48,7 +48,7 @@
  "f608900d3e": "Her düğüm API'si aracılığıyla onlara hizmet verebilir. Kendilerine söyleneni doğrularlar.",
  "d308f46745": "Tor, I2P",
  "d2de696c6d": "Yerleşik değil",
- "b1e101d394": "Düğüm kendi başına onion hizmetleri açmaz veya proxy kullanmaz.",
+ "cf6a94c271": "Düğüm kendiliğinden onion hizmetleri açmaz veya proxy kullanmaz. 1.0.69'dan itibaren masaüstü cüzdanın kendi bağlantıları tek tıklamayla Tor üzerinden geçebilir (Gizlilik Merkezi); düğümünkiler hâlâ geçmez.",
  "35bba8dbed": "Budanmış düğümler",
  "a9549d7d06": "Henüz yok",
  "b69c3c147f": "Her düğüm her bloğu tutar.",

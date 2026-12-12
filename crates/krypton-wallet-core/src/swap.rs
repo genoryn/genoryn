@@ -584,27 +584,22 @@ impl Wallet {
             asset: None,
         };
         tx.proof = krypton_zk::prove(&w).map_err(|e| anyhow::anyhow!("{e}"))?.1;
-        let txid = src.submit(&tx)?;
-        let id = hex::encode(txid);
-        for n in self.state.notes.iter_mut() {
-            if chosen.iter().any(|c| c.cm == n.cm) {
-                n.pending_spend = Some(id.clone());
-            }
-        }
-        self.state.history.push(HistoryEntry {
-            txid: id,
+        let entry = HistoryEntry {
+            txid: hex::encode(tx.txid()),
             height: None,
             amount: -(value as i128) - fee as i128,
             fee,
             memo: format!("swap {swap}: GNR locked"),
             to: None,
             to_full: None,
-            time: krypton_core::now(),
+            time: crate::now(),
             change_cm: Some(hex::encode(cm1)),
             disclosure: None,
             expiry: Some(tx.expiry_height),
             coin: None,
-        });
+        };
+        let spent: Vec<Hash32> = chosen.iter().map(|n| n.cm).collect();
+        let txid = self.submit_kept(src, &tx, &spent, vec![entry])?;
         self.state.locks.push(LockRecord {
             swap,
             role: LockRole::Refunder,
@@ -745,7 +740,7 @@ impl Wallet {
             memo: label,
             to: None,
             to_full: None,
-            time: krypton_core::now(),
+            time: crate::now(),
             change_cm: Some(hex::encode(cm0)),
             disclosure: None,
             expiry: Some(expiry),

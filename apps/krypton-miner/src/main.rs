@@ -121,6 +121,7 @@ enum Backend {
     /// Use every NVIDIA GPU (CUDA), else OpenCL GPUs, else the CPU
     Auto,
     Cpu,
+    /// NVIDIA GPUs, GTX 10 series and newer
     Cuda,
     Opencl,
 }
@@ -369,26 +370,34 @@ struct Probe {
     index: usize,
     name: String,
     memory_mib: u64,
+    /// CUDA: the compute capability ("6.0") and the kernel chosen for it.
+    compute: Option<String>,
+    kernel: Option<&'static str>,
     error: Option<String>,
 }
 
 /// Lists every device and tries to set each one up for mining (compiling the kernel),
 /// so a device that cannot mine says why.
 fn probe_devices() -> (Vec<Probe>, Vec<String>) {
+    #[cfg_attr(not(any(feature = "cuda", feature = "opencl")), allow(unused_mut))]
     let mut v = Vec::new();
+    #[cfg_attr(not(any(feature = "cuda", feature = "opencl")), allow(unused_mut))]
     let mut notes = Vec::new();
     #[cfg(feature = "cuda")]
     match krypton_pow::cuda::devices() {
         Ok(d) => {
             for x in d {
-                let error = krypton_pow::cuda::CudaMiner::new(x.ordinal)
+                let error = krypton_pow::cuda::CudaMiner::probe(x.ordinal)
                     .err()
                     .map(|e| e.to_string());
+                let (major, minor) = x.compute_capability;
                 v.push(Probe {
                     backend: "cuda",
                     index: x.ordinal,
                     name: x.name,
                     memory_mib: (x.memory_bytes >> 20) as u64,
+                    compute: Some(format!("{major}.{minor}")),
+                    kernel: x.kernel.ok().map(|k| k.name()),
                     error,
                 });
             }
@@ -407,6 +416,8 @@ fn probe_devices() -> (Vec<Probe>, Vec<String>) {
                     index: i,
                     name: n,
                     memory_mib: m >> 20,
+                    compute: None,
+                    kernel: None,
                     error,
                 });
             }
@@ -423,7 +434,8 @@ fn list_devices(json: bool) {
             .iter()
             .map(|d| {
                 json!({"backend": d.backend, "index": d.index, "name": d.name,
-                       "memory_mib": d.memory_mib, "usable": d.error.is_none(), "error": d.error})
+                       "memory_mib": d.memory_mib, "compute_capability": d.compute,
+                       "kernel": d.kernel, "usable": d.error.is_none(), "error": d.error})
             })
             .collect();
         println!(
@@ -434,24 +446,29 @@ fn list_devices(json: bool) {
     }
     println!("CPU: {} logical cores", num_cpus::get());
     for d in &devs {
-        let tag = if d.backend == "cuda" {
-            "CUDA"
-        } else {
-            "OpenCL"
-        };
-        match &d.error {
-            None => println!(
-                "{tag} {}: {} ({} MiB) - usable",
-                d.index, d.name, d.memory_mib
-            ),
-            Some(e) => println!(
-                "{tag} {}: {} ({} MiB) - NOT usable: {e}",
-                d.index, d.name, d.memory_mib
-            ),
-        }
+        println!("{}", probe_line(d));
     }
     for n in notes {
         println!("{n}");
+    }
+}
+
+fn probe_line(d: &Probe) -> String {
+    let tag = if d.backend == "cuda" {
+        "CUDA"
+    } else {
+        "OpenCL"
+    };
+    let mut about = format!("{} MiB", d.memory_mib);
+    if let Some(c) = &d.compute {
+        about += &format!(", compute capability {c}");
+    }
+    if let Some(k) = d.kernel {
+        about += &format!(", kernel {k}");
+    }
+    match &d.error {
+        None => format!("{tag} {}: {} ({about}) - usable", d.index, d.name),
+        Some(e) => format!("{tag} {}: {} ({about}) - NOT usable: {e}", d.index, d.name),
     }
 }
 
@@ -463,6 +480,7 @@ fn pick_engine(a: &Args) -> Result<Engine> {
         })
         .max(1);
     // Why each GPU that was tried could not be used (shown if none works).
+    #[cfg_attr(not(any(feature = "cuda", feature = "opencl")), allow(unused_mut))]
     let mut why: Vec<String> = Vec::new();
     #[cfg(feature = "cuda")]
     if matches!(a.backend, Backend::Auto | Backend::Cuda) {
@@ -685,8 +703,32 @@ fn main() -> Result<()> {
             .collect::<Vec<_>>()
             .join(", "),
     };
+    // On the start line: the wallet shows any other line of the miner as its error.
+    #[cfg(feature = "cuda")]
+    let kernels: String = match &engine {
+        Engine::Cuda(m) => m
+            .iter()
+            .map(|x| {
+                let (major, minor) = x.info.compute_capability;
+                let note = x
+                    .note
+                    .as_deref()
+                    .map(|n| format!(" ({n})"))
+                    .unwrap_or_default();
+                format!(
+                    " | CUDA {}: kernel {} {}, compute capability {major}.{minor}{note}",
+                    x.info.ordinal,
+                    x.kernel.name(),
+                    x.mode.name()
+                )
+            })
+            .collect(),
+        _ => String::new(),
+    };
+    #[cfg(not(feature = "cuda"))]
+    let kernels = String::new();
     eprintln!(
-        "krypton-miner {} | {} | node {}",
+        "krypton-miner {} | {} | node {}{kernels}",
         env!("CARGO_PKG_VERSION"),
         desc,
         client.base
@@ -1231,6 +1273,31 @@ mod tests {
             "CUDA 0 A: 400.00 H/s | 71 °C | 150 W | paused, cooling down"
         );
         assert_eq!(device_line(&d[1]), "OpenCL 0 B: 100.00 H/s");
+    }
+
+    #[test]
+    fn device_list_shows_the_cuda_kernel() {
+        let probe = |backend, compute: Option<&str>, kernel, error: Option<&str>| Probe {
+            backend,
+            index: 0,
+            name: "Card".into(),
+            memory_mib: 8192,
+            compute: compute.map(Into::into),
+            kernel,
+            error: error.map(Into::into),
+        };
+        assert_eq!(
+            probe_line(&probe("cuda", Some("6.1"), Some("sm60"), None)),
+            "CUDA 0: Card (8192 MiB, compute capability 6.1, kernel sm60) - usable"
+        );
+        assert_eq!(
+            probe_line(&probe("cuda", Some("5.2"), None, Some("too old"))),
+            "CUDA 0: Card (8192 MiB, compute capability 5.2) - NOT usable: too old"
+        );
+        assert_eq!(
+            probe_line(&probe("opencl", None, None, None)),
+            "OpenCL 0: Card (8192 MiB) - usable"
+        );
     }
 
     #[test]

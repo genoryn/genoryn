@@ -36,12 +36,41 @@ fn aad(kdf: &Argon2Params, salt: &[u8; 32]) -> Vec<u8> {
     .into_bytes()
 }
 
+/// The bytes of a wallet file kept in memory instead of on disk (the browser extension
+/// has no file system; it stores them itself). Every save replaces them and counts up
+/// [`MemFile::generation`], so the owner knows when to store them again.
+#[derive(Clone, Default)]
+pub struct MemFile(std::sync::Arc<std::sync::Mutex<(u64, Vec<u8>)>>);
+
+impl MemFile {
+    pub fn new(bytes: Vec<u8>) -> Self {
+        Self(std::sync::Arc::new(std::sync::Mutex::new((0, bytes))))
+    }
+    fn lock(&self) -> std::sync::MutexGuard<'_, (u64, Vec<u8>)> {
+        self.0.lock().unwrap_or_else(|p| p.into_inner())
+    }
+    pub fn put(&self, bytes: Vec<u8>) {
+        let mut g = self.lock();
+        g.0 += 1;
+        g.1 = bytes;
+    }
+    /// The file as it was last saved.
+    pub fn bytes(&self) -> Vec<u8> {
+        self.lock().1.clone()
+    }
+    pub fn generation(&self) -> u64 {
+        self.lock().0
+    }
+}
+
 /// Derived file key kept in memory while the wallet is open, so saving does not
 /// need the password again.
 pub struct FileKey {
     key: Zeroizing<[u8; 32]>,
     kdf: Argon2Params,
     salt: [u8; 32],
+    /// Saves go here instead of to the path.
+    mem: Option<MemFile>,
 }
 
 impl FileKey {
@@ -52,10 +81,22 @@ impl FileKey {
             key: argon2id(password.as_bytes(), &salt, kdf)?,
             kdf,
             salt,
+            mem: None,
         })
     }
 
-    pub fn save(&self, path: &Path, plaintext: &[u8]) -> Result<()> {
+    /// The same key, saving into `mem` (or to the path again, for `None`).
+    pub fn with_memory(mut self, mem: Option<MemFile>) -> Self {
+        self.mem = mem;
+        self
+    }
+
+    pub fn memory(&self) -> Option<MemFile> {
+        self.mem.clone()
+    }
+
+    /// The whole file for `plaintext`, as [`FileKey::save`] writes it.
+    pub fn seal(&self, plaintext: &[u8]) -> Result<Vec<u8>> {
         let mut nonce = [0u8; 24];
         rand_core::OsRng.fill_bytes(&mut nonce);
         let env = Envelope {
@@ -66,6 +107,15 @@ impl FileKey {
             nonce,
             ciphertext: aead::seal(&self.key, &nonce, &aad(&self.kdf, &self.salt), plaintext),
         };
+        Ok(serde_json::to_vec_pretty(&env)?)
+    }
+
+    pub fn save(&self, path: &Path, plaintext: &[u8]) -> Result<()> {
+        let bytes = self.seal(plaintext)?;
+        if let Some(m) = &self.mem {
+            m.put(bytes);
+            return Ok(());
+        }
         let tmp = path.with_extension("tmp");
         {
             use std::io::Write;
@@ -74,7 +124,7 @@ impl FileKey {
             #[cfg(unix)]
             std::os::unix::fs::OpenOptionsExt::mode(&mut o, 0o600);
             let mut f = o.open(&tmp)?;
-            f.write_all(&serde_json::to_vec_pretty(&env)?)?;
+            f.write_all(&bytes)?;
             // On disk before the rename, so a power cut leaves the old file or the new one.
             f.sync_all()?;
         }
@@ -83,8 +133,12 @@ impl FileKey {
     }
 
     pub fn open(path: &Path, password: &str) -> Result<(Self, Zeroizing<Vec<u8>>)> {
-        let env: Envelope =
-            serde_json::from_slice(&std::fs::read(path).context("read wallet file")?)?;
+        Self::open_bytes(&std::fs::read(path).context("read wallet file")?, password)
+    }
+
+    /// [`FileKey::open`] for the contents of a wallet file.
+    pub fn open_bytes(file: &[u8], password: &str) -> Result<(Self, Zeroizing<Vec<u8>>)> {
+        let env: Envelope = serde_json::from_slice(file)?;
         if env.magic != MAGIC || env.version != VERSION {
             bail!("not a Genoryn Krypton wallet file");
         }
@@ -101,6 +155,7 @@ impl FileKey {
                 key,
                 kdf: env.kdf,
                 salt: env.salt,
+                mem: None,
             },
             Zeroizing::new(pt),
         ))
@@ -166,6 +221,38 @@ mod tests {
         std::fs::copy(&path, &copy).unwrap();
         edit(&copy, |v| v["kdf"]["m_cost_kib"] = 8.into());
         assert!(FileKey::open(&copy, "correct horse battery staple").is_err());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_file_in_memory_is_the_same_file() {
+        let dir = std::env::temp_dir().join(format!("gk-memfile-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("w.json");
+        let secret = b"notes and history";
+        let mem = MemFile::default();
+        let k = FileKey::new("correct horse battery staple", Argon2Params::TEST)
+            .unwrap()
+            .with_memory(Some(mem.clone()));
+        k.save(&path, secret).unwrap();
+        assert!(!path.exists(), "nothing written to disk");
+        assert_eq!(mem.generation(), 1);
+        let bytes = mem.bytes();
+        assert!(!String::from_utf8_lossy(&bytes).contains("history"));
+        // The bytes are a wallet file: written out, they open as one, and back again.
+        std::fs::write(&path, &bytes).unwrap();
+        let (k2, pt) = FileKey::open(&path, "correct horse battery staple").unwrap();
+        assert_eq!(&pt[..], secret);
+        assert!(k2.memory().is_none());
+        k2.save(&path, b"again").unwrap();
+        let (_, pt) = FileKey::open_bytes(
+            &std::fs::read(&path).unwrap(),
+            "correct horse battery staple",
+        )
+        .unwrap();
+        assert_eq!(&pt[..], b"again");
+        assert!(FileKey::open_bytes(&bytes, "wrong password!").is_err());
+        assert!(FileKey::open_bytes(b"not a file", "correct horse battery staple").is_err());
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

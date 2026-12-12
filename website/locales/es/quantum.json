@@ -86,6 +86,7 @@
  "d9aabc123a": "¿Puede una moneda existente simplemente actualizarse más adelante?",
  "610b54c1ef": "Las firmas pueden sustituirse si cada poseedor mueve sus monedas a tiempo; las monedas perdidas o que nunca se mueven siguen expuestas. La privacidad no puede repararse después: las transacciones ya registradas con cifrado de curva elíptica siguen pudiendo descifrarse.",
  "95134b2ffd": "Más respuestas: <0>todas las preguntas</0> · <1>qué es Genoryn Krypton</1> · <2>cómo minarlo</2> · <3>cómo obtenerlo</3>.",
+ "a57110a4d7": "Lecturas más largas: <0>¿Qué es una criptomoneda resistente a la computación cuántica?</0> · <1>Criptografía poscuántica frente a la criptografía actual</1> · <2>todos los artículos</2>.",
  "057d9cd62c": "Qué rompe una computadora cuántica (curvas elípticas) y qué no (hashes, ML-KEM), qué significa eso para Bitcoin y las monedas de privacidad, y cómo está construido GNR para resistirla.",
  "53fffa50b3": "Criptomoneda resistente a la computación cuántica: qué rompen las computadoras cuánticas y qué no",
  "fa01acb4a9": "Qué criptografía rompe una computadora cuántica (curvas elípticas) y cuál no (hashes, ML-KEM), qué significa eso para Bitcoin y las monedas de privacidad, y cómo está construida Genoryn Krypton para resistirla.",

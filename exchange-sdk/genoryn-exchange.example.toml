@@ -1,0 +1,59 @@
+# GENORYN Exchange SDK - example configuration (every value shown is the default unless
+# marked otherwise). `genoryn-exchange init` writes a file like this one and creates the
+# secret files next to it. Relative paths are taken from this file's folder.
+
+network = "mainnet"                      # mainnet, testnet or devnet
+
+# Your own kryptond. Loopback by default. Hosts outside this computer and its private
+# network are refused unless allow_remote_node = true (and then only your own node,
+# preferably over https). genoryn.io is always refused.
+node_url = "http://127.0.0.1:30334"
+allow_remote_node = false
+allow_proxy_env = false                  # refuse to start when HTTP(S)_PROXY/ALL_PROXY is set
+
+exchange_id = "exchange"                 # 1-16 lowercase letters/digits, bound into challenges
+
+wallet_file = "exchange.wallet"          # the exchange's own wallet (krypton-wallet-cli new)
+wallet_password_env = "GENORYN_EXCHANGE_WALLET_PASSWORD"
+# wallet_password_file = "wallet-password"   # used when the variable is not set
+
+data_dir = "genoryn-exchange-data"       # database (exchange.redb) and lock file
+
+secret_env = "GENORYN_EXCHANGE_SECRET"   # the exchange's own secret (>= 32 characters)
+secret_file = "exchange-secret.key"      # not a default: written by `init`
+
+[deposits]
+confirmations = 10                       # credited after this many blocks (its own included)
+reorg_watch_blocks = 100                 # credited deposits are re-checked this much longer
+poll_secs = 15
+min_peers = 1                            # fail-closed: fewer peers, nothing credited
+max_behind_blocks = 0                    # fail-closed: node behind its peers, nothing credited
+behind_grace_secs = 600                  # one peer's claim counts only after the tip stalled this long
+max_tip_age_secs = 7200                  # fail-closed: newest block older than this (0 = off)
+min_amount = 1                           # krypton; smaller payments are recorded as dust
+reference_prefix = "GX"
+max_new_per_cycle = 5000
+
+[withdrawals]
+fee = 0                                  # krypton per withdrawal; 0 = your node's estimate
+max_amount = 100000000000                # krypton per withdrawal (1,000 GNR); 0 = no limit
+max_queue = 1000
+max_per_cycle = 4
+
+[challenges]
+enabled = true
+ttl_secs = 1800
+min_amount = 1                           # krypton
+min_confirmations = 1
+max_open = 10000
+
+[api]
+listen = "127.0.0.1:30360"
+allow_non_loopback = false
+token_env = "GENORYN_EXCHANGE_API_TOKEN"
+token_file = "api-token.txt"             # not a default: written by `init`
+max_body_bytes = 16384
+rate_per_sec = 20
+rate_burst = 50
+request_timeout_secs = 120
+max_heavy = 2

@@ -86,6 +86,7 @@
  "d9aabc123a": "Une monnaie existante peut-elle simplement se mettre à niveau plus tard ?",
  "610b54c1ef": "Les signatures peuvent être remplacées si chaque détenteur déplace ses pièces à temps ; les pièces perdues ou jamais déplacées restent exposées. La confidentialité ne peut pas être réparée après coup : les transactions déjà enregistrées avec un chiffrement sur courbes elliptiques restent déchiffrables.",
  "95134b2ffd": "Plus de réponses : <0>toutes les questions</0> · <1>ce qu'est Genoryn Krypton</1> · <2>comment le miner</2> · <3>comment en obtenir</3>.",
+ "a57110a4d7": "Lectures plus longues : <0>Qu'est-ce qu'une cryptomonnaie résistante aux ordinateurs quantiques ?</0> · <1>Cryptographie post-quantique et cryptographie actuelle</1> · <2>tous les articles</2>.",
  "057d9cd62c": "Ce qu'un ordinateur quantique casse (les courbes elliptiques) et ce qu'il ne casse pas (les fonctions de hachage, ML-KEM), ce que cela signifie pour Bitcoin et les monnaies privées, et comment GNR est conçu pour y résister.",
  "53fffa50b3": "Cryptomonnaie résistante aux ordinateurs quantiques : ce que les ordinateurs quantiques cassent, et ce qu'ils ne cassent pas",
  "fa01acb4a9": "Quelle cryptographie un ordinateur quantique casse (les courbes elliptiques), laquelle il ne casse pas (les fonctions de hachage, ML-KEM), ce que cela signifie pour Bitcoin et les monnaies privées, et comment Genoryn Krypton est conçu pour y résister.",

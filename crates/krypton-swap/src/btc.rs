@@ -1,10 +1,15 @@
 //! Reading and writing Bitcoin for swaps: an Esplora HTTP API (mempool.space, Blockstream
 //! or your own) or a Bitcoin Core node over JSON-RPC.
 
-use anyhow::{Context, Result, anyhow, bail};
+use anyhow::Result;
+#[cfg(feature = "net")]
+use anyhow::{Context, anyhow, bail};
+#[cfg(feature = "net")]
 use bitcoin::consensus::encode::serialize_hex;
 use bitcoin::{Address, Amount, FeeRate, Network, OutPoint, Transaction, Txid};
+#[cfg(feature = "net")]
 use serde_json::{Value, json};
+#[cfg(feature = "net")]
 use std::str::FromStr;
 use std::time::Duration;
 
@@ -36,7 +41,7 @@ impl Unconfirmed {
 }
 
 /// The most inputs of a waiting transaction that are looked up one by one.
-const MAX_PARENT_LOOKUPS: usize = 8;
+pub const MAX_PARENT_LOOKUPS: usize = 8;
 /// The most requests one look at an address a stranger can pay costs
 /// ([`BtcChain::unspent_within`]): a deposit or a swap's contract has a few outputs.
 pub const STRANGER_LOOKUPS: usize = 64;
@@ -152,7 +157,7 @@ pub struct Located {
 }
 
 /// Estimates as servers give them, made safe to use: finite, above zero, capped, in order.
-fn clean_estimates(mut v: Vec<(u32, f64)>) -> Vec<(u32, f64)> {
+pub fn clean_estimates(mut v: Vec<(u32, f64)>) -> Vec<(u32, f64)> {
     v.retain(|(n, r)| *n >= 1 && r.is_finite() && *r > 0.0);
     for (_, r) in v.iter_mut() {
         *r = r.min(MAX_FEE_RATE);
@@ -226,6 +231,7 @@ fn unspent_of<C: BtcChain + ?Sized>(chain: &C, address: &Address) -> Result<Vec<
     Ok(coins)
 }
 
+#[cfg(feature = "net")]
 fn http() -> Result<reqwest::blocking::Client> {
     Ok(reqwest::blocking::Client::builder()
         .connect_timeout(Duration::from_secs(8))
@@ -257,7 +263,7 @@ pub fn away(e: &anyhow::Error) -> Option<&Away> {
 /// same API and follows the same chain. The two stand in for each other whichever of them
 /// the setting names; any other server (the owner's own) has none, so the wallet's
 /// addresses are shown to no server but that one.
-fn stand_ins(base: &str) -> &'static [&'static str] {
+pub fn stand_ins(base: &str) -> &'static [&'static str] {
     match base {
         "https://mempool.space/api" => &["https://blockstream.info/api"],
         "https://blockstream.info/api" => &["https://mempool.space/api"],
@@ -268,6 +274,7 @@ fn stand_ins(base: &str) -> &'static [&'static str] {
 }
 
 /// Which server of a group answered last, and whether the whole group was just found away.
+#[cfg(feature = "net")]
 #[derive(Clone, Copy)]
 struct Seen {
     /// The server to ask first, and since when (the first one again after [`RETURN`]).
@@ -280,24 +287,25 @@ struct Seen {
     tip: Option<(u32, std::time::Instant)>,
 }
 
+#[cfg(feature = "net")]
 static SEEN: std::sync::LazyLock<std::sync::Mutex<std::collections::HashMap<String, Seen>>> =
     std::sync::LazyLock::new(Default::default);
 /// A stand-in is asked first for this long, then the server of the setting again.
-const RETURN: Duration = Duration::from_secs(300);
+pub const RETURN: Duration = Duration::from_secs(300);
 /// After no server could be reached at all, further requests fail at once for this long.
 /// A server that was reached and refused (an error of its own, too many requests) does
 /// not start the pause: it may refuse one kind of request and answer every other.
-const AWAY_PAUSE: Duration = Duration::from_secs(20);
+pub const AWAY_PAUSE: Duration = Duration::from_secs(20);
 /// A server that tells of a tip more than this many blocks below the highest one a server
 /// of the group told of is behind the chain: its tip is not taken. Swaps decide by the tip
 /// whether a lock has ended, and one server standing in for another must not turn the
 /// clock back. Two servers that follow the same chain differ by a block for moments.
-const TIP_SLACK: u32 = 2;
+pub const TIP_SLACK: u32 = 2;
 /// For how long the highest tip is remembered (a chain does not shrink; a test network
 /// that was started again does).
-const TIP_MEMORY: Duration = Duration::from_secs(1800);
+pub const TIP_MEMORY: Duration = Duration::from_secs(1800);
 /// Between the two rounds through the servers.
-const ROUND_PAUSE: Duration = Duration::from_millis(400);
+pub const ROUND_PAUSE: Duration = Duration::from_millis(400);
 
 /// The highest fee rate (sat/vB) taken from a Bitcoin server: above any rate the network has
 /// needed to confirm within hours, so a broken or hostile server cannot make a payment burn its
@@ -308,7 +316,7 @@ pub const MAX_FEE_RATE: f64 = 500.0;
 /// address, with no user name in front of it (so `http://127.0.0.1.example.com` or
 /// `http://127.0.0.1:1@example.com` is not).
 pub fn is_local_http(url: &str) -> bool {
-    reqwest::Url::parse(url.trim()).is_ok_and(|u| {
+    url::Url::parse(url.trim()).is_ok_and(|u| {
         u.scheme() == "http" && u.username().is_empty() && u.password().is_none() && loopback(&u)
     })
 }
@@ -316,12 +324,12 @@ pub fn is_local_http(url: &str) -> bool {
 /// Whether `url` is a Bitcoin Core RPC address on this computer: plain http to a loopback
 /// host, with the RPC user name and password in front of it allowed.
 pub fn is_local_rpc(url: &str) -> bool {
-    reqwest::Url::parse(url.trim()).is_ok_and(|u| u.scheme() == "http" && loopback(&u))
+    url::Url::parse(url.trim()).is_ok_and(|u| u.scheme() == "http" && loopback(&u))
 }
 
 /// Whether `url` is https to a named host, with no user name in front of it.
 pub fn is_remote_https(url: &str) -> bool {
-    reqwest::Url::parse(url.trim()).is_ok_and(|u| {
+    url::Url::parse(url.trim()).is_ok_and(|u| {
         u.scheme() == "https"
             && u.username().is_empty()
             && u.password().is_none()
@@ -329,7 +337,7 @@ pub fn is_remote_https(url: &str) -> bool {
     })
 }
 
-fn loopback(u: &reqwest::Url) -> bool {
+pub fn loopback(u: &url::Url) -> bool {
     u.host_str().is_some_and(|h| {
         h.eq_ignore_ascii_case("localhost")
             || h.parse::<std::net::Ipv4Addr>()
@@ -353,6 +361,7 @@ pub fn default_esplora(n: Network) -> &'static str {
 }
 
 /// `esplora:<url>` or `rpc:<url with user:password>`; a bare URL means Esplora.
+#[cfg(feature = "net")]
 pub fn connect(spec: &str) -> Result<Box<dyn BtcChain + Send + Sync>> {
     let spec = spec.trim();
     if let Some(u) = spec.strip_prefix("rpc:") {
@@ -364,6 +373,7 @@ pub fn connect(spec: &str) -> Result<Box<dyn BtcChain + Send + Sync>> {
     }
 }
 
+#[cfg(feature = "net")]
 pub struct Esplora {
     /// The server of the setting, then its stand-ins.
     bases: Vec<String>,
@@ -372,9 +382,10 @@ pub struct Esplora {
 
 /// The most a Bitcoin server's answer is read (a transaction list, or a 4 MB transaction in
 /// hex): a hostile server cannot make the wallet or node hold more.
-const MAX_REPLY_BYTES: u64 = 16 * 1024 * 1024;
+pub const MAX_REPLY_BYTES: u64 = 16 * 1024 * 1024;
 
 /// The body of a reply, at most [`MAX_REPLY_BYTES`].
+#[cfg(feature = "net")]
 fn body(r: reqwest::blocking::Response) -> Result<String> {
     use std::io::Read;
     let mut s = String::new();
@@ -386,6 +397,7 @@ fn body(r: reqwest::blocking::Response) -> Result<String> {
     Ok(s)
 }
 
+#[cfg(feature = "net")]
 impl Esplora {
     pub fn new(base: &str) -> Result<Self> {
         let base = base.trim().trim_end_matches('/').to_string();
@@ -536,6 +548,7 @@ impl Esplora {
     }
 }
 
+#[cfg(feature = "net")]
 impl BtcChain for Esplora {
     fn tip(&self) -> Result<u32> {
         let mut h: u32 = self.get("/blocks/tip/height")?.trim().parse()?;
@@ -765,7 +778,7 @@ impl BtcChain for Esplora {
 }
 
 /// What a server says to a transaction it has in its mempool or in a block already.
-fn already_known(body: &str) -> bool {
+pub fn already_known(body: &str) -> bool {
     let b = body.to_ascii_lowercase();
     b.contains("txn-already-known")
         || b.contains("txn-already-in-mempool")
@@ -776,11 +789,12 @@ fn already_known(body: &str) -> bool {
 
 /// What Bitcoin Core answers to a `scantxoutset` while another one runs, and how long a
 /// look waits for its turn (5 seconds in all).
-const SCAN_BUSY: &str = "Scan already in progress";
-const SCAN_TRIES: u32 = 20;
-const SCAN_WAIT: Duration = Duration::from_millis(250);
+pub const SCAN_BUSY: &str = "Scan already in progress";
+pub const SCAN_TRIES: u32 = 20;
+pub const SCAN_WAIT: Duration = Duration::from_millis(250);
 
 /// Bitcoin Core over JSON-RPC (`http://user:password@127.0.0.1:8332`).
+#[cfg(feature = "net")]
 pub struct CoreRpc {
     url: reqwest::Url,
     user: String,
@@ -788,6 +802,7 @@ pub struct CoreRpc {
     http: reqwest::blocking::Client,
 }
 
+#[cfg(feature = "net")]
 impl CoreRpc {
     pub fn new(url: &str) -> Result<Self> {
         let mut u = reqwest::Url::parse(url.trim())?;
@@ -825,6 +840,7 @@ impl CoreRpc {
     }
 }
 
+#[cfg(feature = "net")]
 impl BtcChain for CoreRpc {
     fn tip(&self) -> Result<u32> {
         Ok(self
@@ -1009,7 +1025,7 @@ impl BtcChain for CoreRpc {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "net"))]
 mod tests {
     use super::*;
 

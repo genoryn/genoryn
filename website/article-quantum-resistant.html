@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Is a Quantum-Resistant Cryptocurrency? A Plain Guide</title>
+<meta name="description" content="What a quantum computer could do to today's coins, what makes a cryptocurrency quantum-resistant, and how Genoryn Krypton protects coins and privacy with hashes and NIST post-quantum standards.">
+<!--SEO:art-quantum-->
+<link rel="icon" href="/assets/genoryn-mark-dark.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<!--FX_HEAD-->
+<link rel="stylesheet" href="/assets/tokens.css">
+<link rel="stylesheet" href="/assets/fx.css">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body data-page="art-quantum">
+<!--NAV-->
+<main id="top" class="wrap">
+  <div class="page-head">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span aria-hidden="true">/</span> <a href="/articles">Articles</a> <span aria-hidden="true">/</span> <span>Quantum-resistant cryptocurrency</span></nav>
+    <span class="eyebrow">Article · <time datetime="2026-12-12">12 December 2026</time></span>
+    <h1 class="h2 glow">What is a quantum-resistant cryptocurrency?</h1>
+    <p class="lead">A <b>quantum-resistant cryptocurrency</b> is one whose coins cannot be stolen, and whose private data cannot be read, by someone with a large quantum computer. This article explains what a quantum computer would change, why most coins today are exposed, what a coin needs in order to resist it, and how <b>Genoryn Krypton (GNR)</b> was built to meet those needs from its first block.</p>
+  </div>
+
+  <article class="prose docs-body about-body art-body">
+    <section id="jobs">
+      <h2>What cryptography does in a cryptocurrency</h2>
+      <p>A cryptocurrency is a shared record that nobody owns. Cryptography is what keeps that record honest when anyone can write to it. It does four different jobs, and a quantum computer affects each of them differently:</p>
+      <ul>
+        <li><b>Ownership.</b> Something must prove that the person spending a coin is allowed to. On almost every chain this is a digital signature made with a private key.</li>
+        <li><b>Privacy.</b> A private currency encrypts what it hides, such as amounts and recipients, so that only the right people can read it.</li>
+        <li><b>The network and the software.</b> Nodes talk to each other over encrypted links, and wallets install updates that must be signed by the people who made them.</li>
+        <li><b>Mining.</b> Proof of work is a race to find a hash below a target. It relies on hash functions, not on keys.</li>
+      </ul>
+      <p>When people ask whether a coin is quantum-resistant, they are really asking about all four.</p>
+    </section>
+
+    <section id="quantum">
+      <h2>What a quantum computer would change</h2>
+      <p>A quantum computer is not simply a faster computer. It runs a different kind of algorithm, and only a few of those algorithms matter for cryptography. Two are important here.</p>
+      <p><b>Shor's algorithm</b> solves the two mathematical problems that almost all of today's public-key cryptography rests on: factoring large numbers (RSA) and discrete logarithms, including those on elliptic curves. A machine that can run it at scale could take a public key and compute the private key that belongs to it.</p>
+      <p><b>Grover's algorithm</b> speeds up brute-force search, but only quadratically. Against a 256-bit hash or key, it leaves about 128 bits of security, which is still far beyond reach. Hash functions and symmetric ciphers are weakened, not broken.</p>
+      <p>No quantum computer today can break a 256-bit elliptic curve, and nobody knows when one will. But the standards world is already moving: NIST published its first post-quantum standards, FIPS 203, 204 and 205, in August 2024, and its transition plan proposes to stop using quantum-vulnerable public-key algorithms by 2035.</p>
+    </section>
+
+    <section id="exposed">
+      <h2>Why most coins are exposed today</h2>
+      <p>Bitcoin, Ethereum, Monero and Zcash all protect coins with elliptic-curve cryptography: ECDSA and Schnorr signatures on Bitcoin, Ed25519 and Curve25519 on Monero, elliptic-curve zero-knowledge proofs on Zcash. Shor's algorithm breaks all of them. Two different things are at risk.</p>
+      <p><b>Coins can be stolen.</b> Whoever can turn a public key into a private key can sign for the coins it guards. On Bitcoin, coins whose public key is already on the chain (early pay-to-public-key outputs, reused addresses, Taproot outputs) are the most exposed; every other coin reveals its public key in the transaction that spends it. A chain can switch to new signatures, but only coins whose owners move them in time are saved. Coins that are lost, forgotten or never moved stay exposed.</p>
+      <p><b>Privacy can be lost after the fact.</b> This is the part that cannot be fixed later. Encrypted data written to a blockchain stays there forever, and anyone can copy it today and decrypt it once the hardware exists. This is called "harvest now, decrypt later". If a private currency encrypts its payment data with elliptic curves, the amounts and recipients of payments made today could become readable in the future, and no upgrade can undo it, because the old data is already public.</p>
+    </section>
+
+    <section id="criteria">
+      <h2>What makes a cryptocurrency quantum-resistant</h2>
+      <p>There is no official label, but the requirements follow from the four jobs above. A coin that wants to resist the known quantum algorithms needs:</p>
+      <ol>
+        <li><b>Ownership that does not rest on RSA or elliptic curves.</b> Spending must be authorized by something Shor's algorithm cannot attack, such as hash-based proofs or post-quantum signatures.</li>
+        <li><b>Post-quantum encryption of private data, from the first block.</b> Because recorded data can be attacked later, privacy has to be post-quantum before the first private payment is made.</li>
+        <li><b>Post-quantum links between nodes</b>, so that recorded network traffic cannot be decrypted later either.</li>
+        <li><b>Post-quantum signatures on software releases</b>, so that a forged update cannot be pushed to wallets.</li>
+        <li><b>Wide margins against Grover's algorithm</b>: 256-bit hashes and keys, which keep about 128 bits of security.</li>
+        <li><b>Algorithms that can be replaced.</b> Nobody can prove that no better attack will ever be found, so every algorithm should carry a version, and a weakened one should be replaceable without starting over.</li>
+      </ol>
+      <p>A coin that adds post-quantum signatures to an elliptic-curve design covers the first point for new coins only. It does not cover coins that are never moved, and it cannot cover privacy that was already recorded.</p>
+    </section>
+
+    <section id="gnr">
+      <h2>How Genoryn Krypton meets these requirements</h2>
+      <p>Genoryn Krypton was designed so that no elliptic curve protects anyone's coins or privacy. Its mainnet started on 3 November 2026 with this design in place from block 1.</p>
+      <div class="table-wrap"><table class="data">
+        <thead><tr><th>Job</th><th>What Genoryn Krypton uses</th><th>Why it holds</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Job">Ownership</td><td data-label="Uses">A zk-STARK proof that the spender knows a secret key, which is a hash preimage, built over Rescue-Prime and SHA3-256</td><td data-label="Why">Rests on hash functions only; no trusted setup</td></tr>
+          <tr><td data-label="Job">Payment data</td><td data-label="Uses">Hybrid X25519 + ML-KEM-1024 (FIPS 203, level 5), then XChaCha20-Poly1305</td><td data-label="Why">Stays secret as long as either X25519 or ML-KEM holds</td></tr>
+          <tr><td data-label="Job">Links between nodes</td><td data-label="Uses">Hybrid X25519 + ML-KEM-768, then ChaCha20-Poly1305</td><td data-label="Why">Recorded traffic cannot be decrypted later</td></tr>
+          <tr><td data-label="Job">Software releases</td><td data-label="Uses">ML-DSA-87 (FIPS 204) and SLH-DSA-SHAKE-256s (FIPS 205); both must verify</td><td data-label="Why">Two independent post-quantum signatures, one on lattices, one on hashes</td></tr>
+          <tr><td data-label="Job">Mining</td><td data-label="Uses">KryptoHash v1, a BLAKE3-based, memory-hard hash</td><td data-label="Why">Grover gives at most a quadratic speed-up, and difficulty adjusts</td></tr>
+          <tr><td data-label="Job">Recovery phrase</td><td data-label="Uses">24 words with numbers, 384 bits of entropy</td><td data-label="Why">Keeps about 192 bits even against Grover's algorithm</td></tr>
+        </tbody>
+      </table></div>
+      <p>The STARK that authorizes a spend also replaces the signature: the proof is bound to the exact transaction it belongs to, so nothing on the chain carries a public key that Shor's algorithm could attack. Its security is about 160 conjectured bits. Every algorithm carries a versioned identifier, so the network can move to a new primitive by soft fork if one ever weakens. The bitcoin side of an atomic swap uses Bitcoin's own keys, as every Bitcoin transaction does, and only for the few hours that a swap runs.</p>
+      <p>Mining keeps Bitcoin's monetary design: 5 GNR per block, a halving every 2,100,000 blocks and at most 21,000,000 GNR. There was no premine: the genesis block commits to the hash of Bitcoin block 974,438, the newest Bitcoin block at launch, so no GNR could be mined before it.</p>
+    </section>
+
+    <section id="costs">
+      <h2>What post-quantum security costs</h2>
+      <p>Post-quantum cryptography is not free. Hash-based proofs and post-quantum keys are much larger than elliptic-curve signatures, and that shows in the numbers:</p>
+      <ul>
+        <li><b>Transactions are bigger.</b> A Genoryn Krypton transfer with two inputs and two outputs is about 97 KB, and about 92 KB of that is the proof. Blocks may be up to 4 MiB.</li>
+        <li><b>Proofs take a moment to build.</b> A wallet builds the proof on the sender's computer in about half a second on a desktop processor. A node verifies it in about 2 milliseconds.</li>
+        <li><b>Addresses are long.</b> A full address carries a post-quantum public key and is about 2,600 characters, with a 128-bit checksum. For everyday use there is a short form, <code>gnrs1…</code>, which a node resolves and the sender's wallet checks against its hash, so a node cannot substitute another recipient.</li>
+      </ul>
+      <p>These are the price of not depending on elliptic curves. Light wallets still need no chain download: they verify the chain with proofs of work and Merkle Mountain Range proofs, and check every block they read.</p>
+    </section>
+
+    <section id="limits">
+      <h2>What quantum-resistant does not mean</h2>
+      <ul>
+        <li><b>It is not a proof of security forever.</b> It means resistant to the quantum algorithms known today. That is why the encryption is hybrid and the algorithms are replaceable.</li>
+        <li><b>It says nothing about code quality.</b> Genoryn Krypton has had an internal audit and a privately reported external review, whose findings are fixed, but not a full independent audit yet. The spend circuit and the consensus code are original work and should be reviewed before significant value is trusted to them.</li>
+        <li><b>It does not hide your internet address.</b> Quantum resistance protects the cryptography. Which servers see your IP address is a separate question, answered in <a href="/articles/private-cryptocurrency-explained">Private cryptocurrency explained</a>.</li>
+        <li><b>It is not investment advice.</b> Mining or holding GNR is not a promise of value.</li>
+      </ul>
+    </section>
+
+    <section id="check">
+      <h2>How to check it yourself</h2>
+      <p>None of this has to be taken on trust. The code is open source at <a href="https://github.com/genoryn/genoryn" rel="noopener">github.com/genoryn/genoryn</a>, the rules are written down in the <a href="https://github.com/genoryn/genoryn/tree/main/docs/spec" rel="noopener">specifications</a>, and a <a href="/full-node">full node</a> checks every block, proof and rule itself. Every release publishes its checksums signed with the post-quantum release key, and the wallet checks that signature before it installs an update. For a side-by-side view of which algorithms break and which hold, read <a href="/articles/post-quantum-vs-classical-cryptography">Post-quantum cryptography vs today's crypto</a>; for the short version, see <a href="/quantum">Quantum security</a>.</p>
+    </section>
+
+    <section id="faq">
+      <h2>Frequently asked questions</h2>
+      <div class="faq">
+<!--FAQ:art-quantum-->
+      </div>
+      <p class="art-next">Read next: <a href="/articles/post-quantum-vs-classical-cryptography">Post-quantum cryptography vs today's crypto</a> · <a href="/articles/private-cryptocurrency-explained">Private cryptocurrency explained</a> · <a href="/articles">All articles</a></p>
+    </section>
+  </article>
+</main>
+<!--FOOTER-->
+<script src="/assets/fx.js" data-base="/assets/" defer></script>
+<script src="/site.js" defer></script>
+</body>
+</html>

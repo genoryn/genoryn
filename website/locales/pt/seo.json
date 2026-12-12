@@ -13,6 +13,7 @@
  "78c1cac589": "Nó completo, minerador, carteiras e mecanismo de trocas do Genoryn Krypton: transferências protegidas por zk-STARK, criptografia ML-KEM, prova de trabalho KryptoHash, clientes leves e trocas atômicas com bitcoin.",
  "5308d5a3b7": "Os gastos se baseiam em zk-STARKs (apenas funções de hash), a criptografia das notas usa ML-KEM-1024 (FIPS 203) combinado com X25519, e os pares usam ML-KEM-768. O algoritmo de Shor não quebra nenhum deles. O código ainda não passou por uma auditoria independente.",
  "f39ee5cf7a": "Não. A carteira leve verifica a cadeia com provas MMR (amostragem no estilo FlyClient) e confere cada bloco que lê com o respectivo cabeçalho.",
+ "68346fcc7e": "Uma GPU é muitas vezes mais rápida por dispositivo (uma RTX 5090, cerca de 90 vezes uma CPU de 24 threads, medido com a 1.0.69). CPUs continuam funcionando, o que é útil em servidores na nuvem; o minerador pode limitar o uso da CPU.",
  "dfe8d68075": "Ninguém. Ele foi criado pelo pseudônimo Zarazi Sokani, cuja identidade nunca será revelada. Ninguém pode mudar as regras sem os nós que as executam.",
  "3e2f252d5d": "Como minerar Genoryn Krypton (GNR)",
  "23cfc9e1ef": "GPU NVIDIA ou AMD, ou qualquer CPU x86-64",
@@ -22,10 +23,15 @@
  "c7b6580151": "Escolha seu hardware",
  "42170bf0cb": "Na aba Mineração, selecione Automático, NVIDIA (CUDA), AMD/Intel (OpenCL) ou CPU e defina um limite de CPU.",
  "eed3644ba7": "Clique em Iniciar mineração. Você ganha em proporção ao seu hashrate; as recompensas são pagas a cada 360 blocos e amadurecem após 100 blocos.",
+ "7c6fb635e5": "Extensão de navegador Genoryn Krypton",
+ "409c32eb0e": "Carteira de criptomoeda",
+ "51c61f2b23": "Carteira leve no navegador",
+ "e96d3dfd9a": "Comprovantes de pagamento",
  "b7d045c904": "Em uma versão futura. A rede os ativa em uma altura de bloco anunciada com essa atualização, para que todos os nós e carteiras possam se atualizar antes.",
  "6377a06e81": "Sim, exatamente como o GNR: o token, o valor, o remetente e o destinatário serão ocultados por uma prova de conhecimento zero. Somente a criação e a destruição de tokens serão públicas.",
  "377ed0c796": "Não. Nenhum emissor poderá tomar tokens, ver saldos ou congelar um único detentor; tudo o que um emissor puder fazer será declarado antes de o token existir.",
  "c914a0c430": "Não. Mantenha sua carteira atualizada; a aba Tokens dela se liga sozinha quando os tokens forem ativados.",
+ "264ec00368": "Genoryn Krypton 1.0.69: uma carteira em extensão de navegador, Tor com um clique, sons, CUDA para placas GTX 10 e um SDK para corretoras",
  "13e5614ed0": "Genoryn Krypton 1.0.68: reembolsos com provas, contatos, uma Central de Privacidade e um preço de câmbio que acompanha as ofertas reais",
  "0528a57839": "Genoryn Krypton 1.0.67: cofres, um preço de mercado que acompanha as ofertas financiadas e todas as placas de vídeo ao mesmo tempo",
  "da628f2676": "Genoryn Krypton 1.0.66: uma troca não se interrompe mais para dizer que o servidor Bitcoin deixou de responder uma vez",
@@ -44,5 +50,6 @@
  "4662007ace": "Genoryn Krypton 1.0.53: Carteiras leves que verificam cada bloco, um preço de mercado mais robusto, histórico de trocas e Tor",
  "84457cacbc": "Genoryn Krypton 1.0.52: uma auditoria de segurança completa, e negociar direto do seu saldo de bitcoin",
  "b3483934d1": "Genoryn Krypton 1.0.51: Troca e Mercado, cada um com sua própria aba e sua própria página",
- "6bdb2f2817": "Genoryn Krypton 1.0.50: Trocas encerradas em outro lugar se fecham, e cada carteira mostra seu próprio saldo de Bitcoin e seu minerador"
+ "6d3134bd7c": "Criptografia pós-quântica vs. a criptografia de hoje",
+ "93e3dc4fac": "Como comprar GNR sem uma corretora"
 }

@@ -1,0 +1,64 @@
+# Its own workspace: nothing in the GENORYN workspace depends on or builds this folder, and
+# deleting it changes nothing there. The GENORYN crates are read by path, never edited.
+[workspace]
+
+[package]
+name = "genoryn-exchange-sdk"
+description = "GENORYN Exchange SDK: deposits, withdrawals and payment proofs on the exchange's own node and wallet (beta)"
+version = "0.1.0-beta.1"
+edition = "2024"
+rust-version = "1.89"
+license = "MIT OR Apache-2.0"
+authors = ["Zarazi Sokani"]
+publish = false
+
+[lib]
+name = "genoryn_exchange"
+path = "src/lib.rs"
+
+[[bin]]
+name = "genoryn-exchange"
+path = "src/main.rs"
+
+[dependencies]
+krypton-core = { path = "../crates/krypton-core" }
+krypton-crypto = { path = "../crates/krypton-crypto" }
+krypton-pow = { path = "../crates/krypton-pow" }
+krypton-light = { path = "../crates/krypton-light" }
+krypton-wallet-core = { path = "../crates/krypton-wallet-core" }
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+hex = "0.4"
+blake3 = "1.8"
+rand = "0.8"
+zeroize = { version = "1.8", features = ["derive"] }
+redb = "2.6"
+url = "2"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "blocking"] }
+parking_lot = "0.12"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "sync", "time"] }
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "query", "tokio"] }
+tower-http = { version = "0.6", features = ["limit", "timeout"] }
+clap = { version = "4.5", features = ["derive"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[dev-dependencies]
+tempfile = "3.20"
+tower = { version = "0.5", features = ["util"] }
+
+# The STARK prover is far too slow without optimisation (as in the GENORYN workspace).
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.test]
+opt-level = 2
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "unwind"
+strip = "symbols"

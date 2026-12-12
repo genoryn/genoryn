@@ -100,7 +100,8 @@ def check_dist(langs):
     import seo
     dist = ROOT / "dist"
     errors = []
-    files = {p["file"] for p in seo.PAGES.values()}
+    # Pages are written under their address (build.out_name), not their source file's name.
+    files = {"index.html" if p["path"] == "/" else p["path"].lstrip("/") + ".html" for p in seo.PAGES.values()}
     for lang in langs:
         for f in files:
             page = dist / lang / f
