@@ -1,5 +1,6 @@
 {
  "_review": "machine",
+ "2e453c2601": "Genoryn Krypton 1.0.72: Una cartera nativa para Android y un diseño más claro en Genoryn",
  "ad4348f0b9": "Zarazi Sokani",
  "f39fd51c09": "Genoryn Krypton (GNR) es una criptomoneda de prueba de trabajo resistente a la computación cuántica, privada por defecto y con el diseño monetario de Bitcoin.",
  "9ca04ac224": "Genoryn Krypton (GNR): criptomoneda de prueba de trabajo resistente a la computación cuántica, privada por defecto y con el diseño monetario de Bitcoin.",
@@ -49,7 +50,6 @@
  "bb46f586f7": "Genoryn Krypton 1.0.56: un mercado estricto: cada oferta tiene detrás sus monedas, y nadie compra con una promesa",
  "6b654526e0": "Genoryn Krypton 1.0.55: un nuevo diseño, un historial de intercambios que muestra primero los intercambios verificados y un nuevo Genoryn Talks",
  "3fa8d0b2f5": "Genoryn Krypton 1.0.54: reembolsos de intercambio que no se atascan, y el bitcoin pagado dos veces vuelve",
- "4662007ace": "Genoryn Krypton 1.0.53: billeteras ligeras que comprueban cada bloque, un precio de mercado más robusto, historial de intercambios y Tor",
  "6d3134bd7c": "Criptografía poscuántica frente a la criptografía actual",
  "93e3dc4fac": "Cómo comprar GNR sin un exchange"
 }

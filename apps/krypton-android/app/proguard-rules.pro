@@ -1,0 +1,2 @@
+-keep class io.genoryn.wallet.NativeBridge { *; }
+-keepclasseswithmembernames class * { native <methods>; }

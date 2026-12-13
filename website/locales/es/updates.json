@@ -1,5 +1,13 @@
 {
  "_review": "machine",
+ "fee4b16a39": "14 de diciembre de 2026",
+ "bb2ae69475": "La billetera de escritorio ya no se congela unos minutos después de iniciarse",
+ "13e6c3793f": "Una cartera nativa para Android que permite guardar GNR, enviar y recibir pagos, escanear códigos QR de pago y consultar el historial de transacciones. Utiliza la misma frase de recuperación de 24 palabras y admite los mismos diez idiomas que la cartera de escritorio.",
+ "7d8f8b2225": "Android: exportación e importación de copias de seguridad cifradas, comprobación de la frase de recuperación, desbloqueo biométrico opcional, bloqueo automático y temas oscuro y claro. El desbloqueo con contraseña sigue disponible.",
+ "9fcc1b966c": "Android busca actualizaciones automáticamente si la opción está activada. Antes de instalar, verifica las firmas de publicación del proyecto, la suma de comprobación del APK y el certificado de firma de Android. La instalación sigue requiriendo aprobación en el instalador de Android.",
+ "8432ebb73b": "El sitio web, la cartera de escritorio y la extensión del navegador tienen una navegación, espaciado, tarjetas y pantallas de carga más claros, conservando sus colores y funciones. Los diseños se adaptan a pantallas estrechas y respetan las preferencias de movimiento reducido.",
+ "4c0d45f3c3": "Talks incorpora un selector de emoji en la cartera de escritorio y en el sitio web. Inserta emoji en la posición del cursor, conserva el borrador y se puede usar con el teclado sin enviar un mensaje.",
+ "b911bd811f": "Esta versión reutiliza los binarios del nodo y del minero de 1.0.71. No cambia las reglas de la cadena, el comportamiento de los nodos ni el de la minería.",
  "924f59c934": "Actualizaciones de Genoryn Krypton: cada versión y cada cambio desde el lanzamiento",
  "75680dc377": "Todo lo que ha cambiado, desde el primer bloque.",
  "f3a9370ca9": "Cada versión de la billetera, el nodo y el minero, y cada cambio en genoryn.io, de la más reciente a la más antigua. Cada versión está firmada con la clave de publicación poscuántica del proyecto; la billetera verifica esa firma antes de instalar una actualización.",

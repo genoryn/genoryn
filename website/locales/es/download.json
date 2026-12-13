@@ -37,8 +37,6 @@
  "283f3ca596": "La extensión en la mainnet, en una pestaña completa y en su ventana emergente.",
  "4f7d640176": "Próximamente",
  "b2cae6f331": "La misma billetera ligera: sincronización verificada, envíos privados, intercambios atómicos.",
- "6d612a86be": "Android",
- "5a9711b0e2": "Una billetera ligera para tu teléfono: las claves se quedan en el dispositivo, la cadena se verifica con pruebas y los pagos están protegidos.",
  "5259ae6561": "En desarrollo",
  "355f5e7484": "iOS",
  "8fcc5bfb0e": "Genoryn Krypton para iPhone: la misma billetera poscuántica con sincronización ligera verificada, privada por defecto.",
@@ -52,5 +50,15 @@
  "db0173b59b": "Descarga la billetera de Genoryn Krypton para Windows y Linux",
  "027b42bbf5": "Billetera privada resistente a la computación cuántica con minero integrado y nodo completo opcional. Instalador para Windows, paquetes para Linux, código fuente.",
  "d832a401a8": "La extensión en una pestaña completa: la página Cambio con el precio de GNR y el libro de órdenes",
- "814f1fd42c": "La ventana emergente de la extensión: saldo, Enviar, Recibir e Intercambio"
+ "814f1fd42c": "La ventana emergente de la extensión: saldo, Enviar, Recibir e Intercambio",
+ "e9b426c255": "Monedero para Android",
+ "9385abdf99": "Tu monedero GNR para el día a día.",
+ "9d4bae8557": "Un monedero nativo para Android centrado en lo esencial: guardar GNR, enviar pagos privados, recibir fondos y consultar el historial de transacciones.",
+ "dd3adfaf8e": "Guardar GNR",
+ "4fa8a43729": "Recibir pagos",
+ "de7c340f64": "Historial de transacciones",
+ "b31637db17": "Lanzamiento en preparación",
+ "f63b67ddc7": "Las descargas para Android aparecerán aquí cuando el APK se haya compilado, probado y publicado en GitHub.",
+ "c0a50c0108": "APK para Android · próximamente",
+ "fc3d013297": "Instala únicamente el APK adjunto a una versión oficial de Genoryn en GitHub. Guarda tu frase de recuperación sin conexión."
 }

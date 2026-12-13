@@ -587,3 +587,83 @@ html[data-surface="tab"] .big.price-big { font-size: 40px; }
 .qs-opt em { font-style: normal; font-size: 12px; color: var(--text-tertiary); text-align: right; white-space: nowrap; }
 .qs-pub { margin-top: 10px; }
 @media (prefers-reduced-motion: reduce) { .qs-opt { animation: none; transition: none; } }
+
+/* The same visual language in a compact popup and a full workspace. */
+.top { background: var(--bg-float); padding-block: 10px; min-height: 56px; }
+.brand img { border-radius: 9px; }
+.wchip { border-radius: 10px; padding-inline: 10px; }
+.content { padding: 16px 14px 88px; }
+#main { gap: 14px; }
+.card { border-radius: 18px; padding: 18px; }
+.card h2 { font-weight: 600; line-height: 1.45; }
+.card-h { margin-bottom: 16px; }
+.pg-head h2 { letter-spacing: -.04em; }
+.pg-head p { line-height: 1.65; }
+.bal { border-color: var(--line-strong); }
+.bal::before { opacity: .3; }
+.bal-h { margin-bottom: 6px; }
+.qa { gap: 10px; margin-block: 22px 14px; max-width: none; }
+.qa-b { min-height: 78px; padding: 13px 6px; border-radius: 13px; }
+.qa-i { width: 34px; height: 34px; border-radius: 11px; box-shadow: none; }
+.qa-b b { font-size: 12px; }
+.row { padding-block: 12px; }
+.row b { line-height: 1.6; }
+.row-flex { gap: 10px; }
+label { margin-top: 16px; }
+input, select, textarea { border-radius: 10px; min-height: 42px; }
+input[type="checkbox"], input[type="radio"] { min-height: 0; }
+.addr { border-radius: 12px; padding: 14px; }
+.empty { padding: 28px 18px; border-radius: 13px; gap: 12px; }
+.gate-card { border-radius: 22px; padding: 26px 20px; }
+.gate-head { gap: 14px; margin-bottom: 22px; align-items: flex-start; }
+.gate-head h1 { font-size: 25px; letter-spacing: -.04em; }
+.gate-head p { line-height: 1.7; }
+.onb-opts { gap: 10px; margin-block: 20px 6px; }
+.onb-opt { border-radius: 13px; padding: 14px; }
+.onb-ic { border-radius: 11px; }
+.gate-card .btn.wide { min-height: 44px; border-radius: 11px; }
+.words div { padding: 11px; border-radius: 10px; }
+.never, .pp, .onb-opt, .warn { border-radius: 13px; }
+.dock { padding: 6px 8px 8px; gap: 3px; background: var(--bg-pop); }
+.dock-b { border-radius: 11px; min-height: 52px; padding-block: 7px; gap: 5px; }
+.dock-b.on { background: var(--bg-raised); }
+.dock-b::before { display: none; }
+.rail-nav .rail { border-radius: 10px; }
+.rail-nav .rail.on { box-shadow: inset 3px 0 0 var(--text-primary); }
+.rail-nav .rail.on::before { display: none; }
+.modal-card { padding: 24px; border-radius: 22px; }
+.modal-card h3 { letter-spacing: -.035em; }
+.modal-acts { gap: 10px; }
+.modal-acts .btn { min-height: 44px; }
+.toast { border-radius: 13px; }
+.boot { gap: 22px; background: var(--bg-app); padding: 24px; }
+.boot::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--mesh); opacity: .6; }
+.boot > * { position: relative; }
+.boot-orbit { display: grid; place-items: center; width: 132px; height: 132px; }
+.boot-orbit::before { content: ""; position: absolute; inset: 10px; border: 1px solid var(--line); border-radius: 33px; transform: rotate(12deg); }
+.boot-orbit::after { content: ""; position: absolute; inset: 22px; border: 1px solid var(--line-strong); background: var(--bg-card); border-radius: 26px; box-shadow: var(--shadow-card); }
+.boot img { z-index: 1; width: 54px; height: 54px; border-radius: 14px; animation: bootPulse 2.8s ease-in-out infinite; }
+.boot-name { font: 600 22px/1.25 var(--font-display); letter-spacing: -.035em; }
+.boot > i { width: 112px; height: 3px; border-radius: 3px; animation-duration: 1.8s; }
+.boot-msg { max-width: 320px; padding: 0; line-height: 1.7; }
+.boot[data-boot-failed] .boot-orbit { opacity: .65; }
+.boot[data-boot-failed] img { animation: none; }
+@media (min-width: 900px) {
+  html[data-surface="tab"] .shell { grid-template-columns: 248px minmax(0, 1fr); }
+  html[data-surface="tab"] .top { min-height: 66px; padding-inline: 24px; }
+  html[data-surface="tab"] .rail-nav { padding: 20px 12px 0; }
+  html[data-surface="tab"] .rail-nav .rail { min-height: 37px; padding: 8px 12px; }
+  html[data-surface="tab"] .rail-gh { padding-top: 15px; font-size: 10px; letter-spacing: .09em; }
+  html[data-surface="tab"] .content { padding: 38px 36px 64px; }
+  html[data-surface="tab"] .pg-head { margin-bottom: 28px; }
+  html[data-surface="tab"] .pg-head h2 { font-size: 34px; }
+  html[data-surface="tab"] .card { padding: 26px; border-radius: 20px; }
+  html[data-surface="tab"] #main { gap: 20px; }
+  html[data-surface="tab"] .gate-card { padding: 38px; }
+  html[data-surface="tab"] .gate-head h1 { font-size: 30px; }
+  html[data-surface="tab"] .qa { max-width: 480px; }
+  html[data-surface="tab"] .qa-b { min-height: 88px; flex-direction: row; gap: 12px; }
+  html[data-surface="tab"] .qa-b b { font-size: 13px; }
+}
+@media (min-width: 900px) and (max-height: 800px) { html[data-surface="tab"] .rail-nav .rail { min-height: 32px; padding-block: 5px; } html[data-surface="tab"] .rail-gh { padding-top: 10px; } }
+@media (prefers-reduced-motion: reduce) { .boot-orbit::before { transform: none; } }

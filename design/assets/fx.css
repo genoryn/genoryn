@@ -133,8 +133,9 @@ input:disabled, select:disabled, textarea:disabled { opacity: .55; cursor: not-a
 @keyframes drift { 50% { transform: translate3d(0, -6px, 0); } }
 
 /* Reveal on scroll (once). */
-.reveal { opacity: 0; transform: translateY(14px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
-.reveal.in { opacity: 1; transform: none; }
+.reveal { opacity: 1; transform: none; }
+.reveal.in { animation: fxReveal .55s var(--ease) both; }
+@keyframes fxReveal { from { opacity: .5; transform: translateY(10px); } }
 
 /* Weak devices and reduced motion or transparency: no blur, no moving light. */
 html[data-fx="low"] .float { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--bg-float-low); }
@@ -246,3 +247,33 @@ html[data-fx="low"] .drift { animation: none !important; }
 .gk-tilt > * { position: relative; z-index: 1; }
 html[data-fx="low"] .gk-disc-stack { animation: none; }
 @media (prefers-reduced-motion: reduce) { .gk-disc-stack { animation: none; } .gk-tilt { transition: none; } }
+
+/* Interface rhythm: the original semantic colours remain the single palette. */
+:root { --space-unit: 4px; --content-gutter: clamp(18px, 3vw, 40px); }
+html { scroll-padding-top: 88px; }
+body { line-height: 1.65; }
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+h1, h2, h3, h4 { text-wrap: balance; }
+p { text-wrap: pretty; }
+.glass { border-radius: 20px; box-shadow: var(--glass-rim), var(--shadow-card); }
+.glass:focus-within { border-color: var(--line-strong); }
+.btn { border-radius: 11px; min-height: 42px; padding: 10px 17px; font-weight: 600; letter-spacing: -.015em; }
+.btn-primary { box-shadow: var(--glass-rim), 0 0 0 1px var(--line-strong); }
+.btn-primary:hover, [data-theme="light"] .btn-primary:hover { box-shadow: var(--glass-rim), 0 0 0 3px var(--neon-soft); }
+.btn-ghost { box-shadow: none; }
+.btn-sm { min-height: var(--ctl-sm); padding: 6px 12px; border-radius: 8px; }
+.btn-lg { min-height: 50px; padding: 12px 24px; border-radius: 12px; }
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { border-radius: 11px; }
+input, select, textarea { scroll-margin-block: 100px; }
+.seg, .gk-range { padding: 4px; gap: 3px; border-radius: 12px; }
+.seg button, .gk-range button { border-radius: 8px; }
+.skel { animation-duration: 1.8s; }
+.dialog, .pop, .cmdk-panel { border-radius: 20px; }
+.cmdk-in { padding-inline: 20px; }
+.cmdk-in input { min-height: 62px; }
+.cmdk-list { padding: 8px; }
+.cmdk-it { padding: 11px 12px; border-radius: 11px; }
+.fx-bg::after { opacity: .52; background-size: 88px 88px; }
+.fx-bg .grain { opacity: .018; }
+@media (prefers-reduced-motion: reduce) { .reveal.in { animation: none; } }
+@media (max-width: 560px) { .glass, .dialog, .pop { border-radius: 16px; } }

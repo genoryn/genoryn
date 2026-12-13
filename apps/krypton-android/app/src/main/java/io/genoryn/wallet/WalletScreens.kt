@@ -1,0 +1,214 @@
+package io.genoryn.wallet
+
+import android.graphics.Bitmap
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.EncodeHintType
+import com.google.zxing.qrcode.QRCodeWriter
+import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import kotlin.math.abs
+
+@Composable fun HomeScreen(vm: WalletModel) {
+    val balance = vm.wallet.optJSONObject("balance") ?: JSONObject()
+    val tip = vm.wallet.optJSONObject("tip")?.optLong("height") ?: 0
+    val height = vm.wallet.optLong("synced_height")
+    val problem = vm.wallet.optString("error").takeUnless { it == "null" }.orEmpty()
+    val status = when { problem.isNotBlank() -> "offline"; tip == 0L -> "connecting…"; height < tip -> "Syncing…"; else -> "In sync" }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(7.dp).clip(CircleShape).background(if (status == "In sync") Success else MaterialTheme.colorScheme.onSurfaceVariant))
+            Text(vm.t(status), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (tip > 0) Text("$height / $tip", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        IconAction(vm.t("Refresh"), "refresh") { vm.sync() }
+    }
+    Column(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(vm.t("Balance"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+            IconAction(vm.t(if(vm.balanceHidden) "Show balance" else "Hide balance"), "eye") { vm.toggleBalance() }
+        }
+        Text(if (vm.balanceHidden) "••••••" else if(!vm.stateReady) "—" else WalletFormat.amount(balance.optLong("total")), style = MaterialTheme.typography.displayLarge)
+        Text("GNR", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        ActionButton(vm.t("Send"), Modifier.weight(1f), icon = "send", enabled = !vm.busy && !vm.recoveryPending && vm.stateReady) { vm.navigate("send") }
+        ActionButton(vm.t("Receive"), Modifier.weight(1f), primary = false, icon = "receive", enabled = !vm.busy && vm.stateReady) { vm.navigate("receive") }
+    }
+    if (vm.recoveryPending) Panel {
+        SectionTitle(vm.t("Your recovery phrase"))
+        Text(vm.t("Write all 24 words with their numbers on paper, in order, and keep them offline. Anyone with them controls your funds."), style = MaterialTheme.typography.bodyMedium)
+        ActionButton(vm.t("Show the words again"), enabled = !vm.busy) { vm.navigate("reveal") }
+    }
+    Panel {
+        BalanceLine(vm.t("Spendable"), if(vm.balanceHidden) "••••" else if(!vm.stateReady) "—" else WalletFormat.amount((balance.optLong("spendable") - vm.wallet.optLong("reserved")).coerceAtLeast(0)) + " GNR")
+        if(vm.wallet.optLong("reserved") > 0) BalanceLine(vm.t("Reserved"), if(vm.balanceHidden) "••••" else WalletFormat.amount(vm.wallet.optLong("reserved")) + " GNR")
+        if (balance.optLong("pending") > 0) BalanceLine(vm.t("Pending"), if(vm.balanceHidden) "••••" else WalletFormat.amount(balance.optLong("pending")) + " GNR")
+        if (balance.optLong("immature") > 0) BalanceLine(vm.t("Maturing mining rewards"), if(vm.balanceHidden) "••••" else WalletFormat.amount(balance.optLong("immature")) + " GNR")
+        val incoming = vm.wallet.objects("incoming").sumOf { it.optLong("value") }
+        if (incoming > 0) BalanceLine(vm.t("Incoming, not confirmed yet"), if(vm.balanceHidden) "••••" else WalletFormat.amount(incoming) + " GNR")
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Symbol("shield", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(vm.t("Private payments: amounts, sender and recipient stay hidden on chain."), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+    SectionTitle(vm.t("Latest transactions")) { TextButton(onClick = { vm.navigate("history") }) { Text(vm.t("All history")) } }
+    val recent = vm.wallet.objects("recent")
+    if (recent.isEmpty()) EmptyHistory(vm) else recent.forEach { TransactionRow(vm, it) }
+    if (problem.isNotBlank()) StatusNote(vm.translations.error(problem), "info", true)
+}
+@Composable private fun BalanceLine(label: String, value: String) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+    }
+}
+@Composable fun SendScreen(vm: WalletModel, scan: () -> Unit) {
+    var recipient by remember { mutableStateOf("") }
+    var amount by remember { mutableStateOf("") }
+    var memo by remember { mutableStateOf("") }
+    LaunchedEffect(vm.scanned) { if(vm.scanned.isNotBlank()) { recipient = vm.scanned; vm.scanned = "" } }
+    Headline(vm.t("Send"), vm.t("Private payments: amounts, sender and recipient stay hidden on chain."))
+    Panel {
+        WalletField(vm.t("Recipient"), recipient, { recipient = it }, multiline = true, enabled = !vm.busy)
+        ActionButton(vm.t("Scan QR code"), primary = false, icon = "qr", enabled = !vm.busy, onClick = scan)
+        WalletField(vm.t("Amount (GNR)"), amount, { amount = it }, keyboard = KeyboardType.Decimal, enabled = !vm.busy)
+        WalletField(vm.t("Private memo (only the recipient can read it)"), memo, { if(it.length <= 120) memo = it }, enabled = !vm.busy)
+    }
+    StatusNote(vm.t("Fees go to miners. Amounts, sender and recipient are hidden on chain by a zk-STARK proof."))
+    ActionButton(vm.t("Continue"), Modifier.fillMaxWidth(), enabled = !vm.busy && !vm.recoveryPending, icon = "send") { vm.reviewPayment(recipient, amount, memo) }
+}
+@Composable fun PaymentDialog(vm: WalletModel, review: PaymentReview) {
+    var password by remember { mutableStateOf("") }
+    AlertDialog(onDismissRequest = vm::cancelReview,
+        title = { Text(vm.t("Confirm payment")) },
+        text = { Column(Modifier.heightIn(max = 500.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Text(WalletFormat.amount(review.units) + " GNR", style = MaterialTheme.typography.headlineMedium)
+            DetailRow(vm.t("Recipient"), review.short, true)
+            DetailRow(vm.t("Network fee"), WalletFormat.amount(review.fee) + " GNR")
+            if(review.merges > 0) {
+                DetailRow(vm.t("All network fees"), WalletFormat.amount(review.totalFee) + " GNR")
+                StatusNote(vm.t("This payment takes a few minutes."), "history")
+            }
+            DetailRow(vm.t("Total"), WalletFormat.amount(Math.addExact(review.units, review.totalFee)) + " GNR")
+            if(review.memo.isNotBlank()) DetailRow(vm.t("Private memo"), review.memo)
+            Text(vm.t("Transfers are final. Amount, sender and recipient stay hidden on chain; proving takes a few seconds."), style = MaterialTheme.typography.bodyMedium)
+            WalletField(vm.t("Wallet password"), password, { password = it }, secret = true)
+        } },
+        confirmButton = { TextButton(enabled = password.isNotBlank() && !vm.busy, onClick = { val value = password; password = ""; vm.send(value) }) { Text(vm.t("Send now")) } },
+        dismissButton = { TextButton(onClick = vm::cancelReview) { Text(vm.t("Cancel")) } })
+}
+@Composable fun ReceiveScreen(vm: WalletModel, activity: MainActivity) {
+    var full by remember { mutableStateOf(true) }
+    val address = vm.wallet.optString(if(full) "address" else "short")
+    val bitmap by produceState<Bitmap?>(null, address) {
+        value = withContext(Dispatchers.Default) {
+            runCatching {
+                val matrix = QRCodeWriter().encode(address, BarcodeFormat.QR_CODE, 960, 960, mapOf(EncodeHintType.ERROR_CORRECTION to if(address.length > 512) ErrorCorrectionLevel.L else ErrorCorrectionLevel.M, EncodeHintType.MARGIN to 4))
+                val pixels = IntArray(matrix.width * matrix.height) { i -> if(matrix[i % matrix.width, i / matrix.width]) android.graphics.Color.BLACK else android.graphics.Color.WHITE }
+                Bitmap.createBitmap(pixels, matrix.width, matrix.height, Bitmap.Config.ARGB_8888)
+            }.getOrNull()
+        }
+    }
+    Headline(vm.t("Receive"), vm.t("Scan it with a camera, or copy the address."))
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        FilterChip(selected = full, onClick = { full = true }, label = { Text(vm.t("Full address")) })
+        FilterChip(selected = !full, onClick = { full = false }, label = { Text(vm.t("Short address")) })
+    }
+    Panel {
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Box(Modifier.widthIn(max=330.dp).fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(18.dp)).background(Color.White), contentAlignment = Alignment.Center) {
+                if(bitmap != null) Image(bitmap!!.asImageBitmap(), vm.t(if(full) "Your full address" else "Your short address"), Modifier.fillMaxSize().padding(8.dp))
+                else CircularProgressIndicator(color = Color.Black)
+            }
+        }
+        Text(vm.t(if(full) "Your full address" else "Your short address"), style = MaterialTheme.typography.titleMedium)
+        SelectionContainer { Text(address, Modifier.heightIn(max = 160.dp).verticalScroll(rememberScrollState()), fontFamily = FontFamily.Monospace, fontSize = if(full) 11.sp else 13.sp, lineHeight = 18.sp) }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            ActionButton(vm.t("Copy"), Modifier.weight(1f), primary = false, icon = "copy") { copyAddress(activity, address); vm.notice = "Copied" }
+            ActionButton(vm.t("Share"), Modifier.weight(1f), primary = false, icon = "share") { shareAddress(activity, address) }
+        }
+    }
+    if(!full) {
+        StatusNote(vm.t("Your short address. Easier to pass on; the sender's wallet looks the full address up on a node."), "info")
+        ActionButton(vm.t("Publish"), Modifier.fillMaxWidth(), enabled = !vm.busy, onClick = vm::publish)
+    } else StatusNote(vm.t("A full address is long, so its code is fine. Let the code fill the camera's picture and hold still. If it does not scan, copy the address instead."), "qr")
+}
+@Composable fun HistoryScreen(vm: WalletModel) {
+    var search by remember { mutableStateOf(vm.historyQuery) }
+    Headline(vm.t("History"))
+    WalletField(vm.t("Search"), search, { search = it })
+    ActionButton(vm.t("Search"), primary = false, enabled = !vm.busy) { vm.loadHistory(offset = 0, query = search) }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf("all" to "All", "in" to "Received", "out" to "Sent").forEach { (key, label) ->
+            FilterChip(selected = vm.historyKind == key, onClick = { vm.loadHistory(kind = key, offset = 0) }, label = { Text(vm.t(label)) })
+        }
+    }
+    val items = vm.history.objects("items")
+    if(items.isEmpty()) EmptyHistory(vm) else items.forEach { TransactionRow(vm, it) }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        TextButton(onClick = { vm.loadHistory(offset = vm.historyOffset - 20) }, enabled = vm.historyOffset > 0) { Text(vm.t("Previous page")) }
+        TextButton(onClick = { vm.loadHistory(offset = vm.historyOffset + 20) }, enabled = vm.historyOffset + 20 < vm.history.optInt("total")) { Text(vm.t("Next")) }
+    }
+}
+@Composable private fun EmptyHistory(vm: WalletModel) {
+    Panel {
+        Symbol("history", Modifier.size(32.dp), MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(vm.t("No transactions yet"), style = MaterialTheme.typography.titleMedium)
+        Text(vm.t("Send and receive"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+@Composable fun TransactionRow(vm: WalletModel, item: JSONObject) {
+    val kind = item.optString("kind")
+    val incoming = item.optLong("amount") >= 0
+    val pending = item.isNull("height") && kind != "returned"
+    val label = when(kind) { "out" -> "Sent"; "mining" -> "Mining reward"; "merge" -> "Notes merged"; "returned" -> "Not sent"; else -> "Received" }
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable { vm.transaction = item }.padding(vertical = 14.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Box(Modifier.size(42.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) { Symbol(if(incoming) "receive" else "send") }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(vm.t(label), style = MaterialTheme.typography.titleMedium)
+            Text(if(pending) vm.t("Pending") else WalletFormat.time(item.optLong("time"), vm.translations.locale), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(if(vm.balanceHidden) "•••• GNR" else (if(incoming) "+" else "−") + WalletFormat.amount(abs(item.optLong("amount"))) + " GNR", style = MaterialTheme.typography.bodyMedium)
+        }
+        Symbol("next", color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+}
+@Composable fun TransactionDialog(vm: WalletModel, item: JSONObject) {
+    val context = LocalContext.current
+    AlertDialog(onDismissRequest = { vm.transaction = null }, title = { Text(vm.t("Transaction")) }, text = {
+        SelectionContainer { Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            DetailRow(vm.t("Amount"), WalletFormat.amount(item.optLong("amount")) + " GNR")
+            DetailRow(vm.t("Network fee"), WalletFormat.amount(item.optLong("fee")) + " GNR")
+            DetailRow(vm.t("Status"), vm.t(if(item.optString("kind") == "returned") "Not sent" else if(item.isNull("height")) "Pending" else "Confirmed"))
+            if(!item.isNull("height")) DetailRow(vm.t("Block"), item.optLong("height").toString())
+            DetailRow(vm.t("Transaction ID"), item.optString("txid"), true)
+            if(!item.isNull("to")) DetailRow(vm.t("Recipient"), item.optString("to"), true)
+            if(item.optString("memo").isNotBlank()) DetailRow(vm.t("Private memo"), item.optString("memo"))
+        } }
+    }, confirmButton = { TextButton(onClick = { vm.transaction = null }) { Text(vm.t("Done")) } }, dismissButton = { TextButton(onClick = { copyAddress(context, item.optString("txid")) }) { Text(vm.t("Copy")) } })
+}

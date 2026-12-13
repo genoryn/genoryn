@@ -37,8 +37,6 @@
  "283f3ca596": "L'extension sur le mainnet, dans un onglet entier et dans sa fenêtre contextuelle.",
  "4f7d640176": "Bientôt disponible",
  "b2cae6f331": "Le même portefeuille léger : synchronisation vérifiée, envois privés, échanges atomiques.",
- "6d612a86be": "Android",
- "5a9711b0e2": "Un portefeuille léger pour votre téléphone : les clés restent sur l'appareil, la chaîne est vérifiée par des preuves, les paiements sont protégés.",
  "5259ae6561": "En développement",
  "355f5e7484": "iOS",
  "8fcc5bfb0e": "Genoryn Krypton pour iPhone : le même portefeuille post-quantique avec synchronisation légère vérifiée, privé par défaut.",
@@ -52,5 +50,15 @@
  "db0173b59b": "Télécharger le portefeuille Genoryn Krypton pour Windows et Linux",
  "027b42bbf5": "Portefeuille privé résistant aux ordinateurs quantiques, avec mineur intégré et nœud complet facultatif. Installateur Windows, paquets Linux, code source.",
  "d832a401a8": "L'extension dans un onglet entier : la page Change avec le prix du GNR et le carnet d'ordres",
- "814f1fd42c": "La fenêtre contextuelle de l'extension : solde, Envoyer, Recevoir et Échange"
+ "814f1fd42c": "La fenêtre contextuelle de l'extension : solde, Envoyer, Recevoir et Échange",
+ "e9b426c255": "Portefeuille Android",
+ "9385abdf99": "Votre portefeuille GNR au quotidien.",
+ "9d4bae8557": "Un portefeuille natif Android centré sur l’essentiel : conserver des GNR, envoyer des paiements privés, recevoir des fonds et consulter l’historique des transactions.",
+ "dd3adfaf8e": "Conserver des GNR",
+ "4fa8a43729": "Recevoir des paiements",
+ "de7c340f64": "Historique des transactions",
+ "b31637db17": "Publication en préparation",
+ "f63b67ddc7": "Les téléchargements Android apparaîtront ici une fois l’APK compilé, testé et publié sur GitHub.",
+ "c0a50c0108": "APK Android · bientôt disponible",
+ "fc3d013297": "Installez uniquement l’APK joint à une version officielle de Genoryn sur GitHub. Conservez votre phrase de récupération hors ligne."
 }

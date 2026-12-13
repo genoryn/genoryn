@@ -1,5 +1,6 @@
 {
  "_review": "machine",
+ "2e453c2601": "Genoryn Krypton 1.0.72: 原生 Android 钱包与更清晰的 Genoryn 界面",
  "ad4348f0b9": "Zarazi Sokani",
  "f39fd51c09": "Genoryn Krypton（GNR）是一种抗量子、默认私密的工作量证明加密货币，采用比特币的货币设计。",
  "9ca04ac224": "Genoryn Krypton（GNR）：抗量子、默认私密的工作量证明加密货币，采用比特币的货币设计。",
@@ -49,7 +50,6 @@
  "bb46f586f7": "Genoryn Krypton 1.0.56: 严格的市场：每个挂单背后都有相应的币，没有人能凭承诺买入",
  "6b654526e0": "Genoryn Krypton 1.0.55：全新设计、优先显示已验证兑换的交易历史，以及全新的 Genoryn Talks",
  "3fa8d0b2f5": "Genoryn Krypton 1.0.54：兑换退款不会卡住，重复支付的比特币会退回",
- "4662007ace": "Genoryn Krypton 1.0.53：检查每个区块的轻钱包、更稳健的市场价格、交易历史和 Tor",
  "6d3134bd7c": "后量子密码学与当今密码学",
  "93e3dc4fac": "如何不通过交易所买入 GNR"
 }

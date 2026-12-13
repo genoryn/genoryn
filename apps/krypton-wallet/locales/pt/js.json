@@ -2161,5 +2161,6 @@
   "one": "{n} GPU somada aos {rate} de hoje",
   "many": "{n} de GPUs somadas aos {rate} de hoje",
   "other": "{n} GPUs somadas aos {rate} de hoje"
- }
+ },
+ "61ad8976e6": "Emojis"
 }

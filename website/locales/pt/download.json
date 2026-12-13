@@ -37,8 +37,6 @@
  "283f3ca596": "A extensão na mainnet, em uma aba inteira e no seu popup.",
  "4f7d640176": "Em breve",
  "b2cae6f331": "A mesma carteira leve: sincronização verificada, envios privados, trocas atômicas.",
- "6d612a86be": "Android",
- "5a9711b0e2": "Uma carteira leve para o seu celular: as chaves ficam no aparelho, a cadeia é verificada com provas, os pagamentos são protegidos.",
  "5259ae6561": "Em desenvolvimento",
  "355f5e7484": "iOS",
  "8fcc5bfb0e": "Genoryn Krypton para iPhone: a mesma carteira pós-quântica com sincronização leve verificada, privada por padrão.",
@@ -52,5 +50,15 @@
  "db0173b59b": "Baixe a carteira Genoryn Krypton para Windows e Linux",
  "027b42bbf5": "Carteira privada resistente à computação quântica, com minerador integrado e nó completo opcional. Instalador para Windows, pacotes para Linux, código-fonte.",
  "d832a401a8": "A extensão em uma aba inteira: a página Câmbio com o preço do GNR e o livro de ofertas",
- "814f1fd42c": "O popup da extensão: saldo, Enviar, Receber e Troca"
+ "814f1fd42c": "O popup da extensão: saldo, Enviar, Receber e Troca",
+ "e9b426c255": "Carteira Android",
+ "9385abdf99": "Sua carteira GNR para o dia a dia.",
+ "9d4bae8557": "Uma carteira nativa para Android focada no essencial: guardar GNR, enviar pagamentos privados, receber fundos e consultar o histórico de transações.",
+ "dd3adfaf8e": "Guardar GNR",
+ "4fa8a43729": "Receber pagamentos",
+ "de7c340f64": "Histórico de transações",
+ "b31637db17": "Lançamento em preparação",
+ "f63b67ddc7": "Os downloads para Android aparecerão aqui depois que o APK for compilado, testado e publicado no GitHub.",
+ "c0a50c0108": "APK Android · em breve",
+ "fc3d013297": "Instale apenas o APK anexado a uma versão oficial da Genoryn no GitHub. Guarde sua frase de recuperação offline."
 }

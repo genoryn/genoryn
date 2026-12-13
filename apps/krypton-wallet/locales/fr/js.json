@@ -2161,5 +2161,6 @@
   "one": "{n} GPU ajoutée aux {rate} d'aujourd'hui",
   "many": "{n} de GPU ajoutées aux {rate} d'aujourd'hui",
   "other": "{n} GPU ajoutées aux {rate} d'aujourd'hui"
- }
+ },
+ "61ad8976e6": "Émojis"
 }

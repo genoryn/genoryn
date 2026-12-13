@@ -1,5 +1,13 @@
 {
  "_review": "machine",
+ "fee4b16a39": "14 décembre 2026",
+ "bb2ae69475": "Le portefeuille de bureau ne se fige plus quelques minutes après son démarrage",
+ "13e6c3793f": "Un portefeuille Android natif pour conserver des GNR, envoyer et recevoir des paiements, scanner les codes QR de paiement et consulter l’historique des transactions. Il utilise la même phrase de récupération de 24 mots et prend en charge les dix mêmes langues que le portefeuille de bureau.",
+ "7d8f8b2225": "Android : export et import de sauvegardes chiffrées, vérification de la phrase de récupération, déverrouillage biométrique facultatif, verrouillage automatique et thèmes sombre et clair. Le déverrouillage par mot de passe reste disponible.",
+ "9fcc1b966c": "Android recherche automatiquement les mises à jour lorsque cette option est activée. Avant l’installation, il vérifie les signatures de publication du projet, la somme de contrôle de l’APK et le certificat de signature Android. L’installation nécessite toujours une confirmation dans l’installateur Android.",
+ "8432ebb73b": "Le site, le portefeuille de bureau et l’extension de navigateur proposent une navigation, des espacements, des cartes et des écrans de chargement plus clairs, tout en conservant leurs couleurs et fonctions. Les interfaces s’adaptent aux écrans étroits et respectent les préférences de réduction des animations.",
+ "4c0d45f3c3": "Talks dispose d’un sélecteur d’emoji dans le portefeuille de bureau et sur le site. Il insère les emoji à la position du curseur, conserve le brouillon et fonctionne au clavier sans envoyer de message.",
+ "b911bd811f": "Cette version réutilise les exécutables du nœud et du mineur de la version 1.0.71. Elle ne modifie ni les règles de la chaîne, ni le comportement des nœuds, ni celui du minage.",
  "924f59c934": "Mises à jour de Genoryn Krypton : toutes les versions et tous les changements depuis le lancement",
  "75680dc377": "Tout ce qui a changé, depuis le premier bloc.",
  "f3a9370ca9": "Chaque version du portefeuille, du nœud et du mineur, et chaque modification de genoryn.io, des plus récentes aux plus anciennes. Chaque version est signée avec la clé de publication post-quantique du projet ; le portefeuille vérifie cette signature avant d'installer une mise à jour.",

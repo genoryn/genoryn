@@ -1,0 +1,31 @@
+[package]
+name = "krypton-android"
+description = "Native Android bridge to the Genoryn Krypton light wallet engine"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[lib]
+name = "krypton_android"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+krypton-web = { path = "../krypton-web", default-features = false }
+krypton-core.workspace = true
+krypton-crypto.workspace = true
+anyhow.workspace = true
+futures.workspace = true
+hex.workspace = true
+reqwest.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tokio.workspace = true
+zeroize.workspace = true
+tempfile.workspace = true
+fs4 = "1.1"
+jni = { version = "0.21.1", default-features = false }
+
+[dev-dependencies]
+krypton-wallet-core = { path = "../krypton-wallet-core", default-features = false }

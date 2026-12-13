@@ -1,0 +1,51 @@
+name: wallet-package
+# Artifacts only. The project's offline signing process publishes reviewed files.
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      baseline_version:
+        description: 'Previously signed release whose node/miner/CLI must stay byte-identical'
+        default: '1.0.71'
+        required: true
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: '1.98.0'
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: wallet-package-linux
+      - name: Check packaging safety
+        run: python3 -m unittest discover -s tools/release -p 'test_*.py'
+      - name: Download the signed baseline (never execute its programs)
+        env:
+          BASELINE_VERSION: ${{ inputs.baseline_version || '1.0.71' }}
+        shell: bash
+        run: |
+          [[ "$BASELINE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 2
+          baseline="$RUNNER_TEMP/genoryn-baseline-$BASELINE_VERSION"
+          mkdir "$baseline"
+          for name in SHA256SUMS SHA256SUMS.sig "genoryn-krypton-$BASELINE_VERSION-linux-x64.tar.gz" "genoryn-krypton_${BASELINE_VERSION}_amd64.deb"; do
+            curl --fail --location --proto '=https' --retry 3 \
+              "https://github.com/genoryn/genoryn/releases/download/v$BASELINE_VERSION/$name" --output "$baseline/$name"
+          done
+      - name: Verify baseline and package only the wallet update
+        env:
+          BASELINE_VERSION: ${{ inputs.baseline_version || '1.0.71' }}
+        run: bash tools/release/package-linux.sh "$RUNNER_TEMP/genoryn-baseline-$BASELINE_VERSION" "$BASELINE_VERSION"
+      - name: Keep unsigned Linux artifacts and preserved-binary evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: genoryn-wallet-linux-unsigned
+          path: |
+            target/release-*/linux/out/*
+            target/release-*/linux/preserved-binaries.json
+          if-no-files-found: error
+          retention-days: 14

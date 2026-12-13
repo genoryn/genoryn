@@ -1,5 +1,13 @@
 {
  "_review": "machine",
+ "fee4b16a39": "14. Dezember 2026",
+ "bb2ae69475": "Die Desktop-Wallet friert nicht mehr wenige Minuten nach dem Start ein",
+ "13e6c3793f": "Eine native Android-Wallet zum Aufbewahren von GNR, Senden und Empfangen von Zahlungen, Scannen von Zahlungs-QR-Codes und Anzeigen des Transaktionsverlaufs. Sie verwendet dieselbe Wiederherstellungsphrase aus 24 Wörtern und unterstützt dieselben zehn Sprachen wie die Desktop-Wallet.",
+ "7d8f8b2225": "Android: verschlüsselte Backups exportieren und importieren, die Wiederherstellungsphrase prüfen, optional biometrisch entsperren, automatisch sperren sowie dunkle und helle Designs. Das Entsperren mit Passwort bleibt verfügbar.",
+ "9fcc1b966c": "Android sucht automatisch nach Updates, wenn diese Funktion eingeschaltet ist. Vor der Installation werden die Release-Signaturen des Projekts, die APK-Prüfsumme und das Android-Signaturzertifikat geprüft. Die Installation muss weiterhin im Android-Installer bestätigt werden.",
+ "8432ebb73b": "Die Website, die Desktop-Wallet und die Browser-Erweiterung haben eine übersichtlichere Navigation, Abstände, Karten und Ladebildschirme; ihre bisherigen Farben und Funktionen bleiben erhalten. Die Layouts passen sich schmalen Bildschirmen an und berücksichtigen die Einstellung für weniger Bewegung.",
+ "4c0d45f3c3": "Talks hat in der Desktop-Wallet und auf der Website eine Emoji-Auswahl. Sie fügt Emoji an der Cursorposition ein, erhält den Entwurf und lässt sich mit der Tastatur bedienen, ohne eine Nachricht zu senden.",
+ "b911bd811f": "Dieses Release verwendet die Node- und Miner-Binärdateien aus 1.0.71 weiter. Es ändert weder die Regeln der Chain noch das Verhalten von Nodes oder beim Mining.",
  "924f59c934": "Genoryn Krypton Updates: jedes Release und jede Änderung seit dem Start",
  "75680dc377": "Alles, was sich geändert hat, seit dem ersten Block.",
  "f3a9370ca9": "Jedes Release der Wallet, des Nodes und des Miners und jede Änderung an genoryn.io, das Neueste zuerst. Jedes Release ist mit dem Post-Quanten-Release-Schlüssel des Projekts signiert; die Wallet prüft diese Signatur, bevor sie ein Update installiert.",

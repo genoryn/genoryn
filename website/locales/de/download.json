@@ -37,8 +37,6 @@
  "283f3ca596": "Die Erweiterung im mainnet, in einem ganzen Tab und in ihrem Popup.",
  "4f7d640176": "Demnächst",
  "b2cae6f331": "Dieselbe Light-Wallet: verifizierte Synchronisierung, private Überweisungen, Atomic Swaps.",
- "6d612a86be": "Android",
- "5a9711b0e2": "Eine Light-Wallet für dein Smartphone: Die Schlüssel bleiben auf dem Gerät, die Chain wird mit Beweisen verifiziert, Zahlungen sind abgeschirmt.",
  "5259ae6561": "In Entwicklung",
  "355f5e7484": "iOS",
  "8fcc5bfb0e": "Genoryn Krypton für das iPhone: dieselbe Post-Quanten-Wallet mit verifizierter Light-Synchronisierung, standardmäßig privat.",
@@ -52,5 +50,15 @@
  "db0173b59b": "Die Wallet von Genoryn Krypton für Windows und Linux herunterladen",
  "027b42bbf5": "Quantenresistente private Wallet mit integriertem Miner und optionalem Full Node. Windows-Installer, Linux-Pakete, Quellcode.",
  "d832a401a8": "Die Erweiterung in einem ganzen Tab: die Seite Tauschplatz mit dem GNR-Preis und dem Orderbuch",
- "814f1fd42c": "Das Popup der Erweiterung: Guthaben, Senden, Empfangen und Swap"
+ "814f1fd42c": "Das Popup der Erweiterung: Guthaben, Senden, Empfangen und Swap",
+ "e9b426c255": "Android-Wallet",
+ "9385abdf99": "Deine GNR-Wallet für jeden Tag.",
+ "9d4bae8557": "Eine native Wallet für Android mit den wichtigsten Funktionen: GNR aufbewahren, private Zahlungen senden, Geld empfangen und den Transaktionsverlauf ansehen.",
+ "dd3adfaf8e": "GNR aufbewahren",
+ "4fa8a43729": "Zahlungen empfangen",
+ "de7c340f64": "Transaktionsverlauf",
+ "b31637db17": "Veröffentlichung in Vorbereitung",
+ "f63b67ddc7": "Android-Downloads erscheinen hier, sobald die APK erstellt, getestet und auf GitHub veröffentlicht wurde.",
+ "c0a50c0108": "Android-APK · demnächst",
+ "fc3d013297": "Installiere nur die APK aus der offiziellen Genoryn-Veröffentlichung auf GitHub. Bewahre deine Wiederherstellungsphrase offline auf."
 }

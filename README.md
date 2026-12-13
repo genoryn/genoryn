@@ -29,6 +29,18 @@
 
 <h3 align="center">Money that outlives quantum computers.</h3>
 
+<p align="center">Private payments. Your keys. One shared monochrome interface.</p>
+
+<table align="center">
+  <tr><th>Desktop</th><th>Browser</th><th>Android</th></tr>
+  <tr>
+    <td align="center"><a href="https://genoryn.io/download"><b>Windows &amp; Linux</b></a><br><sub>Wallet · mining · node · atomic swaps</sub></td>
+    <td align="center"><a href="https://genoryn.io/download#extension"><b>Chrome, Brave &amp; Edge</b></a><br><sub>A popup or a complete wallet workspace</sub></td>
+    <td align="center"><a href="https://genoryn.io/download#android"><b>Android wallet</b></a><br><sub>Store · send · receive · history<br>Prepared for signing</sub></td>
+  </tr>
+</table>
+
+
 <p align="center">
   <b>Genoryn Krypton (GNR)</b> is a quantum-resistant, private-by-default proof-of-work cryptocurrency<br>
   with <b>Bitcoin's monetary design</b>: 21,000,000 coins, halvings, mining, no premine.
@@ -50,6 +62,9 @@
 <p align="center">
   <sub>1 GNR = 100,000,000 <b>krypton</b>, its smallest unit · Open source (MIT or Apache-2.0) · <a href="https://genoryn.io/about">What is Genoryn Krypton?</a> · <a href="https://genoryn.io/quantum">Quantum-resistant cryptocurrency, explained</a></sub>
 </p>
+
+<details>
+<summary><b>Explore the wallet, website and browser extension</b></summary>
 
 <table>
   <tr>
@@ -93,6 +108,8 @@
 </table>
 
 <p align="center"><sub>The wallet, the website and Genoryn Talks share one design: black, white and grey, solid surfaces divided by hairlines. The screenshots are from wallets made for them on mainnet (empty, never mining).</sub></p>
+
+</details>
 
 ## Start mining in three steps
 
@@ -199,6 +216,23 @@ package contains four programs:
 | `kryptond` | Full node: validates the chain, relays blocks and transactions, serves the API |
 | `krypton-miner` | GPU (CUDA, OpenCL) and CPU miner |
 | `krypton-wallet-cli` | Command-line wallet |
+
+### Android wallet
+
+The native Android wallet is implemented and prepared for release signing. It supports
+storing GNR, private sends, receiving payments, QR scanning and transaction history, with
+encrypted backups, optional biometric unlock and the same ten languages as the desktop
+wallet. Updates are checked automatically when enabled. Before installation, the app
+verifies the project release signatures, APK checksum and Android signing certificate.
+Installing an update still requires approval in the Android installer.
+
+The APK download will be enabled after signing, final verification and publication.
+Availability is shown on the [Android download page](https://genoryn.io/download#android).
+Install only an APK attached to an official release, verify its checksum, and keep the
+recovery phrase offline.
+
+<!-- ANDROID_RELEASE: enable the stable APK link only after the release asset exists:
+https://github.com/genoryn/genoryn/releases/latest/download/genoryn-krypton-android.apk -->
 
 ### Verify your download
 

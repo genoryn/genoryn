@@ -1617,3 +1617,137 @@ button.nh-row:focus-visible { outline: 2px solid var(--text-secondary); outline-
 .ext-shots figcaption { grid-column: 1 / -1; font-size: 13.5px; color: var(--text-tertiary); }
 @media (max-width: 900px) { .ext-dl { grid-template-columns: 1fr; gap: 22px; padding: 22px; } .ext-shots { grid-template-columns: minmax(0, 1fr) minmax(0, 150px); gap: 12px; } }
 @media (max-width: 520px) { .ext-shots { grid-template-columns: 1fr; } .ext-shots .ext-pop { max-width: 240px; justify-self: center; } }
+
+/* Genoryn: a composed, monochrome interface across the public site and wallets. */
+.wrap { max-width: 1360px; padding-inline: var(--content-gutter); }
+.nav { background: var(--bg-float); border-bottom-color: var(--line); -webkit-backdrop-filter: blur(var(--blur)); backdrop-filter: blur(var(--blur)); }
+.nav .wrap { max-width: 1800px; min-height: 72px; padding-inline: 24px; gap: 18px; }
+.nav .logo { letter-spacing: -.03em; }
+.nav .logo img { width: 30px; height: 30px; }
+.nav-links { gap: 3px; }
+.nav-links > a, .nav-dd-btn { border-radius: 9px; }
+.nav-links .nav-menu { padding: 8px; border-radius: 16px; }
+.nav-links .nav-menu a { border-radius: 10px; padding: 12px; }
+.nav-cta .btn, .nav-search { min-height: 38px; border-radius: 10px; }
+.nav .icon-btn { width: 38px; }
+.drawer { padding: 20px 16px; width: min(380px, 92vw); visibility: hidden; transition: transform .3s var(--ease), visibility .3s; }
+.drawer.open { visibility: visible; }
+.drawer a { padding: 11px 12px; border-radius: 10px; }
+.drawer-h { margin-top: 22px; }
+.ob-hero { padding: 72px 0 56px; text-align: left; }
+.ob-hero > .wrap { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 0 56px; align-items: center; }
+.ob-copy { min-width: 0; padding-block: 12px; }
+.ob-hero .display { max-width: 720px; margin-top: 26px; font-size: clamp(44px, 4.8vw, 72px); line-height: 1.04; letter-spacing: -.055em; }
+.ob-hero .display .nb { white-space: normal; display: block; }
+.ob-hero .manifesto { justify-content: flex-start; font-size: 11px; gap: 4px 7px; letter-spacing: .11em; margin-top: 22px; }
+.ob-hero .lead { margin: 24px 0 0; max-width: 580px; font-size: 16px; line-height: 1.8; }
+.ob-hero .hero-ctas { justify-content: flex-start; margin-top: 30px; gap: 10px; }
+.ob-hero .hero-ctas .btn { min-height: 48px; padding: 12px 18px; font-size: 14px; }
+.ob-hero .hero-ctas .btn-ghost { padding-inline: 0; border: 0; }
+.ob-pill { padding: 9px 13px; font-size: 12px; }
+.ob-stage.ob-map { width: 100%; margin: 0; }
+.ob-stage::before, .ob-stage::after { display: none; }
+.ob-map .nm-show { height: 540px; border-radius: 26px; box-shadow: var(--shadow-card); }
+.ob-stage.ob-map .floaty { padding: 12px 16px; border-radius: 13px; font-size: 11px; min-width: 0; }
+.ob-stage.ob-map .floaty.f1 { left: -20px; top: 26%; }
+.ob-stage.ob-map .floaty.f2 { top: 59%; right: -12px; }
+.ob-stage .floaty b { font-size: 13px; margin-top: 4px; }
+.ob-stage .coin3d { width: 72px; height: 72px; top: -26px; right: 24px; }
+.nm-show-tag { top: 22px; left: 22px; }
+.nm-show-bar { padding: 24px; gap: 12px; }
+.nm-show-bar .btn { width: 100%; min-height: 42px; margin-top: 6px; }
+.ob-hero .hero-search { grid-column: 1 / -1; width: min(720px, 100%); margin: 48px auto 0; padding: 7px 7px 7px 18px; border-radius: 14px; }
+.ob-hero .lookup-note, .ob-hero .lookup-out { grid-column: 1 / -1; width: min(720px, 100%); text-align: left; }
+.ob-hero .lp-facts { grid-column: 1 / -1; width: 100%; margin-top: 38px; border-radius: 18px; }
+.lp-facts li { padding: 22px 24px; gap: 5px 14px; }
+.lp-facts b { font-size: clamp(19px, 1.8vw, 24px); }
+.lp-facts span { font-size: 12px; }
+.lp-ticker { background: transparent; }
+.lp-ticker span { padding-block: 18px; }
+section.block { padding-block: 96px; }
+.section-head { margin-bottom: 36px; }
+.h2 { letter-spacing: -.045em; line-height: 1.12; }
+.features, .plans, .quotes, .shots, .bento, .ob-live, .stats, .lp-dash .dash-grid { gap: 18px; }
+.feature, .plan, .quote, .bx, .pg-card { padding: 30px; }
+.feature h3, .bx h3, .plan h3 { letter-spacing: -.025em; }
+.tile, .pg-card .pg-ic { border-radius: 12px; background: var(--bg-inset); box-shadow: none; }
+.lp .stat { min-height: 150px; padding: 26px; }
+.lp .stat b { font-size: clamp(28px, 2.9vw, 40px); }
+.stat span { line-height: 1.5; }
+.pg-head, .page-head { padding-top: 64px; margin-bottom: 34px; }
+.pg-head .lead, .page-head .lead { line-height: 1.8; max-width: 760px; }
+.pg-sec { padding-block: 54px; }
+.pg-tabs { border-radius: 14px; padding: 5px; }
+.pg-tabs a { border-radius: 10px; }
+.pg-panel, .pg-note, .pg-toc { border-radius: 18px; }
+.platforms { gap: 20px; align-items: stretch; }
+.platform { padding: 30px; border-radius: 22px; }
+.platform .plat-ic { width: 52px; height: 52px; border-radius: 15px; margin-bottom: 22px; }
+.platform h3 { font-size: 26px; letter-spacing: -.035em; }
+.platform p { line-height: 1.75; }
+.platform .btn { min-height: 46px; }
+.platform.rec { box-shadow: var(--glass-rim), var(--shadow-card); }
+.ext-dl { border-radius: 24px; padding: 34px; gap: 32px; margin-top: 30px; }
+.ext-dl h2 { font-size: 30px; letter-spacing: -.035em; }
+.ext-steps { background: var(--bg-inset); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+.ext-shots img { border-radius: 13px; }
+.android-dl { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(240px, .8fr); gap: 40px; align-items: center; padding: 38px; margin: 30px 0; }
+.android-dl h2 { font-size: clamp(28px, 3vw, 40px); line-height: 1.15; letter-spacing: -.04em; margin: 16px 0; }
+.android-dl p { color: var(--text-secondary); max-width: 640px; }
+.android-features { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; list-style: none; padding: 0; margin: 22px 0 0; }
+.android-features li { padding: 14px 16px; border: 1px solid var(--line); background: var(--bg-inset); border-radius: 12px; font-size: 14px; }
+.android-release { padding: 26px; border-radius: 18px; border: 1px solid var(--line); background: var(--bg-inset); }
+.android-release .btn { width: 100%; }
+.android-release p { font-size: 13px; margin: 14px 0 0; line-height: 1.7; }
+.android-release code { overflow-wrap: anywhere; font-size: 11px; }
+.table-wrap, .mk-book, .mk-pend, .th-c { border-radius: 16px; }
+.data th, .data td { padding-block: 14px; }
+.faq details { border-radius: 14px; margin-bottom: 10px; }
+.faq summary { padding: 20px 22px; }
+.faq details p { padding: 0 22px 22px; }
+.cta-band { padding: 64px 36px; border-radius: 26px; }
+footer { padding-block: 64px 32px; }
+footer .cols { gap: 32px; }
+footer a { padding-block: 7px; }
+@media (min-width: 1900px) { .wrap { max-width: 1520px; } .ob-hero .display { font-size: 80px; } }
+@media (max-width: 1100px) { .ob-hero > .wrap { gap: 0 30px; } .ob-hero .display { font-size: 50px; } .ob-map .nm-show { height: 520px; } .ob-stage.ob-map .floaty { display: none; } }
+@media (max-width: 900px) {
+  .ob-hero { padding-top: 44px; }
+  .ob-hero > .wrap { grid-template-columns: minmax(0, 1fr); }
+  .ob-copy { max-width: 700px; }
+  .ob-hero .display { font-size: clamp(42px, 7.8vw, 64px); max-width: 680px; }
+  .ob-hero .lead { max-width: 680px; }
+  .ob-stage.ob-map { margin-top: 42px; }
+  .ob-map .nm-show { height: 440px; }
+  .ob-stage .coin3d { top: -20px; width: 58px; height: 58px; }
+  .android-dl { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+}
+@media (max-width: 720px) {
+  .nav .wrap { min-height: 62px; padding-inline: 16px; gap: 10px; }
+  .ob-hero { padding-block: 30px 40px; }
+  .ob-hero .display { font-size: clamp(38px, 9vw, 56px); margin-top: 22px; }
+  .ob-hero .manifesto { font-size: 10px; }
+  .ob-hero .lead { font-size: 15px; line-height: 1.75; margin-top: 20px; }
+  .ob-hero .hero-ctas .btn { width: auto; flex: 1 1 auto; }
+  .ob-hero .hero-ctas .btn-ghost { flex-basis: 100%; justify-content: flex-start; }
+  .ob-map .nm-show { height: 380px; border-radius: 20px; }
+  .ob-hero .hero-search { margin-top: 26px; }
+  .ob-hero .lp-facts { grid-template-columns: 1fr 1fr; margin-top: 26px; }
+  .lp-facts li { padding: 18px 16px; }
+  .lp-facts b { font-size: 19px; }
+  section.block { padding-block: 60px; }
+  .section-head { margin-bottom: 26px; }
+  .features, .plans, .quotes, .shots, .bento, .ob-live, .stats { gap: 12px; }
+  .feature, .plan, .quote, .bx, .pg-card { padding: 22px; }
+  .pg-head, .page-head { padding-top: 40px; margin-bottom: 26px; }
+  .platform, .ext-dl, .android-dl { padding: 24px; border-radius: 20px; }
+  .android-features { gap: 8px; }
+  .android-features li { padding: 12px; }
+  .android-release, .ext-steps { padding: 20px; }
+  .cta-band { padding: 44px 24px; }
+  footer { padding-block: 44px 28px; }
+}
+@media (prefers-reduced-motion: reduce) { .drawer { transition: none; } }
+
+.platforms-upcoming { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 720px) { .platforms-upcoming { grid-template-columns: minmax(0, 1fr); } }

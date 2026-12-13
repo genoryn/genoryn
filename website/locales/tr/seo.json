@@ -1,5 +1,6 @@
 {
  "_review": "machine",
+ "2e453c2601": "Genoryn Krypton 1.0.72: Yerel Android cüzdanı ve Genoryn genelinde daha anlaşılır bir tasarım",
  "ad4348f0b9": "Zarazi Sokani",
  "f39fd51c09": "Genoryn Krypton (GNR), Bitcoin'in parasal tasarımına sahip, kuantuma dayanıklı, varsayılan olarak gizli, iş kanıtı tabanlı bir kripto paradır.",
  "9ca04ac224": "Genoryn Krypton (GNR): Bitcoin'in parasal tasarımına sahip, kuantuma dayanıklı, varsayılan olarak gizli, iş kanıtı tabanlı kripto para.",
@@ -49,7 +50,6 @@
  "bb46f586f7": "Genoryn Krypton 1.0.56: Sıkı kurallı bir piyasa: her teklifin arkasında coinleri var ve kimse söz vererek satın alamaz",
  "6b654526e0": "Genoryn Krypton 1.0.55: Yeni bir tasarım, önce doğrulanmış takasları gösteren bir işlem geçmişi ve yeni bir Genoryn Talks",
  "3fa8d0b2f5": "Genoryn Krypton 1.0.54: Takılıp kalmayan takas iadeleri; iki kez ödenen bitcoin geri gelir",
- "4662007ace": "Genoryn Krypton 1.0.53: Her bloğu kontrol eden hafif cüzdanlar, daha sağlam bir piyasa fiyatı, işlem geçmişi ve Tor",
  "6d3134bd7c": "Post-kuantum kriptografi ve bugünün kriptografisi",
  "93e3dc4fac": "Borsa olmadan GNR nasıl alınır"
 }

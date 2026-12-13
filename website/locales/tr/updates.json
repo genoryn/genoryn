@@ -1,5 +1,13 @@
 {
  "_review": "machine",
+ "fee4b16a39": "14 Aralık 2026",
+ "bb2ae69475": "Masaüstü cüzdan artık başladıktan birkaç dakika sonra donmuyor",
+ "13e6c3793f": "GNR saklamak, ödeme göndermek ve almak, ödeme QR kodlarını taramak ve işlem geçmişini görüntülemek için yerel bir Android cüzdanı. Masaüstü cüzdanıyla aynı 24 kelimelik kurtarma ifadesini kullanır ve aynı on dili destekler.",
+ "7d8f8b2225": "Android: şifrelenmiş yedekleri dışa ve içe aktarma, kurtarma ifadesini doğrulama, isteğe bağlı biyometrik kilit açma, otomatik kilitleme ve koyu ve açık temalar. Parolayla kilit açma kullanılmaya devam eder.",
+ "9fcc1b966c": "Etkinleştirildiğinde Android güncellemeleri otomatik olarak denetler. Yüklemeden önce projenin sürüm imzalarını, APK sağlama toplamını ve Android imzalama sertifikasını doğrular. Yükleme için Android yükleyicisinde hâlâ onay gerekir.",
+ "8432ebb73b": "Web sitesi, masaüstü cüzdanı ve tarayıcı uzantısının gezinmesi, boşlukları, kartları ve yükleme ekranları daha anlaşılır hâle geldi; mevcut renkler ve işlevler korundu. Düzenler dar ekranlara uyum sağlar ve azaltılmış hareket tercihlerini dikkate alır.",
+ "4c0d45f3c3": "Talks, masaüstü cüzdanında ve web sitesinde bir emoji seçici sunar. Emojiyi imlecin bulunduğu yere ekler, taslağı korur ve mesaj göndermeden klavyeyle kullanılabilir.",
+ "b911bd811f": "Bu sürüm, 1.0.71 sürümündeki düğüm ve madenci ikili dosyalarını yeniden kullanır. Zincir kurallarını, düğümlerin çalışmasını veya madenciliğin işleyişini değiştirmez.",
  "924f59c934": "Genoryn Krypton Güncellemeleri: Lansmandan Bu Yana Her Sürüm ve Değişiklik",
  "75680dc377": "İlk bloktan bu yana değişen her şey.",
  "f3a9370ca9": "Cüzdanın, düğümün ve madencinin her sürümü ile genoryn.io&#x27;daki her değişiklik, en yenisi en üstte. Her sürüm, projenin kuantum sonrası sürüm anahtarıyla imzalanır; cüzdan bir güncellemeyi yüklemeden önce bu imzayı doğrular.",

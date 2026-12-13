@@ -1,0 +1,426 @@
+package io.genoryn.wallet
+
+import android.app.Application
+import android.net.Uri
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.URLEncoder
+import java.nio.charset.StandardCharsets
+import java.io.File
+import java.util.concurrent.Executors
+
+data class PaymentReview(val recipient: String, val short: String, val amount: String, val units: Long, val memo: String, val fee: Long, val totalFee: Long, val merges: Int)
+data class BackupDocument(val name: String, val data: String)
+
+class WalletModel(app: Application) : AndroidViewModel(app) {
+    private val prefs = app.getSharedPreferences("appearance", 0)
+    var language by mutableStateOf(prefs.getString("language", null) ?: Translations.deviceLanguage()); private set
+    var theme by mutableStateOf(prefs.getString("theme", "dark") ?: "dark"); private set
+    var translations by mutableStateOf(Translations(app, language)); private set
+    var wallet by mutableStateOf(JSONObject()); private set
+    var history by mutableStateOf(JSONObject()); private set
+    var route by mutableStateOf("home")
+    var booting by mutableStateOf(true); private set
+    var bootError by mutableStateOf(""); private set
+    var operation by mutableStateOf(""); private set
+    var error by mutableStateOf("")
+    var notice by mutableStateOf("")
+    var mnemonic by mutableStateOf<String?>(null); private set
+    var mnemonicNew by mutableStateOf(false); private set
+    var privacyEpoch by mutableIntStateOf(0); private set
+    var masked by mutableStateOf(false); private set
+    var balanceHidden by mutableStateOf(prefs.getBoolean("hide_balance", false)); private set
+    var recoveryPending by mutableStateOf(false); private set
+    var scanned by mutableStateOf("")
+    var review by mutableStateOf<PaymentReview?>(null); private set
+    var transaction by mutableStateOf<JSONObject?>(null)
+    var backup by mutableStateOf<BackupDocument?>(null)
+    var importData by mutableStateOf<String?>(null)
+    var automaticUpdates by mutableStateOf(prefs.getBoolean("automatic_updates", true)); private set
+    var availableUpdate by mutableStateOf<UpdateInfo?>(null); private set
+    var downloadedUpdate by mutableStateOf<File?>(null); private set
+    var updateBusy by mutableStateOf(false); private set
+    var updateStatus by mutableStateOf(""); private set
+    private val updater by lazy { UpdateManager(getApplication()) }
+    var historyKind by mutableStateOf("all"); private set
+    var historyOffset by mutableIntStateOf(0); private set
+    var historyQuery by mutableStateOf(""); private set
+    var externalActivity = false
+    private var started = false
+    private var foreground = false
+    private var refreshing = false
+    private var ticking = false
+    private var deferredLock = false
+    private var initializing = false
+    private var historySequence = 0
+    var stateReady by mutableStateOf(false); private set
+    val busy get() = operation.isNotEmpty()
+    val activeId get() = wallet.optJSONObject("active")?.optString("id").orEmpty()
+    val unlocked get() = wallet.optBoolean("unlocked") && !masked
+    val exists get() = wallet.optBoolean("exists")
+
+    init {
+        start()
+        viewModelScope.launch {
+            while (true) {
+                delay(4000)
+                if (started && foreground) refresh()
+            }
+        }
+        viewModelScope.launch {
+            try {
+                val cached = withContext(Dispatchers.IO) { updater.cachedUpdate() }
+                if (cached != null) { availableUpdate = cached.first; downloadedUpdate = cached.second; updateStatus = "Update ready to install" }
+            } catch (_: Exception) { /* Unverified cached packages never become installable. */ }
+        }
+        viewModelScope.launch {
+            delay(20_000)
+            while (true) {
+                if (automaticUpdates && started && foreground && updater.shouldCheck() && System.currentTimeMillis() - prefs.getLong("auto_update_attempt", 0) >= 6 * 60 * 60 * 1000L) checkUpdates(quiet = true)
+                delay(60_000)
+            }
+        }
+        viewModelScope.launch {
+            while (true) {
+                delay(5000)
+                if (started && foreground && !masked) sync()
+            }
+        }
+    }
+
+    fun t(s: String, vararg args: Pair<String, Any>) = translations.t(s, *args)
+    fun start() {
+        if (initializing) return
+        initializing = true; booting = true; bootError = ""
+        viewModelScope.launch {
+            try {
+                withContext(Dispatchers.IO) { unwrap(NativeBridge.initialize(getApplication<Application>().noBackupFilesDir.absolutePath, BuildConfig.WALLET_NETWORK)) }
+                started = true
+                readLocalState()
+                booting = false
+                refresh()
+                sync()
+            } catch (e: Exception) { bootError = e.message ?: "The wallet did not open"; booting = false }
+            catch (_: LinkageError) { bootError = "The wallet engine did not start"; booting = false }
+            finally { initializing = false }
+        }
+    }
+
+    /** Each JNI call may wait for network I/O; IO dispatch permits polling alongside a send. */
+    private suspend fun api(path: String, body: JSONObject? = null): JSONObject = withContext(Dispatchers.IO) {
+        unwrap(NativeBridge.request(if (body == null) "GET" else "POST", path, body?.toString() ?: "null")) as? JSONObject ?: JSONObject()
+    }
+    private fun unwrap(raw: String): Any? {
+        val response = JSONObject(raw)
+        if (!response.optBoolean("ok")) throw IllegalStateException(response.optString("error", "internal error"))
+        return response.opt("data")
+    }
+
+    private suspend fun readState() {
+        val generation = privacyEpoch
+        val state = api("/api/state?_poll=1")
+        if (generation != privacyEpoch) return
+        val wasOpen = wallet.optBoolean("unlocked")
+        wallet = state
+        stateReady = true
+        recoveryPending = prefs.getBoolean("recovery_${activeId}", false)
+        if (wasOpen && !state.optBoolean("unlocked")) clearSensitive()
+        if (state.optBoolean("unlocked") && route == "history") readHistory()
+    }
+    /** Storage-only first paint: an unreachable node must not hide create/unlock controls. */
+    private suspend fun readLocalState() {
+        val local = api("/api/wallets?_poll=1")
+        val rows = local.objects("wallets")
+        if (prefs.getBoolean("creation_pending", false)) {
+            val before = prefs.getStringSet("creation_before", emptySet()).orEmpty()
+            val editor = prefs.edit().remove("creation_pending").remove("creation_before")
+            rows.map { it.optString("id") }.filter { it.isNotBlank() && it !in before }
+                .forEach { editor.putBoolean("recovery_$it", true) }
+            // A failed create with no new wallet clears the sentinel without changing any existing wallet.
+            check(editor.commit()) { "could not save recovery confirmation" }
+        }
+        val selected = rows.firstOrNull { it.optString("id") == local.optString("active") }
+        val same = selected?.optString("id") == activeId
+        val state = if (same) JSONObject(wallet.toString()) else JSONObject()
+        if (!same) stateReady = false
+        state.put("exists", rows.isNotEmpty()).put("wallet_count", rows.size)
+            .put("wallet_names", JSONArray(rows)).put("active", selected ?: JSONObject())
+            .put("unlocked", selected?.optBoolean("unlocked") ?: false)
+            .put("lock_minutes", local.optInt("lock_minutes", 15)).put("network", BuildConfig.WALLET_NETWORK)
+        wallet = state
+        recoveryPending = prefs.getBoolean("recovery_$activeId", false)
+    }
+    fun refresh() {
+        if (!started || refreshing) return
+        refreshing = true
+        viewModelScope.launch {
+            try { readState() } catch (e: Exception) { notice = e.message ?: "offline" }
+            finally { refreshing = false }
+        }
+    }
+    fun sync() {
+        if (!started || ticking) return
+        ticking = true
+        viewModelScope.launch {
+            try { withContext(Dispatchers.IO) { unwrap(NativeBridge.tick()) }; readState() }
+            catch (e: Exception) { notice = e.message ?: "offline" }
+            finally { ticking = false }
+        }
+    }
+
+    private fun work(label: String, lockAfter: Boolean = true, block: suspend () -> Unit) {
+        if (busy) return
+        operation = label; error = ""; notice = ""
+        viewModelScope.launch {
+            try { block() } catch (e: Exception) { error = e.message ?: "internal error" }
+            finally {
+                operation = ""
+                if (!foreground && lockAfter) { masked = true; clearSensitive(); deferredLock = true }
+                if (deferredLock && lockAfter) { deferredLock = false; lock() }
+            }
+        }
+    }
+
+    fun foreground() { foreground = true; externalActivity = false; if (started) refresh() }
+    fun background() {
+        foreground = false
+        masked = true
+        clearSensitive()
+        if (busy) { deferredLock = true; return }
+        if (!exists) { masked = false; return }
+        lock()
+    }
+    private fun clearSensitive() { mnemonic = null; review = null; transaction = null; scanned = ""; error = ""; notice = ""; privacyEpoch++; }
+    fun dismissWords() { mnemonic = null; mnemonicNew = false }
+    fun lock() {
+        masked = true; clearSensitive()
+        if (!started) return
+        if (busy) { deferredLock = true; return }
+        work("Locking…", lockAfter = false) {
+            api("/api/wallets/lock-all", JSONObject())
+            readLocalState()
+            masked = false
+            route = "home"
+        }
+    }
+    fun unlock(password: String) = work("Unlocking…") {
+        api("/api/unlock", json("password" to password))
+        readLocalState(); masked = false; refresh(); sync()
+    }
+    fun biometricContextMatches(id: String, epoch: Int) = foreground && activeId == id && privacyEpoch == epoch
+    fun unlockBiometric(id: String, epoch: Int, password: String) {
+        if (!biometricContextMatches(id, epoch)) return
+        work("Unlocking…") {
+        try {
+            api("/api/wallets/unlock", json("id" to id, "password" to password))
+            readLocalState(); masked = false; refresh(); sync()
+        } catch (e: Exception) { BiometricVault(getApplication()).remove(id); throw e }
+        }
+    }
+    fun confirmBiometric(id: String, epoch: Int, password: String, confirmed: () -> Unit) {
+        if (!biometricContextMatches(id, epoch)) return
+        work("Checking…") {
+            api("/api/wallets/unlock", json("id" to id, "password" to password))
+            if (biometricContextMatches(id, epoch)) confirmed()
+        }
+    }
+    fun create(name: String, password: String, words: String = "", birthday: Long = 0, owner: String = "") = work(if (words.isBlank()) "Creating wallet…" else "Restoring…") {
+        if (words.isBlank()) {
+            // Save before the native mutation: process death must not skip the recovery reminder.
+            check(prefs.edit().putBoolean("creation_pending", true)
+                .putStringSet("creation_before", wallet.objects("wallet_names").map { it.optString("id") }.toSet()).commit()) { "could not save recovery confirmation" }
+        }
+        val result = try {
+            api("/api/wallets/add", json("name" to name, "password" to password, "mnemonic" to words, "birthday" to birthday, "owner_password" to owner))
+        } catch (e: Exception) {
+            // A reply may be lost after persistence. Reconcile by wallet id; never retry creation.
+            try { readLocalState() } catch (_: Exception) { /* Keep the sentinel for the next startup. */ }
+            throw e
+        }
+        val id = result.getString("id")
+        if (exists) api("/api/wallets/use", json("id" to id))
+        check(prefs.edit().putBoolean("recovery_$id", words.isBlank()).remove("creation_pending").remove("creation_before").commit()) { "could not save recovery confirmation" }
+        readLocalState(); masked = false; route = "home"; refresh()
+        if (result.has("mnemonic")) { mnemonic = result.getString("mnemonic"); mnemonicNew = true }
+        sync()
+    }
+    fun importWallet(name: String, password: String, backupPassword: String, owner: String = "") {
+        val encrypted = importData ?: return
+        work("Importing…") {
+            val result = api("/api/wallets/import", json("name" to name, "password" to password, "backup_password" to backupPassword, "owner_password" to owner, "data" to encrypted))
+            if (exists) api("/api/wallets/use", json("id" to result.getString("id")))
+            importData = null; readLocalState(); masked = false; route = "home"; refresh(); sync()
+        }
+    }
+    fun verifyWords() {
+        prefs.edit().putBoolean("recovery_$activeId", false).apply()
+        recoveryPending = false; dismissWords()
+        notice = "Your recovery phrase is written down correctly."
+    }
+    fun reveal(password: String) = work("Opening the wallet…") {
+        val result = api("/api/wallets/reveal", json("id" to activeId, "password" to password))
+        mnemonic = result.getString("mnemonic"); mnemonicNew = recoveryPending
+        viewModelScope.launch { delay(60_000); dismissWords() }
+    }
+    fun export(password: String, newPassword: String) = work("Re-encrypting…") {
+        val result = api("/api/wallets/export", json("id" to activeId, "password" to password, "backup_password" to newPassword))
+        backup = BackupDocument(result.getString("name"), result.getString("data"))
+    }
+    fun changePassword(old: String, new: String) = work("Re-encrypting…") {
+        api("/api/wallets/password", json("id" to activeId, "old" to old, "new" to new))
+        BiometricVault(getApplication()).remove(activeId)
+        notice = "Password changed"; privacyEpoch++
+    }
+    fun setAutoLock(minutes: Int, password: String) = work("Saving…") {
+        api("/api/auto-lock", json("minutes" to minutes, "password" to password)); readState()
+    }
+    fun switchWallet(id: String) = work("Opening the wallet…") {
+        api("/api/wallets/use", json("id" to id)); clearSensitive(); readLocalState(); route = "home"; refresh()
+    }
+    fun rename(name: String) = work("Saving…") {
+        api("/api/wallets/rename", json("id" to activeId, "name" to name)); readState()
+    }
+    fun setNodes(nodes: List<String>, password: String) = work("Saving…") {
+        api("/api/settings", json("mode" to "light", "nodes" to JSONArray(nodes), "password" to password))
+        readState(); sync()
+    }
+    fun publish() = work("Publishing…") {
+        api("/api/publish", JSONObject()); notice = "Published"; readState()
+    }
+    fun navigate(screen: String) {
+        if (busy) return
+        route = screen
+        if (screen == "history") loadHistory()
+    }
+    private suspend fun readHistory() {
+        val sequence = ++historySequence
+        val result = api("/api/history?offset=$historyOffset&limit=20&kind=$historyKind&q=${encode(historyQuery)}&_poll=1")
+        if (sequence == historySequence && wallet.optBoolean("unlocked")) history = result
+    }
+    fun loadHistory(kind: String = historyKind, offset: Int = historyOffset, query: String = historyQuery) {
+        historyKind = kind; historyOffset = offset.coerceAtLeast(0); historyQuery = query
+        viewModelScope.launch { try { readHistory() } catch (e: Exception) { error = e.message ?: "internal error" } }
+    }
+    fun reviewPayment(to: String, amount: String, memo: String) {
+        val units = WalletFormat.parseAmount(amount)
+        if (units == null) { error = "Enter the amount to send"; return }
+        if (to.isBlank()) { error = "Enter the recipient's address"; return }
+        work("Checking…") {
+            val address = to.trim()
+            val recipient = api("/api/resolve?to=${encode(address)}")
+            val flat = address.replace(Regex("\\s+"), "").lowercase()
+            val short = recipient.getString("short")
+            if (flat.contains("s1") && flat.length < 120 && !flat.equals(short, true)) error("This is not the address you typed. Do not send: check the recipient's address again.")
+            val fee = api("/api/fees").getLong("normal")
+            val plan = api("/api/send-plan?amount=${encode(amount)}&fee=$fee")
+            val totalFee = plan.getLong("total_fee")
+            val spendable = ((wallet.optJSONObject("balance")?.optLong("spendable") ?: 0) - wallet.optLong("reserved")).coerceAtLeast(0)
+            if (Math.addExact(units, totalFee) > spendable) error("insufficient funds")
+            review = PaymentReview(address, short, amount, units, memo, fee, totalFee, plan.optInt("merges"))
+        }
+    }
+    fun cancelReview() { review = null }
+    fun send(password: String) {
+        val approved = review ?: return
+        if (busy) return
+        review = null
+        work("Sending your payment") {
+            // No retry: an error can arrive after the network accepted a transaction.
+            val result = api("/api/send", json("to" to approved.recipient, "amount" to approved.amount, "memo" to approved.memo, "fee" to WalletFormat.amount(approved.fee), "max_fee" to approved.fee.toString(), "password" to password))
+            privacyEpoch++
+            readState(); route = "history"; readHistory()
+            val uncertain = !result.isNull("unconfirmed") && result.optString("unconfirmed").isNotBlank()
+            notice = if (uncertain) t("Payment pending") + ": " + translations.error(result.optString("unconfirmed")) else "Payment sent"
+        }
+    }
+    fun chooseLanguage(code: String) {
+        if (code !in Translations.languages) return
+        language = code; translations = Translations(getApplication(), code)
+        prefs.edit().putString("language", code).apply()
+    }
+    fun chooseTheme(value: String) { theme = value; prefs.edit().putString("theme", value).apply() }
+    fun toggleBalance() { balanceHidden = !balanceHidden; prefs.edit().putBoolean("hide_balance", balanceHidden).apply() }
+
+    fun changeAutomaticUpdates(enabled: Boolean) { automaticUpdates = enabled; prefs.edit().putBoolean("automatic_updates", enabled).apply() }
+    fun checkUpdates(quiet: Boolean = false) {
+        if (updateBusy || quiet && !automaticUpdates) return
+        updateBusy = true; updateStatus = "Checking…"
+        if (quiet) prefs.edit().putLong("auto_update_attempt", System.currentTimeMillis()).apply()
+        viewModelScope.launch {
+            try {
+                val update = withContext(Dispatchers.IO) { updater.check() }
+                availableUpdate = update
+                if (update == null) updateStatus = "No update available"
+                else if (automaticUpdates) {
+                    updateStatus = "Downloading update…"
+                    downloadedUpdate = withContext(Dispatchers.IO) { updater.download(update) }
+                    updateStatus = "Update ready to install"
+                    if (foreground && !masked) notice = "Update ready to install"
+                } else updateStatus = t("Genoryn Krypton {version} is available", "version" to update.version)
+            } catch (e: Exception) {
+                updateStatus = e.message ?: "internal error"
+                if (!quiet) error = updateStatus
+            } finally { updateBusy = false }
+        }
+    }
+    fun downloadUpdate() {
+        val update = availableUpdate ?: return
+        if (updateBusy) return
+        updateBusy = true; updateStatus = "Downloading update…"
+        viewModelScope.launch {
+            try {
+                downloadedUpdate = withContext(Dispatchers.IO) { updater.download(update) }
+                updateStatus = "Update ready to install"
+                if (foreground && !masked) notice = "Update ready to install"
+            } catch (e: Exception) { updateStatus = e.message ?: "internal error"; error = updateStatus }
+            finally { updateBusy = false }
+        }
+    }
+    fun installUpdate(activity: MainActivity) {
+        val file = downloadedUpdate ?: return
+        work("Install update") { updater.install(activity, file) }
+    }
+
+    fun readImport(uri: Uri) = work("Importing…") {
+        val data = withContext(Dispatchers.IO) {
+            getApplication<Application>().contentResolver.openInputStream(uri)?.use { stream ->
+                val buffer = ByteArray(8192)
+                val output = java.io.ByteArrayOutputStream()
+                while (true) { val n = stream.read(buffer); if (n == -1) break; if (output.size() + n > 64 * 1024 * 1024) error("This is not a Genoryn Krypton wallet file"); output.write(buffer, 0, n) }
+                output.toString(StandardCharsets.UTF_8.name())
+            } ?: error("Choose the backup file")
+        }
+        importData = data
+    }
+    fun writeBackup(uri: Uri, document: BackupDocument) = work("Saving…") {
+        withContext(Dispatchers.IO) {
+            getApplication<Application>().contentResolver.openOutputStream(uri, "wt")?.use { it.write(document.data.toByteArray(StandardCharsets.UTF_8)) }
+                ?: error("could not save backup")
+        }
+        notice = t("Backup saved: {file}", "file" to document.name)
+        backup = null
+    }
+
+    companion object {
+        private val shutdown = Executors.newSingleThreadExecutor { task -> Thread(task, "genoryn-shutdown").apply { isDaemon = true } }
+        fun json(vararg values: Pair<String, Any>): JSONObject = JSONObject().apply { values.forEach { (key, value) -> put(key, value) } }
+        fun encode(value: String): String = URLEncoder.encode(value, StandardCharsets.UTF_8.name())
+    }
+    override fun onCleared() {
+        clearSensitive()
+        if (started) shutdown.execute { try { NativeBridge.close() } catch (_: Exception) {} catch (_: LinkageError) {} }
+        super.onCleared()
+    }
+}
+
+fun JSONObject.objects(name: String): List<JSONObject> = optJSONArray(name)?.let { rows -> (0 until rows.length()).mapNotNull(rows::optJSONObject) } ?: emptyList()

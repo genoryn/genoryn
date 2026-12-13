@@ -1,0 +1,90 @@
+"""Security boundaries for application-only packaging (no private keys needed)."""
+import importlib.util
+import io
+from pathlib import Path
+import stat
+import subprocess
+import tarfile
+import tempfile
+import unittest
+from unittest.mock import patch
+import zipfile
+
+spec = importlib.util.spec_from_file_location("package_wallet", Path(__file__).with_name("package_wallet.py"))
+pack = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(pack)
+
+
+class PackageSafetyTests(unittest.TestCase):
+    def test_traversal_and_absolute_archive_paths_are_rejected(self):
+        for name in ("../escape", "/tmp/escape", "C:/escape", "a/../../escape", "a\\..\\escape"):
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                pack.safe_name(name)
+
+    def test_archive_links_cannot_write_outside_stage(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            tar = root / "unsafe.tar"
+            with tarfile.open(tar, "w") as archive:
+                member = tarfile.TarInfo("outside")
+                member.type = tarfile.SYMTYPE
+                member.linkname = "../outside"
+                archive.addfile(member)
+            with self.assertRaises(ValueError):
+                pack.extract_tar(tar, root / "tar-stage")
+            zip_path = root / "unsafe.zip"
+            with zipfile.ZipFile(zip_path, "w") as archive:
+                member = zipfile.ZipInfo("outside")
+                member.create_system = 3
+                member.external_attr = (stat.S_IFLNK | 0o777) << 16
+                archive.writestr(member, "../outside")
+            with self.assertRaises(ValueError):
+                pack.extract_zip(zip_path, root / "zip-stage")
+
+    def test_changed_added_and_removed_engine_files_fail(self):
+        before = {"kryptond": "node-hash", "krypton-wallet": "old-wallet"}
+        self.assertEqual(pack.unchanged(before, {**before, "krypton-wallet": "new-wallet"},
+                                        {"krypton-wallet"}), {"kryptond": "node-hash"})
+        for after in ({**before, "kryptond": "other"}, {"krypton-wallet": "old-wallet"},
+                      {**before, "extra-engine": "other"}):
+            with self.assertRaises(ValueError):
+                pack.unchanged(before, after, {"krypton-wallet"})
+
+    def test_duplicate_or_path_manifest_entries_fail(self):
+        valid = "a" * 64 + "  app.zip\n"
+        self.assertEqual(pack.manifest_entries(valid)["app.zip"], "a" * 64)
+        for data in (valid + valid, "a" * 64 + "  ../app.zip\n", "a" * 64 + " app.zip\n", ""):
+            with self.assertRaises(ValueError):
+                pack.manifest_entries(data)
+
+    def test_invalid_signature_fails_before_manifest_is_read(self):
+        with tempfile.TemporaryDirectory() as temp:
+            with patch.object(pack.subprocess, "run", side_effect=subprocess.CalledProcessError(1, "verify")):
+                with self.assertRaises(subprocess.CalledProcessError):
+                    pack.verified_assets(Path(temp), Path("verifier"), ["app.zip"])
+
+    def test_authenticated_manifest_does_not_allow_modified_asset(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "app.zip").write_bytes(b"modified asset")
+            (root / "SHA256SUMS").write_text("0" * 64 + "  app.zip\n")
+            with patch.object(pack.subprocess, "run"):
+                with self.assertRaises(ValueError):
+                    pack.verified_assets(root, Path("verifier"), ["app.zip"])
+
+    def test_tar_roundtrip_preserves_binary_and_executable_permission(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            data = b"\x00node bytes\xff"
+            archive_path = root / "baseline.tar"
+            with tarfile.open(archive_path, "w") as archive:
+                member = tarfile.TarInfo("payload/kryptond")
+                member.size = len(data)
+                member.mode = 0o755
+                archive.addfile(member, io.BytesIO(data))
+            pack.extract_tar(archive_path, root / "stage")
+            self.assertEqual((root / "stage/payload/kryptond").read_bytes(), data)
+
+
+if __name__ == "__main__":
+    unittest.main()

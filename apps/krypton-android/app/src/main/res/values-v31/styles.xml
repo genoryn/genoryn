@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.Genoryn" parent="Theme.Genoryn.Base">
+        <item name="android:windowSplashScreenBackground">#000000</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/brand_mark</item>
+    </style>
+</resources>

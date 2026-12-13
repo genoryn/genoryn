@@ -1,5 +1,6 @@
 {
  "_review": "machine",
+ "2e453c2601": "Genoryn Krypton 1.0.72: 네이티브 Android 지갑과 더 명확해진 Genoryn 디자인",
  "ad4348f0b9": "Zarazi Sokani",
  "f39fd51c09": "Genoryn Krypton(GNR)은 Bitcoin의 화폐 설계를 따르는, 양자 내성을 갖추고 기본적으로 비공개인 작업 증명 암호화폐입니다.",
  "9ca04ac224": "Genoryn Krypton(GNR): Bitcoin의 화폐 설계를 따르는, 양자 내성을 갖추고 기본적으로 비공개인 작업 증명 암호화폐.",
@@ -49,7 +50,6 @@
  "bb46f586f7": "Genoryn Krypton 1.0.56: 엄격한 마켓: 모든 오퍼 뒤에는 실제 코인이 있고, 약속만으로는 아무도 구매할 수 없습니다",
  "6b654526e0": "Genoryn Krypton 1.0.55: 새로운 디자인, 검증된 스왑을 먼저 보여 주는 거래 기록, 그리고 새로운 Genoryn Talks",
  "3fa8d0b2f5": "Genoryn Krypton 1.0.54: 멈추지 않는 스왑 환불, 그리고 두 번 지불한 비트코인은 돌아옵니다",
- "4662007ace": "Genoryn Krypton 1.0.53: 모든 블록을 검사하는 라이트 지갑, 더 견고한 시장 가격, 거래 기록과 Tor",
  "6d3134bd7c": "포스트 양자 암호 대 오늘날의 암호",
  "93e3dc4fac": "거래소 없이 GNR 사는 법"
 }

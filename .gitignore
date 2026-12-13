@@ -13,3 +13,11 @@ Cargo.toml.full
 /website/dist
 __pycache__/
 *.krypton
+
+/.local/
+/apps/krypton-android/.gradle/
+/apps/krypton-android/local.properties
+/apps/krypton-android/**/build/
+/apps/krypton-android/app/src/main/jniLibs/
+*.jks
+*.keystore

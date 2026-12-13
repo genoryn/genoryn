@@ -37,8 +37,6 @@
  "283f3ca596": "Eklenti mainnet üzerinde; tam bir sekmede ve açılır penceresinde.",
  "4f7d640176": "Çok yakında",
  "b2cae6f331": "Aynı hafif cüzdan: doğrulanmış senkronizasyon, gizli gönderimler, atomik takaslar.",
- "6d612a86be": "Android",
- "5a9711b0e2": "Telefonunuz için hafif bir cüzdan: anahtarlar cihazda kalır, zincir kanıtlarla doğrulanır, ödemeler korumalıdır.",
  "5259ae6561": "Geliştiriliyor",
  "355f5e7484": "iOS",
  "8fcc5bfb0e": "iPhone için Genoryn Krypton: doğrulanmış hafif senkronizasyona sahip, varsayılan olarak gizli, aynı kuantum sonrası cüzdan.",
@@ -52,5 +50,15 @@
  "db0173b59b": "Windows ve Linux için Genoryn Krypton cüzdanını indirin",
  "027b42bbf5": "Yerleşik madenci ve isteğe bağlı tam düğüme sahip, kuantuma dayanıklı gizli cüzdan. Windows yükleyicisi, Linux paketleri, kaynak kodu.",
  "d832a401a8": "Tam bir sekmede eklenti: GNR fiyatı ve emir defteriyle Alım Satım sayfası",
- "814f1fd42c": "Eklentinin açılır penceresi: bakiye, Gönder, Al ve Takas"
+ "814f1fd42c": "Eklentinin açılır penceresi: bakiye, Gönder, Al ve Takas",
+ "e9b426c255": "Android cüzdanı",
+ "9385abdf99": "Günlük kullanım için GNR cüzdanınız.",
+ "9d4bae8557": "Temel işlevlere odaklanan yerel Android cüzdanı: GNR saklayın, gizli ödemeler gönderin, ödeme alın ve işlem geçmişinizi inceleyin.",
+ "dd3adfaf8e": "GNR saklayın",
+ "4fa8a43729": "Ödeme alın",
+ "de7c340f64": "İşlem geçmişi",
+ "b31637db17": "Sürüm hazırlanıyor",
+ "f63b67ddc7": "Android indirmeleri, APK derlenip test edildikten ve GitHub’da yayımlandıktan sonra burada görünecek.",
+ "c0a50c0108": "Android APK · yakında",
+ "fc3d013297": "Yalnızca resmî Genoryn GitHub sürümüne eklenen APK’yı yükleyin. Kurtarma ifadenizi çevrimdışı saklayın."
 }

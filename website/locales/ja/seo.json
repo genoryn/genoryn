@@ -1,5 +1,6 @@
 {
  "_review": "machine",
+ "2e453c2601": "Genoryn Krypton 1.0.72: Android ネイティブウォレットと、より見やすい Genoryn のデザイン",
  "ad4348f0b9": "Zarazi Sokani",
  "f39fd51c09": "Genoryn Krypton（GNR）は、Bitcoin の通貨設計を受け継いだ、耐量子かつデフォルトでプライベートなプルーフ・オブ・ワーク型の暗号資産です。",
  "9ca04ac224": "Genoryn Krypton（GNR）：Bitcoin の通貨設計を受け継いだ、耐量子かつデフォルトでプライベートなプルーフ・オブ・ワーク型暗号資産。",
@@ -49,7 +50,6 @@
  "bb46f586f7": "Genoryn Krypton 1.0.56：厳格なマーケット：すべてのオファーにコインの裏付けがあり、約束だけでは誰も買えません",
  "6b654526e0": "Genoryn Krypton 1.0.55：新しいデザイン、検証済みスワップをまず表示する取引履歴、そして新しい Genoryn Talks",
  "3fa8d0b2f5": "Genoryn Krypton 1.0.54：スワップの返金が滞らなくなり、二重に支払われたビットコインは戻ります",
- "4662007ace": "Genoryn Krypton 1.0.53：すべてのブロックを検証するライトウォレット、より堅牢な市場価格、取引履歴、そして Tor",
  "6d3134bd7c": "耐量子暗号と現在の暗号",
  "93e3dc4fac": "取引所を使わずに GNR を買う方法"
 }

@@ -1,0 +1,58 @@
+name: android
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  packaging-safety:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check application-only release boundaries
+        run: |
+          python3 -m unittest discover -s tools/release -p 'test_*.py'
+          python3 -m unittest discover -s tools/android -p 'test_*.py'
+          bash -n tools/android/build.sh tools/release/package-linux.sh
+  wallet:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: '1.98.0'
+          targets: aarch64-linux-android,x86_64-linux-android
+          components: rustfmt,clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: android-ndk27
+      - name: Install fixed Android SDK components
+        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'ndk;27.0.12077973'
+      - name: Check the native wallet bridge
+        run: |
+          cargo fmt -p krypton-android -- --check
+          cargo clippy --locked -p krypton-android --all-targets -- -D warnings
+          cargo test --locked -p krypton-android
+      - name: Check Android translations
+        run: |
+          python apps/krypton-android/tools/sync_catalogs.py
+          git diff --exit-code -- apps/krypton-android/app/src/main/assets
+      - name: Build both real native libraries and validate Android
+        run: bash tools/android/build.sh --checks
+      - name: Keep the devnet QA APK and reports
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: genoryn-android-devnet-qa
+          path: |
+            apps/krypton-android/app/build/outputs/apk/debug/*.apk
+            apps/krypton-android/app/build/reports/
+          if-no-files-found: error
+          retention-days: 14

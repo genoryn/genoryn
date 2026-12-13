@@ -1,5 +1,13 @@
 {
  "_review": "machine",
+ "fee4b16a39": "14 de dezembro de 2026",
+ "bb2ae69475": "A carteira de desktop não trava mais alguns minutos depois de iniciada",
+ "13e6c3793f": "Uma carteira nativa para Android para guardar GNR, enviar e receber pagamentos, ler códigos QR de pagamento e consultar o histórico de transações. Ela usa a mesma frase de recuperação de 24 palavras e oferece os mesmos dez idiomas da carteira para computador.",
+ "7d8f8b2225": "Android: exportação e importação de backups criptografados, verificação da frase de recuperação, desbloqueio biométrico opcional, bloqueio automático e temas escuro e claro. O desbloqueio por senha continua disponível.",
+ "9fcc1b966c": "O Android procura atualizações automaticamente quando essa opção está ativada. Antes da instalação, verifica as assinaturas de lançamento do projeto, a soma de verificação do APK e o certificado de assinatura do Android. A instalação ainda precisa de aprovação no instalador do Android.",
+ "8432ebb73b": "O site, a carteira para computador e a extensão do navegador têm navegação, espaçamento, cartões e telas de carregamento mais claros, mantendo as cores e funções existentes. Os layouts se adaptam a telas estreitas e respeitam as preferências de movimento reduzido.",
+ "4c0d45f3c3": "O Talks tem um seletor de emoji na carteira para computador e no site. Ele insere emoji na posição do cursor, preserva o rascunho e permite usar o teclado sem enviar uma mensagem.",
+ "b911bd811f": "Esta versão reutiliza os binários do nó e do minerador da versão 1.0.71. Não altera as regras da cadeia, o comportamento dos nós nem o da mineração.",
  "924f59c934": "Atualizações do Genoryn Krypton: cada versão e mudança desde o lançamento",
  "75680dc377": "Tudo o que mudou, desde o primeiro bloco.",
  "f3a9370ca9": "Cada versão da carteira, do nó e do minerador, e cada mudança no genoryn.io, das mais recentes para as mais antigas. Cada versão é assinada com a chave de lançamento pós-quântica do projeto; a carteira verifica essa assinatura antes de instalar uma atualização.",

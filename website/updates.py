@@ -17,6 +17,17 @@ SITE = "https://genoryn.io"
 RELEASES = "https://github.com/genoryn/genoryn/releases/tag/v"
 
 UPDATES = [
+    {"v": "1.0.72", "date": "2026-12-14", "title": "A native Android wallet and a clearer design across Genoryn",
+     "tags": ["Wallet", "Extension", "Website", "Talks", "Security"],
+     "items": [
+         "No change to the rules of the chain: nodes and miners on older versions keep working with this one. Coins, wallets and offers carry over.",
+         ("Added", "A native Android wallet for storing GNR, sending and receiving payments, scanning payment QR codes and viewing transaction history. It uses the same 24-word recovery phrase and supports the same ten languages as the desktop wallet."),
+         ("Added", "Android: encrypted backup export and import, recovery phrase verification, optional biometric unlock, automatic locking and dark and light themes. Password unlock remains available."),
+         ("Added", "Android checks for updates automatically when enabled. Before installation it verifies the project release signatures, the APK checksum and the Android signing certificate. Installation still needs approval in the Android installer."),
+         ("Changed", "The website, desktop wallet and browser extension have clearer navigation, spacing, cards and loading screens, with their existing colors and functions preserved. The layouts adapt to narrow screens and respect reduced-motion preferences."),
+         ("Added", "Talks has an emoji picker in the desktop wallet and on the website. It inserts emoji at the cursor, preserves the draft and supports the keyboard without sending a message."),
+         ("Changed", "This release reuses the node and miner binaries from 1.0.71. It changes no chain rules, node behavior or mining behavior."),
+     ]},
     {"v": "1.0.71", "date": "2026-12-13", "title": "The desktop wallet no longer freezes a few minutes after it starts",
      "tags": ["Wallet", "Exchange"],
      "items": [
