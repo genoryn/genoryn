@@ -7,7 +7,7 @@ import re
 
 SITE = "https://genoryn.io"
 NAME = "Genoryn Krypton"
-VERSION = "1.0.70"
+VERSION = "1.0.71"
 # The first release with the browser extension: older builds neither link nor describe its zip.
 EXTENSION_SINCE = (1, 0, 69)
 

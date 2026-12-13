@@ -1,6 +1,29 @@
 {
  "releases": [
   {
+   "version": "1.0.71",
+   "date": "2026-12-13",
+   "title": "The desktop wallet no longer freezes a few minutes after it starts",
+   "tags": [
+    "Wallet",
+    "Exchange"
+   ],
+   "items": [
+    {
+     "tag": "",
+     "text": "No change to the rules of the chain: nodes and miners on older versions keep working with this one. Coins, wallets and offers carry over."
+    },
+    {
+     "tag": "Fixed",
+     "text": "The desktop wallet of 1.0.69 and 1.0.70 could freeze a few minutes after it started: the order book went empty, the Bitcoin server seemed not to answer, syncing stopped and Quit did nothing. The wallet's connection gate now runs on its own, so the wallet's other work can no longer hold it up. Thanks to minertes for the exact report and the tested fix."
+    },
+    {
+     "tag": "Changed",
+     "text": "In the order book, sell offers are listed from the highest price to the lowest, so the best sell and buy offers meet at the market price. Thanks to minertes for the suggestion."
+    }
+   ]
+  },
+  {
    "version": "1.0.70",
    "date": "2026-12-12",
    "title": "Quick Swap shows every offer, Tor no longer stalls the wallet, and the browser extension syncs on mainnet",
@@ -1261,50 +1284,6 @@
     {
      "tag": "",
      "text": "A seller whose bitcoin claim lost to the buyer's refund takes the GNR back at its refund block."
-    }
-   ]
-  },
-  {
-   "version": "1.0.41",
-   "date": "2026-11-18",
-   "title": "Buy offers with the bitcoin deposited: the swap completes by itself",
-   "tags": [
-    "Swap",
-    "Security",
-    "Wallet"
-   ],
-   "items": [
-    {
-     "tag": "",
-     "text": "A buy offer is now paid in advance, to an address of the buyer's own wallet. The wallet shows the address and the amount, and publishes the offer by itself once the bitcoin has one confirmation."
-    },
-    {
-     "tag": "",
-     "text": "The offer board checks on the Bitcoin chain that the bitcoin is there and marks the offer with a ✓. It keeps the address to itself."
-    },
-    {
-     "tag": "",
-     "text": "When a seller takes the offer, the buyer does nothing: once the seller's GNR is locked and confirmed, the buyer's wallet pays the swap contract from the deposit, exactly the agreed amount, and then claims the GNR."
-    },
-    {
-     "tag": "",
-     "text": "Buying from a sell offer works the same way: pay once, to an address of your wallet, and the swap starts and completes by itself. The seller's GNR is locked only once the buyer's bitcoin is there."
-    },
-    {
-     "tag": "",
-     "text": "If the offer is cancelled, nobody sells, or the offer you wanted is gone, the wallet sends the bitcoin back to your address. What was set aside for the network fee and not used comes back too."
-    },
-    {
-     "tag": "",
-     "text": "A wallet restored from its 24 words finds bitcoin left from buy offers again: Swap, Bitcoin connection."
-    },
-    {
-     "tag": "",
-     "text": "The same wallet open on two computers: the second one now shows GNR that the first has locked in a swap, with the block at which it returns, and takes it back itself if the first is gone when the lock ends. Offers of two copies no longer share a mailbox."
-    },
-    {
-     "tag": "",
-     "text": "A seller whose buyer cancelled or did not pay is told so, with the block at which the GNR returns."
     }
    ]
   }

@@ -17,6 +17,13 @@ SITE = "https://genoryn.io"
 RELEASES = "https://github.com/genoryn/genoryn/releases/tag/v"
 
 UPDATES = [
+    {"v": "1.0.71", "date": "2026-12-13", "title": "The desktop wallet no longer freezes a few minutes after it starts",
+     "tags": ["Wallet", "Exchange"],
+     "items": [
+         "No change to the rules of the chain: nodes and miners on older versions keep working with this one. Coins, wallets and offers carry over.",
+         ("Fixed", "The desktop wallet of 1.0.69 and 1.0.70 could freeze a few minutes after it started: the order book went empty, the Bitcoin server seemed not to answer, syncing stopped and Quit did nothing. The wallet's connection gate now runs on its own, so the wallet's other work can no longer hold it up. Thanks to minertes for the exact report and the tested fix."),
+         ("Changed", "In the order book, sell offers are listed from the highest price to the lowest, so the best sell and buy offers meet at the market price. Thanks to minertes for the suggestion."),
+     ]},
     {"v": "1.0.70", "date": "2026-12-12", "title": "Quick Swap shows every offer, Tor no longer stalls the wallet, and the browser extension syncs on mainnet",
      "tags": ["Wallet", "Extension", "Exchange", "Privacy"],
      "items": [

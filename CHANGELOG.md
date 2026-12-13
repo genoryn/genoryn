@@ -4,6 +4,37 @@ Everything that changed in Genoryn Krypton, newest first. The same list, with a 
 [genoryn.io/updates](https://genoryn.io/updates). This file is written by `website/build.py` from
 `website/updates.py`; edit that file, not this one.
 
+## [1.0.71](https://github.com/genoryn/genoryn/releases/tag/v1.0.71) · 2026-12-13: The desktop wallet no longer freezes a few minutes after it starts
+
+- No change to the rules of the chain: nodes and miners on older versions keep working with this one. Coins, wallets and offers carry over.
+
+### Changed
+
+- In the order book, sell offers are listed from the highest price to the lowest, so the best sell and buy offers meet at the market price. Thanks to minertes for the suggestion.
+
+### Fixed
+
+- The desktop wallet of 1.0.69 and 1.0.70 could freeze a few minutes after it started: the order book went empty, the Bitcoin server seemed not to answer, syncing stopped and Quit did nothing. The wallet's connection gate now runs on its own, so the wallet's other work can no longer hold it up. Thanks to minertes for the exact report and the tested fix.
+
+## [1.0.70](https://github.com/genoryn/genoryn/releases/tag/v1.0.70) · 2026-12-12: Quick Swap shows every offer, Tor no longer stalls the wallet, and the browser extension syncs on mainnet
+
+- No change to the rules of the chain: nodes and miners on older versions keep working with this one. Coins, wallets and offers carry over.
+
+### Added
+
+- Short sounds when the wallet opens and closes, each of which can be turned off. The site, the wallet and the extension now show their text in the Inter typeface as intended, and the proof of a swap is easier to read.
+
+### Changed
+
+- Quick Swap lists every offer on the board for the amount you type, best price first: the price per GNR in BTC and dollars, how much it fills, the total and how far it is from the market price. You pick one and confirm once. If the offer changed after you saw it, nothing is paid and the new terms are shown.
+- The browser extension opens every time: it shows a loading screen at once and recovers by itself when the browser has stopped it in the background. Its design is refined, and the full tab uses the whole width.
+
+### Fixed
+
+- With Tor on, the wallet could stop syncing and show only "GET /v1/header/0". It now waits until Tor is ready, takes a new Tor circuit after a failure, waits longer for answers through Tor and tries again, and says what is happening. Nothing is ever sent around Tor.
+- When a buy offer ran its time while nothing else was happening in the exchange, its bitcoin could stay at the offer's deposit address. Once the wallet has updated, it sends that bitcoin back to the wallet's own Bitcoin balance by itself, even for offers that ended weeks ago.
+- The browser extension could not sync a wallet on mainnet, so balances did not show: a check refused the long request that verifies the chain. Please use the extension of 1.0.70 instead of the one in 1.0.69.
+
 ## [1.0.69](https://github.com/genoryn/genoryn/releases/tag/v1.0.69) · 2026-12-12: A browser extension wallet, one-click Tor, sounds, CUDA for GTX 10 cards and an SDK for exchanges
 
 - No change to the rules of the chain: nodes and miners on older versions keep working with this one. Coins, wallets and offers carry over.

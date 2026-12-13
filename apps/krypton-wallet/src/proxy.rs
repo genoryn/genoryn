@@ -201,7 +201,11 @@ pub(crate) fn saved_mode(file: io::Result<Vec<u8>>) -> Privacy {
     }
 }
 
-/// Opens the gate (inside the server's runtime) and wants Tor if a private mode is on.
+/// Opens the gate and wants Tor if a private mode is on.
+///
+/// The gate runs on a thread and runtime of its own: the server's handlers take the wallet's
+/// blocking lock on their runtime's workers, and a round holding that lock waits for its HTTP
+/// requests, which pass through this gate. Sharing workers could park all of them (#53).
 pub fn start(dir: &Path) {
     crate::tor::want(dir, private());
     let Some(l) = LISTENER.lock().take() else {
@@ -214,23 +218,47 @@ pub fn start(dir: &Path) {
         std::mem::forget(l);
         return;
     };
-    let l = l
-        .set_nonblocking(true)
-        .and_then(|_| TcpListener::from_std(l));
-    let Ok(l) = l else {
-        GATE_OK.store(false, Ordering::SeqCst);
-        std::mem::forget(held);
-        return;
-    };
-    drop(held);
     let auth = Arc::new(("gk".to_string(), SECRET.get().cloned().unwrap_or_default()));
-    tokio::spawn(serve(
-        l,
-        auth,
-        Arc::new(route_now),
-        round().subscribe(),
-        &STATS,
-    ));
+    match spawn_gate(l, auth, Arc::new(route_now), round().subscribe(), &STATS) {
+        Ok(()) => drop(held),
+        Err(_) => {
+            GATE_OK.store(false, Ordering::SeqCst);
+            std::mem::forget(held);
+        }
+    }
+}
+
+/// Serves `l` on a thread with a runtime of its own (see [`start`]).
+fn spawn_gate(
+    l: std::net::TcpListener,
+    auth: Arc<(String, String)>,
+    route: Arc<RouteFn>,
+    round: watch::Receiver<u64>,
+    stats: &'static Stats,
+) -> io::Result<()> {
+    l.set_nonblocking(true)?;
+    let rt = tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(4)
+        .thread_name("gk-gate")
+        .enable_all()
+        .build()?;
+    // Registered with the gate's own runtime; the caller may be on the server's runtime.
+    let from_std = {
+        let _in_gate = rt.enter();
+        TcpListener::from_std(l)
+    };
+    let l = match from_std {
+        Ok(l) => l,
+        Err(e) => {
+            // A runtime may not be dropped on another runtime's worker.
+            rt.shutdown_background();
+            return Err(e);
+        }
+    };
+    std::thread::Builder::new()
+        .name("gk-gate".into())
+        .spawn(move || rt.block_on(serve(l, auth, route, round, stats)))?;
+    Ok(())
 }
 
 pub fn mode() -> Privacy {
@@ -949,6 +977,52 @@ pub(crate) mod tests {
             .timeout(Duration::from_secs(10))
             .build()
             .unwrap()
+    }
+
+    #[test]
+    fn the_gate_keeps_serving_while_the_servers_workers_are_blocked() {
+        // #53: the server's handlers park its workers on the wallet lock while a round holding
+        // that lock waits for a request through the gate.
+        let web = http_server("through");
+        let server = tokio::runtime::Builder::new_multi_thread()
+            .worker_threads(1)
+            .enable_all()
+            .build()
+            .unwrap();
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = l.local_addr().unwrap().port();
+        let stats: &'static Stats = Box::leak(Box::new(Stats::new()));
+        let (_round, rx) = watch::channel(0);
+        let auth = Arc::new(("gk".to_string(), "s3cret".to_string()));
+        server
+            .block_on(async {
+                spawn_gate(
+                    l,
+                    auth,
+                    Arc::new(|| route_for(Privacy::Off, None, None)),
+                    rx,
+                    stats,
+                )
+            })
+            .unwrap();
+        let (parked_tx, parked_rx) = std::sync::mpsc::channel();
+        server.spawn(async move {
+            parked_tx.send(()).unwrap();
+            std::thread::sleep(Duration::from_secs(8));
+        });
+        parked_rx.recv().unwrap();
+        let started = std::time::Instant::now();
+        let r = client(&format!("socks5h://gk:s3cret@127.0.0.1:{port}"))
+            .get(format!("http://127.0.0.1:{web}/"))
+            .send()
+            .unwrap();
+        assert_eq!(r.text().unwrap(), "through");
+        assert!(
+            started.elapsed() < Duration::from_secs(5),
+            "{:?}",
+            started.elapsed()
+        );
+        server.shutdown_background();
     }
 
     #[test]

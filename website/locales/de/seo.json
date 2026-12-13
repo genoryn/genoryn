@@ -31,6 +31,7 @@
  "6377a06e81": "Ja, genau wie bei GNR: Token, Betrag, Absender und Empfänger werden durch einen Zero-Knowledge-Beweis verborgen. Nur das Erzeugen und Vernichten von Token wird öffentlich sein.",
  "377ed0c796": "Nein. Kein Herausgeber wird Token wegnehmen, Guthaben einsehen oder auch nur einen einzigen Inhaber sperren können; alles, was ein Herausgeber tun darf, wird erklärt, bevor der Token existiert.",
  "c914a0c430": "Nein. Halte deine Wallet aktuell; ihr Token-Tab schaltet sich von selbst ein, wenn Token aktiviert werden.",
+ "0d5dc3f643": "Genoryn Krypton 1.0.71: Die Desktop-Wallet friert nicht mehr wenige Minuten nach dem Start ein",
  "69cecb1625": "Genoryn Krypton 1.0.70: Quick Swap zeigt jedes Angebot, Tor lässt die Wallet nicht mehr hängen, und die Browser-Erweiterung synchronisiert im Mainnet",
  "264ec00368": "Genoryn Krypton 1.0.69: Eine Wallet als Browser-Erweiterung, Tor mit einem Klick, Töne, CUDA für GTX 10-Karten und ein SDK für Börsen",
  "13e5614ed0": "Genoryn Krypton 1.0.68: Rückerstattungen mit Nachweisen, Kontakte, ein Privatsphäre-Center und ein Preis auf dem Tauschplatz, der den echten Angeboten folgt",
@@ -49,7 +50,6 @@
  "6b654526e0": "Genoryn Krypton 1.0.55: ein neues Design, ein Handelsverlauf, der verifizierte Swaps zuerst zeigt, und ein neues Genoryn Talks",
  "3fa8d0b2f5": "Genoryn Krypton 1.0.54: Swap-Rückerstattungen, die nicht hängen bleiben, und doppelt gezahlte Bitcoin kommen zurück",
  "4662007ace": "Genoryn Krypton 1.0.53: Light-Wallets, die jeden Block prüfen, ein robusterer Marktpreis, Handelsverlauf und Tor",
- "84457cacbc": "Genoryn Krypton 1.0.52: Ein vollständiges Sicherheitsaudit, und Handeln direkt aus deinem Bitcoin-Guthaben",
  "6d3134bd7c": "Post-Quanten-Kryptografie vs. heutige Kryptografie",
  "93e3dc4fac": "GNR ohne Börse kaufen"
 }
