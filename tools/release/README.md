@@ -77,3 +77,84 @@ a concurrent remote advancement that is already an ancestor of the requested
 commit can still fast-forward safely. API ref mutations cannot bypass this gate.
 The helper does not create commits, run arbitrary shell commands, sign releases,
 or read private signing material. Returned API data is deliberately condensed.
+
+## Final 1.0.72 assembly and offline signature
+
+Only after every check is green on the exact source SHA and main is fast-forwarded,
+use the reviewed `finalize.ps1`. It requires that SHA explicitly, matching HEAD and
+local main, a clean checkout, and unchanged protected engine/crypto/deployment
+sources compared with `6e7598c`. Linux input must be the artifact downloaded from
+the successful exact-commit Actions run; keep the authenticated artifact's download
+hash and workflow provenance. The final input check re-verifies the signed baseline
+and actual portable binaries. Debian engine preservation is checked against the CI
+packaging report; the Debian file itself is bound by the authenticated CI artifact
+and final signed checksum, not re-extracted on Windows.
+
+```powershell
+./tools/release/finalize.ps1 -SourceCommit <full40hex> -LinuxOutDirectory C:/path/inside/checkout/target/linux-ci/out -AssembleOnly
+# Review final/out, assembly.json and notes-1.0.72.md before the existing local signer:
+./tools/release/finalize.ps1 -SourceCommit <samefull40hex> -SignOnly
+```
+
+Without `AssembleOnly`, a fresh assembly is signed immediately. `SignOnly` resumes
+an unchanged unsigned assembly; it never regenerates the manifest or overwrites a
+signature. Ten payload assets are collected: Windows Setup/portable/extension,
+Linux TAR/DEB, Android versioned/stable APK, Play AAB, explicit `git archive` source,
+and the public release key. The manifest and its signature bring the published set
+to twelve files. All writes stay in new `target/release-1.0.72/final/` paths; the
+original staged artifacts and old releases are retained.
+
+The signing step uses only the previously authorized DPAPI file, decrypted for this
+Windows account and passed directly through ASCII stdin to `krypton-release sign`.
+It does not open a raw secret-key or recovery-phrase file, write the seed to disk,
+show it, or transmit it. BSTR memory is zeroed in `finally`. A successful run records
+`OK: valid ML-DSA-87 + SLH-DSA-SHAKE-256s signature` and public hashes only. Upload,
+published-asset verification, website deployment and announcements remain separate
+root-controlled steps; this script never stops or changes a running application.
+
+## Verify the published public release
+
+After upload/publication, run:
+
+```powershell
+python tools/release/verify_published.py --version 1.0.72 --commit <full40hex>
+```
+
+This uses public HTTPS only. It does not read a token from environment, prompt for
+credentials, use the authenticated GitHub session, or place credentials in OS
+arguments. It runs the user's fixed original
+`C:/Users/maxki/Downloads/genoryn-ref/work-1058/verify_release.py` in the same Python
+process after checking that original script's reviewed SHA-256. Only a harmless
+placeholder is supplied to its in-memory `sys.argv`; the trusted HTTPS adapter
+discards its Authorization header and permits only the repository's API/download
+locations and GitHub release storage redirects. Downloads have size bounds.
+
+Before the original verifier can create any file, the wrapper validates the exact
+twelve safe asset names and the complete ten-entry manifest. It freezes that
+validated metadata/manifest during the original run, so a remote name change cannot
+turn into a filesystem path. The original checks every asset's size/hash, the public
+key and the hybrid release signature. The wrapper additionally requires the latest
+stable tag, the exact target commit and actual tag commit, no missing/extra assets,
+release notes naming every payload, and byte-identical Android aliases. If the local
+final assembly report is present, its commit, asset hashes and manifest hash must
+also match. It checks the live release again after downloading. Only complete
+success ends with `RELEASE VERIFIED`.
+
+The original verifier retains its public downloads in its normal temporary folder.
+No installed program, server, account, signing secret or source file is changed.
+Public GitHub API rate limiting is reported without request headers or signed
+storage URLs; retry after the rate limit resets rather than putting a token on the
+command line.
+
+## Android CI setup reference
+
+The configured `android-actions/setup-android@v4` was checked directly against the
+upstream [v4 action definition](https://raw.githubusercontent.com/android-actions/setup-android/v4/action.yml)
+and [v4 implementation](https://raw.githubusercontent.com/android-actions/setup-android/v4/src/main.ts).
+The tag exists, runs on Node 24, accepts `cmdline-tools-version` and
+`log-accepted-android-sdk-licenses`, maps `12266719` to command-line tools 16.0,
+exports both Android SDK environment variables, and adds the actual sdkmanager
+directory to PATH. This addresses the prior missing-sdkmanager PATH failure; a green
+workflow run remains the runtime verification. The upstream
+[v4 README](https://raw.githubusercontent.com/android-actions/setup-android/v4/README.md)
+documents the same action and version mapping.

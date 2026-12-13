@@ -1,6 +1,5 @@
 {
  "_review": "machine",
- "2e453c2601": "Genoryn Krypton 1.0.72: Eine native Android-Wallet und ein übersichtlicheres Design für Genoryn",
  "ad4348f0b9": "Zarazi Sokani",
  "f39fd51c09": "Genoryn Krypton (GNR) ist eine quantenresistente, standardmäßig private Proof-of-Work-Kryptowährung mit dem monetären Design von Bitcoin.",
  "9ca04ac224": "Genoryn Krypton (GNR): quantenresistente, standardmäßig private Proof-of-Work-Kryptowährung mit dem monetären Design von Bitcoin.",
@@ -32,6 +31,7 @@
  "6377a06e81": "Ja, genau wie bei GNR: Token, Betrag, Absender und Empfänger werden durch einen Zero-Knowledge-Beweis verborgen. Nur das Erzeugen und Vernichten von Token wird öffentlich sein.",
  "377ed0c796": "Nein. Kein Herausgeber wird Token wegnehmen, Guthaben einsehen oder auch nur einen einzigen Inhaber sperren können; alles, was ein Herausgeber tun darf, wird erklärt, bevor der Token existiert.",
  "c914a0c430": "Nein. Halte deine Wallet aktuell; ihr Token-Tab schaltet sich von selbst ein, wenn Token aktiviert werden.",
+ "2e453c2601": "Genoryn Krypton 1.0.72: Eine native Android-Wallet und ein übersichtlicheres Design für Genoryn",
  "0d5dc3f643": "Genoryn Krypton 1.0.71: Die Desktop-Wallet friert nicht mehr wenige Minuten nach dem Start ein",
  "69cecb1625": "Genoryn Krypton 1.0.70: Quick Swap zeigt jedes Angebot, Tor lässt die Wallet nicht mehr hängen, und die Browser-Erweiterung synchronisiert im Mainnet",
  "264ec00368": "Genoryn Krypton 1.0.69: Eine Wallet als Browser-Erweiterung, Tor mit einem Klick, Töne, CUDA für GTX 10-Karten und ein SDK für Börsen",

@@ -10,7 +10,7 @@ const root=process.cwd(), out=path.join(root,'target/design-qa/wallets');
 await fs.mkdir(out,{recursive:true});
 const memory=new Map();
 const engine=await createEngine({get:async k=>memory.get(k),set:async(k,v)=>memory.set(k,v)});
-await engine.handle('POST','/api/wallets/add',JSON.stringify({name:'Visual QA Â· synthetic',password:'Disposable visual fixture 8362!'}));
+await engine.handle('POST','/api/wallets/add',JSON.stringify({name:'Visual QA synthetic',password:'Disposable visual fixture 8362!'}));
 const failures=[],fixtureMisses=new Set(),reports=[];
 const desktop=(await fs.readFile('apps/krypton-wallet/src/ui.html','utf8')).replace('<!--FX_HEAD-->',await fs.readFile('design/fx-head.html','utf8'));
 const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2'};
@@ -22,6 +22,9 @@ async function answer(method,url,body){
  }catch(e){
   const name=url.split('?')[0];fixtureMisses.add(name);
   if(name==='/api/blocks')return [];
+  if(name==='/api/chain')return new URL(url,'http://localhost').searchParams.get('what')==='peers'?[]:null;
+  if(name==='/api/privacy')return {mode:'off',status:'off',node:{port:30333,running:false,mode:'light'},tor:{phase:'off'},gate:{ok:true,counts:{}},proxy:{active:false,set:false},sources:[],btc:{local:true,host:'localhost'},board:{host:'localhost'},talks:{linked:false},updates:{auto:true}};
+  if(name==='/api/dev')return {public:'http://127.0.0.1:32334',own_rpc:'http://127.0.0.1:32334',info:{}};
   if(name==='/api/stats')return {points:[],stats:[],range:'day'};
   if(name==='/api/node')return {running:false,enabled:false,peers:[],mode:'light'};
   if(name.includes('chat'))return {messages:[],users:[],online:0};
@@ -58,7 +61,7 @@ const browser=await chromium.launch({headless:true,channel:'chrome'});
 try {
  const cases = ['popup','tab','desktop'].flatMap(surface=>['dark','light'].map(theme=>({surface,theme,lang:'en'})));
  cases.push(...['de','fr','es','pt','ru','tr','zh-cn','ja','ko'].map(lang=>({surface:'popup',theme:'dark',lang})));
- for(const {surface,theme,lang} of cases){
+ for(const {surface,theme,lang} of cases.filter(c=>(!process.argv.includes('--desktop-only')||c.surface==='desktop')&&(!process.argv.includes('--popup-locales')||c.surface==='popup'&&c.theme==='dark'))){
    const width=surface==='popup'?360:1440,height=surface==='popup'?650:980;
    const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -85,9 +88,10 @@ try {
     if(result.text<100)failures.push(label+' empty');
    }
    reports.push({surface,theme,lang,errors});
+   failures.push(...errors.map(error=>surface+' '+theme+' '+lang+': '+error));
    await page.close();
  }
- await fs.writeFile(path.join(out,'report.json'),JSON.stringify({reports,failures,fixtureMisses:[...fixtureMisses]},null,2));
+ await fs.writeFile(path.join(out,process.argv.includes('--desktop-only')?'desktop-report.json':process.argv.includes('--popup-locales')?'popup-locales-report.json':'report.json'),JSON.stringify({reports,failures,fixtureMisses:[...fixtureMisses]},null,2));
  console.log(JSON.stringify({screenshots:reports.filter(r=>r.label).length,failures,pageErrors:reports.filter(r=>r.errors?.length).map(r=>({surface:r.surface,theme:r.theme,errors:r.errors})),fixtureMisses:[...fixtureMisses],output:out},null,2));
  if(failures.length)process.exitCode=1;
 }finally{await browser.close();await new Promise(r=>server.close(r));}

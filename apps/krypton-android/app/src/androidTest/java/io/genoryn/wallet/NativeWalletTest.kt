@@ -25,15 +25,30 @@ class NativeWalletTest {
         assertTrue("Test directory could not be created", directory.isDirectory || directory.mkdirs())
         result(NativeBridge.initialize(directory.absolutePath, "devnet"))
     }
+    @Test fun everyLanguageFormatsEngineErrorsOnAndroidIcu() {
+        val context=InstrumentationRegistry.getInstrumentation().targetContext
+        for(language in Translations.languages.keys) {
+            val translations=Translations(context,language)
+            assertTrue(translations.error("wrong password").isNotBlank())
+            assertTrue(translations.error("use https:// for remote nodes: http://invalid.example").isNotBlank())
+            assertTrue(translations.error("an unmatched engine message: child message").isNotBlank())
+            assertEquals("7",translations.t("{n}","n" to 7))
+        }
+    }
 
     @Test fun updateInstallerProviderExposesOnlyItsCacheDirectory() {
         val context=InstrumentationRegistry.getInstrumentation().targetContext
         val authority=context.packageName+".files"
         val provider=context.packageManager.resolveContentProvider(authority,0)
+        val packageInfo=context.packageManager.getPackageInfo(context.packageName,PackageManager.GET_PERMISSIONS)
+        if(BuildConfig.DISTRIBUTION=="play") {
+            assertNull("Play must not expose an APK installation provider",provider)
+            assertFalse("Play must not request APK installation permission",packageInfo.requestedPermissions?.contains("android.permission.REQUEST_INSTALL_PACKAGES")==true)
+            return
+        }
         assertNotNull("Update provider must exist",provider)
         assertFalse("Update provider must not be exported",provider!!.exported)
         assertTrue("Installer access must be granted per URI",provider.grantUriPermissions)
-        val packageInfo=context.packageManager.getPackageInfo(context.packageName,PackageManager.GET_PERMISSIONS)
         assertTrue("Explicit package installation permission must be declared",packageInfo.requestedPermissions?.contains("android.permission.REQUEST_INSTALL_PACKAGES") == true)
         val directory=File(context.cacheDir,"updates").apply{mkdirs()}
         val allowed=File(directory,"qa-${UUID.randomUUID()}.apk")

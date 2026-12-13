@@ -1,5 +1,8 @@
 package io.genoryn.wallet
 
+import android.content.Intent
+import android.net.Uri
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -69,6 +72,7 @@ import java.security.SecureRandom
     }
     StatusNote(vm.t("**Never share your 24 words.** No one from Genoryn will ever ask for them: not support, not a website, not another extension. Whoever has them can take every coin."))
     LanguageChooser(vm)
+    PublicPrivacyLink(vm)
 }
 
 @Composable fun UnlockScreen(vm: WalletModel) {
@@ -86,6 +90,16 @@ import java.security.SecureRandom
         wallets.forEach { row -> TextButton(onClick={vm.switchWallet(row.optString("id"))},enabled=!vm.busy&&row.optString("id")!=vm.activeId) {Text(row.optString("name"))} }
     }
     LanguageChooser(vm)
+    PublicPrivacyLink(vm)
+}
+
+@Composable private fun PublicPrivacyLink(vm: WalletModel) {
+    val activity=LocalContext.current as? MainActivity?:return
+    val prefix=if(vm.language=="en")"" else vm.language+"/"
+    TextButton(onClick={
+        try { activity.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://genoryn.io/${prefix}privacy#android"))) }
+        catch(e:Exception) { vm.error=e.message?:"Could not open browser" }
+    }) { Text(vm.t("Privacy policy")) }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -224,6 +238,18 @@ import java.security.SecureRandom
         MenuItem(vm.t("Nodes"),"GNR · " + BuildConfig.WALLET_NETWORK,"settings"){vm.navigate("nodes")}
         UpdateSettings(vm,activity)
     }
+    Panel {
+        val prefix=if(vm.language=="en")"" else vm.language+"/"
+        MenuItem(vm.t("Privacy policy"),icon="shield") {
+            try { activity.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://genoryn.io/${prefix}privacy#android"))) }
+            catch(e:Exception) { vm.error=e.message?:"Could not open browser" }
+        }
+        HorizontalDivider(color=MaterialTheme.colorScheme.outlineVariant)
+        MenuItem(vm.t("Support"),icon="info") {
+            try { activity.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://genoryn.io/${prefix}docs"))) }
+            catch(e:Exception) { vm.error=e.message?:"Could not open browser" }
+        }
+    }
     Text("Genoryn Krypton ${BuildConfig.VERSION_NAME}",style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
@@ -256,6 +282,13 @@ import java.security.SecureRandom
 
 @Composable private fun UpdateSettings(vm:WalletModel,activity:MainActivity) {
     SectionTitle(vm.t("Updates"))
+    if(BuildConfig.DISTRIBUTION=="play") {
+        Text(vm.t("Updates are managed by Google Play."),style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+        ActionButton(vm.t("Open Google Play"),primary=false,enabled=!vm.busy) {
+            try { PlayStoreListing.open(activity) } catch(e:Exception) { vm.error=e.message?:"Could not open browser" }
+        }
+        return
+    }
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){Text(vm.t("Automatic updates"),Modifier.weight(1f));Switch(checked=vm.automaticUpdates,onCheckedChange=vm::changeAutomaticUpdates)}
     Text(vm.t("Updates are verified with the project’s release key and Android app signature before installation."),style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
     vm.availableUpdate?.let{update->Text(vm.t("Genoryn Krypton {version} is available","version" to update.version),style=MaterialTheme.typography.titleMedium)}

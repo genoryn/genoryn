@@ -1,6 +1,5 @@
 {
  "_review": "machine",
- "2e453c2601": "Genoryn Krypton 1.0.72: Uma carteira nativa para Android e um design mais claro em todo o Genoryn",
  "ad4348f0b9": "Zarazi Sokani",
  "f39fd51c09": "O Genoryn Krypton (GNR) é uma criptomoeda de prova de trabalho resistente à computação quântica, privada por padrão, com o modelo monetário do Bitcoin.",
  "9ca04ac224": "Genoryn Krypton (GNR): criptomoeda de prova de trabalho resistente à computação quântica, privada por padrão, com o modelo monetário do Bitcoin.",
@@ -32,6 +31,7 @@
  "6377a06e81": "Sim, exatamente como o GNR: o token, o valor, o remetente e o destinatário serão ocultados por uma prova de conhecimento zero. Somente a criação e a destruição de tokens serão públicas.",
  "377ed0c796": "Não. Nenhum emissor poderá tomar tokens, ver saldos ou congelar um único detentor; tudo o que um emissor puder fazer será declarado antes de o token existir.",
  "c914a0c430": "Não. Mantenha sua carteira atualizada; a aba Tokens dela se liga sozinha quando os tokens forem ativados.",
+ "2e453c2601": "Genoryn Krypton 1.0.72: Uma carteira nativa para Android e um design mais claro em todo o Genoryn",
  "0d5dc3f643": "Genoryn Krypton 1.0.71: a carteira de desktop não trava mais alguns minutos depois de iniciada",
  "69cecb1625": "Genoryn Krypton 1.0.70: Quick Swap mostra todas as ofertas, o Tor não trava mais a carteira e a extensão de navegador sincroniza na mainnet",
  "264ec00368": "Genoryn Krypton 1.0.69: uma carteira em extensão de navegador, Tor com um clique, sons, CUDA para placas GTX 10 e um SDK para corretoras",

@@ -1,6 +1,5 @@
 {
  "_review": "machine",
- "2e453c2601": "Genoryn Krypton 1.0.72: Un portefeuille Android natif et une interface plus claire pour Genoryn",
  "ad4348f0b9": "Zarazi Sokani",
  "f39fd51c09": "Genoryn Krypton (GNR) est une cryptomonnaie à preuve de travail, résistante aux ordinateurs quantiques et privée par défaut, dotée de la conception monétaire de Bitcoin.",
  "9ca04ac224": "Genoryn Krypton (GNR) : cryptomonnaie à preuve de travail, résistante aux ordinateurs quantiques et privée par défaut, dotée de la conception monétaire de Bitcoin.",
@@ -32,6 +31,7 @@
  "6377a06e81": "Oui, exactement comme GNR : le jeton, le montant, l'expéditeur et le destinataire seront cachés par une preuve à divulgation nulle de connaissance. Seules la création et la destruction de jetons seront publiques.",
  "377ed0c796": "Non. Aucun émetteur ne pourra prendre de jetons, voir les soldes ou geler un détenteur en particulier ; tout ce qu'un émetteur pourra faire sera déclaré avant que le jeton n'existe.",
  "c914a0c430": "Non. Gardez votre portefeuille à jour ; son onglet Jetons s'activera de lui-même lorsque les jetons seront activés.",
+ "2e453c2601": "Genoryn Krypton 1.0.72: Un portefeuille Android natif et une interface plus claire pour Genoryn",
  "0d5dc3f643": "Genoryn Krypton 1.0.71 : le portefeuille de bureau ne se fige plus quelques minutes après son démarrage",
  "69cecb1625": "Genoryn Krypton 1.0.70 : Quick Swap affiche toutes les offres, Tor ne bloque plus le portefeuille, et l'extension de navigateur se synchronise sur le mainnet",
  "264ec00368": "Genoryn Krypton 1.0.69 : un portefeuille en extension de navigateur, Tor en un clic, des sons, CUDA pour les cartes GTX 10 et un SDK pour les plateformes d'échange",

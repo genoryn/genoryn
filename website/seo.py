@@ -7,9 +7,10 @@ import re
 
 SITE = "https://genoryn.io"
 NAME = "Genoryn Krypton"
-VERSION = "1.0.71"
+VERSION = "1.0.72"
 # The first release with the browser extension: older builds neither link nor describe its zip.
 EXTENSION_SINCE = (1, 0, 69)
+ANDROID_SINCE = (1, 0, 72)
 
 
 def released(since):
@@ -48,8 +49,8 @@ PAGES = {
                "og_title": "GNR trade history: every completed swap with bitcoin",
                "og_desc": "Every completed GNR atomic swap with bitcoin: prices, volume and swaps day by day, in charts and in full, each with its proof on the GNR chain."},
     "download": {"path": "/download", "file": "download.html", "priority": "0.9", "freq": "weekly",
-                 "og_title": "Download the Genoryn Krypton wallet for Windows and Linux",
-                 "og_desc": "Quantum-resistant private wallet with built-in miner and optional full node. Windows installer, Linux packages, source code."},
+                 "og_title": "Download the Genoryn Krypton (GNR) Wallet for Windows, Linux and Android",
+                 "og_desc": "Download Genoryn Krypton for Windows, Linux and Android. Private GNR payments on Android; the desktop wallet also includes mining and an optional full node. Open source."},
     "docs": {"path": "/docs", "file": "docs.html", "type": "article", "priority": "0.8", "freq": "weekly",
              "og_title": "Genoryn Krypton documentation",
              "og_desc": "Wallet, security, cryptography, emission and scarcity, mining, atomic swaps with bitcoin, the market price, light clients, the P2P network, node operation, API, SDKs and integration."},

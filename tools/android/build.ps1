@@ -1,5 +1,7 @@
 param(
     [ValidateSet('Debug', 'Release')][string]$Configuration = 'Debug',
+    [ValidateSet('Direct', 'Play')][string]$Distribution = 'Direct',
+    [switch]$Bundle,
     [string]$SdkRoot = $env:ANDROID_HOME,
     [string]$JavaRoot = $env:JAVA_HOME,
     [string]$Gradle = '',
@@ -53,9 +55,11 @@ try {
             Copy-Item -LiteralPath (Join-Path $repo "target/$target/release/libkrypton_android.so") -Destination (Join-Path $destination 'libkrypton_android.so')
         }
     }
-    $arguments = @('-p', $app, '--console=plain', "assemble$Configuration")
+    if ($Bundle -and ($Distribution -ne 'Play' -or $Configuration -ne 'Release')) { throw 'Bundles are produced only for Play Release.' }
+    $task = if ($Bundle) { 'bundlePlayRelease' } else { "assemble$Distribution$Configuration" }
+    $arguments = @('-p', $app, '--console=plain', $task)
     if ($Offline) { $arguments += '--offline' }
-    if ($Checks) { $arguments += @('testDebugUnitTest', 'lintDebug') }
+    if ($Checks) { $arguments += @("test$($Distribution)DebugUnitTest", "lint$Distribution$Configuration") }
     if ($QaScreenshots) { $arguments += '-PqaScreenshots=true' }
     & $Gradle @arguments
     if ($LASTEXITCODE -ne 0) { throw 'Android build failed.' }

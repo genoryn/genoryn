@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Download the Genoryn Krypton (GNR) Wallet for Windows and Linux</title>
-<meta name="description" content="Download the Genoryn Krypton wallet for Windows and Linux: quantum-resistant, private, with a built-in GPU and CPU miner and an optional full node. Open source.">
+<title>Download the Genoryn Krypton (GNR) Wallet for Windows, Linux and Android</title>
+<meta name="description" content="Download Genoryn Krypton for Windows, Linux and Android. Private GNR payments on Android; the desktop wallet also includes mining and an optional full node. Open source.">
 <!--SEO:download-->
 <link rel="icon" href="/assets/genoryn-mark-dark.svg" type="image/svg+xml">
 <!--FX_HEAD-->
@@ -16,7 +16,7 @@
 <!--NAV-->
 <main id="top" class="wrap">
   <div class="page-head"><span class="eyebrow">Releases</span><h1 class="h2 glow">Download Genoryn Krypton</h1>
-    <p class="lead">One package contains the wallet (<code>krypton-wallet</code>), the full node (<code>kryptond</code>), the miner (<code>krypton-miner</code>) and the command-line wallet.</p></div>
+    <p class="lead">Each desktop package contains the wallet (<code>krypton-wallet</code>), the full node (<code>kryptond</code>), the miner (<code>krypton-miner</code>) and the command-line wallet.</p></div>
   <div class="platforms">
     <article class="glass platform rec reveal tilt-card"><span class="pill ok">Recommended</span>
       <div class="plat-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 5.6 10.4 4.5v7H3Zm8.6-1.3L21 3v8.5h-9.4ZM3 12.5h7.4v7L3 18.4Zm8.6 0H21V21l-9.4-1.3Z"/></svg></div>
@@ -76,9 +76,13 @@
       <ul class="android-features"><li>Store GNR</li><li>Send privately</li><li>Receive payments</li><li>Transaction history</li></ul>
     </div>
     <div class="android-release">
-      <span class="tag">Release in preparation</span>
-      <p>Android downloads appear here after the APK has been built, tested and published on GitHub.</p>
-      <!--ANDROID_DOWNLOAD--><button class="btn btn-primary" type="button" disabled data-download-url="https://github.com/genoryn/genoryn/releases/latest/download/genoryn-krypton-android.apk" style="margin-top:20px">Android APK · coming soon</button><!--/ANDROID_DOWNLOAD-->
+      <span class="tag">Android 9+ · 64-bit</span>
+      <p>Mainnet only. No market, swaps or mining.</p>
+      <!--ANDROID_DOWNLOAD--><a class="btn btn-primary" href="https://github.com/genoryn/genoryn/releases/latest/download/genoryn-krypton-android.apk" style="margin-top:20px">Download Android APK</a><!--/ANDROID_DOWNLOAD-->
+      <a class="btn" href="https://github.com/genoryn/genoryn/releases/download/v<!--VERSION-->/genoryn-krypton-<!--VERSION-->-android.apk" style="margin-top:10px">Versioned APK</a>
+      <!--SUM:android-->
+      <p>The main button downloads the latest release. The versioned APK matches the checksum shown here.</p>
+      <p>Automatic update checks and verified downloads. Android may ask you to confirm installation.</p>
       <p>Only install the APK attached to the official Genoryn GitHub release. Keep your recovery phrase offline.</p>
     </div>
   </section><!--/ANDROID-->
@@ -95,7 +99,7 @@
   </div>
   <div class="prose">
     <h2 id="verify">Verify what you download</h2>
-    <p>Every release publishes <code>SHA256SUMS</code> and <code>SHA256SUMS.sig</code>, a hybrid ML-DSA-87 + SLH-DSA-SHAKE-256s signature. The buttons above point to this exact release, and the SHA-256 under each one comes from that list: its signature was checked against the release key when this page was built. Compare the hash of your file before running it.</p>
+    <p>Every release publishes <code>SHA256SUMS</code> and <code>SHA256SUMS.sig</code>, a hybrid ML-DSA-87 + SLH-DSA-SHAKE-256s signature. The SHA-256 shown for each versioned download comes from that list: its signature was checked against the release key when this page was built. Compare the hash of your file before running it.</p>
     <p>The release key is published here at <a href="/release-key.pub">genoryn.io/release-key.pub</a> and in the source as <a href="https://github.com/genoryn/genoryn/blob/main/docs/release-key.pub">docs/release-key.pub</a>. Its SHA-256 fingerprint is <code class="fp"><!--KEYFP--></code>; the wallet's updater has the same key built in.</p>
     <pre class="code">Get-FileHash .\GenorynKrypton-<!--VERSION-->-Windows-x64-Setup.exe -Algorithm SHA256   # Windows (PowerShell)
 sha256sum -c SHA256SUMS --ignore-missing                                     # Linux

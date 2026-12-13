@@ -132,7 +132,7 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
         if (generation != privacyEpoch) return
         val wasOpen = wallet.optBoolean("unlocked")
         wallet = state
-        stateReady = true
+        stateReady = state.optBoolean("unlocked") && !state.isNull("balance") && !state.isNull("address")
         recoveryPending = prefs.getBoolean("recovery_${activeId}", false)
         if (wasOpen && !state.optBoolean("unlocked")) clearSensitive()
         if (state.optBoolean("unlocked") && route == "history") readHistory()
@@ -152,7 +152,7 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
         val selected = rows.firstOrNull { it.optString("id") == local.optString("active") }
         val same = selected?.optString("id") == activeId
         val state = if (same) JSONObject(wallet.toString()) else JSONObject()
-        if (!same) stateReady = false
+        if (!same || selected?.optBoolean("unlocked") == true && !wallet.optBoolean("unlocked")) stateReady = false
         state.put("exists", rows.isNotEmpty()).put("wallet_count", rows.size)
             .put("wallet_names", JSONArray(rows)).put("active", selected ?: JSONObject())
             .put("unlocked", selected?.optBoolean("unlocked") ?: false)
@@ -312,8 +312,9 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { try { readHistory() } catch (e: Exception) { error = e.message ?: "internal error" } }
     }
     fun reviewPayment(to: String, amount: String, memo: String) {
-        val units = WalletFormat.parseAmount(amount)
-        if (units == null) { error = "Enter the amount to send"; return }
+        val canonical = WalletFormat.canonicalAmount(amount, translations.locale)
+        val units = canonical?.let(WalletFormat::parseAmount)
+        if (canonical == null || units == null) { error = "Enter the amount to send"; return }
         if (to.isBlank()) { error = "Enter the recipient's address"; return }
         work("Checking…") {
             val address = to.trim()
@@ -322,11 +323,11 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
             val short = recipient.getString("short")
             if (flat.contains("s1") && flat.length < 120 && !flat.equals(short, true)) error("This is not the address you typed. Do not send: check the recipient's address again.")
             val fee = api("/api/fees").getLong("normal")
-            val plan = api("/api/send-plan?amount=${encode(amount)}&fee=$fee")
+            val plan = api("/api/send-plan?amount=${encode(canonical)}&fee=$fee")
             val totalFee = plan.getLong("total_fee")
             val spendable = ((wallet.optJSONObject("balance")?.optLong("spendable") ?: 0) - wallet.optLong("reserved")).coerceAtLeast(0)
             if (Math.addExact(units, totalFee) > spendable) error("insufficient funds")
-            review = PaymentReview(address, short, amount, units, memo, fee, totalFee, plan.optInt("merges"))
+            review = PaymentReview(address, short, canonical, units, memo, fee, totalFee, plan.optInt("merges"))
         }
     }
     fun cancelReview() { review = null }

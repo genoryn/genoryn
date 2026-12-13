@@ -33,6 +33,10 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: android-ndk27
+      - uses: android-actions/setup-android@v4
+        with:
+          cmdline-tools-version: '12266719'
+          log-accepted-android-sdk-licenses: false
       - name: Install fixed Android SDK components
         run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'ndk;27.0.12077973'
       - name: Check the native wallet bridge
@@ -46,13 +50,20 @@ jobs:
           git diff --exit-code -- apps/krypton-android/app/src/main/assets
       - name: Build both real native libraries and validate Android
         run: bash tools/android/build.sh --checks
+      - name: Build direct release and Play bundle with isolated update code
+        run: |
+          bash tools/android/build.sh --skip-native --configuration Release --distribution Direct --checks
+          bash tools/android/build.sh --skip-native --configuration Release --distribution Play --bundle --checks
+          python3 tools/android/verify_play_bundle.py apps/krypton-android/app/build/outputs/bundle/playRelease/app-play-release.aab
       - name: Keep the devnet QA APK and reports
         uses: actions/upload-artifact@v4
         if: always()
         with:
           name: genoryn-android-devnet-qa
           path: |
-            apps/krypton-android/app/build/outputs/apk/debug/*.apk
+            apps/krypton-android/app/build/outputs/apk/direct/debug/*.apk
+            apps/krypton-android/app/build/outputs/apk/direct/release/*.apk
+            apps/krypton-android/app/build/outputs/bundle/playRelease/*.aab
             apps/krypton-android/app/build/reports/
           if-no-files-found: error
           retention-days: 14

@@ -16,6 +16,7 @@
 
 <p align="center">
   <a href="https://github.com/genoryn/genoryn/releases/latest"><b>Download for Windows</b></a> ·
+  <a href="https://github.com/genoryn/genoryn/releases/latest/download/genoryn-krypton-android.apk"><b>Android APK</b></a> ·
   <a href="https://github.com/genoryn/genoryn/releases/latest"><b>Linux (.deb / .tar.gz)</b></a> ·
   <a href="https://genoryn.io">genoryn.io</a> ·
   <a href="https://genoryn.io/talks"><b>Genoryn Talks</b> (forum and live chat)</a> ·
@@ -36,10 +37,19 @@
   <tr>
     <td align="center"><a href="https://genoryn.io/download"><b>Windows &amp; Linux</b></a><br><sub>Wallet · mining · node · atomic swaps</sub></td>
     <td align="center"><a href="https://genoryn.io/download#extension"><b>Chrome, Brave &amp; Edge</b></a><br><sub>A popup or a complete wallet workspace</sub></td>
-    <td align="center"><a href="https://genoryn.io/download#android"><b>Android wallet</b></a><br><sub>Store · send · receive · history<br>Prepared for signing</sub></td>
+    <td align="center"><a href="https://github.com/genoryn/genoryn/releases/latest/download/genoryn-krypton-android.apk"><b>Android APK</b></a><br><sub>Store · send · receive · history<br>Android 9+ · 64-bit · mainnet</sub></td>
   </tr>
 </table>
 
+<table align="center">
+  <tr><th>Android · Dark</th><th>Android · Light</th></tr>
+  <tr>
+    <td align="center"><a href="apps/krypton-android/play/graphics/en/phone-1-home.png"><img src="apps/krypton-android/play/graphics/en/phone-1-home.png" width="224" alt="Actual Android wallet in dark mode: empty mainnet balance, Send, Receive and history"></a></td>
+    <td align="center"><a href="apps/krypton-android/play/graphics/en/phone-3-home-light.png"><img src="apps/krypton-android/play/graphics/en/phone-3-home-light.png" width="224" alt="Actual Android wallet in light mode: empty mainnet balance, Send, Receive and history"></a></td>
+  </tr>
+</table>
+
+<p align="center"><sub>Actual Android interface with an empty mainnet wallet. No example funds or transactions.<br><a href="apps/krypton-android/README.md">Android guide</a> · <a href="https://genoryn.io/privacy#android">Android privacy</a></sub></p>
 
 <p align="center">
   <b>Genoryn Krypton (GNR)</b> is a quantum-resistant, private-by-default proof-of-work cryptocurrency<br>
@@ -205,10 +215,11 @@ The same material, with more detail, is on [genoryn.io/docs](https://genoryn.io/
 | Windows, portable | `genoryn-krypton-<version>-windows-x64-portable.zip` | The same programs without an installer |
 | **Ubuntu / Debian (x64)** | `genoryn-krypton_<version>_amd64.deb` | `sudo apt install ./genoryn-krypton_<version>_amd64.deb`; desktop entry and systemd units included |
 | Linux, any distribution | `genoryn-krypton-<version>-linux-x64.tar.gz` | Unpack and run `krypton-wallet` |
+| **Android 9+ (64-bit)** | [Latest signed APK](https://github.com/genoryn/genoryn/releases/latest/download/genoryn-krypton-android.apk) | Mainnet wallet: store, send, receive and history |
 | From source | this repository | Rust 1.89+: `cargo build --release`; binaries in `target/release` |
 
 All downloads: [releases/latest](https://github.com/genoryn/genoryn/releases/latest). Every
-package contains four programs:
+desktop package contains four programs:
 
 | Program | What it is |
 |---|---|
@@ -219,20 +230,23 @@ package contains four programs:
 
 ### Android wallet
 
-The native Android wallet is implemented and prepared for release signing. It supports
-storing GNR, private sends, receiving payments, QR scanning and transaction history, with
-encrypted backups, optional biometric unlock and the same ten languages as the desktop
-wallet. Updates are checked automatically when enabled. Before installation, the app
-verifies the project release signatures, APK checksum and Android signing certificate.
-Installing an update still requires approval in the Android installer.
+[Download the latest signed Android APK](https://github.com/genoryn/genoryn/releases/latest/download/genoryn-krypton-android.apk)
+for Android 9 or newer on 64-bit ARM or x86 devices. The native app is mainnet-only:
+store GNR, send private payments, receive with an address or QR code, and review history.
+It includes 24-word recovery, encrypted backup import/export, optional biometric unlock,
+automatic locking, dark/light themes and the same ten languages as the desktop wallet.
+The Android app has no exchange, swaps, mining or full-node controls.
 
-The APK download will be enabled after signing, final verification and publication.
-Availability is shown on the [Android download page](https://genoryn.io/download#android).
-Install only an APK attached to an official release, verify its checksum, and keep the
-recovery phrase offline.
+When enabled in Settings, the direct APK checks for updates and downloads them automatically.
+It verifies both project release signatures, the APK checksum, package version and the
+Android signing certificate. Android may ask for confirmation before installing an update;
+the app's wallet data is preserved. See the [download page](https://genoryn.io/download#android)
+for the versioned APK and its signed checksum. Keep recovery material offline.
 
-<!-- ANDROID_RELEASE: enable the stable APK link only after the release asset exists:
-https://github.com/genoryn/genoryn/releases/latest/download/genoryn-krypton-android.apk -->
+A separate **Google Play AAB is prepared for review**; the app is **not published on Google
+Play**. The Play build uses Google Play updates instead of the direct APK installer.
+Account setup, owner verification and submission remain outstanding; see the
+[Google Play preparation guide](docs/play-store.md).
 
 ### Verify your download
 

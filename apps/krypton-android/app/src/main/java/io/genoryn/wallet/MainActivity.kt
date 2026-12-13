@@ -89,24 +89,24 @@ class SecureCaptureActivity : CaptureActivity() {
             .setPrompt(vm.t("Scan it with a camera, or copy the address.")).setBeepEnabled(false).setBarcodeImageEnabled(false).setOrientationLocked(false))
     }
     val openBackup = { vm.externalActivity = true; readFile.launch(arrayOf("application/octet-stream", "application/json", "text/plain", "*/*")) }
-    val hasBottom = vm.unlocked && vm.route in setOf("home", "history", "security", "settings")
+    val contentScroll = key(vm.route, vm.privacyEpoch) { rememberScrollState() }
     BackHandler(enabled = vm.route != "home" && !vm.busy) { vm.route = if (vm.route in setOf("reveal", "backup", "password", "autolock")) "security" else "home" }
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Scaffold(containerColor = MaterialTheme.colorScheme.background,
             topBar = { if (!vm.booting && vm.bootError.isEmpty()) TopBar(vm) },
-            bottomBar = { if (hasBottom) BottomBar(vm) }, contentWindowInsets = WindowInsets.safeDrawing) { inset ->
+            bottomBar = { if (vm.unlocked && vm.route in setOf("home", "history", "security", "settings")) BottomBar(vm) }, contentWindowInsets = WindowInsets.safeDrawing) { inset ->
             Box(Modifier.fillMaxSize().padding(inset), contentAlignment = Alignment.TopCenter) {
                 if (vm.booting || vm.bootError.isNotEmpty()) {
                     BootScreen(vm)
                 } else {
-                    Column(Modifier.widthIn(max = 640.dp).fillMaxSize().verticalScroll(rememberScrollState()).imePadding().padding(horizontal = 22.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                    Column(Modifier.widthIn(max = 640.dp).fillMaxSize().verticalScroll(contentScroll).imePadding().padding(horizontal = 22.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                         if (vm.notice.isNotBlank()) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Text(vm.translations.error(vm.notice), Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                             IconAction(vm.t("Close"), "close") { vm.notice = "" }
                         }
                         if (vm.busy) BusyPanel(vm)
-                        if (BuildConfig.DEBUG) StatusNote("DEVNET · " + vm.t("Test build"), "info", true)
+                        if (BuildConfig.WALLET_NETWORK == "devnet") StatusNote("DEVNET · " + vm.t("Test build"), "info", true)
                         key(vm.privacyEpoch) {
                             when {
                                 vm.mnemonic != null && !vm.masked -> RecoveryScreen(vm)
@@ -153,7 +153,7 @@ class SecureCaptureActivity : CaptureActivity() {
     }
 }
 @Composable private fun BottomBar(vm: WalletModel) {
-    Surface(color = MaterialTheme.colorScheme.background, shadowElevation = 0.dp) {
+    Surface(modifier = Modifier.semantics { contentDescription = vm.t("Menu") }, color = MaterialTheme.colorScheme.background, shadowElevation = 0.dp) {
         Column {
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 8.dp, vertical = 4.dp), horizontalArrangement = Arrangement.Center) {

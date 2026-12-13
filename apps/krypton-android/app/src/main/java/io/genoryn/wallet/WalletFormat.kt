@@ -3,6 +3,7 @@ package io.genoryn.wallet
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.text.DateFormat
+import java.text.DecimalFormatSymbols
 import java.util.Date
 import java.util.Locale
 
@@ -14,6 +15,14 @@ object WalletFormat {
         if (!Regex("(?:0|[1-9][0-9]{0,8})(?:\\.[0-9]{1,8})?").matches(input)) null
         else BigDecimal(input).movePointRight(8).setScale(0, RoundingMode.UNNECESSARY).longValueExact().takeIf { it > 0 }
     } catch (_: ArithmeticException) { null }
+    /** Accept the selected language's decimal key, never grouping or mixed separators. */
+    fun canonicalAmount(text: String, locale: Locale): String? {
+        val input = text.trim()
+        val separator = DecimalFormatSymbols.getInstance(locale).decimalSeparator
+        if (input.contains('.') && separator != '.' && input.contains(separator)) return null
+        val normalized = if (separator != '.') input.replace(separator, '.') else input
+        return normalized.takeIf { parseAmount(it) != null }
+    }
     fun shortAddress(value: String): String = if (value.length > 34) value.take(18) + "…" + value.takeLast(10) else value
     fun time(seconds: Long, locale: Locale): String = if (seconds <= 0) "—" else
         DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, locale).format(Date(seconds * 1000))

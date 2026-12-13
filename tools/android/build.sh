@@ -3,6 +3,8 @@
 set -euo pipefail
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
 configuration=Debug
+distribution=Direct
+bundle=false
 abis=(arm64-v8a x86_64)
 checks=false
 offline=false
@@ -11,6 +13,8 @@ qa_screenshots=false
 while (($#)); do
   case "$1" in
     --configuration) configuration=${2:?}; shift 2 ;;
+    --distribution) distribution=${2:?}; shift 2 ;;
+    --bundle) bundle=true; shift ;;
     --abis) IFS=, read -r -a abis <<< "${2:?}"; shift 2 ;;
     --checks) checks=true; shift ;;
     --offline) offline=true; shift ;;
@@ -20,6 +24,8 @@ while (($#)); do
   esac
 done
 [[ "$configuration" == Debug || "$configuration" == Release ]] || { echo 'Configuration must be Debug or Release' >&2; exit 2; }
+[[ "$distribution" == Direct || "$distribution" == Play ]] || { echo 'Distribution must be Direct or Play' >&2; exit 2; }
+if "$bundle" && [[ "$distribution" != Play || "$configuration" != Release ]]; then echo 'Bundles require Play Release' >&2; exit 2; fi
 export ANDROID_HOME=${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}
 [[ -d "$ANDROID_HOME" ]] || { echo 'Set ANDROID_HOME to the Android SDK directory' >&2; exit 1; }
 ndk="$ANDROID_HOME/ndk/27.0.12077973"
@@ -50,8 +56,10 @@ fi
 for abi in "${abis[@]}"; do
   [[ -s "$repo/apps/krypton-android/app/src/main/jniLibs/$abi/libkrypton_android.so" ]] || { echo "Missing real native wallet: $abi" >&2; exit 1; }
 done
-gradle_args=(-p "$repo/apps/krypton-android" --console=plain "assemble$configuration")
+task="assemble$distribution$configuration"
+"$bundle" && task=bundlePlayRelease
+gradle_args=(-p "$repo/apps/krypton-android" --console=plain "$task")
 "$offline" && gradle_args+=(--offline)
-"$checks" && gradle_args+=(testDebugUnitTest lintDebug)
+"$checks" && gradle_args+=("test${distribution}DebugUnitTest" "lint$distribution$configuration")
 "$qa_screenshots" && gradle_args+=(-PqaScreenshots=true)
 bash "$repo/apps/krypton-android/gradlew" "${gradle_args[@]}"

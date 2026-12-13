@@ -33,9 +33,10 @@ DOWNLOADS = {
     "deb": "genoryn-krypton_{v}_amd64.deb",
     "tgz": "genoryn-krypton-{v}-linux-x64.tar.gz",
     "ext": "genoryn-extension-{v}.zip",
+    "android": "genoryn-krypton-{v}-android.apk",
 }
-# Releases before the browser extension do not have its zip.
-SINCE = {"ext": seo.EXTENSION_SINCE}
+# Omit artifacts that did not exist in older releases.
+SINCE = {"ext": seo.EXTENSION_SINCE, "android": seo.ANDROID_SINCE}
 KEY = ROOT.parent / "docs" / "release-key.pub"
 _SUMS = {}
 # Pages that moved: the old address keeps working. The server answers it with a permanent
@@ -173,6 +174,8 @@ def assemble(page, key, lang, langs, head, nav, foot):
     html = html.replace("<!--LATEST_UPDATE-->", updates.latest_html())
     if not seo.released(seo.EXTENSION_SINCE):
         html = re.sub(r"<!--EXT-->.*?<!--/EXT-->", "", html, flags=re.S)
+    if not seo.released(seo.ANDROID_SINCE):
+        html = re.sub(r"<!--ANDROID-->.*?<!--/ANDROID-->", "", html, flags=re.S)
     html = sums_html(html).replace("<!--KEYFP-->", key_fingerprint())
     # Guides name the files of the current release.
     return html.replace("<!--VERSION-->", seo.VERSION)

@@ -1,19 +1,28 @@
 package io.genoryn.wallet
 
+import android.content.ContentValues
+import android.content.Context
 import android.graphics.Bitmap
+import android.provider.MediaStore
+import android.view.accessibility.AccessibilityNodeInfo
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.filters.SdkSuppress
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
 import java.util.UUID
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
-/** Compiled only into the test APK. Uses an actual empty devnet wallet, never a fake balance. */
+/** Test APK only: a real empty wallet, with no funding, payment or recovery-phrase captures. */
 @RunWith(AndroidJUnit4::class)
+@SdkSuppress(minSdkVersion = 29)
 class VisualWalletTest {
     private fun response(raw: String): JSONObject {
         val value=JSONObject(raw)
@@ -22,6 +31,62 @@ class VisualWalletTest {
     }
     private fun api(path:String,body:JSONObject?=null)=response(NativeBridge.request(if(body==null)"GET" else "POST",path,body?.toString()?:"null"))
     private fun json(vararg values:Pair<String,Any>)=JSONObject().apply{values.forEach{(key,value)->put(key,value)}}
+
+    private fun exportScreenshot(context:Context,image:Bitmap,name:String,runId:String) {
+        // Shared QA images survive AGP uninstalling the disposable test application.
+        // This exporter is compiled only into the instrumentation APK.
+        val resolver=context.contentResolver
+        val values=ContentValues().apply {
+            put(MediaStore.Images.Media.DISPLAY_NAME,name)
+            put(MediaStore.Images.Media.MIME_TYPE,"image/png")
+            put(MediaStore.Images.Media.RELATIVE_PATH,"Pictures/GenorynQA/${BuildConfig.BUILD_TYPE}/$runId")
+            put(MediaStore.Images.Media.IS_PENDING,1)
+        }
+        val uri=requireNotNull(resolver.insert(MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY),values))
+        try {
+            requireNotNull(resolver.openOutputStream(uri)).use{stream->check(image.compress(Bitmap.CompressFormat.PNG,100,stream))}
+            check(resolver.update(uri,ContentValues().apply{put(MediaStore.Images.Media.IS_PENDING,0)},null,null)==1)
+        } catch(error:Throwable) {
+            resolver.delete(uri,null,null)
+            throw error
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun navigationVisible(node:AccessibilityNodeInfo,label:String):Boolean {
+        if(node.isVisibleToUser&&node.contentDescription?.toString()==label)return true
+        for(index in 0 until node.childCount) {
+            val child=node.getChild(index)?:continue
+            try { if(navigationVisible(child,label))return true } finally { child.recycle() }
+        }
+        return false
+    }
+
+    @Suppress("DEPRECATION")
+    private fun awaitChrome(scenario:ActivityScenario<MainActivity>,label:String,expectedNavigation:Boolean,light:Boolean) {
+        val instrumentation=InstrumentationRegistry.getInstrumentation()
+        val deadline=System.currentTimeMillis()+5_000
+        while(System.currentTimeMillis()<deadline) {
+            var appearanceReady=false
+            scenario.onActivity {
+                val insets=WindowCompat.getInsetsController(it.window,it.window.decorView)
+                appearanceReady=insets.isAppearanceLightStatusBars==light&&insets.isAppearanceLightNavigationBars==light
+            }
+            val root=instrumentation.uiAutomation.rootInActiveWindow
+            val navigationReady=if(root==null)false else try {
+                root.packageName?.toString()==BuildConfig.APPLICATION_ID&&navigationVisible(root,label)==expectedNavigation
+            } finally { root.recycle() }
+            if(appearanceReady&&navigationReady) {
+                // Wait for committed frames after semantics and system-bar appearance change.
+                val frames=CountDownLatch(1)
+                scenario.onActivity { activity->activity.window.decorView.postOnAnimation { activity.window.decorView.postOnAnimation { frames.countDown() } } }
+                assertTrue("The settled screen must draw before capture",frames.await(3,TimeUnit.SECONDS))
+                return
+            }
+            Thread.sleep(100)
+        }
+        fail("Navigation visibility or system-bar appearance did not match the route and theme")
+    }
 
     private fun await(scenario:ActivityScenario<MainActivity>,condition:(WalletModel)->Boolean) {
         val deadline=System.currentTimeMillis()+60_000
@@ -35,22 +100,49 @@ class VisualWalletTest {
     }
 
     @Test fun realWalletScreensInBothThemesAndAllTenLanguages() {
-        assertTrue("Visual QA requires an explicit debug screenshot build",BuildConfig.DEBUG&&BuildConfig.QA_SCREENSHOTS&&BuildConfig.WALLET_NETWORK=="devnet")
+        val preview=BuildConfig.BUILD_TYPE=="preview"&&BuildConfig.APPLICATION_ID=="io.genoryn.wallet.preview"&&BuildConfig.DISTRIBUTION=="play"&&BuildConfig.WALLET_NETWORK=="mainnet"
+        val debug=BuildConfig.BUILD_TYPE=="debug"&&BuildConfig.APPLICATION_ID=="io.genoryn.wallet.debug"&&BuildConfig.WALLET_NETWORK=="devnet"
+        assertTrue("Visual QA requires an explicitly isolated screenshot build",BuildConfig.DEBUG&&BuildConfig.QA_SCREENSHOTS&&(debug||preview))
+        val network=BuildConfig.WALLET_NETWORK
+        val fixtureName=if(preview)"Main wallet" else "Visual QA"
         val instrumentation=InstrumentationRegistry.getInstrumentation()
         val context=instrumentation.targetContext
+        val runId=InstrumentationRegistry.getArguments().getString("qaRunId")?:System.currentTimeMillis().toString()
+        check(Regex("[0-9]{13,17}").matches(runId))
         val preferences=context.getSharedPreferences("appearance",0)
         val oldLanguage=preferences.getString("language",null)
         val oldTheme=preferences.getString("theme",null)
         val password="Visual QA "+UUID.randomUUID().toString()
-        val output=File(requireNotNull(context.getExternalFilesDir(null)),"qa-shots")
-        check(output.isDirectory||output.mkdirs())
+        val marker=File(context.cacheDir,"genoryn-visual-fixture.json")
         var scenario:ActivityScenario<MainActivity>?=null
         var fixtureId:String?=null
         try {
-            response(NativeBridge.initialize(context.noBackupFilesDir.absolutePath,"devnet"))
+            response(NativeBridge.initialize(context.noBackupFilesDir.absolutePath,network))
+            if(marker.isFile) {
+                // Recover only a prior test fixture, never an unmarked or additional wallet.
+                check(marker.length() in 1..4096)
+                val previous=JSONObject(marker.readText())
+                val previousId=previous.optString("id")
+                check(previous.optString("network")==network&&previous.optString("package")==context.packageName&&previous.optString("data")==context.noBackupFilesDir.canonicalPath)
+                check(Regex("[a-f0-9]{16}").matches(previousId))
+                val previousWallets=api("/api/wallets?_poll=1").getJSONArray("wallets")
+                if(previousWallets.length()>0) {
+                    assertEquals("Crash recovery refuses additional wallets",1,previousWallets.length())
+                    assertTrue("Crash recovery requires the exact prior fixture",previousWallets.getJSONObject(0).optString("id")==previousId&&previousWallets.getJSONObject(0).optString("name")==fixtureName)
+                    response(NativeBridge.close())
+                    val base=context.noBackupFilesDir.canonicalFile
+                    val target=File(base,"engine-v1").canonicalFile
+                    check(target.parentFile==base&&target.name=="engine-v1")
+                    assertTrue("Crashed disposable fixture must be removed",!target.exists()||target.deleteRecursively())
+                    response(NativeBridge.initialize(context.noBackupFilesDir.absolutePath,network))
+                }
+                preferences.edit().remove("recovery_$previousId").apply()
+                check(marker.delete())
+            }
             assertEquals("Visual QA refuses to alter an existing wallet",0,api("/api/wallets?_poll=1").getJSONArray("wallets").length())
-            val fixture=api("/api/wallets/add",json("name" to "Visual QA","password" to password))
+            val fixture=api("/api/wallets/add",json("name" to fixtureName,"password" to password))
             fixtureId=fixture.getString("id")
+            marker.writeText(json("id" to fixtureId,"network" to network,"package" to context.packageName,"data" to context.noBackupFilesDir.canonicalPath).toString())
             // The generated phrase never goes to a screen, log, file or assertion message.
             fixture.remove("mnemonic")
             response(NativeBridge.close())
@@ -62,17 +154,19 @@ class VisualWalletTest {
             val screens=listOf("home","send","receive","history","security","settings")
             var captures=0
             for(language in Translations.languages.keys) {
+                val navigationLabel=Translations(context,language).t("Menu")
                 for(theme in listOf("dark","light")) {
                     launched.onActivity{activity->ViewModelProvider(activity)[WalletModel::class.java].apply{chooseLanguage(language);chooseTheme(theme)}}
                     for(screen in screens) {
                         launched.onActivity{activity->ViewModelProvider(activity)[WalletModel::class.java].navigate(screen)}
                         await(launched){it.unlocked&&it.route==screen&&it.language==language&&it.theme==theme&&it.mnemonic==null}
                         instrumentation.waitForIdleSync()
+                        awaitChrome(launched,navigationLabel,screen in setOf("home","history","security","settings"),theme=="light")
                         Thread.sleep(if(screen=="receive")1_200 else 450)
                         val image=instrumentation.uiAutomation.takeScreenshot()
                         assertNotNull("A QA screenshot must be available",image)
-                        File(output,"android-$language-$theme-$screen.png").outputStream().use{stream->assertTrue(image!!.compress(Bitmap.CompressFormat.PNG,100,stream))}
-                        image!!.recycle()
+                        try { exportScreenshot(context,image!!,"android-$language-$theme-$screen.png",runId) }
+                        finally { image!!.recycle() }
                         captures++
                     }
                 }
@@ -80,13 +174,33 @@ class VisualWalletTest {
             assertEquals(120,captures)
         } finally {
             val id=fixtureId
+            var removeFixture=false
             if(id!=null) {
-                // Delete only the fixture created by this test through the engine's authenticated API.
-                runCatching{api("/api/wallets/remove",json("id" to id,"password" to password,"permanent" to true))}
-                preferences.edit().remove("recovery_$id").apply()
+                // The production bridge intentionally exposes no wallet-deletion route.
+                // Before closing, prove this remains the sole wallet created by this test.
+                val remaining=api("/api/wallets?_poll=1").getJSONArray("wallets")
+                assertEquals("Visual fixture must still be the sole wallet",1,remaining.length())
+                assertTrue("Visual fixture identity must match before cleanup",remaining.getJSONObject(0).optString("id")==id)
+                removeFixture=true
             }
             scenario?.close()
-            runCatching{NativeBridge.close()}
+            val deadline=System.currentTimeMillis()+60_000
+            var closed=false
+            while(!closed&&System.currentTimeMillis()<deadline) {
+                // onCleared also requests close; allow its in-progress drain to finish.
+                val reply=JSONObject(NativeBridge.close())
+                closed=reply.optBoolean("ok")
+                if(!closed)Thread.sleep(100)
+            }
+            assertTrue("Native engine must finish closing before fixture cleanup",closed)
+            if(removeFixture) {
+                val base=context.noBackupFilesDir.canonicalFile
+                val target=File(base,"engine-v1").canonicalFile
+                check(BuildConfig.DEBUG&&BuildConfig.QA_SCREENSHOTS&&target.parentFile==base&&target.name=="engine-v1")
+                assertTrue("Disposable visual fixture must be removed",!target.exists()||target.deleteRecursively())
+                preferences.edit().remove("recovery_$id").apply()
+                marker.delete()
+            }
             preferences.edit().apply{if(oldLanguage==null)remove("language") else putString("language",oldLanguage);if(oldTheme==null)remove("theme") else putString("theme",oldTheme)}.commit()
         }
     }

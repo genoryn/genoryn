@@ -1,6 +1,5 @@
 {
  "_review": "machine",
- "2e453c2601": "Genoryn Krypton 1.0.72: Yerel Android cüzdanı ve Genoryn genelinde daha anlaşılır bir tasarım",
  "ad4348f0b9": "Zarazi Sokani",
  "f39fd51c09": "Genoryn Krypton (GNR), Bitcoin'in parasal tasarımına sahip, kuantuma dayanıklı, varsayılan olarak gizli, iş kanıtı tabanlı bir kripto paradır.",
  "9ca04ac224": "Genoryn Krypton (GNR): Bitcoin'in parasal tasarımına sahip, kuantuma dayanıklı, varsayılan olarak gizli, iş kanıtı tabanlı kripto para.",
@@ -32,6 +31,7 @@
  "6377a06e81": "Evet, tıpkı GNR gibi: token, miktar, gönderici ve alıcı bir sıfır bilgi kanıtıyla gizlenecek. Yalnızca tokenlerin oluşturulması ve yok edilmesi herkese açık olacak.",
  "377ed0c796": "Hayır. Hiçbir ihraççı token alamayacak, bakiyeleri göremeyecek veya tek bir sahibin varlıklarını donduramayacak; bir ihraççının yapabileceği her şey token var olmadan önce beyan edilecek.",
  "c914a0c430": "Hayır. Cüzdanınızı güncel tutun; Tokenler sekmesi, tokenler etkinleştirildiğinde kendiliğinden açılır.",
+ "2e453c2601": "Genoryn Krypton 1.0.72: Yerel Android cüzdanı ve Genoryn genelinde daha anlaşılır bir tasarım",
  "0d5dc3f643": "Genoryn Krypton 1.0.71: Masaüstü cüzdan artık başladıktan birkaç dakika sonra donmuyor",
  "69cecb1625": "Genoryn Krypton 1.0.70: Quick Swap her teklifi gösteriyor, Tor artık cüzdanı durdurmuyor ve tarayıcı eklentisi mainnet üzerinde eşitleniyor",
  "264ec00368": "Genoryn Krypton 1.0.69: Tarayıcı eklentisi cüzdanı, tek tıklamayla Tor, sesler, GTX 10 kartları için CUDA ve borsalar için bir SDK",

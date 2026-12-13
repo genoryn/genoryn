@@ -25,11 +25,11 @@ class Translations(context: Context, val code: String) {
         for (i in 0 until (messages?.length() ?: 0)) {
             val entry = messages?.optJSONArray(i) ?: continue
             val source = entry.optString(0)
-            if (!source.contains(Regex("\\{[0-9]+}"))) {
+            if (!source.contains(Regex("\\{[0-9]+\\}"))) {
                 if (source == message) return entry.optString(1)
                 continue
             }
-            val slots = Regex("\\{[0-9]+}").findAll(source).toList()
+            val slots = Regex("\\{[0-9]+\\}").findAll(source).toList()
             var index = 0
             val pattern = buildString {
                 append("^")

@@ -2,6 +2,7 @@ package io.genoryn.wallet
 
 import org.junit.Assert.*
 import org.junit.Test
+import java.util.Locale
 
 class WalletFormatTest {
     @Test fun paymentAmountsKeepEveryBaseUnit() {
@@ -20,5 +21,15 @@ class WalletFormatTest {
             assertNull(it, WalletFormat.scannedAddress(it))
         }
         assertEquals("gnr1abcdefghij", WalletFormat.scannedAddress("gnr1abcdefghij"))
+    }
+    @Test fun localizedDecimalInputIsCanonicalAndNeverUsesGrouping() {
+        assertEquals("1.25", WalletFormat.canonicalAmount("1,25", Locale.GERMAN))
+        assertEquals("0.00000001", WalletFormat.canonicalAmount("0,00000001", Locale.FRENCH))
+        assertEquals("1.25", WalletFormat.canonicalAmount("1.25", Locale.GERMAN))
+        assertNull(WalletFormat.canonicalAmount("1,000", Locale.US))
+        assertNull(WalletFormat.canonicalAmount("1.000,25", Locale.GERMAN))
+        assertNull(WalletFormat.canonicalAmount("1,000.25", Locale.US))
+        assertNull(WalletFormat.canonicalAmount("1 000,25", Locale.FRENCH))
+        assertNull(WalletFormat.canonicalAmount("1,2,3", Locale.GERMAN))
     }
 }

@@ -8,10 +8,13 @@ val workspaceManifest = rootDir.resolve("../../Cargo.toml").readText()
 val releaseVersion = Regex("(?m)^version = \"([0-9]+\\.[0-9]+\\.[0-9]+)\"")
     .find(workspaceManifest)?.groupValues?.get(1) ?: error("Workspace version missing")
 val parts = releaseVersion.split('.').map(String::toInt)
+val instrumentationBuildType = providers.gradleProperty("androidTestBuildType").orElse("debug").get()
+require(instrumentationBuildType in setOf("debug", "preview")) { "Android instrumentation is limited to debug or preview builds" }
 
 android {
     namespace = "io.genoryn.wallet"
     compileSdk = 36
+    testBuildType = instrumentationBuildType
     defaultConfig {
         applicationId = "io.genoryn.wallet"
         minSdk = 28
@@ -21,12 +24,32 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("direct") {
+            dimension = "distribution"
+            buildConfigField("String", "DISTRIBUTION", "\"direct\"")
+        }
+        create("play") {
+            dimension = "distribution"
+            buildConfigField("String", "DISTRIBUTION", "\"play\"")
+        }
+    }
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
             buildConfigField("String", "WALLET_NETWORK", "\"devnet\"")
             buildConfigField("boolean", "QA_SCREENSHOTS", if (providers.gradleProperty("qaScreenshots").orNull == "true") "true" else "false")
+        }
+        create("preview") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".preview"
+            versionNameSuffix = ""
+            isDebuggable = true
+            matchingFallbacks += "debug"
+            buildConfigField("String", "WALLET_NETWORK", "\"mainnet\"")
+            buildConfigField("boolean", "QA_SCREENSHOTS", "true")
         }
         release {
             buildConfigField("String", "WALLET_NETWORK", "\"mainnet\"")
