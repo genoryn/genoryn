@@ -31,7 +31,7 @@ def main():
                     raise ValueError(f"Missing Android translation: {lang}: {english}")
                 text[english] = value
         result = {"lang": lang, "text": text, "rust": rust}
-        (OUT / f"{lang}.json").write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+        (OUT / f"{lang}.json").write_bytes((json.dumps(result, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8"))
     print(f"Built {len(LANGS)} Android catalogs from existing translations.")
 
 if __name__ == "__main__":

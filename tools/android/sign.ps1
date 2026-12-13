@@ -67,20 +67,21 @@ $fingerprintFile = Assert-WorkspacePath (Join-Path $keyDirectory 'certificate.sh
 if ($LASTEXITCODE -ne 0) { throw 'Signing directory must be gitignored.' }
 $identity = [Security.Principal.WindowsIdentity]::GetCurrent().User
 $systemSid = [Security.Principal.SecurityIdentifier]::new('S-1-5-18')
-function Protect-PrivatePath([string]$Path, [bool]$Directory) {
-    $acl = if ($Directory) { [Security.AccessControl.DirectorySecurity]::new() } else { [Security.AccessControl.FileSecurity]::new() }
-    $acl.SetOwner($identity)
-    $acl.SetAccessRuleProtection($true, $false)
-    foreach ($sid in @($identity, $systemSid)) {
-        $inherit = if ($Directory) { [Security.AccessControl.InheritanceFlags]'ContainerInherit, ObjectInherit' } else { [Security.AccessControl.InheritanceFlags]::None }
-        $rule = [Security.AccessControl.FileSystemAccessRule]::new($sid, [Security.AccessControl.FileSystemRights]::FullControl,
-            $inherit, [Security.AccessControl.PropagationFlags]::None, [Security.AccessControl.AccessControlType]::Allow)
-        $acl.AddAccessRule($rule)
+function Assert-PrivatePath([string]$Path) {
+    # The permanent identity was created with a private DACL. Signing verifies it;
+    # it never rewrites ownership/SACLs or requires SeSecurityPrivilege.
+    $acl = Get-Acl -LiteralPath $Path
+    if (-not $acl.AreAccessRulesProtected -or $acl.GetOwner([Security.Principal.SecurityIdentifier]).Value -ne $identity.Value) { throw 'Android signing identity permissions or owner changed.' }
+    $ownerFullControl = $false
+    foreach ($rule in $acl.GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier])) {
+        if ($rule.AccessControlType -ne [Security.AccessControl.AccessControlType]::Allow) { continue }
+        if ($rule.IdentityReference.Value -notin @($identity.Value, $systemSid.Value)) { throw 'Android signing identity grants access outside this user and SYSTEM.' }
+        if ($rule.IdentityReference.Value -eq $identity.Value -and ($rule.FileSystemRights -band [Security.AccessControl.FileSystemRights]::FullControl) -eq [Security.AccessControl.FileSystemRights]::FullControl) { $ownerFullControl = $true }
     }
-    Set-Acl -LiteralPath $Path -AclObject $acl
+    if (-not $ownerFullControl) { throw 'Android signing identity owner access is incomplete.' }
 }
 if (-not (Test-Path -LiteralPath $keyDirectory -PathType Container)) { throw 'Permanent Android signing directory is missing. Recover it; never regenerate the identity.' }
-Protect-PrivatePath $keyDirectory $true
+Assert-PrivatePath $keyDirectory
 $lockPath = Assert-WorkspacePath (Join-Path $keyDirectory 'signing.lock')
 $lock = [IO.File]::Open($lockPath, [IO.FileMode]::OpenOrCreate, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None)
 $passwordVariable = 'GENORYN_ANDROID_SIGNING_PASSWORD_' + [guid]::NewGuid().ToString('N')
@@ -94,8 +95,8 @@ try {
     $hasPassword = Test-Path -LiteralPath $passwordFile -PathType Leaf
     $hasFingerprint = Test-Path -LiteralPath $fingerprintFile -PathType Leaf
     if (-not ($hasKey -and $hasPassword -and $hasFingerprint)) { throw 'The permanent Android signing identity is missing or incomplete. Recover it locally; never regenerate it.' }
-    Protect-PrivatePath $keystore $false
-    Protect-PrivatePath $passwordFile $false
+    Assert-PrivatePath $keystore
+    Assert-PrivatePath $passwordFile
     $securePassword = Get-Content -LiteralPath $passwordFile -Raw | ConvertTo-SecureString
     $bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($securePassword)
     $plainPassword = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr)
@@ -117,10 +118,10 @@ try {
     }
     if ($Artifact -eq 'PlayBundle') {
         $signedBundle = Join-Path $stage 'signed.aab'
-        $bundleSignOutput = & $jarsigner -J-Duser.language=en -keystore $keystore -storepass:env $passwordVariable -keypass:env $passwordVariable -signedjar $signedBundle -sigalg SHA256withRSA -digestalg SHA-256 $UnsignedBundle genoryn-android 2>&1
+        $bundleSignOutput = & $jarsigner '-J-Duser.language=en' -keystore $keystore -storepass:env $passwordVariable -keypass:env $passwordVariable -signedjar $signedBundle -sigalg SHA256withRSA -digestalg SHA-256 $UnsignedBundle genoryn-android 2>&1
         if ($LASTEXITCODE -ne 0) { throw 'Play bundle signing failed.' }
         [Environment]::SetEnvironmentVariable($passwordVariable, $null, 'Process')
-        $bundleVerification = @(& $jarsigner -J-Duser.language=en -verify -verbose -certs $signedBundle 2>&1)
+        $bundleVerification = @(& $jarsigner '-J-Duser.language=en' -verify -verbose -certs $signedBundle 2>&1)
         if ($LASTEXITCODE -ne 0 -or ($bundleVerification -join "`n") -notmatch 'jar verified\.') { throw 'Play bundle signature verification failed.' }
         Add-Type -AssemblyName System.Security.Cryptography.Pkcs
         $archive = [IO.Compression.ZipFile]::OpenRead($signedBundle)

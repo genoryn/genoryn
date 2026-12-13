@@ -136,14 +136,17 @@ def command_tar(command: list[str], output: Path) -> None:
         subprocess.run(command, stdout=stream, check=True)
 
 
-def package(platform: str, baseline: Path, verifier: Path, previous: str, version: str) -> Path:
+def package(platform: str, baseline: Path, verifier: Path, previous: str, version: str,
+            wallet: Path | None = None) -> Path:
     if version_tuple(version) <= version_tuple(previous):
         raise ValueError("New version must be newer than the authenticated baseline")
     workspace_version = tomllib.loads((ROOT / "Cargo.toml").read_text())["workspace"]["package"]["version"]
     if workspace_version != version:
         raise ValueError("Release version must equal the workspace version")
     suffix = ".exe" if platform == "windows" else ""
-    wallet = ROOT / "target/release" / ("krypton-wallet" + suffix)
+    wallet = wallet or ROOT / "target/release" / ("krypton-wallet" + suffix)
+    if wallet.name != "krypton-wallet" + suffix:
+        raise ValueError("Expected the platform's current release wallet binary")
     if not wallet.is_file() or wallet.stat().st_size == 0:
         raise ValueError("Build the current release wallet before packaging")
     archive_name = (f"genoryn-krypton-{previous}-windows-x64-portable.zip" if platform == "windows"
@@ -226,11 +229,12 @@ def main() -> None:
     parser.add_argument("--platform", choices=["windows", "linux"], required=True)
     parser.add_argument("--baseline-dir", type=Path, required=True)
     parser.add_argument("--verifier", type=Path, required=True)
+    parser.add_argument("--wallet", type=Path, help="Current wallet from an isolated Cargo target directory")
     parser.add_argument("--baseline-version", default="1.0.71")
     parser.add_argument("--version", required=True)
     args = parser.parse_args()
     package(args.platform, args.baseline_dir.resolve(), args.verifier.resolve(),
-            args.baseline_version, args.version)
+            args.baseline_version, args.version, args.wallet.resolve() if args.wallet else None)
 
 
 if __name__ == "__main__":

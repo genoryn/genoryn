@@ -35,6 +35,12 @@ review/signing. Pull requests always use the signed v1.0.71 baseline. It has onl
 permissions and never connects to a production server. Android release APK signing
 and the combined release's existing offline signing process are separate steps.
 
+Linux packaging honors `CARGO_TARGET_DIR`. CI uses `target/cargo-wallet-package`
+for Cargo and caches only that directory, with a separate cache prefix. Immutable
+`target/release-VERSION/linux` stages are never restored from or saved to the build
+cache. Repeated CI runs therefore start a fresh release stage without deleting or
+overwriting previously produced releases.
+
 ```sh
 python -m unittest discover -s tools/release -p 'test_*.py'
 ```

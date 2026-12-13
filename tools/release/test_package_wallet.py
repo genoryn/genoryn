@@ -1,5 +1,6 @@
 """Security boundaries for application-only packaging (no private keys needed)."""
 import importlib.util
+from contextlib import redirect_stdout
 import io
 from pathlib import Path
 import stat
@@ -16,6 +17,35 @@ spec.loader.exec_module(pack)
 
 
 class PackageSafetyTests(unittest.TestCase):
+    def test_isolated_build_uses_selected_wallet_and_preserves_existing_stage(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "Cargo.toml").write_text('[workspace.package]\nversion = "1.0.72"\n')
+            baseline = root / "previous"
+            baseline.mkdir()
+            name = "genoryn-krypton-1.0.71-windows-x64-portable.zip"
+            with zipfile.ZipFile(baseline / name, "x") as archive:
+                for engine in pack.ENGINES:
+                    archive.writestr(f"genoryn-krypton-1.0.71/{engine}.exe", engine.encode())
+                archive.writestr("genoryn-krypton-1.0.71/krypton-wallet.exe", b"old wallet")
+                archive.writestr("genoryn-krypton-1.0.71/README.txt", "Genoryn Krypton 1.0.71")
+            wallet = root / "target/cargo-wallet-package/release/krypton-wallet.exe"
+            wallet.parent.mkdir(parents=True)
+            wallet.write_bytes(b"selected current wallet")
+            default_wallet = root / "target/release/krypton-wallet.exe"
+            default_wallet.parent.mkdir(parents=True)
+            default_wallet.write_bytes(b"unrelated old build")
+            with patch.object(pack, "ROOT", root), patch.object(pack, "verified_assets", return_value={}), \
+                    redirect_stdout(io.StringIO()):
+                stage = pack.package("windows", baseline, Path("verifier"), "1.0.71", "1.0.72", wallet)
+                with zipfile.ZipFile(stage / "payload.zip") as archive:
+                    self.assertEqual(archive.read("krypton-wallet.exe"), wallet.read_bytes())
+                    self.assertEqual(archive.read("kryptond.exe"), b"kryptond")
+                first = pack.inventory(stage)
+                with self.assertRaises(FileExistsError):
+                    pack.package("windows", baseline, Path("verifier"), "1.0.71", "1.0.72", wallet)
+                self.assertEqual(pack.inventory(stage), first)
+
     def test_traversal_and_absolute_archive_paths_are_rejected(self):
         for name in ("../escape", "/tmp/escape", "C:/escape", "a/../../escape", "a\\..\\escape"):
             with self.subTest(name=name), self.assertRaises(ValueError):

@@ -14,6 +14,9 @@ jobs:
   linux:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    env:
+      # Keep immutable release stages outside the compiler cache.
+      CARGO_TARGET_DIR: target/cargo-wallet-package
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@master
@@ -21,7 +24,9 @@ jobs:
           toolchain: '1.98.0'
       - uses: Swatinem/rust-cache@v2
         with:
+          prefix-key: v1-wallet-package-cargo
           key: wallet-package-linux
+          workspaces: ". -> target/cargo-wallet-package"
       - name: Check packaging safety
         run: python3 -m unittest discover -s tools/release -p 'test_*.py'
       - name: Download the signed baseline (never execute its programs)
