@@ -1,0 +1,8 @@
+{
+ "07b75ef48e": "Hashrate describes how many hashes miners collectively try each second. Difficulty sets how much work a valid block takes on average. An individual block can arrive early or late.",
+ "2a4e9db94b": "Genoryn targets one block per minute. It adjusts difficulty after every block using a window of 90 blocks, giving recent intervals more weight. A short burst of fast blocks can happen even if miners keep working at the same speed.",
+ "a9cedfcf06": "A reading of 2 GH/s means roughly 2 billion hashes per second across the network. Compare figures in the same unit and over a similar period.",
+ "f14324f778": "A miner showing 20 MH/s is doing about 1 percent of the work at that network rate. Convert 2 GH/s to 2000 MH/s before dividing. This comparison describes a share of the work at that moment.",
+ "4092ccbd57": "Can the map count mining machines?",
+ "e88c4b6779": "No. Machines run at different speeds, and one node can serve many miners."
+}

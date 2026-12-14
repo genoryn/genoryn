@@ -127,6 +127,7 @@ class SecureCaptureActivity : CaptureActivity() {
                                     "send" -> SendScreen(vm, scanAddress)
                                     "receive" -> ReceiveScreen(vm, activity)
                                     "history" -> HistoryScreen(vm)
+                                    "verify-proof" -> VerifyProofScreen(vm)
                                     "security" -> SecurityScreen(vm)
                                     "settings" -> SettingsScreen(vm, activity)
                                     "reveal", "backup", "password", "autolock" -> SecurityForm(vm)
@@ -147,7 +148,7 @@ class SecureCaptureActivity : CaptureActivity() {
         title = { Text(vm.t("Genoryn Krypton Wallet")) }, text = { Text(vm.translations.error(vm.error)) },
         confirmButton = { TextButton(onClick = { vm.error = "" }) { Text(vm.t("OK")) } })
     vm.review?.let { PaymentDialog(vm, it) }
-    vm.transaction?.let { TransactionDialog(vm, it) }
+    vm.transaction?.let { item -> key(vm.privacyEpoch, item) { TransactionDialog(vm, item) } }
 }
 
 @Composable private fun TopBar(vm: WalletModel) {

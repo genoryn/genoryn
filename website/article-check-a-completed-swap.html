@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to check a completed swap</title>
+<meta name="description" content="Read the execution price in Trade history, then open Proof to follow the GNR claim and the Bitcoin transactions.">
+<!--SEO:art-swap-->
+<link rel="icon" href="/assets/genoryn-mark-dark.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<!--FX_HEAD-->
+<link rel="stylesheet" href="/assets/tokens.css">
+<link rel="stylesheet" href="/assets/fx.css">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body data-page="art-swap">
+<!--NAV-->
+<main id="top" class="wrap">
+  <div class="page-head">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span aria-hidden="true">/</span> <a href="/articles">Articles</a> <span aria-hidden="true">/</span> <span>How to check a completed swap</span></nav>
+    <span class="eyebrow">Article · <time datetime="2026-12-15">15 December 2026</time></span>
+    <h1 class="h2 glow">How to check a completed swap</h1>
+    <p class="lead">Read the execution price in Trade history, then open Proof to follow the GNR claim and the Bitcoin transactions.</p>
+  </div>
+
+  <article class="prose docs-body about-body art-body">
+    <section id="check">
+      <h2>What to check</h2>
+      <p>Check the funding and claim links. The page checks whether the revealed secret matches the hash lock. The BTC check mark means the board found the Bitcoin payment on chain. Wallets report the private GNR amount.</p>
+      <p>Follow the Bitcoin funding link first. Find the output locked for the swap, then check that the spending transaction uses that output. On the GNR side, follow the claim link to see the block that recorded it.</p>
+    </section>
+    <section id="example">
+      <h2>Example</h2>
+      <p>A swap of 100 GNR for 12000 satoshis executed at 120 satoshis per GNR. The calculation uses the recorded amounts before fees.</p>
+      <p>Divide the Bitcoin amount in satoshis by the GNR amount to repeat the calculation. If the two wallets reported different amounts, the trade stays visible but is excluded from the statistics.</p>
+    </section>
+    <section id="faq">
+      <h2>Frequently asked questions</h2>
+      <div class="faq">
+<!--FAQ:art-swap-->
+      </div>
+      <div class="row-btns"><a class="btn btn-primary" href="/trades">Trade history</a><a class="btn" href="/articles">Articles</a></div>
+    </section>
+  </article>
+</main>
+<!--FOOTER-->
+<script src="/assets/fx.js" data-base="/assets/" defer></script>
+<script src="/site.js" defer></script>
+</body>
+</html>

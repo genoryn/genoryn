@@ -251,6 +251,17 @@ function tradeDates(id, refresh){
     reset.disabled=!(from.value||to.value);
     refresh();
   }
+  for(const [suffix,offset] of [['Today',0],['Yesterday',1]]){
+    const quick=$(id+suffix);
+    quick.addEventListener('click',()=>{
+      const d=new Date();
+      d.setHours(12,0,0,0);
+      d.setDate(d.getDate()-offset);
+      const two=n=>String(n).padStart(2,'0');
+      from.value=to.value=d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate());
+      change();
+    });
+  }
   from.addEventListener('change',change); to.addEventListener('change',change);
   reset.addEventListener('click',()=>{ from.value=to.value=''; change(); from.focus(); });
   return read;

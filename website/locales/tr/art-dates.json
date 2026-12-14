@@ -1,0 +1,9 @@
+{
+ "_review": "machine",
+ "ca5913148b": "İki tarih de dahildir. Herkese açık tablo takasın bildirildiği zamanı yerel saat diliminizde gösterir. Masaüstü cüzdanında seçilen tarihlerdeki kendi işlemlerinizi dışa aktarabilirsiniz.",
+ "fa7a9fd63e": "Tek bir gün için iki alana da aynı tarihi girin. Aralık yerel saatle gece yarısında başlar ve sonraki gece yarısından hemen önce biter. Bu durum saatlerin değiştiği günlerde de geçerlidir.",
+ "8c014fda05": "Gece yarısından hemen sonra bildirilen bir işlem için Bugün’ü seçin. Başkası işlemi Dün altında görüyorsa saat dilimlerinizi karşılaştırın ve iki tarihi de kontrol edin.",
+ "5ca8c18b36": "Masaüstü cüzdanının CSV dosyası UTC saatini kullanır. New York’ta saat 23:30’da yapılan bir işlem dosyada ertesi günün tarihini taşıyabilir. Dışa aktarırken satır atlandığı sonucuna varmadan önce takas hash’ini karşılaştırın.",
+ "58eb53bfcd": "Bildiğim bir işlem neden görünmüyor?",
+ "cb47a0ddb0": "Tarih aralığını ve doğrulama filtresini kontrol edin. Tarihleri sıfırlayıp doğrulanmış takaslarla bildirilen tüm takasları karşılaştırın."
+}

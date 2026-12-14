@@ -69,7 +69,7 @@ export async function api(path, body, opts) {
     throw e;
   }
   const scoped = scopedRead
-    || post && /^\/api\/(reveal|wallets\/(reveal|export))(\?|$)/.test(path);
+    || post && /^\/api\/(proof|verify-proof|reveal|wallets\/(reveal|export))(\?|$)/.test(path);
   if (scoped && context && context.generation !== (walletReader() || {}).generation) throw walletChanged();
   return r.data;
 }

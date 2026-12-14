@@ -1,0 +1,9 @@
+{
+ "_review": "machine",
+ "ca5913148b": "Se incluyen ambas fechas. La tabla pública indica la hora en que se comunicó el intercambio, en tu zona horaria. La cartera de escritorio permite exportar tus operaciones de las fechas seleccionadas.",
+ "fa7a9fd63e": "Para consultar un único día, indica la misma fecha en ambos campos. El intervalo empieza a medianoche local y termina justo antes de la siguiente medianoche. Esto también funciona los días en que cambia la hora.",
+ "8c014fda05": "Para ver una operación comunicada justo después de medianoche, elige Hoy. Si otra persona la ve en Ayer, comparad las zonas horarias y comprobad las dos fechas.",
+ "5ca8c18b36": "El archivo CSV de la cartera de escritorio usa la hora UTC. Una operación a las 23:30 en Nueva York puede llevar la fecha del día siguiente en el archivo. Comprueba el hash del intercambio antes de concluir que falta una fila.",
+ "58eb53bfcd": "¿Por qué falta una operación que conozco?",
+ "cb47a0ddb0": "Revisa el intervalo y el filtro de verificación. Restablece las fechas y compara los intercambios verificados con todos los comunicados."
+}

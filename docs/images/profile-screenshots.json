@@ -1,37 +1,25 @@
 {
-  "date": "2026-12-14",
-  "source_commit": "59fc57272cfa70237af8e71d500a6679f696ceb9",
-  "source": "English website rendered locally in Chrome at 1440 × 980 using public data from a synced mainnet node. The figures reflect the time of capture. No wallet or sign-in was used.",
+  "date": "2026-12-15",
+  "version": "1.0.77",
+  "source": "English website rendered locally from website/dist in Chromium at 1440 × 980 with read-only public data from a synced mainnet node. The values are snapshots at capture time. No wallet or sign-in was used.",
   "files": [
     {
       "file": "docs/images/homepage-mainnet.png",
       "public_url": "https://genoryn.io/",
-      "mainnet_tip": 58315,
-      "sha256": "762772b6839d27ebf75cca2665aa077c5c334f40d1fce42e69aa0c62c7399d8a"
+      "mainnet_tip": 58810,
+      "sha256": "e73180ee5120000d3a3fce7f4b8ee803437997de8c1cbafaacd14def4d8eb865"
     },
     {
       "file": "docs/images/explorer-mainnet.png",
       "public_url": "https://genoryn.io/explorer",
-      "mainnet_tip": 58314,
-      "sha256": "c070e98a9d47a0cdaca90fd087ca0c9ae2650e98a67efaa76f26a59b4624757c"
+      "mainnet_tip": 58810,
+      "sha256": "aca1a92f0bb8db212ec00e4cbe1792be8bc073fb348d52d2494527d2bd34da26"
     },
     {
       "file": "docs/images/mainnet-block-58314.png",
       "public_url": "https://genoryn.io/explorer#/block/58314",
-      "mainnet_tip": 58315,
-      "sha256": "5756392e0407ed38c7d8d5a0d6065f6067601608b6da673031f829c44b58808f"
-    },
-    {
-      "file": "docs/images/mainnet-latest-blocks.png",
-      "public_url": "https://genoryn.io/explorer",
-      "mainnet_tip": 58315,
-      "sha256": "d33d2dededb526f8051911be658b926d38ced7a850cdb5aec9a29bf3ebd2a000"
+      "mainnet_tip": 58810,
+      "sha256": "6df629fa6d54c74e69ac70fcb6cecab29065621334edde98f06085c2503e5ece"
     }
-  ],
-  "existing_previews": [
-    "docs/images/screenshots-v1.0.73.json",
-    "docs/images/screenshots-v1.0.72.json",
-    "apps/krypton-android/play/graphics/manifest.json"
-  ],
-  "extension_popup": "website/assets/shots/extension-popup-v1.0.72.png"
+  ]
 }

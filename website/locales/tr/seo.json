@@ -27,10 +27,12 @@
  "409c32eb0e": "Kripto para cüzdanı",
  "51c61f2b23": "Tarayıcıda hafif cüzdan",
  "e96d3dfd9a": "Ödeme kanıtları",
+ "e4033db245": "Birden fazla cüzdan",
  "b7d045c904": "Gelecekteki bir sürümde. Ağ, her düğüm ve cüzdan önce güncellenebilsin diye onları o güncellemeyle birlikte duyurulan bir blok yüksekliğinde etkinleştirir.",
  "6377a06e81": "Evet, tıpkı GNR gibi: token, miktar, gönderici ve alıcı bir sıfır bilgi kanıtıyla gizlenecek. Yalnızca tokenlerin oluşturulması ve yok edilmesi herkese açık olacak.",
  "377ed0c796": "Hayır. Hiçbir ihraççı token alamayacak, bakiyeleri göremeyecek veya tek bir sahibin varlıklarını donduramayacak; bir ihraççının yapabileceği her şey token var olmadan önce beyan edilecek.",
  "c914a0c430": "Hayır. Cüzdanınızı güncel tutun; Tokenler sekmesi, tokenler etkinleştirildiğinde kendiliğinden açılır.",
+ "dd61ca0558": "Genoryn Krypton 1.0.77 · Ödeme kanıtları ve emir defteri toplamları",
  "b00a03abb6": "Genoryn Krypton 1.0.76 · Talks, ödeme bildirimleri ve işlem geçmişi",
  "5f74b07e7c": "Genoryn Krypton 1.0.75: Android uygulama simgesi, kesin ücretler ve Hive OS kurulum bağlantıları",
  "5bd6b9bae8": "Genoryn Krypton 1.0.73: Android’de biyometrik ödeme onayı ve daha anlaşılır hafif cüzdan eşitlemesi",
@@ -49,7 +51,6 @@
  "698db439ad": "Genoryn Krypton 1.0.60: Farklı dallardaki düğümler, aynı yükseklikte olsalar bile hemen uzlaşır",
  "6362acb5d4": "Genoryn Krypton 1.0.59: Birden fazla ekranda cüzdan ve görüntüyü dondurmadan duran bir madenci",
  "d7b709b04d": "Genoryn Krypton 1.0.58: Takip edebileceğiniz ödemeler, kontrol edilen adresler ve iki zincirde de kanıtlayabileceğiniz takaslar",
- "980f47eb5d": "Genoryn Krypton 1.0.57: Cüzdanınızın ödediği takas sizden asla ödeme istemez, para üstü para üstü olarak gösterilir ve bir Yenile düğmesi",
  "6d3134bd7c": "Post-kuantum kriptografi ve bugünün kriptografisi",
  "93e3dc4fac": "Borsa olmadan GNR nasıl alınır"
 }

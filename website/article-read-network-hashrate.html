@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading network hashrate and difficulty</title>
+<meta name="description" content="The home page shows estimated network work per second and the difficulty of finding the next block. These figures measure different things.">
+<!--SEO:art-map-->
+<link rel="icon" href="/assets/genoryn-mark-dark.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<!--FX_HEAD-->
+<link rel="stylesheet" href="/assets/tokens.css">
+<link rel="stylesheet" href="/assets/fx.css">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body data-page="art-map">
+<!--NAV-->
+<main id="top" class="wrap">
+  <div class="page-head">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span aria-hidden="true">/</span> <a href="/articles">Articles</a> <span aria-hidden="true">/</span> <span>Reading network hashrate and difficulty</span></nav>
+    <span class="eyebrow">Article · <time datetime="2026-12-15">15 December 2026</time></span>
+    <h1 class="h2 glow">Reading network hashrate and difficulty</h1>
+    <p class="lead">The home page shows estimated network work per second and the difficulty of finding the next block. These figures measure different things.</p>
+  </div>
+
+  <article class="prose docs-body about-body art-body">
+    <section id="check">
+      <h2>What to check</h2>
+      <p>Hashrate describes how many hashes miners collectively try each second. Difficulty sets how much work a valid block takes on average. An individual block can arrive early or late.</p>
+      <p>Genoryn targets one block per minute. It adjusts difficulty after every block using a window of 90 blocks, giving recent intervals more weight. A short burst of fast blocks can happen even if miners keep working at the same speed.</p>
+    </section>
+    <section id="example">
+      <h2>Example</h2>
+      <p>A reading of 2 GH/s means roughly 2 billion hashes per second across the network. Compare figures in the same unit and over a similar period.</p>
+      <p>A miner showing 20 MH/s is doing about 1 percent of the work at that network rate. Convert 2 GH/s to 2000 MH/s before dividing. This comparison describes a share of the work at that moment.</p>
+    </section>
+    <section id="faq">
+      <h2>Frequently asked questions</h2>
+      <div class="faq">
+<!--FAQ:art-map-->
+      </div>
+      <div class="row-btns"><a class="btn btn-primary" href="/network-map">Network map</a><a class="btn" href="/articles">Articles</a></div>
+    </section>
+  </article>
+</main>
+<!--FOOTER-->
+<script src="/assets/fx.js" data-base="/assets/" defer></script>
+<script src="/site.js" defer></script>
+</body>
+</html>

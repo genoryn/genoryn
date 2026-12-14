@@ -1,6 +1,98 @@
 {
  "releases": [
   {
+   "version": "1.0.77",
+   "date": "2026-12-15",
+   "title": "Payment proofs and order book totals",
+   "tags": [
+    "Wallet",
+    "Exchange",
+    "Website"
+   ],
+   "items": [
+    {
+     "tag": "Added",
+     "text": "Open an eligible sent payment in History to get its proof on desktop, Android or the extension."
+    },
+    {
+     "tag": "Added",
+     "text": "Review a whole side of the order book on desktop. Check BTC totals and estimated fees. Swaps start separately and some may not start."
+    },
+    {
+     "tag": "Added",
+     "text": "Choose Today or Yesterday in trade history on the website and desktop."
+    },
+    {
+     "tag": "Changed",
+     "text": "Community opens Talks in your browser. Release notes stay in the wallet under Updates. Right-click a message on the site to react."
+    },
+    {
+     "tag": "Fixed",
+     "text": "The desktop balance fits before the first frame appears."
+    }
+   ]
+  },
+  {
+   "version": "1.0.76",
+   "date": "2026-12-15",
+   "title": "Talks, payment alerts and trade history",
+   "tags": [
+    "Wallet",
+    "Exchange",
+    "Website"
+   ],
+   "items": [
+    {
+     "tag": "Added",
+     "text": "The site and desktop wallet show completed swaps with proof in Talks. React to a message with a thumbs up or down."
+    },
+    {
+     "tag": "Added",
+     "text": "Filter trades by date on the site and desktop. The wallet exports the selected dates."
+    },
+    {
+     "tag": "Changed",
+     "text": "Android shows saved balances while checking the network. Enable payment alerts in Settings. Payment sounds have been updated across wallets."
+    },
+    {
+     "tag": "Changed",
+     "text": "Use the desktop wallet to trade. The extension keeps recovery tools for previous swaps and vaults."
+    }
+   ]
+  },
+  {
+   "version": "1.0.75",
+   "date": "2026-12-14",
+   "title": "Android launcher icon, precise fees and Hive OS installation links",
+   "tags": [
+    "Wallet",
+    "Mining",
+    "Website"
+   ],
+   "items": [
+    {
+     "tag": "Fixed",
+     "text": "The Android launcher icon leaves more space around the G in standard and themed icons."
+    },
+    {
+     "tag": "Changed",
+     "text": "Android shows network fees to eight decimal places. Payment reviews and transaction details also show whole krypton. Sent totals already include the fee."
+    },
+    {
+     "tag": "Added",
+     "text": "Android has optional sounds for opening and leaving the app, locking, unlocking and sending a payment. Preview or mute them in Settings. Existing mute choices are kept."
+    },
+    {
+     "tag": "Fixed",
+     "text": "The mining guides now link directly to the signed Hive OS package 1.0.71. Working Flight Sheets need no change for this wallet update."
+    },
+    {
+     "tag": "Changed",
+     "text": "This release preserves the 1.0.71 node, miner and command-line wallet binaries. Consensus and transaction rules are unchanged."
+    }
+   ]
+  },
+  {
    "version": "1.0.73",
    "date": "2026-12-14",
    "title": "Biometric payment confirmation and clearer light wallet sync on Android",
@@ -1182,116 +1274,6 @@
     {
      "tag": "Documentation",
      "text": "Guides for miners: how native rewards work and are calculated, mining compared with pools, security and a FAQ. A contributing guide for translations and mining integrations, a security policy with response times, and a roadmap."
-    }
-   ]
-  },
-  {
-   "version": "1.0.46",
-   "date": "2026-11-20",
-   "title": "Quick Swap: buy or sell any amount of GNR in one click",
-   "tags": [
-    "Swap",
-    "Wallet",
-    "Site"
-   ],
-   "items": [
-    {
-     "tag": "",
-     "text": "Quick Swap, at the top of the Swap tab: say how much you want to buy or sell, in dollars, bitcoin or GNR, and press one button. The wallet finds the best prices on the board and swaps exactly that amount across up to three offers whose makers are online, each part its own atomic swap. The seller's GNR is still locked on chain before any bitcoin moves."
-    },
-    {
-     "tag": "",
-     "text": "A part that cannot start (someone else took that offer a moment earlier, or its maker went offline) is replaced by another offer, never at a worse price than the one you accepted."
-    },
-    {
-     "tag": "",
-     "text": "Your Bitcoin balance for Quick Swap: an address of the wallet's own, from your 24 words. Buying pays from it at once, selling is paid into it, and you can send bitcoin out of it at any time."
-    },
-    {
-     "tag": "",
-     "text": "Quick Swap offers: tick Quick Swap when you publish, and anyone can buy (or sell you) any part of the offer, from its smallest part up to all of it, at your price. It is listed as up to three lots so several people can swap at once, and after a part the rest goes back on the board by itself."
-    },
-    {
-     "tag": "",
-     "text": "The board adds up what a buyer's deposit is promised to across all sellers, so bitcoin for one swap cannot have the GNR of many sellers locked at once."
-    },
-    {
-     "tag": "",
-     "text": "Buying at the market price is clearer: you set only the bitcoin you spend, and the wallet shows the GNR you get now and the least you get at your limit."
-    },
-    {
-     "tag": "",
-     "text": "genoryn.io/market shows Quick Swap live: what can be bought and sold right now, how many parts are swapping, and what an amount would get."
-    },
-    {
-     "tag": "",
-     "text": "No change to the rules of the chain: nodes and wallets on older versions keep working with this one, and see Quick Swap offers as ordinary offers."
-    }
-   ]
-  },
-  {
-   "version": "1.0.45",
-   "date": "2026-11-19",
-   "title": "Old 24-word recovery phrases restore as people wrote them down",
-   "tags": [
-    "Wallet"
-   ],
-   "items": [
-    {
-     "tag": "",
-     "text": "A recovery phrase written down with the positions the wallets show next to each word (1. abandon, 2. ability …) restores as it is, one word per line or on one line, with or without commas. Before, the positions made the wallet expect a numbered Krypton phrase and refuse it."
-    },
-    {
-     "tag": "",
-     "text": "A phrase of 24 words without numbers, as Genoryn Mainnet 1.0 and other wallets made them, restores as before, and the wallet now says what that means: it finds what those words received on Genoryn Krypton. Mainnet 1.0 was a separate chain and its coins are not on Krypton."
-    },
-    {
-     "tag": "",
-     "text": "When a phrase mixes words with and without numbers, the wallet explains the two kinds of phrase instead of only asking for a number."
-    },
-    {
-     "tag": "",
-     "text": "No change to the rules of the chain or to swaps."
-    }
-   ]
-  },
-  {
-   "version": "1.0.44",
-   "date": "2026-11-19",
-   "title": "A console in the wallet, offers that follow the market, a market price that rests on bitcoin really paid",
-   "tags": [
-    "Wallet",
-    "Swap",
-    "Site"
-   ],
-   "items": [
-    {
-     "tag": "",
-     "text": "The wallet has a Console: type a command and read the answer, as in Bitcoin's wallet. It completes commands as you type, keeps earlier lines, and `help` lists everything: blocks, transactions, peers, addresses, the supply, your balance. It only reads: no command can send GNR or show a recovery phrase or a key."
-    },
-    {
-     "tag": "",
-     "text": "History links straight to the explorer: View opens a payment's transaction on genoryn.io, Block the block that holds it. The explorer never shows an amount or who paid whom."
-    },
-    {
-     "tag": "",
-     "text": "An offer can follow the market price. A sell offer keeps its GNR and a buy offer its bitcoin; what is asked for it moves with the market, at most every ten minutes and by at most 5 % at a time. It never passes the limit you set: a sell offer never asks less, a buy offer never pays more."
-    },
-    {
-     "tag": "",
-     "text": "The market price now rests on bitcoin found on the Bitcoin chain. A swap's report names its bitcoin contract and is signed by one of the swap's two wallets; the board looks the payment up. With three such swaps the price is their volume-weighted median, and no single swap weighs more than a fifth. Reports nobody proved weigh nothing then."
-    },
-    {
-     "tag": "",
-     "text": "genoryn.io has a guide to running a full node on Linux, Windows and macOS, pages on validation, privacy, requirements, the user interface and network support, and pages for getting help, reporting bugs and contributing."
-    },
-    {
-     "tag": "",
-     "text": "The Linux service script works from the release packages (its line endings broke it before), finds the programs the package installed, and no longer switches a firewall on that was off."
-    },
-    {
-     "tag": "",
-     "text": "No change to the rules of the chain: nodes and wallets on older versions keep working with this one."
     }
    ]
   }

@@ -41,7 +41,7 @@
  "63d21ed888": "Ensuite",
  "1aad8d4e04": "Ce que devient votre rapport",
  "9f35d58baa": "Les rapports sont lus publiquement, par les personnes qui maintiennent le code et par toute autre personne intéressée. Un rapport reproductible aboutit à une correction ; un rapport qui ne l'est pas suscite des questions. Répondez-y si vous le pouvez : la personne qui les pose n'a pas votre ordinateur.",
- "9da48b0b7c": "Lorsqu'une correction est publiée, la version qui la contient figure dans les <0>Actualités</0> et le ticket est fermé avec une note. Les corrections des règles du réseau lui-même prennent plus de temps : elles nécessitent une spécification, des tests et une hauteur de bloc annoncée à l'avance, jamais un basculement du jour au lendemain.",
+ "c6826fce72": "Lorsqu'une correction est publiée, la version qui la contient figure dans les <0>Mises à jour</0> et le ticket est fermé avec une note. Les corrections des règles du réseau lui-même prennent plus de temps : elles nécessitent une spécification, des tests et une hauteur de bloc annoncée à l'avance, jamais un basculement du jour au lendemain.",
  "100ae382ae": "Personne n'est payé pour répondre, et personne ne doit de réponse à une date donnée. Les rapports clairs obtiennent des réponses plus rapides.",
  "10153f84a1": "Vulnérabilités",
  "294c9d204e": "Signalez les problèmes de sécurité en privé",

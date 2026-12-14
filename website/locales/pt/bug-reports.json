@@ -41,7 +41,7 @@
  "63d21ed888": "Depois",
  "1aad8d4e04": "O que acontece com o seu relatório",
  "9f35d58baa": "Os relatórios são lidos em público, por quem mantém o código e por qualquer outra pessoa que se importe. Um relatório que pode ser reproduzido é corrigido; um que não pode recebe perguntas. Responda-as se puder: quem pergunta não tem o seu computador.",
- "9da48b0b7c": "Quando uma correção é lançada, a versão que a traz é listada em <0>Novidades</0> e a issue é fechada com uma nota. Correções nas regras da própria rede levam mais tempo: precisam de uma especificação, de testes e de uma altura de bloco anunciada com antecedência, nunca de uma troca da noite para o dia.",
+ "c6826fce72": "Quando uma correção é lançada, a versão que a traz é listada em <0>Atualizações</0> e a issue é fechada com uma nota. Correções nas regras da própria rede levam mais tempo: precisam de uma especificação, de testes e de uma altura de bloco anunciada com antecedência, nunca de uma troca da noite para o dia.",
  "100ae382ae": "Ninguém é pago para responder, e ninguém deve uma resposta até uma data certa. Relatórios claros recebem respostas mais rápidas.",
  "10153f84a1": "Vulnerabilidades",
  "294c9d204e": "Relate problemas de segurança em particular",

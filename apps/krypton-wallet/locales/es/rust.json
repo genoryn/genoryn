@@ -247,7 +247,6 @@
  "aeb390fa5c": "no hay ningún nodo configurado para el modo ligero",
  "c19df9e452": "usa socks5h://host:port (por ejemplo, un Tor en otro equipo), o déjalo vacío y usa un modo privado del Centro de privacidad",
  "59b39d39e5": "La billetera aún se está sincronizando. Los intercambios empiezan cuando se ponga al día con la red.",
- "aece337827": "default-src 'none'; style-src 'unsafe-inline'; sandbox; frame-ancestors 'none'",
  "1726f64968": "no_tor",
  "21bf907ea1": "no se puede escribir el archivo",
  "3747ec140a": "etiqueta de versión",
@@ -714,5 +713,14 @@
  "f751668d12": "no existe esa bóveda quitada",
  "fec85e0a8c": "desde la billetera de bóveda",
  "e327599445": "usa seis o más palabras distintas de la lista de palabras, como la sugerencia",
- "7ea5d75012": "se necesita la dirección completa del destinatario: esta billetera se restauró desde sus 24 palabras, que solo guardan una huella de ella. Da la dirección debajo de la bóveda"
+ "7ea5d75012": "se necesita la dirección completa del destinatario: esta billetera se restauró desde sus 24 palabras, que solo guardan una huella de ella. Da la dirección debajo de la bóveda",
+ "d8fde26642": "Mercado no disponible o volátil",
+ "28aa49daa5": "Se cambió de billetera",
+ "870a66ebe0": "Total de ofertas no válido",
+ "5d3c98ad89": "El plazo de confirmación ha vencido",
+ "c42240e001": "La orden ya está en curso",
+ "ffa124e402": "Las ofertas han cambiado",
+ "2eadee2c58": "Las comisiones o el saldo disponible han cambiado",
+ "22966e084b": "Billetera bloqueada",
+ "c8e1f054bf": "Oferta no disponible"
 }

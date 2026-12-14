@@ -43,12 +43,12 @@
   <tr>
     <td width="50%" valign="top">
       <a href="#the-desktop-wallet-tab-by-tab"><b>Desktop wallet · Windows &amp; Linux</b></a><br>
-      <a href="docs/images/wallet-v1.0.73.png"><img src="docs/images/wallet-v1.0.73.png" width="100%" alt="Genoryn desktop wallet with account selector, payment controls and network map"></a><br>
+      <a href="docs/images/wallet-v1.0.77.png"><img src="docs/images/wallet-v1.0.77.png" width="100%" alt="Genoryn desktop wallet with account selector, payment controls and network map"></a><br>
       <sub>Manage multiple wallets, receive by QR code and review transactions. The desktop app also includes mining, Bitcoin swaps and full node controls.</sub>
     </td>
     <td width="50%" valign="top">
       <a href="https://genoryn.io/download#extension"><b>Browser wallet · Chrome, Brave &amp; Edge</b></a><br>
-      <a href="docs/images/extension-v1.0.76.png"><img src="docs/images/extension-v1.0.76.png" width="100%" alt="Browser extension in a full tab with Send, Receive and transaction history"></a><br>
+      <a href="docs/images/extension-v1.0.77.png"><img src="docs/images/extension-v1.0.77.png" width="100%" alt="Browser extension in a full tab with Send, Receive and transaction history"></a><br>
       <sub>Send and receive GNR, check history and manage contacts. Use the desktop wallet for the market. The browser keeps your keys locally.</sub>
     </td>
   </tr>
@@ -60,16 +60,38 @@
     </td>
     <td width="50%" valign="top">
       <a href="https://genoryn.io/explorer"><b>Blockchain explorer</b></a><br>
-      <a href="docs/images/explorer-mainnet.png"><img src="docs/images/explorer-mainnet.png" width="100%" alt="Mainnet explorer at height 58,314 with the 24-hour hashrate chart and issued supply"></a><br>
+      <a href="docs/images/explorer-mainnet.png"><img src="docs/images/explorer-mainnet.png" width="100%" alt="Mainnet explorer with the 24-hour hashrate chart and issued supply"></a><br>
       <sub>Look up a block or transaction, track difficulty and check the issued supply.</sub>
     </td>
   </tr>
 </table>
 
+## New in 1.0.77
+
+**History → Proof** opens a sent payment's proof when the wallet still has the required data. Send it privately to the recipient. [See how to check a proof](https://genoryn.io/articles/share-a-payment-proof) · [Android example from a test network](docs/images/android-payment-proof-v1.0.77.png).
+
+| [Desktop payment proof](docs/images/payment-proof-v1.0.77.png) | [Extension payment proof](website/assets/shots/extension-proof-v1.0.77.png) |
+| --- | --- |
+| ![Payment details in a demonstration wallet](docs/images/payment-proof-v1.0.77.png) | ![Payment proof in a browser tab with sample data](website/assets/shots/extension-proof-v1.0.77.png) |
+
+**Buy all** and **Sell all** let you review eligible offers across pages in the desktop wallet. The review shows the active wallet, gross amounts, estimated fees and the expected receipt. Check all of them before confirming. Offers outside price and availability checks are excluded. The website shows indicative totals before fees.
+
+| Buy GNR with BTC | Sell GNR for BTC |
+| --- | --- |
+| ![Buy all review with sample prices](docs/images/buy-all-v1.0.77.png) | ![Sell all review with sample prices](docs/images/sell-all-v1.0.77.png) |
+
+Each swap starts separately. A changed offer or an interrupted request can leave part of the selection in progress. Check **Your swaps** before submitting again. [Trade history](docs/images/trades-v1.0.77.png) includes **Today** and **Yesterday** in local time.
+
+### Website guides
+
+| [Mining setup](https://genoryn.io/mining) | [Wallet and network guides](https://genoryn.io/articles) | [Release review](https://genoryn.io/audits#latest) |
+| --- | --- | --- |
+| ![Mining routes and setup options](docs/images/site-mining-v1.0.77.png) | ![Guides for wallet users](docs/images/site-articles-v1.0.77.png) | ![Internal release review](docs/images/site-audits-v1.0.77.png) |
+
 ## Wallets on the go
 
 The **Android wallet** runs on 64-bit devices with Android 9 or later. Switch between wallets, scan a QR code,
-send GNR and check [payment history](apps/krypton-android/play/graphics/en/phone-2-history.png).
+send GNR and check [payment history](website/assets/shots/android-history-v1.0.77.png).
 You can unlock with biometrics and confirm a payment with a fresh biometric check.
 The app verifies compact chain data locally without storing the full blockchain.
 
@@ -79,10 +101,10 @@ from the signed release, extract it and load the folder in Chrome, Brave or Edge
 
 <table>
   <tr>
-    <td width="25%" align="center" valign="top"><sub><b>Browser popup</b></sub><br><a href="website/assets/shots/extension-popup-v1.0.76.png"><img src="website/assets/shots/extension-popup-v1.0.76.png" width="100%" alt="Browser wallet popup with shortcuts to send, receive and review history"></a></td>
-    <td width="25%" align="center" valign="top"><sub><b>Android · Unlock</b></sub><br><a href="docs/images/android-unlock-v1.0.73.png"><img src="docs/images/android-unlock-v1.0.73.png" width="100%" alt="Android unlock screen before password entry"></a></td>
-    <td width="25%" align="center" valign="top"><sub><b>Android · Dark</b></sub><br><a href="apps/krypton-android/play/graphics/en/phone-1-home.png"><img src="apps/krypton-android/play/graphics/en/phone-1-home.png" width="100%" alt="Android wallet home and recent payments in dark mode"></a></td>
-    <td width="25%" align="center" valign="top"><sub><b>Android · Light</b></sub><br><a href="apps/krypton-android/play/graphics/en/phone-3-home-light.png"><img src="apps/krypton-android/play/graphics/en/phone-3-home-light.png" width="100%" alt="Android wallet home in light mode"></a></td>
+    <td width="25%" align="center" valign="top"><sub><b>Browser popup</b></sub><br><a href="website/assets/shots/extension-popup-v1.0.77.png"><img src="website/assets/shots/extension-popup-v1.0.77.png" width="100%" alt="Browser wallet popup with shortcuts to send, receive and review history"></a></td>
+    <td width="25%" align="center" valign="top"><sub><b>Android · Unlock</b></sub><br><a href="docs/images/android-unlock-v1.0.77.png"><img src="docs/images/android-unlock-v1.0.77.png" width="100%" alt="Android unlock screen before password entry"></a></td>
+    <td width="25%" align="center" valign="top"><sub><b>Android · Dark</b></sub><br><a href="website/assets/shots/android-home-v1.0.77.png"><img src="website/assets/shots/android-home-v1.0.77.png" width="100%" alt="Android wallet home and recent payments in dark mode"></a></td>
+    <td width="25%" align="center" valign="top"><sub><b>Android · Light</b></sub><br><a href="docs/images/android-home-light-v1.0.77.png"><img src="docs/images/android-home-light-v1.0.77.png" width="100%" alt="Android wallet home in light mode"></a></td>
   </tr>
 </table>
 
@@ -107,7 +129,7 @@ and transactions through the [node API](#api-sdks-and-integration).
     </td>
     <td width="50%" valign="top">
       <a href="#mining"><b>Mining · CPU and GPU</b></a><br>
-      <a href="docs/images/mining-v1.0.73.png"><img src="docs/images/mining-v1.0.73.png" width="100%" alt="Desktop mining controls and hardware selection with the miner stopped"></a><br>
+      <a href="docs/images/mining-v1.0.77.png"><img src="docs/images/mining-v1.0.77.png" width="100%" alt="Desktop mining controls and hardware selection with the miner stopped"></a><br>
       <sub>Choose a device and monitor its work. The protocol distributes rewards in proportion to accepted mining shares.</sub>
     </td>
   </tr>
@@ -125,42 +147,42 @@ every **2,100,000 blocks**. The supply limit is **21,000,000 GNR**. One GNR cont
   <tr>
     <td width="50%" valign="top">
       <a href="#atomic-swaps-with-bitcoin"><b>Swap bitcoin and GNR</b></a><br>
-      <a href="docs/images/swap-v1.0.73.png"><img src="docs/images/swap-v1.0.73.png" width="100%" alt="Desktop Quick Swap with an empty wallet and no active offers"></a><br>
+      <a href="docs/images/swap-v1.0.77.png"><img src="docs/images/swap-v1.0.77.png" width="100%" alt="Desktop Quick Swap with a demonstration wallet"></a><br>
       <sub>Review terms, track confirmations on both chains and follow a swap through completion or refund.</sub>
     </td>
     <td width="50%" valign="top">
       <a href="#the-offer-board"><b>Exchange and offers</b></a><br>
-      <a href="docs/images/market-v1.0.73.png"><img src="docs/images/market-v1.0.73.png" width="100%" alt="Desktop exchange with an empty order book"></a><br>
+      <a href="docs/images/market-v1.0.77.png"><img src="docs/images/market-v1.0.77.png" width="100%" alt="Desktop exchange with sample offers"></a><br>
       <sub>Compare buy and sell offers. The price history uses completed swaps, so an unfilled offer does not move the chart.</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
       <a href="#privacy-model"><b>Privacy Center</b></a><br>
-      <a href="docs/images/privacy-v1.0.73.png"><img src="docs/images/privacy-v1.0.73.png" width="100%" alt="Privacy Center showing the desktop wallet’s network privacy settings"></a><br>
+      <a href="docs/images/privacy-v1.0.77.png"><img src="docs/images/privacy-v1.0.77.png" width="100%" alt="Privacy Center showing the desktop wallet’s network privacy settings"></a><br>
       <sub>Review connection settings and configure Tor. Network privacy is separate from the protection built into each payment.</sub>
     </td>
     <td width="50%" valign="top">
       <a href="#updates"><b>Wallet news</b></a><br>
-      <a href="docs/images/news-v1.0.73.png"><img src="docs/images/news-v1.0.73.png" width="100%" alt="Release history in the desktop wallet"></a><br>
+      <a href="docs/images/updates-v1.0.77.png"><img src="docs/images/updates-v1.0.77.png" width="100%" alt="Release history in the desktop wallet"></a><br>
       <sub>Read what changed in a release and check for a signed update from inside the wallet.</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
       <a href="https://genoryn.io/download"><b>Downloads and verification</b></a><br>
-      <a href="docs/images/site-v1.0.73.png"><img src="docs/images/site-v1.0.73.png" width="100%" alt="Genoryn download page showing desktop installers and source options"></a><br>
+      <a href="docs/images/site-v1.0.77.png"><img src="docs/images/site-v1.0.77.png" width="100%" alt="Genoryn download page showing desktop installers and source options"></a><br>
       <sub>Choose an installer, portable package, APK or extension. Check its checksum against the signed release manifest.</sub>
     </td>
     <td width="50%" valign="top">
       <a href="https://genoryn.io/talks"><b>Genoryn Talks</b></a><br>
-      <a href="docs/images/talks-v1.0.76.png"><img src="docs/images/talks-v1.0.76.png" width="100%" alt="Genoryn Talks chat preview with example data, reactions and a countdown"></a><br>
+      <a href="docs/images/talks-v1.0.77.png"><img src="docs/images/talks-v1.0.77.png" width="100%" alt="Genoryn Talks chat preview with example data, reactions and a countdown"></a><br>
       <sub>Ask for help in live chat or start a forum discussion about running a node, mining or building an integration.</sub>
     </td>
   </tr>
 </table>
 
-<sub>The homepage and explorer show mainnet data captured on 14 December 2026. Open the <a href="https://genoryn.io/explorer">live explorer</a> for current values. Wallet and forum previews use empty accounts or isolated test data. <a href="docs/images/profile-screenshots.json">Image sources</a> · <a href="docs/images/screenshots-v1.0.73.json">Release previews</a></sub>
+<sub>The homepage and explorer show mainnet data captured on 15 December 2026. Open the <a href="https://genoryn.io/explorer">live explorer</a> for current values. Wallet and forum previews use disposable accounts or illustrative data. <a href="docs/images/profile-screenshots.json">Image sources</a> · <a href="docs/images/screenshots-v1.0.77.json">Release previews</a></sub>
 
 ## Start mining in three steps
 
@@ -347,10 +369,11 @@ in its own window. Keys, scanning and proving never leave your computer.
 | **Network** | Charts of hashrate, supply, difficulty, issuance, block time, shares and transactions per block (1 hour to all time), block finders and peers |
 | **Your node** | Run a full node on this computer with one switch, let other nodes connect to it (on by default), and watch it on a map of its own: its state, its sync, the nodes it is connected to. The nodes this wallet reads from and the proxy |
 | **Network map** | The network live in 3D: the latest block, the miners of the last hour, the addresses it paid and the nodes, about a minute late, with a console of what happens. This wallet and your mining address are bright green. Small on the Wallet page and on the Mining page with the most active miners |
-| **Talks** | The live #General chat of Genoryn Talks, to read without an account. To write, the wallet is linked with a code you confirm on genoryn.io; the link can only write in the chat and has nothing to do with the wallet or its coins |
+| **Community** | Open [Genoryn Talks](https://genoryn.io/talks/chat) in the default browser |
+| **Updates** | Read release notes through the installed version, even offline |
 | **Console** | A terminal for the chain and the wallet, as in Bitcoin's wallet: completion as you type, the most used commands one click away, and the node it asks named at the top. The chain (`getblockchaininfo`, `getblock`, `gettransaction`, `getpeerinfo`, `validateaddress`, ...) and the open wallet (`getbalance`, `getaddress`, `listtransactions`). It only reads: no command can send, reveal a phrase or key, or change a setting |
 | **Security** | Change a wallet's password, lock wallets, and **delete a wallet** from this computer (with its password; refused while a swap or an offer of it is open; keep a copy or erase it for good) |
-| **About** | Version, update check, automatic updates, what the wallet does, Genoryn Talks (the forum and live chat), and the security audits |
+| **About** | Version, update check, automatic updates, what the wallet does and security audits |
 
 **Search (Ctrl+K)** opens a panel that goes to any tab by a few letters of its name, and locks the
 wallet, switches the theme or opens the explorer. It only moves around: it never sends, swaps or
@@ -1079,6 +1102,8 @@ independent nodes, compatible implementations and a migration plan if a primitiv
 
 ## Security and audits
 
+* **15 December 2026, 1.0.77 internal release review** ([report](docs/audit/2026-12-15-release-review-1.0.77.md), [summary](https://genoryn.io/audits#latest)). The report covers payment proofs, batch order reviews, trade dates, wallet UI, Talks, build checks and the scope of the unchanged protocol.
+
 * **1 December 2026, 1.0.63 audit** ([full report](docs/audit/2026-12-01-system-audit-1.0.63.md),
   [summary on genoryn.io](https://genoryn.io/audits)): three reviewers covered everything 1.0.63
   adds: the network map and offer codes in the node, Genoryn Talks with signing a wallet in to
@@ -1225,17 +1250,12 @@ Yes, in a future release: quantum tokens are designed and tested but not active 
 
 **[Genoryn Talks](https://genoryn.io/talks)** is a temporary forum and chat for early development
 and direct contact with Zarazi Sokani. **Talks closes permanently on 5 May 2027 at 00:00 in
-Tbilisi (4 May at 20:00 UTC).** Zarazi plans to leave the project permanently at that point.
+New York (04:00 UTC).** Zarazi plans to leave the project permanently at that point.
 This deadline applies to Talks and author contact. Independent nodes can keep running.
 
-The web chat and the desktop wallet show a countdown. Give a member's message a 👍 or 👎,
-switch your vote or select it again to remove it. Completed swaps appear with the trade
-price, a separate market quote when available and links to check the proof. Open orders
-do not appear as trade announcements. On the website, profile stars summarize activity.
+The countdown appears in the web chat and on the author's page. Use **Community** in the desktop wallet to open the site. Right-click a message, use the touch menu or press Shift+F10 to vote up or down. Choose the same reaction again to remove it. Only nonzero counts appear under messages. Completed swaps display an execution price, a separate market quote when available and proof links. Open offers stay on the exchange page.
 
-[Mobile web preview](docs/images/talks-mobile-v1.0.76.png)
-
-![Desktop Talks with an illustrative conversation and finished swap](docs/images/wallet-talks-v1.0.76.png)
+[Desktop web preview](docs/images/talks-v1.0.77.png) · [Mobile web preview](docs/images/talks-mobile-v1.0.77.png)
 
 ### What you can do before closing
 
@@ -1243,8 +1263,7 @@ do not appear as trade announcements. On the website, profile stars summarize ac
   security and cryptography, ideas, and boards by language, with announcements from Zarazi Sokani.
 - **Live chat** like a messenger, in one room, #General, for anything Genoryn Krypton: messages
   with their authors' pictures, answers shown with what they answer, members named with `@`, and
-  who is in the room right now. It is in the wallet too (Talks): anyone reads it, and a wallet
-  linked with a code confirmed on the site can write and react. This link grants no spending access.
+  who is in the room right now. Sign in on the website to write or react.
 - **A picture for every member**, drawn by the server from the account (monochrome, one of eight
   to pick). Nothing is uploaded.
 - **Notifications**: a bell tells you when someone answers you, names you, or posts in a topic

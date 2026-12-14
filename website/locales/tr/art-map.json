@@ -1,0 +1,9 @@
+{
+ "_review": "machine",
+ "07b75ef48e": "Hash hızı, madencilerin birlikte saniyede kaç hash hesapladığını gösterir. Zorluk, geçerli bir blok için gereken ortalama işi belirler. Her blok daha erken veya geç gelebilir.",
+ "2a4e9db94b": "Genoryn dakikada bir blok hedefler. Her bloktan sonra son aralıklara daha fazla ağırlık vererek 90 blokluk pencereye göre zorluğu ayarlar. Madencilerin hızı değişmese bile art arda birkaç blok hızla gelebilir.",
+ "a9cedfcf06": "2 GH/s, ağ genelinde saniyede yaklaşık 2 milyar hash demektir. Aynı birimdeki değerleri benzer dönemler için karşılaştırın.",
+ "f14324f778": "Bu ağ hızında 20 MH/s gösteren bir madenci işin yaklaşık yüzde 1’ini yapar. Bölmeden önce 2 GH/s değerini 2000 MH/s değerine dönüştürün. Bu karşılaştırma o andaki iş payını gösterir.",
+ "4092ccbd57": "Harita madencilik cihazlarını sayabilir mi?",
+ "e88c4b6779": "Hayır. Cihazlar farklı hızlarda çalışır ve tek bir düğüm birçok madenciye hizmet verebilir."
+}

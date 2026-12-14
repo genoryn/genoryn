@@ -41,7 +41,7 @@
  "63d21ed888": "Danach",
  "1aad8d4e04": "Was mit deinem Bericht passiert",
  "9f35d58baa": "Berichte werden öffentlich gelesen, von denen, die den Code pflegen, und von allen anderen, die es interessiert. Ein Bericht, der sich reproduzieren lässt, wird behoben; einer, bei dem das nicht gelingt, bekommt Rückfragen. Beantworte sie, wenn du kannst: Wer fragt, hat deinen Computer nicht vor sich.",
- "9da48b0b7c": "Wenn eine Fehlerbehebung erscheint, wird die Version, die sie enthält, unter <0>News</0> aufgeführt, und das Issue wird mit einem Hinweis geschlossen. Änderungen an den Regeln des Netzwerks selbst dauern länger: Sie brauchen eine Spezifikation, Tests und eine im Voraus angekündigte Blockhöhe, niemals eine Umstellung über Nacht.",
+ "c6826fce72": "Wenn eine Fehlerbehebung erscheint, wird die Version, die sie enthält, unter <0>Updates</0> aufgeführt, und das Issue wird mit einem Hinweis geschlossen. Änderungen an den Regeln des Netzwerks selbst dauern länger: Sie brauchen eine Spezifikation, Tests und eine im Voraus angekündigte Blockhöhe, niemals eine Umstellung über Nacht.",
  "100ae382ae": "Niemand wird fürs Antworten bezahlt, und niemand schuldet eine Antwort bis zu einem bestimmten Tag. Klare Berichte bekommen schneller eine.",
  "10153f84a1": "Schwachstellen",
  "294c9d204e": "Sicherheitsprobleme vertraulich melden",

@@ -1,0 +1,9 @@
+{
+ "_review": "machine",
+ "8279c63427": "Android y la extensión del navegador permiten enviar, recibir y consultar pagos en GNR. Usa la cartera de escritorio para acceder al mercado. Su enlace Comunidad abre Talks en el navegador.",
+ "b40fdf7384": "Antes de compartir una dirección, comprueba el nombre de la cartera activa y la red. Dale al remitente la dirección de Recibir. El código QR permite copiarla fácilmente de un dispositivo a otro.",
+ "7ca3aa0247": "Para recibir un pago en el móvil, abre la cartera correcta, selecciona Recibir y muestra su código QR. Confirma la recepción en esa misma cartera.",
+ "f5df46021f": "Si parece faltar una transferencia, compara la dirección compartida con la que ves en pantalla. Vuelve a la cartera que mostró el código original y revisa su historial y su estado de sincronización.",
+ "015aa4fb0a": "¿Cambiar de cartera mueve los fondos?",
+ "3ef7757eb3": "No. Solo cambia la cartera que ves. Cada cartera necesita su propia copia de seguridad."
+}

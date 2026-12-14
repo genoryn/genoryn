@@ -437,6 +437,7 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
         when (route) {
             "biometric" -> finishBiometricSetup()
             "reveal", "backup", "password", "autolock" -> route = "security"
+            "verify-proof" -> navigate("history")
             else -> route = "home"
         }
     }
@@ -459,6 +460,26 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
     fun loadHistory(kind: String = historyKind, offset: Int = historyOffset, query: String = historyQuery) {
         historyKind = kind; historyOffset = offset.coerceAtLeast(0); historyQuery = query
         viewModelScope.launch { try { readHistory() } catch (e: Exception) { error = e.message ?: "internal error" } }
+    }
+    /** Keep proof text in its requesting screen only. A device lock, wallet change or
+     * cancelled dialog must discard a delayed response before any system sharing. */
+    suspend fun paymentProof(item: JSONObject): String {
+        val owner = activeId
+        val epoch = privacyEpoch
+        check(unlocked && foreground && transaction === item && item.hasPaymentProof()) { "wallet locked" }
+        val response = api("/api/proof", json("expected_wallet_id" to owner, "txid" to item.getString("txid")))
+        check(biometricContextMatches(owner, epoch) && unlocked && transaction === item) { "wallet locked" }
+        return response.getString("proof").also { require(it.isNotBlank() && it.length <= 4000) }
+    }
+
+    suspend fun verifyProof(code: String): JSONObject {
+        val owner = activeId
+        val epoch = privacyEpoch
+        check(unlocked && foreground && route == "verify-proof") { "wallet locked" }
+        require(code.isNotBlank() && code.toByteArray().size <= 4000) { "this is not a payment proof" }
+        val report = api("/api/verify-proof", json("expected_wallet_id" to owner, "proof" to code))
+        check(biometricContextMatches(owner, epoch) && unlocked && route == "verify-proof") { "wallet locked" }
+        return report
     }
     fun reviewPayment(to: String, amount: String, memo: String) {
         if (!foreground || !unlocked || !stateReady || recoveryPending || busy) return

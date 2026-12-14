@@ -1,0 +1,9 @@
+{
+ "_review": "machine",
+ "bf655b77a6": "Confira os links de depósito e resgate. A página verifica se o segredo revelado corresponde ao bloqueio por hash. A marca de BTC indica que o mural encontrou o pagamento na blockchain do Bitcoin. As carteiras informam o valor privado em GNR.",
+ "d306a07236": "Abra primeiro o link do depósito em Bitcoin. Localize a saída bloqueada para a troca e confira se a transação de gasto usa essa saída. No lado do GNR, siga o link de resgate para ver o bloco em que ele foi registrado.",
+ "f5db883ede": "Uma troca de 100 GNR por 12000 satoshis foi executada a 120 satoshis por GNR. O cálculo usa os valores registrados antes das taxas.",
+ "6a282fa081": "Para repetir o cálculo, divida o valor em satoshis pelo valor em GNR. Se as duas carteiras informarem valores diferentes, a negociação continua visível, mas fica fora das estatísticas.",
+ "25f6bc3f9f": "Por que o preço atual é diferente?",
+ "e75a84e11b": "A estimativa do mercado usa várias trocas recentes verificadas. Cada negociação mantém seu preço de execução original."
+}

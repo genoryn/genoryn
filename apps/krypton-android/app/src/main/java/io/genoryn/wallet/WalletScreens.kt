@@ -276,23 +276,26 @@ import kotlin.math.abs
     } else StatusNote(vm.t("A full address is long, so its code is fine. Let the code fill the camera's picture and hold still. If it does not scan, copy the address instead."), "qr")
     if (!vm.paymentAlerts || !vm.alertsAvailable) Panel { PaymentNotificationSetting(vm, activity) }
 }
-@Composable fun HistoryScreen(vm: WalletModel) {
+@Composable fun HistoryScreen(vm: WalletModel, history: JSONObject = vm.history, verified: Boolean = vm.syncView.complete) {
     var search by remember { mutableStateOf(vm.historyQuery) }
     Headline(vm.t("History"))
-    WalletField(vm.t("Search"), search, { search = it })
-    ActionButton(vm.t("Search"), primary = false, enabled = !vm.busy) { vm.loadHistory(offset = 0, query = search) }
+    ActionButton(vm.t("Check a payment proof"), Modifier.fillMaxWidth(), primary = false, icon = "shield", enabled = !vm.busy) { vm.navigate("verify-proof") }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        WalletField(vm.t("Search"), search, { search = it }, Modifier.weight(1f))
+        ActionButton(vm.t("Search"), primary = false, enabled = !vm.busy) { vm.loadHistory(offset = 0, query = search) }
+    }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf("all" to "All", "in" to "Received", "out" to "Sent").forEach { (key, label) ->
             FilterChip(selected = vm.historyKind == key, onClick = { vm.loadHistory(kind = key, offset = 0) }, label = { Text(vm.t(label)) })
         }
     }
-    val items = vm.history.objects("items")
-    if (items.isNotEmpty() && !vm.syncView.complete)
+    val items = history.objects("items")
+    if (items.isNotEmpty() && !verified)
         StatusNote(vm.t("Balance and history may be incomplete until verification finishes."), "history")
-    if(items.isEmpty()) EmptyHistory(vm) else items.forEach { TransactionRow(vm, it) }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+    if (items.isEmpty()) EmptyHistory(vm) else Column { items.forEach { TransactionRow(vm, it) } }
+    if (vm.historyOffset > 0 || history.optInt("total") > 20) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         TextButton(onClick = { vm.loadHistory(offset = vm.historyOffset - 20) }, enabled = vm.historyOffset > 0) { Text(vm.t("Previous page")) }
-        TextButton(onClick = { vm.loadHistory(offset = vm.historyOffset + 20) }, enabled = vm.historyOffset + 20 < vm.history.optInt("total")) { Text(vm.t("Next")) }
+        TextButton(onClick = { vm.loadHistory(offset = vm.historyOffset + 20) }, enabled = vm.historyOffset + 20 < history.optInt("total")) { Text(vm.t("Next")) }
     }
 }
 @Composable private fun EmptyHistory(vm: WalletModel) {
@@ -315,6 +318,12 @@ import kotlin.math.abs
         Box(Modifier.size(42.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) { Symbol(if(incoming) "receive" else "send") }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(vm.t(label), style = MaterialTheme.typography.titleMedium)
+            if (item.hasPaymentProof()) Row(
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                Symbol("shield", Modifier.size(13.dp), MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(vm.t("Payment proof"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             Text(if(pending) vm.t("Pending") else WalletFormat.time(item.optLong("time"), vm.translations.locale), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(if(vm.balanceHidden) "•••• GNR" else sign + WalletFormat.amount(abs(item.optLong("amount"))) + " GNR", style = MaterialTheme.typography.bodyMedium)
             if (!vm.balanceHidden) WalletFormat.historyFee(kind, item.optString("fee"))?.let { units ->
@@ -333,15 +342,22 @@ import kotlin.math.abs
     // The signed wallet movement already includes any fee for this entry.
     val debit = kind == "out" || kind == "merge"
     AlertDialog(onDismissRequest = { vm.transaction = null }, title = { Text(vm.t("Transaction")) }, text = {
-        SelectionContainer { Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        SelectionContainer { Column(Modifier.heightIn(max = 550.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             DetailRow(vm.t(if (debit) "Total" else "Amount"), WalletFormat.amount(item.optLong("amount")) + " GNR")
             if (fee != null) FeeDetail(vm.t("Network fee"), fee)
             else if (debit) DetailRow(vm.t("Network fee"), "—")
-            DetailRow(vm.t("Status"), vm.t(if(kind == "returned") "Not sent" else if(item.isNull("height")) "Pending" else "Confirmed"))
-            if(!item.isNull("height")) DetailRow(vm.t("Block"), item.optLong("height").toString())
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.weight(1f)) {
+                    DetailRow(vm.t("Status"), vm.t(if(kind == "returned") "Not sent" else if(item.isNull("height")) "Pending" else "Confirmed"))
+                }
+                if (!item.isNull("height")) Column(Modifier.weight(1f)) {
+                    DetailRow(vm.t("Block"), item.optLong("height").toString())
+                }
+            }
+            if (item.hasPaymentProof()) PaymentProofActions(vm, item)
             DetailRow(vm.t("Transaction ID"), item.optString("txid"), true)
             if(!item.isNull("to")) DetailRow(vm.t("Recipient"), item.optString("to"), true)
             if(item.optString("memo").isNotBlank()) DetailRow(vm.t("Private memo"), item.optString("memo"))
         } }
-    }, confirmButton = { TextButton(onClick = { vm.transaction = null }) { Text(vm.t("Done")) } }, dismissButton = { TextButton(onClick = { copyAddress(context, item.optString("txid")) }) { Text(vm.t("Copy")) } })
+    }, confirmButton = { TextButton(onClick = { vm.transaction = null }) { Text(vm.t("Done")) } }, dismissButton = { TextButton(onClick = { copyAddress(context, item.optString("txid")) }) { Text(vm.t("Copy ID")) } })
 }

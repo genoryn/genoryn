@@ -26,10 +26,12 @@
  "409c32eb0e": "Cryptocurrency wallet",
  "51c61f2b23": "Light wallet in the browser",
  "e96d3dfd9a": "Payment proofs",
+ "e4033db245": "Multiple wallets",
  "b7d045c904": "In a future release. The network turns them on at a block height announced with that update, so every node and wallet can update first.",
  "6377a06e81": "Yes, exactly like GNR: the token, the amount, the sender and the recipient will be hidden by a zero-knowledge proof. Only the creation and destruction of tokens will be public.",
  "377ed0c796": "No. No issuer will be able to take tokens, see balances or freeze a single holder; anything an issuer may do will be declared before the token exists.",
  "c914a0c430": "No. Keep your wallet up to date; its Tokens tab turns on by itself when tokens are activated.",
+ "dd61ca0558": "Genoryn Krypton 1.0.77: Payment proofs and order book totals",
  "b00a03abb6": "Genoryn Krypton 1.0.76: Talks, payment alerts and trade history",
  "5f74b07e7c": "Genoryn Krypton 1.0.75: Android launcher icon, precise fees and Hive OS installation links",
  "5bd6b9bae8": "Genoryn Krypton 1.0.73: Biometric payment confirmation and clearer light wallet sync on Android",
@@ -48,7 +50,6 @@
  "698db439ad": "Genoryn Krypton 1.0.60: Nodes on different branches agree at once, also at the same height",
  "6362acb5d4": "Genoryn Krypton 1.0.59: The wallet on several screens, and a miner that stops without freezing the display",
  "d7b709b04d": "Genoryn Krypton 1.0.58: Payments you can follow, addresses that are checked, and swaps you can prove on both chains",
- "980f47eb5d": "Genoryn Krypton 1.0.57: A swap your wallet pays never asks you to pay, change is shown as change, and a Refresh button",
  "6d3134bd7c": "Post-quantum cryptography vs today's crypto",
  "93e3dc4fac": "How to buy GNR without an exchange"
 }

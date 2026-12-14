@@ -1,0 +1,8 @@
+{
+ "bf655b77a6": "Check the funding and claim links. The page checks whether the revealed secret matches the hash lock. The BTC check mark means the board found the Bitcoin payment on chain. Wallets report the private GNR amount.",
+ "d306a07236": "Follow the Bitcoin funding link first. Find the output locked for the swap, then check that the spending transaction uses that output. On the GNR side, follow the claim link to see the block that recorded it.",
+ "f5db883ede": "A swap of 100 GNR for 12000 satoshis executed at 120 satoshis per GNR. The calculation uses the recorded amounts before fees.",
+ "6a282fa081": "Divide the Bitcoin amount in satoshis by the GNR amount to repeat the calculation. If the two wallets reported different amounts, the trade stays visible but is excluded from the statistics.",
+ "25f6bc3f9f": "Why does the current price differ?",
+ "e75a84e11b": "The market estimate uses several recent verified swaps. A single trade keeps its original execution price."
+}

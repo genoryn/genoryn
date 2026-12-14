@@ -40,7 +40,7 @@
  "63d21ed888": "Afterwards",
  "1aad8d4e04": "What happens to your report",
  "9f35d58baa": "Reports are read in public, by whoever maintains the code and by anyone else who cares. A report that can be reproduced gets fixed; one that cannot gets questions. Answer them if you can: the person asking does not have your computer.",
- "9da48b0b7c": "When a fix ships, the release that carries it is listed under <0>News</0> and the issue is closed with a note. Fixes to the rules of the network itself take longer: they need a specification, tests, and a block height announced in advance, never an overnight switch.",
+ "c6826fce72": "When a fix ships, the release that carries it is listed under <0>Updates</0> and the issue is closed with a note. Fixes to the rules of the network itself take longer: they need a specification, tests, and a block height announced in advance, never an overnight switch.",
  "100ae382ae": "Nobody is paid to answer, and nobody owes an answer by a certain day. Clear reports get faster ones.",
  "10153f84a1": "Vulnerabilities",
  "294c9d204e": "Report security problems privately",

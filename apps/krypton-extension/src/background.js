@@ -128,8 +128,8 @@ const jobs = new Map();
 let jobSeq = 0;
 const JOB_KEEP_MS = 60000;
 /* Answers that carry a wallet's secrets (its 24 words, a backup, an export, a vault's code,
-   a new wallet's words) are never kept for later: always asked and answered directly. */
-const NO_JOB = /^\/api\/(reveal|create|wallets\/(reveal|export|add)|contacts\/export|trades\/export|vaults\/code)(\?|$)/;
+   a payment disclosure or a new wallet's words) are never kept for later: always asked and answered directly. */
+const NO_JOB = /^\/api\/(proof|verify-proof|reveal|create|wallets\/(reveal|export|add)|contacts\/export|trades\/export|vaults\/code)(\?|$)/;
 /* Requests that lock wallets: every kept result goes with them. */
 const LOCKS = /^\/api\/(lock|wallets\/lock|wallets\/lock-all)(\?|$)/;
 function startJob(msg) {

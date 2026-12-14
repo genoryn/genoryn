@@ -1,0 +1,9 @@
+{
+ "_review": "machine",
+ "ca5913148b": "Beide Daten sind eingeschlossen. Die öffentliche Tabelle zeigt den Meldezeitpunkt des Swaps in deiner Zeitzone. In der Desktop-Wallet kannst du deine eigenen Handelsvorgänge für die gewählten Tage exportieren.",
+ "fa7a9fd63e": "Für einen einzelnen Kalendertag gib in beide Felder dasselbe Datum ein. Der Zeitraum beginnt um Mitternacht Ortszeit und endet unmittelbar vor der nächsten Mitternacht. Das gilt auch bei einer Zeitumstellung.",
+ "8c014fda05": "Für einen kurz nach Mitternacht gemeldeten Handel wähle Heute. Sieht jemand ihn unter Gestern, vergleicht eure Zeitzonen und prüft beide Tage.",
+ "5ca8c18b36": "Die CSV-Datei der Desktop-Wallet verwendet UTC. Ein Handel um 23:30 Uhr in New York kann dort das Datum des Folgetages tragen. Vergleiche den Swap-Hash, bevor du von einer fehlenden Zeile ausgehst.",
+ "58eb53bfcd": "Warum fehlt ein bekannter Handel?",
+ "cb47a0ddb0": "Prüfe Zeitraum und Verifizierungsfilter. Setze die Daten zurück und vergleiche verifizierte Swaps mit allen gemeldeten Swaps."
+}

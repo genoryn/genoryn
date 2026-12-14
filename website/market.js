@@ -89,6 +89,27 @@
     }).join("");
   }
 
+  // Use atomic units across all pages. The desktop wallet does its own
+  // eligibility and price checks before it can authorize any swap.
+  function bookTotal(kind, list) {
+    var el = $(kind === "sell" ? "mkSellAll" : "mkBuyAll");
+    if (!el) return;
+    var counts = new Map(), g = 0n, b = 0n, n = 0;
+    data.offers.forEach(function (o) { counts.set(o.id, (counts.get(o.id) || 0) + 1); });
+    list.forEach(function (o) {
+      if (!o.id || counts.get(o.id) !== 1 || o.online !== true ||
+          !(o.expires > Number(data.now) + 900) ||
+          !Number.isSafeInteger(o.gnr) || o.gnr <= 0 || !Number.isSafeInteger(o.sats) || o.sats < 10000) return;
+      g += BigInt(o.gnr); b += BigInt(o.sats); n++;
+    });
+    function units(v) {
+      var fraction = String(v % 100000000n).padStart(8, "0").replace(/0+$/, "");
+      return String(v / 100000000n) + (fraction ? "." + fraction : "");
+    }
+    var amount = units(g) + " GNR", bitcoin = units(b) + " BTC";
+    el.textContent = n ? (kind === "sell" ? bitcoin + " → " + amount : amount + " → " + bitcoin) : T("none yet");
+  }
+
   function table(kind) {
     var side = kind === "sell" ? "sell_gnr" : "buy_gnr";
     // Online makers first (they can be taken now), best price first within each group.
@@ -97,6 +118,7 @@
       var oa = a.online === false ? 1 : 0, ob = b.online === false ? 1 : 0;
       return oa - ob || (kind === "sell" ? price(a) - price(b) : price(b) - price(a));
     });
+    bookTotal(kind, list);
     var pages = Math.max(1, Math.ceil(list.length / PER));
     page[kind] = Math.min(page[kind], pages - 1);
     var shown = list.slice(page[kind] * PER, (page[kind] + 1) * PER);

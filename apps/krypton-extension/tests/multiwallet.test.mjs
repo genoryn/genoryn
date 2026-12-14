@@ -79,7 +79,7 @@ globalThis.chrome = { runtime: { async sendMessage(message) {
   if (message.method === "GET" && message.walletId && message.walletId !== active) return { ok: false, error: "The active wallet changed. Review this action again." };
   if (name === "/api/wallets/use") active = message.body.id;
   if (name === "/api/contacts" && holdContacts) return holdContacts.promise;
-  if (name === "/api/wallets/reveal" && holdReveal) return holdReveal.promise;
+  if (["/api/wallets/reveal", "/api/proof", "/api/verify-proof"].includes(name) && holdReveal) return holdReveal.promise;
   return { ok: true, data: {} };
 } } };
 const { store, refresh, useWallet, walletContext, sameWallet } = await import("../src/ui/state.js");
@@ -99,10 +99,13 @@ assert.equal(sent.find((m) => m.path === "/api/wallets/use").walletId, "wallet-a
 holdContacts = deferred(); holdReveal = deferred();
 const contacts = api("/api/contacts").then(() => false, (e) => /active wallet changed/.test(e.message));
 const reveal = api("/api/wallets/reveal", { id: "wallet-b", password: "synthetic-test-only" }).then(() => false, (e) => /active wallet changed/.test(e.message));
+const disclosures = [api("/api/proof", { txid: "ab".repeat(32) }), api("/api/verify-proof", { proof: "demo" })]
+  .map((p) => p.then(() => false, (e) => /active wallet changed/.test(e.message)));
 await useWallet("wallet-a");
 holdContacts.resolve({ ok: true, data: { contacts: [{ name: "old wallet contact" }] } });
 holdReveal.resolve({ ok: true, data: { mnemonic: "synthetic response, no recovery phrase" } });
 assert.equal(await contacts, true, "old contacts cannot be applied to the new wallet");
+assert.deepEqual(await Promise.all(disclosures), [true, true], "both payment proof endpoints reject stale replies");
 assert.equal(await reveal, true, "a stale private reply cannot repaint the new wallet");
 assert.equal(sent.find(message => message.path === "/api/contacts").walletId, "wallet-b", "scoped reads carry the displayed wallet id");
 assert.equal(sent.filter(message => message.path.startsWith("/api/state")).some(message => message.walletId != null), false, "global state can discover a switch");

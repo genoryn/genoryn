@@ -1,5 +1,5 @@
 //! Every connection of the wallet to another computer (the nodes it reads, the offer board,
-//! the Bitcoin server, the BTC price, Talks and the update check) goes through a small SOCKS5
+//! the Bitcoin server, the BTC price and the update check) goes through a small SOCKS5
 //! gate inside the wallet, which decides for each one, from the privacy mode chosen now:
 //! straight out; through the owner's own proxy; or through Tor. In a private mode without a
 //! working Tor it refuses: nothing goes around Tor. A change takes effect at once, and the

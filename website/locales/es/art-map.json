@@ -1,0 +1,9 @@
+{
+ "_review": "machine",
+ "07b75ef48e": "La tasa de hash indica cuántos hashes calculan los mineros en conjunto cada segundo. La dificultad determina el trabajo medio necesario para un bloque válido. Cada bloque puede llegar antes o después de lo previsto.",
+ "2a4e9db94b": "Genoryn busca producir un bloque por minuto. Ajusta la dificultad tras cada bloque usando una ventana de 90 bloques y da más peso a los intervalos recientes. Pueden aparecer varios bloques seguidos aunque los mineros mantengan su velocidad.",
+ "a9cedfcf06": "Una lectura de 2 GH/s equivale a unos 2 mil millones de hashes por segundo en toda la red. Compara las cifras en la misma unidad y en periodos similares.",
+ "f14324f778": "A esa tasa de red, un minero con 20 MH/s realiza alrededor del 1 % del trabajo. Convierte 2 GH/s en 2000 MH/s antes de dividir. Esta comparación indica su parte del trabajo en ese momento.",
+ "4092ccbd57": "¿El mapa permite contar los equipos de minería?",
+ "e88c4b6779": "No. Los equipos funcionan a distintas velocidades y un nodo puede dar servicio a muchos mineros."
+}

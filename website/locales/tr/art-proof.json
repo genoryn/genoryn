@@ -1,0 +1,12 @@
+{
+ "_review": "machine",
+ "83e0868e60": "Makale · <0>15 Aralık 2026</0>",
+ "5d4b90accf": "Neleri kontrol etmelisiniz?",
+ "b9eb25870f": "Ödemeyi gönderen cüzdanda ilgili işlemi açın. İşlem kimliğini karşılaştırın ve varsa Kanıt seçeneğini kullanın. Bu kanıtı alan herkes ödemenin tutarını, alıcısını ve notunu görebilir.",
+ "ad39e69e82": "İşlem kimliğiyle gezginde blok ve ücret bulunabilir. Tutar ve adresler gizli kalır. Alıcı yalnızca işlemin bir bloğa girdiğini kontrol etmek istiyorsa önce kimliği verin.",
+ "d029f87e3d": "Örnek",
+ "56efea5c9e": "Aynı tutarı iki kez gönderdiyseniz işlem kimliklerini karşılaştırın. Yalnızca eşleşen kanıtı doğrudan alıcıyla paylaşın.",
+ "f293f00917": "Alıcıdan gnrpay1… metninin tamamını cüzdanında doğrulamasını isteyin. Sonuç, bloğu, onay sayısını ve ödemenin o cüzdana ulaşıp ulaşmadığını gösterir. Başka bir alıcıya ait geçerli kanıt, bu cüzdanda neden ödeme görünmediğini açıklayabilir.",
+ "21523d93c8": "Kanıtın beklemede olması ne anlama gelir?",
+ "6245764d7b": "Transfer henüz bir bloğa girmemiştir. Yeniden ödeme yapmayı düşünmeden önce durumunu tekrar kontrol edin."
+}

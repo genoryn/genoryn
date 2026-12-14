@@ -1,0 +1,9 @@
+{
+ "_review": "machine",
+ "bf655b77a6": "Consultez les liens de financement et de retrait. La page vérifie que le secret révélé correspond au verrou de hachage. La coche BTC signifie que le tableau a retrouvé le paiement sur la chaîne Bitcoin. Les portefeuilles déclarent le montant privé en GNR.",
+ "d306a07236": "Ouvrez d’abord le lien de financement en bitcoins. Repérez la sortie verrouillée pour l’échange, puis vérifiez que la transaction de dépense utilise cette sortie. Côté GNR, suivez le lien de retrait pour en voir le bloc.",
+ "f5db883ede": "Un échange de 100 GNR contre 12000 satoshis a été exécuté à 120 satoshis par GNR. Le calcul utilise les montants enregistrés avant les frais.",
+ "6a282fa081": "Divisez le montant en satoshis par le montant en GNR pour refaire le calcul. Si les deux portefeuilles ont déclaré des montants différents, l’opération reste visible mais est exclue des statistiques.",
+ "25f6bc3f9f": "Pourquoi le prix actuel est-il différent ?",
+ "e75a84e11b": "L’estimation du marché utilise plusieurs échanges récents vérifiés. Chaque opération conserve son prix d’exécution initial."
+}

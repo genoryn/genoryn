@@ -7,7 +7,7 @@ import re
 
 SITE = "https://genoryn.io"
 NAME = "Genoryn Krypton"
-VERSION = "1.0.76"
+VERSION = "1.0.77"
 # The first release with the browser extension: older builds neither link nor describe its zip.
 EXTENSION_SINCE = (1, 0, 69)
 ANDROID_SINCE = (1, 0, 72)
@@ -119,8 +119,8 @@ PAGES = {
               "og_title": "Genoryn Krypton | Legal and terms",
               "og_desc": "Terms for hosted services, risk and liability, wallet custody, network operation, anti-money laundering rules and legal review status."},
     "articles": {"path": "/articles", "file": "articles.html", "priority": "0.7", "freq": "monthly", "crumb": "Articles",
-                 "og_title": "Articles: quantum-resistant and private cryptocurrency, explained",
-                 "og_desc": "Long-form guides in plain words: quantum-resistant cryptocurrency, post-quantum cryptography, private payments with zk-STARKs, buying GNR without an exchange, and mining on CPUs and GPUs."},
+                 "og_title": "Genoryn guides and explainers",
+                 "og_desc": "Explore wallets, payment proofs and trade history, then learn how mining and post-quantum cryptography work."},
 }
 
 # Long-form articles, served under /articles/ (newest last). Each has an Article, a FAQPage
@@ -151,6 +151,31 @@ ARTICLES = {
                    "og_title": "Mining a post-quantum coin on CPUs and GPUs",
                    "og_desc": "How KryptoHash works, why graphics cards are faster than processors, measured hashrates, how every miner is paid by its share of the work without a pool, and how to start.",
                    "about": ["cryptocurrency mining", "GPU mining", "CPU mining", "KryptoHash", "proof of work"]},
+    "art-proof": {"path": "/articles/share-a-payment-proof", "file": "article-share-a-payment-proof.html",
+                  "crumb": "How to share a GNR payment proof", "published": "2026-12-15",
+                  "og_title": "How to share a GNR payment proof",
+                  "og_desc": "A recipient asks about a missing payment. Find the transfer in History and check what a proof will disclose before sharing it.",
+                  "about": ["payment proof", "GNR", "transaction history"]},
+    "art-swap": {"path": "/articles/check-a-completed-swap", "file": "article-check-a-completed-swap.html",
+                  "crumb": "How to check a completed swap", "published": "2026-12-15",
+                  "og_title": "How to check a completed swap",
+                  "og_desc": "Read the execution price in Trade history, then open Proof to follow the GNR claim and the Bitcoin transactions.",
+                  "about": ["atomic swap", "Bitcoin", "GNR"]},
+    "art-wallet": {"path": "/articles/choose-a-gnr-wallet", "file": "article-choose-a-gnr-wallet.html",
+                  "crumb": "Which GNR wallet fits your needs?", "published": "2026-12-15",
+                  "og_title": "Which GNR wallet fits your needs?",
+                  "og_desc": "Choose a wallet for everyday payments or trading. Check which features are available before moving funds.",
+                  "about": ["wallet", "GNR", "Android"]},
+    "art-map": {"path": "/articles/read-network-hashrate", "file": "article-read-network-hashrate.html",
+                  "crumb": "Reading network hashrate and difficulty", "published": "2026-12-15",
+                  "og_title": "Reading network hashrate and difficulty",
+                  "og_desc": "The home page shows estimated network work per second and the difficulty of finding the next block. These figures measure different things.",
+                  "about": ["hashrate", "difficulty", "proof of work"]},
+    "art-dates": {"path": "/articles/find-trades-by-date", "file": "article-find-trades-by-date.html",
+                  "crumb": "Find trades by local date", "published": "2026-12-15",
+                  "og_title": "Find trades by local date",
+                  "og_desc": "Use Today, Yesterday or a custom date range in Trade history on the website and in the desktop wallet.",
+                  "about": ["trade history", "calendar dates", "CSV"]},
 }
 for _k, _a in ARTICLES.items():
     PAGES[_k] = dict(_a, type="article", priority="0.8", freq="monthly", parent=("Articles", "/articles"))
@@ -173,7 +198,7 @@ APP = {"@type": "SoftwareApplication", "@id": SITE + "/#wallet", "name": "Genory
        "applicationCategory": "FinanceApplication", "applicationSubCategory": "Cryptocurrency wallet and miner",
        "operatingSystem": "Windows 10, Windows 11, Linux", "softwareVersion": VERSION,
        "downloadUrl": "https://github.com/genoryn/genoryn/releases/latest", "url": SITE + "/download",
-       "image": OG, "screenshot": SITE + "/assets/shots/wallet-v1.0.73.png", "license": "https://opensource.org/licenses/MIT",
+       "image": OG, "screenshot": SITE + "/assets/shots/wallet-v1.0.77.png", "license": "https://opensource.org/licenses/MIT",
        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
        "featureList": ["Quantum-resistant zk-STARK shielded transfers", "Hybrid X25519 + ML-KEM-1024 encryption",
                        "GPU and CPU mining", "Verified light sync without a full node", "Optional full node"],
@@ -184,7 +209,7 @@ EXTENSION = {"@type": "SoftwareApplication", "@id": SITE + "/#extension", "name"
              "downloadUrl": f"https://github.com/genoryn/genoryn/releases/download/v{VERSION}/genoryn-extension-{VERSION}.zip",
              "url": SITE + "/download#extension", "image": OG, "license": "MIT OR Apache-2.0",
              "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
-             "featureList": ["Light wallet in the browser", "Private sends and receipts", "Payment proofs", "Atomic swaps with bitcoin"],
+             "featureList": ["Light wallet in the browser", "Private sends and receipts", "Payment proofs", "Multiple wallets"],
              "publisher": {"@id": SITE + "/#org"}}
 
 
@@ -340,7 +365,18 @@ ART_MINING_FAQ = [
 
 # Questions shown on a page (<!--FAQ:key--> in its source) and in its FAQPage JSON-LD.
 PAGE_FAQ = {"exchanges": EXCHANGES_FAQ, "art-quantum": ART_QUANTUM_FAQ, "art-pqc": ART_PQC_FAQ,
-            "art-private": ART_PRIVATE_FAQ, "art-buy": ART_BUY_FAQ, "art-mining": ART_MINING_FAQ}
+            "art-private": ART_PRIVATE_FAQ, "art-buy": ART_BUY_FAQ, "art-mining": ART_MINING_FAQ,
+    "art-proof": [("What if the proof says pending?",
+                   "The transfer has yet to enter a block. Check its status again before considering another payment.")],
+    "art-swap": [("Why does the current price differ?",
+                   "The market estimate uses several recent verified swaps. A single trade keeps its original execution price.")],
+    "art-wallet": [("Does switching wallets move funds?",
+                   "No. Switching changes which wallet you see. Each wallet needs its own backup.")],
+    "art-map": [("Can the map count mining machines?",
+                   "No. Machines run at different speeds, and one node can serve many miners.")],
+    "art-dates": [("Why is a known trade missing?",
+                   "Check the date range and the verification filter. Reset the dates and compare verified swaps with all reported swaps.")],
+}
 
 
 def strip_tags(html):
@@ -359,7 +395,13 @@ def faq_page_html():
     return "\n".join(out)
 
 
-_ICONS = {"art-quantum": "n-explorer", "art-pqc": "n-check", "art-private": "n-eye", "art-buy": "n-swap", "art-mining": "n-mining"}
+_ICONS = {"art-quantum": "n-explorer", "art-pqc": "n-check", "art-private": "n-eye", "art-buy": "n-swap", "art-mining": "n-mining",
+    "art-proof": "n-check",
+    "art-swap": "n-swap",
+    "art-wallet": "n-wallet",
+    "art-map": "n-explorer",
+    "art-dates": "n-docs",
+}
 
 
 def read_minutes(key):
@@ -530,8 +572,8 @@ def head(page, lang="en", langs=("en",)):
 
 
 _HERE = pathlib.Path(__file__).resolve().parent
-_IMAGES = {"home": ["/assets/og.png", "/assets/shots/wallet-v1.0.73.png", "/assets/shots/swap-v1.0.73.png", "/assets/shots/mining-v1.0.73.png"],
-           "download": ["/assets/shots/wallet-v1.0.73.png"], "mining": ["/assets/shots/mining-v1.0.73.png"]}
+_IMAGES = {"home": ["/assets/og.png", "/assets/shots/wallet-v1.0.77.png", "/assets/shots/swap-v1.0.77.png", "/assets/shots/mining-v1.0.77.png"],
+           "download": ["/assets/shots/wallet-v1.0.77.png"], "mining": ["/assets/shots/mining-v1.0.77.png"]}
 
 
 def lastmod(key, lang="en"):

@@ -1,6 +1,6 @@
 Genoryn Krypton 1.0.76 brings the new Talks view to desktop, adds date filters and improves payments on Android and in the browser.
 
-- **Talks on desktop and web** shows completed swaps with the execution price, a separate market quote when available and proof details. React to a member's message with 👍 or 👎. Talks supports early development and contact with Zarazi Sokani. It closes permanently on 5 May 2027 at 00:00 in Tbilisi (4 May at 20:00 UTC). The network runs independently.
+- **Talks on desktop and web** shows completed swaps with the execution price, a separate market quote when available and proof details. React to a member's message with 👍 or 👎. Talks supports early development and contact with Zarazi Sokani. See the [current countdown](https://genoryn.io/about) for the closure time on 5 May 2027. The network runs independently.
 - **Android** shows the last verified local balance while checking for new payments. Sending waits for verification. Turn on payment alerts in Settings and allow notifications. The phone detects incoming payments while unlocked. It checks payments received while locked on the next unlock. The first scan is silent.
 - **Payments** have distinct sending and receiving tones. Desktop button sounds can be muted in Settings.
 - **Trade history** has inclusive start and end dates in local time on the website and desktop. The wallet exports the selected period.

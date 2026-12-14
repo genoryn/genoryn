@@ -247,7 +247,6 @@
  "aeb390fa5c": "hiçbir hafif mod düğümü ayarlanmamış",
  "c19df9e452": "socks5h://host:port kullanın (örneğin başka bir bilgisayardaki bir Tor) ya da boş bırakıp Gizlilik Merkezi'nin bir gizli modunu kullanın",
  "59b39d39e5": "Cüzdan hâlâ eşitleniyor. Takaslar, cüzdan ağa yetiştiğinde başlar.",
- "aece337827": "default-src 'none'; style-src 'unsafe-inline'; sandbox; frame-ancestors 'none'",
  "1726f64968": "no_tor",
  "21bf907ea1": "dosya yazılamıyor",
  "3747ec140a": "sürüm etiketi",
@@ -714,5 +713,14 @@
  "f751668d12": "böyle kaldırılmış bir kasa yok",
  "fec85e0a8c": "kasa cüzdanından",
  "e327599445": "öneri gibi, kelime listesinden altı veya daha fazla farklı kelime kullanın",
- "7ea5d75012": "alıcının tam adresi gerekli: bu cüzdan, ondan yalnızca bir parmak izi saklayan 24 kelimesinden geri yüklendi. Adresi kasanın altında girin"
+ "7ea5d75012": "alıcının tam adresi gerekli: bu cüzdan, ondan yalnızca bir parmak izi saklayan 24 kelimesinden geri yüklendi. Adresi kasanın altında girin",
+ "d8fde26642": "Piyasa erişilemiyor veya dalgalı",
+ "28aa49daa5": "Cüzdan değişti",
+ "870a66ebe0": "Geçersiz teklif toplamı",
+ "5d3c98ad89": "Onay süresi doldu",
+ "c42240e001": "Emir zaten işleniyor",
+ "ffa124e402": "Teklifler değişti",
+ "2eadee2c58": "Ücretler veya kullanılabilir bakiye değişti",
+ "22966e084b": "Cüzdan kilitli",
+ "c8e1f054bf": "Teklif kullanılamıyor"
 }

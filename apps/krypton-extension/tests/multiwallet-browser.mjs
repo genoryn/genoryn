@@ -52,6 +52,11 @@ async function open() {
   page.on("pageerror", error => errors.push(error.message));
   await page.route("**/*", route => route.request().url().startsWith(base) || route.request().url().startsWith("data:") ? route.continue() : route.abort());
   await page.addInitScript(({ base }) => {
+    // Never touch the system clipboard while exercising a payment disclosure.
+    Object.defineProperty(navigator, "clipboard", { value: {
+      writeText: async value => { window.fixtureClipboard = value; },
+      readText: async () => window.fixtureClipboard,
+    } });
     window.chrome = { runtime: { getURL: p => base + "/" + p, getManifest: () => ({ version: "1.0.72" }), sendMessage: async message => (await fetch(base + "/fixture-api", { method: "POST", body: JSON.stringify(message) })).json(), connect: () => ({ onDisconnect: { addListener() {} }, postMessage() {} }) }, storage: { local: { get: async () => ({}), set: async () => {} } }, tabs: { create() {} } };
   }, { base });
   await page.goto(base + "/app.html");
@@ -91,6 +96,26 @@ try {
   assert.equal(JSON.parse(await engine.handle("GET", "/api/wallets", "")).wallets.length, 3, "create and restore add distinct wallets");
   await choose(first, "main");
   await navigate(first, "history"); await first.waitForFunction(() => document.querySelector("#hist")?.textContent.includes("Invoice 2026-118"));
+  await first.locator("#hist .rc.in").first().click();
+  assert.equal(await first.locator('[data-action="copy-proof"]').count(), 0, "incoming records have no disclosure");
+  await first.click("#mOk");
+  await first.locator("#hist .rc.out:has(.rc-proof)").first().click();
+  assert.match(await first.innerText("#mBody"), /payment amount, recipient and memo/);
+  await first.click('[data-action="copy-proof"]');
+  await first.waitForFunction(() => window.fixtureClipboard?.startsWith("gnrpay1"));
+  const code = await first.evaluate(() => window.fixtureClipboard);
+  const [download] = await Promise.all([first.waitForEvent("download"), first.click('[data-action="save-proof"]')]);
+  assert.equal(download.suggestedFilename(), "genoryn-payment-proof.txt");
+  assert.ok(await fs.readFile(await download.path(), "utf8") === code, "file and clipboard must contain the same proof");
+  await download.delete();
+  await first.click("#mOk");
+  await first.fill("#proofIn", code);
+  await first.click('[data-action="proof-check"]');
+  await first.waitForFunction(() => document.querySelector("#proofRes")?.textContent.includes("Valid payment proof"));
+  const report = JSON.parse(await engine.handle("POST", "/api/verify-proof", JSON.stringify({ proof: code })));
+  assert.ok((await first.innerText("#proofRes")).includes(report.recipient), "show the complete recipient");
+  await first.fill("#proofIn", "edited");
+  assert.equal(await first.textContent("#proofRes"), "", "editing a proof clears the result");
   const second = await open();
   const held = new Promise(done => { historyHeld = done; }); holdHistory = true;
   await navigate(first, "history"); await held;
@@ -120,7 +145,7 @@ try {
   assert.equal(await first.inputValue("#amount"), "", "send form starts empty for the new wallet");
   assert.equal(sendCount, 0, "switching does not submit or retry a payment");
   assert.deepEqual(errors, []);
-  console.log("PASS: extension create, restore, header switch, delayed history isolation, unseen-switch resync and cross-tab payment cancellation");
+  console.log("PASS: extension create, restore, header switch, payment proof export and verification, delayed history isolation, unseen-switch resync and cross-tab payment cancellation");
 } finally {
   if (releaseHistory) releaseHistory();
   await browser.close(); await new Promise(done => server.close(done));

@@ -1,0 +1,9 @@
+{
+ "_review": "machine",
+ "bf655b77a6": "Yatırma ve tahsilat bağlantılarını kontrol edin. Sayfa açıklanan sırrın hash kilidiyle eşleşip eşleşmediğini denetler. BTC onay işareti, panonun ödemeyi Bitcoin zincirinde bulduğunu gösterir. Gizli GNR tutarını cüzdanlar bildirir.",
+ "d306a07236": "Önce Bitcoin yatırma bağlantısını açın. Takas için kilitlenen çıktıyı bulun ve harcama işleminin bu çıktıyı kullandığını kontrol edin. GNR tarafında tahsilat bağlantısını açarak kaydın bulunduğu bloğa bakın.",
+ "f5db883ede": "100 GNR karşılığında 12000 satoshi tutarında bir takas, GNR başına 120 satoshi fiyatından gerçekleşmiştir. Hesaplamada ücretler öncesi kayıtlı tutarlar kullanılır.",
+ "6a282fa081": "Hesabı tekrarlamak için satoshi cinsinden Bitcoin tutarını GNR tutarına bölün. İki cüzdan farklı tutarlar bildirirse işlem görünür kalır ancak istatistiklere katılmaz.",
+ "25f6bc3f9f": "Güncel fiyat neden farklı?",
+ "e75a84e11b": "Piyasa tahmini yakın zamanda doğrulanan birkaç takası kullanır. Her işlem gerçekleştiği andaki fiyatı korur."
+}

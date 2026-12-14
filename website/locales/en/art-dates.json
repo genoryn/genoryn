@@ -1,0 +1,8 @@
+{
+ "ca5913148b": "Both dates are included. The public table uses the time a swap was reported, shown in your local time zone. The desktop wallet can export your own trades for the selected dates.",
+ "fa7a9fd63e": "For a single calendar day, set both fields to the same date. The range starts at local midnight and ends just before the next midnight. This also works on days when the clocks change.",
+ "8c014fda05": "To review a trade reported just after midnight, choose Today. If another person sees it under Yesterday, compare time zones and check both dates.",
+ "5ca8c18b36": "The desktop CSV uses UTC timestamps. A trade at 23:30 in New York can have the next day's date in the file. Match the swap hash before deciding that an export skipped a row.",
+ "58eb53bfcd": "Why is a known trade missing?",
+ "cb47a0ddb0": "Check the date range and the verification filter. Reset the dates and compare verified swaps with all reported swaps."
+}

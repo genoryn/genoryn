@@ -39,7 +39,7 @@ export function openInTab(hash) {
 export function desktopNote(compact, closable) {
   return `<aside class="glass card note-desk${compact ? " compact" : ""}">
     <span class="nd-ic">${icon("display")}</span>
-    <div><b>${TE("For every feature, install the desktop wallet")}</b><p>${TE("Mining, your own node, Talks and Tor are in the desktop wallet for Windows and Linux. It opens the same wallets: your 24 words or a backup file.")}</p>
+    <div><b>${TE("For every feature, install the desktop wallet")}</b><p>${TE("Use the desktop wallet for trading, mining, Tor and running your own node.")}</p>
     <a class="btn btn-sm" href="https://genoryn.io/download" target="_blank" rel="noopener noreferrer">${icon("download")}${TE("Download the desktop wallet")}</a></div>
     ${closable ? `<button type="button" class="nd-x" data-action="note-hide" aria-label="${TE("Hide this note")}" title="${TE("Hide this note")}">×</button>` : ""}
   </aside>`;

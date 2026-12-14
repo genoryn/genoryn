@@ -1,8 +1,7 @@
 {
  "_review": "machine",
- "db080dc86a": "Artikel: Quantenresistente und private Kryptowährung, erklärt",
- "c4fb501161": "Quantenresistentes, privates Geld, erklärt.",
- "58551a1456": "Ausführliche Texte in einfachen Worten: was Quantencomputer für Kryptowährungen bedeuten, wie private Zahlungen funktionieren, wie man GNR ohne Börse bekommt und wie man es mint. Jede Zahl darin stammt aus den Spezifikationen und der Dokumentation von Genoryn Krypton, und keiner davon handelt vom Preis.",
+ "6bb36a7de9": "Anleitungen und Erklärungen zu Genoryn",
+ "ea4656ff22": "Lerne Wallets, Zahlungsnachweise und die Handelshistorie kennen. Erfahre dann, wie Mining und Post-Quanten-Kryptografie funktionieren.",
  "a2516987a9": "Was ein Quantencomputer heutigen Coins antun könnte, was eine Kryptowährung quantenresistent macht und wie Genoryn Krypton Coins und Privatsphäre mit Hashes und Post-Quanten-Standards des NIST schützt.",
  "fd57f52465": "7 Min. Lesezeit",
  "895258e706": "Post-Quanten-Kryptografie vs. heutige Kryptografie: was bricht und was nicht",
@@ -14,9 +13,18 @@
  "ee591ece9b": "Kauf Genoryn Krypton (GNR) mit Bitcoin aus deiner eigenen Wallet: wie ein Atomic Swap Schritt für Schritt funktioniert, warum die GNR des Verkäufers zuerst gesperrt werden, wie lange es dauert und was passiert, wenn jemand aufhört.",
  "de4c67d379": "Einen post-quanten Coin auf CPUs und GPUs minen",
  "b3d3742067": "Wie KryptoHash funktioniert, warum Grafikkarten schneller sind als Prozessoren, gemessene Hashraten, wie jeder Miner ohne Pool nach seinem Anteil an der Arbeit bezahlt wird und wie du anfängst.",
+ "34b052cda0": "Einen GNR-Zahlungsnachweis teilen",
+ "68702f8c65": "Ein Empfänger fragt nach einer fehlenden Zahlung. Suche die Überweisung im Verlauf und prüfe vor dem Teilen, welche Daten der Nachweis offenlegt.",
+ "55399ce8ba": "1 Min. Lesezeit",
+ "dc337db294": "Einen abgeschlossenen Swap prüfen",
+ "c895c313f2": "Lies den Ausführungskurs in der Handelshistorie ab und öffne den Nachweis, um die Einlösung der GNR und die Bitcoin-Transaktionen zu verfolgen.",
+ "bac9a2a82f": "Welche GNR-Wallet passt zu dir?",
+ "0bfdfb3c42": "Wähle eine Wallet für alltägliche Zahlungen oder den Handel. Prüfe die verfügbaren Funktionen, bevor du Geld überträgst.",
+ "d115884c1f": "Hashrate und Schwierigkeit im Netzwerk verstehen",
+ "e953ed319e": "Die Startseite zeigt die geschätzte Rechenleistung des Netzwerks pro Sekunde und die Schwierigkeit, den nächsten Block zu finden. Beide Werte messen Verschiedenes.",
+ "0bff21382c": "Handelsvorgänge nach Ortsdatum finden",
+ "87815cac0e": "Wähle in der Handelshistorie auf der Website oder in der Desktop-Wallet Heute, Gestern oder einen eigenen Zeitraum.",
  "6bce982b05": "Tiefer einsteigen",
  "8495690f9b": "Wo die Details stehen",
- "2a7882d090": "Die <0>Dokumentation</0> deckt alles von der Wallet bis zur API ab, die <1>Spezifikationen</1> definieren jede Regel, und die <2>FAQ</2> beantworten die häufigsten Fragen. Die Kurzfassung der Quantenfrage findest du unter <3>Quantensicherheit</3>.",
- "43cfbf9252": "Ausführliche Leitfäden in einfachen Worten: quantenresistente Kryptowährung, Post-Quanten-Kryptografie, private Zahlungen mit zk-STARKs, GNR ohne Börse kaufen und Mining auf CPUs und GPUs.",
- "0f27d5533a": "Artikel: quantenresistente und private Kryptowährung, erklärt"
+ "2a7882d090": "Die <0>Dokumentation</0> deckt alles von der Wallet bis zur API ab, die <1>Spezifikationen</1> definieren jede Regel, und die <2>FAQ</2> beantworten die häufigsten Fragen. Die Kurzfassung der Quantenfrage findest du unter <3>Quantensicherheit</3>."
 }

@@ -1,0 +1,9 @@
+{
+ "_review": "machine",
+ "ca5913148b": "As duas datas estão incluídas. A tabela pública mostra, no seu fuso horário, quando a troca foi comunicada. A carteira para computador permite exportar suas negociações das datas selecionadas.",
+ "fa7a9fd63e": "Para consultar um único dia, use a mesma data nos dois campos. O intervalo começa à meia-noite local e termina logo antes da meia-noite seguinte. Isso vale também nos dias de mudança de horário.",
+ "8c014fda05": "Para ver uma negociação comunicada logo depois da meia-noite, escolha Hoje. Se outra pessoa a vir em Ontem, compare os fusos horários e confira as duas datas.",
+ "5ca8c18b36": "O arquivo CSV da carteira para computador usa o horário UTC. Uma negociação às 23:30 em Nova York pode ter a data do dia seguinte no arquivo. Confira o hash da troca antes de concluir que a exportação pulou uma linha.",
+ "58eb53bfcd": "Por que não encontro uma negociação conhecida?",
+ "cb47a0ddb0": "Confira o intervalo e o filtro de verificação. Redefina as datas e compare as trocas verificadas com todas as trocas comunicadas."
+}

@@ -1,0 +1,8 @@
+{
+ "8279c63427": "Android and the browser extension support sending, receiving and reviewing GNR payments. Use the desktop wallet for the market. Its Community link opens Talks in your browser.",
+ "b40fdf7384": "Before sharing an address, check the active wallet name and network. Give the sender the address from Receive. A QR code is a convenient way to copy that address between devices.",
+ "7ca3aa0247": "To receive a payment on a phone, open the correct wallet, select Receive and show its QR code. Confirm the payment in that same wallet.",
+ "f5df46021f": "If a transfer seems to be missing, compare the address you shared with the one on screen. Switch back to the wallet that displayed the original code and check its History and sync status.",
+ "015aa4fb0a": "Does switching wallets move funds?",
+ "3ef7757eb3": "No. Switching changes which wallet you see. Each wallet needs its own backup."
+}

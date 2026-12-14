@@ -76,8 +76,25 @@
     }).catch(function () { err(T("The node API is not reachable right now.")); });
   }
 
+  function readBlock(id) {
+    // The node sends nonce as a u64. Preserve the digits before JSON.parse
+    // rounds them to a double. Only the block view needs this conversion.
+    return fetch("/v1/block/" + encodeURIComponent(id), { headers: { accept: "application/json" } })
+      .then(function (response) {
+        if (!response.ok) throw new Error(response.status);
+        return response.text();
+      }).then(function (raw) {
+        var b = JSON.parse(raw.replace(/([,{]\s*"nonce"\s*:\s*)(0|[1-9]\d{0,19})(?=\s*[,}])/g, '$1"$2"'));
+        var n = b.header.nonce;
+        if (typeof n !== "string" || !/^(0|[1-9]\d{0,19})$/.test(n) || (n.length === 20 && n > "18446744073709551615")) {
+          b.header.nonce = "—";
+        }
+        return b;
+      });
+  }
+
   function block(id) {
-    gk.api("/v1/block/" + encodeURIComponent(id)).then(function (b) {
+    readBlock(id).then(function (b) {
       var h = b.header;
       // Krypton coins: issues, burns, deploys and pauses are public; transfers stay private
       // (a pausable coin's transfer shows only which coin moved).

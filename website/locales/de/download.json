@@ -25,7 +25,7 @@
  "ab86a63f1c": "Mehrere Wallets erstellen, wiederherstellen und zwischen ihnen wechseln",
  "50db4ff294": "Privat senden und empfangen, mit Verlauf, Kontakten und Zahlungsnachweisen",
  "68f9ecde36": "Android und die Browser-Erweiterung dienen nur zum Senden und Empfangen von GNR. Zum Handeln dient die Desktop-Wallet.",
- "5e4a6fca49": "Kein Mining, kein Node, kein Tor, kein Talks und keine Konsole: Das bleibt in der Desktop-Wallet",
+ "7d08e0bc14": "Verwende die Desktop-Wallet für Mining, einen lokalen Node, Tor und die Konsole.",
  "503ab0c865": "Datenschutz der Browsererweiterung",
  "2469a30ad3": "Erweiterung herunterladen (.zip)",
  "54d43f608d": "<0>Für alle Funktionen installiere die Desktop-Wallet.</0> Der Eintrag im Chrome Web Store kommt später; bis dahin wird die Erweiterung aus der ZIP-Datei des Releases installiert, die wie jede andere Datei in der signierten <1/> aufgeführt ist (<2>prüfen</2>).",

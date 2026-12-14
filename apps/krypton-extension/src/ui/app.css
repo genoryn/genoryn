@@ -271,6 +271,8 @@ html[data-surface="tab"] .big small { font-size: 15px; }
 .rc-ic .ic { width: 16px; height: 16px; }
 .rc.in .rc-ic, .rc.mining .rc-ic { background: var(--text-primary); color: var(--bg-solid); border-color: var(--text-primary); }
 .rc-m { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+.rc-proof { display: flex; align-items: center; gap: 4px; font-size: 11px; line-height: 1.4; color: var(--text-secondary); }
+.rc-proof .ic { flex: none; width: 13px; height: 13px; }
 .rc-m b { font: 600 14px/1.35 var(--font-sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rc-w { font-size: 12px; color: var(--text-tertiary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rc-m em { font-style: normal; font-size: 12px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

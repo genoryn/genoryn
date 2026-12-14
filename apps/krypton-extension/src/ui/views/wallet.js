@@ -1,7 +1,7 @@
 /* Home, Send, Receive, History and Contacts. */
 import { T, TE, TH, Tn, TR } from "../i18n.js";
 import { esc, gnr, gnrShort, gnrText, fmtN, fmtTime, midAddr, btcFmt, parseGnr, addrLike, shortReason } from "../format.js";
-import { $, actions, ask, takePass, toast, icon, coin, put, copyText, clipHolds, download, show } from "../dom.js";
+import { $, actions, ask, takePass, toast, icon, coin, put, copyText, clipHolds, download, show, modalOpen } from "../dom.js";
 import { api } from "../api.js";
 import { store, refresh, valueOf, walletContext, sameWallet } from "../state.js";
 import { go, current, desktopNote, link, surface, openInTab } from "../shell.js";
@@ -27,6 +27,8 @@ function incomingSum(v) {
   return Array.isArray(v) ? v.filter((i) => !i.coin).reduce((a, i) => a + Number(i.value || 0), 0) : Number(v) || 0;
 }
 
+// Only a retained disclosure for an outgoing payment can be exported.
+const canProve = (h) => h.kind === "out" && h.provable === true && /^[0-9a-f]{64}$/i.test(h.txid || "");
 function rcRow(h, i) {
   const back = h.kind === "returned", way = h.height == null && !back;
   const name = back ? T("Not sent") : h.incoming ? T("Receiving") : way && h.kind === "out" ? T("Sending") : KIND()[h.kind] || "";
@@ -38,7 +40,7 @@ function rcRow(h, i) {
   const ic = { out: "send", in: "download", mining: "mining", merge: "history", returned: "history" }[h.kind] || "history";
   return `<button type="button" class="rc ${esc(h.kind)}${way ? " way" : ""}" data-action="tx-detail" data-src="${i.src}" data-i="${i.i}">
     <span class="rc-ic" aria-hidden="true">${icon(ic)}</span>
-    <span class="rc-m"><b>${esc(name)}</b><span class="rc-w">${way ? '<i class="way-dot" aria-hidden="true"></i>' : ""}${esc(when)}</span>${h.memo && h.kind !== "mining" ? `<em>${esc(h.memo)}</em>` : ""}</span>
+    <span class="rc-m"><b>${esc(name)}</b>${canProve(h) ? `<span class="rc-proof">${icon("security")}${TE("Payment proof")}</span>` : ""}<span class="rc-w">${way ? '<i class="way-dot" aria-hidden="true"></i>' : ""}${esc(when)}</span>${h.memo && h.kind !== "mining" ? `<em>${esc(h.memo)}</em>` : ""}</span>
     <span class="rc-a ${back ? "back" : h.amount < 0 ? "out" : "in"}">${coin("gnr", "coin-sm")}<b>${amt}</b></span></button>`;
 }
 
@@ -121,24 +123,40 @@ function txDetail(h) {
   const who = !out ? (h.kind === "in" ? `<p class="hd-n">${TE("Payments carry no sender address, so the wallet never learns who paid.")}</p>` : "")
     : (h.to ? box(TE("Recipient's short address"), h.to) : `<p class="hd-n">${TE("Recipient: not known to this wallet.")}</p>`) + (h.to_full ? box(TE("Recipient's full address"), h.to_full) : "");
   const acts = [
-    h.provable ? `<button type="button" class="btn btn-primary" data-action="copy-proof" data-tx="${esc(h.txid)}">${TE("Copy payment proof")}</button>` : "",
     tx ? `<a class="btn" href="${esc(link("tx", h.txid))}" target="_blank" rel="noopener noreferrer">${TE("View ↗")}</a>` : h.height != null ? `<a class="btn" href="${esc(link("block", h.height))}" target="_blank" rel="noopener noreferrer">${TE("Block ↗")}</a>` : "",
     out && h.to_full && h.to !== store.S.short ? `<button type="button" class="btn" data-action="ct-new" data-addr="${esc(h.to_full)}">${icon("contacts")}${TE("Save as contact")}</button>` : "",
   ].filter(Boolean).join("");
   ask({
-    title: out ? T("Payment sent") : h.kind === "mining" ? T("Mining reward") : h.kind === "merge" ? T("Notes merged") : T("Payment received"), icon: "history", ok: T("Done"), hideCancel: true,
+    title: h.kind === "returned" ? T("Not sent") : out ? T("Payment sent") : h.kind === "mining" ? T("Mining reward") : h.kind === "merge" ? T("Notes merged") : T("Payment received"), icon: "history", ok: T("Done"), hideCancel: true,
     body: `<div class="sum">${row(TE("Type"), type)}${row(TE("Amount"), (h.kind === "returned" ? "" : h.amount < 0 ? "−" : "+") + esc(gnr(Math.abs(h.amount))) + " GNR")}${h.fee ? row(TE("Network fee"), esc(gnr(h.fee)) + " GNR") : ""}
       ${row(TE("Block"), h.height != null ? esc(fmtN(h.height)) : h.kind === "returned" ? TE("none: it did not get into a block in time") : TE("not in a block yet"))}${row(TE("Time"), esc(fmtTime(h.time)))}${h.memo ? row(TE("Memo"), esc(h.memo)) : ""}</div>
+      ${canProve(h) ? proofActions(h.txid) : ""}
       <div class="hd">${who}${tx ? box(TE("Transaction"), h.txid) : ""}</div>${acts ? `<div class="sent-acts">${acts}</div>` : ""}`,
   });
 }
 
-async function copyProof(txid) {
+function proofActions(txid) {
+  return `<p class="mnote">${TE("Anyone with this proof can see the payment amount, recipient and memo. Share it only with someone you trust.")}</p>
+    <div class="sent-acts">
+      <button type="button" class="btn btn-primary" data-action="copy-proof" data-tx="${esc(txid)}">${TE("Copy payment proof")}</button>
+      <button type="button" class="btn" data-action="save-proof" data-tx="${esc(txid)}">${icon("download")}${TE("Save proof")}</button>
+    </div>`;
+}
+
+async function exportProof(el, save) {
+  const owner = walletContext(), txid = el.dataset.tx;
+  if (el.disabled || !owner.unlocked || !owner.id || !/^[0-9a-f]{64}$/i.test(txid || "")) return;
+  const active = () => sameWallet(owner) && modalOpen() && el.isConnected && !document.hidden;
+  el.disabled = true;
   try {
-    const r = await api("/api/proof", { txid });
-    const held = await clipHolds(r.proof);
-    toast(held === false ? T("The clipboard holds something else than the proof. Copy it again.") : held === undefined ? T("Could not copy the proof") : T("Payment proof copied"), held === false || held === undefined);
-  } catch (e) { toast(e.message, true); }
+    const { proof } = await api("/api/proof", { txid }, { walletId: owner.id });
+    if (!active()) return;
+    if (typeof proof !== "string" || !proof.trim() || proof.length > 4000) throw new Error(T("This proof cannot be shared from this wallet."));
+    if (save) return download("genoryn-payment-proof.txt", proof, "text/plain");
+    const held = await clipHolds(proof);
+    if (active()) toast(held === false ? T("The clipboard holds something else than the proof. Copy it again.") : held === undefined ? T("Could not copy the proof") : T("Payment proof copied"), held === false || held === undefined);
+  } catch (e) { if (active()) toast(e.message, true); }
+  finally { el.disabled = false; }
 }
 
 /* ---- Send ---- */
@@ -335,8 +353,8 @@ async function sendOnce() {
       <div class="row">${TE("Network fee")}<b>${esc(gnrShort(totalFee))} GNR</b></div>
       <div class="row">${TE("Transaction")}<b class="mono">${esc(sent.txid.slice(0, 16))}…</b></div></div>
       ${unconfirmed ? '<p class="mtext warn">' + TE("The node did not answer clearly whether it took this payment. The wallet keeps it and sends it again by itself until it is in a block, or undoes it if it can no longer get into one. Do not send it again.") + "</p>" : ""}
-      <div class="sent-acts">${own ? "" : `<button type="button" class="btn btn-primary" data-action="copy-proof" data-tx="${esc(sent.txid)}">${TE("Copy payment proof")}</button>`}<a class="btn" href="${esc(link("tx", sent.txid))}" target="_blank" rel="noopener noreferrer">${TE("View ↗")}</a></div>
-      ${own ? "" : '<p class="mnote">' + TE("A payment proof shows whoever you give it to that you made this payment: its amount, its recipient and its memo, and nothing else of your wallet. It works now and stays valid. You find it again under Latest transactions.") + "</p>"}`,
+      ${own ? "" : proofActions(sent.txid)}
+      <div class="sent-acts"><a class="btn" href="${esc(link("tx", sent.txid))}" target="_blank" rel="noopener noreferrer">${TE("View ↗")}</a></div>`,
   });
 }
 
@@ -418,8 +436,8 @@ export const history = {
     </section>
     <section class="glass card"><h2>${icon("security")}${TE("Check a payment proof")}</h2>
       <p class="muted">${TE("Paste a payment proof someone gave you: the wallet checks it against the chain, here and nowhere else.")}</p>
-      <textarea id="proofIn" class="mono" rows="3" spellcheck="false" autocomplete="off"></textarea>
-      <button class="btn btn-primary" data-action="proof-check">${TE("Check")}</button><div id="proofRes"></div></section>`;
+      <textarea id="proofIn" class="mono" aria-label="${TE("Paste a payment proof")}" data-input="proof-change" maxlength="4000" rows="3" spellcheck="false" autocomplete="off"></textarea>
+      <button class="btn btn-primary" data-action="proof-check">${TE("Check")}</button><div id="proofRes" aria-live="polite"></div></section>`;
   },
   every: 8000,
   after() { loadHistory(); },
@@ -440,10 +458,14 @@ function proofReport(r) {
     : r.pending ? `<p class="mtext warn"><b>${TE("Payment pending")}</b> · ${TE("sent and waiting in the mempool, not in a block yet. Check again after the next block (about a minute); only then is it final.")}</p>`
     : r.recipient_confirmed || r.recipient_verified ? `<p class="mtext"><b>✓ ${TE("Valid payment proof")}</b></p>`
     : `<p class="mtext warn"><b>${TE("Real payment, recipient not verified")}</b> · ${TE("the sender wrote the recipient below; ask them to publish their short address, or check it in the recipient's wallet")}</p>`;
-  const amount = coinId ? T("{amount} units of the coin, not GNR", { amount: fmtN(Number(r.value) || 0) }) : gnr(r.value) + " GNR";
+  // A proof is checked against an exact amount and recipient. Never show a
+  // rounded unsafe integer or an abbreviated address in this result.
+  const amount = !Number.isSafeInteger(r.value) || r.value < 0 ? "—"
+    : coinId ? T("{amount} units of the coin, not GNR", { amount: fmtN(r.value) }) : gnr(r.value) + " GNR";
   const row = (k, v) => `<div class="row">${k}<b>${v}</b></div>`;
-  return head + `<div class="sum">${row(TE("Amount"), esc(amount))}${row(TE("Recipient"), `<span class="mono">${esc(midAddr(r.recipient || "", 16, 8))}</span>`)}
+  return head + `<div class="sum">${row(TE("Amount"), esc(amount))}${row(TE("Recipient"), `<span class="mono">${esc(r.recipient)}</span>`)}
     ${row(TE("Paid to"), r.recipient_confirmed ? TE("this wallet") : r.recipient_verified ? TE("the recipient above (verified)") : TE("unverified recipient: ask them to confirm in their wallet"))}
+    ${r.txid ? row(TE("Transaction"), `<span class="mono">${esc(r.txid)}</span>`) : ""}
     ${row(TE("Memo"), esc(r.memo) || "-")}${row(TE("Block"), r.pending ? TE("pending · in the mempool") : esc(fmtN(r.height)) + " · " + esc(Tn(Number(r.confirmations) || 0, "{n} confirmations", "{n} confirmations", { n: fmtN(r.confirmations) })))}</div>`;
 }
 
@@ -545,7 +567,8 @@ actions({
     const h = list[Number(el.dataset.i)];
     if (h) txDetail(h);
   },
-  "copy-proof"(el) { copyProof(el.dataset.tx); },
+  "copy-proof"(el) { return exportProof(el, false); },
+  "save-proof"(el) { return exportProof(el, true); },
   "err-detail"() {
     const S = store.S;
     if (!S.error) return;
@@ -603,11 +626,19 @@ actions({
         + '<p class="mtext">' + TH("**The short address** is a fingerprint of the full one, under 60 characters. It is easy to read out or to print. To pay it, the sender's wallet asks a node for the full address and checks it against the fingerprint, so a node cannot hand out someone else's address. It works once you have published it, and only while a node that knows it answers.") + "</p>"
         + '<p class="mtext">' + TH("**Which one?** The full address whenever you can paste or scan it. The short one where the long one does not fit. Both lead to the same wallet, and neither shows your balance or your payments to anyone.") + "</p>" });
   },
-  async "proof-check"() {
-    const box = $("proofRes"), text = $("proofIn").value.trim();
+  "proof-change"() { $("proofRes").replaceChildren(); },
+  async "proof-check"(el) {
+    if (el.disabled) return;
+    const box = $("proofRes"), input = $("proofIn"), text = input.value.trim(), owner = walletContext();
+    const active = () => sameWallet(owner) && box.isConnected && input.value.trim() === text;
     if (!text) return toast(T("Paste a payment proof"), true);
+    el.disabled = true;
     box.innerHTML = `<p class="muted">${TE("Checking…")}</p>`;
-    try { box.innerHTML = proofReport(await api("/api/verify-proof", { proof: text })); } catch (e) { box.innerHTML = `<p class="mtext warn">${esc(e.message)}</p>`; }
+    try {
+      const report = await api("/api/verify-proof", { proof: text }, { walletId: owner.id });
+      if (active()) box.innerHTML = proofReport(report);
+    } catch (e) { if (active()) box.innerHTML = `<p class="mtext warn">${esc(e.message)}</p>`; }
+    finally { el.disabled = false; }
   },
   "h-kind"(el) { H.kind = el.dataset.k; H.page = 0; document.querySelectorAll('[data-action="h-kind"]').forEach((x) => { x.classList.toggle("on", x === el); x.setAttribute("aria-pressed", String(x === el)); }); loadHistory(); },
   "h-search"(el) { clearTimeout(H.t); H.t = setTimeout(() => { H.q = el.value.trim(); H.page = 0; loadHistory(); }, 250); },

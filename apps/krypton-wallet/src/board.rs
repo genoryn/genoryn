@@ -20,6 +20,7 @@ use serde_json::{Value, json};
 use std::sync::OnceLock;
 use std::time::{Duration, Instant};
 
+pub mod batch;
 mod quick;
 mod refunds;
 use quick::{advance_quick, end_promises, list_rests, part_answers};

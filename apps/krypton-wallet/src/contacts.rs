@@ -47,10 +47,60 @@ fn store(w: &mut Wallet, list: &[Contact]) -> Result<()> {
     w.set_app_data(STORE_KEY, serde_json::to_value(list)?)
 }
 
+/// Characters that change how text around them reads without being seen: direction
+/// overrides and marks, and zero-width ones. A name or a message never needs them.
+fn hidden(c: char) -> bool {
+    matches!(c, '\u{200B}'..='\u{200F}' | '\u{202A}'..='\u{202E}' | '\u{2060}'..='\u{2069}' | '\u{FEFF}' | '\u{061C}' | '\u{180E}')
+}
+
+/// Text as a trust word is looked for in it: without invisible and direction characters,
+/// compatibility forms as plain letters (fullwidth, mathematical), without accents, in lower
+/// case, Cyrillic and Greek lookalikes as the Latin letters they look like, and digits and
+/// signs that stand in for letters ("ver1fied", "0fficial") as those letters.
+fn trust_fold(s: &str) -> String {
+    use unicode_normalization::UnicodeNormalization;
+    use unicode_normalization::char::is_combining_mark;
+    let visible: String = s
+        .chars()
+        .filter(|c| !hidden(*c) && *c != '\u{00AD}')
+        .collect();
+    let compat: String = visible.nfkc().collect();
+    compat
+        .nfkd()
+        .filter(|c| !is_combining_mark(*c))
+        .flat_map(char::to_lowercase)
+        .map(|c| match c {
+            'а' | 'α' | '4' | '@' => 'a',
+            'в' | 'β' | '8' => 'b',
+            'с' | 'ϲ' => 'c',
+            'е' | 'ё' | 'ε' | '3' => 'e',
+            'н' | 'η' => 'h',
+            'і' | 'ї' | 'ι' | '1' | '!' | '|' => 'i',
+            'ј' => 'j',
+            'к' | 'κ' => 'k',
+            'м' => 'm',
+            'о' | 'ο' | 'σ' | '0' => 'o',
+            'р' | 'ρ' => 'p',
+            'ѕ' | '5' | '$' => 's',
+            'т' | 'τ' | '7' => 't',
+            'у' | 'υ' => 'y',
+            'х' | 'χ' => 'x',
+            'ν' => 'v',
+            'ԁ' => 'd',
+            'ɡ' => 'g',
+            'ӏ' => 'l',
+            'ԛ' => 'q',
+            'ԝ' => 'w',
+            'ᴢ' => 'z',
+            c => c,
+        })
+        .collect()
+}
+
 /// Characters that show nothing or turn the text around, so two names that look the same
 /// could differ by them.
 fn invisible(c: char) -> bool {
-    crate::talks::hidden(c)
+    hidden(c)
         || matches!(
             c,
             '\u{00AD}' | '\u{034F}' | '\u{115F}' | '\u{1160}' | '\u{3164}' | '\u{FFA0}'
@@ -133,7 +183,7 @@ fn new_id() -> String {
 fn same_name(a: &str, b: &str) -> bool {
     // A capital I, a small l and a 1 look the same in many fonts.
     let look = |s: &str| {
-        crate::talks::trust_fold(s)
+        trust_fold(s)
             .replace('l', "i")
             .split_whitespace()
             .collect::<Vec<_>>()

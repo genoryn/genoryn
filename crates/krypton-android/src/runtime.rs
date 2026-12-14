@@ -246,10 +246,13 @@ async fn active_wallet(engine: &Engine<AndroidHost>) -> Result<Option<(String, O
         .ok())
 }
 
-/// Bind a payment to the wallet reviewed in the UI, under the same mutation
-/// lock as the send. A queued wallet switch must invalidate that review.
+/// Bind payments and disclosures to the wallet reviewed in the UI, under the
+/// mutation lock. A queued wallet switch must invalidate that review.
 async fn checked_body(engine: &Engine<AndroidHost>, path: &str, body: &str) -> Result<Value> {
-    let active = if path.split('?').next() == Some("/api/send") {
+    let active = if matches!(
+        path.split('?').next(),
+        Some("/api/send" | "/api/proof" | "/api/verify-proof")
+    ) {
         Some(active_wallet(engine).await?.context("wallet locked")?.0)
     } else {
         None

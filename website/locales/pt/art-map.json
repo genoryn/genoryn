@@ -1,0 +1,9 @@
+{
+ "_review": "machine",
+ "07b75ef48e": "A taxa de hash indica quantos hashes os mineradores calculam juntos por segundo. A dificuldade determina o trabalho médio necessário para um bloco válido. Cada bloco pode chegar antes ou depois do previsto.",
+ "2a4e9db94b": "A Genoryn tem como meta um bloco por minuto. A dificuldade é ajustada a cada bloco com base em uma janela de 90 blocos, com peso maior para os intervalos recentes. Vários blocos podem chegar em sequência mesmo que a velocidade dos mineradores permaneça constante.",
+ "a9cedfcf06": "Uma leitura de 2 GH/s significa cerca de 2 bilhões de hashes por segundo em toda a rede. Compare os valores na mesma unidade e em períodos semelhantes.",
+ "f14324f778": "Com essa taxa de rede, um minerador com 20 MH/s realiza aproximadamente 1 % do trabalho. Converta 2 GH/s em 2000 MH/s antes de dividir. Essa comparação mostra a parcela do trabalho naquele instante.",
+ "4092ccbd57": "O mapa consegue contar as máquinas de mineração?",
+ "e88c4b6779": "Não. As máquinas trabalham em velocidades diferentes e um nó pode atender a muitos mineradores."
+}

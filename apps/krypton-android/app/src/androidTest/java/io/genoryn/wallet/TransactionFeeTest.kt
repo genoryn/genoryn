@@ -14,6 +14,8 @@ import android.view.inspector.WindowInspector
 import androidx.activity.compose.setContent
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -23,6 +25,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
+import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -86,6 +89,59 @@ class TransactionFeeTest {
         }
     }
 
+    @Test fun proofRequiresRetainedOutgoingDisclosure() {
+        val item = JSONObject().put("kind", "out").put("txid", DEMO_TX)
+        assertTrue(!item.hasPaymentProof())
+        item.put("provable", true)
+        assertTrue(item.hasPaymentProof())
+        for (kind in listOf("returned", "merge", "in", "mining")) {
+            assertTrue(!item.put("kind", kind).hasPaymentProof())
+        }
+        assertTrue(!item.put("kind", "out").put("txid", "bad").hasPaymentProof())
+        val clip = proofClip("Payment proof", "demo")
+        assertTrue(clip.description.extras?.getBoolean("android.content.extra.IS_SENSITIVE") == true)
+    }
+
+    @Test fun proofIsVisibleInHistoryAndExplainedBeforeExport() {
+        val context = instrumentation.targetContext
+        assumeTrue(BuildConfig.DEBUG && BuildConfig.QA_SCREENSHOTS && BuildConfig.BUILD_TYPE == "debug" &&
+            BuildConfig.WALLET_NETWORK == "devnet" && context.packageName == "io.genoryn.wallet.debug")
+        val storage = File(context.noBackupFilesDir, "engine-v1")
+        assertTrue("Use a clean QA installation", !storage.exists() || storage.list()?.all { it == "engine.lock" } == true)
+        val item = JSONObject().put("kind", "out").put("txid", DEMO_TX).put("height", 42)
+            .put("provable", true).put("amount", -125_002_560L).put("fee", 2_560L).put("time", 1_797_282_000L)
+        val received = JSONObject().put("kind", "in").put("txid", "cd".repeat(32))
+            .put("height", 25).put("amount", 325_000_000L).put("time", 1_797_280_200L)
+        val history = JSONObject().put("total", 2).put("items", JSONArray().put(item).put(received))
+        val args = InstrumentationRegistry.getArguments()
+        val capture = args.getString("qaProofScreenshot") == "true"
+        val runId = args.getString("qaRunId") ?: System.currentTimeMillis().toString()
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val vm = ViewModelProvider(activity)[WalletModel::class.java]
+                check(!vm.exists && !vm.unlocked && vm.mnemonic == null)
+                activity.setContent {
+                    GenorynTheme(dark = true) {
+                        Surface(Modifier.fillMaxSize()) {
+                            Column(Modifier.systemBarsPadding().verticalScroll(rememberScrollState())
+                                .padding(horizontal = 22.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                                HistoryScreen(vm, history, verified = true)
+                            }
+                        }
+                        vm.transaction?.let { TransactionDialog(vm, it) }
+                    }
+                }
+            }
+            awaitVisible { "Check a payment proof" in it && "Payment proof" in it && "Received" in it }
+            if (capture && Build.VERSION.SDK_INT >= 34) captureDemo(scenario, runId, "history")
+            scenario.onActivity { ViewModelProvider(it)[WalletModel::class.java].transaction = item }
+            awaitVisible { "recipient and memo" in it && "Copy proof" in it && "Share" in it }
+            if (capture && Build.VERSION.SDK_INT >= 34) captureDemo(scenario, runId, "payment-proof")
+        }
+    }
+
+    private companion object { val DEMO_TX = "ab".repeat(32) }
+
     @Suppress("DEPRECATION")
     private fun visibleText(node: AccessibilityNodeInfo, result: StringBuilder) {
         val bounds = Rect()
@@ -108,7 +164,7 @@ class TransactionFeeTest {
             } finally { root.recycle() }
             SystemClock.sleep(100)
         }
-        error("Expected fee, total or privacy state was not visible")
+        error("Expected transaction detail or privacy state was not visible")
     }
 
     private fun dialogWindow(view: View): Window? {
@@ -119,22 +175,28 @@ class TransactionFeeTest {
         return null
     }
 
-    /** Opt in to a single app dialog, never capture the device screen or another app. */
+    /** Opt in to a synthetic app window, never capture the device screen or another app. */
     @RequiresApi(34)
-    private fun captureDemo(scenario: ActivityScenario<MainActivity>, runId: String) {
+    private fun captureDemo(scenario: ActivityScenario<MainActivity>, runId: String, shot: String = "fee") {
         check(Regex("[0-9]{13,17}").matches(runId))
         instrumentation.waitForIdleSync()
         SystemClock.sleep(350)
         lateinit var window: Window
         scenario.onActivity {
             val vm = ViewModelProvider(it)[WalletModel::class.java]
-            check(!vm.exists && !vm.unlocked && vm.mnemonic == null && vm.transaction?.optString("txid") == "DEMO")
+            check(!vm.exists && !vm.unlocked && vm.mnemonic == null)
+            if (shot == "history") {
+                check(vm.transaction == null)
+                window = it.window
+                return@onActivity
+            }
+            check(vm.transaction?.optString("txid") == if (shot == "payment-proof") DEMO_TX else "DEMO")
             window = WindowInspector.getGlobalWindowViews().mapNotNull(::dialogWindow).single { it.decorView.hasWindowFocus() }
         }
         val image = requireNotNull(instrumentation.uiAutomation.takeScreenshot(window))
         val resolver = instrumentation.targetContext.contentResolver
         val values = ContentValues().apply {
-            put(MediaStore.Images.Media.DISPLAY_NAME, "android-demo-fee.png")
+            put(MediaStore.Images.Media.DISPLAY_NAME, "android-demo-$shot.png")
             put(MediaStore.Images.Media.MIME_TYPE, "image/png")
             put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/GenorynQA/debug/$runId")
             put(MediaStore.Images.Media.IS_PENDING, 1)

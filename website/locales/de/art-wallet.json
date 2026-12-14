@@ -1,0 +1,9 @@
+{
+ "_review": "machine",
+ "8279c63427": "Auf Android und in der Browser-Erweiterung kannst du GNR senden, empfangen und Zahlungen prüfen. Nutze die Desktop-Wallet für den Markt. Ihr Community-Link öffnet Talks im Browser.",
+ "b40fdf7384": "Prüfe vor dem Teilen einer Adresse den Namen der aktiven Wallet und das Netzwerk. Gib dem Absender die Adresse unter Empfangen. Mit dem QR-Code lässt sie sich bequem auf ein anderes Gerät übertragen.",
+ "7ca3aa0247": "Öffne auf dem Telefon die richtige Wallet, wähle Empfangen und zeige den QR-Code. Prüfe den Zahlungseingang in derselben Wallet.",
+ "f5df46021f": "Fehlt eine Überweisung, vergleiche die geteilte Adresse mit der angezeigten. Wechsle zurück zu der Wallet, die den ursprünglichen Code angezeigt hat. Prüfe ihren Verlauf und den Stand der Synchronisierung.",
+ "015aa4fb0a": "Werden beim Wechsel der Wallet Gelder übertragen?",
+ "3ef7757eb3": "Nein. Ein Wechsel ändert nur die angezeigte Wallet. Für jede Wallet brauchst du eine eigene Sicherung."
+}

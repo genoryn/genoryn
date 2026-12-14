@@ -1,0 +1,242 @@
+{
+  "release": "1.0.77",
+  "date": "2026-12-15",
+  "base_release_commit": "9f17c72250a222c4b56a582675e52fb59fc2912a",
+  "scope": "Desktop and browser UI previews use illustrative data. Android home, unlock and send use an isolated preview installation. History and payment proof examples on Android use a local test network. Talks uses an illustrative conversation and completed swap. Site pages use a local release preview before signing. See profile-screenshots.json for mainnet views.",
+  "files": [
+    {
+      "file": "docs/images/android-home-light-v1.0.77.png",
+      "width": 1080,
+      "height": 2400,
+      "sha256": "0aa75cfe43087a2880d6f1f567aa0184114c362adbc846aa44b359fe4f521765"
+    },
+    {
+      "file": "docs/images/android-payment-proof-v1.0.77.png",
+      "width": 1008,
+      "height": 1874,
+      "sha256": "1a9ac11827ce3ed5c3d44684d35b262bf5b6c61bac9cc14a719bb56e37da8879"
+    },
+    {
+      "file": "docs/images/android-unlock-v1.0.77.png",
+      "width": 1080,
+      "height": 2400,
+      "sha256": "92d5bd7361d5b0fa66dfb6f4d104f467d138168a186dc6add67f454ce149c79b"
+    },
+    {
+      "file": "docs/images/buy-all-v1.0.77.png",
+      "width": 1440,
+      "height": 980,
+      "sha256": "fcdc62163b33b473bd77b9967d1d0a15bd85090c9a10d1ee0cae05daec2332ef"
+    },
+    {
+      "file": "docs/images/extension-v1.0.77.png",
+      "width": 1600,
+      "height": 1125,
+      "sha256": "b56962591ffe44e49814a757e2a9979f9d952a6d3eda511e742dc126976d5ee3"
+    },
+    {
+      "file": "docs/images/history-v1.0.77.png",
+      "width": 1440,
+      "height": 980,
+      "sha256": "5d80453b8cfba2d63ce09ef2b559779b485800838ed21e4a49aeb0cb02fbad70"
+    },
+    {
+      "file": "docs/images/market-v1.0.77.png",
+      "width": 1440,
+      "height": 980,
+      "sha256": "c66021427d00c80cea3b215dcbf46a7b32fcd8f88f81159e5144e98eb87596db"
+    },
+    {
+      "file": "docs/images/mining-v1.0.77.png",
+      "width": 1440,
+      "height": 980,
+      "sha256": "2c5a4fa26f2c3ecb07ce68a2b575c3506f4187075ce2bdc6b3b6cbf6c43d58c5"
+    },
+    {
+      "file": "docs/images/payment-proof-v1.0.77.png",
+      "width": 1440,
+      "height": 980,
+      "sha256": "ba0b156e8f1baa6174f3a80888732584ba8f8e58b2bacd68e022c6d2d1afb494"
+    },
+    {
+      "file": "docs/images/privacy-v1.0.77.png",
+      "width": 1440,
+      "height": 980,
+      "sha256": "47f49fbb8ae90a63cfe383da584d1e1286ddb4a2ea318e487b0cd27dceda6c87"
+    },
+    {
+      "file": "docs/images/sell-all-v1.0.77.png",
+      "width": 1440,
+      "height": 980,
+      "sha256": "839b91d4ec241a84e081cb6537ca549d0248c71e7310daf1052221d84d3b224d"
+    },
+    {
+      "file": "docs/images/site-articles-v1.0.77.png",
+      "width": 1440,
+      "height": 970,
+      "sha256": "5a115ce4f2553e59bcc92fbd592dc3d521ff22850473b18e7245bc80f386b358"
+    },
+    {
+      "file": "docs/images/site-audits-v1.0.77.png",
+      "width": 1440,
+      "height": 970,
+      "sha256": "071b969e78b1e7fabd425e5be820d2e40947b7d4443d5340cdd38278420fc2a5"
+    },
+    {
+      "file": "docs/images/site-mining-v1.0.77.png",
+      "width": 1440,
+      "height": 970,
+      "sha256": "d1f2e531df77dad9957026fd00f523d37231dff10d1d00982f681b00bc6bb7a6"
+    },
+    {
+      "file": "docs/images/site-v1.0.77.png",
+      "width": 1440,
+      "height": 970,
+      "sha256": "8c1e05055a3d196ea03e8529f289fa82002d3e037ad016d3122c74e2d425d57c"
+    },
+    {
+      "file": "docs/images/swap-v1.0.77.png",
+      "width": 1440,
+      "height": 980,
+      "sha256": "fb1ce4647b02e3ffa0925322350ed23cafbdcda1e0e283d9dcb7ad7809a4a60d"
+    },
+    {
+      "file": "docs/images/talks-mobile-v1.0.77.png",
+      "width": 585,
+      "height": 1175,
+      "sha256": "252ddafc0b391f9d2baebce166bb4647e9fba22d24aed60dc6c03ce5eb916419"
+    },
+    {
+      "file": "docs/images/talks-v1.0.77.png",
+      "width": 1890,
+      "height": 1278,
+      "sha256": "ac674b040a1701365a51c5e1f2ddbd5e74bd1221ce7b914cb61d7a6de71d5a10"
+    },
+    {
+      "file": "docs/images/trades-v1.0.77.png",
+      "width": 1440,
+      "height": 980,
+      "sha256": "be4c83a659ef764e174c559cd7c9953dd2893e9ae021b254e2ae59d71cb1c85a"
+    },
+    {
+      "file": "docs/images/updates-v1.0.77.png",
+      "width": 1440,
+      "height": 980,
+      "sha256": "6f75d30b8d1e1106801ca56a1b6783f60e0581a4f5fcfcb0a3b72f18e3c11c7c"
+    },
+    {
+      "file": "docs/images/wallet-v1.0.77.png",
+      "width": 1440,
+      "height": 980,
+      "sha256": "dc306101ba1d3ab1d542ea4de473fb1e122c7071b401d52e0a78325d74ba4557"
+    },
+    {
+      "file": "docs/images/wallets-v1.0.77.png",
+      "width": 1440,
+      "height": 980,
+      "sha256": "05b47969cfcc2d4f2ec02d9f2a02df8bdc00dcecb2bdfca06c6bbd555e6e6878"
+    },
+    {
+      "file": "website/assets/shots/android-history-v1.0.77.png",
+      "width": 1080,
+      "height": 2400,
+      "sha256": "f56ddabe54191f2f27defc9f0487b076fcb6c8ef1bcf87ffc12595c0f1fc7370"
+    },
+    {
+      "file": "website/assets/shots/android-home-v1.0.77.png",
+      "width": 1080,
+      "height": 2400,
+      "sha256": "fcd15b83ff0181ac5d4fad57a54b3e942c7b2c419e50fc77f93cf37f6d82da87"
+    },
+    {
+      "file": "website/assets/shots/android-send-v1.0.77.png",
+      "width": 1080,
+      "height": 2400,
+      "sha256": "a5505fe4b9c8288a0073f0907a9869c4c8ecf6e69dd8f83dfed0eea7e885da17"
+    },
+    {
+      "file": "website/assets/shots/buy-all-v1.0.77.png",
+      "width": 1440,
+      "height": 980,
+      "sha256": "fcdc62163b33b473bd77b9967d1d0a15bd85090c9a10d1ee0cae05daec2332ef"
+    },
+    {
+      "file": "website/assets/shots/extension-history-v1.0.77.png",
+      "width": 1600,
+      "height": 1125,
+      "sha256": "29aadb5e4518a2534d914bf34df077158049df655a8265cbcfcb17677c3b571b"
+    },
+    {
+      "file": "website/assets/shots/extension-popup-v1.0.77.png",
+      "width": 720,
+      "height": 1200,
+      "sha256": "1e0419945b42f65aef6ccf4dd90c107cf469a5c10508c3b1f9987c00b41fc933"
+    },
+    {
+      "file": "website/assets/shots/extension-proof-v1.0.77.png",
+      "width": 1600,
+      "height": 1125,
+      "sha256": "5715cde770e9bf9f4cf801257e26a036945c2baca33865bb333a31214e654099"
+    },
+    {
+      "file": "website/assets/shots/extension-tab-v1.0.77.png",
+      "width": 1600,
+      "height": 1125,
+      "sha256": "b56962591ffe44e49814a757e2a9979f9d952a6d3eda511e742dc126976d5ee3"
+    },
+    {
+      "file": "website/assets/shots/market-v1.0.77.png",
+      "width": 1440,
+      "height": 980,
+      "sha256": "c66021427d00c80cea3b215dcbf46a7b32fcd8f88f81159e5144e98eb87596db"
+    },
+    {
+      "file": "website/assets/shots/mining-v1.0.77.png",
+      "width": 1440,
+      "height": 980,
+      "sha256": "2c5a4fa26f2c3ecb07ce68a2b575c3506f4187075ce2bdc6b3b6cbf6c43d58c5"
+    },
+    {
+      "file": "website/assets/shots/payment-proof-v1.0.77.png",
+      "width": 1440,
+      "height": 980,
+      "sha256": "ba0b156e8f1baa6174f3a80888732584ba8f8e58b2bacd68e022c6d2d1afb494"
+    },
+    {
+      "file": "website/assets/shots/privacy-v1.0.77.png",
+      "width": 1440,
+      "height": 980,
+      "sha256": "47f49fbb8ae90a63cfe383da584d1e1286ddb4a2ea318e487b0cd27dceda6c87"
+    },
+    {
+      "file": "website/assets/shots/sell-all-v1.0.77.png",
+      "width": 1440,
+      "height": 980,
+      "sha256": "839b91d4ec241a84e081cb6537ca549d0248c71e7310daf1052221d84d3b224d"
+    },
+    {
+      "file": "website/assets/shots/swap-v1.0.77.png",
+      "width": 1440,
+      "height": 980,
+      "sha256": "fb1ce4647b02e3ffa0925322350ed23cafbdcda1e0e283d9dcb7ad7809a4a60d"
+    },
+    {
+      "file": "website/assets/shots/trades-v1.0.77.png",
+      "width": 1440,
+      "height": 980,
+      "sha256": "be4c83a659ef764e174c559cd7c9953dd2893e9ae021b254e2ae59d71cb1c85a"
+    },
+    {
+      "file": "website/assets/shots/updates-v1.0.77.png",
+      "width": 1440,
+      "height": 980,
+      "sha256": "6f75d30b8d1e1106801ca56a1b6783f60e0581a4f5fcfcb0a3b72f18e3c11c7c"
+    },
+    {
+      "file": "website/assets/shots/wallet-v1.0.77.png",
+      "width": 1440,
+      "height": 980,
+      "sha256": "dc306101ba1d3ab1d542ea4de473fb1e122c7071b401d52e0a78325d74ba4557"
+    }
+  ]
+}

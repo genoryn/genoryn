@@ -1,0 +1,9 @@
+{
+ "_review": "machine",
+ "07b75ef48e": "Die Hashrate gibt an, wie viele Hashes alle Miner gemeinsam pro Sekunde berechnen. Die Schwierigkeit bestimmt den durchschnittlichen Aufwand pro gültigem Block. Einzelne Blöcke können früher oder später eintreffen.",
+ "2a4e9db94b": "Genoryn strebt einen Block pro Minute an. Nach jedem Block wird die Schwierigkeit anhand von 90 Blöcken angepasst. Jüngere Zeitabstände zählen stärker. Selbst bei gleichbleibender Rechenleistung können mehrere Blöcke kurz aufeinander folgen.",
+ "a9cedfcf06": "Ein Wert von 2 GH/s entspricht etwa 2 Milliarden Hashes pro Sekunde im gesamten Netzwerk. Vergleiche Werte in derselben Einheit und über ähnliche Zeiträume.",
+ "f14324f778": "Ein Miner mit 20 MH/s leistet bei dieser Netzwerk-Hashrate etwa 1 Prozent der Arbeit. Rechne vor der Division 2 GH/s in 2000 MH/s um. Dieser Anteil gilt für den betrachteten Zeitpunkt.",
+ "4092ccbd57": "Kann die Karte Mining-Geräte zählen?",
+ "e88c4b6779": "Nein. Geräte arbeiten unterschiedlich schnell und ein Knoten kann viele Miner bedienen."
+}

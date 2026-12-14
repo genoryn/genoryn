@@ -17,10 +17,19 @@ SITE = "https://genoryn.io"
 RELEASES = "https://github.com/genoryn/genoryn/releases/tag/v"
 
 UPDATES = [
+    {"v": "1.0.77", "date": "2026-12-15", "title": "Payment proofs and order book totals",
+     "tags": ["Wallet", "Exchange", "Website"],
+     "items": [
+         ("Added", "Open an eligible sent payment in History to get its proof on desktop, Android or the extension."),
+         ("Added", "Review a whole side of the order book on desktop. Check BTC totals and estimated fees. Swaps start separately and some may not start."),
+         ("Added", "Choose Today or Yesterday in trade history on the website and desktop."),
+         ("Changed", "Community opens Talks in your browser. Release notes stay in the wallet under Updates. Right-click a message on the site to react."),
+         ("Fixed", "The desktop balance fits before the first frame appears."),
+     ]},
     {"v": "1.0.76", "date": "2026-12-15", "title": "Talks, payment alerts and trade history",
      "tags": ["Wallet", "Exchange", "Website"],
      "items": [
-         ("Added", "The site and desktop wallet show completed swaps with proof in Talks. React to a message with a thumbs up or down. The countdown ends on 5 May 2027 at midnight in Tbilisi."),
+         ("Added", "The site and desktop wallet show completed swaps with proof in Talks. React to a message with a thumbs up or down."),
          ("Added", "Filter trades by date on the site and desktop. The wallet exports the selected dates."),
          ("Changed", "Android shows saved balances while checking the network. Enable payment alerts in Settings. Payment sounds have been updated across wallets."),
          ("Changed", "Use the desktop wallet to trade. The extension keeps recovery tools for previous swaps and vaults."),

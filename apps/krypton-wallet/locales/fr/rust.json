@@ -247,7 +247,6 @@
  "aeb390fa5c": "aucun nœud n'est défini pour le mode léger",
  "c19df9e452": "utilisez socks5h://host:port (par exemple un Tor sur un autre ordinateur), ou laissez vide et utilisez un mode privé du Centre de confidentialité",
  "59b39d39e5": "Le portefeuille est encore en cours de synchronisation. Les échanges démarrent une fois qu'il a rattrapé le réseau.",
- "aece337827": "default-src 'none'; style-src 'unsafe-inline'; sandbox; frame-ancestors 'none'",
  "1726f64968": "no_tor",
  "21bf907ea1": "impossible d'écrire le fichier",
  "3747ec140a": "tag de version",
@@ -714,5 +713,14 @@
  "f751668d12": "ce coffre retiré n'existe pas",
  "fec85e0a8c": "depuis le portefeuille du coffre",
  "e327599445": "utilisez six mots différents ou plus de la liste de mots, comme la suggestion",
- "7ea5d75012": "l'adresse complète du destinataire est nécessaire : ce portefeuille a été restauré à partir de ses 24 mots, qui n'en conservent qu'une empreinte. Donnez l'adresse sous le coffre"
+ "7ea5d75012": "l'adresse complète du destinataire est nécessaire : ce portefeuille a été restauré à partir de ses 24 mots, qui n'en conservent qu'une empreinte. Donnez l'adresse sous le coffre",
+ "d8fde26642": "Marché indisponible ou volatil",
+ "28aa49daa5": "Changement de portefeuille",
+ "870a66ebe0": "Montant total des offres invalide",
+ "5d3c98ad89": "Délai de confirmation expiré",
+ "c42240e001": "Ordre déjà en cours",
+ "ffa124e402": "Les offres ont changé",
+ "2eadee2c58": "Les frais ou le solde disponible ont changé",
+ "22966e084b": "Portefeuille verrouillé",
+ "c8e1f054bf": "Offre indisponible"
 }

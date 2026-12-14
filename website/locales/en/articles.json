@@ -1,7 +1,6 @@
 {
- "db080dc86a": "Articles: Quantum-Resistant and Private Cryptocurrency, Explained",
- "c4fb501161": "Quantum-resistant, private money, explained.",
- "58551a1456": "Long reads in plain words: what quantum computers mean for cryptocurrencies, how private payments work, how to get GNR without an exchange and how to mine it. Every number in them comes from the specifications and the documentation of Genoryn Krypton, and none of them is about price.",
+ "6bb36a7de9": "Genoryn guides and explainers",
+ "ea4656ff22": "Explore wallets, payment proofs and trade history, then learn how mining and post-quantum cryptography work.",
  "a2516987a9": "What a quantum computer could do to today's coins, what makes a cryptocurrency quantum-resistant, and how Genoryn Krypton protects coins and privacy with hashes and NIST post-quantum standards.",
  "fd57f52465": "7 min read",
  "895258e706": "Post-quantum cryptography vs today's crypto: what breaks and what does not",
@@ -13,9 +12,18 @@
  "ee591ece9b": "Buy Genoryn Krypton (GNR) with bitcoin from your own wallet: how an atomic swap works step by step, why the seller's GNR is locked first, how long it takes and what happens if someone stops.",
  "de4c67d379": "Mining a post-quantum coin on CPUs and GPUs",
  "b3d3742067": "How KryptoHash works, why graphics cards are faster than processors, measured hashrates, how every miner is paid by its share of the work without a pool, and how to start.",
+ "34b052cda0": "How to share a GNR payment proof",
+ "68702f8c65": "A recipient asks about a missing payment. Find the transfer in History and check what a proof will disclose before sharing it.",
+ "55399ce8ba": "1 min read",
+ "dc337db294": "How to check a completed swap",
+ "c895c313f2": "Read the execution price in Trade history, then open Proof to follow the GNR claim and the Bitcoin transactions.",
+ "bac9a2a82f": "Which GNR wallet fits your needs?",
+ "0bfdfb3c42": "Choose a wallet for everyday payments or trading. Check which features are available before moving funds.",
+ "d115884c1f": "Reading network hashrate and difficulty",
+ "e953ed319e": "The home page shows estimated network work per second and the difficulty of finding the next block. These figures measure different things.",
+ "0bff21382c": "Find trades by local date",
+ "87815cac0e": "Use Today, Yesterday or a custom date range in Trade history on the website and in the desktop wallet.",
  "6bce982b05": "Go deeper",
  "8495690f9b": "Where the details are",
- "2a7882d090": "The <0>documentation</0> covers everything from the wallet to the API, the <1>specifications</1> define every rule, and the <2>FAQ</2> answers the questions people ask most. For the short version of the quantum question, see <3>Quantum security</3>.",
- "43cfbf9252": "Long-form guides in plain words: quantum-resistant cryptocurrency, post-quantum cryptography, private payments with zk-STARKs, buying GNR without an exchange, and mining on CPUs and GPUs.",
- "0f27d5533a": "Articles: quantum-resistant and private cryptocurrency, explained"
+ "2a7882d090": "The <0>documentation</0> covers everything from the wallet to the API, the <1>specifications</1> define every rule, and the <2>FAQ</2> answers the questions people ask most. For the short version of the quantum question, see <3>Quantum security</3>."
 }

@@ -41,7 +41,7 @@
  "63d21ed888": "Sonrasında",
  "1aad8d4e04": "Raporunuza ne olur",
  "9f35d58baa": "Raporlar, kodun bakımını yapanlar ve ilgilenen herkes tarafından herkese açık olarak okunur. Yeniden üretilebilen bir rapor düzeltilir; üretilemeyen bir rapora sorular gelir. Yapabiliyorsanız yanıtlayın: soruyu soran kişi sizin bilgisayarınızın başında değil.",
- "9da48b0b7c": "Bir düzeltme yayımlandığında, onu içeren sürüm <0>Haberler</0> altında listelenir ve sorun kaydı bir notla kapatılır. Ağın kendi kurallarına yönelik düzeltmeler daha uzun sürer: bir spesifikasyon, testler ve önceden duyurulmuş bir blok yüksekliği gerektirir; asla bir gecede geçiş yapılmaz.",
+ "c6826fce72": "Bir düzeltme yayımlandığında, onu içeren sürüm <0>Güncellemeler</0> altında listelenir ve sorun kaydı bir notla kapatılır. Ağın kendi kurallarına yönelik düzeltmeler daha uzun sürer: bir spesifikasyon, testler ve önceden duyurulmuş bir blok yüksekliği gerektirir; asla bir gecede geçiş yapılmaz.",
  "100ae382ae": "Yanıt vermesi için kimseye para ödenmiyor ve kimse belirli bir güne kadar yanıt vermek zorunda değil. Açık ve net raporlar daha hızlı yanıt alır.",
  "10153f84a1": "Güvenlik açıkları",
  "294c9d204e": "Güvenlik sorunlarını gizlice bildirin",

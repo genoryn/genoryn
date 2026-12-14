@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find trades by local date</title>
+<meta name="description" content="Use Today, Yesterday or a custom date range in Trade history on the website and in the desktop wallet.">
+<!--SEO:art-dates-->
+<link rel="icon" href="/assets/genoryn-mark-dark.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<!--FX_HEAD-->
+<link rel="stylesheet" href="/assets/tokens.css">
+<link rel="stylesheet" href="/assets/fx.css">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body data-page="art-dates">
+<!--NAV-->
+<main id="top" class="wrap">
+  <div class="page-head">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span aria-hidden="true">/</span> <a href="/articles">Articles</a> <span aria-hidden="true">/</span> <span>Find trades by local date</span></nav>
+    <span class="eyebrow">Article · <time datetime="2026-12-15">15 December 2026</time></span>
+    <h1 class="h2 glow">Find trades by local date</h1>
+    <p class="lead">Use Today, Yesterday or a custom date range in Trade history on the website and in the desktop wallet.</p>
+  </div>
+
+  <article class="prose docs-body about-body art-body">
+    <section id="check">
+      <h2>What to check</h2>
+      <p>Both dates are included. The public table uses the time a swap was reported, shown in your local time zone. The desktop wallet can export your own trades for the selected dates.</p>
+      <p>For a single calendar day, set both fields to the same date. The range starts at local midnight and ends just before the next midnight. This also works on days when the clocks change.</p>
+    </section>
+    <section id="example">
+      <h2>Example</h2>
+      <p>To review a trade reported just after midnight, choose Today. If another person sees it under Yesterday, compare time zones and check both dates.</p>
+      <p>The desktop CSV uses UTC timestamps. A trade at 23:30 in New York can have the next day's date in the file. Match the swap hash before deciding that an export skipped a row.</p>
+    </section>
+    <section id="faq">
+      <h2>Frequently asked questions</h2>
+      <div class="faq">
+<!--FAQ:art-dates-->
+      </div>
+      <div class="row-btns"><a class="btn btn-primary" href="/trades">Trade history</a><a class="btn" href="/articles">Articles</a></div>
+    </section>
+  </article>
+</main>
+<!--FOOTER-->
+<script src="/assets/fx.js" data-base="/assets/" defer></script>
+<script src="/site.js" defer></script>
+</body>
+</html>

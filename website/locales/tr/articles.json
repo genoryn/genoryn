@@ -1,8 +1,7 @@
 {
  "_review": "machine",
- "db080dc86a": "Makaleler: Kuantuma Dayanıklı ve Gizli Kripto Para, Açıklandı",
- "c4fb501161": "Kuantuma dayanıklı, gizli para, açıklandı.",
- "58551a1456": "Sade bir dille uzun yazılar: kuantum bilgisayarların kripto paralar için ne anlama geldiği, gizli ödemelerin nasıl çalıştığı, borsa olmadan GNR'nin nasıl edinileceği ve madenciliğinin nasıl yapılacağı. İçlerindeki her rakam Genoryn Krypton'un spesifikasyonlarından ve belgelerinden gelir ve hiçbiri fiyatla ilgili değildir.",
+ "6bb36a7de9": "Genoryn kılavuzları ve açıklamaları",
+ "ea4656ff22": "Cüzdanları, ödeme kanıtlarını ve işlem geçmişini tanıyın. Madenciliğin ve kuantum sonrası kriptografinin nasıl çalıştığını öğrenin.",
  "a2516987a9": "Bir kuantum bilgisayarın bugünün coinlerine ne yapabileceği, bir kripto parayı neyin kuantuma dayanıklı yaptığı ve Genoryn Krypton'un coinleri ve gizliliği hash'ler ve NIST post-kuantum standartlarıyla nasıl koruduğu.",
  "fd57f52465": "7 dk okuma",
  "895258e706": "Post-kuantum kriptografi ve bugünün kriptografisi: ne kırılır, ne kırılmaz",
@@ -14,9 +13,18 @@
  "ee591ece9b": "Kendi cüzdanınızdan bitcoin ile Genoryn Krypton (GNR) alın: bir atomik takas adım adım nasıl çalışır, satıcının GNR'si neden önce kilitlenir, ne kadar sürer ve biri durursa ne olur.",
  "de4c67d379": "CPU ve GPU'larda post-kuantum bir coin madenciliği",
  "b3d3742067": "KryptoHash nasıl çalışır, ekran kartları neden işlemcilerden daha hızlıdır, ölçülen hashrate'ler, her madenciye havuz olmadan işteki payına göre nasıl ödeme yapılır ve nasıl başlanır.",
+ "34b052cda0": "GNR ödeme kanıtı nasıl paylaşılır?",
+ "68702f8c65": "Bir alıcı ulaşmayan ödemeyi soruyor. Geçmiş bölümünde transferi bulun ve paylaşmadan önce kanıtın hangi bilgileri açıklayacağını kontrol edin.",
+ "55399ce8ba": "1 dk okuma",
+ "dc337db294": "Tamamlanan takas nasıl kontrol edilir?",
+ "c895c313f2": "İşlem geçmişinde gerçekleşen fiyatı okuyun. GNR tahsilatını ve Bitcoin işlemlerini incelemek için Kanıt seçeneğini açın.",
+ "bac9a2a82f": "Hangi GNR cüzdanı size uygun?",
+ "0bfdfb3c42": "Günlük ödemeler veya alım satım için bir cüzdan seçin. Para aktarmadan önce hangi özellikleri desteklediğini kontrol edin.",
+ "d115884c1f": "Ağ hash hızı ve zorluğu nasıl okunur?",
+ "e953ed319e": "Ana sayfada ağın saniyede yaptığı tahmini iş ve sonraki bloğu bulmanın zorluğu gösterilir. Bu değerler farklı şeyler ölçer.",
+ "0bff21382c": "İşlemleri yerel tarihe göre bulma",
+ "87815cac0e": "Sitedeki veya masaüstü cüzdanındaki işlem geçmişinde Bugün, Dün veya özel tarih aralığını seçin.",
  "6bce982b05": "Daha derine inin",
  "8495690f9b": "Ayrıntılar nerede",
- "2a7882d090": "<0>Belgeler</0> cüzdandan API'ye kadar her şeyi kapsar, <1>spesifikasyonlar</1> her kuralı tanımlar ve <2>SSS</2> en çok sorulan soruları yanıtlar. Kuantum sorusunun kısa versiyonu için <3>Kuantum güvenliği</3> sayfasına bakın.",
- "43cfbf9252": "Sade bir dille uzun kılavuzlar: kuantuma dayanıklı kripto para, post-kuantum kriptografi, zk-STARK'larla gizli ödemeler, borsa olmadan GNR almak ve CPU ile GPU'larda madencilik.",
- "0f27d5533a": "Makaleler: kuantuma dayanıklı ve gizli kripto para, açıklandı"
+ "2a7882d090": "<0>Belgeler</0> cüzdandan API'ye kadar her şeyi kapsar, <1>spesifikasyonlar</1> her kuralı tanımlar ve <2>SSS</2> en çok sorulan soruları yanıtlar. Kuantum sorusunun kısa versiyonu için <3>Kuantum güvenliği</3> sayfasına bakın."
 }

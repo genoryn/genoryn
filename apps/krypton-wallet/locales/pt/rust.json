@@ -247,7 +247,6 @@
  "aeb390fa5c": "nenhum nó do modo leve está configurado",
  "c19df9e452": "use socks5h://host:port (por exemplo, um Tor em outro computador), ou deixe vazio e use um modo privado da Central de Privacidade",
  "59b39d39e5": "A carteira ainda está sincronizando. As trocas começam quando ela estiver em dia com a rede.",
- "aece337827": "default-src 'none'; style-src 'unsafe-inline'; sandbox; frame-ancestors 'none'",
  "1726f64968": "no_tor",
  "21bf907ea1": "não foi possível gravar o arquivo",
  "3747ec140a": "tag da versão",
@@ -714,5 +713,14 @@
  "f751668d12": "esse cofre removido não existe",
  "fec85e0a8c": "da carteira do cofre",
  "e327599445": "use seis ou mais palavras diferentes da lista de palavras, como na sugestão",
- "7ea5d75012": "é preciso o endereço completo do destinatário: esta carteira foi restaurada a partir das 24 palavras, que guardam só uma impressão digital dele. Informe o endereço abaixo do cofre"
+ "7ea5d75012": "é preciso o endereço completo do destinatário: esta carteira foi restaurada a partir das 24 palavras, que guardam só uma impressão digital dele. Informe o endereço abaixo do cofre",
+ "d8fde26642": "Mercado indisponível ou volátil",
+ "28aa49daa5": "A carteira foi alterada",
+ "870a66ebe0": "Total das ofertas inválido",
+ "5d3c98ad89": "Prazo de confirmação expirado",
+ "c42240e001": "Ordem já em andamento",
+ "ffa124e402": "As ofertas mudaram",
+ "2eadee2c58": "As taxas ou o saldo disponível mudaram",
+ "22966e084b": "Carteira bloqueada",
+ "c8e1f054bf": "Oferta indisponível"
 }

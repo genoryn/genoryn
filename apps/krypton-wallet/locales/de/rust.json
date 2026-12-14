@@ -247,7 +247,6 @@
  "aeb390fa5c": "kein Node für den Light-Modus festgelegt",
  "c19df9e452": "nutze socks5h://host:port (zum Beispiel ein Tor auf einem anderen Computer), oder lass das Feld leer und nutze einen privaten Modus des Privatsphäre-Centers",
  "59b39d39e5": "Die Wallet synchronisiert noch. Swaps starten, sobald sie zum Netzwerk aufgeholt hat.",
- "aece337827": "default-src 'none'; style-src 'unsafe-inline'; sandbox; frame-ancestors 'none'",
  "1726f64968": "no_tor",
  "21bf907ea1": "die Datei kann nicht geschrieben werden",
  "3747ec140a": "Release-Tag",
@@ -714,5 +713,14 @@
  "f751668d12": "kein solcher entfernter Tresor",
  "fec85e0a8c": "aus der Tresor-Wallet",
  "e327599445": "nutze sechs oder mehr verschiedene Wörter aus der Wortliste, wie im Vorschlag",
- "7ea5d75012": "die vollständige Adresse des Empfängers ist nötig: Diese Wallet wurde aus ihren 24 Wörtern wiederhergestellt, die nur einen Fingerabdruck davon behalten. Gib die Adresse unter dem Tresor an"
+ "7ea5d75012": "die vollständige Adresse des Empfängers ist nötig: Diese Wallet wurde aus ihren 24 Wörtern wiederhergestellt, die nur einen Fingerabdruck davon behalten. Gib die Adresse unter dem Tresor an",
+ "d8fde26642": "Markt nicht verfügbar oder zu volatil",
+ "28aa49daa5": "Wallet gewechselt",
+ "870a66ebe0": "Ungültige Angebotssumme",
+ "5d3c98ad89": "Bestätigungsfrist abgelaufen",
+ "c42240e001": "Auftrag läuft bereits",
+ "ffa124e402": "Angebote geändert",
+ "2eadee2c58": "Gebühren oder verfügbares Guthaben geändert",
+ "22966e084b": "Wallet gesperrt",
+ "c8e1f054bf": "Angebot nicht verfügbar"
 }

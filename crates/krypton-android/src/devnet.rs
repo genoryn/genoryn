@@ -238,9 +238,37 @@ fn native_wallet_devnet_roundtrip() {
             .as_array()
             .unwrap()
             .iter()
-            .any(|r| r["txid"] == txid)
+            .any(|r| r["txid"] == txid && r["provable"] == true)
     );
+    let proof = post("/api/proof", json!({"expected_wallet_id":id_a,"txid":txid}));
+    let code = Zeroizing::new(proof["proof"].as_str().unwrap().to_string());
     post("/api/wallets/use", json!({"id":id_b}));
+    for owner in [&id_a, &id_b] {
+        // Stale selection and incoming-only history are both ineligible.
+        let export = runtime::request(
+            "POST".into(),
+            "/api/proof".into(),
+            Zeroizing::new(json!({"expected_wallet_id":owner,"txid":txid}).to_string()),
+        );
+        assert!(export.is_err());
+    }
+    let checked = post(
+        "/api/verify-proof",
+        json!({"expected_wallet_id":id_b,"proof":code.as_str()}),
+    );
+    assert!(checked["txid"] == txid);
+    assert!(checked["value"] == GNR);
+    assert!(checked["memo"] == "Android native roundtrip");
+    assert!(checked["recipient_confirmed"] == true);
+    assert!(checked["pending"] != true);
+    let invalid = runtime::request(
+        "POST".into(),
+        "/api/verify-proof".into(),
+        Zeroizing::new(
+            json!({"expected_wallet_id":id_b,"proof":&code[..code.len()-1]}).to_string(),
+        ),
+    );
+    assert!(invalid.is_err());
     let backup = post(
         "/api/wallets/export",
         json!({"id":id_b,"password":PW_B,"backup_password":BACKUP_PW}),

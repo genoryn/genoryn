@@ -1,0 +1,9 @@
+{
+ "_review": "machine",
+ "bf655b77a6": "Prüfe die Links zur Einzahlung und Einlösung. Die Seite prüft, ob das offengelegte Geheimnis zur Hash-Sperre passt. Das BTC-Häkchen bedeutet, dass die Handelsplattform die Bitcoin-Zahlung auf der Blockchain gefunden hat. Die Wallets melden den privaten GNR-Betrag.",
+ "d306a07236": "Öffne zuerst den Link zur Bitcoin-Einzahlung. Suche den für den Swap gesperrten Ausgang und prüfe, ob die Folgetransaktion diesen Ausgang ausgibt. Über den Link zur GNR-Einlösung siehst du den zugehörigen Block.",
+ "f5db883ede": "Ein Swap von 100 GNR gegen 12000 Satoshi wurde zu 120 Satoshi je GNR ausgeführt. Die Berechnung verwendet die erfassten Beträge vor Gebühren.",
+ "6a282fa081": "Teile den Bitcoin-Betrag in Satoshi durch den GNR-Betrag, um den Kurs nachzurechnen. Melden die Wallets unterschiedliche Beträge, bleibt der Handel sichtbar, fließt aber nicht in die Statistik ein.",
+ "25f6bc3f9f": "Warum weicht der aktuelle Kurs ab?",
+ "e75a84e11b": "Der geschätzte Marktkurs beruht auf mehreren kürzlich verifizierten Swaps. Für den einzelnen Handel bleibt der ursprüngliche Ausführungskurs erhalten."
+}

@@ -1,0 +1,9 @@
+{
+ "_review": "machine",
+ "ca5913148b": "Les deux dates sont incluses. Le tableau public indique l’heure de déclaration de l’échange dans votre fuseau horaire. Le portefeuille de bureau peut exporter vos opérations pour les dates choisies.",
+ "fa7a9fd63e": "Pour un seul jour, indiquez la même date dans les deux champs. La période commence à minuit en heure locale et s’achève juste avant le minuit suivant, y compris les jours de changement d’heure.",
+ "8c014fda05": "Pour une opération déclarée juste après minuit, choisissez Aujourd’hui. Si quelqu’un la voit sous Hier, comparez vos fuseaux horaires et vérifiez les deux dates.",
+ "5ca8c18b36": "Le fichier CSV du portefeuille de bureau utilise l’heure UTC. Une opération à 23:30 à New York peut y porter la date du lendemain. Comparez le hachage de l’échange avant de conclure qu’une ligne manque à l’exportation.",
+ "58eb53bfcd": "Pourquoi une opération connue manque-t-elle ?",
+ "cb47a0ddb0": "Vérifiez la période et le filtre de vérification. Réinitialisez les dates et comparez les échanges vérifiés à tous les échanges déclarés."
+}

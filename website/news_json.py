@@ -1,5 +1,5 @@
 """Writes apps/krypton-wallet/src/news.json: the latest releases of updates.py for the wallet's
-News page. The wallet embeds the file when it is built, so the page needs no network request.
+Updates page. The wallet embeds the file when it is built, so the page needs no network request.
 
 Run it after a release is added to updates.py and before the wallet is built:
 

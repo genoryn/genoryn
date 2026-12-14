@@ -1,0 +1,9 @@
+{
+ "_review": "machine",
+ "bf655b77a6": "Comprueba los enlaces de depósito y cobro. La página verifica que el secreto revelado coincida con el bloqueo por hash. La marca de BTC indica que el tablón encontró el pago en la cadena de Bitcoin. Las carteras comunican el importe privado en GNR.",
+ "d306a07236": "Abre primero el enlace del depósito en Bitcoin. Localiza la salida bloqueada para el intercambio y comprueba que la transacción de gasto utilice esa salida. En GNR, sigue el enlace de cobro para ver el bloque donde quedó registrado.",
+ "f5db883ede": "Un intercambio de 100 GNR por 12000 satoshis se ejecutó a 120 satoshis por GNR. El cálculo usa los importes registrados antes de las comisiones.",
+ "6a282fa081": "Para repetir el cálculo, divide el importe en satoshis por el importe en GNR. Si las dos carteras comunican importes distintos, la operación sigue visible pero se excluye de las estadísticas.",
+ "25f6bc3f9f": "¿Por qué difiere el precio actual?",
+ "e75a84e11b": "La estimación del mercado usa varios intercambios recientes verificados. Cada operación conserva su precio de ejecución original."
+}

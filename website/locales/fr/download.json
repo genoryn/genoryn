@@ -25,7 +25,7 @@
  "ab86a63f1c": "Créer et restaurer plusieurs portefeuilles, et passer de l'un à l'autre",
  "50db4ff294": "Envoyer et recevoir en privé, avec historique, contacts et preuves de paiement",
  "68f9ecde36": "Sur Android et dans l’extension, vous pouvez uniquement envoyer et recevoir des GNR. Pour le marché, utilisez le portefeuille de bureau.",
- "5e4a6fca49": "Ni minage, ni nœud, ni Tor, ni Talks, ni console : ils restent dans le portefeuille de bureau",
+ "7d08e0bc14": "Utilisez le portefeuille de bureau pour le minage, le nœud local, Tor et la console.",
  "503ab0c865": "Confidentialité de l’extension de navigateur",
  "2469a30ad3": "Télécharger l'extension (.zip)",
  "54d43f608d": "<0>Pour toutes les fonctions, installez le portefeuille de bureau.</0> La fiche sur le Chrome Web Store viendra plus tard ; d'ici là, l'extension s'installe à partir du zip de la version, qui figure dans le <1/> signé comme tous les autres fichiers (<2>le vérifier</2>).",

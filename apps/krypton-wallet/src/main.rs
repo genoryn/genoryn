@@ -39,7 +39,6 @@ mod node;
 mod proxy;
 mod resume;
 mod swaps;
-mod talks;
 mod tor;
 mod trades;
 mod update;
@@ -194,10 +193,9 @@ struct Settings {
     /// (0: no limit); None: [`MINER_MAX_TEMP`]. Changed only with a start of the miner.
     #[serde(default)]
     miner_max_temp: Option<u32>,
-    /// Talks is turned off: the wallet asks Talks for nothing. Changed only through
-    /// `/api/talks/enabled`.
-    #[serde(default)]
-    talks_off: bool,
+    /// Preserve the old opt-out on downgrade. This version has no embedded chat.
+    #[serde(default, rename = "talks_off")]
+    legacy_chat_disabled: bool,
 }
 
 /// The miner's temperature limit unless the owner chose another one (°C).
@@ -360,10 +358,10 @@ pub(crate) enum UiCmd {
 type UiHook = Box<dyn Fn(UiCmd) -> bool + Send + Sync>;
 
 /// The sections a window can be opened for: the page's tabs.
-const WINDOW_TABS: [&str; 23] = [
+const WINDOW_TABS: [&str; 22] = [
     "wallet", "history", "swap", "market", "publish", "swaps", "trades", "coins", "mining",
-    "network", "netmap", "node", "talks", "settings", "console", "security", "about", "contacts",
-    "refunds", "vaults", "privacy", "dev", "news",
+    "network", "netmap", "node", "settings", "console", "security", "about", "contacts", "refunds",
+    "vaults", "privacy", "dev", "news",
 ];
 
 /// Where a window was, so that it opens there again: its outer position and inner size
@@ -788,7 +786,7 @@ async fn local_only(req: axum::extract::Request, next: axum::middleware::Next) -
 }
 
 /// No other page may frame the wallet or have its answers read as something else. A
-/// response with a policy of its own (a Talks picture, sandboxed) keeps it; such a policy
+/// response with a policy of its own keeps it; such a policy
 /// says `frame-ancestors 'none'` itself.
 fn harden(h: &mut HeaderMap) {
     h.insert(
@@ -814,12 +812,17 @@ fn harden(h: &mut HeaderMap) {
 #[cfg(test)]
 mod harden_tests {
     #[test]
-    fn a_talks_picture_keeps_its_sandbox() {
+    fn a_stricter_policy_keeps_its_sandbox() {
         use axum::http::header::CONTENT_SECURITY_POLICY as CSP;
-        let mut r = crate::talks::picture_response(&[1, 2, 3], "image/png");
-        super::harden(r.headers_mut());
-        let p = r.headers()[CSP].to_str().unwrap();
-        assert_eq!(p, crate::talks::AVATAR_CSP);
+        let mut r = axum::http::HeaderMap::new();
+        r.insert(
+            CSP,
+            axum::http::HeaderValue::from_static(
+                "sandbox; default-src 'none'; frame-ancestors 'none'",
+            ),
+        );
+        super::harden(&mut r);
+        let p = r[CSP].to_str().unwrap();
         assert!(p.contains("sandbox") && p.contains("default-src 'none'"));
         assert!(p.contains("frame-ancestors 'none'"));
         let mut h = axum::http::HeaderMap::new();
@@ -1147,14 +1150,20 @@ pub(crate) fn confirm_password(app: &App, password: &str) -> Result<()> {
         .context("wallet locked")?
         .path()
         .to_path_buf();
-    password_check(|| krypton_wallet_core::file::FileKey::open(&path, password).map(|_| ()))
-        .map_err(|e| {
+    confirm_password_for_path(&path, password)
+}
+
+fn confirm_password_for_path(path: &std::path::Path, password: &str) -> Result<()> {
+    anyhow::ensure!(!password.is_empty(), "confirm with this wallet's password");
+    password_check(|| krypton_wallet_core::file::FileKey::open(path, password).map(|_| ())).map_err(
+        |e| {
             if wrong_password(&e) {
                 anyhow!("wrong password")
             } else {
                 e
             }
-        })
+        },
+    )
 }
 
 fn wrong_password(e: &anyhow::Error) -> bool {
@@ -2077,13 +2086,12 @@ impl Drop for SaveSettingsReq {
     }
 }
 
-/// Puts the settings form's settings in place, keeping the lock time and the Talks switch:
-/// read and replaced under one lock, so a time set meanwhile through `/api/auto-lock` is not
-/// undone, and a form that does not know the switch cannot turn Talks back on.
+/// Merge the form under the same lock to preserve concurrent lock-time changes
+/// and the opt-out stored by older versions.
 fn replace_settings(slot: &Mutex<Settings>, mut s: Settings) {
     let mut cur = slot.lock();
     s.lock_hours = cur.lock_hours;
-    s.talks_off = cur.talks_off;
+    s.legacy_chat_disabled = cur.legacy_chat_disabled;
     *cur = s;
 }
 
@@ -2113,22 +2121,22 @@ mod settings_tests {
     }
 
     #[test]
-    fn the_settings_form_keeps_talks_off() {
+    fn the_settings_form_preserves_legacy_opt_out() {
         let load = |j: &str| -> super::Settings { serde_json::from_str(j).unwrap() };
         let slot = parking_lot::Mutex::new(load(r#"{"mode":"light","nodes":[]}"#));
-        assert!(!slot.lock().talks_off, "Talks is on unless turned off");
-        slot.lock().talks_off = true;
+        assert!(!slot.lock().legacy_chat_disabled);
+        slot.lock().legacy_chat_disabled = true;
         // The form of the nodes (and the Privacy Center's) never sends the switch.
         super::replace_settings(&slot, load(r#"{"mode":"full","nodes":["x"]}"#));
-        assert!(slot.lock().talks_off);
+        assert!(slot.lock().legacy_chat_disabled);
         super::replace_settings(
             &slot,
             load(r#"{"mode":"light","nodes":["x"],"talks_off":false}"#),
         );
-        assert!(slot.lock().talks_off, "only /api/talks/enabled changes it");
+        assert!(slot.lock().legacy_chat_disabled);
         let saved = serde_json::to_value(&*slot.lock()).unwrap();
         assert_eq!(saved["talks_off"], true);
-        assert!(load(&saved.to_string()).talks_off);
+        assert!(load(&saved.to_string()).legacy_chat_disabled);
     }
 }
 
@@ -3139,10 +3147,16 @@ async fn payment_proof(State(app): S, h: HeaderMap, Json(b): Json<Value>) -> Res
         return x;
     }
     let txid = b["txid"].as_str().unwrap_or("").to_string();
+    let expected = b["wallet"].as_str().map(str::to_owned);
     let a = app.clone();
     match blocking(move || {
         let g = a.wallet.lock();
         let w = g.as_ref().context("unlock the wallet first")?;
+        // Check under the same lock as the proof export. Another window may
+        // have switched wallets since the transaction list was displayed.
+        if expected.is_some_and(|short| short != w.address().short()) {
+            anyhow::bail!("Wallet changed");
+        }
         Ok(json!({ "proof": w.payment_proof(&txid)? }))
     })
     .await
@@ -3206,26 +3220,6 @@ async fn open_link(State(app): S, h: HeaderMap, Json(b): Json<Value>) -> Respons
             own = format!("https://mempool.space/tx/{}", id.to_ascii_lowercase());
             own.as_str()
         }
-        // What a proof card shared in Talks names on the Bitcoin main network: the page
-        // checked the card, and every value is checked again here before it is a link.
-        "card-btctx"
-            if id.len() == 64 && id.bytes().all(|c| matches!(c, b'0'..=b'9' | b'a'..=b'f')) =>
-        {
-            own = format!("https://mempool.space/tx/{id}");
-            own.as_str()
-        }
-        "card-btcaddr" if talks::btc_address(id, false) => {
-            own = format!("https://mempool.space/address/{id}");
-            own.as_str()
-        }
-        "card-btcblock"
-            if (1..=9).contains(&id.len())
-                && !id.starts_with('0')
-                && id.bytes().all(|c| c.is_ascii_digit()) =>
-        {
-            own = format!("https://mempool.space/block/{id}");
-            own.as_str()
-        }
         "address" => {
             let Some(short) = app
                 .wallet
@@ -3244,7 +3238,7 @@ async fn open_link(State(app): S, h: HeaderMap, Json(b): Json<Value>) -> Respons
         "help" => "https://genoryn.io/help",
         "bugs" => "https://genoryn.io/bug-reports",
         "news" => "https://genoryn.io/updates",
-        "talks" => "https://genoryn.io/talks",
+        "community" => "https://genoryn.io/talks",
         "audits" => "https://genoryn.io/audits",
         "source" => "https://github.com/genoryn/genoryn",
         "releases" => "https://github.com/genoryn/genoryn/releases",
@@ -3414,7 +3408,7 @@ async fn serve(
             proxy: None,
             lock_hours: None,
             miner_max_temp: None,
-            talks_off: false,
+            legacy_chat_disabled: false,
         });
     settings.language = settings.language.filter(|l| i18n::known(l));
     if !settings.full_default_applied {
@@ -3715,22 +3709,11 @@ async fn serve(
         .route("/api/node/peers", get(node::peers))
         .route("/api/node/netmap", get(node::netmap))
         .route("/api/node/notice", post(node::notice_seen))
-        .route("/api/talks", get(talks::state))
-        .route("/api/talks/feed", get(talks::feed))
-        .route("/api/talks/avatar", get(talks::avatar))
         .route("/api/privacy", get(centers::privacy))
         .route("/api/privacy/test", post(centers::privacy_test))
         .route("/api/privacy/mode", post(centers::privacy_mode))
         .route("/api/dev", get(centers::dev))
         .route("/api/dev/call", get(centers::dev_call))
-        .route("/api/talks/start", post(talks::start))
-        .route("/api/talks/poll", post(talks::poll))
-        .route("/api/talks/open", post(talks::reopen))
-        .route("/api/talks/send", post(talks::send))
-        .route("/api/talks/reactions", get(talks::reactions))
-        .route("/api/talks/reaction", post(talks::reaction))
-        .route("/api/talks/signout", post(talks::signout))
-        .route("/api/talks/enabled", post(talks::set_enabled))
         .route("/api/news", get(news::news))
         .route("/api/update", post(install_update))
         .route("/api/verify-proof", post(verify_proof))
@@ -3743,6 +3726,8 @@ async fn serve(
         .route("/api/board", get(board::list))
         .route("/api/board/publish", post(board::publish))
         .route("/api/board/take", post(board::take))
+        .route("/api/board/preview-all", post(board::batch::preview))
+        .route("/api/board/take-all", post(board::batch::start))
         .route("/api/board/cancel", post(board::cancel))
         .route("/api/board/recover-btc", post(board::recover_btc))
         .route("/api/refunds", get(board::refunds_list))
@@ -4461,6 +4446,16 @@ mod window_tests {
         big.push(b'}');
         std::fs::write(dir.path().join("windows.json"), big).unwrap();
         assert_eq!(load_windows(dir.path()), Windows::default());
+    }
+
+    #[test]
+    fn community_is_an_external_link_and_updates_remain_a_tab() {
+        let ui = include_str!("ui.html");
+        assert!(!WINDOW_TABS.contains(&"talks"));
+        assert!(!ui.contains("/api/talks"));
+        assert!(ui.contains("openLink('community')"));
+        assert!(WINDOW_TABS.contains(&"news"));
+        assert!(ui.contains(">Updates</span>"));
     }
 
     #[test]

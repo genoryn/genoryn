@@ -1,0 +1,9 @@
+{
+ "_review": "machine",
+ "07b75ef48e": "Le taux de hachage indique combien de hachages les mineurs calculent ensemble chaque seconde. La difficulté fixe le travail moyen nécessaire pour un bloc valide. Chaque bloc peut arriver plus tôt ou plus tard.",
+ "2a4e9db94b": "Genoryn vise un bloc par minute. Le réseau ajuste la difficulté après chaque bloc sur une fenêtre de 90 blocs en accordant plus de poids aux intervalles récents. Plusieurs blocs peuvent se suivre rapidement même si la vitesse des mineurs reste stable.",
+ "a9cedfcf06": "Une valeur de 2 GH/s représente environ 2 milliards de hachages par seconde sur le réseau. Comparez les valeurs dans la même unité et sur des périodes similaires.",
+ "f14324f778": "À ce rythme, un mineur affichant 20 MH/s fournit environ 1 % du travail du réseau. Convertissez 2 GH/s en 2000 MH/s avant de diviser. Cette comparaison donne la part du travail à cet instant.",
+ "4092ccbd57": "La carte peut-elle compter les machines de minage ?",
+ "e88c4b6779": "Non. Leur vitesse varie et un nœud peut servir de nombreux mineurs."
+}

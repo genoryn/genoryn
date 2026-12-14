@@ -1,8 +1,7 @@
 {
  "_review": "machine",
- "db080dc86a": "Artigos: criptomoeda privada e resistente à computação quântica, explicada",
- "c4fb501161": "Dinheiro privado e resistente à computação quântica, explicado.",
- "58551a1456": "Leituras longas em palavras simples: o que os computadores quânticos significam para as criptomoedas, como funcionam os pagamentos privados, como obter GNR sem uma corretora e como minerá-lo. Todo número nelas vem das especificações e da documentação do Genoryn Krypton, e nenhuma delas fala de preço.",
+ "6bb36a7de9": "Guias e explicações sobre a Genoryn",
+ "ea4656ff22": "Conheça as carteiras, os comprovantes de pagamento e o histórico de negociações. Veja também como funcionam a mineração e a criptografia pós-quântica.",
  "a2516987a9": "O que um computador quântico poderia fazer com as moedas de hoje, o que torna uma criptomoeda resistente à computação quântica e como o Genoryn Krypton protege as moedas e a privacidade com hashes e padrões pós-quânticos do NIST.",
  "fd57f52465": "7 min de leitura",
  "895258e706": "Criptografia pós-quântica vs. a criptografia de hoje: o que se quebra e o que não",
@@ -14,9 +13,18 @@
  "ee591ece9b": "Compre Genoryn Krypton (GNR) com bitcoin a partir da sua própria carteira: como funciona uma troca atômica passo a passo, por que os GNR do vendedor são bloqueados primeiro, quanto tempo leva e o que acontece se alguém parar.",
  "de4c67d379": "Minerar uma moeda pós-quântica em CPUs e GPUs",
  "b3d3742067": "Como o KryptoHash funciona, por que as placas de vídeo são mais rápidas que os processadores, hashrates medidos, como cada minerador é pago pela sua parte do trabalho sem pool e como começar.",
+ "34b052cda0": "Como compartilhar um comprovante de pagamento em GNR",
+ "68702f8c65": "Um destinatário pergunta por um pagamento que não recebeu. Localize a transferência no histórico e confira o que o comprovante revelará antes de compartilhá-lo.",
+ "55399ce8ba": "1 min de leitura",
+ "dc337db294": "Como conferir uma troca concluída",
+ "c895c313f2": "Consulte o preço de execução no histórico de negociações e abra o comprovante para acompanhar o resgate de GNR e as transações de Bitcoin.",
+ "bac9a2a82f": "Qual carteira de GNR atende às suas necessidades?",
+ "0bfdfb3c42": "Escolha uma carteira para pagamentos cotidianos ou negociações. Confira os recursos disponíveis antes de movimentar fundos.",
+ "d115884c1f": "Como interpretar a taxa de hash e a dificuldade da rede",
+ "e953ed319e": "A página inicial mostra o trabalho estimado da rede por segundo e a dificuldade de encontrar o próximo bloco. Esses valores medem coisas diferentes.",
+ "0bff21382c": "Encontrar negociações pela data local",
+ "87815cac0e": "No histórico de negociações do site ou da carteira para computador, escolha Hoje, Ontem ou um intervalo personalizado.",
  "6bce982b05": "Para ir mais fundo",
  "8495690f9b": "Onde estão os detalhes",
- "2a7882d090": "A <0>documentação</0> cobre tudo, da carteira à API, as <1>especificações</1> definem cada regra, e o <2>FAQ</2> responde às perguntas mais feitas. Para a versão curta da questão quântica, veja <3>Segurança quântica</3>.",
- "43cfbf9252": "Guias longos em palavras simples: criptomoeda resistente à computação quântica, criptografia pós-quântica, pagamentos privados com zk-STARKs, comprar GNR sem uma corretora e minerar em CPUs e GPUs.",
- "0f27d5533a": "Artigos: criptomoeda privada e resistente à computação quântica, explicada"
+ "2a7882d090": "A <0>documentação</0> cobre tudo, da carteira à API, as <1>especificações</1> definem cada regra, e o <2>FAQ</2> responde às perguntas mais feitas. Para a versão curta da questão quântica, veja <3>Segurança quântica</3>."
 }
