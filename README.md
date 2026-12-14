@@ -48,8 +48,8 @@
     </td>
     <td width="50%" valign="top">
       <a href="https://genoryn.io/download#extension"><b>Browser wallet · Chrome, Brave &amp; Edge</b></a><br>
-      <a href="docs/images/extension-v1.0.72.png"><img src="docs/images/extension-v1.0.72.png" width="100%" alt="Browser extension in a full tab with Send, Receive, Swap and transaction history"></a><br>
-      <sub>Open a full tab for history, contacts and swaps. The extension builds payment proofs locally and keeps your keys in the browser.</sub>
+      <a href="docs/images/extension-v1.0.76.png"><img src="docs/images/extension-v1.0.76.png" width="100%" alt="Browser extension in a full tab with Send, Receive and transaction history"></a><br>
+      <sub>Send and receive GNR, check history and manage contacts. Use the desktop wallet for the market. The browser keeps your keys locally.</sub>
     </td>
   </tr>
   <tr>
@@ -79,7 +79,7 @@ from the signed release, extract it and load the folder in Chrome, Brave or Edge
 
 <table>
   <tr>
-    <td width="25%" align="center" valign="top"><sub><b>Browser popup</b></sub><br><a href="website/assets/shots/extension-popup-v1.0.72.png"><img src="website/assets/shots/extension-popup-v1.0.72.png" width="100%" alt="Browser wallet popup with shortcuts to send, receive and swap"></a></td>
+    <td width="25%" align="center" valign="top"><sub><b>Browser popup</b></sub><br><a href="website/assets/shots/extension-popup-v1.0.76.png"><img src="website/assets/shots/extension-popup-v1.0.76.png" width="100%" alt="Browser wallet popup with shortcuts to send, receive and review history"></a></td>
     <td width="25%" align="center" valign="top"><sub><b>Android · Unlock</b></sub><br><a href="docs/images/android-unlock-v1.0.73.png"><img src="docs/images/android-unlock-v1.0.73.png" width="100%" alt="Android unlock screen before password entry"></a></td>
     <td width="25%" align="center" valign="top"><sub><b>Android · Dark</b></sub><br><a href="apps/krypton-android/play/graphics/en/phone-1-home.png"><img src="apps/krypton-android/play/graphics/en/phone-1-home.png" width="100%" alt="Android wallet home and recent payments in dark mode"></a></td>
     <td width="25%" align="center" valign="top"><sub><b>Android · Light</b></sub><br><a href="apps/krypton-android/play/graphics/en/phone-3-home-light.png"><img src="apps/krypton-android/play/graphics/en/phone-3-home-light.png" width="100%" alt="Android wallet home in light mode"></a></td>
@@ -154,7 +154,7 @@ every **2,100,000 blocks**. The supply limit is **21,000,000 GNR**. One GNR cont
     </td>
     <td width="50%" valign="top">
       <a href="https://genoryn.io/talks"><b>Genoryn Talks</b></a><br>
-      <a href="docs/images/talks-v1.0.72.png"><img src="docs/images/talks-v1.0.72.png" width="100%" alt="Genoryn Talks forum categories for developers, miners and wallet users"></a><br>
+      <a href="docs/images/talks-v1.0.76.png"><img src="docs/images/talks-v1.0.76.png" width="100%" alt="Genoryn Talks chat preview with example data, reactions and a countdown"></a><br>
       <sub>Ask for help in live chat or start a forum discussion about running a node, mining or building an integration.</sub>
     </td>
   </tr>
@@ -277,7 +277,7 @@ for Android 9 or newer on 64-bit ARM or x86 devices. The native app is mainnet-o
 store GNR, send private payments, receive with an address or QR code, and review history.
 It includes 24-word recovery, encrypted backup import/export, optional biometric unlock,
 automatic locking, dark/light themes and the same ten languages as the desktop wallet.
-The Android app has no exchange, swaps, mining or full-node controls.
+The Android app and browser extension are for GNR payments. Use the desktop wallet for trading. In the extension, Settings still provides access to existing swaps, offer cancellation, refunds, Bitcoin withdrawals and vault recovery.
 
 When enabled in Settings, the direct APK checks for updates and downloads them automatically.
 It verifies both project release signatures, the APK checksum, package version and the
@@ -509,8 +509,7 @@ run the node with `--no-listen` so nothing can connect to it.
   conjectured bits.
 * **The bitcoin side of a swap** uses Bitcoin's own keys, as every Bitcoin transaction does,
   and only for the few hours a swap runs.
-* **Crypto-agility:** every algorithm carries a versioned identifier, so the network can
-  migrate to new primitives by soft fork if one ever weakens.
+* **Algorithm upgrades** use versioned identifiers. A change in which blocks or transactions are accepted requires a consensus upgrade.
 
 Keys derive from the recovery phrase with SHAKE256: a spend secret (giving an authorization
 key `ak`, a nullifier key `nk` and the owner tag `H(ak, nk)`), a hybrid KEM key pair, an ML-DSA
@@ -1058,8 +1057,16 @@ withdrawal is disputed. Guides: [docs/integration](docs/integration).
 
 ## Designed for a hundred years
 
-* **Crypto-agility:** algorithms are versioned; new ones arrive by soft fork with version bits,
-  never by surprise.
+A hundred years is the design horizon. Long-term operation depends on continued review,
+independent nodes, compatible implementations and a migration plan if a primitive weakens.
+
+* **Algorithm upgrades** start with [versioned identifiers](crates/krypton-crypto/src/lib.rs).
+  An implementation can get faster without a fork if it produces and accepts exactly the
+  same results. Replacing proof of work or changing validity rules changes consensus.
+  Even a soft fork changes those rules. Accepting previously invalid blocks can require a
+  hard fork. The [activation heights](crates/krypton-core/src/params.rs) illustrate why new
+  rules need public specifications, test vectors, migration plans and coordinated adoption.
+  Version numbers alone cannot activate a replacement.
 * **Bounded growth:** fixed-size headers (332 bytes), a 4 MiB block limit, bounded decoders,
   mempool and board, and per-block commitments that light clients check without history.
 * **Log-time verification:** the header MMR keeps light-client cost logarithmic forever.
@@ -1216,15 +1223,28 @@ Yes, in a future release: quantum tokens are designed and tested but not active 
   <a href="https://genoryn.io/talks"><img alt="Join Genoryn Talks" src="https://img.shields.io/badge/Join%20the%20community-genoryn.io%2Ftalks-34d399?style=for-the-badge&labelColor=000000"></a>
 </p>
 
-**[Genoryn Talks](https://genoryn.io/talks)** is the community's forum and live chat, on
-genoryn.io itself:
+**[Genoryn Talks](https://genoryn.io/talks)** is a temporary forum and chat for early development
+and direct contact with Zarazi Sokani. **Talks closes permanently on 5 May 2027 at 00:00 in
+Tbilisi (4 May at 20:00 UTC).** Zarazi plans to leave the project permanently at that point.
+This deadline applies to Talks and author contact. Independent nodes can keep running.
+
+The web chat and the desktop wallet show a countdown. Give a member's message a 👍 or 👎,
+switch your vote or select it again to remove it. Completed swaps appear with the trade
+price, a separate market quote when available and links to check the proof. Open orders
+do not appear as trade announcements. On the website, profile stars summarize activity.
+
+[Mobile web preview](docs/images/talks-mobile-v1.0.76.png)
+
+![Desktop Talks with an illustrative conversation and finished swap](docs/images/wallet-talks-v1.0.76.png)
+
+### What you can do before closing
 
 - **Boards** for development, mining, wallets and nodes, atomic swaps and the market, quantum
   security and cryptography, ideas, and boards by language, with announcements from Zarazi Sokani.
 - **Live chat** like a messenger, in one room, #General, for anything Genoryn Krypton: messages
   with their authors' pictures, answers shown with what they answer, members named with `@`, and
   who is in the room right now. It is in the wallet too (Talks): anyone reads it, and a wallet
-  linked with a code confirmed on the site writes in it; the link can do nothing else.
+  linked with a code confirmed on the site can write and react. This link grants no spending access.
 - **A picture for every member**, drawn by the server from the account (monochrome, one of eight
   to pick). Nothing is uploaded.
 - **Notifications**: a bell tells you when someone answers you, names you, or posts in a topic

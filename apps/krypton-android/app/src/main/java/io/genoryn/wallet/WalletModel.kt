@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.core.content.edit
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
@@ -28,6 +29,8 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
     var theme by mutableStateOf(prefs.getString("theme", "dark") ?: "dark"); private set
     // Keep the user's existing startup sound opt-out when upgrading.
     var soundsEnabled by mutableStateOf(prefs.getBoolean("startup_sound", true)); private set
+    var paymentAlerts by mutableStateOf(prefs.getBoolean("payment_alerts", false)); private set
+    var alertsAvailable by mutableStateOf(PaymentAlerts.available(app)); private set
     private val soundSession = WalletSoundSession()
     var translations by mutableStateOf(Translations(app, language)); private set
     var wallet by mutableStateOf(JSONObject()); private set
@@ -62,7 +65,8 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
     var externalActivity = false
     private var started = false
     private var foreground = false
-    private var refreshing = false
+    private var stateSequence = 0
+    private var transportProblem by mutableStateOf("")
     private var ticking = false
     private val syncBackoff = SyncBackoff()
     private var deferredLock = false
@@ -75,9 +79,9 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
     val unlocked get() = wallet.optBoolean("unlocked") && !masked
     val exists get() = wallet.optBoolean("exists")
     val syncView get() = LightSyncView(
-        if (!stateReady || wallet.isNull("synced_height")) null else wallet.optLong("synced_height"),
+        if (!unlocked || wallet.isNull("synced_height")) null else wallet.optLong("synced_height"),
         wallet.optJSONObject("tip")?.takeUnless { it.isNull("height") }?.optLong("height"),
-        wallet.optString("error").takeUnless { it == "null" }.orEmpty(),
+        transportProblem.ifBlank { wallet.optString("error").takeUnless { it == "null" }.orEmpty() },
         syncStatus.optString("phase")
     )
 
@@ -86,7 +90,8 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             while (true) {
                 delay(4000)
-                if (started && foreground) refresh()
+                // Check idle locks locally even during a long network request or 429 cooldown.
+                if (started && foreground && unlocked && (!busy || operation == "Sending your payment")) checkSession()
             }
         }
         viewModelScope.launch {
@@ -104,14 +109,15 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
         }
         viewModelScope.launch {
             while (true) {
-                delay(5000)
+                // The native proof cache is valid for four seconds.
+                delay(4_200)
                 if (started && foreground && !masked) sync()
             }
         }
         viewModelScope.launch {
             while (true) {
                 delay(1000)
-                if (started && foreground && unlocked && (route == "home" || route == "history")) {
+                if (started && foreground && unlocked && ticking && (route == "home" || route == "history")) {
                     val epoch = privacyEpoch
                     try {
                         val status = api("/api/sync-status?_poll=1")
@@ -132,7 +138,6 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
                 started = true
                 readLocalState()
                 booting = false
-                refresh()
                 sync()
             } catch (e: Exception) { bootError = e.message ?: "The wallet did not open"; booting = false }
             catch (_: LinkageError) { bootError = "The wallet engine did not start"; booting = false }
@@ -153,19 +158,36 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
     private suspend fun readState() {
         val generation = privacyEpoch
         val requestedId = activeId
+        val sequence = ++stateSequence
         val state = api("/api/state?_poll=1")
-        if (generation != privacyEpoch || requestedId != activeId || state.optJSONObject("active")?.optString("id").orEmpty() != activeId) return
+        if (sequence == stateSequence) acceptState(state, generation, requestedId)
+    }
+    private suspend fun acceptState(state: JSONObject, generation: Int, requestedId: String, afterSync: Boolean = false) {
+        if (generation != privacyEpoch || !foreground || masked || requestedId != activeId ||
+            state.optJSONObject("active")?.optString("id").orEmpty() != activeId) return
         val wasOpen = wallet.optBoolean("unlocked")
+        if (afterSync) transportProblem = ""
         wallet = state
         state.optJSONObject("android_sync")?.let { syncStatus = it }
         stateReady = state.optBoolean("unlocked") && !state.isNull("balance") && !state.isNull("address")
         recoveryPending = prefs.getBoolean("recovery_${activeId}", false)
         if (wasOpen && !state.optBoolean("unlocked")) clearSensitive()
+        if (afterSync && stateReady && state.optString("busy").isBlank()) {
+            val key = "checked_height_${BuildConfig.WALLET_NETWORK}_$requestedId"
+            val receipt = if (state.isNull("receipt_height")) null else state.optLong("receipt_height")
+            ReceiptCheck.next(prefs.getLong(key, -1L), syncView, receipt)?.let { check ->
+                prefs.edit { putLong(key, check.height) }
+                if (check.received) {
+                    if (notice.isBlank()) notice = "Payment received"
+                    paymentFeedback(received = true)
+                }
+            }
+        }
         if (state.optBoolean("unlocked") && route == "history") readHistory()
     }
     /** Storage-only first paint: an unreachable node must not hide create/unlock controls. */
     private suspend fun readLocalState() {
-        val local = api("/api/wallets?_poll=1")
+        val local = api("/api/wallets?snapshot=1&_poll=1")
         val rows = local.objects("wallets")
         if (prefs.getBoolean("creation_pending", false)) {
             val before = prefs.getStringSet("creation_before", emptySet()).orEmpty()
@@ -176,9 +198,18 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
             check(editor.commit()) { "could not save recovery confirmation" }
         }
         val selected = rows.firstOrNull { it.optString("id") == local.optString("active") }
-        val same = selected?.optString("id") == activeId
-        val state = if (same) JSONObject(wallet.toString()) else JSONObject()
-        if (!same || selected?.optBoolean("unlocked") == true && !wallet.optBoolean("unlocked")) stateReady = false
+        // Rebuild from local data. Do not inherit a tip or spend authorization
+        // across a lock or wallet switch. The cached balance is display-only.
+        val state = JSONObject()
+        transportProblem = ""
+        stateReady = false
+        if (selected?.optBoolean("unlocked") == true && !selected.optBoolean("balance_is_last_known")) {
+            state.put("balance", selected.optJSONObject("balance"))
+                .put("synced_height", selected.opt("synced"))
+                .put("short", selected.opt("short"))
+                .put("address", local.opt("address"))
+                .put("settings", local.optJSONObject("settings"))
+        }
         state.put("exists", rows.isNotEmpty()).put("wallet_count", rows.size)
             .put("wallet_names", JSONArray(rows)).put("active", selected ?: JSONObject())
             .put("unlocked", selected?.optBoolean("unlocked") ?: false)
@@ -186,12 +217,27 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
         wallet = state
         recoveryPending = prefs.getBoolean("recovery_$activeId", false)
     }
-    fun refresh() {
-        if (!started || refreshing) return
-        refreshing = true
-        viewModelScope.launch {
-            try { readState() } catch (e: Exception) { notice = e.message ?: "offline" }
-            finally { refreshing = false }
+    private suspend fun checkSession() {
+        val epoch = privacyEpoch
+        val id = activeId
+        try {
+            val local = api("/api/wallets?_poll=1")
+            if (!biometricContextMatches(id, epoch) || masked) return
+            if (local.optString("active") != id || local.objects("wallets").none {
+                    it.optString("id") == id && it.optBoolean("unlocked")
+                }) {
+                clearSensitive()
+                stateReady = false
+                wallet = JSONObject().put("exists", true).put("wallet_names", local.optJSONArray("wallets"))
+                    .put("active", local.objects("wallets").firstOrNull { it.optString("id") == local.optString("active") })
+                route = "home"
+            } else if (operation == "Sending your payment") {
+                val status = api("/api/send-progress?_poll=1")
+                if (biometricContextMatches(id, epoch) && unlocked && operation == "Sending your payment")
+                    wallet = JSONObject(wallet.toString()).put("progress", status.opt("progress"))
+            }
+        } catch (_: Exception) {
+            if (biometricContextMatches(id, epoch) && unlocked) lockAll(false)
         }
     }
     fun sync() {
@@ -199,17 +245,28 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
         ticking = true
         viewModelScope.launch {
             val epoch = privacyEpoch
+            val id = activeId
             val startedAt = SystemClock.elapsedRealtime()
             var more = false
             try {
                 val outcome = withContext(Dispatchers.IO) { unwrap(NativeBridge.tick()) as? JSONObject }
-                readState()
+                if (!biometricContextMatches(id, epoch) || !unlocked) return@launch
+                val state = outcome?.optJSONObject("state")
+                if (state == null) {
+                    checkSession()
+                    return@launch
+                }
+                stateSequence++
+                acceptState(state, epoch, id, afterSync = true)
                 syncBackoff.observe(syncView.problem, SystemClock.elapsedRealtime())
-                more = outcome?.optBoolean("catch_up") == true
+                more = outcome.optBoolean("catch_up")
             } catch (e: Exception) {
                 val problem = e.message ?: "offline"
                 syncBackoff.observe(problem, SystemClock.elapsedRealtime())
-                if (epoch == privacyEpoch && unlocked && !SyncBackoff.limited(problem)) notice = problem
+                if (biometricContextMatches(id, epoch) && unlocked) {
+                    transportProblem = problem
+                    stateReady = false
+                }
             } finally { ticking = false }
             if (more) {
                 delay(syncBackoff.paceCatchUp(startedAt, SystemClock.elapsedRealtime()))
@@ -234,7 +291,7 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
     fun foreground() {
         foreground = true
         externalActivity = false
-        if (started) { refresh(); sync() }
+        if (started) sync()
         WalletSounds.play(getApplication(), soundSession.opened(), soundsEnabled)
     }
     fun background(changingConfiguration: Boolean = false) {
@@ -281,7 +338,7 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
     fun unlock(password: String) = work("Unlocking…") {
         val epoch = privacyEpoch
         api("/api/unlock", json("password" to password))
-        readLocalState(); masked = false; refresh(); sync()
+        readLocalState(); masked = false; sync()
         if (epoch == privacyEpoch && unlocked) playSound(WalletTone.UNLOCK)
     }
     fun biometricContextMatches(id: String, epoch: Int) = foreground && activeId == id && privacyEpoch == epoch
@@ -294,7 +351,6 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
                 readLocalState()
                 if (!biometricContextMatches(id, epoch)) return@work
                 masked = false
-                refresh()
                 sync()
                 if (unlocked) playSound(WalletTone.UNLOCK)
             } catch (e: Exception) {
@@ -325,7 +381,7 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
         }
         val id = result.getString("id")
         check(prefs.edit().putBoolean("recovery_$id", words.isBlank()).putBoolean("biometric_setup_$id", setupBiometrics).remove("creation_pending").remove("creation_before").commit()) { "could not save recovery confirmation" }
-        selectWallet(id); refresh()
+        selectWallet(id)
         if (result.has("mnemonic")) { mnemonic = result.getString("mnemonic"); mnemonicNew = true }
         else if (setupBiometrics) route = "biometric"
         sync()
@@ -336,7 +392,7 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
             val result = api("/api/wallets/import", json("name" to name, "password" to password, "backup_password" to backupPassword, "owner_password" to owner, "data" to encrypted))
             val id = result.getString("id")
             prefs.edit().putBoolean("biometric_setup_$id", setupBiometrics).apply()
-            importData = null; selectWallet(id); if (setupBiometrics) route = "biometric"; refresh(); sync()
+            importData = null; selectWallet(id); if (setupBiometrics) route = "biometric"; sync()
         }
     }
     fun verifyWords() {
@@ -364,7 +420,7 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
         api("/api/auto-lock", json("minutes" to minutes, "password" to password)); readState()
     }
     fun switchWallet(id: String) = work("Opening the wallet…") {
-        selectWallet(id); refresh(); sync()
+        selectWallet(id); sync()
     }
     fun rename(name: String) = work("Saving…") {
         api("/api/wallets/rename", json("id" to activeId, "name" to name)); readState()
@@ -467,13 +523,16 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
             if (!paymentContextMatches(approved) || local.optString("active") != approved.walletId) return@work
             // No retry: an error can arrive after the network accepted a transaction.
             val result = api("/api/send", json("expected_wallet_id" to approved.walletId, "to" to approved.recipient, "amount" to approved.amount, "memo" to approved.memo, "fee" to WalletFormat.amount(approved.fee), "max_fee" to approved.fee.toString(), "password" to password))
-            val sameSession = privacyEpoch == approved.privacyEpoch
-            privacyEpoch++
-            val sentEpoch = privacyEpoch
-            readState(); route = "history"; readHistory()
+            val sameSession = paymentContextMatches(approved)
             val uncertain = !result.isNull("unconfirmed") && result.optString("unconfirmed").isNotBlank()
+            if (!uncertain) paymentFeedback(received = false)
+            privacyEpoch++
+            if (!sameSession) return@work
+            route = "history"
             notice = if (uncertain) t("Payment pending") + ": " + translations.error(result.optString("unconfirmed")) else "Payment sent"
-            if (!uncertain && sameSession && privacyEpoch == sentEpoch && unlocked) playSound(WalletTone.SENT)
+            // A failed view refresh must never make an accepted payment look failed.
+            stateReady = false
+            try { readState() } catch (_: Exception) { sync() }
         }
     }
     fun chooseLanguage(code: String) {
@@ -485,7 +544,19 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
     private fun playSound(tone: WalletTone) {
         if (foreground) WalletSounds.play(getApplication(), tone, soundsEnabled)
     }
-    fun previewSound() = playSound(WalletTone.OPEN)
+    fun previewSound() = playSound(WalletTone.RECEIVED)
+    private fun paymentFeedback(received: Boolean) {
+        if (unlocked) playSound(if (received) WalletTone.RECEIVED else WalletTone.SENT)
+        if (paymentAlerts) PaymentAlerts.post(getApplication(), received, t("Payment notifications"),
+            t(if (received) "Payment received" else "Payment sent"))
+    }
+    fun updateAlertAvailability() { alertsAvailable = PaymentAlerts.available(getApplication()) }
+    fun changePaymentAlerts(enabled: Boolean) {
+        paymentAlerts = enabled
+        prefs.edit { putBoolean("payment_alerts", enabled) }
+        updateAlertAvailability()
+        if (!enabled) PaymentAlerts.clear(getApplication())
+    }
     fun changeSounds(enabled: Boolean) {
         soundsEnabled = enabled
         prefs.edit().putBoolean("startup_sound", enabled).apply()

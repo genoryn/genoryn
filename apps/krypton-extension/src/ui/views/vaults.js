@@ -80,11 +80,13 @@ function summary() {
 function blocks() { return Math.round(Number(($("vtLen") || {}).value || 0) * Number(($("vtUnit") || {}).value || 1)); }
 function when() { const b = blocks(), tip = Number(VT.tip || 0), w = $("vtWhen"); if (w) w.textContent = b > 0 ? T("Block {h}, about {date}", { h: num(tip + b), date: fmtDate(b * Number(VT.block_secs || 60)) }) : ""; }
 
+import { PAYMENTS_ONLY } from "../../distribution.js";
 export const vaults = {
   icon: "vault",
   title: () => T("Vaults"),
   sub: () => T("GNR put away on the chain until a date you choose."),
   render() {
+    if (PAYMENTS_ONLY) return `<div id="vtSum"></div><div class="vt-list" id="vtList"><p class="muted">${TE("Loading…")}</p></div>`;
     const k = (id, l) => `<button type="button" data-action="vt-kind" data-kind="${id}" class="${KIND === id ? "on" : ""}" aria-pressed="${KIND === id}">${l}</button>`;
     return `<div id="vtSum"></div><div class="vt-list" id="vtList"><p class="muted">${TE("Loading…")}</p></div>
     <section class="glass card span">
@@ -113,7 +115,7 @@ export const vaults = {
     </section>`;
   },
   every: 15000,
-  after() { when(); this.load(); },
+  after() { if (!PAYMENTS_ONLY) when(); this.load(); },
   poll() { if (!busy) this.load(true); },
   async load(poll) {
     if (!store.S.unlocked) return;
@@ -122,6 +124,12 @@ export const vaults = {
     const opened = (VT.vaults || []).filter((v) => !v.open && v.path === "refund").map((v) => v.id);
     if (seenOpen && opened.some((id) => !seenOpen.has(id))) sound("vault");
     seenOpen = new Set(opened);
+    if (PAYMENTS_ONLY) {
+      const items = VT.vaults || [];
+      put("vtSum", items.length ? `<section class="glass card">${summary()}</section>` : "");
+      put("vtList", items.length ? items.map(card).join("") : `<p class="muted empty">${TE("Vaults")} · 0</p>`);
+      return;
+    }
     $("vtLocked").textContent = T("{amount} GNR in vaults", { amount: VT.locked_text || "0" });
     $("vtCreateBtn").disabled = !VT.active;
     put("vtSum", (VT.vaults || []).length ? `<section class="glass card">${summary()}</section>` : "");

@@ -34,7 +34,7 @@
  "435d470133": "<0>Gastar</0> es una prueba de conocimiento cero (zk-STARK) de que se conoce un secreto detrás de un hash. Los STARK no necesitan configuración de confianza y solo dependen de hashes resistentes a colisiones, que las computadoras cuánticas solo debilitan de forma cuadrática (algoritmo de Grover); los hashes de 256 bits mantienen un margen de 128 bits.",
  "84adabdf9a": "<0>El cifrado</0> de los datos de pago es híbrido X25519 + ML-KEM-1024 (NIST FIPS 203), seguro mientras resista cualquiera de las dos partes.",
  "395da5cb32": "<0>Las versiones</0> se firman con ML-DSA-87 y SLH-DSA-SHAKE-256s (NIST FIPS 204 y 205), y ambas firmas deben verificarse.",
- "41c7bd589a": "Cada algoritmo tiene un identificador con versión, de modo que uno debilitado puede sustituirse mediante un soft fork.",
+ "01642952c9": "Las versiones de los algoritmos facilitan la planificación. Cambiar lo que aceptan los nodos exige actualizar el consenso.",
  "05fa6b9566": "La explicación más larga: <0>qué rompen las computadoras cuánticas y qué no</0>.",
  "b8e367788a": "Comparación con Bitcoin, Monero y Zcash",
  "209742811d": "Una comparación objetiva de la criptografía y el diseño. Cada proyecto tiene sus propias fortalezas; esta tabla solo muestra en qué se diferencian en seguridad cuántica, privacidad y minería.",

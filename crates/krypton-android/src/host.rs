@@ -13,6 +13,32 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 const MAX_STORED: u64 = 64 << 20;
 const MAX_HTTP: u32 = 24 << 20;
 
+/// Only request compression on public chain reads, never wallet submissions.
+fn compressed_read(method: &str, path: &str) -> bool {
+    method == "GET"
+        && (matches!(
+            path,
+            "/v1/compact" | "/v1/info" | "/v1/flyclient" | "/v1/mmrproof"
+        ) || path.starts_with("/v1/header/")
+            || path.starts_with("/v1/frontier/")
+            || path.starts_with("/v1/subtree/"))
+}
+
+/// The wire limit is checked while receiving chunks. Check expanded bytes
+/// independently, even if a peer returns concatenated gzip members.
+fn decompress(bytes: &[u8], limit: u32) -> Result<Vec<u8>> {
+    let mut decoded = Vec::new();
+    flate2::read::MultiGzDecoder::new(bytes)
+        .take(u64::from(limit) + 1)
+        .read_to_end(&mut decoded)
+        .context("invalid compressed chain response")?;
+    ensure!(
+        decoded.len() <= limit as usize,
+        "node response is too large"
+    );
+    Ok(decoded)
+}
+
 pub(crate) struct Store {
     root: PathBuf,
     // A second process must never overwrite an older wallet snapshot.
@@ -143,6 +169,7 @@ impl AndroidHost {
         let store = Store::open(data_dir)?;
         let client = reqwest::Client::builder()
             .redirect(reqwest::redirect::Policy::none())
+            .no_gzip()
             .no_proxy()
             .connect_timeout(Duration::from_secs(15))
             .timeout(Duration::from_secs(60))
@@ -177,13 +204,18 @@ impl Host for AndroidHost {
                 .is_none_or(|b| b.len() <= MAX_HTTP as usize),
             "network request is too large"
         );
-        let compact = reqwest::Url::parse(&req.url)?.path() == "/v1/compact";
+        let url = reqwest::Url::parse(&req.url)?;
+        let compact = url.path() == "/v1/compact";
+        let allow_gzip = compressed_read(&req.method, url.path());
         let activity = self.telemetry.request(compact);
         let timeout = Duration::from_millis(u64::from(req.timeout_ms.clamp(1, 120_000)));
         let mut builder = self
             .client
-            .request(req.method.parse()?, &req.url)
+            .request(req.method.parse()?, url)
             .timeout(timeout);
+        if allow_gzip {
+            builder = builder.header(reqwest::header::ACCEPT_ENCODING, "gzip");
+        }
         for (k, v) in req.headers {
             ensure!(
                 k.eq_ignore_ascii_case("content-type") || k.eq_ignore_ascii_case("accept"),
@@ -209,6 +241,17 @@ impl Host for AndroidHost {
             "node response is too large"
         );
         let status = response.status().as_u16();
+        let mut encoding = response
+            .headers()
+            .get_all(reqwest::header::CONTENT_ENCODING)
+            .iter();
+        let compressed = match encoding.next() {
+            None => false,
+            Some(v) if v.as_bytes().eq_ignore_ascii_case(b"identity") => false,
+            Some(v) if allow_gzip && v.as_bytes().eq_ignore_ascii_case(b"gzip") => true,
+            _ => anyhow::bail!("unsupported node encoding"),
+        };
+        ensure!(encoding.next().is_none(), "unsupported node encoding");
         let mut body = Vec::new();
         while let Some(chunk) = response
             .chunk()
@@ -221,6 +264,9 @@ impl Host for AndroidHost {
             );
             activity.received(chunk.len());
             body.extend_from_slice(&chunk);
+        }
+        if compressed {
+            body = decompress(&body, req.max_bytes)?;
         }
         Ok(HttpResponse { status, body })
     }
@@ -253,6 +299,22 @@ impl Host for AndroidHost {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn public_chain_data_is_decompressed_only_within_the_request_limit() {
+        assert!(compressed_read("GET", "/v1/compact"));
+        assert!(compressed_read("GET", "/v1/flyclient"));
+        assert!(!compressed_read("POST", "/v1/tx"));
+        assert!(!compressed_read("GET", "/v1/address/example"));
+        let source = vec![42; 2048];
+        let mut gzip = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::fast());
+        gzip.write_all(&source).unwrap();
+        let body = gzip.finish().unwrap();
+        assert_eq!(decompress(&body, 2048).unwrap(), source);
+        assert!(decompress(&body, 2047).is_err());
+        assert!(decompress(&[body.as_slice(), body.as_slice()].concat(), 2048).is_err());
+        assert!(decompress(&body[..body.len() - 1], 2048).is_err());
+    }
 
     #[test]
     fn opaque_keys_cannot_escape_and_writes_survive_reopen() {

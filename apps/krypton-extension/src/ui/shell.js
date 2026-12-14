@@ -14,13 +14,14 @@ export const surface = () => document.documentElement.dataset.surface || "tab";
 export const current = () => CUR;
 export function register(views, gate) { Object.assign(VIEWS, views); Object.assign(GATE, gate); }
 
+import { PAYMENTS_ONLY } from "../distribution.js";
 const NAV = () => [
   { g: T("Wallet"), items: ["home", "send", "receive", "history", "contacts"] },
-  { g: T("Exchange"), items: ["exchange", "quick", "publish", "swaps", "trades", "refunds", "bitcoin"] },
-  { g: T("Security"), items: ["vaults", "wallets", "security"] },
+  ...(PAYMENTS_ONLY ? [] : [{ g: T("Exchange"), items: ["exchange", "quick", "publish", "swaps", "trades", "refunds", "bitcoin"] }]),
+  { g: T("Security"), items: PAYMENTS_ONLY ? ["wallets", "security"] : ["vaults", "wallets", "security"] },
   { g: "", items: ["settings", "about"] },
 ];
-const DOCK = ["home", "history", "quick", "vaults"];
+const DOCK = PAYMENTS_ONLY ? ["home", "send", "receive", "history"] : ["home", "history", "quick", "vaults"];
 
 /* A page of the explorer on genoryn.io, built only from an id the wallet knows. */
 export function link(kind, id) {
@@ -79,7 +80,7 @@ export function go(to, same, arg) {
   lastWallet = walletKey();
   to = String(to || "home").split("/")[0];
   const gate = gateNow();
-  if (!VIEWS[to]) to = CUR && VIEWS[CUR] ? CUR : "home";
+  if (!Object.hasOwn(VIEWS, to)) to = CUR && VIEWS[CUR] ? CUR : "home";
   const prev = VIEWS[CUR];
   if (prev && prev.leave && (to !== CUR || gate)) prev.leave();
   CUR = to;

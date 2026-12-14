@@ -70,7 +70,7 @@
  "41edd3f473": "Recovery phrase",
  "3fec698bae": "24 words with numbers, 384 bits of entropy",
  "494227428e": "A wide margin even against Grover's algorithm",
- "3998e53002": "Every algorithm carries a version number, so one that is weakened in the future can be replaced by a soft fork. Details: <0>cryptography in the documentation</0> and the <1>specifications</1>.",
+ "19673d1bc5": "Versioned algorithms help plan upgrades. Changing what nodes accept requires a consensus upgrade. Details: <0>cryptography in the documentation</0> and the <1>specifications</1>.",
  "0a77d1dc9e": "What \"quantum-resistant\" does not mean",
  "b173261415": "It means resistant to the known quantum algorithms. Nobody can prove that no better attack will ever be found, which is why the encryption is hybrid and the algorithms are replaceable.",
  "b263f0df60": "It is not a statement about code quality. Genoryn Krypton has had an internal audit and a privately reported external review, whose findings are fixed, but no full independent audit yet.",

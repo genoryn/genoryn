@@ -46,6 +46,10 @@ class NativeWalletTest {
             assertFalse(activity.has("synced_height"))
             val first=api("/api/wallets/add",json("name" to "First QA","password" to firstPassword)).getString("id")
             val firstAddress=api("/api/state?_poll=1").getString("address")
+            val requests = api("/api/sync-status?_poll=1").getLong("session_requests")
+            val snapshot = api("/api/wallets?snapshot=1&_poll=1")
+            assertTrue(firstAddress == snapshot.optString("address"))
+            assertEquals(requests, api("/api/sync-status?_poll=1").getLong("session_requests"))
             val denied=JSONObject(NativeBridge.request("POST","/api/wallets/add",json("name" to "Unconfirmed QA","password" to secondPassword,"owner_password" to secondPassword).toString()))
             assertFalse("Adding a wallet requires the active owner's password",denied.optBoolean("ok"))
             assertEquals(1,api("/api/wallets?_poll=1").getJSONArray("wallets").length())
@@ -67,6 +71,7 @@ class NativeWalletTest {
                 assertTrue("Sender must be checked before payment processing", rejection.optString("error") == "wallet locked")
             }
             api("/api/wallets/lock-all",JSONObject())
+            assertFalse(api("/api/wallets?snapshot=1&_poll=1").has("address"))
 
             for((id,password,otherPassword,address) in listOf(
                 listOf(first,firstPassword,secondPassword,firstAddress),

@@ -23,7 +23,7 @@
  "d880b02aba": "A Genoryn Krypton wallet in Chrome, Brave and Edge. It verifies the chain itself as the light wallet does, builds every proof in the browser, and keeps your keys in the browser on your computer.",
  "ab86a63f1c": "Create, restore and switch between several wallets",
  "50db4ff294": "Send and receive privately, with history, contacts and payment proofs",
- "fa781f9957": "Vaults, and the exchange: the offer board, Quick Swap and the Bitcoin balance",
+ "68f9ecde36": "Android and the browser extension support sending and receiving GNR only. Use the desktop wallet for the market.",
  "5e4a6fca49": "No mining, no node, no Tor, no Talks and no console: those stay in the desktop wallet",
  "503ab0c865": "Browser extension privacy policy",
  "2469a30ad3": "Download the extension (.zip)",
@@ -61,7 +61,6 @@
  "02558451a4": "Light wallets need no node at all. A full node validates every block, every STARK proof and every rule itself, and can serve light wallets.",
  "4dd2af499d": "Download Genoryn Krypton for Windows, Linux and Android. Private GNR payments on Android; the desktop wallet also includes mining and an optional full node. Open source.",
  "400f468251": "Browser extension: wallet overview (interface preview).",
- "814f1fd42c": "The extension's popup: balance, Send, Receive and Swap",
  "43bb4d2934": "Android wallet: balance and private payments.",
  "888c21db30": "Android wallet: send a private payment.",
  "33423c46e9": "Android wallet: transaction history."

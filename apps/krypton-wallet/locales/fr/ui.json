@@ -365,7 +365,6 @@
  "8e85d0a2c9": "Proxy pour les connexions de ce portefeuille (facultatif, par exemple Tor)",
  "4be22013cb": "Pour Tor, vous n'avez besoin de rien ici : choisissez un mode privé dans le Centre de confidentialité. Ce champ sert à un proxy à vous (socks5h://host:port, par exemple un Tor sur un autre ordinateur), utilisé aussitôt tant que la confidentialité est désactivée ; un nœud ou Bitcoin Core sur cet ordinateur est joint directement.",
  "ef5df7e605": "Nouveaux messages",
- "99321092b1": "La lecture ne demande aucun compte. Pour écrire, liez ce portefeuille à votre compte Genoryn Talks.",
  "0a37b68504": "Se connecter pour écrire",
  "60af2b721b": "Cette connexion n'a rien à voir avec votre portefeuille ni avec ses pièces. Ne communiquez jamais votre phrase de récupération (vos mots secrets) à qui que ce soit, ici ou ailleurs.",
  "a8b2b6c62e": "Personne de chez Genoryn ne vous la demandera jamais, ni votre mot de passe ni votre fichier de portefeuille. Quiconque le fait veut vous voler.",
@@ -721,5 +720,13 @@
  "aeba3245bd": "Rechercher par nom, note ou adresse",
  "f863aac249": "Rechercher dans les contacts",
  "329c1f1087": "Les API du nœud, le SDK et une console en lecture seule pour les développeurs",
- "b03b2a0150": "Cette section"
+ "b03b2a0150": "Cette section",
+ "8169693101": "Date de début",
+ "14303aa0c4": "Date de fin",
+ "939aeee78e": "Réinitialiser les dates",
+ "897fd1a620": "Dernier échange",
+ "715eb574fc": "Compte et sécurité",
+ "8e6d729859": "Associez votre compte Genoryn Talks pour écrire des messages et y réagir.",
+ "7d9eb7acb1": "Fermer",
+ "5f5bca3bb2": "Sons des boutons"
 }

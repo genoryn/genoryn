@@ -31,6 +31,7 @@
  "6377a06e81": "Sí, exactamente igual que GNR: el token, el importe, el remitente y el destinatario quedarán ocultos mediante una prueba de conocimiento cero. Solo la creación y la destrucción de tokens serán públicas.",
  "377ed0c796": "No. Ningún emisor podrá quitar tokens, ver saldos ni congelar a un solo titular; todo lo que un emisor pueda hacer se declarará antes de que exista el token.",
  "c914a0c430": "No. Mantén tu billetera actualizada; su pestaña Tokens se activa sola cuando se activan los tokens.",
+ "b00a03abb6": "Genoryn Krypton 1.0.76 · Talks, avisos de pago e historial de operaciones",
  "5f74b07e7c": "Genoryn Krypton 1.0.75: Icono de Android, comisiones exactas y enlaces de instalación de Hive OS",
  "5bd6b9bae8": "Genoryn Krypton 1.0.73: Confirmación biométrica de pagos y sincronización más clara del monedero ligero en Android",
  "2e453c2601": "Genoryn Krypton 1.0.72: Una cartera nativa para Android y un diseño más claro en Genoryn",
@@ -49,7 +50,6 @@
  "6362acb5d4": "Genoryn Krypton 1.0.59: La billetera en varias pantallas, y un minero que se detiene sin congelar la imagen",
  "d7b709b04d": "Genoryn Krypton 1.0.58: pagos que puedes seguir, direcciones que se comprueban e intercambios que puedes demostrar en ambas cadenas",
  "980f47eb5d": "Genoryn Krypton 1.0.57: un intercambio que paga tu billetera nunca te pide que pagues, el cambio se muestra como cambio, y un botón Actualizar",
- "bb46f586f7": "Genoryn Krypton 1.0.56: un mercado estricto: cada oferta tiene detrás sus monedas, y nadie compra con una promesa",
  "6d3134bd7c": "Criptografía poscuántica frente a la criptografía actual",
  "93e3dc4fac": "Cómo comprar GNR sin un exchange"
 }

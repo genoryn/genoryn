@@ -4,6 +4,18 @@ Everything that changed in Genoryn Krypton, newest first. The same list, with a 
 [genoryn.io/updates](https://genoryn.io/updates). This file is written by `website/build.py` from
 `website/updates.py`; edit that file, not this one.
 
+## [1.0.76](https://github.com/genoryn/genoryn/releases/tag/v1.0.76) · 2026-12-15: Talks, payment alerts and trade history
+
+### Added
+
+- The site and desktop wallet show completed swaps with proof in Talks. React to a message with a thumbs up or down. The countdown ends on 5 May 2027 at midnight in Tbilisi.
+- Filter trades by date on the site and desktop. The wallet exports the selected dates.
+
+### Changed
+
+- Android shows saved balances while checking the network. Enable payment alerts in Settings. Payment sounds have been updated across wallets.
+- Use the desktop wallet to trade. The extension keeps recovery tools for previous swaps and vaults.
+
 ## [1.0.75](https://github.com/genoryn/genoryn/releases/tag/v1.0.75) · 2026-12-14: Android launcher icon, precise fees and Hive OS installation links
 
 ### Added

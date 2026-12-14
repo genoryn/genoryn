@@ -28,6 +28,26 @@ BASE = "6e7598c"
 NODE_PID = 2047323
 NODE_SHA = "c2e68518529331d7f6dc5af5c2414e80a966e277e0e6cb4e14207460dec249e0"
 EMOJI = {"static/talks.js", "static/talks.css"}
+# Only these reviewed transitions may differ from the pinned Talks sources on the host.
+# The archive and manifest still bind every byte of the replacement.
+TALKS_REACTIONS = {
+    "src/chat.rs": ("55e26640baadad52db719db879bf0a513b214e32992e8ca56dc402faf48644d0",
+                    "e2fe60efe7aab1194fa62632dad304113cb5b0941306c973ed1d4f27742ac09b"),
+    "src/main.rs": ("811a479d1ec2525a08df14882f63448b7593d3261d93371ac21d1fd62ef9045a",
+                    "cecc42b18ca8fab48e65f823134fbcee452f53afec4c60f13266a6a7c5be3fc7"),
+    "src/db.rs": ("7447e815167df3882cc371c06199548b56dca58cbffacbbceed01b723fa648bc",
+                  "38731b84e3d16fba8d6ea80b32083a06913d500cebabb08ce91687360af0e101"),
+}
+
+
+def reference_hashes(files):
+    if any(files.get(n) == new for n, (_, new) in TALKS_REACTIONS.items()):
+        if not all(files.get(n) == new for n, (_, new) in TALKS_REACTIONS.items()):
+            raise RuntimeError("Incomplete Talks reactions update")
+        return {**files, **{n: old for n, (old, _) in TALKS_REACTIONS.items()}}
+    return files
+
+
 HTTP_FILES = {
     "site": {"/": "index.html", "/site.css": "site.css", "/assets/fx.css": "assets/fx.css"},
     "talks": {"/talks/static/talks.js": "static/talks.js", "/talks/static/talks.css": "static/talks.css"},
@@ -175,6 +195,7 @@ def validate_manifest(manifest):
             raise RuntimeError("Incomplete Talks source")
         if immutable != {n: h for n, h in files.items() if n not in EMOJI}:
             raise RuntimeError("Every unchanged Talks source must be bound into the manifest")
+        reference_hashes(immutable)
     elif immutable != {}:
         raise RuntimeError("Static website cannot declare Talks source")
     return manifest
@@ -306,7 +327,7 @@ def apply_site(archive, manifest, before):
 def apply_talks(archive, manifest, before):
     regular(TALKS)
     run(["systemctl", "is-active", "--quiet", "genoryn-talks"])
-    for name, expected in manifest["immutable"].items():
+    for name, expected in reference_hashes(manifest["immutable"]).items():
         if digest(regular(REFERENCE / name).read_bytes().replace(b"\r\n", b"\n")) != expected:
             raise RuntimeError("Talks backend/reference source differs: " + name)
     identity = manifest["id"]

@@ -31,7 +31,7 @@ if ((Git-Text @('rev-parse', '--verify', 'refs/heads/main')) -ne $SourceCommit) 
 if (Git-Text @('status', '--porcelain=v1', '--untracked-files=normal')) { throw 'Commit all intended tracked/nonignored work through the project commit script before finalizing.' }
 $manifest = Get-Content -LiteralPath (Join-Path $repo 'Cargo.toml') -Raw
 $version = [regex]::Match($manifest, '(?m)^version = "(\d+\.\d+\.\d+)"').Groups[1].Value
-if ($version -ne '1.0.75') { throw 'This reviewed finalization script is scoped to release 1.0.75.' }
+if ($version -ne '1.0.76') { throw 'This reviewed finalization script is scoped to release 1.0.76.' }
 if ((Git-Text @('show', "${SourceCommit}:Cargo.toml")) -ne $manifest.Replace("`r`n", "`n").Trim()) { throw 'Workspace version manifest does not match the source commit.' }
 $base = Git-Text @('rev-parse', '--verify', '6e7598c^{commit}')
 $protected = @('crates/krypton-crypto', 'crates/krypton-zk', 'crates/krypton-pow', 'crates/krypton-core', 'crates/krypton-store',

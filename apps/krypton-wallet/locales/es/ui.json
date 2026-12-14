@@ -365,7 +365,6 @@
  "8e85d0a2c9": "Proxy para las conexiones de esta billetera (opcional, por ejemplo Tor)",
  "4be22013cb": "Para Tor no necesitas nada aquí: elige un modo privado en el Centro de privacidad. Este campo es para un proxy propio (socks5h://host:port, por ejemplo un Tor en otro equipo), que se usa al instante mientras la privacidad está desactivada; a un nodo o a Bitcoin Core en este equipo se llega directamente.",
  "ef5df7e605": "Mensajes nuevos",
- "99321092b1": "Para leer no hace falta cuenta. Para escribir, vincula esta billetera a tu cuenta de Genoryn Talks.",
  "0a37b68504": "Iniciar sesión para escribir",
  "60af2b721b": "Este inicio de sesión no tiene nada que ver con tu billetera ni con sus monedas. Nunca compartas tu frase de recuperación (las palabras secretas) con nadie, ni aquí ni en ningún otro lugar.",
  "a8b2b6c62e": "Nadie de Genoryn te la pedirá nunca, ni tampoco tu contraseña o tu archivo de billetera. Quien lo haga quiere robarte.",
@@ -721,5 +720,13 @@
  "aeba3245bd": "Buscar por nombre, nota o dirección",
  "f863aac249": "Buscar contactos",
  "329c1f1087": "Las API de los nodos, el SDK y una consola de solo lectura para desarrolladores",
- "b03b2a0150": "Esta sección"
+ "b03b2a0150": "Esta sección",
+ "8169693101": "Fecha de inicio",
+ "14303aa0c4": "Fecha de fin",
+ "939aeee78e": "Restablecer fechas",
+ "897fd1a620": "Último intercambio",
+ "715eb574fc": "Cuenta y seguridad",
+ "8e6d729859": "Vincula tu cuenta de Genoryn Talks para escribir mensajes y reaccionar a ellos.",
+ "7d9eb7acb1": "Cerrar",
+ "5f5bca3bb2": "Sonidos de los botones"
 }

@@ -34,7 +34,7 @@
  "435d470133": "<0>Ausgeben</0> ist ein Zero-Knowledge-Beweis (zk-STARK), dass man ein Geheimnis hinter einem Hash kennt. STARKs brauchen kein Trusted Setup und beruhen nur auf kollisionsresistenten Hashes, die Quantencomputer nur quadratisch schwächen (Grover-Algorithmus); 256-Bit-Hashes behalten eine Reserve von 128 Bit.",
  "84adabdf9a": "Die <0>Verschlüsselung</0> der Zahlungsdaten ist ein Hybrid aus X25519 + ML-KEM-1024 (NIST FIPS 203), sicher, solange einer der beiden Teile standhält.",
  "395da5cb32": "<0>Releases</0> werden mit ML-DSA-87 und SLH-DSA-SHAKE-256s (NIST FIPS 204 und 205) signiert, und beide müssen gültig sein.",
- "41c7bd589a": "Jeder Algorithmus hat eine versionierte Kennung, sodass ein geschwächter per Soft Fork ersetzt werden kann.",
+ "01642952c9": "Versionierte Algorithmen erleichtern die Planung. Ändern sich die Gültigkeitsregeln der Knoten, muss der Konsens aktualisiert werden.",
  "05fa6b9566": "Die ausführliche Erklärung: <0>was Quantencomputer brechen und was nicht</0>.",
  "b8e367788a": "Vergleich mit Bitcoin, Monero und Zcash",
  "209742811d": "Ein sachlicher Vergleich von Kryptografie und Design. Jedes Projekt hat seine eigenen Stärken; diese Tabelle zeigt nur, wie sie sich bei Quantensicherheit, Privatsphäre und Mining unterscheiden.",

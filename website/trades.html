@@ -47,6 +47,11 @@
     <div class="mk-head"><h3 id="th-all-h">All swaps <small id="thAllN"></small></h3>
       <div class="th-tools">
         <select id="thPer" aria-label="Swaps per page"><option value="25">25</option><option value="50" selected>50</option><option value="100">100</option><option value="200">200</option></select></div></div>
+    <div class="trade-dates">
+          <label>Start date <input type="date" min="1970-01-01" max="9999-12-31" id="thFrom"></label>
+          <label>End date <input type="date" min="1970-01-01" max="9999-12-31" id="thTo"></label>
+          <button class="btn sm" type="button" id="thReset" disabled>Reset dates</button>
+        </div>
     <div class="mk-tablewrap th-wrap"><table class="mk-table th-table"><thead><tr><th>When</th><th>Price per GNR</th><th class="num"><svg class="coin coin-th" aria-hidden="true"><use href="#c-gnr"/></svg>GNR</th><th class="num"><svg class="coin coin-th" aria-hidden="true"><use href="#c-btc"/></svg>BTC</th><th class="num">Proof on chain</th></tr></thead><tbody id="thRows"></tbody></table></div>
     <div class="mk-pager" id="thPager"></div>
     <p class="muted mk-fine px-today">Prices in dollars are worked out at today's BTC price; in bitcoin they are what was paid. The charts show prices in dollars the same way.</p>

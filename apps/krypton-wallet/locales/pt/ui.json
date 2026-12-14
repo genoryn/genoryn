@@ -365,7 +365,6 @@
  "8e85d0a2c9": "Proxy para as conexões desta carteira (opcional, por exemplo Tor)",
  "4be22013cb": "Para o Tor, você não precisa de nada aqui: escolha um modo privado na Central de Privacidade. Este campo é para um proxy seu (socks5h://host:port, por exemplo um Tor em outro computador), usado na hora enquanto a privacidade está desligada; um nó ou Bitcoin Core neste computador é acessado diretamente.",
  "ef5df7e605": "Novas mensagens",
- "99321092b1": "Ler não exige conta. Para escrever, vincule esta carteira à sua conta do Genoryn Talks.",
  "0a37b68504": "Entrar para escrever",
  "60af2b721b": "Este login não tem nada a ver com a sua carteira nem com as moedas dela. Nunca compartilhe a sua frase de recuperação (palavras secretas) com ninguém, aqui ou em qualquer lugar.",
  "a8b2b6c62e": "Ninguém do Genoryn jamais vai pedi-la, nem a sua senha ou o seu arquivo de carteira. Quem pedir quer roubar você.",
@@ -721,5 +720,13 @@
  "aeba3245bd": "Buscar por nome, nota ou endereço",
  "f863aac249": "Buscar contatos",
  "329c1f1087": "As APIs do nó, o SDK e um console somente leitura para desenvolvedores",
- "b03b2a0150": "Esta seção"
+ "b03b2a0150": "Esta seção",
+ "8169693101": "Data inicial",
+ "14303aa0c4": "Data final",
+ "939aeee78e": "Redefinir datas",
+ "897fd1a620": "Última troca",
+ "715eb574fc": "Conta e segurança",
+ "8e6d729859": "Vincule sua conta do Genoryn Talks para escrever mensagens e reagir a elas.",
+ "7d9eb7acb1": "Fechar",
+ "5f5bca3bb2": "Sons dos botões"
 }

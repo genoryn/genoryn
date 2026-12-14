@@ -365,7 +365,6 @@
  "8e85d0a2c9": "Bu cüzdanın bağlantıları için proxy (isteğe bağlı, örneğin Tor)",
  "4be22013cb": "Tor için burada hiçbir şeye ihtiyacınız yok: Gizlilik Merkezi'nde bir gizli mod seçin. Bu alan kendinize ait bir proxy içindir (socks5h://host:port, örneğin başka bir bilgisayardaki bir Tor); gizlilik kapalıyken hemen kullanılır; bu bilgisayardaki bir düğüme veya Bitcoin Core'a doğrudan ulaşılır.",
  "ef5df7e605": "Yeni mesajlar",
- "99321092b1": "Okumak için hesap gerekmez. Yazmak için bu cüzdanı Genoryn Talks hesabınıza bağlayın.",
  "0a37b68504": "Yazmak için oturum aç",
  "60af2b721b": "Bu oturum açmanın cüzdanınızla veya coinlerinizle hiçbir ilgisi yoktur. Kurtarma ifadenizi (gizli kelimelerinizi) burada ya da başka herhangi bir yerde asla kimseyle paylaşmayın.",
  "a8b2b6c62e": "Genoryn'den hiç kimse onu, parolanızı veya cüzdan dosyanızı asla istemez. İsteyen herkes sizi soymak istiyordur.",
@@ -721,5 +720,13 @@
  "aeba3245bd": "Ad, not veya adresle ara",
  "f863aac249": "Kişilerde ara",
  "329c1f1087": "Geliştiriciler için düğüm API'leri, SDK ve salt okunur bir konsol",
- "b03b2a0150": "Bu bölüm"
+ "b03b2a0150": "Bu bölüm",
+ "8169693101": "Başlangıç tarihi",
+ "14303aa0c4": "Bitiş tarihi",
+ "939aeee78e": "Tarihleri sıfırla",
+ "897fd1a620": "Son takas",
+ "715eb574fc": "Hesap ve güvenlik",
+ "8e6d729859": "Mesaj yazmak ve mesajlara tepki vermek için Genoryn Talks hesabınızı bağlayın.",
+ "7d9eb7acb1": "Kapat",
+ "5f5bca3bb2": "Düğme sesleri"
 }

@@ -11,6 +11,7 @@ import { sound } from "../sounds.js";
 const KIND = () => ({ in: T("Received"), out: T("Sent"), mining: T("Mining reward"), merge: T("Notes merged"), returned: T("Not sent · came back") });
 
 /* ---- Home ---- */
+import { PAYMENTS_ONLY } from "../../distribution.js";
 function balanceRows(b, S) {
   const row = (label, v, hint) => (v ? `<div class="row"${hint ? ` title="${esc(hint)}"` : ""}>${label}<b>${gnr(v)}</b></div>` : "");
   return `<div class="row">${TE("Spendable")}<b>${gnr(b.spendable)}</b></div>`
@@ -60,22 +61,22 @@ export const home = {
       <div class="qa" role="group" aria-label="${TE("Quick actions")}">
         <button type="button" class="qa-b" data-action="go" data-to="send"><span class="qa-i">${icon("send")}</span><b>${TE("Send")}</b></button>
         <button type="button" class="qa-b" data-action="go" data-to="receive"><span class="qa-i">${icon("download")}</span><b>${TE("Receive")}</b></button>
-        <button type="button" class="qa-b" data-action="go" data-to="quick"><span class="qa-i">${icon("swap")}</span><b>${TE("Swap")}</b></button>
+        <button type="button" class="qa-b" data-action="go" data-to="${PAYMENTS_ONLY ? "history" : "quick"}"><span class="qa-i">${icon(PAYMENTS_ONLY ? "history" : "swap")}</span><b>${PAYMENTS_ONLY ? TE("History") : TE("Swap")}</b></button>
       </div>
       <div class="bal-rows" id="balRows">${balanceRows(b, S)}</div>
       <div id="busy" class="bal-busy" role="status" aria-live="polite"></div>
     </section>
-    <section class="glass card btc-mini" id="btcMini">
+    ${PAYMENTS_ONLY ? "" : `<section class="glass card btc-mini" id="btcMini">
       <div class="card-h"><h2>${coin("btc", "coin-h")}${TE("Bitcoin balance")}</h2><button type="button" class="linkbtn" data-action="go" data-to="bitcoin">${TE("Details")}</button></div>
       <b class="btc-n" id="btcMiniN">-</b><em class="muted" id="btcMiniU">&nbsp;</em>
-    </section>
+    </section>`}
     <section class="glass card recent">
       <div class="card-h"><h2>${icon("history")}${TE("Latest transactions")}</h2><button type="button" class="linkbtn" data-action="go" data-to="history">${TE("All history")}</button></div>
       <div class="rc-list" id="recent">${recent.length ? recent.map((h, i) => rcRow(h, { src: "recent", i })).join("") : `<p class="muted rc-none empty">${icon("history")}${TE("Nothing yet. What you receive, mine or send shows here, the latest five.")}</p>`}</div>
     </section>
     ${store.prefs.noteHidden ? "" : desktopNote(false, true)}`;
   },
-  after() { this.poll(); btcMini(); },
+  after() { this.poll(); if (!PAYMENTS_ONLY) btcMini(); },
   poll() {
     const S = store.S, b = S.balance || {};
     const el = $("bal");

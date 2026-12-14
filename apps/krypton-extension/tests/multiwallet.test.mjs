@@ -1,6 +1,16 @@
 /* No real wallets or network: exercise cross-tab request ordering and stale replies. */
 import assert from "node:assert/strict";
 import { createRequestGuard } from "../src/request-guard.js";
+import { allowedRoute, PAYMENTS_ONLY } from "../src/distribution.js";
+
+// Shipping builds must never strand funds when upgrading from the old exchange UI.
+assert.equal(PAYMENTS_ONLY, true);
+for (const route of ["board/publish", "board/take", "quick/start", "quick/quote", "swap/request", "swap/accept", "vaults/create"]) {
+  for (const suffix of ["", "?_poll=1"]) assert.equal(allowedRoute("/api/" + route + suffix), false, route);
+}
+for (const route of ["send", "publish", "board/cancel", "board/untake", "board/recover-btc", "refunds", "swap/cancel", "swaps", "btc/send", "vaults/refund", "vaults/sweep"]) {
+  assert.equal(allowedRoute("/api/" + route), true, route);
+}
 
 const deferred = () => {
   let resolve;

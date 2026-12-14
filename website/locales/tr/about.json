@@ -34,7 +34,7 @@
  "435d470133": "<0>Harcama</0>, bir hash'in ardındaki sırrı bildiğinize dair sıfır bilgi kanıtıdır (zk-STARK). STARK'lar güvenilir kurulum gerektirmez ve yalnızca kuantum bilgisayarların sadece karesel olarak zayıflatabildiği (Grover algoritması) çakışmaya dayanıklı hash'lere dayanır; 256 bit hash'ler 128 bit güvenlik payını korur.",
  "84adabdf9a": "Ödeme verilerinin <0>şifrelenmesi</0> hibrit X25519 + ML-KEM-1024 (NIST FIPS 203) ile yapılır; parçalardan biri dayandığı sürece güvenlidir.",
  "395da5cb32": "<0>Sürümler</0>, ML-DSA-87 ve SLH-DSA-SHAKE-256s (NIST FIPS 204 ve 205) ile imzalanır; ikisinin de doğrulanması gerekir.",
- "41c7bd589a": "Her algoritmanın sürümlü bir tanımlayıcısı vardır; böylece zayıflayan bir algoritma soft fork ile değiştirilebilir.",
+ "01642952c9": "Algoritma sürümleri güncelleme planlamasını kolaylaştırır. Düğümlerin kabul ettiği kuralları değiştirmek için mutabakat güncellemesi gerekir.",
  "05fa6b9566": "Daha uzun açıklama: <0>kuantum bilgisayarlar neyi kırar, neyi kırmaz</0>.",
  "b8e367788a": "Bitcoin, Monero ve Zcash ile karşılaştırma",
  "209742811d": "Kriptografi ve tasarımın olgusal bir karşılaştırması. Her projenin kendine özgü güçlü yanları vardır; bu tablo yalnızca kuantum güvenliği, gizlilik ve madencilik açısından nasıl farklılaştıklarını gösterir.",

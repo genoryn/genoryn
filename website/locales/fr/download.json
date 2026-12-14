@@ -24,7 +24,7 @@
  "d880b02aba": "Un portefeuille Genoryn Krypton dans Chrome, Brave et Edge. Il vérifie lui-même la chaîne comme le portefeuille léger, construit chaque preuve dans le navigateur et garde vos clés dans le navigateur, sur votre ordinateur.",
  "ab86a63f1c": "Créer et restaurer plusieurs portefeuilles, et passer de l'un à l'autre",
  "50db4ff294": "Envoyer et recevoir en privé, avec historique, contacts et preuves de paiement",
- "fa781f9957": "Les coffres, et le Change : le tableau des offres, Quick Swap et le solde Bitcoin",
+ "68f9ecde36": "Sur Android et dans l’extension, vous pouvez uniquement envoyer et recevoir des GNR. Pour le marché, utilisez le portefeuille de bureau.",
  "5e4a6fca49": "Ni minage, ni nœud, ni Tor, ni Talks, ni console : ils restent dans le portefeuille de bureau",
  "503ab0c865": "Confidentialité de l’extension de navigateur",
  "2469a30ad3": "Télécharger l'extension (.zip)",
@@ -62,7 +62,6 @@
  "02558451a4": "Les portefeuilles légers n'ont besoin d'aucun nœud. Un nœud complet valide lui-même chaque bloc, chaque preuve STARK et chaque règle, et peut servir les portefeuilles légers.",
  "4dd2af499d": "Télécharger Genoryn Krypton pour Windows, Linux et Android. Paiements GNR privés sur Android ; le portefeuille pour ordinateur inclut aussi le minage et un nœud complet facultatif. Code source ouvert.",
  "400f468251": "Extension de navigateur : vue du portefeuille (aperçu de l’interface).",
- "814f1fd42c": "La fenêtre contextuelle de l'extension : solde, Envoyer, Recevoir et Échange",
  "43bb4d2934": "Portefeuille Android : solde et paiements privés.",
  "888c21db30": "Portefeuille Android : envoyer un paiement privé.",
  "33423c46e9": "Portefeuille Android : historique des transactions."

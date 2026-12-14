@@ -22,14 +22,17 @@ class Translations(context: Context, val code: String) {
     fun error(message: String): String = translateMessage(message, 0)
     private fun translateMessage(message: String, depth: Int): String {
         if (depth > 2) return message
+        // Most notices (including payment feedback) already have an exact
+        // translation. Avoid compiling every error pattern on each UI refresh.
+        if (text.has(message)) return t(message)
         for (i in 0 until (messages?.length() ?: 0)) {
             val entry = messages?.optJSONArray(i) ?: continue
             val source = entry.optString(0)
-            if (!source.contains(Regex("\\{[0-9]+\\}"))) {
+            if (!source.contains(SLOT)) {
                 if (source == message) return entry.optString(1)
                 continue
             }
-            val slots = Regex("\\{[0-9]+\\}").findAll(source).toList()
+            val slots = SLOT.findAll(source).toList()
             var index = 0
             val pattern = buildString {
                 append("^")
@@ -45,6 +48,7 @@ class Translations(context: Context, val code: String) {
     }
 
     companion object {
+        private val SLOT = Regex("\\{[0-9]+\\}")
         val languages = linkedMapOf("en" to "English", "de" to "Deutsch", "fr" to "Français", "es" to "Español", "pt" to "Português", "ru" to "Русский", "tr" to "Türkçe", "zh-cn" to "简体中文", "ja" to "日本語", "ko" to "한국어")
         fun deviceLanguage(): String {
             val locale = Locale.getDefault()

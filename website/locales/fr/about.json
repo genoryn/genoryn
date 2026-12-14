@@ -34,7 +34,7 @@
  "435d470133": "<0>La dépense</0> est une preuve à divulgation nulle de connaissance (zk-STARK) de la connaissance d'un secret derrière un hash. Les STARK ne nécessitent aucune configuration de confiance et reposent uniquement sur des fonctions de hachage résistantes aux collisions, que les ordinateurs quantiques n'affaiblissent que quadratiquement (algorithme de Grover) ; les hachages de 256 bits conservent une marge de 128 bits.",
  "84adabdf9a": "<0>Le chiffrement</0> des données de paiement est hybride X25519 + ML-KEM-1024 (NIST FIPS 203), sûr tant que l'une des deux parties résiste.",
  "395da5cb32": "<0>Les versions</0> sont signées avec ML-DSA-87 et SLH-DSA-SHAKE-256s (NIST FIPS 204 et 205), deux signatures qui doivent toutes deux être valides.",
- "41c7bd589a": "Chaque algorithme possède un identifiant versionné, de sorte qu'un algorithme affaibli peut être remplacé par un soft fork.",
+ "01642952c9": "Les versions des algorithmes facilitent la planification. Modifier les règles de validation des nœuds exige une mise à jour du consensus.",
  "05fa6b9566": "L'explication détaillée : <0>ce que les ordinateurs quantiques cassent, et ce qu'ils ne cassent pas</0>.",
  "b8e367788a": "Comparaison avec Bitcoin, Monero et Zcash",
  "209742811d": "Une comparaison factuelle de la cryptographie et de la conception. Chaque projet a ses propres atouts ; ce tableau montre seulement en quoi ils diffèrent en matière de sécurité quantique, de confidentialité et de minage.",

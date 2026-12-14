@@ -9,6 +9,7 @@ import { store, refresh, btcUsd } from "../state.js";
 import { go, current } from "../shell.js";
 import { qrImg } from "../qr.js";
 import { sound } from "../sounds.js";
+import { PAYMENTS_ONLY } from "../../distribution.js";
 
 const BDV = { tab: "sell", page: 0, per: 8 };
 const mkt = () => (store.BD && store.BD.market && store.BD.market.market) || (store.S.market && store.S.market.market) || {};
@@ -298,15 +299,22 @@ export const swaps = {
   title: () => T("Your swaps"),
   sub: () => T("Every swap of this wallet: running, completed and refunded."),
   every: 8000,
-  render() { return `<div id="swList"><p class="muted">${TE("Loading…")}</p></div>`; },
+  render() { return `<div id="legacyOffers"></div><div id="swList"><p class="muted">${TE("Loading…")}</p></div>`; },
   async after(poll) {
+    if (PAYMENTS_ONLY) {
+      await loadBoard(poll);
+      if (current() !== "swaps") return;
+      const open = (store.BD?.my_offers || []).filter(o => !o.cancelled && !o.expired && !o.taken);
+      put("legacyOffers", open.map(o => `<div class="glass card row-flex"><span>${esc(gnrShort(o.gnr))} GNR · ${esc(o.btc_text)} BTC</span>
+        <button class="btn" data-action="offer-cancel" data-id="${esc(o.id)}">${TE("Cancel the offer")}</button></div>`).join(""));
+    }
     try { SWS.d = await api("/api/swaps", null, { poll }); } catch (e) { if (!e.walletChanged) put("swList", `<p class="muted">${esc(e.message)}</p>`); return; }
     const list = SWS.d.swaps || [], live = list.filter((s) => !s.finished), past = list.filter((s) => s.finished);
     const done = list.filter((s) => s.stage === "done").map((s) => s.id);
     if (SWS.seen && done.some((id) => !SWS.seen.has(id))) sound("swap");
     SWS.seen = new Set(done);
     put("swList", (SWS.d.active ? "" : `<div class="glass card warn-card">${esc(TR(SWS.d.reason) || "")}</div>`)
-      + `<h3 class="sec-h">${TE("In progress")} <span class="muted">${live.length || ""}</span></h3>` + (live.length ? live.map(swapCard).join("") : `<p class="muted empty">${icon("swap")}${TE("No swap in progress. Take an offer from the board, or publish your own.")}</p>`)
+      + `<h3 class="sec-h">${TE("In progress")} <span class="muted">${live.length || ""}</span></h3>` + (live.length ? live.map(swapCard).join("") : `<p class="muted empty">${icon("swap")}${PAYMENTS_ONLY ? "0" : TE("No swap in progress. Take an offer from the board, or publish your own.")}</p>`)
       + (past.length ? `<h3 class="sec-h">${TE("Finished")} <span class="muted">${past.length}</span></h3>` + past.slice(0, 50).map(swapCard).join("") : ""));
   },
   poll() { this.after(true); },
@@ -440,7 +448,7 @@ function rfReport(r) {
 export const bitcoin = {
   icon: "btc",
   title: () => T("Bitcoin balance"),
-  sub: () => T("For Swap and Exchange: buy GNR in one click, and receive the bitcoin of what you sell. An address of this wallet's own, from your 24 words."),
+  sub: () => PAYMENTS_ONLY ? T("Send out") : T("For Swap and Exchange: buy GNR in one click, and receive the bitcoin of what you sell. An address of this wallet's own, from your 24 words."),
   render() { return `<div id="btcBox"><p class="muted">${TE("Loading this wallet's Bitcoin balance…")}</p></div>`; },
   async after() {
     const b = await loadBtc();
@@ -451,8 +459,9 @@ export const bitcoin = {
       <div class="big">${esc(btcFmt(b.total / 1e8))}<small>BTC</small></div>
       <div class="val-line">${esc(u && b.total ? "≈ " + usd((b.total / 1e8) * u) : "")}</div>
       <div class="sum">${row(TE("In a block"), Number(b.confirmed) || 0)}${Number(b.pending) > 0 ? row(TE("Not in a Bitcoin block yet"), Number(b.pending)) : ""}${Number(b.committed) > 0 ? row(TE("Promised to running swaps"), Number(b.committed)) : ""}${row(TE("Total"), Number(b.total) || 0, "tot")}</div>
-      <label>${TE("Your Bitcoin address")}</label><div class="hd-a"><span class="mono addr inset" translate="no">${esc(b.address || "")}</span><button type="button" class="btn" data-action="copy" data-c="${esc(b.address || "")}">${TE("Copy")}</button></div>
-      <div class="row-flex"><button class="btn btn-primary" data-action="btc-add">${TE("Add bitcoin")}</button><button class="btn" data-action="btc-send">${TE("Send out")}</button></div>
+      ${PAYMENTS_ONLY ? "" : `<label>${TE("Your Bitcoin address")}</label><div class="hd-a"><span class="mono addr inset" translate="no">${esc(b.address || "")}</span><button type="button" class="btn" data-action="copy" data-c="${esc(b.address || "")}">${TE("Copy")}</button></div>
+      <button class="btn btn-primary" data-action="btc-add">${TE("Add bitcoin")}</button>`}
+      <div class="row-flex"><button class="btn" data-action="btc-send">${TE("Send out")}</button></div>
     </section>`);
   },
 };
@@ -508,7 +517,7 @@ actions({
   async "offer-cancel"(el) {
     const o = ((store.BD && store.BD.my_offers) || []).find((x) => x.id === el.dataset.id) || {}, h = Math.round(((store.BD && store.BD.hold_secs) || 604800) / 86400);
     if (!(await ask({ title: T("Cancel this offer?"), icon: "swap", ok: T("Cancel the offer"), cancel: T("Keep it"),
-      body: `<p class="mtext">${o.side === "sell_gnr" ? TH("The offer is taken off the board. Its **{amount} GNR stays committed until {days} days after you published the offer**: until then it cannot be sent, but you can put it into a new offer at once.", { amount: o.gnr_text || "", days: h }) : TE("The offer is taken off the board.")}</p>` }))) return;
+      body: `<p class="mtext">${o.side === "sell_gnr" ? TH("The offer is taken off the board. Its **{amount} GNR stays committed until {days} days after you published the offer**: until then it cannot be sent, even when the offer is no longer visible.", { amount: o.gnr_text || "", days: h }) : TE("The offer is taken off the board.")}</p>` }))) return;
     try { await api("/api/board/cancel", { id: el.dataset.id }); toast(T("Offer cancelled")); await loadBoard(); go(current(), true); } catch (e) { toast(e.message, true); }
   },
   "qs-side"(el) { QS.side = el.dataset.v; if (QS.side === "sell" && QS.unit === "btc") QS.unit = "gnr"; QS.q = null; go("quick", true); },

@@ -140,6 +140,8 @@ fn native_wallet_devnet_roundtrip() {
     );
     let id_a = a["id"].as_str().unwrap().to_string();
     let address_a = state()["address"].as_str().unwrap().to_string();
+    let local = api("GET", "/api/wallets?snapshot=1&_poll=1", Value::Null);
+    assert!(local["address"] == address_a);
     let b = post(
         "/api/wallets/add",
         json!({"name":"Native Bob", "password":PW_B, "owner_password":PW_A}),
@@ -196,6 +198,10 @@ fn native_wallet_devnet_roundtrip() {
     let txid = sent["txid"].as_str().unwrap().to_string();
     post("/api/wallets/use", json!({"id":id_b}));
     until("confirmed native payment", 300, |v| spendable(v) == GNR);
+    let snapshot = runtime::tick().unwrap();
+    assert_eq!(snapshot["state"]["active"]["id"], id_b);
+    assert!(snapshot["state"]["receipt_height"].is_u64());
+    assert!(snapshot["state"].get("history").is_none());
     let history = api("GET", "/api/history?kind=in&_poll=1", Value::Null);
     let receipt = history["items"]
         .as_array()
@@ -218,7 +224,9 @@ fn native_wallet_devnet_roundtrip() {
         "Bob must not inherit Alice's outgoing history after switching wallets"
     );
     post("/api/wallets/use", json!({"id":id_a}));
-    runtime::tick().unwrap();
+    let snapshot = runtime::tick().unwrap();
+    assert_eq!(snapshot["state"]["active"]["id"], id_a);
+    assert!(snapshot["state"]["receipt_height"].is_null());
     assert_ne!(
         spendable(&state()),
         GNR,

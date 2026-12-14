@@ -19,11 +19,15 @@ its own password or enrolled biometric credential. Selection clears the prior wa
 cached history, filters and sensitive forms; late responses from another wallet are
 discarded. Balances and history come from the selected wallet's native engine state.
 
-## Light wallet sync
+## Node connection
 
-The app uses the browser extension’s Rust light client. It verifies proof of work
-and checks compact payment data locally. It saves verified progress with the
-encrypted wallet. It does not start a node or keep the full blockchain on the phone.
+The app uses the main node’s HTTPS API by default. Unlocking shows the last
+locally verified balance and the receive address without waiting for the network.
+The app requests compressed public chain data where supported, checks proof
+of work and scans compact payment data locally using the extension’s Rust engine.
+It saves verified progress with the encrypted wallet and resumes from there.
+No full node or blockchain is stored on the phone. Spending requires a matching
+verified height and node tip. The node never receives a viewing or spending key.
 During initial verification, balances and history can be incomplete. If you restore
 a phrase and do not know when the wallet was created, keep the scan start at zero
 so earlier payments are included.
@@ -43,10 +47,20 @@ and in whole krypton. The total debited for a sent transaction includes its fee.
 An incoming payment normally has no sender fee recorded in the receiving wallet.
 
 Use the button at the top right to switch between dark and light themes.
-Under **Settings → Wallet sounds**, you can preview the opening tone or turn off
+Under **Settings → Wallet sounds**, you can preview the incoming tone or turn off
 all sounds. The wallet plays short tones when you open or leave the app, lock
-or unlock the wallet, or successfully send a payment. It follows system volume,
+or unlock the wallet. Sent payments and confirmed receipts have distinct tones
+using notification volume. The app observes system volume,
 silent mode and Do Not Disturb. A previous choice to mute startup sounds is kept.
+
+Enable **Payment notifications** in **Settings** or **Receive** to get local
+Android notifications. On Android 13 or later, allow the notification permission
+when prompted. Alerts omit amounts, addresses, wallet names and transaction IDs.
+The app checks receipts only while the selected wallet is open and unlocked.
+Leaving the app locks the wallet. New payments since the last check can be
+reported on the next unlock. A first scan or restoration establishes a quiet
+baseline. The app saves a checked height per wallet to prevent duplicate alerts.
+It uses no external push service or background wallet keys.
 
 ## Build and test
 

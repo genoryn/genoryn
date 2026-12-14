@@ -389,7 +389,6 @@
  "3f7e0fab1b": "Genoryn Krypton wurde beendet. Du kannst diesen Tab schließen und die App über das Desktop-Symbol wieder starten.",
  "5f3c8a86c5": "Netzwerkkarte",
  "733e2843b9": "Das Netzwerk, live in 3D: Blöcke, Miner, Nodes und du.",
- "c47e0c5d4c": "Der Live-Chat von Genoryn Talks. Zum Lesen braucht es kein Konto.",
  "650dcfa864": "Dein Node",
  "ff5bc8583c": "Betreibe einen Full Node auf diesem Computer und hilf dem Netzwerk zu wachsen.",
  "208ab4f805": "Dein Guthaben, Senden und Empfangen und das Netzwerk auf einen Blick.",
@@ -597,7 +596,6 @@
  "b870b1b487": "Verkauft",
  "dcb95de39a": "Durchschnittlicher Kaufpreis",
  "9c35e22a84": "Durchschnittlicher Verkaufspreis",
- "39bc0ae677": "Diese Wallet hat noch keinen Swap abgeschlossen. Nimm ein Angebot auf der Angebotstafel an oder veröffentliche dein eigenes.",
  "384ecd7a20": "Marktpreis jetzt",
  "7aa82b92d6": "Der Preis jedes deiner Swaps",
  "7b33723c06": "Gespeichert unter {path}",
@@ -2100,5 +2098,14 @@
   "other": "{n} GPUs zu den heutigen {rate} hinzugefügt"
  },
  "61ad8976e6": "Emoji",
- "6f7ed5892b": "Swaps erfordern Aufmerksamkeit"
+ "6f7ed5892b": "Swaps erfordern Aufmerksamkeit",
+ "d9064db5f4": "Über Talks kannst du Zarazi Sokani direkt kontaktieren und Genoryn von Anfang an mitgestalten.",
+ "0b09e026ba": "Keine passenden Swaps.",
+ "8379228ded": "Talks schließt am {date} dauerhaft",
+ "34e420a5bb": "Talks ist dauerhaft geschlossen.",
+ "ad94cdc70d": "Daumen hoch",
+ "1735631fe1": "Daumen runter",
+ "50d69c937a": "Swap abgeschlossen",
+ "a45cd4bd09": "Ausführungspreis",
+ "cdad9e90d3": "Aktueller Marktpreis"
 }

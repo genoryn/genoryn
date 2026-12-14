@@ -56,6 +56,10 @@ class MainActivity : FragmentActivity() {
         super.onStart()
         model.foreground()
     }
+    override fun onResume() {
+        super.onResume()
+        model.updateAlertAvailability()
+    }
     override fun onStop() {
         model.background(isChangingConfigurations)
         super.onStop()

@@ -71,7 +71,7 @@
  "41edd3f473": "Wiederherstellungsphrase",
  "3fec698bae": "24 Wörter mit Nummern, 384 Bit Entropie",
  "494227428e": "Eine große Reserve selbst gegen den Grover-Algorithmus",
- "3998e53002": "Jeder Algorithmus trägt eine Versionsnummer, sodass einer, der in Zukunft geschwächt wird, per Soft Fork ersetzt werden kann. Details: <0>Kryptografie in der Dokumentation</0> und die <1>Spezifikationen</1>.",
+ "19673d1bc5": "Versionierte Algorithmen erleichtern die Planung. Ändern sich die Gültigkeitsregeln der Knoten, muss der Konsens aktualisiert werden. Details: <0>Kryptografie in der Dokumentation</0> und die <1>Spezifikationen</1>.",
  "0a77d1dc9e": "Was „quantenresistent“ nicht bedeutet",
  "b173261415": "Es bedeutet resistent gegen die bekannten Quantenalgorithmen. Niemand kann beweisen, dass nie ein besserer Angriff gefunden wird; deshalb ist die Verschlüsselung hybrid und die Algorithmen sind austauschbar.",
  "b263f0df60": "Es ist keine Aussage über die Codequalität. Genoryn Krypton hatte ein internes Audit und eine privat gemeldete externe Prüfung, deren Befunde behoben sind, aber noch kein vollständiges unabhängiges Audit.",

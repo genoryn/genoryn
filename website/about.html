@@ -63,7 +63,7 @@
         <li><b>Spending</b> is a zero-knowledge proof (zk-STARK) of knowing a secret behind a hash. STARKs need no trusted setup and rely only on collision-resistant hashes, which quantum computers weaken only quadratically (Grover's algorithm); 256-bit hashes keep a 128-bit margin.</li>
         <li><b>Encryption</b> of payment data is hybrid X25519 + ML-KEM-1024 (NIST FIPS 203), secure as long as either part holds.</li>
         <li><b>Releases</b> are signed with ML-DSA-87 and SLH-DSA-SHAKE-256s (NIST FIPS 204 and 205), both of which must verify.</li>
-        <li>Every algorithm has a versioned identifier, so a weakened one can be replaced by a soft fork.</li>
+        <li>Versioned algorithms help plan upgrades. Changing what nodes accept requires a consensus upgrade.</li>
       </ul>
       <p>The longer explanation: <a href="/quantum">what quantum computers break, and what they do not</a>.</p>
     </section>
@@ -109,6 +109,12 @@
           <h3 class="h2 glow">Known by the code, not by a face.</h3>
           <p><b>Genoryn Krypton was created by Zarazi Sokani</b>, a pseudonym. Who stands behind the name is not known and will not be revealed.</p>
           <p>Zarazi Sokani does not grow Genoryn through social networks. His direction is the system itself: that it works, and that it works in a way of its own. A protocol earns its place by what it does, not by who talks about it.</p>
+          <aside class="author-deadline">
+            <strong>Time left to reach Zarazi on Talks</strong>
+            <time datetime="2027-05-05T00:00:00+04:00">5 May 2027 · 00:00 Tbilisi (UTC+4)</time>
+            <output id="authorClock" role="timer" aria-live="off" dir="ltr">—</output>
+            <p>Talks supports early development. When it closes permanently, Zarazi Sokani plans to leave the project for good. The network will continue independently.</p>
+          </aside>
           <ul class="ob-author-facts">
             <li><svg class="ic" aria-hidden="true"><use href="#n-github"/></svg><span>Every change is public, in the source code</span></li>
             <li><svg class="ic" aria-hidden="true"><use href="#n-people"/></svg><span>He answers in the open, on Genoryn Talks</span></li>

@@ -24,7 +24,7 @@
  "d880b02aba": "Una billetera Genoryn Krypton en Chrome, Brave y Edge. Verifica la cadena por sí misma como lo hace la billetera ligera, construye cada prueba en el navegador y guarda tus claves en el navegador, en tu equipo.",
  "ab86a63f1c": "Crea, restaura y cambia entre varias billeteras",
  "50db4ff294": "Envía y recibe de forma privada, con historial, contactos y pruebas de pago",
- "fa781f9957": "Bóvedas y el Cambio: el tablón de ofertas, Quick Swap y el saldo de Bitcoin",
+ "68f9ecde36": "Android y la extensión solo permiten enviar y recibir GNR. Usa el monedero de escritorio para operar en el mercado.",
  "5e4a6fca49": "Sin minería, sin nodo, sin Tor, sin Talks y sin consola: eso se queda en la billetera de escritorio",
  "503ab0c865": "Privacidad de la extensión del navegador",
  "2469a30ad3": "Descargar la extensión (.zip)",
@@ -62,7 +62,6 @@
  "02558451a4": "Las billeteras ligeras no necesitan ningún nodo. Un nodo completo valida por sí mismo cada bloque, cada prueba STARK y cada regla, y puede dar servicio a billeteras ligeras.",
  "4dd2af499d": "Descarga Genoryn Krypton para Windows, Linux y Android. Pagos GNR privados en Android; la cartera de escritorio también incluye minería y un nodo completo opcional. Código abierto.",
  "400f468251": "Extensión del navegador: resumen de la cartera (vista previa de la interfaz).",
- "814f1fd42c": "La ventana emergente de la extensión: saldo, Enviar, Recibir e Intercambio",
  "43bb4d2934": "Cartera Android: saldo y pagos privados.",
  "888c21db30": "Cartera Android: enviar un pago privado.",
  "33423c46e9": "Cartera Android: historial de transacciones."

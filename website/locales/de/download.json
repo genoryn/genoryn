@@ -24,7 +24,7 @@
  "d880b02aba": "Eine Genoryn Krypton Wallet in Chrome, Brave und Edge. Sie verifiziert die Chain selbst, wie die Light-Wallet, erstellt jeden Beweis im Browser und bewahrt deine Schlüssel im Browser auf deinem Computer auf.",
  "ab86a63f1c": "Mehrere Wallets erstellen, wiederherstellen und zwischen ihnen wechseln",
  "50db4ff294": "Privat senden und empfangen, mit Verlauf, Kontakten und Zahlungsnachweisen",
- "fa781f9957": "Tresore und der Tauschplatz: die Angebotstafel, Quick Swap und das Bitcoin-Guthaben",
+ "68f9ecde36": "Android und die Browser-Erweiterung dienen nur zum Senden und Empfangen von GNR. Zum Handeln dient die Desktop-Wallet.",
  "5e4a6fca49": "Kein Mining, kein Node, kein Tor, kein Talks und keine Konsole: Das bleibt in der Desktop-Wallet",
  "503ab0c865": "Datenschutz der Browsererweiterung",
  "2469a30ad3": "Erweiterung herunterladen (.zip)",
@@ -62,7 +62,6 @@
  "02558451a4": "Light-Wallets brauchen überhaupt keinen Node. Ein Full Node validiert jeden Block, jeden STARK-Beweis und jede Regel selbst und kann Light-Wallets versorgen.",
  "4dd2af499d": "Genoryn Krypton für Windows, Linux und Android herunterladen. Private GNR-Zahlungen auf Android; die Desktop-Wallet bietet zusätzlich Mining und einen optionalen vollständigen Node. Open Source.",
  "400f468251": "Browser-Erweiterung: Wallet-Übersicht (Oberflächenvorschau).",
- "814f1fd42c": "Das Popup der Erweiterung: Guthaben, Senden, Empfangen und Swap",
  "43bb4d2934": "Android-Wallet: Guthaben und private Zahlungen.",
  "888c21db30": "Android-Wallet: eine private Zahlung senden.",
  "33423c46e9": "Android-Wallet: Transaktionsverlauf."

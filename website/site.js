@@ -408,16 +408,44 @@
         "</li>";
     }).join("") : "<li class=\"hs-empty muted\">" + e(T("No completed swaps yet.")) + "</li>";
   };
+  const clock = document.getElementById("authorClock");
+  if (clock) {
+    const deadline = Date.parse(clock.previousElementSibling.dateTime);
+    const unit = new Intl.NumberFormat(GKI18N.lang, {style:"unit", unit:"day", unitDisplay:"short"});
+    const two = n => String(n).padStart(2, "0");
+    const tick = () => {
+      const left = Math.ceil((deadline-Date.now())/1000);
+      if (!(left > 0)) {
+        clock.textContent = "00:00:00";
+        clock.parentElement.querySelector("strong").textContent = T("Talks has closed");
+        document.querySelectorAll('.ob-author-body a[href*="/talks"],.ob-author-facts li:has([href="#n-people"])').forEach(el=>el.hidden=true);
+        return;
+      }
+      clock.textContent = unit.format(Math.floor(left/86400))+" · "+[Math.floor(left/3600)%24,Math.floor(left/60)%60,left%60].map(two).join(":");
+      setTimeout(tick, 1000-Date.now()%1000);
+    };
+    tick();
+  }
   // Home: the network map, small and live (genoryn.io/network-map has it whole).
   var homeMap = document.getElementById("homeMap");
   if (homeMap && window.GKNetMap) {
     var hm = GKNetMap.mount(homeMap, { zoom: false, labels: false, center: true, dist: homeMap.clientWidth < 560 ? 3.9 : 2.45, me: { nodeLabel: "genoryn.io" }, aria: T("Live map of the Genoryn network") });
     var loadMap = function () {
-      gk.api("/v1/netmap").then(function (d) { hm.update(d); homeMiners = d.miners_total || 0; }).catch(function () {});
+      gk.api("/v1/netmap").then(function (d) { hm.update(d); }).catch(function () {});
     };
-    // The strong miners of the network, estimated from its hashrate, kept live.
-    var homeMiners = 0;
-    gk.liveComputers("homeMapN", function () { return homeMiners; });
+    const rate = document.getElementById("homeMapRate"), diff = document.getElementById("homeMapDiff");
+    const live = document.querySelector(".nm-show-live");
+    const networkFigures = () => gk.api("/v1/info").then(i => {
+      if (!(Number(i.hashrate) > 0 && Number(i.difficulty) > 0)) throw new Error("Missing network figures");
+      rate.textContent = gk.rate(i.hashrate);
+      diff.textContent = GKI18N.num(Number(i.difficulty));
+      live.style.visibility = "visible";
+    }).catch(() => {
+      rate.textContent = diff.textContent = "—";
+      live.style.visibility = "hidden";
+    });
+    networkFigures();
+    setInterval(function () { if (!document.hidden) networkFigures(); }, 10000);
     loadMap();
     setInterval(function () { if (!document.hidden) loadMap(); }, 60000);
   }

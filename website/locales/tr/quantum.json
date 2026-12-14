@@ -71,7 +71,7 @@
  "41edd3f473": "Kurtarma ifadesi",
  "3fec698bae": "Numaralı 24 kelime, 384 bit entropi",
  "494227428e": "Grover algoritmasına karşı bile geniş bir pay",
- "3998e53002": "Her algoritma bir sürüm numarası taşır; böylece gelecekte zayıflayan bir algoritma soft fork ile değiştirilebilir. Ayrıntılar: <0>belgelerdeki kriptografi bölümü</0> ve <1>spesifikasyonlar</1>.",
+ "19673d1bc5": "Algoritma sürümleri güncelleme planlamasını kolaylaştırır. Düğümlerin kabul ettiği kuralları değiştirmek için mutabakat güncellemesi gerekir. Ayrıntılar: <0>belgelerdeki kriptografi bölümü</0> ve <1>spesifikasyonlar</1>.",
  "0a77d1dc9e": "\"Kuantuma dayanıklı\" ne anlama gelmez",
  "b173261415": "Bilinen kuantum algoritmalarına karşı dayanıklı anlamına gelir. Daha iyi bir saldırının asla bulunamayacağını kimse kanıtlayamaz; bu yüzden şifreleme hibrittir ve algoritmalar değiştirilebilir.",
  "b263f0df60": "Kod kalitesi hakkında bir ifade değildir. Genoryn Krypton bir iç denetimden ve bulguları düzeltilmiş, özel olarak raporlanmış bir dış incelemeden geçti, ancak henüz tam bağımsız bir denetimden geçmedi.",

@@ -24,7 +24,7 @@
  "d880b02aba": "Uma carteira Genoryn Krypton no Chrome, no Brave e no Edge. Ela verifica a blockchain sozinha como a carteira leve, gera cada prova no navegador e guarda as suas chaves no navegador, no seu computador.",
  "ab86a63f1c": "Crie, restaure e alterne entre várias carteiras",
  "50db4ff294": "Envie e receba de forma privada, com histórico, contatos e provas de pagamento",
- "fa781f9957": "Cofres e o câmbio: o quadro de ofertas, o Quick Swap e o saldo de bitcoin",
+ "68f9ecde36": "O Android e a extensão servem apenas para enviar e receber GNR. Para negociar, use a carteira de desktop.",
  "5e4a6fca49": "Sem mineração, sem nó, sem Tor, sem Talks e sem console: isso fica na carteira de desktop",
  "503ab0c865": "Privacidade da extensão do navegador",
  "2469a30ad3": "Baixar a extensão (.zip)",
@@ -62,7 +62,6 @@
  "02558451a4": "Carteiras leves não precisam de nó algum. Um nó completo valida por conta própria cada bloco, cada prova STARK e cada regra, e pode servir carteiras leves.",
  "4dd2af499d": "Baixe Genoryn Krypton para Windows, Linux e Android. Pagamentos GNR privados no Android; a carteira para computador também inclui mineração e um nó completo opcional. Código aberto.",
  "400f468251": "Extensão do navegador: visão geral da carteira (prévia da interface).",
- "814f1fd42c": "O popup da extensão: saldo, Enviar, Receber e Troca",
  "43bb4d2934": "Carteira Android: saldo e pagamentos privados.",
  "888c21db30": "Carteira Android: enviar um pagamento privado.",
  "33423c46e9": "Carteira Android: histórico de transações."

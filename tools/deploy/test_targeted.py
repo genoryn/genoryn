@@ -30,6 +30,17 @@ class DeploymentSafety(unittest.TestCase):
             if extra:
                 tar.addfile(extra)
 
+    def test_only_exact_reactions_transition_is_allowed(self):
+        files = {"Cargo.toml": "pinned", **{n: new for n, (_, new) in deploy.TALKS_REACTIONS.items()}}
+        reference = deploy.reference_hashes(files)
+        self.assertEqual(reference["Cargo.toml"], "pinned")
+        for name, (old, new) in deploy.TALKS_REACTIONS.items():
+            self.assertEqual(reference[name], old)
+            self.assertEqual(files[name], new)
+            with self.assertRaises(RuntimeError):
+                deploy.reference_hashes({**files, name: "changed"})
+        self.assertEqual(deploy.reference_hashes({"src/chat.rs": "different"}), {"src/chat.rs": "different"})
+
     def test_every_unchanged_talks_file_is_required(self):
         manifest = self.manifest()
         deploy.validate_manifest(manifest)

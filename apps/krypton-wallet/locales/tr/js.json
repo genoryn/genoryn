@@ -389,7 +389,6 @@
  "3f7e0fab1b": "Genoryn Krypton durdu. Bu sekmeyi kapatabilir ve masaüstü simgesinden yeniden başlatabilirsiniz.",
  "5f3c8a86c5": "Ağ haritası",
  "733e2843b9": "Ağ, 3B olarak canlı: bloklar, madenciler, düğümler ve siz.",
- "c47e0c5d4c": "Genoryn Talks canlı sohbeti. Okumak için hesap gerekmez.",
  "650dcfa864": "Düğümünüz",
  "ff5bc8583c": "Bu bilgisayarda bir tam düğüm çalıştırın ve ağın büyümesine yardım edin.",
  "208ab4f805": "Bakiyeniz, gönderme ve alma ile ağ tek bakışta.",
@@ -597,7 +596,6 @@
  "b870b1b487": "Satıldı",
  "dcb95de39a": "Ortalama alış fiyatı",
  "9c35e22a84": "Ortalama satış fiyatı",
- "39bc0ae677": "Bu cüzdan henüz bir takas tamamlamadı. Panodan bir teklif alın veya kendi teklifinizi yayımlayın.",
  "384ecd7a20": "şu anki piyasa fiyatı",
  "7aa82b92d6": "Takaslarınızın her birinin fiyatı",
  "7b33723c06": "{path} konumuna kaydedildi",
@@ -2100,5 +2098,14 @@
   "other": "Bugünkü {rate} değerine {n} GPU eklendi"
  },
  "61ad8976e6": "Emoji",
- "6f7ed5892b": "İlgilenmeniz gereken takaslar var"
+ "6f7ed5892b": "İlgilenmeniz gereken takaslar var",
+ "d9064db5f4": "Talks üzerinden Zarazi Sokani ile doğrudan iletişime geçin ve Genoryn’in ilk geliştirme aşamasına katkıda bulunun.",
+ "0b09e026ba": "Eşleşen takas yok.",
+ "8379228ded": "Talks kalıcı olarak kapanacak · {date}",
+ "34e420a5bb": "Talks kalıcı olarak kapandı.",
+ "ad94cdc70d": "Beğen",
+ "1735631fe1": "Beğenme",
+ "50d69c937a": "Takas tamamlandı",
+ "a45cd4bd09": "İşlem fiyatı",
+ "cdad9e90d3": "Güncel piyasa fiyatı"
 }

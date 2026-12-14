@@ -365,7 +365,6 @@
  "8e85d0a2c9": "Proxy für die Verbindungen dieser Wallet (optional, zum Beispiel Tor)",
  "4be22013cb": "Für Tor brauchst du hier nichts: Wähle einen privaten Modus im Privatsphäre-Center. Dieses Feld ist für einen eigenen Proxy (socks5h://host:port, zum Beispiel ein Tor auf einem anderen Computer), der sofort genutzt wird, solange die Privatsphäre aus ist; ein Node oder Bitcoin Core auf diesem Computer wird direkt erreicht.",
  "ef5df7e605": "Neue Nachrichten",
- "99321092b1": "Zum Lesen braucht es kein Konto. Zum Schreiben verknüpfe diese Wallet mit deinem Konto bei Genoryn Talks.",
  "0a37b68504": "Zum Schreiben anmelden",
  "60af2b721b": "Diese Anmeldung hat nichts mit deiner Wallet oder ihren Coins zu tun. Gib deine Wiederherstellungsphrase (die geheimen Wörter) niemals an irgendjemanden weiter, weder hier noch sonst irgendwo.",
  "a8b2b6c62e": "Niemand von Genoryn wird jemals danach fragen, auch nicht nach deinem Passwort oder deiner Wallet-Datei. Wer das tut, will dich bestehlen.",
@@ -721,5 +720,13 @@
  "aeba3245bd": "Nach Name, Notiz oder Adresse suchen",
  "f863aac249": "Kontakte durchsuchen",
  "329c1f1087": "Die Node-APIs, das SDK und eine Nur-Lese-Konsole für Entwickler",
- "b03b2a0150": "Dieser Bereich"
+ "b03b2a0150": "Dieser Bereich",
+ "8169693101": "Startdatum",
+ "14303aa0c4": "Enddatum",
+ "939aeee78e": "Daten zurücksetzen",
+ "897fd1a620": "Letzter Swap",
+ "715eb574fc": "Konto und Sicherheit",
+ "8e6d729859": "Verknüpfe dein Genoryn Talks-Konto, um Nachrichten zu schreiben und darauf zu reagieren.",
+ "7d9eb7acb1": "Schließen",
+ "5f5bca3bb2": "Tastentöne"
 }

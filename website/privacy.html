@@ -24,7 +24,7 @@
   <nav class="pg-tabs" aria-label="Features"><a href="/features">Overview</a><a href="/validation">Validation</a><a href="/privacy" aria-current="page">Privacy</a><a href="/quantum">Quantum security</a><a href="/requirements">Requirements</a><a href="/interface">User interface</a><a href="/network">Network support</a></nav>
   <section class="pg-sec" id="extension">
     <h2>Genoryn Krypton extension privacy policy</h2>
-    <p>Updated 2026-12-14. The Genoryn Krypton project uses data only to operate and protect your wallet. The Chrome Web Store build asks for consent before starting the wallet or connecting. The standard ZIP starts without this prompt.</p>
+    <p>Updated 2026-12-15. The Genoryn Krypton project uses data only to operate and protect your wallet. The Chrome Web Store build asks for consent before starting the wallet or connecting. The standard ZIP starts without this prompt.</p>
     <h3>Inside your browser</h3>
     <p>Wallet files are encrypted. Private keys, recovery words and wallet passwords stay on your device. The wallet processes contacts, balances, payment memos and history locally.</p>
     <p>The store build encrypts the local wallet list (names and public addresses), connection settings and failed unlock counters with a separate browser profile key. The standard ZIP stores this metadata without that encryption. Display preferences and consent records are separate from wallet files.</p>
@@ -41,10 +41,11 @@
 
   <section class="pg-sec" id="android">
     <h2>Genoryn Krypton Android privacy policy</h2>
-    <p>Updated 14 December 2026. This policy covers the Genoryn Krypton Android wallet, published by the Genoryn Krypton open-source project.</p>
+    <p>Updated 15 December 2026. This policy covers the Genoryn Krypton Android wallet, published by the Genoryn Krypton open-source project.</p>
     <p>Your wallet is created on your device; no Genoryn account is required. Recovery words, private keys and passwords stay on the device. Wallet balances and history are stored locally. Wallet files are encrypted. The project cannot recover lost recovery words or passwords.</p>
     <p>The app connects to HTTPS nodes, normally genoryn.io. Nodes and network providers, including Cloudflare for genoryn.io, see your IP address, app version, request timing and requested chain data. Android does not include Tor. These requests synchronize the wallet, check fees and broadcast transactions.</p>
     <p>Payments send signed, shielded transaction data to the network. Amounts and memos are encrypted; fees, commitments and transaction timing are public. Publishing a short address makes its full public address discoverable. Blockchain records cannot be deleted by the project.</p>
+    <p>Optional payment notifications are generated on the phone while the wallet is unlocked.</p>
     <p>The camera is used when you choose to scan a QR code; images are processed on the device. Android handles optional biometric authentication; the app receives no fingerprint or face template. The app contains no advertising or analytics SDK.</p>
     <p>Backup export and address sharing happen only when you choose them. The selected document provider or receiving app handles the encrypted backup or address under its own privacy policy. Keep backup passwords separate from backup files.</p>
     <p>Google Play builds receive updates through Google Play. The website APK checks GitHub for signed updates; GitHub and its download providers receive network metadata. No wallet secrets, balance or address are sent in update requests.</p>

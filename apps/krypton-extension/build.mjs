@@ -287,6 +287,10 @@ function main() {
     if (f === "engine-wasm.js" || f === "engine-mock.js" || f === "manifest.json") continue;
     copy(path.join(SRC, f), path.join(out, f));
   }
+  if ((MOCK && !flag("--payments")) || NET !== "mainnet") {
+    const policy = path.join(out, "distribution.js");
+    fs.writeFileSync(policy, fs.readFileSync(policy, "utf8").replace("PAYMENTS_ONLY = true", "PAYMENTS_ONLY = false"));
+  }
   copy(path.join(SRC, MOCK ? "engine-mock.js" : "engine-wasm.js"), path.join(out, "engine.js"));
   if (!MOCK) {
     const e = fs.readFileSync(path.join(out, "engine.js"), "utf8"), line = 'export const NETWORK = "mainnet";';

@@ -31,6 +31,7 @@
  "6377a06e81": "Oui, exactement comme GNR : le jeton, le montant, l'expéditeur et le destinataire seront cachés par une preuve à divulgation nulle de connaissance. Seules la création et la destruction de jetons seront publiques.",
  "377ed0c796": "Non. Aucun émetteur ne pourra prendre de jetons, voir les soldes ou geler un détenteur en particulier ; tout ce qu'un émetteur pourra faire sera déclaré avant que le jeton n'existe.",
  "c914a0c430": "Non. Gardez votre portefeuille à jour ; son onglet Jetons s'activera de lui-même lorsque les jetons seront activés.",
+ "b00a03abb6": "Genoryn Krypton 1.0.76 · Talks, alertes de paiement et historique des échanges",
  "5f74b07e7c": "Genoryn Krypton 1.0.75: Icône Android, frais précis et liens d’installation pour Hive OS",
  "5bd6b9bae8": "Genoryn Krypton 1.0.73: Confirmation biométrique des paiements et suivi de la synchronisation du portefeuille léger sur Android",
  "2e453c2601": "Genoryn Krypton 1.0.72: Un portefeuille Android natif et une interface plus claire pour Genoryn",
@@ -49,7 +50,6 @@
  "6362acb5d4": "Genoryn Krypton 1.0.59 : Le portefeuille sur plusieurs écrans, et un mineur qui s'arrête sans figer l'affichage",
  "d7b709b04d": "Genoryn Krypton 1.0.58 : des paiements que vous pouvez suivre, des adresses vérifiées, et des échanges que vous pouvez prouver sur les deux chaînes",
  "980f47eb5d": "Genoryn Krypton 1.0.57 : un échange payé par votre portefeuille ne vous demande jamais de payer, la monnaie rendue est affichée comme telle, et un bouton Actualiser",
- "bb46f586f7": "Genoryn Krypton 1.0.56 : un marché strict où chaque offre est couverte par ses pièces et où personne n’achète sur une simple promesse",
  "6d3134bd7c": "Cryptographie post-quantique et cryptographie actuelle",
  "93e3dc4fac": "Acheter des GNR sans plateforme d'échange"
 }

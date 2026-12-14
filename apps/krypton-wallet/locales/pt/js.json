@@ -389,7 +389,6 @@
  "3f7e0fab1b": "O Genoryn Krypton foi encerrado. Você pode fechar esta aba e iniciá-lo de novo pelo ícone da área de trabalho.",
  "5f3c8a86c5": "Mapa da rede",
  "733e2843b9": "A rede, ao vivo em 3D: blocos, mineradores, nós e você.",
- "c47e0c5d4c": "O chat ao vivo do Genoryn Talks. Ler não exige conta.",
  "650dcfa864": "Seu nó",
  "ff5bc8583c": "Rode um nó completo neste computador e ajude a rede a crescer.",
  "208ab4f805": "Seu saldo, envios e recebimentos, e a rede em um relance.",
@@ -597,7 +596,6 @@
  "b870b1b487": "Vendido",
  "dcb95de39a": "Preço médio de compra",
  "9c35e22a84": "Preço médio de venda",
- "39bc0ae677": "Esta carteira ainda não concluiu nenhuma troca. Aceite uma oferta no quadro ou publique a sua.",
  "384ecd7a20": "preço de mercado agora",
  "7aa82b92d6": "O preço de cada uma das suas trocas",
  "7b33723c06": "Salvo em {path}",
@@ -2163,5 +2161,14 @@
   "other": "{n} GPUs somadas aos {rate} de hoje"
  },
  "61ad8976e6": "Emojis",
- "6f7ed5892b": "Há swaps que precisam de atenção"
+ "6f7ed5892b": "Há swaps que precisam de atenção",
+ "d9064db5f4": "Use o Talks para entrar em contato direto com Zarazi Sokani e contribuir para o desenvolvimento inicial do Genoryn.",
+ "0b09e026ba": "Nenhuma troca corresponde aos critérios.",
+ "8379228ded": "O Talks será encerrado definitivamente em {date}",
+ "34e420a5bb": "O Talks foi encerrado definitivamente.",
+ "ad94cdc70d": "Gostei",
+ "1735631fe1": "Não gostei",
+ "50d69c937a": "Troca concluída",
+ "a45cd4bd09": "Preço de execução",
+ "cdad9e90d3": "Preço atual de mercado"
 }

@@ -13,6 +13,7 @@ use axum::response::{IntoResponse, Response};
 use parking_lot::Mutex;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+use std::collections::HashSet;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
@@ -817,6 +818,146 @@ pub async fn send(axum::extract::State(app): S, h: HeaderMap, Json(b): Json<Send
     Json(json!({"ok": true, "id": v["id"].as_i64().unwrap_or(0)})).into_response()
 }
 
+/// Positive message IDs that can be represented exactly in the page. Automatic swap
+/// reports have a hash lock instead of an ID and never go through either endpoint.
+const MAX_MSG_ID: u64 = (1 << 53) - 1;
+
+#[derive(Deserialize)]
+pub struct ReactionQuery {
+    ids: String,
+}
+
+fn reaction_ids(query: &str) -> Option<HashSet<u64>> {
+    let mut ids = HashSet::new();
+    for item in query.split(',') {
+        let id = item.parse::<u64>().ok()?;
+        if !(1..=MAX_MSG_ID).contains(&id)
+            || id.to_string() != item
+            || !ids.insert(id)
+            || ids.len() > 200
+        {
+            return None;
+        }
+    }
+    Some(ids)
+}
+
+/// Only counts and the viewer's own selection cross the wallet's UI boundary.
+fn reaction_view(v: &Value, signed: bool) -> Option<Value> {
+    let id = v["id"].as_u64().filter(|n| (1..=MAX_MSG_ID).contains(n))?;
+    let up = v["up"].as_u64().filter(|n| *n <= MAX_MSG_ID)?;
+    let down = v["down"].as_u64().filter(|n| *n <= MAX_MSG_ID)?;
+    let mine = if signed {
+        v["mine"].as_i64().filter(|n| (-1..=1).contains(n))?
+    } else {
+        0
+    };
+    if (mine == 1 && up == 0) || (mine == -1 && down == 0) {
+        return None;
+    }
+    Some(json!({"id": id, "up": up, "down": down, "mine": mine}))
+}
+
+/// One batch for the visible feed. The normal, public chat poll stays anonymous.
+pub async fn reactions(
+    axum::extract::State(app): S,
+    h: HeaderMap,
+    axum::extract::Query(q): axum::extract::Query<ReactionQuery>,
+) -> Response {
+    if let Err(x) = check(&app, &h) {
+        return x;
+    }
+    if let Some(x) = off(&app) {
+        return x;
+    }
+    let Some(mut ids) = reaction_ids(&q.ids) else {
+        return err("invalid message IDs");
+    };
+    let link = load(&app);
+    let mut req = client().get(format!("{}/api/chat/reactions?ids={}", base(), q.ids));
+    if let Some(l) = &link {
+        req = req.bearer_auth(&l.token);
+    }
+    let Ok(r) = req.send().await else {
+        return unreachable();
+    };
+    let (status, v) = answer(r).await;
+    let Some(rows) = v["reactions"]
+        .as_array()
+        .filter(|rows| status.is_success() && rows.len() <= ids.len())
+    else {
+        return unreachable();
+    };
+    let rows: Vec<_> = rows
+        .iter()
+        .filter_map(|r| reaction_view(r, link.is_some()))
+        .filter(|r| ids.remove(&r["id"].as_u64().unwrap_or(0)))
+        .collect();
+    Json(json!({"reactions": rows})).into_response()
+}
+
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ReactionReq {
+    id: u64,
+    reaction: i8,
+}
+
+/// Set a thumb or clear it. Sending the same choice twice is idempotent.
+pub async fn reaction(
+    axum::extract::State(app): S,
+    h: HeaderMap,
+    Json(b): Json<ReactionReq>,
+) -> Response {
+    if let Err(x) = check(&app, &h) {
+        return x;
+    }
+    if let Some(x) = off(&app) {
+        return x;
+    }
+    if !(1..=MAX_MSG_ID).contains(&b.id) || !(-1..=1).contains(&b.reaction) {
+        return err("invalid reaction");
+    }
+    let signed_out = || {
+        (
+            StatusCode::UNAUTHORIZED,
+            Json(json!({
+                "error": "This wallet is no longer signed in to Talks.", "signed_out": true
+            })),
+        )
+            .into_response()
+    };
+    let Some(l) = load(&app) else {
+        return signed_out();
+    };
+    let Ok(r) = client()
+        .post(format!("{}/api/chat/reaction", base()))
+        .bearer_auth(&l.token)
+        .json(&b)
+        .send()
+        .await
+    else {
+        return unreachable();
+    };
+    let (status, v) = answer(r).await;
+    if status == StatusCode::UNAUTHORIZED {
+        if load(&app).is_some_and(|current| current.token == l.token) {
+            forget(&app);
+        }
+        return signed_out();
+    }
+    if status.is_success()
+        && v["ok"] == true
+        && v["id"] == b.id
+        && v["mine"] == i64::from(b.reaction)
+        && let Some(row) = reaction_view(&v, true)
+    {
+        return Json(row).into_response();
+    }
+    // Never relay arbitrary upstream response fields or headers to the page.
+    unreachable()
+}
+
 /// Ends this wallet's link, on Talks too.
 pub async fn signout(axum::extract::State(app): S, h: HeaderMap) -> Response {
     if let Err(x) = check(&app, &h) {
@@ -837,6 +978,51 @@ pub async fn signout(axum::extract::State(app): S, h: HeaderMap) -> Response {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reaction_batches_are_exact_and_bounded() {
+        for raw in [
+            "",
+            "0",
+            "-1",
+            "01",
+            "+1",
+            "1,1",
+            "1,",
+            "1&extra=x",
+            "9007199254740992",
+        ] {
+            assert!(reaction_ids(raw).is_none());
+        }
+        let batch = (1..=200)
+            .map(|id| id.to_string())
+            .collect::<Vec<_>>()
+            .join(",");
+        assert_eq!(reaction_ids(&batch).unwrap().len(), 200);
+        assert!(reaction_ids(&(batch + ",201")).is_none());
+    }
+
+    #[test]
+    fn reactions_only_return_totals_and_a_single_valid_thumb() {
+        let row = json!({"id": 5, "up": 2, "down": 1, "mine": -1, "voters": ["private"]});
+        assert_eq!(
+            reaction_view(&row, true),
+            Some(json!({"id": 5, "up": 2, "down": 1, "mine": -1}))
+        );
+        assert_eq!(reaction_view(&row, false).unwrap()["mine"], 0);
+        for (field, invalid) in [
+            ("id", json!(0)),
+            ("up", json!(-1)),
+            ("down", json!(0)),
+            ("mine", json!(2)),
+            ("mine", json!("up")),
+            ("up", json!(1.5)),
+        ] {
+            let mut bad = row.clone();
+            bad[field] = invalid;
+            assert!(reaction_view(&bad, true).is_none());
+        }
+    }
 
     #[test]
     fn text_from_talks_is_plain_and_short() {

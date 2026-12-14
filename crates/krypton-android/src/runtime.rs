@@ -176,6 +176,16 @@ async fn run(engine: Rc<Engine<AndroidHost>>, mut rx: async_mpsc::Receiver<Comma
                                 if method == "GET" && path.split('?').next() == Some("/api/state") {
                                     result["android_sync"] = engine.host.telemetry.snapshot();
                                 }
+                                // After unlock, display the local receive address
+                                // without waiting for any node request. Never return it
+                                // for a locked or expired wallet.
+                                if method == "GET" && path == "/api/wallets?snapshot=1&_poll=1"
+                                    && let Some(id) = result["active"].as_str()
+                                    && let Ok(address) = engine.with_wallet(id, |w| Ok(w.address().encode()))
+                                {
+                                    result["address"] = Value::String(address);
+                                    result["settings"] = serde_json::to_value(engine.settings())?;
+                                }
                                 Ok(result)
                             }
                             Work::Tick => sync_round(&engine).await,
@@ -257,23 +267,54 @@ async fn checked_body(engine: &Engine<AndroidHost>, path: &str, body: &str) -> R
 /// Persist exactly one normal engine round. The foreground UI can schedule the
 /// next one promptly, and can stop between rounds on lock or backgrounding.
 async fn sync_round(engine: &Engine<AndroidHost>) -> Result<Value> {
-    let Some(_active) = engine.host.telemetry.round() else {
+    let Some(active) = engine.host.telemetry.round() else {
         return Ok(json!({"ok": true, "running": true}));
     };
     let before = active_wallet(engine).await?;
     engine.tick().await?;
     engine.host.telemetry.completed();
-    let mut catch_up = false;
-    if let Some((id, previous)) = before
-        && let Ok(Some(height)) = engine.with_wallet(&id, |wallet| Ok(wallet.synced_height()))
-        && previous.is_none_or(|old| height > old)
-    {
-        let state = engine
-            .handle("GET", "/api/state?_poll=1", Value::Null)
-            .await?;
-        catch_up = should_continue(&id, height, &state);
+    let mut result = json!({"ok": true, "catch_up": false});
+    let Some((id, previous)) = before else {
+        return Ok(result);
+    };
+    // Use one state read for the scheduler and UI. Never hand the caller a
+    // snapshot of another wallet if selection changed while awaiting the node.
+    let mut state = engine
+        .handle("GET", "/api/state?_poll=1", Value::Null)
+        .await?;
+    if state["active"]["id"] != id || state["unlocked"] != true {
+        return Ok(result);
     }
-    Ok(json!({"ok": true, "catch_up": catch_up}))
+    if let Some(height) = state["synced_height"].as_u64() {
+        result["catch_up"] =
+            json!(previous.is_none_or(|old| height > old) && should_continue(&id, height, &state));
+        // The five recent UI rows can be crowded out by pending transactions.
+        // Only a confirmed, external GNR receipt qualifies for an alert.
+        let receipt = engine.with_wallet(&id, |wallet| {
+            Ok(wallet
+                .history()
+                .iter()
+                .filter(|e| {
+                    e.amount > 0
+                        && e.coin.is_none()
+                        && !e.txid.starts_with("payout:")
+                        && !e.txid.starts_with("self:")
+                })
+                .filter_map(|e| e.height)
+                .filter(|&h| h <= height)
+                .max())
+        })?;
+        state["receipt_height"] = json!(receipt);
+    }
+    // History uses its own local paginated route. Avoid copying 100 entries
+    // and their memos through JNI on every round.
+    if let Some(mut history) = state.as_object_mut().and_then(|obj| obj.remove("history")) {
+        crate::wipe(&mut history);
+    }
+    drop(active);
+    state["android_sync"] = engine.host.telemetry.snapshot();
+    result["state"] = state;
+    Ok(result)
 }
 
 fn should_continue(id: &str, height: u64, state: &Value) -> bool {
@@ -494,6 +535,13 @@ mod tests {
         .unwrap();
         assert_eq!(activity["mode"], "light");
         assert_eq!(activity["session_requests"], 0);
+        let local = request(
+            "GET".into(),
+            "/api/wallets?snapshot=1&_poll=1".into(),
+            Zeroizing::new("null".into()),
+        )
+        .unwrap();
+        assert!(local.get("address").is_none());
         assert!(initialize(path, "mainnet").is_err());
         std::thread::scope(|scope| {
             for _ in 0..8 {

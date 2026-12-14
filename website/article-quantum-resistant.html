@@ -80,7 +80,7 @@
           <tr><td data-label="Job">Recovery phrase</td><td data-label="Uses">24 words with numbers, 384 bits of entropy</td><td data-label="Why">Keeps about 192 bits even against Grover's algorithm</td></tr>
         </tbody>
       </table></div>
-      <p>The STARK that authorizes a spend also replaces the signature: the proof is bound to the exact transaction it belongs to, so nothing on the chain carries a public key that Shor's algorithm could attack. Its security is about 160 conjectured bits. Every algorithm carries a versioned identifier, so the network can move to a new primitive by soft fork if one ever weakens. The bitcoin side of an atomic swap uses Bitcoin's own keys, as every Bitcoin transaction does, and only for the few hours that a swap runs.</p>
+      <p>The STARK that authorizes a spend also replaces the signature: the proof is bound to the exact transaction it belongs to, so nothing on the chain carries a public key that Shor's algorithm could attack. Its security is about 160 conjectured bits. Versioned algorithms help plan upgrades. Changing what nodes accept requires a consensus upgrade. The bitcoin side of an atomic swap uses Bitcoin's own keys, as every Bitcoin transaction does, and only for the few hours that a swap runs.</p>
       <p>Mining keeps Bitcoin's monetary design: 5 GNR per block, a halving every 2,100,000 blocks and at most 21,000,000 GNR. There was no premine: the genesis block commits to the hash of Bitcoin block 974,438, the newest Bitcoin block at launch, so no GNR could be mined before it.</p>
     </section>
 

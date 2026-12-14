@@ -24,7 +24,7 @@
  "d880b02aba": "Chrome, Brave ve Edge'de bir Genoryn Krypton cüzdanı. Zinciri hafif cüzdanın yaptığı gibi kendisi doğrular, her kanıtı tarayıcıda oluşturur ve anahtarlarınızı bilgisayarınızdaki tarayıcıda tutar.",
  "ab86a63f1c": "Birden fazla cüzdan oluşturun, geri yükleyin ve aralarında geçiş yapın",
  "50db4ff294": "Geçmiş, kişiler ve ödeme kanıtlarıyla gizlice gönderin ve alın",
- "fa781f9957": "Kasalar ve alım satım: teklif panosu, Quick Swap ve Bitcoin bakiyesi",
+ "68f9ecde36": "Android ve tarayıcı uzantısı yalnızca GNR gönderip almak içindir. Alım satım için masaüstü cüzdanını kullanın.",
  "5e4a6fca49": "Madencilik, düğüm, Tor, Talks ve konsol yok: bunlar masaüstü cüzdanda kalır",
  "503ab0c865": "Tarayıcı uzantısı gizlilik politikası",
  "2469a30ad3": "Eklentiyi indir (.zip)",
@@ -62,7 +62,6 @@
  "02558451a4": "Hafif cüzdanların hiç düğüme ihtiyacı yoktur. Bir tam düğüm her bloğu, her STARK kanıtını ve her kuralı kendisi doğrular ve hafif cüzdanlara hizmet verebilir.",
  "4dd2af499d": "Windows, Linux ve Android için Genoryn Krypton’u indirin. Android’de özel GNR ödemeleri; masaüstü cüzdanında ayrıca madencilik ve isteğe bağlı tam düğüm. Açık kaynak.",
  "400f468251": "Tarayıcı uzantısı: cüzdana genel bakış (arayüz önizlemesi).",
- "814f1fd42c": "Eklentinin açılır penceresi: bakiye, Gönder, Al ve Takas",
  "43bb4d2934": "Android cüzdanı: bakiye ve özel ödemeler.",
  "888c21db30": "Android cüzdanı: özel ödeme gönderme.",
  "33423c46e9": "Android cüzdanı: işlem geçmişi."

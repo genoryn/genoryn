@@ -71,7 +71,7 @@
  "41edd3f473": "Phrase de récupération",
  "3fec698bae": "24 mots avec numéros, 384 bits d'entropie",
  "494227428e": "Une large marge, même face à l'algorithme de Grover",
- "3998e53002": "Chaque algorithme porte un numéro de version, de sorte qu'un algorithme affaibli à l'avenir peut être remplacé par un soft fork. Détails : <0>la cryptographie dans la documentation</0> et les <1>spécifications</1>.",
+ "19673d1bc5": "Les versions des algorithmes facilitent la planification. Modifier les règles de validation des nœuds exige une mise à jour du consensus. Détails : <0>la cryptographie dans la documentation</0> et les <1>spécifications</1>.",
  "0a77d1dc9e": "Ce que « résistant aux ordinateurs quantiques » ne signifie pas",
  "b173261415": "Cela signifie résistant aux algorithmes quantiques connus. Personne ne peut prouver qu'aucune meilleure attaque ne sera jamais découverte, c'est pourquoi le chiffrement est hybride et les algorithmes sont remplaçables.",
  "b263f0df60": "Ce n'est pas une affirmation sur la qualité du code. Genoryn Krypton a fait l'objet d'un audit interne et d'une revue externe signalée en privé, dont les constats ont été corrigés, mais pas encore d'un audit indépendant complet.",

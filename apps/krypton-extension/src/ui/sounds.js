@@ -17,7 +17,9 @@ function audio() {
   return ctx;
 }
 // The browser lets a page make sound once the person has interacted with it.
-addEventListener("pointerdown", () => { if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {}); }, { capture: true, passive: true });
+for (const type of ["pointerdown", "keydown"]) {
+  addEventListener(type, (ev) => { if (ev.isTrusted && prefs.on && (!ctx || ctx.state === "suspended")) audio(); }, { capture: true, passive: true });
+}
 
 /* One soft note: frequency glide f0 -> f1, at time t (s from now), for d seconds. */
 function note(c, out, { f0, f1 = f0, t = 0, d = 0.18, type = "sine", gain = 0.18, attack = 0.012 }) {
@@ -34,10 +36,19 @@ function note(c, out, { f0, f1 = f0, t = 0, d = 0.18, type = "sine", gain = 0.18
 }
 
 const SHAPES = {
-  // Two rising notes, a little shimmer on top.
-  received: (c, o) => { note(c, o, { f0: 659.25, d: 0.22 }); note(c, o, { f0: 987.77, t: 0.11, d: 0.34 }); note(c, o, { f0: 1975.5, t: 0.11, d: 0.3, gain: 0.03 }); },
-  // A short falling glide: on its way.
-  sent: (c, o) => { note(c, o, { f0: 880, f1: 523.25, d: 0.22, type: "triangle", gain: 0.14 }); note(c, o, { f0: 1318.5, t: 0.04, d: 0.12, gain: 0.03 }); },
+  // The same rising and falling intervals as the desktop wallet.
+  received: (c, o) => {
+    note(c, o, { f0: 659.25, d: .26 });
+    note(c, o, { f0: 987.77, t: .085, d: .34, gain: .15 });
+    note(c, o, { f0: 1318.51, t: .185, d: .54, gain: .12 });
+    note(c, o, { f0: 659.25, t: .185, d: .5, gain: .07 });
+  },
+  sent: (c, o) => {
+    note(c, o, { f0: 783.99, d: .24 });
+    note(c, o, { f0: 587.33, t: .085, d: .28, gain: .15 });
+    note(c, o, { f0: 392, t: .17, d: .44, gain: .16 });
+    note(c, o, { f0: 783.99, t: .17, d: .4, gain: .07 });
+  },
   // A bright three-note chord rising.
   swap: (c, o) => { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => note(c, o, { f0: f, t: i * 0.075, d: 0.36 - i * 0.03, gain: 0.12 })); },
   // A low lock opening: two soft clicks and a warm tone.

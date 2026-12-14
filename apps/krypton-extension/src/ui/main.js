@@ -1,4 +1,5 @@
 /* Starts a page of the wallet (the popup and the full tab are the same page). */
+import { PAYMENTS_ONLY } from "../distribution.js";
 import { loadLanguage, firstLanguage, T } from "./i18n.js";
 import { $, show } from "./dom.js";
 import { hello, keepAlive, loadPrefs } from "./api.js";
@@ -13,7 +14,7 @@ import { vaults } from "./views/vaults.js";
 import { wallets, security, settings, about } from "./views/manage.js";
 
 register(
-  { home, send, receive, history, contacts, exchange, quick, publish, swaps, trades, refunds, bitcoin, vaults, wallets, security, settings, about },
+  { home, send, receive, history, contacts, ...(PAYMENTS_ONLY ? {} : { exchange, quick, publish, trades }), swaps, refunds, bitcoin, vaults, wallets, security, settings, about },
   { wordsPending: gate.wordsPending, isAdding: gate.isAdding, wordsHtml: gate.wordsHtml, unlockHtml: gate.unlockHtml, onboardingHtml: gate.onboardingHtml },
 );
 

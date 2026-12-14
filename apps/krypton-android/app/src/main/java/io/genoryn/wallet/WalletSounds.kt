@@ -27,7 +27,10 @@ internal enum class WalletTone(val lengthMs: Int, private vararg val notes: Doub
     CLOSE(270, 783.99, 523.25),
     UNLOCK(185, 659.25, 987.77),
     LOCK(155, 523.25, 392.00),
-    SENT(350, 659.25, 783.99, 1318.51);
+    SENT(365, 987.77, 739.99, 587.33),
+    RECEIVED(400, 523.25, 659.25, 783.99, 1046.50);
+
+    val payment get() = this == SENT || this == RECEIVED
 
     fun samples(): ShortArray {
         val count = SAMPLE_RATE * lengthMs / 1000
@@ -39,10 +42,12 @@ internal enum class WalletTone(val lengthMs: Int, private vararg val notes: Doub
                 val phase = 2 * PI * frequency * i / SAMPLE_RATE
                 val fraction = i.toDouble() / (duration - 1)
                 val envelope = minOf(1.0, fraction * 16) * (1 - fraction) * (1 - fraction)
-                pcm[index * step + i] += (sin(phase) + .13 * sin(2 * phase)) * envelope
+                val timbre = if (payment) sin(phase) + .19 * sin(phase * 2) + .06 * sin(phase * 3)
+                    else sin(phase) + .13 * sin(2 * phase)
+                pcm[index * step + i] += timbre * envelope
             }
         }
-        return ShortArray(count) { (pcm[it] * 7400).toInt().toShort() }
+        return ShortArray(count) { (pcm[it] * if (payment) 8900 else 7400).toInt().toShort() }
     }
 }
 
@@ -80,11 +85,12 @@ internal object WalletSounds {
                 val notifications = app.getSystemService(NotificationManager::class.java) ?: return@launch
                 val power = app.getSystemService(PowerManager::class.java) ?: return@launch
                 val keyguard = app.getSystemService(KeyguardManager::class.java) ?: return@launch
+                val stream = if (tone.payment) AudioManager.STREAM_NOTIFICATION else AudioManager.STREAM_SYSTEM
                 fun audible() = power.isInteractive && !keyguard.isKeyguardLocked &&
                     audio.mode == AudioManager.MODE_NORMAL && allowed(enabled,
                         audio.ringerMode == AudioManager.RINGER_MODE_NORMAL,
                         notifications.currentInterruptionFilter == NotificationManager.INTERRUPTION_FILTER_ALL,
-                        audio.getStreamVolume(AudioManager.STREAM_SYSTEM), audio.isStreamMute(AudioManager.STREAM_SYSTEM))
+                        audio.getStreamVolume(stream), audio.isStreamMute(stream))
                 if (!audible()) return@launch
                 val track = prepare(tone)
                 try {
@@ -104,7 +110,8 @@ internal object WalletSounds {
         val pcm = tone.samples()
         val track = AudioTrack.Builder()
             .setAudioAttributes(AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                .setUsage(if (tone.payment) AudioAttributes.USAGE_NOTIFICATION_EVENT
+                    else AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
             .setAudioFormat(AudioFormat.Builder().setSampleRate(SAMPLE_RATE)
                 .setEncoding(AudioFormat.ENCODING_PCM_16BIT).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())

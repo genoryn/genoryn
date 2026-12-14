@@ -66,7 +66,8 @@
           <span class="nm-show-tag"><svg class="ic" aria-hidden="true"><use href="#i-pulse"/></svg>Network map</span>
           <div class="nm-show-bar">
             <span class="nm-show-live"><span class="dot live ok"></span>Live</span>
-            <span class="nm-show-n"><b id="homeMapN">—</b><span id="homeMapT">strong miners, estimated from the hashrate</span></span>
+            <span class="nm-show-n"><b id="homeMapRate">—</b><span>Hashrate</span></span>
+            <span class="nm-show-n"><b id="homeMapDiff">—</b><span>Difficulty</span></span>
             <span class="btn btn-primary">Open the network map</span>
           </div>
         </a>
@@ -344,6 +345,12 @@
           <h2 id="author-h" class="h2 glow">Known by the code, not by a face.</h2>
           <p><b>Genoryn Krypton was created by Zarazi Sokani</b>, a pseudonym. Who stands behind the name is not known and will not be revealed.</p>
           <p>Zarazi Sokani does not grow Genoryn through social networks. His direction is the system itself: that it works, and that it works in a way of its own. A protocol earns its place by what it does, not by who talks about it.</p>
+          <aside class="author-deadline">
+            <strong>Time left to reach Zarazi on Talks</strong>
+            <time datetime="2027-05-05T00:00:00+04:00">5 May 2027 · 00:00 Tbilisi (UTC+4)</time>
+            <output id="authorClock" role="timer" aria-live="off" dir="ltr">—</output>
+            <p>Talks supports early development. When it closes permanently, Zarazi Sokani plans to leave the project for good. The network will continue independently.</p>
+          </aside>
           <ul class="ob-author-facts">
             <li><svg class="ic" aria-hidden="true"><use href="#n-github"/></svg><span>Every change is public, in the source code</span></li>
             <li><svg class="ic" aria-hidden="true"><use href="#n-people"/></svg><span>He answers in the open, on Genoryn Talks</span></li>
@@ -373,7 +380,7 @@
         <div class="row-btns"><a class="btn" href="/faq"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg>All questions and answers</a><a class="btn" href="/quantum"><svg class="ic" aria-hidden="true"><use href="#i-atom"/></svg>Quantum security</a><a class="btn" href="/about"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>What is Genoryn Krypton?</a><a class="btn" href="/articles"><svg class="ic" aria-hidden="true"><use href="#n-news"/></svg>Articles</a></div>
       </div>
       <div class="faq">
-        <details class="glass"><summary>Is Genoryn Krypton really quantum-resistant?</summary><p>Spends rely on zk-STARKs (hash functions only), note encryption uses ML-KEM-1024 (FIPS 203) combined with X25519, peers use ML-KEM-768. Shor's algorithm breaks none of these; Grover's algorithm only halves hash security, and 256-bit hashes keep a 128-bit margin. All algorithms are versioned so they can be upgraded by soft fork. The code has not had an independent audit yet.</p></details>
+        <details class="glass"><summary>Is Genoryn Krypton really quantum-resistant?</summary><p>Spends rely on zk-STARKs (hash functions only), note encryption uses ML-KEM-1024 (FIPS 203) combined with X25519, peers use ML-KEM-768. Shor's algorithm breaks none of these; Grover's algorithm only halves hash security, and 256-bit hashes keep a 128-bit margin. Versioned algorithms help plan upgrades. Changing what nodes accept requires a consensus upgrade. The code has not had an independent audit yet.</p></details>
         <details class="glass"><summary>Was there a premine or an early bonus?</summary><p>No. The genesis block issues nothing and every block pays the same schedule: 5 GNR halving every 2,100,000 blocks. The mainnet genesis commits to the hash of Bitcoin block 974,438, the newest Bitcoin block at launch, so no Genoryn Krypton block could be mined before it.</p></details>
         <details class="glass"><summary>Do I need to download the whole blockchain?</summary><p>No. The light wallet verifies the chain with MMR proofs (FlyClient-style sampling) and checks every block it reads against its header. You can switch to a full node at any time.</p></details>
         <details class="glass"><summary>Should I mine with a GPU or a CPU?</summary><p>A GPU is roughly 40 to 50 times faster per device. CPUs still work, which is useful on cloud servers; the miner can cap CPU usage.</p></details>

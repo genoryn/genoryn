@@ -282,17 +282,32 @@ fn downloads(fallback: &Path) -> PathBuf {
         .unwrap_or_else(|| fallback.to_path_buf())
 }
 
-/// Writes this wallet's completed swaps as a CSV file into Downloads; returns its path.
-pub async fn export(axum::extract::State(app): S, h: HeaderMap) -> Response {
+#[derive(Deserialize)]
+pub struct ExportDates {
+    since: Option<u64>,
+    before: Option<u64>,
+}
+
+/// Export the same half-open local-day interval shown in the personal trades table.
+pub async fn export(
+    axum::extract::State(app): S,
+    h: HeaderMap,
+    Query(dates): Query<ExportDates>,
+) -> Response {
     if let Err(x) = check_open(&app, &h) {
         return x;
     }
-    let list = app
+    let mut list = app
         .wallet
         .lock()
         .as_ref()
         .map(mine_list)
         .unwrap_or_default();
+    list.retain(|trade| {
+        trade["at"].as_u64().is_some_and(|at| {
+            at >= dates.since.unwrap_or(0) && dates.before.is_none_or(|end| at < end)
+        })
+    });
     if list.is_empty() {
         return err("no completed swaps to export yet");
     }

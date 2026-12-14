@@ -82,6 +82,7 @@ export const security = {
 function revealHide() { clearTimeout(REVEAL_T); const w = $("revWords"); if (w) w.innerHTML = ""; show("revFor", false); show("revHide", false); }
 
 /* ---- Settings ---- */
+import { PAYMENTS_ONLY } from "../../distribution.js";
 export const settings = {
   icon: "settings",
   title: () => T("Settings"),
@@ -103,6 +104,13 @@ export const settings = {
       <p class="muted">${TE("The nodes this wallet reads the chain from, one per line. It checks what they send (proof of work, then every block against it), so a node can hide payments for a while but cannot invent any.")}</p>
       <textarea id="nodes" class="mono" rows="3" spellcheck="false" autocomplete="off">${esc(nodes)}</textarea>
       <button class="btn btn-primary" data-action="save-nodes">${TE("Save")}</button></section>
+    ${PAYMENTS_ONLY ? `<details class="glass card"><summary>${TE("Swaps")} · ${TE("Vaults")} · BTC</summary>
+      <div class="row-flex">
+        <button class="btn" data-action="go" data-to="swaps">${TE("Your swaps")}</button>
+        <button class="btn" data-action="go" data-to="refunds">${TE("Refunds")}</button>
+        <button class="btn" data-action="go" data-to="bitcoin">${TE("Bitcoin balance")}</button>
+        <button class="btn" data-action="go" data-to="vaults">${TE("Vaults")}</button>
+      </div></details>` : ""}
     <section class="glass card"><h2>${coin("btc", "coin-h")}${TE("Bitcoin connection")}</h2>
       <p class="muted">${TE("An Esplora server (the API of mempool.space and blockstream.info, or your own) for the Bitcoin balance and swaps.")}</p>
       <input id="esplora" class="mono" spellcheck="false" autocomplete="off" placeholder="https://mempool.space/api">
@@ -164,7 +172,7 @@ export const about = {
   render() {
     const a = (href, ic, label) => `<a class="btn" href="${href}" target="_blank" rel="noopener noreferrer">${icon(ic)}${label}</a>`;
     return `<section class="glass card"><div class="about-mark"><img src="assets/genoryn-mark-dark.svg" alt="" class="mk-dark"><img src="assets/genoryn-mark-light.svg" alt="" class="mk-light"><div><b>Genoryn Krypton Wallet</b><span>${TE("Browser extension")} · ${TE("version {v}", { v: store.version })}${store.S.network ? " · " + esc(store.S.network) : ""}</span></div></div>
-      <p class="muted">${TE("A quantum-resistant, private wallet for GNR in your browser: shielded payments with zk-STARK proofs, vaults, and atomic swaps with bitcoin. Your keys and your 24 words stay inside this extension, encrypted with your password.")}</p>
+      <p class="muted">${PAYMENTS_ONLY ? TE("Send") + " · " + TE("Receive") + " · " + TE("History") + ". " + TE("Keys never leave this computer.") : TE("A quantum-resistant, private wallet for GNR in your browser: shielded payments with zk-STARK proofs, vaults, and atomic swaps with bitcoin. Your keys and your 24 words stay inside this extension, encrypted with your password.")}</p>
       <div class="links">${a("https://github.com/genoryn/genoryn", "code", TE("Source code"))}${a("https://genoryn.io/", "globe", TE("Website"))}${a("https://genoryn.io/docs", "docs", TE("Docs"))}${a("https://genoryn.io/audits", "security", TE("Audits"))}</div></section>
     <section class="glass card"><h2>${icon("security")}${TE("Check this extension")}</h2>
       <p class="muted">${TE("It is open source and has no remote code: everything it runs is in the package you installed. Each release lists the SHA-256 of genoryn-extension-{v}.zip in SHA256SUMS, signed with the project's post-quantum key. Compare it with your file before you load it unpacked, and install only from genoryn.io or the Chrome Web Store.", { v: store.version })}</p>

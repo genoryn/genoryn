@@ -837,6 +837,10 @@ table.data tbody tr:hover { background: var(--bg-inset); }
 .ob-author-body .h2 { margin-top: 6px; font-size: clamp(26px, 3vw, 40px); }
 .ob-author-body p { margin: 0; color: var(--text-secondary); font-size: 16px; line-height: 1.65; max-width: 640px; }
 .ob-author-body p b { color: var(--text-primary); font-weight: 600; }
+.author-deadline { width:100%; display:grid; gap:7px; padding:18px 20px; border:1px solid var(--line); border-radius:18px; background:rgba(127,127,127,.06); }
+.author-deadline strong { font-size:15px; }
+.author-deadline time,.author-deadline p { font-size:13px; color:var(--text-secondary); }
+.author-deadline output { font:550 clamp(20px,3vw,31px)/1.35 var(--font-mono); font-variant-numeric:tabular-nums; letter-spacing:-.035em; }
 .ob-author-facts { list-style: none; margin: 6px 0 0; padding: 0; width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; border-top: 1px solid var(--line); }
 .ob-author-facts li { display: flex; align-items: flex-start; gap: 10px; padding: 13px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; color: var(--text-secondary); }
 .ob-author-facts .ic { width: 16px; height: 16px; margin-top: 3px; color: var(--text-primary); }
@@ -1194,7 +1198,7 @@ a.pg-card:hover .pg-go svg { transform: translateX(4px); }
 .nm-show-bar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 22px 26px; background: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, .82) 55%); }
 .nm-show-live { display: inline-flex; align-items: center; gap: 8px; font: 600 12px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 255, 255, .8); }
 .nm-show-n { display: flex; flex-direction: column; gap: 2px; margin-right: auto; }
-.nm-show-n b { font: 600 clamp(17px, 2vw, 22px) var(--font-mono); color: #fff; }
+.nm-show-n b { overflow-wrap:anywhere; font: 600 clamp(15px, 1.6vw, 20px) var(--font-mono); color: #fff; }
 .nm-show-n span { font-size: 13px; color: rgba(255, 255, 255, .62); }
 /* The map is always on black: its texts and its button stay white on black in both themes. */
 .nm-show .btn-primary, .nm-show .btn-primary:hover, .nm-show:hover .btn-primary, [data-theme="light"] .nm-show .btn-primary, [data-theme="light"] .nm-show .btn-primary:hover { background: #fff; color: #000; border-color: #fff; font-weight: 600; }
@@ -1333,6 +1337,12 @@ a.pg-card:hover .pg-go svg { transform: translateX(4px); }
   .au-verdict { grid-template-columns: 1fr; }
 }
 /* Trade history (1.0.53) */
+.trade-dates{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin:12px 0 18px}
+.trade-dates label{display:grid;gap:5px;font-size:13px;color:var(--text-secondary);margin:0}
+.trade-dates input,.trade-dates button{box-sizing:border-box;min-height:40px;width:auto;padding:7px 12px;margin:0}
+.trade-dates input{font:inherit;color:var(--text-primary);background:transparent;border:1px solid var(--line);border-radius:10px}
+.trade-dates input:invalid{outline:2px solid #ce6941}
+.trade-dates button:disabled{opacity:.45}
 .th-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .th-tools select { width: auto; margin: 0; }
 .th-bar { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; margin: 0 0 12px; }

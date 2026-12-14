@@ -3727,6 +3727,8 @@ async fn serve(
         .route("/api/talks/poll", post(talks::poll))
         .route("/api/talks/open", post(talks::reopen))
         .route("/api/talks/send", post(talks::send))
+        .route("/api/talks/reactions", get(talks::reactions))
+        .route("/api/talks/reaction", post(talks::reaction))
         .route("/api/talks/signout", post(talks::signout))
         .route("/api/talks/enabled", post(talks::set_enabled))
         .route("/api/news", get(news::news))

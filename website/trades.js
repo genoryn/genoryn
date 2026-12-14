@@ -228,7 +228,7 @@
     // Each row opens its own record, even if a node lists two with the same hash lock.
     var n = Object.keys(shown).length;
     if (id) shown[n] = x;
-    return "<tr><td>" + e(when(at(x))) + "</td>" +
+    return "<tr><td>" + e(when(x.at)) + "</td>" +
       "<td><b class=\"mono\">" + e(main(x.price)) + "</b>" + (usd(x.price) ? "<br><small class=\"muted\">" + e(sat(x.price)) + "</small>" : "") + "</td>" +
       "<td class=\"num\">" + e(gnr(x.gnr)) + "</td>" +
       "<td class=\"num\">" + e(btc(x.sats)) + (dollars(x.sats) ? "<br><small class=\"muted\">≈ " + e(dollars(x.sats)) + "</small>" : "") + "</td>" +
@@ -236,15 +236,54 @@
       (isV(x) ? " <i class=\"mk-ok\" title=\"" + e(T("The board found this swap's bitcoin on the Bitcoin chain")) + "\">BTC ✓</i>" : "") +
       (id ? " <button type=\"button\" class=\"btn th-pb\" data-proof=\"" + id + "\" data-i=\"" + n + "\" aria-expanded=\"false\">" + e(T("Proof")) + "</button>" : "") + "</td></tr>";
   }
+// Calendar days match the local times in the rows. Count newer trades with the
+// same verified filter, then jump to the requested page, without downloading history.
+function tradeDates(id, refresh){
+  const from=$(id+'From'), to=$(id+'To'), reset=$(id+'Reset');
+  const midnight=(s,extra)=>{
+    const d=new Date(s+'T00:00:00');
+    d.setDate(d.getDate()+extra);
+    return d.getTime()/1000;
+  };
+  const read=()=>({since:from.value?midnight(from.value,0):0, before:to.value?midnight(to.value,1):Infinity});
+  function change(){
+    from.max=to.value||'9999-12-31'; to.min=from.value||'1970-01-01';
+    reset.disabled=!(from.value||to.value);
+    refresh();
+  }
+  from.addEventListener('change',change); to.addEventListener('change',change);
+  reset.addEventListener('click',()=>{ from.value=to.value=''; change(); from.focus(); });
+  return read;
+}
+async function tradeRangePage(request,p,per,verified,dates,current){
+  const {since,before}=dates;
+  if(!(since>=0&&since<before)) return {swaps:[],total:0};
+  const query=(start,skip,n)=>request('offset='+skip+'&limit='+n+(start?'&since='+start:'')+(verified?'&verified=true':''));
+  // Recheck the offset if another trade arrived between the two reads.
+  for(let attempt=0;attempt<2&&current();attempt++){
+    const newer=Number.isFinite(before)?Number((await query(before,0,1)).total):0;
+    if(!current()) return;
+    if(!Number.isSafeInteger(newer)||newer<0) throw new Error('Invalid count');
+    const r=await query(since,newer+p*per,per);
+    const swaps=(r.swaps||[]).filter(x=>x.at>=since&&x.at<before);
+    if(swaps.length===(r.swaps||[]).length&&r.total>=newer)
+      return {swaps,total:r.total-newer};
+  }
+  if(current()) throw new Error('History changed');
+}
+  const allDates=tradeDates('th',()=>table(0));
+  let tableId=0;
   function table(p) {
+    const id=++tableId, current=()=>id===tableId;
     var per = Number($("thPer").value) || 50, ver = mode() === "verified";
-    gk.api("/v1/swap/history?offset=" + p * per + "&limit=" + per + (ver ? "&verified=true" : "")).then(function (r) {
+    tradeRangePage(q=>gk.api("/v1/swap/history?"+q),p,per,ver,allDates(),current).then(function (r) {
+      if(!current()) return;
       var total = Number(r.total) || 0, pages = Math.max(1, Math.ceil(total / per));
       if (p > 0 && p >= pages) return table(pages - 1);
       st.page = p;
       $("thAllN").textContent = total ? "· " + GKI18N.num(total) : "";
       shown = {};
-      $("thRows").innerHTML = (r.swaps || []).length ? r.swaps.map(row).join("") : "<tr><td colspan=\"5\" class=\"muted mk-empty\">" + e(T("No completed swaps yet.")) + "</td></tr>";
+      $("thRows").innerHTML = (r.swaps || []).length ? r.swaps.map(row).join("") : "<tr><td colspan=\"5\" class=\"muted mk-empty\">" + e(T("No matching swaps.")) + "</td></tr>";
       // A proof that was open stays open when the page of swaps is read again.
       Array.prototype.forEach.call($("thRows").querySelectorAll("[data-proof]"), function (b) { if (open[b.getAttribute("data-proof")]) proofOpen(b); });
       $("thPager").innerHTML = pages > 1
@@ -255,6 +294,8 @@
           "<button class=\"btn\" data-pg=\"" + (pages - 1) + "\"" + (p < pages - 1 ? "" : " disabled") + " aria-label=\"" + e(T("Last page")) + "\">»</button>"
         : "";
     }).catch(function () {
+      if(!current()) return;
+      $("thAllN").textContent = $("thPager").textContent = "";
       $("thRows").innerHTML = "<tr><td colspan=\"5\" class=\"muted mk-empty\">" + e(T("The trade history could not be read right now.")) + "</td></tr>";
     });
   }

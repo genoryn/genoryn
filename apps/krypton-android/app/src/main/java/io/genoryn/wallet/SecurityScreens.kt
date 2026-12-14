@@ -1,6 +1,11 @@
 package io.genoryn.wallet
 
+import android.Manifest
 import android.content.Intent
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import android.net.Uri
 
 import androidx.biometric.BiometricPrompt
@@ -313,9 +318,11 @@ import java.security.SecureRandom
             Switch(checked = vm.soundsEnabled, onCheckedChange = vm::changeSounds,
                 modifier = Modifier.semantics { contentDescription = vm.t("Wallet sounds") })
         }
-        Text(vm.t("Short tones when you open, close, lock or unlock the wallet and when a payment is sent. Uses system volume and respects silent mode and Do Not Disturb."),
+        Text(vm.t("Short tones for opening, closing, locking, unlocking and payments. Silent mode and Do Not Disturb are respected."),
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (vm.soundsEnabled) TextButton(onClick = vm::previewSound) { Text(vm.t("Preview sound")) }
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        PaymentNotificationSetting(vm, activity)
     }
     Panel {
         SectionTitle(vm.t("Wallets"))
@@ -339,6 +346,30 @@ import java.security.SecureRandom
         }
     }
     Text("Genoryn Krypton ${BuildConfig.VERSION_NAME}",style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+@Composable internal fun PaymentNotificationSetting(vm: WalletModel, activity: MainActivity) {
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        vm.updateAlertAvailability()
+    }
+    val title = vm.t("Payment notifications")
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+        Switch(checked = vm.paymentAlerts, onCheckedChange = { on ->
+            vm.changePaymentAlerts(on)
+            if (on && Build.VERSION.SDK_INT >= 33 && PaymentAlerts.needsPermission(activity))
+                ask.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }, modifier = Modifier.semantics { contentDescription = title })
+    }
+    Text(vm.t("Get alerts for sent payments and confirmed receipts. Incoming payments are checked when this wallet is open and unlocked. Amounts and addresses stay hidden."),
+        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    if (vm.paymentAlerts && !vm.alertsAvailable) {
+        TextButton(onClick = {
+            val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName)
+            runCatching { activity.startActivity(intent) }.onFailure { vm.error = "Android notification settings" }
+        }) { Text(vm.t("Android notification settings")) }
+    }
 }
 
 @Composable fun LanguageChooser(vm:WalletModel) {

@@ -72,7 +72,7 @@
  "7a5edbeabe": "The opposite trade, small and fast today but breakable later, is the one a currency meant to last cannot afford.",
  "d8c697ee3b": "Can an existing blockchain just switch?",
  "1534f68250": "Partly. A chain can add post-quantum signatures, and holders who move their coins to new addresses are protected from then on. Coins that are lost, forgotten or simply never moved stay behind the old keys. Privacy is harder still: payments already recorded with elliptic-curve encryption stay on the chain, and an upgrade cannot re-encrypt them.",
- "2d22a0e593": "Starting from post-quantum algorithms avoids both problems, but no design can rule out that a better attack will be found one day. Genoryn Krypton gives every algorithm a versioned identifier, so the network can move to a new primitive by soft fork if one ever weakens.",
+ "e5ee5cc266": "Starting from post-quantum algorithms avoids both problems, but no design can rule out that a better attack will be found one day. Versioned algorithms help plan upgrades. Changing what nodes accept requires a consensus upgrade.",
  "b3a453efe1": "In one paragraph",
  "af3acc549c": "RSA and elliptic curves break; hashes and 256-bit symmetric keys hold with a 128-bit margin; ML-KEM, ML-DSA, SLH-DSA and hash-based STARKs are built to hold. A cryptocurrency is quantum-resistant when every job that matters, ownership, privacy, network links and software updates, uses the last two groups. That is how Genoryn Krypton is built. For what the term means as a whole, read <0>What is a quantum-resistant cryptocurrency?</0>, and for every algorithm and parameter, the <1>cryptography section of the documentation</1>.",
  "bb66943ec4": "Does Shor's algorithm break SHA-256?",

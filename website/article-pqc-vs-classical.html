@@ -106,7 +106,7 @@
     <section id="migration">
       <h2>Can an existing blockchain just switch?</h2>
       <p>Partly. A chain can add post-quantum signatures, and holders who move their coins to new addresses are protected from then on. Coins that are lost, forgotten or simply never moved stay behind the old keys. Privacy is harder still: payments already recorded with elliptic-curve encryption stay on the chain, and an upgrade cannot re-encrypt them.</p>
-      <p>Starting from post-quantum algorithms avoids both problems, but no design can rule out that a better attack will be found one day. Genoryn Krypton gives every algorithm a versioned identifier, so the network can move to a new primitive by soft fork if one ever weakens.</p>
+      <p>Starting from post-quantum algorithms avoids both problems, but no design can rule out that a better attack will be found one day. Versioned algorithms help plan upgrades. Changing what nodes accept requires a consensus upgrade.</p>
     </section>
 
     <section id="summary">

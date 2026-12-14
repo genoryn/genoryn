@@ -48,7 +48,7 @@ import kotlin.math.abs
             verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(7.dp).clip(CircleShape).background(if (sync.complete) Success else secondary))
             Column(Modifier.weight(1f)) {
-                Text(vm.t("Light wallet"), style = MaterialTheme.typography.labelLarge)
+                Text(vm.t("Node connection"), style = MaterialTheme.typography.labelLarge)
                 Text(vm.t(sync.status), style = MaterialTheme.typography.bodyMedium, color = secondary)
             }
             Symbol("next", Modifier.rotate(if (expanded) -90f else 90f), secondary)
@@ -101,7 +101,7 @@ import kotlin.math.abs
 @Composable fun HomeScreen(vm: WalletModel) {
     val balance = vm.wallet.optJSONObject("balance") ?: JSONObject()
     val sync = vm.syncView
-    val verified = vm.stateReady && sync.verified != null
+    val verified = sync.verified != null
     LightWalletStatus(vm, sync)
     Column(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -113,7 +113,8 @@ import kotlin.math.abs
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         ActionButton(vm.t("Send"), Modifier.weight(1f), icon = "send", enabled = !vm.busy && !vm.recoveryPending && vm.stateReady) { vm.navigate("send") }
-        ActionButton(vm.t("Receive"), Modifier.weight(1f), primary = false, icon = "receive", enabled = !vm.busy && vm.stateReady) { vm.navigate("receive") }
+        ActionButton(vm.t("Receive"), Modifier.weight(1f), primary = false, icon = "receive",
+            enabled = !vm.busy && !vm.wallet.isNull("address") && !vm.wallet.isNull("short")) { vm.navigate("receive") }
     }
     if (vm.recoveryPending) Panel {
         SectionTitle(vm.t("Your recovery phrase"))
@@ -121,7 +122,7 @@ import kotlin.math.abs
         ActionButton(vm.t("Show the words again"), enabled = !vm.busy) { vm.navigate("reveal") }
     }
     Panel {
-        BalanceLine(vm.t("Spendable"), if(vm.balanceHidden) "••••" else if(!verified || balance.isNull("spendable")) "—" else WalletFormat.amount((balance.optLong("spendable") - vm.wallet.optLong("reserved")).coerceAtLeast(0)) + " GNR")
+        BalanceLine(vm.t("Spendable"), if(vm.balanceHidden) "••••" else if(!vm.stateReady || !sync.readyToSpend || balance.isNull("spendable")) "—" else WalletFormat.amount((balance.optLong("spendable") - vm.wallet.optLong("reserved")).coerceAtLeast(0)) + " GNR")
         if(vm.wallet.optLong("reserved") > 0) BalanceLine(vm.t("Reserved"), if(vm.balanceHidden) "••••" else WalletFormat.amount(vm.wallet.optLong("reserved")) + " GNR")
         if (balance.optLong("pending") > 0) BalanceLine(vm.t("Pending"), if(vm.balanceHidden) "••••" else WalletFormat.amount(balance.optLong("pending")) + " GNR")
         if (balance.optLong("immature") > 0) BalanceLine(vm.t("Maturing mining rewards"), if(vm.balanceHidden) "••••" else WalletFormat.amount(balance.optLong("immature")) + " GNR")
@@ -273,6 +274,7 @@ import kotlin.math.abs
         StatusNote(vm.t("Your short address. Easier to pass on; the sender's wallet looks the full address up on a node."), "info")
         ActionButton(vm.t("Publish"), Modifier.fillMaxWidth(), enabled = !vm.busy, onClick = vm::publish)
     } else StatusNote(vm.t("A full address is long, so its code is fine. Let the code fill the camera's picture and hold still. If it does not scan, copy the address instead."), "qr")
+    if (!vm.paymentAlerts || !vm.alertsAvailable) Panel { PaymentNotificationSetting(vm, activity) }
 }
 @Composable fun HistoryScreen(vm: WalletModel) {
     var search by remember { mutableStateOf(vm.historyQuery) }
