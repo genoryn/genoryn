@@ -180,6 +180,7 @@
  "53023590c8": "Plusieurs portefeuilles, un seul total",
  "2040a0b488": "Minage proportionnel sur GPU ou CPU",
  "23881e1f99": "Le Change, dans le portefeuille",
+ "8f445f39de": "Aperçus de l’interface Genoryn Krypton 1.0.72. Portefeuilles vides ; aucun fonds réel.",
  "041c7dcc75": "Façons de l'utiliser",
  "121f78fb29": "Gratuit, open source, à vous de choisir.",
  "ad2ea94850": "Le plus populaire",
@@ -249,8 +250,8 @@
  "1c59986aae": "Prix du GNR : ouvrir le Change",
  "58acc5109e": "Période",
  "63d30c5967": "L'onglet Minage du portefeuille Genoryn Krypton : hashrate, part du réseau et gains attendus",
- "f6cbbfa835": "Tous les portefeuilles dépliés dans l'onglet Portefeuille : plusieurs portefeuilles, chacun avec son propre mot de passe, et leur solde total",
- "cdb771f76e": "Onglet Minage avec le hashrate, la part du réseau, les gains attendus et les récompenses en cours d'accumulation",
+ "7e97772dc9": "Portefeuille de bureau : solde, envoi et réception (aperçu de l’interface).",
+ "d9aad84353": "Portefeuille de bureau : commandes de minage et statistiques du réseau (aperçu de l’interface).",
  "c531fc475a": "L'onglet Change du portefeuille : le prix du GNR, les totaux du tableau et le carnet d'ordres",
  "743bd41c43": "Une illustration de Zarazi Sokani : une silhouette sous une capuche noire, le visage perdu dans l’ombre, seule une barbe visible"
 }

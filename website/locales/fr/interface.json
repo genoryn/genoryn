@@ -18,7 +18,6 @@
  "1c59812b0d": "<0>Paramètres.</0> Entre autres, des sons pour les paiements, les échanges, le minage et les coffres, et Talks activé ou désactivé (à partir de la 1.0.69).",
  "94369bff09": "<0>Sécurité et À propos.</0> Mots de passe, verrouillages, phrase de récupération, mises à jour.",
  "22f7dc7879": "Thèmes sombre et clair, et des mises à jour vérifiées avec la signature post-quantique du projet avant leur installation.",
- "8f94358908": "L'onglet Réseau, sur le mainnet.",
  "96edea39fb": "Redessinée dans la 1.0.52",
  "a6edf2e71a": "La console",
  "4c22a9b4a4": "Le portefeuille dispose d'une console, comme celui de Bitcoin : une ligne où taper des commandes, avec leurs réponses au-dessus. Commencez à taper et elle propose les commandes correspondantes ; <0>Tab</0> en complète une, les flèches rappellent les lignes précédentes, et <1/> les liste toutes.",
@@ -44,6 +43,5 @@
  "d09acc770e": "Toutes les façons d'utiliser Genoryn Krypton : le portefeuille de bureau avec son mineur, son tableau des offres et sa console en lecture seule, le portefeuille en ligne de commande, le nœud complet, son API REST, JSON-RPC et WebSocket, et des SDK pour TypeScript, Rust et C.",
  "3534d50d42": "Interface utilisateur : portefeuille, console, ligne de commande et API de Genoryn Krypton",
  "1feb2b60ae": "Le portefeuille de bureau avec son mineur, son tableau des offres et sa console en lecture seule, le portefeuille en ligne de commande, le nœud complet, son API REST, JSON-RPC et WebSocket, et les SDK.",
- "cdc1be027d": "L'onglet Réseau du portefeuille Genoryn Krypton sur le mainnet : hashrate, adresses de minage, offre et graphiques en direct",
  "b63828b140": "Exemple de session dans la console du portefeuille"
 }

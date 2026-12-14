@@ -34,7 +34,6 @@
  "5fb9a1faa6": "<0>Activez le Mode développeur</0> : l'interrupteur en haut à droite dans Chrome et Brave, à gauche dans Edge.",
  "2a84bb93ff": "<0>Appuyez sur Charger l'extension non empaquetée</0> et choisissez le dossier décompressé. Épinglez l'extension depuis le menu en forme de pièce de puzzle pour la garder à portée de main.",
  "0a6ef05dbe": "Pour mettre à jour, téléchargez le nouveau zip, remplacez par son contenu celui du même dossier et appuyez sur la flèche de rechargement de la carte de l'extension. Supprimer l'extension supprime ses portefeuilles du navigateur : gardez donc les 24 mots de chaque portefeuille sur papier.",
- "283f3ca596": "L'extension sur le mainnet, dans un onglet entier et dans sa fenêtre contextuelle.",
  "e9b426c255": "Portefeuille Android",
  "9385abdf99": "Votre portefeuille GNR au quotidien.",
  "9d4bae8557": "Un portefeuille natif Android centré sur l’essentiel : conserver des GNR, envoyer des paiements privés, recevoir des fonds et consulter l’historique des transactions.",
@@ -60,6 +59,9 @@
  "82b5a41286": "La clé de version est publiée ici à <0>genoryn.io/release-key.pub</0> et dans le code source sous <1>docs/release-key.pub</1>. Son empreinte SHA-256 est <2/> ; la mise à jour du portefeuille contient la même clé.",
  "02558451a4": "Les portefeuilles légers n'ont besoin d'aucun nœud. Un nœud complet valide lui-même chaque bloc, chaque preuve STARK et chaque règle, et peut servir les portefeuilles légers.",
  "4dd2af499d": "Télécharger Genoryn Krypton pour Windows, Linux et Android. Paiements GNR privés sur Android ; le portefeuille pour ordinateur inclut aussi le minage et un nœud complet facultatif. Code source ouvert.",
- "d832a401a8": "L'extension dans un onglet entier : la page Change avec le prix du GNR et le carnet d'ordres",
- "814f1fd42c": "La fenêtre contextuelle de l'extension : solde, Envoyer, Recevoir et Échange"
+ "400f468251": "Extension de navigateur : vue du portefeuille (aperçu de l’interface).",
+ "814f1fd42c": "La fenêtre contextuelle de l'extension : solde, Envoyer, Recevoir et Échange",
+ "43bb4d2934": "Portefeuille Android : solde et paiements privés.",
+ "888c21db30": "Portefeuille Android : envoyer un paiement privé.",
+ "33423c46e9": "Portefeuille Android : historique des transactions."
 }

@@ -33,7 +33,6 @@
  "5fb9a1faa6": "<0>Turn on Developer mode</0>: the switch at the top right in Chrome and Brave, on the left in Edge.",
  "2a84bb93ff": "<0>Press Load unpacked</0> and choose the unzipped folder. Pin the extension from the puzzle-piece menu to keep it at hand.",
  "0a6ef05dbe": "To update, download the new zip, replace the contents of the same folder with it and press the reload arrow on the extension's card. Removing the extension removes its wallets from the browser, so keep every wallet's 24 words on paper.",
- "283f3ca596": "The extension on mainnet, in a full tab and in its popup.",
  "e9b426c255": "Android wallet",
  "9385abdf99": "Your everyday GNR wallet.",
  "9d4bae8557": "A focused native wallet for Android: store GNR, send private payments, receive funds and review your transaction history.",
@@ -59,6 +58,9 @@
  "82b5a41286": "The release key is published here at <0>genoryn.io/release-key.pub</0> and in the source as <1>docs/release-key.pub</1>. Its SHA-256 fingerprint is <2/>; the wallet's updater has the same key built in.",
  "02558451a4": "Light wallets need no node at all. A full node validates every block, every STARK proof and every rule itself, and can serve light wallets.",
  "4dd2af499d": "Download Genoryn Krypton for Windows, Linux and Android. Private GNR payments on Android; the desktop wallet also includes mining and an optional full node. Open source.",
- "d832a401a8": "The extension in a full tab: the Exchange page with the GNR price and the order book",
- "814f1fd42c": "The extension's popup: balance, Send, Receive and Swap"
+ "400f468251": "Browser extension: wallet overview (interface preview).",
+ "814f1fd42c": "The extension's popup: balance, Send, Receive and Swap",
+ "43bb4d2934": "Android wallet: balance and private payments.",
+ "888c21db30": "Android wallet: send a private payment.",
+ "33423c46e9": "Android wallet: transaction history."
 }

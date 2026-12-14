@@ -180,6 +180,7 @@
  "53023590c8": "Varias billeteras, un total",
  "2040a0b488": "Minería proporcional con GPU o CPU",
  "23881e1f99": "El Cambio, dentro de la billetera",
+ "8f445f39de": "Vistas previas de la interfaz de Genoryn Krypton 1.0.72. Carteras vacías; sin fondos reales.",
  "041c7dcc75": "Formas de usarlo",
  "121f78fb29": "Gratis, de código abierto, tú eliges.",
  "ad2ea94850": "Más popular",
@@ -249,8 +250,8 @@
  "1c59986aae": "Precio de GNR: abre el cambio",
  "58acc5109e": "Rango de tiempo",
  "63d30c5967": "La pestaña Minería de la billetera de Genoryn Krypton: hashrate, participación en la red y ganancias esperadas",
- "f6cbbfa835": "Todas las billeteras desplegadas en la pestaña Billetera: varias billeteras, cada una con su propia contraseña, y su saldo total",
- "cdb771f76e": "Pestaña Minería con hashrate, participación en la red, ganancias esperadas y recompensas acumuladas",
+ "7e97772dc9": "Cartera de escritorio: saldo, envío y recepción (vista previa de la interfaz).",
+ "d9aad84353": "Cartera de escritorio: controles de minería y estadísticas de la red (vista previa de la interfaz).",
  "c531fc475a": "La pestaña Cambio de la billetera: el precio de GNR, los totales del tablón y el libro de órdenes",
  "743bd41c43": "Una ilustración de Zarazi Sokani: una figura con capucha negra, el rostro perdido en la sombra, solo se ve una barba"
 }

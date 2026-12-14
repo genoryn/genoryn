@@ -34,7 +34,6 @@
  "5fb9a1faa6": "<0>Schalte den Entwicklermodus ein</0>: der Schalter oben rechts in Chrome und Brave, links in Edge.",
  "2a84bb93ff": "<0>Klicke auf „Entpackte Erweiterung laden“</0> und wähle den entpackten Ordner. Pinne die Erweiterung über das Puzzleteil-Menü an, damit du sie griffbereit hast.",
  "0a6ef05dbe": "Zum Aktualisieren lade die neue ZIP-Datei herunter, ersetze damit den Inhalt desselben Ordners und klicke auf den Pfeil zum Neuladen auf der Karte der Erweiterung. Wer die Erweiterung entfernt, entfernt ihre Wallets aus dem Browser, also bewahre die 24 Wörter jeder Wallet auf Papier auf.",
- "283f3ca596": "Die Erweiterung im mainnet, in einem ganzen Tab und in ihrem Popup.",
  "e9b426c255": "Android-Wallet",
  "9385abdf99": "Deine GNR-Wallet für jeden Tag.",
  "9d4bae8557": "Eine native Wallet für Android mit den wichtigsten Funktionen: GNR aufbewahren, private Zahlungen senden, Geld empfangen und den Transaktionsverlauf ansehen.",
@@ -60,6 +59,9 @@
  "82b5a41286": "Der Release-Schlüssel ist hier unter <0>genoryn.io/release-key.pub</0> und im Quellcode als <1>docs/release-key.pub</1> veröffentlicht. Sein SHA-256-Fingerabdruck ist <2/>; der Updater der Wallet hat denselben Schlüssel eingebaut.",
  "02558451a4": "Light-Wallets brauchen überhaupt keinen Node. Ein Full Node validiert jeden Block, jeden STARK-Beweis und jede Regel selbst und kann Light-Wallets versorgen.",
  "4dd2af499d": "Genoryn Krypton für Windows, Linux und Android herunterladen. Private GNR-Zahlungen auf Android; die Desktop-Wallet bietet zusätzlich Mining und einen optionalen vollständigen Node. Open Source.",
- "d832a401a8": "Die Erweiterung in einem ganzen Tab: die Seite Tauschplatz mit dem GNR-Preis und dem Orderbuch",
- "814f1fd42c": "Das Popup der Erweiterung: Guthaben, Senden, Empfangen und Swap"
+ "400f468251": "Browser-Erweiterung: Wallet-Übersicht (Oberflächenvorschau).",
+ "814f1fd42c": "Das Popup der Erweiterung: Guthaben, Senden, Empfangen und Swap",
+ "43bb4d2934": "Android-Wallet: Guthaben und private Zahlungen.",
+ "888c21db30": "Android-Wallet: eine private Zahlung senden.",
+ "33423c46e9": "Android-Wallet: Transaktionsverlauf."
 }

@@ -180,6 +180,7 @@
  "53023590c8": "Birden çok cüzdan, tek toplam",
  "2040a0b488": "GPU veya CPU ile orantılı madencilik",
  "23881e1f99": "Alım Satım, cüzdanın içinde",
+ "8f445f39de": "Genoryn Krypton 1.0.72 arayüz önizlemeleri. Boş cüzdanlar; gerçek bakiye yok.",
  "041c7dcc75": "Çalıştırma seçenekleri",
  "121f78fb29": "Ücretsiz, açık kaynak, seçim sizin.",
  "ad2ea94850": "En popüler",
@@ -249,8 +250,8 @@
  "1c59986aae": "GNR fiyatı: Alım Satım sayfasını açın",
  "58acc5109e": "Zaman aralığı",
  "63d30c5967": "Genoryn Krypton cüzdanının Madencilik sekmesi: hashrate, ağdaki pay ve beklenen kazançlar",
- "f6cbbfa835": "Cüzdan sekmesinde tüm cüzdanlar genişletilmiş: her biri kendi parolasına sahip birden çok cüzdan ve toplam bakiyeleri",
- "cdb771f76e": "Hashrate, ağdaki pay, beklenen kazançlar ve biriken ödüllerle Madencilik sekmesi",
+ "7e97772dc9": "Masaüstü cüzdanı: bakiye, gönderme ve alma (arayüz önizlemesi).",
+ "d9aad84353": "Masaüstü cüzdanı: madencilik kontrolleri ve ağ istatistikleri (arayüz önizlemesi).",
  "c531fc475a": "Cüzdanın Alım Satım sekmesi: GNR fiyatı, panodaki toplamlar ve emir defteri",
  "743bd41c43": "Zarazi Sokani'nin bir illüstrasyonu: siyah kapüşonlu bir figür, yüzü gölgede kaybolmuş, yalnızca sakalı görünüyor"
 }

@@ -74,50 +74,50 @@
 </p>
 
 <details>
-<summary><b>Explore the wallet, website and browser extension</b></summary>
+<summary><b>Explore the current desktop, website and browser extension</b></summary>
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/wallet.webp" alt="Network tab on mainnet: hashrate, block height, supply and live charts"></td>
-    <td width="50%"><img src="docs/images/swap.webp" alt="Swap tab on mainnet: Quick Swap, the Bitcoin balance and what is on the board now"></td>
+    <td width="50%"><img src="docs/images/wallet-v1.0.72.png" alt="Current desktop Network screen: isolated offline UI preview with empty network data"></td>
+    <td width="50%"><img src="docs/images/swap-v1.0.72.png" alt="Current desktop Swap screen: UI preview with zero GNR and Bitcoin balances"></td>
   </tr>
   <tr>
-    <td align="center"><sub>Live network and mining overview</sub></td>
-    <td align="center"><sub>Atomic BTC ⇄ GNR swaps: Quick Swap in one click</sub></td>
+    <td align="center"><sub>Network screen · offline UI preview</sub></td>
+    <td align="center"><sub>Atomic BTC ⇄ GNR swap controls · zero-balance preview</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/images/mining.webp" alt="Mining: share of the network, expected earnings and accruing rewards"></td>
-    <td width="50%"><img src="docs/images/market.webp" alt="Exchange tab on mainnet: the GNR price from completed swaps, the totals on the board and the order book"></td>
+    <td width="50%"><img src="docs/images/mining-v1.0.72.png" alt="Current desktop Mining screen: preview with the miner stopped and no rewards"></td>
+    <td width="50%"><img src="docs/images/market-v1.0.72.png" alt="Current desktop Exchange screen: UI preview with an empty order book and no quoted price"></td>
   </tr>
   <tr>
-    <td align="center"><sub>Proportional GPU / CPU mining</sub></td>
-    <td align="center"><sub>Exchange: the price and the order book</sub></td>
+    <td align="center"><sub>Mining screen · miner stopped</sub></td>
+    <td align="center"><sub>Exchange screen · empty order book preview</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/images/privacy.webp" alt="Privacy Center: Fully private, Private with my node or Off, and what each server can see"></td>
-    <td width="50%"><img src="docs/images/news.webp" alt="News page in the wallet: what changed in each release, built into the wallet"></td>
+    <td width="50%"><img src="docs/images/privacy-v1.0.72.png" alt="Current desktop Privacy Center controls in an isolated UI preview"></td>
+    <td width="50%"><img src="docs/images/news-v1.0.72.png" alt="Current desktop News screen with its built-in release history"></td>
   </tr>
   <tr>
     <td align="center"><sub>Privacy Center: Tor in one click</sub></td>
     <td align="center"><sub>News: the release notes, inside the wallet</sub></td>
   </tr>
   <tr>
-    <td width="50%"><a href="https://genoryn.io"><img src="docs/images/site.webp" alt="genoryn.io: the home page, with the live network map below"></a></td>
-    <td width="50%"><a href="https://genoryn.io/talks"><img src="docs/images/talks.webp" alt="Genoryn Talks in the wallet: the live public chat, read without an account"></a></td>
+    <td width="50%"><a href="https://genoryn.io/download"><img src="docs/images/site-v1.0.72.png" alt="Current Genoryn download page with Windows, Linux, Android and browser extension downloads"></a></td>
+    <td width="50%"><a href="https://genoryn.io/talks"><img src="docs/images/talks-v1.0.72.png" alt="Current Genoryn Talks layout in a local preview with an empty forum"></a></td>
   </tr>
   <tr>
-    <td align="center"><sub><a href="https://genoryn.io">genoryn.io</a>: the network, live</sub></td>
-    <td align="center"><sub><a href="https://genoryn.io/talks">Genoryn Talks</a>: the forum and live chat</sub></td>
+    <td align="center"><sub><a href="https://genoryn.io/download">genoryn.io</a>: the refreshed download page</sub></td>
+    <td align="center"><sub><a href="https://genoryn.io/talks">Genoryn Talks</a> · local forum layout preview</sub></td>
   </tr>
   <tr>
-    <td colspan="2"><a href="https://genoryn.io/download#extension"><img src="docs/images/extension.webp" alt="The Genoryn Krypton browser extension: the Exchange page in a full tab and the wallet in the popup"></a></td>
+    <td colspan="2"><a href="https://genoryn.io/download#extension"><img src="docs/images/extension-v1.0.72.png" alt="Current browser extension wallet workspace: isolated UI preview with zero balance and no transactions"></a></td>
   </tr>
   <tr>
-    <td colspan="2" align="center"><sub><a href="https://genoryn.io/download#extension">Browser extension</a> for Chrome, Brave and Edge: a full tab and a popup</sub></td>
+    <td colspan="2" align="center"><sub><a href="https://genoryn.io/download#extension">Browser extension</a> for Chrome, Brave and Edge · wallet workspace preview</sub></td>
   </tr>
 </table>
 
-<p align="center"><sub>The wallet, the website and Genoryn Talks share one design: black, white and grey, solid surfaces divided by hairlines. The screenshots are from wallets made for them on mainnet (empty, never mining).</sub></p>
+<p align="center"><sub>Current 1.0.72 design, captured on 14 December 2026. Desktop, extension and Talks images are isolated UI previews with empty fixture data, not live network statistics, real funds or public conversations. Android images above show an actual empty mainnet wallet. <a href="docs/images/screenshots-v1.0.72.json">Screenshot provenance</a>.</sub></p>
 
 </details>
 

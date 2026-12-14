@@ -1,0 +1,90 @@
+{
+  "release": "1.0.72",
+  "date": "2026-12-14",
+  "base_release_commit": "ec8c2cc6e57fcbb2cbb722aac5ca564fc02f9f6f",
+  "scope": "Replaced all nine legacy README screenshots. Existing brand banners/author illustration are not product screenshots. Android images remain the verified empty-mainnet captures recorded in apps/krypton-android/play/graphics/manifest.json.",
+  "data_safety": "No real wallet files, recovery phrases, receive addresses, funds, public messages or production accounts used for these previews. External browser requests blocked for desktop, extension and Talks preview captures.",
+  "files": [
+    {
+      "file": "docs/images/wallet-v1.0.72.png",
+      "source": "target/design-qa/release-previews/desktop/desktop-network-dark.png",
+      "kind": "offline desktop UI preview with empty fixture data",
+      "width": 1440,
+      "height": 980,
+      "sha256": "6f2b19fb8e9093f1181228ca59a5a9cb2ef3a9c8e62f5af1bfbb57048ab3e44a",
+      "unchanged_capture": true
+    },
+    {
+      "file": "docs/images/swap-v1.0.72.png",
+      "source": "target/design-qa/release-previews/desktop/desktop-swap-dark.png",
+      "kind": "offline desktop UI preview with zero balances and no offers",
+      "width": 1440,
+      "height": 980,
+      "sha256": "8e863d4f0a5d96c264dcfb55255a4d9fe63753d334421762bb9cdffa870c9717",
+      "unchanged_capture": true
+    },
+    {
+      "file": "docs/images/mining-v1.0.72.png",
+      "source": "target/design-qa/release-previews/desktop/desktop-mining-dark.png",
+      "kind": "offline desktop UI preview with the miner stopped",
+      "width": 1440,
+      "height": 980,
+      "sha256": "4ad8d1a932377844602f7246c3da9d90d4f25f3cd9290306581f8f80a954e398",
+      "unchanged_capture": true
+    },
+    {
+      "file": "docs/images/market-v1.0.72.png",
+      "source": "target/design-qa/release-previews/desktop/desktop-market-dark.png",
+      "kind": "offline desktop UI preview with an empty order book",
+      "width": 1440,
+      "height": 980,
+      "sha256": "85069da6dea225a63a0de5c6ea1fcf8722ff69fc45dde5a88c576b334e71f43f",
+      "unchanged_capture": true
+    },
+    {
+      "file": "docs/images/privacy-v1.0.72.png",
+      "source": "target/design-qa/release-previews/desktop/desktop-privacy-dark.png",
+      "kind": "offline desktop UI preview of privacy controls",
+      "width": 1440,
+      "height": 980,
+      "sha256": "92cacf2dae38ff5828b9b3f01dbb558d17fee740068b7c3150e5b65d3e62bc29",
+      "unchanged_capture": true
+    },
+    {
+      "file": "docs/images/news-v1.0.72.png",
+      "source": "target/design-qa/release-previews/desktop/desktop-news-dark.png",
+      "kind": "offline desktop UI preview using the unchanged embedded release-history JSON",
+      "width": 1440,
+      "height": 980,
+      "sha256": "0180db69bc50a36bd7fe216238841b121533df039a71449c9a58d71e0cdb6bbf",
+      "unchanged_capture": true
+    },
+    {
+      "file": "docs/images/extension-v1.0.72.png",
+      "source": "target/design-qa/release-preview-extension/tab-home-dark.png",
+      "kind": "isolated current extension UI preview with empty fixture data",
+      "width": 1440,
+      "height": 980,
+      "sha256": "7dc3ca7a53d6dcfe81deb67f540f524d84ba49c7f6eaed561427a6f0164f6874",
+      "unchanged_capture": true
+    },
+    {
+      "file": "docs/images/site-v1.0.72.png",
+      "source": "target/design-qa/release-preview-site/download-1440-v1.0.72.png",
+      "kind": "local final website download page, including signed release download links",
+      "width": 1440,
+      "height": 980,
+      "sha256": "917fadc76941fc93c6ea63b9ff5d9bd7cc15d7b3050d65206a0735ca7d0fdd2f",
+      "unchanged_capture": true
+    },
+    {
+      "file": "docs/images/talks-v1.0.72.png",
+      "source": "target/design-qa/release-preview-site/talks-local-v1.0.72.png",
+      "kind": "local Talks UI with current templates/assets and a fresh empty SQLite database; no public messages or sign-in",
+      "width": 1440,
+      "height": 980,
+      "sha256": "090474705e35ee439a4fae8f921b1105d7f3f7e71f4178b22da9ed383bc3fb89",
+      "unchanged_capture": true
+    }
+  ]
+}

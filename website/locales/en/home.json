@@ -179,6 +179,7 @@
  "53023590c8": "Several wallets, one total",
  "2040a0b488": "Proportional mining on GPU or CPU",
  "23881e1f99": "The exchange, inside the wallet",
+ "8f445f39de": "Genoryn Krypton 1.0.72 interface previews. Empty wallets; no live funds.",
  "041c7dcc75": "Ways to run it",
  "121f78fb29": "Free, open source, your choice.",
  "ad2ea94850": "Most popular",
@@ -248,8 +249,8 @@
  "1c59986aae": "GNR price: open the exchange",
  "58acc5109e": "Time range",
  "63d30c5967": "The Mining tab of the Genoryn Krypton wallet: hashrate, share of the network and expected earnings",
- "f6cbbfa835": "All wallets expanded on the Wallet tab: several wallets, each with its own password, and their total balance",
- "cdb771f76e": "Mining tab with hashrate, share of the network, expected earnings and accruing rewards",
+ "7e97772dc9": "Desktop wallet: balance, sending and receiving (interface preview).",
+ "d9aad84353": "Desktop wallet: mining controls and network statistics (interface preview).",
  "c531fc475a": "The Exchange tab of the wallet: the GNR price, the totals on the board and the order book",
  "743bd41c43": "An illustration of Zarazi Sokani: a figure in a black hood, the face lost in shadow, only a beard showing"
 }

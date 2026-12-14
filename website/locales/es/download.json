@@ -34,7 +34,6 @@
  "5fb9a1faa6": "<0>Activa el Modo de desarrollador</0>: el interruptor arriba a la derecha en Chrome y Brave, a la izquierda en Edge.",
  "2a84bb93ff": "<0>Pulsa «Cargar descomprimida»</0> (en Edge, «Cargar desempaquetada») y elige la carpeta descomprimida. Fija la extensión desde el menú de extensiones (el icono de la pieza de puzle) para tenerla a mano.",
  "0a6ef05dbe": "Para actualizarla, descarga el nuevo zip, sustituye con él el contenido de la misma carpeta y pulsa la flecha de recargar en la tarjeta de la extensión. Quitar la extensión elimina sus billeteras del navegador, así que guarda en papel las 24 palabras de cada billetera.",
- "283f3ca596": "La extensión en la mainnet, en una pestaña completa y en su ventana emergente.",
  "e9b426c255": "Monedero para Android",
  "9385abdf99": "Tu monedero GNR para el día a día.",
  "9d4bae8557": "Un monedero nativo para Android centrado en lo esencial: guardar GNR, enviar pagos privados, recibir fondos y consultar el historial de transacciones.",
@@ -60,6 +59,9 @@
  "82b5a41286": "La clave de versiones se publica aquí en <0>genoryn.io/release-key.pub</0> y en el código fuente como <1>docs/release-key.pub</1>. Su huella SHA-256 es <2/>; el actualizador de la billetera lleva la misma clave integrada.",
  "02558451a4": "Las billeteras ligeras no necesitan ningún nodo. Un nodo completo valida por sí mismo cada bloque, cada prueba STARK y cada regla, y puede dar servicio a billeteras ligeras.",
  "4dd2af499d": "Descarga Genoryn Krypton para Windows, Linux y Android. Pagos GNR privados en Android; la cartera de escritorio también incluye minería y un nodo completo opcional. Código abierto.",
- "d832a401a8": "La extensión en una pestaña completa: la página Cambio con el precio de GNR y el libro de órdenes",
- "814f1fd42c": "La ventana emergente de la extensión: saldo, Enviar, Recibir e Intercambio"
+ "400f468251": "Extensión del navegador: resumen de la cartera (vista previa de la interfaz).",
+ "814f1fd42c": "La ventana emergente de la extensión: saldo, Enviar, Recibir e Intercambio",
+ "43bb4d2934": "Cartera Android: saldo y pagos privados.",
+ "888c21db30": "Cartera Android: enviar un pago privado.",
+ "33423c46e9": "Cartera Android: historial de transacciones."
 }

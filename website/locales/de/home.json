@@ -180,6 +180,7 @@
  "53023590c8": "Mehrere Wallets, eine Gesamtsumme",
  "2040a0b488": "Proportionales Mining auf GPU oder CPU",
  "23881e1f99": "Der Tauschplatz, in der Wallet",
+ "8f445f39de": "Oberflächenvorschau von Genoryn Krypton 1.0.72. Leere Wallets; keine echten Guthaben.",
  "041c7dcc75": "Betriebsarten",
  "121f78fb29": "Kostenlos, Open Source, deine Wahl.",
  "ad2ea94850": "Am beliebtesten",
@@ -249,8 +250,8 @@
  "1c59986aae": "GNR-Preis: Tauschplatz öffnen",
  "58acc5109e": "Zeitraum",
  "63d30c5967": "Der Mining-Tab der Wallet von Genoryn Krypton: Hashrate, Anteil am Netzwerk und erwartete Erträge",
- "f6cbbfa835": "Alle Wallets ausgeklappt im Wallet-Tab: mehrere Wallets, jede mit eigenem Passwort, und ihr Gesamtguthaben",
- "cdb771f76e": "Mining-Tab mit Hashrate, Anteil am Netzwerk, erwarteten Erträgen und auflaufenden Belohnungen",
+ "7e97772dc9": "Desktop-Wallet: Guthaben, Senden und Empfangen (Oberflächenvorschau).",
+ "d9aad84353": "Desktop-Wallet: Mining-Steuerung und Netzwerkstatistik (Oberflächenvorschau).",
  "c531fc475a": "Der Tab Tauschplatz der Wallet: der GNR-Preis, die Summen auf der Angebotstafel und das Orderbuch",
  "743bd41c43": "Eine Illustration von Zarazi Sokani: eine Gestalt mit schwarzer Kapuze, das Gesicht im Schatten verborgen, nur ein Bart ist zu sehen"
 }

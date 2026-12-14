@@ -180,6 +180,7 @@
  "53023590c8": "Várias carteiras, um só total",
  "2040a0b488": "Mineração proporcional em GPU ou CPU",
  "23881e1f99": "O câmbio, dentro da carteira",
+ "8f445f39de": "Prévias da interface do Genoryn Krypton 1.0.72. Carteiras vazias; sem fundos reais.",
  "041c7dcc75": "Formas de usar",
  "121f78fb29": "Gratuito, de código aberto, você escolhe.",
  "ad2ea94850": "Mais popular",
@@ -249,8 +250,8 @@
  "1c59986aae": "Preço do GNR: abra o câmbio",
  "58acc5109e": "Período",
  "63d30c5967": "A aba Mineração da carteira Genoryn Krypton: hashrate, participação na rede e ganhos esperados",
- "f6cbbfa835": "Todas as carteiras expandidas na aba Carteira: várias carteiras, cada uma com sua própria senha, e o saldo total delas",
- "cdb771f76e": "Aba Mineração com hashrate, participação na rede, ganhos esperados e recompensas acumuladas",
+ "7e97772dc9": "Carteira para computador: saldo, envio e recebimento (prévia da interface).",
+ "d9aad84353": "Carteira para computador: controles de mineração e estatísticas da rede (prévia da interface).",
  "c531fc475a": "A aba Câmbio da carteira: o preço do GNR, os totais do quadro e o livro de ofertas",
  "743bd41c43": "Uma ilustração de Zarazi Sokani: uma figura de capuz preto, o rosto perdido na sombra, só a barba à mostra"
 }

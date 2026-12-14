@@ -34,7 +34,6 @@
  "5fb9a1faa6": "<0>Ative o Modo do desenvolvedor</0> (no Edge, Modo de desenvolvedor): o botão no canto superior direito no Chrome e no Brave, à esquerda no Edge.",
  "2a84bb93ff": "<0>Clique em Carregar sem compactação</0> (no Edge, Carregar descompactada) e escolha a pasta descompactada. Fixe a extensão pelo menu da peça de quebra-cabeça para tê-la sempre à mão.",
  "0a6ef05dbe": "Para atualizar, baixe o novo zip, substitua o conteúdo da mesma pasta por ele e clique na seta de recarregar no cartão da extensão. Remover a extensão remove as carteiras dela do navegador, então guarde as 24 palavras de cada carteira em papel.",
- "283f3ca596": "A extensão na mainnet, em uma aba inteira e no seu popup.",
  "e9b426c255": "Carteira Android",
  "9385abdf99": "Sua carteira GNR para o dia a dia.",
  "9d4bae8557": "Uma carteira nativa para Android focada no essencial: guardar GNR, enviar pagamentos privados, receber fundos e consultar o histórico de transações.",
@@ -60,6 +59,9 @@
  "82b5a41286": "A chave de versões é publicada aqui em <0>genoryn.io/release-key.pub</0> e no código-fonte como <1>docs/release-key.pub</1>. Sua impressão digital SHA-256 é <2/>; o atualizador da carteira tem a mesma chave embutida.",
  "02558451a4": "Carteiras leves não precisam de nó algum. Um nó completo valida por conta própria cada bloco, cada prova STARK e cada regra, e pode servir carteiras leves.",
  "4dd2af499d": "Baixe Genoryn Krypton para Windows, Linux e Android. Pagamentos GNR privados no Android; a carteira para computador também inclui mineração e um nó completo opcional. Código aberto.",
- "d832a401a8": "A extensão em uma aba inteira: a página Câmbio com o preço do GNR e o livro de ofertas",
- "814f1fd42c": "O popup da extensão: saldo, Enviar, Receber e Troca"
+ "400f468251": "Extensão do navegador: visão geral da carteira (prévia da interface).",
+ "814f1fd42c": "O popup da extensão: saldo, Enviar, Receber e Troca",
+ "43bb4d2934": "Carteira Android: saldo e pagamentos privados.",
+ "888c21db30": "Carteira Android: enviar um pagamento privado.",
+ "33423c46e9": "Carteira Android: histórico de transações."
 }

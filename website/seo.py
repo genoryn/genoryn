@@ -170,7 +170,7 @@ APP = {"@type": "SoftwareApplication", "@id": SITE + "/#wallet", "name": "Genory
        "applicationCategory": "FinanceApplication", "applicationSubCategory": "Cryptocurrency wallet and miner",
        "operatingSystem": "Windows 10, Windows 11, Linux", "softwareVersion": VERSION,
        "downloadUrl": "https://github.com/genoryn/genoryn/releases/latest", "url": SITE + "/download",
-       "image": OG, "screenshot": SITE + "/assets/shots/wallet-1440.webp", "license": "https://opensource.org/licenses/MIT",
+       "image": OG, "screenshot": SITE + "/assets/shots/wallet-v1.0.72.png", "license": "https://opensource.org/licenses/MIT",
        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
        "featureList": ["Quantum-resistant zk-STARK shielded transfers", "Hybrid X25519 + ML-KEM-1024 encryption",
                        "GPU and CPU mining", "Verified light sync without a full node", "Optional full node"],
@@ -527,8 +527,8 @@ def head(page, lang="en", langs=("en",)):
 
 
 _HERE = pathlib.Path(__file__).resolve().parent
-_IMAGES = {"home": ["/assets/og.png", "/assets/shots/wallet-1440.webp", "/assets/shots/swap-1440.webp", "/assets/shots/mining-1440.webp"],
-           "download": ["/assets/shots/wallet-1440.webp"], "mining": ["/assets/shots/mining-1440.webp"]}
+_IMAGES = {"home": ["/assets/og.png", "/assets/shots/wallet-v1.0.72.png", "/assets/shots/swap-v1.0.72.png", "/assets/shots/mining-v1.0.72.png"],
+           "download": ["/assets/shots/wallet-v1.0.72.png"], "mining": ["/assets/shots/mining-v1.0.72.png"]}
 
 
 def lastmod(key, lang="en"):

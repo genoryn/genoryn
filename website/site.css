@@ -1751,3 +1751,11 @@ footer a { padding-block: 7px; }
 
 .platforms-upcoming { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 720px) { .platforms-upcoming { grid-template-columns: minmax(0, 1fr); } }
+
+/* Current release screenshots: original captures, with no simulated funds. */
+.release-shot { margin: 30px 0; }
+.release-preview-note { grid-column: 1 / -1; font-size: 13px; margin: 0; }
+.android-shots { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin: 0; align-items: start; }
+.android-shots img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 20px; }
+.android-shots figcaption { grid-column: 1 / -1; color: var(--text-tertiary); font-size: 13.5px; }
+@media (max-width: 520px) { .android-shots { grid-template-columns: minmax(0, 1fr); gap: 20px; } .android-shots img { max-width: 290px; justify-self: center; } }
