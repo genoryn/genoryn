@@ -72,7 +72,7 @@
  "2600ed00d9": "Onu kuantuma dayanıklı yapan nedir?",
  "586ade4197": "Fonlar eliptik eğrilerle değil, hash fonksiyonları üzerinde zk-STARK kanıtlarıyla korunur; bu yüzden Shor algoritması uygulanamaz. Ödeme verileri hibrit X25519 + ML-KEM-1024 ile şifrelenir ve sürümler ML-DSA ve SLH-DSA ile imzalanır.",
  "79d7644962": "Anonim mi?",
- "88450c59ab": "Transferler tutarları, gönderenleri, alıcıları ve notları herkesten, her zaman gizler. Madencilik ödemeleri, her zincirde olduğu gibi madenci başına herkese açıktır; bağlantısız kalmaları için ayrı bir cüzdana madencilik yapın.",
+ "d9b36776d4": "Korumalı transferlerde tutarlar, gönderenler, alıcılar ve açıklamalar blok zincirinde gizlenir. Yine de ücretler, işlem zamanları, madencilik ödemeleri ve ağ etkinliği hakkınızda bilgi verebilir.",
  "077bec52f1": "Monero ve Zcash'ten farkı nedir?",
  "9c1e3faf62": "Monero ve Zcash fonları eliptik eğri kriptografisiyle korur; GNR hash tabanlı zk-STARK'lar ve kuantum sonrası şifreleme kullanır. Zcash'in aksine her GNR transferi korumalıdır; Monero'nun aksine arz 21 milyonla sınırlıdır.",
  "899ba22c33": "GNR'yi nasıl edinebilirim?",

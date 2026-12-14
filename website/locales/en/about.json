@@ -71,7 +71,7 @@
  "2600ed00d9": "What makes it quantum-resistant?",
  "586ade4197": "Funds are protected by zk-STARK proofs over hash functions, not by elliptic curves, so Shor's algorithm does not apply. Payment data is encrypted with hybrid X25519 + ML-KEM-1024, and releases are signed with ML-DSA and SLH-DSA.",
  "79d7644962": "Is it anonymous?",
- "88450c59ab": "Transfers hide amounts, senders, recipients and memos for everyone, always. Mining payouts are public per miner, as on every chain; mine to a separate wallet to keep them unlinked.",
+ "d9b36776d4": "Shielded transfers hide amounts, senders, recipients and memos on the chain. Fees, timing, mining payouts and network activity can still reveal information about you.",
  "077bec52f1": "How is it different from Monero and Zcash?",
  "9c1e3faf62": "Monero and Zcash protect funds with elliptic-curve cryptography; GNR uses hash-based zk-STARKs and post-quantum encryption. Unlike Zcash, every GNR transfer is shielded; unlike Monero, supply is capped at 21 million.",
  "899ba22c33": "How can I get GNR?",

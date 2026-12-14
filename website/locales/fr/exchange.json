@@ -3,7 +3,7 @@
  "12b442c520": "Change du GNR : prix et offres en direct pour Genoryn Krypton",
  "e4fd30e976": "Change · en direct",
  "03bc930c8b": "Change du GNR",
- "56f417259b": "Ce sont les utilisateurs qui fixent eux-mêmes le prix du GNR : par les offres qu'ils publient dans le portefeuille et les échanges qu'ils mènent à bien. Chaque transaction est un échange atomique entre deux portefeuilles : il n'y a donc ni intermédiaire, ni conservation par un tiers, ni compte.",
+ "37504883e1": "Les utilisateurs fixent les prix par les offres qu’ils publient sur le tableau du projet. Les portefeuilles échangent les fonds au moyen d’échanges atomiques. Le tableau des offres ne détient pas vos fonds.",
  "4dfa2ff576": "Le GNR n'existe que sur sa propre chaîne. Un jeton appelé Genoryn ou GNR sur Solana ou toute autre chaîne n'est pas du GNR. <0>Reconnaître le vrai GNR</0>",
  "6c4a747923": "Achetez ou vendez n'importe quel montant de GNR, en un clic",
  "b1f1da8f12": "après le premier échange conclu",

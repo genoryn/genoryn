@@ -100,7 +100,7 @@
         <p><b>What makes it different</b>, in one paragraph each:</p>
         <ul>
           <li><b>Quantum-resistant end to end.</b> Coin ownership is proven with hash-based STARKs, encryption is hybrid X25519 + ML-KEM, releases are signed with ML-DSA and SLH-DSA. A quantum computer that breaks elliptic curves breaks nothing here.</li>
-          <li><b>Private by default.</b> Amounts, senders, recipients and memos are hidden for everyone, always. There is no "transparent" address type that would shrink the anonymity set.</li>
+          <li><b>Private by default.</b> Shielded transfers hide amounts, senders, recipients and memos on the chain. This does not guarantee anonymity.</li>
           <li><b>Fair mining.</b> Every block's reward is split among all miners by their share of the work, so a single GPU earns its exact share every block without joining a pool, and no operator stands between miners and their coins.</li>
           <li><b>Trustless trading.</b> The wallet swaps GNR and bitcoin with another wallet directly. Nobody can sell GNR they do not have: the seller's coins are locked on chain before the buyer pays.</li>
         </ul>
@@ -496,7 +496,7 @@ krypton-miner --node http://127.0.0.1:30334 --address-file my-address.txt --back
           <li><b>Offer codes (from 1.0.63)</b>: every offer has a code made of the first 12 hexadecimal digits of its id, written <code>GNR-7F3A-92D0-11BC</code>, and a link to share, <code>genoryn.io/exchange#offer=7f3a92d011bc</code>. Paste a code or a link into <b>Find an offer by its code</b> on the Exchange, in the wallet or on genoryn.io, and the offer opens, marked in the list; a code works in capitals or small letters, with or without dashes. <code>GET /v1/swap/offer/{code}</code> answers with the offers whose id begins with those digits (at most three) and whether one is in progress. A code only finds an offer: it moves nothing. What you take is always what the offer itself shows, its amounts, its price and its ✓, so check those before you take it.</li>
           <li><b>Limits</b>: up to 5,000 offers, offers of 10,000 sat to 1,000 BTC, up to 100 sealed messages per wallet kept for a day, per-client rate limits.</li>
         </ul>
-        <p>Offers are anonymous: each has its own one-time X25519 + ML-KEM-1024 key derived from the wallet's swap seed and used for nothing else, never your address.</p>
+        <p>Each offer uses a separate X25519 + ML-KEM-1024 key derived from the wallet's swap seed. The board can still observe offer details and network metadata.</p>
       </section>
 
       <section id="follow">

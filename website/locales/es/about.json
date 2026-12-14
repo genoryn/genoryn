@@ -72,7 +72,7 @@
  "2600ed00d9": "¿Qué la hace resistente a la computación cuántica?",
  "586ade4197": "Los fondos están protegidos por pruebas zk-STARK sobre funciones hash, no por curvas elípticas, así que el algoritmo de Shor no se aplica. Los datos de pago se cifran con el esquema híbrido X25519 + ML-KEM-1024, y las versiones se firman con ML-DSA y SLH-DSA.",
  "79d7644962": "¿Es anónima?",
- "88450c59ab": "Las transferencias ocultan los montos, los remitentes, los destinatarios y los memos para todos, siempre. Los pagos de minería son públicos por minero, como en cualquier cadena; mina hacia una billetera separada para que no queden vinculados.",
+ "d9b36776d4": "Las transferencias protegidas ocultan los montos, los remitentes, los destinatarios y los memos en la cadena de bloques. Las comisiones, el momento de las operaciones, los pagos de minería y la actividad de red aún pueden revelar información sobre ti.",
  "077bec52f1": "¿En qué se diferencia de Monero y Zcash?",
  "9c1e3faf62": "Monero y Zcash protegen los fondos con criptografía de curva elíptica; GNR usa zk-STARK basados en hashes y cifrado poscuántico. A diferencia de Zcash, cada transferencia de GNR está protegida; a diferencia de Monero, el suministro está limitado a 21 millones.",
  "899ba22c33": "¿Cómo puedo obtener GNR?",

@@ -959,6 +959,7 @@ main.wrap > .pg-sec:last-child { padding-bottom: 0; }
 .pg-head { padding: 84px 0 30px; max-width: 980px; }
 .pg-head .lead { max-width: 820px; margin-top: 18px; }
 .pg-head .row-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+body[data-page="legal"] .pg { overflow-wrap: anywhere; hyphens: auto; }
 .pg-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 34px; padding: 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg-inset); width: fit-content; max-width: 100%; }
 .pg-tabs a { display: inline-flex; align-items: center; min-height: 40px; padding: 8px 16px; border-radius: 999px; color: var(--text-secondary); text-decoration: none; font: 600 14px var(--font-sans); white-space: nowrap; }
 .pg-tabs a:hover { color: var(--text-primary); background: var(--bg-hover); }
