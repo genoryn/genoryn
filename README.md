@@ -14,113 +14,153 @@
   <img alt="License" src="https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0-ffffff?style=flat-square&labelColor=000000">
 </p>
 
+<h1 align="center">Genoryn Krypton (GNR)</h1>
+
 <p align="center">
-  <a href="https://github.com/genoryn/genoryn/releases/latest"><b>Download for Windows</b></a> ·
+  <b>Private payments on a public proof-of-work blockchain.</b><br>
+  Genoryn Krypton is an open-source cryptocurrency built around quantum-resistant proofs.<br>
+  Anyone can verify a payment while the sender, recipient, amount and memo stay private.
+</p>
+
+<p align="center">
+  <a href="https://genoryn.io/download"><b>Windows &amp; Linux</b></a> ·
+  <a href="https://genoryn.io/download#extension"><b>Browser extension</b></a> ·
   <a href="https://github.com/genoryn/genoryn/releases/latest/download/genoryn-krypton-android.apk"><b>Android APK</b></a> ·
-  <a href="https://github.com/genoryn/genoryn/releases/latest"><b>Linux (.deb / .tar.gz)</b></a> ·
-  <a href="https://genoryn.io">genoryn.io</a> ·
-  <a href="https://genoryn.io/talks"><b>Genoryn Talks</b> (forum and live chat)</a> ·
+  <a href="#verify-your-download">Verify a download</a>
+</p>
+
+<p align="center">
+  <a href="https://genoryn.io">Website</a> ·
   <a href="https://genoryn.io/explorer">Explorer</a> ·
+  <a href="https://genoryn.io/network-map">Network map</a> ·
+  <a href="https://genoryn.io/talks">Talks</a> ·
   <a href="https://genoryn.io/docs">Docs</a> ·
   <a href="https://genoryn.io/faq">FAQ</a> ·
   <a href="SECURITY.md">Security</a>
 </p>
 
-<h1 align="center">Genoryn Krypton (GNR)</h1>
-
-<h3 align="center">Money that outlives quantum computers.</h3>
-
-<p align="center">Private payments. Your keys. One shared monochrome interface.</p>
-
-<table align="center">
-  <tr><th>Desktop</th><th>Browser</th><th>Android</th></tr>
+<table>
   <tr>
-    <td align="center"><a href="https://genoryn.io/download"><b>Windows &amp; Linux</b></a><br><sub>Wallet · mining · node · atomic swaps</sub></td>
-    <td align="center"><a href="https://genoryn.io/download#extension"><b>Chrome, Brave &amp; Edge</b></a><br><sub>A popup or a complete wallet workspace</sub></td>
-    <td align="center"><a href="https://github.com/genoryn/genoryn/releases/latest/download/genoryn-krypton-android.apk"><b>Android APK</b></a><br><sub>Store · send · receive · history<br>Android 9+ · 64-bit · mainnet</sub></td>
+    <td width="50%" valign="top">
+      <a href="#the-desktop-wallet-tab-by-tab"><b>Desktop wallet · Windows &amp; Linux</b></a><br>
+      <a href="docs/images/wallet-v1.0.73.png"><img src="docs/images/wallet-v1.0.73.png" width="100%" alt="Genoryn desktop wallet with account selector, payment controls and network map"></a><br>
+      <sub>Manage multiple wallets, receive by QR code and review transactions. The desktop app also includes mining, Bitcoin swaps and full node controls.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://genoryn.io/download#extension"><b>Browser wallet · Chrome, Brave &amp; Edge</b></a><br>
+      <a href="docs/images/extension-v1.0.72.png"><img src="docs/images/extension-v1.0.72.png" width="100%" alt="Browser extension in a full tab with Send, Receive, Swap and transaction history"></a><br>
+      <sub>Open a full tab for history, contacts and swaps. The extension builds payment proofs locally and keeps your keys in the browser.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://genoryn.io"><b>Genoryn website</b></a><br>
+      <a href="docs/images/homepage-mainnet.png"><img src="docs/images/homepage-mainnet.png" width="100%" alt="Genoryn homepage with mainnet status and shortcuts to the wallet and network map"></a><br>
+      <sub>Find the right wallet, check the network map and learn how private payments work.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://genoryn.io/explorer"><b>Blockchain explorer</b></a><br>
+      <a href="docs/images/explorer-mainnet.png"><img src="docs/images/explorer-mainnet.png" width="100%" alt="Mainnet explorer at height 58,314 with the 24-hour hashrate chart and issued supply"></a><br>
+      <sub>Look up a block or transaction, track difficulty and check the issued supply.</sub>
+    </td>
   </tr>
 </table>
 
-<table align="center">
-  <tr><th>Unlock</th><th>Android · Dark</th><th>Android · Light</th></tr>
-  <tr>
-    <td align="center"><a href="docs/images/android-unlock-v1.0.73.png"><img src="docs/images/android-unlock-v1.0.73.png" width="224" alt="Android unlock screen before password entry"></a></td>
-    <td align="center"><a href="apps/krypton-android/play/graphics/en/phone-1-home.png"><img src="apps/krypton-android/play/graphics/en/phone-1-home.png" width="224" alt="Actual Android wallet in dark mode: empty mainnet balance, Send, Receive and history"></a></td>
-    <td align="center"><a href="apps/krypton-android/play/graphics/en/phone-3-home-light.png"><img src="apps/krypton-android/play/graphics/en/phone-3-home-light.png" width="224" alt="Actual Android wallet in light mode: empty mainnet balance, Send, Receive and history"></a></td>
-  </tr>
-</table>
+## Wallets on the go
 
-<p align="center"><sub>Android light wallet · Empty mainnet account · Optional biometric unlock and payment confirmation<br><a href="apps/krypton-android/README.md">Android guide</a> · <a href="https://genoryn.io/privacy#android">Android privacy</a></sub></p>
+The **Android wallet** runs on 64-bit devices with Android 9 or later. Switch between wallets, scan a QR code,
+send GNR and check [payment history](apps/krypton-android/play/graphics/en/phone-2-history.png).
+You can unlock with biometrics and confirm a payment with a fresh biometric check.
+The app verifies compact chain data locally without storing the full blockchain.
 
-<p align="center">
-  <b>Genoryn Krypton (GNR)</b> is a quantum-resistant, private-by-default proof-of-work cryptocurrency<br>
-  with <b>Bitcoin's monetary design</b>: 21,000,000 coins, halvings, mining, no premine.
-</p>
+**In the browser**, the toolbar popup gives you quick access to your balance and payment
+controls. Open the full wallet in a tab when you need more space. To install it, verify the ZIP
+from the signed release, extract it and load the folder in Chrome, Brave or Edge.
 
 <table>
   <tr>
-    <td width="33%" valign="top"><h4>Quantum-resistant</h4>Funds are guarded by hash-based <b>zk-STARK</b> proofs, not elliptic curves. Payment data is encrypted with hybrid <b>X25519 + ML-KEM-1024</b> (FIPS 203).</td>
-    <td width="33%" valign="top"><h4>Private by default</h4>Every transfer is <b>shielded</b>: amounts, senders, recipients and memos are hidden for everyone. There is no transparent mode.</td>
-    <td width="33%" valign="top"><h4>Bitcoin's money</h4>At most <b>21,000,000 GNR</b>, 5 GNR per block halving every 2,100,000 blocks, 60-second blocks, a fair launch bound to a Bitcoin block.</td>
-  </tr>
-  <tr>
-    <td valign="top"><h4>Fair mining, no pool</h4><b>KryptoHash</b> runs on GPUs and CPUs. Every block's reward is shared by all miners in proportion to their work.</td>
-    <td valign="top"><h4>Swap with bitcoin</h4><b>Atomic BTC ⇄ GNR swaps</b> in the wallet move value into a quantum-resistant system: no exchange, no custody, no account.</td>
-    <td valign="top"><h4>Verify, don't trust</h4>Light wallets check the chain themselves with proofs of work and Merkle Mountain Range proofs. A full node is optional.</td>
+    <td width="25%" align="center" valign="top"><sub><b>Browser popup</b></sub><br><a href="website/assets/shots/extension-popup-v1.0.72.png"><img src="website/assets/shots/extension-popup-v1.0.72.png" width="100%" alt="Browser wallet popup with shortcuts to send, receive and swap"></a></td>
+    <td width="25%" align="center" valign="top"><sub><b>Android · Unlock</b></sub><br><a href="docs/images/android-unlock-v1.0.73.png"><img src="docs/images/android-unlock-v1.0.73.png" width="100%" alt="Android unlock screen before password entry"></a></td>
+    <td width="25%" align="center" valign="top"><sub><b>Android · Dark</b></sub><br><a href="apps/krypton-android/play/graphics/en/phone-1-home.png"><img src="apps/krypton-android/play/graphics/en/phone-1-home.png" width="100%" alt="Android wallet home and recent payments in dark mode"></a></td>
+    <td width="25%" align="center" valign="top"><sub><b>Android · Light</b></sub><br><a href="apps/krypton-android/play/graphics/en/phone-3-home-light.png"><img src="apps/krypton-android/play/graphics/en/phone-3-home-light.png" width="100%" alt="Android wallet home in light mode"></a></td>
   </tr>
 </table>
 
-<p align="center">
-  <sub>1 GNR = 100,000,000 <b>krypton</b>, its smallest unit · Open source (MIT or Apache-2.0) · <a href="https://genoryn.io/about">What is Genoryn Krypton?</a> · <a href="https://genoryn.io/quantum">Quantum-resistant cryptocurrency, explained</a></sub>
-</p>
+[Android guide](apps/krypton-android/README.md) · [Android privacy](https://genoryn.io/privacy#android) · [Install the extension](https://genoryn.io/download#extension)
 
-<details>
-<summary><b>Explore the current desktop, website and browser extension</b></summary>
+**For developers**, the [command-line wallet](#command-line-wallet) can show a receiving address,
+list transfers and export a proof of payment. Applications can query public blocks
+and transactions through the [node API](#api-sdks-and-integration).
+
+## From a payment to a block
+
+1. **The wallet builds a proof.** A hash-based zk-STARK lets nodes verify a spend while keeping the payment details encrypted. The wallet protects the recipient’s data with a hybrid of X25519 and ML-KEM-1024.
+2. **The network verifies it.** Nodes check the proof and reject attempts to spend the same coins twice. KryptoHash miners assemble valid transactions into blocks with a target interval of 60 seconds.
+3. **The recipient checks the payment.** Their wallet scans for incoming funds and shows confirmations. The public explorer shows the transaction ID, fee and block. The sender can [share a payment proof](#payment-proofs) for a single transfer.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/wallet-v1.0.73.png" alt="Desktop wallet with the amount and GNR on one line in a zero-balance preview"></td>
-    <td width="50%"><img src="docs/images/swap-v1.0.73.png" alt="Current desktop Swap screen: UI preview with zero GNR and Bitcoin balances"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>Wallet overview · empty balance</sub></td>
-    <td align="center"><sub>Atomic BTC ⇄ GNR swap controls · zero-balance preview</sub></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/images/mining-v1.0.73.png" alt="Current desktop Mining screen: preview with the miner stopped and no rewards"></td>
-    <td width="50%"><img src="docs/images/market-v1.0.73.png" alt="Current desktop Exchange screen: UI preview with an empty order book and no quoted price"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>Mining screen · miner stopped</sub></td>
-    <td align="center"><sub>Exchange screen · empty order book preview</sub></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/images/privacy-v1.0.73.png" alt="Current desktop Privacy Center controls in an isolated UI preview"></td>
-    <td width="50%"><img src="docs/images/news-v1.0.73.png" alt="Current desktop News screen with its built-in release history"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>Privacy Center: Tor in one click</sub></td>
-    <td align="center"><sub>News: the release notes, inside the wallet</sub></td>
-  </tr>
-  <tr>
-    <td width="50%"><a href="https://genoryn.io/download"><img src="docs/images/site-v1.0.73.png" alt="Current Genoryn download page with Windows, Linux, Android and browser extension downloads"></a></td>
-    <td width="50%"><a href="https://genoryn.io/talks"><img src="docs/images/talks-v1.0.72.png" alt="Current Genoryn Talks layout in a local preview with an empty forum"></a></td>
-  </tr>
-  <tr>
-    <td align="center"><sub><a href="https://genoryn.io/download">genoryn.io</a>: the refreshed download page</sub></td>
-    <td align="center"><sub><a href="https://genoryn.io/talks">Genoryn Talks</a> · local forum layout preview</sub></td>
-  </tr>
-  <tr>
-    <td colspan="2"><a href="https://genoryn.io/download#extension"><img src="docs/images/extension-v1.0.72.png" alt="Current browser extension wallet workspace: isolated UI preview with zero balance and no transactions"></a></td>
-  </tr>
-  <tr>
-    <td colspan="2" align="center"><sub><a href="https://genoryn.io/download#extension">Browser extension</a> for Chrome, Brave and Edge · wallet workspace preview</sub></td>
+    <td width="50%" valign="top">
+      <a href="https://genoryn.io/explorer#/block/58314"><b>Inside a mainnet block</b></a><br>
+      <a href="docs/images/mainnet-block-58314.png"><img src="docs/images/mainnet-block-58314.png" width="100%" alt="Explorer view of a mainnet block and its proof-of-work data"></a><br>
+      <sub>Follow the previous block hash to see how each block links to its predecessor.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="#mining"><b>Mining · CPU and GPU</b></a><br>
+      <a href="docs/images/mining-v1.0.73.png"><img src="docs/images/mining-v1.0.73.png" width="100%" alt="Desktop mining controls and hardware selection with the miner stopped"></a><br>
+      <sub>Choose a device and monitor its work. The protocol distributes rewards in proportion to accepted mining shares.</sub>
+    </td>
   </tr>
 </table>
 
-<p align="center"><sub>Version 1.0.73 previews, captured on 14 December 2026. Desktop, extension and Talks images are isolated UI previews with empty fixture data, not live network statistics, real funds or public conversations. Android images above show an actual empty mainnet wallet. <a href="docs/images/screenshots-v1.0.73.json">Screenshot provenance</a>.</sub></p>
+Genoryn launched without a premine. The initial block reward is **5 GNR** and halves
+every **2,100,000 blocks**. The supply limit is **21,000,000 GNR**. One GNR contains
+100,000,000 **krypton**, the smallest unit.
 
-</details>
+[Latest blocks snapshot](docs/images/mainnet-latest-blocks.png) · [Explore block 58,314](https://genoryn.io/explorer#/block/58314) · [Light wallet verification](#light-clients-no-full-node-required) · [Run a full node](#running-a-node) · [API and SDKs](#api-sdks-and-integration)
+
+## Desktop tools and community
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="#atomic-swaps-with-bitcoin"><b>Swap bitcoin and GNR</b></a><br>
+      <a href="docs/images/swap-v1.0.73.png"><img src="docs/images/swap-v1.0.73.png" width="100%" alt="Desktop Quick Swap with an empty wallet and no active offers"></a><br>
+      <sub>Review terms, track confirmations on both chains and follow a swap through completion or refund.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="#the-offer-board"><b>Exchange and offers</b></a><br>
+      <a href="docs/images/market-v1.0.73.png"><img src="docs/images/market-v1.0.73.png" width="100%" alt="Desktop exchange with an empty order book"></a><br>
+      <sub>Compare buy and sell offers. The price history uses completed swaps, so an unfilled offer does not move the chart.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="#privacy-model"><b>Privacy Center</b></a><br>
+      <a href="docs/images/privacy-v1.0.73.png"><img src="docs/images/privacy-v1.0.73.png" width="100%" alt="Privacy Center showing the desktop wallet’s network privacy settings"></a><br>
+      <sub>Review connection settings and configure Tor. Network privacy is separate from the protection built into each payment.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="#updates"><b>Wallet news</b></a><br>
+      <a href="docs/images/news-v1.0.73.png"><img src="docs/images/news-v1.0.73.png" width="100%" alt="Release history in the desktop wallet"></a><br>
+      <sub>Read what changed in a release and check for a signed update from inside the wallet.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="https://genoryn.io/download"><b>Downloads and verification</b></a><br>
+      <a href="docs/images/site-v1.0.73.png"><img src="docs/images/site-v1.0.73.png" width="100%" alt="Genoryn download page showing desktop installers and source options"></a><br>
+      <sub>Choose an installer, portable package, APK or extension. Check its checksum against the signed release manifest.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="https://genoryn.io/talks"><b>Genoryn Talks</b></a><br>
+      <a href="docs/images/talks-v1.0.72.png"><img src="docs/images/talks-v1.0.72.png" width="100%" alt="Genoryn Talks forum categories for developers, miners and wallet users"></a><br>
+      <sub>Ask for help in live chat or start a forum discussion about running a node, mining or building an integration.</sub>
+    </td>
+  </tr>
+</table>
+
+<sub>The homepage and explorer show mainnet data captured on 14 December 2026. Open the <a href="https://genoryn.io/explorer">live explorer</a> for current values. Wallet and forum previews use empty accounts or isolated test data. <a href="docs/images/profile-screenshots.json">Image sources</a> · <a href="docs/images/screenshots-v1.0.73.json">Release previews</a></sub>
 
 ## Start mining in three steps
 
@@ -217,6 +257,7 @@ The same material, with more detail, is on [genoryn.io/docs](https://genoryn.io/
 | **Ubuntu / Debian (x64)** | `genoryn-krypton_<version>_amd64.deb` | `sudo apt install ./genoryn-krypton_<version>_amd64.deb`; desktop entry and systemd units included |
 | Linux, any distribution | `genoryn-krypton-<version>-linux-x64.tar.gz` | Unpack and run `krypton-wallet` |
 | **Android 9+ (64-bit)** | [Latest signed APK](https://github.com/genoryn/genoryn/releases/latest/download/genoryn-krypton-android.apk) | Mainnet wallet: store, send, receive and history |
+| **Chrome, Brave and Edge** | [Browser extension ZIP](https://genoryn.io/download#extension) | Install the verified release ZIP as an unpacked extension. Use the popup or open the full wallet in a tab. |
 | From source | this repository | Rust 1.89+: `cargo build --release`; binaries in `target/release` |
 
 All downloads: [releases/latest](https://github.com/genoryn/genoryn/releases/latest). Every
