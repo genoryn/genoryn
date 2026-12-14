@@ -67,7 +67,7 @@
  "e590b6257a": "Bir takası onu başlatan cüzdan yürütür ve takasın kaydı zincirde değil, o cüzdanın kendi dosyasındadır. Diğer bilgisayar bakiyenizi ve takasta kilitli olan GNR&#x27;yi, geri döneceği blokla birlikte gösterir, ancak takasın ilerlemesini göstermez. Bir cüzdanın tekliflerini ve takaslarını tek bir bilgisayarda yürütün.",
  "5ca5641748": "İki taraf da coinlerini aynı hash kilidi altında, bir zaman kilidiyle kilitler. Satıcının GNR&#x27;si alıcı ödeme yapmadan önce zincir üzerinde kilitlenir, bitcoini almak GNR&#x27;yi serbest bırakan sırrı açığa çıkarır ve taraflardan biri durursa zaman kilitlerinin ardından iki tarafa da iade yapılır.",
  "8615558686": "Cüzdan hangi sistemlerde çalışır?",
- "f153516c32": "Windows 10 ve 11 (x64) ve Linux (Ubuntu 24.04, Debian 13 veya daha yenisi). Android, iOS ve macOS için cüzdanlar geliştirme aşamasında. <0>İndir</0>.",
+ "09472b23d4": "Windows 10 ve 11 (x64), Linux (Ubuntu 24.04, Debian 13 veya üstü) ve Android 9+ (64 bit). Android cüzdanı GNR saklama, bakiye görüntüleme, gönderme, alma ve işlem geçmişi sunar. iOS ve macOS cüzdanları geliştirme aşamasındadır. <0>İndir</0>.",
  "9af094fc2e": "Hayır. Hafif cüzdan zinciri iş ispatları ve Merkle Mountain Range ispatlarıyla kendisi doğrular ve okuduğu her bloğu denetler. Tam düğüm isteğe bağlıdır.",
  "f4e4cddbbc": "Cüzdanımı nasıl yedeklerim?",
  "41ad0a0933": "Cüzdanı oluştururken 24 kelimelik kurtarma ifadesini numaralarıyla birlikte yazın. İfade, cüzdanı herhangi bir bilgisayarda geri yükler. İfade ya da cüzdan dosyası ve parolası olmadan hiç kimse coinleri kurtaramaz.",

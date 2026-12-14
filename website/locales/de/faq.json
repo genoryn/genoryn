@@ -67,7 +67,7 @@
  "e590b6257a": "Ein Swap wird von der Wallet ausgeführt, die ihn gestartet hat, und sein Eintrag liegt in der eigenen Datei dieser Wallet, nicht auf der Chain. Der andere Computer zeigt dein Guthaben und die im Swap gesperrten GNR mit dem Block, bei dem sie zurückkommen, aber nicht den Fortschritt des Swaps. Führe die Angebote und Swaps einer Wallet auf einem einzigen Computer aus.",
  "5ca5641748": "Beide Seiten sperren ihre Coins unter demselben Hash-Lock mit einem Time-Lock. Die GNR des Verkäufers werden on-chain gesperrt, bevor der Käufer zahlt; wer die Bitcoin einfordert, enthüllt dabei das Geheimnis, das die GNR freigibt, und wenn jemand abbricht, erhalten beide Seiten nach Ablauf der Time-Locks ihr Geld zurück.",
  "8615558686": "Auf welchen Systemen läuft die Wallet?",
- "f153516c32": "Windows 10 und 11 (x64) und Linux (Ubuntu 24.04, Debian 13 oder neuer). Wallets für Android, iOS und macOS sind in Entwicklung. <0>Download</0>.",
+ "09472b23d4": "Windows 10 und 11 (x64), Linux (Ubuntu 24.04, Debian 13 oder neuer) und Android 9+ (64-Bit). Die Android-Wallet speichert GNR und bietet Guthabenanzeige, Senden, Empfangen und Transaktionsverlauf. Wallets für iOS und macOS sind in Entwicklung. <0>Herunterladen</0>.",
  "9af094fc2e": "Nein. Die Light-Wallet prüft die Chain selbst mit Proofs of Work und Merkle-Mountain-Range-Beweisen und kontrolliert jeden Block, den sie liest. Ein Full Node ist optional.",
  "f4e4cddbbc": "Wie sichere ich meine Wallet?",
  "41ad0a0933": "Schreib beim Erstellen der Wallet die Wiederherstellungsphrase aus 24 Wörtern mit ihren Nummern auf. Die Phrase stellt die Wallet auf jedem Computer wieder her. Niemand kann Coins ohne die Phrase oder ohne die Wallet-Datei und ihr Passwort wiederherstellen.",

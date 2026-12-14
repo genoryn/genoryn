@@ -268,7 +268,7 @@ FAQ_GROUPS = [
         ("Can a swap cheat me?", "Both sides lock their coins under the same hash lock with a time lock. The seller's GNR is locked on chain before the buyer pays, taking the bitcoin reveals the secret that releases the GNR, and if anyone stops, both sides are refunded after the time locks."),
     ]),
     ("wallet", "Wallet", [
-        ("Which systems does the wallet run on?", "Windows 10 and 11 (x64) and Linux (Ubuntu 24.04, Debian 13 or newer). Wallets for Android, iOS and macOS are in development. <a href=\"/download\">Download</a>."),
+        ("Which systems does the wallet run on?", "Windows 10 and 11 (x64), Linux (Ubuntu 24.04, Debian 13 or newer), and Android 9+ (64-bit). The Android wallet stores GNR and provides balances, sending, receiving and transaction history. Wallets for iOS and macOS are in development. <a href=\"/download\">Download</a>."),
         ("Do I need to download the whole blockchain?", "No. The light wallet verifies the chain itself with proofs of work and Merkle Mountain Range proofs, and checks every block it reads. A full node is optional."),
         ("How do I back up my wallet?", "Write down the 24-word recovery phrase with its numbers when you create the wallet. The phrase restores the wallet on any computer. Nobody can recover coins without the phrase, or the wallet file and its password."),
         ("What does a transfer cost?", "A small fee paid to miners, about 0.00003 GNR when the network is not busy."),

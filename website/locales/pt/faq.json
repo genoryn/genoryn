@@ -67,7 +67,7 @@
  "e590b6257a": "Uma troca é executada pela carteira que a iniciou, e o registro dela fica no próprio arquivo dessa carteira, não na blockchain. O outro computador mostra seu saldo e os GNR bloqueados na troca, com o bloco em que voltam, mas não o andamento da troca. Execute as ofertas e trocas de uma carteira em um único computador.",
  "5ca5641748": "Os dois lados bloqueiam suas moedas sob o mesmo bloqueio por hash, com um bloqueio de tempo. Os GNR do vendedor são bloqueados na blockchain antes que o comprador pague, resgatar o bitcoin revela o segredo que libera os GNR, e se alguém parar, os dois lados são reembolsados depois dos bloqueios de tempo.",
  "8615558686": "Em quais sistemas a carteira roda?",
- "f153516c32": "Windows 10 e 11 (x64) e Linux (Ubuntu 24.04, Debian 13 ou mais recente). Carteiras para Android, iOS e macOS estão em desenvolvimento. <0>Download</0>.",
+ "09472b23d4": "Windows 10 e 11 (x64), Linux (Ubuntu 24.04, Debian 13 ou mais recentes) e Android 9+ (64 bits). A carteira Android permite guardar GNR, consultar saldos, enviar, receber e ver o histórico de transações. As carteiras para iOS e macOS estão em desenvolvimento. <0>Baixar</0>.",
  "9af094fc2e": "Não. A carteira leve verifica a própria blockchain com provas de trabalho e provas Merkle Mountain Range, e verifica cada bloco que lê. Um nó completo é opcional.",
  "f4e4cddbbc": "Como faço backup da minha carteira?",
  "41ad0a0933": "Anote a frase de recuperação de 24 palavras com os números delas quando criar a carteira. A frase restaura a carteira em qualquer computador. Ninguém pode recuperar moedas sem a frase, ou sem o arquivo da carteira e a senha dele.",
