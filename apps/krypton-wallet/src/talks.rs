@@ -946,6 +946,25 @@ pub async fn reaction(
         }
         return signed_out();
     }
+    let issue = match status {
+        StatusCode::TOO_MANY_REQUESTS => Some("slow"),
+        StatusCode::FORBIDDEN => Some("restricted"),
+        StatusCode::NOT_FOUND => Some("missing"),
+        StatusCode::BAD_REQUEST
+            if v["error"] == "New members can react two minutes after joining." =>
+        {
+            Some("new")
+        }
+        StatusCode::BAD_REQUEST => Some("rejected"),
+        _ => None,
+    };
+    if let Some(issue) = issue {
+        return (
+            status,
+            Json(json!({"error": "Reaction declined.", "reaction_issue": issue})),
+        )
+            .into_response();
+    }
     if status.is_success()
         && v["ok"] == true
         && v["id"] == b.id

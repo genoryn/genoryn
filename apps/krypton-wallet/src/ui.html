@@ -5652,7 +5652,12 @@ async function tkVote(id,vote){
   }catch(e){
     if(member!==TKR.member||!tkOn()) return;
     if(e.data&&e.data.signed_out){ TK.signed=false; TK.me=null; tkAcct(); tkRender(); }
-    toast(e.message,true); TKR.at=0;
+    const reason=e.data&&e.data.reaction_issue;
+    toast(reason==='new'?T("New members can react two minutes after joining."):
+      reason==='slow'?T("Wait a moment before reacting again."):
+      reason==='missing'?T("This message is no longer available."):
+      reason?T("You cannot react to this message right now."):e.message,true);
+    TKR.at=0;
   }finally{ TKR.pending.delete(id); tkUpdateThumbs(); }
 }
 /* Only the existing wallet trade-history adapter supplies system cards. Never
