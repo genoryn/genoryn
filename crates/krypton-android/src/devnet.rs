@@ -197,8 +197,20 @@ fn native_wallet_devnet_roundtrip() {
         .as_str()
         .unwrap()
         .to_string();
+    assert!(
+        api("GET", "/api/history?kind=out&_poll=1", Value::Null)["items"]
+            .as_array()
+            .unwrap()
+            .is_empty(),
+        "Bob must not inherit Alice's outgoing history after switching wallets"
+    );
     post("/api/wallets/use", json!({"id":id_a}));
     runtime::tick().unwrap();
+    assert_ne!(
+        spendable(&state()),
+        GNR,
+        "Alice's selected balance must remain distinct from Bob's received balance"
+    );
     let sent_history = api("GET", "/api/history?kind=out&_poll=1", Value::Null);
     assert!(
         sent_history["items"]

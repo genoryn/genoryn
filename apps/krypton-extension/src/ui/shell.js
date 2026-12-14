@@ -2,9 +2,9 @@
    dock in the popup), routing by #hash, and the notes every surface shares. */
 import { T, TE, loadLanguage } from "./i18n.js";
 import { esc, gnr } from "./format.js";
-import { $, actions, ask, icon, show, toast, modalOpen } from "./dom.js";
+import { $, actions, ask, icon, show, toast, modalOpen, cancelModal } from "./dom.js";
 import { api } from "./api.js";
-import { store, refresh, setPref } from "./state.js";
+import { store, refresh, setPref, useWallet } from "./state.js";
 
 const VIEWS = {};
 const GATE = {};
@@ -67,6 +67,8 @@ function headerHtml() {
 }
 
 let lastGate = "";
+let lastWallet = "";
+const walletKey = () => `${(store.S.active || {}).id || ""}:${!!store.S.unlocked}`;
 /* Draws the section `to` (or the gate the wallet's state calls for). `same`: redraw in place. */
 function gateNow() {
   const S = store.S;
@@ -74,6 +76,7 @@ function gateNow() {
 }
 
 export function go(to, same, arg) {
+  lastWallet = walletKey();
   to = String(to || "home").split("/")[0];
   const gate = gateNow();
   if (!VIEWS[to]) to = CUR && VIEWS[CUR] ? CUR : "home";
@@ -110,6 +113,14 @@ export function go(to, same, arg) {
    the section shown updates itself. */
 export function onStateChanged() {
   const S = store.S;
+  if (walletKey() !== lastWallet) {
+    cancelModal();
+    const previous = VIEWS[CUR];
+    if (previous && previous.leave) previous.leave();
+    Object.values(VIEWS).forEach((view) => { if (view.walletChanged) view.walletChanged(); });
+    go(CUR);
+    return;
+  }
   const gate = gateNow();
   if (gate !== lastGate) { if (!modalOpen() || !gate) go(CUR); return; }
   if (gate) return;
@@ -158,9 +169,7 @@ actions({
   async "pick-wallet"(el) {
     $("mCancel").click();
     if (el.classList.contains("on")) return;
-    try { await api("/api/wallets/use", { id: el.dataset.id }); } catch (e) { return toast(e.message, true); }
-    store.BD = null; store.BTC = null;
-    await refresh();
+    try { await useWallet(el.dataset.id); } catch (e) { return toast(e.message, true); }
     toast(T("Switched to “{name}”", { name: (store.S.active && store.S.active.name) || "" }));
     go(CUR);
   },

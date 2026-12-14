@@ -4,6 +4,7 @@
    Unlocked wallets live only in this worker's memory: when Chrome stops the worker, they
    lock. Nothing that opens a wallet is ever written down here. */
 import { createEngine, engineStats, MOCK, NETWORK } from "./engine.js";
+import { createRequestGuard } from "./request-guard.js";
 import { host, activity } from "./host.js";
 
 const ID = chrome.runtime.id;
@@ -98,6 +99,7 @@ const tickErrors = [];
 let seq = 0;
 const keep = (list, item, n) => { list.push(item); if (list.length > n) list.shift(); };
 
+const guardedRequest = createRequestGuard();
 async function api(msg) {
   const { method, path, body } = msg;
   if (method !== "GET" && method !== "POST") return { ok: false, error: "bad request" };
@@ -107,7 +109,7 @@ async function api(msg) {
   pending.set(id, { m: method, p, at: Date.now() });
   awake(true);
   try {
-    const out = await (await engine()).handle(method, path, body == null ? "" : JSON.stringify(body));
+    const out = await guardedRequest(await engine(), msg);
     return { ok: true, data: JSON.parse(out), ms: Math.round(performance.now() - t) };
   } catch (e) {
     return { ok: false, error: text(e), ms: Math.round(performance.now() - t) };

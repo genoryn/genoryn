@@ -117,7 +117,7 @@ export const vaults = {
   poll() { if (!busy) this.load(true); },
   async load(poll) {
     if (!store.S.unlocked) return;
-    try { VT = await api("/api/vaults", null, { poll }); } catch (e) { return put("vtList", `<p class="muted">${esc(e.message)}</p>`); }
+    try { VT = await api("/api/vaults", null, { poll }); } catch (e) { if (!e.walletChanged) put("vtList", `<p class="muted">${esc(e.message)}</p>`); return; }
     if (current() !== "vaults") return;
     const opened = (VT.vaults || []).filter((v) => !v.open && v.path === "refund").map((v) => v.id);
     if (seenOpen && opened.some((id) => !seenOpen.has(id))) sound("vault");

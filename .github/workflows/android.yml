@@ -11,6 +11,11 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check extension wallet isolation
+        run: node apps/krypton-extension/tests/multiwallet.test.mjs
       - name: Check application-only release boundaries
         run: |
           python3 -m unittest discover -s tools/release -p 'test_*.py'

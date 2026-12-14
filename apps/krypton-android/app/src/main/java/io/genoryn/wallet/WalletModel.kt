@@ -128,8 +128,9 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
 
     private suspend fun readState() {
         val generation = privacyEpoch
+        val requestedId = activeId
         val state = api("/api/state?_poll=1")
-        if (generation != privacyEpoch) return
+        if (generation != privacyEpoch || requestedId != activeId || state.optJSONObject("active")?.optString("id").orEmpty() != activeId) return
         val wasOpen = wallet.optBoolean("unlocked")
         wallet = state
         stateReady = state.optBoolean("unlocked") && !state.isNull("balance") && !state.isNull("address")
@@ -200,7 +201,16 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
         if (!exists) { masked = false; return }
         lock()
     }
-    private fun clearSensitive() { mnemonic = null; review = null; transaction = null; scanned = ""; error = ""; notice = ""; privacyEpoch++; }
+    private fun clearSensitive() {
+        mnemonic = null; review = null; transaction = null; scanned = ""; error = ""; notice = ""; privacyEpoch++
+        historySequence++; history = JSONObject(); historyKind = "all"; historyOffset = 0; historyQuery = ""
+    }
+    /** Never display a prior wallet's balance, history, review or recovery phrase after selection. */
+    private suspend fun selectWallet(id: String) {
+        clearSensitive(); stateReady = false
+        api("/api/wallets/use", json("id" to id))
+        readLocalState(); masked = !foreground; route = "home"
+    }
     fun dismissWords() { mnemonic = null; mnemonicNew = false }
     fun lock() {
         masked = true; clearSensitive()
@@ -248,9 +258,8 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
             throw e
         }
         val id = result.getString("id")
-        if (exists) api("/api/wallets/use", json("id" to id))
         check(prefs.edit().putBoolean("recovery_$id", words.isBlank()).remove("creation_pending").remove("creation_before").commit()) { "could not save recovery confirmation" }
-        readLocalState(); masked = false; route = "home"; refresh()
+        selectWallet(id); refresh()
         if (result.has("mnemonic")) { mnemonic = result.getString("mnemonic"); mnemonicNew = true }
         sync()
     }
@@ -258,8 +267,7 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
         val encrypted = importData ?: return
         work("Importing…") {
             val result = api("/api/wallets/import", json("name" to name, "password" to password, "backup_password" to backupPassword, "owner_password" to owner, "data" to encrypted))
-            if (exists) api("/api/wallets/use", json("id" to result.getString("id")))
-            importData = null; readLocalState(); masked = false; route = "home"; refresh(); sync()
+            importData = null; selectWallet(result.getString("id")); refresh(); sync()
         }
     }
     fun verifyWords() {
@@ -285,7 +293,7 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
         api("/api/auto-lock", json("minutes" to minutes, "password" to password)); readState()
     }
     fun switchWallet(id: String) = work("Opening the wallet…") {
-        api("/api/wallets/use", json("id" to id)); clearSensitive(); readLocalState(); route = "home"; refresh()
+        selectWallet(id); refresh(); sync()
     }
     fun rename(name: String) = work("Saving…") {
         api("/api/wallets/rename", json("id" to activeId, "name" to name)); readState()
@@ -304,8 +312,14 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
     }
     private suspend fun readHistory() {
         val sequence = ++historySequence
-        val result = api("/api/history?offset=$historyOffset&limit=20&kind=$historyKind&q=${encode(historyQuery)}&_poll=1")
-        if (sequence == historySequence && wallet.optBoolean("unlocked")) history = result
+        val generation = privacyEpoch
+        val requestedId = activeId
+        try {
+            val result = api("/api/history?offset=$historyOffset&limit=20&kind=$historyKind&q=${encode(historyQuery)}&_poll=1")
+            if (sequence == historySequence && generation == privacyEpoch && requestedId == activeId && unlocked) history = result
+        } catch (e: Exception) {
+            if (sequence == historySequence && generation == privacyEpoch && requestedId == activeId) throw e
+        }
     }
     fun loadHistory(kind: String = historyKind, offset: Int = historyOffset, query: String = historyQuery) {
         historyKind = kind; historyOffset = offset.coerceAtLeast(0); historyQuery = query

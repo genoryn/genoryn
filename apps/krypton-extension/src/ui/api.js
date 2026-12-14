@@ -7,6 +7,16 @@ import { T, TR } from "./i18n.js";
 export const pollPath = (path) => path + (path.includes("?") ? "&" : "?") + "_poll=1";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let walletReader = () => null, walletResync = () => {}, resyncingWallet = null;
+export function bindWalletReader(reader, resync = () => {}) { walletReader = reader; walletResync = resync; }
+const walletChanged = () => {
+  const error = new Error(T("The active wallet changed. Review this action again."));
+  error.walletChanged = true;
+  return error;
+};
+function resyncWallet() {
+  if (!resyncingWallet) resyncingWallet = Promise.resolve().then(walletResync).catch(() => {}).finally(() => { resyncingWallet = null; });
+}
 /* The worker was not there to take the message (stopped, or still starting): it never saw it. */
 const NOT_THERE = /Receiving end does not exist|Could not establish connection/i;
 /* The worker stopped after taking it (Chrome stopped it, or the extension was updated). */
@@ -32,9 +42,15 @@ async function send(msg) {
    (Chrome wakes it with the next message); an action (POST) only when the worker never got
    it, since one that started may have been done. Actions run as jobs (see background.js). */
 export async function api(path, body, opts) {
+  const context = walletReader();
   if (opts && opts.poll) path = pollPath(path);
   const post = !!body;
+  const scopedRead = !post && !/^\/api\/(state|wallets)(\?|$)/.test(path);
   const msg = { type: "api", method: post ? "POST" : "GET", path, body: body || null, job: post };
+  if (post || scopedRead) {
+    const walletId = opts && opts.walletId != null ? opts.walletId : context && context.id;
+    if (walletId) msg.walletId = walletId;
+  }
   let r;
   for (let i = 0; ; i++) {
     r = await send(msg);
@@ -47,10 +63,14 @@ export async function api(path, body, opts) {
   if (r == null || r.transport) throw engineGone(r && r.transport === "cut");
   if (post && r.ok && r.job) r = await jobDone(r.job);
   if (!r.ok) {
+    if (r.error === "The active wallet changed. Review this action again.") { resyncWallet(); throw walletChanged(); }
     const e = new Error(TR(r.error) || r.error || "error");
     e.raw = r.error || "";
     throw e;
   }
+  const scoped = scopedRead
+    || post && /^\/api\/(reveal|wallets\/(reveal|export))(\?|$)/.test(path);
+  if (scoped && context && context.generation !== (walletReader() || {}).generation) throw walletChanged();
   return r.data;
 }
 

@@ -4,7 +4,7 @@ import { T, TE, TH, TR } from "../i18n.js";
 import { esc } from "../format.js";
 import { $, actions, ask, takePass, toast, icon } from "../dom.js";
 import { api } from "../api.js";
-import { store, refresh } from "../state.js";
+import { store, refresh, useWallet } from "../state.js";
 import { surface, openInTab, desktopNote, go } from "../shell.js";
 
 const G = { mode: "create", words: null, wordsFor: "", check: null, adding: false };
@@ -122,12 +122,13 @@ async function ownerPass() {
   return takePass();
 }
 async function afterAdd(r, name) {
-  if (store.S.wallet_count > 0) await api("/api/wallets/use", { id: r.id }).catch(() => {});
+  const switchNeeded = store.S.wallet_count > 0;
   G.adding = false;
   if (r.mnemonic) { G.words = r.mnemonic; G.wordsFor = name; G.check = null; }
   else toast(T("Wallet “{name}” added", { name }));
-  await refresh();
-  go("home");
+  // Keep a new wallet's recovery phrase visible even if switching to it fails.
+  try { if (switchNeeded) await useWallet(r.id); }
+  finally { await refresh(); go("home"); }
 }
 const busy = (b, on) => { if (b) { b.disabled = on; b.classList.toggle("busy", on); } };
 
@@ -199,7 +200,7 @@ actions({
     toast(T("Your recovery phrase is written down correctly."));
     await wordsCheckOrDone();
   },
-  "unlock-pick"(el) { api("/api/wallets/use", { id: el.value }).then(refresh).then(() => go("home", true)).catch((e) => toast(e.message, true)); },
+  "unlock-pick"(el) { useWallet(el.value).then(() => go("home", true)).catch((e) => toast(e.message, true)); },
   async unlock() {
     const i = $("unlockPass"), b = $("unlockBtn");
     if (!i.value) return toast(T("Enter the password of this wallet"), true);

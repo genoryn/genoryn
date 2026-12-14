@@ -3,7 +3,7 @@ import { T, TE, TH, LANGS, LANG_NAMES, getLang } from "../i18n.js";
 import { esc, gnr, midAddr, maskUrl, URL_MASK } from "../format.js";
 import { $, actions, ask, takePass, toast, icon, coin, put, download, show } from "../dom.js";
 import { api } from "../api.js";
-import { store, refresh, loadWallets, setPref } from "../state.js";
+import { store, refresh, loadWallets, setPref, useWallet } from "../state.js";
 import { go, current, desktopNote, privacyNote, applyLanguage, surface, openInTab } from "../shell.js";
 import { SOUNDS, sound, setSoundPrefs, soundPrefs } from "../sounds.js";
 import { startAdding, lockLabel, lockNow, LOCK_MINUTES, gateRoute } from "./gate.js";
@@ -193,10 +193,9 @@ actions({
   },
   async "w-lock"(el) { try { await api("/api/wallets/lock", { id: el.dataset.id }); } catch (e) { toast(e.message, true); } await loadWallets(); await refresh(); if (store.S.unlocked) put("wList", walletRows()); else go("home"); },
   async "w-use"(el) {
-    try { await api("/api/wallets/use", { id: el.dataset.id }); } catch (e) { return toast(e.message, true); }
-    store.BD = null; store.BTC = null;
-    await loadWallets(); await refresh();
-    const w = store.W.wallets.find((x) => x.id === el.dataset.id);
+    try { await useWallet(el.dataset.id); } catch (e) { return toast(e.message, true); }
+    await loadWallets();
+    const w = store.W && store.W.wallets.find((x) => x.id === el.dataset.id);
     toast(T("Switched to “{name}”", { name: w ? w.name : "" }));
     if (store.S.unlocked) put("wList", walletRows()); else go("home");
   },

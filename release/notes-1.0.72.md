@@ -1,6 +1,7 @@
 Genoryn Krypton 1.0.72 adds the Android wallet and refreshes the website, desktop wallet and browser extension while preserving the existing colors.
 
 - Android: send and receive GNR, balance and transaction history, wallet creation/restoration, encrypted backups, biometric unlock and the existing ten languages. Android 9 or newer; arm64-v8a and x86_64.
+- Multiple wallets: create, restore or import independent wallets and switch between them on Android and in the browser extension. Switching clears prior wallet views and invalidates stale responses; browser payment confirmations are bound to their original wallet.
 - Direct Android APK: authenticated update checks and downloads, with Android confirmation before installation. The versioned APK and stable download alias contain identical bytes.
 - Separate Google Play build: updates are managed by Google Play, with no APK downloader, installer permission or APK FileProvider. The AAB is provided for store submission; this release does not claim Google Play publication or approval.
 - Refined website, desktop wallet and browser extension layouts and loading states. Talks gains an emoji picker.

@@ -5,6 +5,20 @@ The mobile interface covers GNR balances, send/receive, transaction history, wal
 creation and restoration, encrypted backup files, security and settings. It does not
 expose mining, swaps, vaults or full-node controls.
 
+## Multiple wallets
+
+Open **Settings → Wallets → Add a wallet** to create another wallet, restore its
+24-word phrase, or import an encrypted backup file. Choose a name and a separate
+password for the added wallet, and confirm with the currently open wallet's password.
+The app selects the added wallet after success; newly generated recovery words must
+be confirmed before sending.
+
+Select a wallet under **Settings → Wallets** to switch. The unlock screen also lists
+wallets when more than one exists, so a locked wallet can be selected and opened with
+its own password or enrolled biometric credential. Selection clears the prior wallet's
+cached history, filters and sensitive forms; late responses from another wallet are
+discarded. Balances and history come from the selected wallet's native engine state.
+
 ## Build and test
 
 Requirements: JDK 17 or 21, Android SDK 36, NDK 27, Rust Android targets, and
@@ -19,15 +33,17 @@ Release builds use **mainnet**. Network selection is compiled into the app and c
 be changed by an Intent or a saved preference. Release signing and publishing are
 separate steps; installing a debug build does not replace the signed release.
 
-Run the JVM amount/QR tests with `:app:testDebugUnitTest`. On a disposable emulator,
-`:app:connectedDebugAndroidTest` exercises the real JNI engine: create, wrong-password
-rejection, lock/unlock, encrypted backup export/import, and 24-word recovery. Its wallets
+Run the JVM amount/QR tests with `:app:testDirectDebugUnitTest`. On a disposable emulator,
+`tools/android/test.ps1 -Distribution Direct` (or `Play`) exercises the real JNI engine:
+create, independent wallet passwords and selection, lock/unlock, restart persistence,
+encrypted backup import beside an existing wallet, and 24-word recovery. Its wallets
 are generated in dedicated temporary directories and are deleted after the test. It
 does not print passwords or recovery phrases. Native devnet tests also exercise funded
 send/receive and compatibility with the desktop wallet.
 
-Screenshots are disabled by default. `-PqaScreenshots=true` enables capture only in a
-debug build for disposable QA wallets. Release builds always keep `FLAG_SECURE`.
+Screenshots are disabled by default. `-PqaScreenshots=true` enables capture in a
+debug build for disposable QA wallets. The isolated `.preview` package captures actual
+empty mainnet wallet screens for store review. Release builds always keep `FLAG_SECURE`.
 
 ## Security boundaries
 
@@ -43,11 +59,12 @@ debug build for disposable QA wallets. Release builds always keep `FLAG_SECURE`.
 - The interface masks sensitive content when backgrounded. A running mutation finishes
   before the engine is locked; payments are never silently retried. Passwords and recovery
   phrases are not placed in saved instance state, clipboard, analytics or logs.
-- Updates verify the project's release signature, APK hash, package name, version and
+- Direct APK updates verify the project's release signature, APK hash, package name, version and
   Android signing certificate. The Android package installer remains responsible for
   installation approval. Automatic checking and verified downloads can be disabled in
   Settings. Automatic attempts are limited to once per six hours, including after errors;
-  a failed update never prevents normal wallet use.
+  a failed update never prevents normal wallet use. Play builds leave updates to Google
+  Play and expose no APK installation permission or downloader.
 
 This client reuses the project's existing wallet encryption parameters, including a
 256 MiB password derivation. Device memory, battery and proof-generation performance

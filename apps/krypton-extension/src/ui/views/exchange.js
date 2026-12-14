@@ -300,7 +300,7 @@ export const swaps = {
   every: 8000,
   render() { return `<div id="swList"><p class="muted">${TE("Loading…")}</p></div>`; },
   async after(poll) {
-    try { SWS.d = await api("/api/swaps", null, { poll }); } catch (e) { return put("swList", `<p class="muted">${esc(e.message)}</p>`); }
+    try { SWS.d = await api("/api/swaps", null, { poll }); } catch (e) { if (!e.walletChanged) put("swList", `<p class="muted">${esc(e.message)}</p>`); return; }
     const list = SWS.d.swaps || [], live = list.filter((s) => !s.finished), past = list.filter((s) => s.finished);
     const done = list.filter((s) => s.stage === "done").map((s) => s.id);
     if (SWS.seen && done.some((id) => !SWS.seen.has(id))) sound("swap");

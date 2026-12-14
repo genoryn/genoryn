@@ -3,8 +3,8 @@ import { T, TE, TH, Tn, TR } from "../i18n.js";
 import { esc, gnr, gnrShort, gnrText, fmtN, fmtTime, midAddr, btcFmt, parseGnr, addrLike, shortReason } from "../format.js";
 import { $, actions, ask, takePass, toast, icon, coin, put, copyText, clipHolds, download, show } from "../dom.js";
 import { api } from "../api.js";
-import { store, refresh, valueOf } from "../state.js";
-import { go, desktopNote, link, surface, openInTab } from "../shell.js";
+import { store, refresh, valueOf, walletContext, sameWallet } from "../state.js";
+import { go, current, desktopNote, link, surface, openInTab } from "../shell.js";
 import { qrImg } from "../qr.js";
 import { sound } from "../sounds.js";
 
@@ -42,6 +42,11 @@ function rcRow(h, i) {
 }
 
 export const home = {
+  walletChanged() {
+    H.seq++; H.items = []; H.page = 0; H.q = ""; H.kind = "all"; clearTimeout(H.t); HIST = [];
+    CT.list = []; CT.loaded = false; CT.wid = null; CT.q = "";
+    TO_SEQ++; clearTimeout(TO_T); SEND_MAX = false; SP.on = false;
+  },
   icon: "wallet",
   title: () => T("Wallet"),
   sub: () => T("Your balance, sending and receiving, and the network at a glance."),
@@ -96,7 +101,8 @@ function engineLine(e) {
 }
 
 async function btcMini() {
-  try { store.BTC = await api("/api/btc"); } catch (e) { return; }
+  const context = walletContext();
+  try { const btc = await api("/api/btc"); if (!sameWallet(context)) return; store.BTC = btc; } catch (e) { return; }
   const b = store.BTC, n = $("btcMiniN"), u = $("btcMiniU");
   if (!n) return;
   n.textContent = btcFmt(b.total / 1e8) + " BTC";
@@ -250,6 +256,7 @@ function toInput(el) {
 }
 
 async function sendOnce() {
+  const owner = walletContext();
   const typed = $("to").value, amountText = $("amount").value.trim(), memo = $("memo").value;
   if (!typed.trim()) return toast(T("Enter the recipient's address"), true);
   const amt = parseGnr(amountText);
@@ -262,13 +269,15 @@ async function sendOnce() {
     if (!(custom > 0)) return toast(T("Enter a valid fee"), true);
   }
   if (ctStale()) await ctLoad();
+  if (!sameWallet(owner)) return;
   // A name is looked up only when the text cannot be an address: a contact named like
   // someone's address must never turn that address into another one.
   const flat = typed.replace(/\s+/g, "").toLowerCase();
   const byName = addrLike(flat) ? null : CT.list.find((x) => x.name.toLowerCase() === typed.trim().toLowerCase()) || null;
   const to = byName ? byName.address : typed.trim();
   let who;
-  try { who = await api("/api/resolve?to=" + encodeURIComponent(to)); } catch (e) { return ask({ title: T("Recipient not found"), icon: "about", body: `<p class="mtext">${esc(e.message)}</p>`, ok: T("OK"), hideCancel: true }); }
+  try { who = await api("/api/resolve?to=" + encodeURIComponent(to)); } catch (e) { if (!sameWallet(owner)) return; return ask({ title: T("Recipient not found"), icon: "about", body: `<p class="mtext">${esc(e.message)}</p>`, ok: T("OK"), hideCancel: true }); }
+  if (!sameWallet(owner)) return;
   const shortTyped = !byName && flat.includes("s1") && flat.length < 120;
   const differs = shortTyped && String(who.short || "").toLowerCase() !== flat;
   if (differs) return ask({ title: T("Not the address you typed"), icon: "about", ok: T("OK"), hideCancel: true,
@@ -281,6 +290,7 @@ async function sendOnce() {
   const speed = { economy: TE("Economy"), normal: TE("Normal"), fast: TE("Fast"), custom: TE("Custom") }[FEE.speed];
   let plan = {};
   try { plan = await api("/api/send-plan?amount=" + encodeURIComponent(amountText) + "&fee=" + feeG); } catch (e) {}
+  if (!sameWallet(owner)) return;
   const merges = Math.max(0, Number(plan.merges) || 0);
   const totalFee = Number(plan.total_fee) > 0 ? Number(plan.total_fee) : feeG * (merges + 1);
   const sp = store.S.balance && store.S.balance.spendable;
@@ -300,12 +310,12 @@ async function sendOnce() {
   });
   // The fee as the desktop writes it (GNR) and, for the engine's check, the most it may pay per transfer.
   const body = { to, amount: amountText, memo, fee: gnrText(feeG), max_fee: String(feeG), password: takePass() };
-  if (!ok) return;
+  if (!ok || !sameWallet(owner)) return;
   const b = $("sendBtn");
   if (b) { b.disabled = true; b.classList.add("busy"); }
   SP.on = true; spPoll();
   let sent = null;
-  try { sent = await api("/api/send", body); } catch (e) { toast(e.message, true); if (/fee went up/i.test(e.raw || e.message)) loadFees(); }
+  try { sent = await api("/api/send", body, { walletId: owner.id }); } catch (e) { toast(e.message, true); if (/fee went up/i.test(e.raw || e.message)) loadFees(); }
   SP.on = false; sendProgress(null, "");
   if (b) { b.disabled = false; b.classList.remove("busy"); }
   if (!sent) return;
@@ -315,6 +325,7 @@ async function sendOnce() {
   const unconfirmed = !!sent.unconfirmed;
   if (!unconfirmed) sound("sent");
   await refresh();
+  if (!sameWallet(owner)) return;
   const own = who.own;
   ask({
     title: unconfirmed ? T("Payment not confirmed yet") : T("Payment sent"), icon: "send", ok: T("Done"), hideCancel: true,
@@ -345,7 +356,8 @@ function recvPaint() {
   if (!full) checkPublished();
 }
 async function checkPublished() {
-  try { renderPub((await api("/api/published")).nodes); } catch (e) {}
+  const context = walletContext();
+  try { const result = await api("/api/published"); if (sameWallet(context)) renderPub(result.nodes); } catch (e) {}
 }
 function renderPub(nodes) {
   const st = $("pubStatus");
@@ -377,10 +389,10 @@ export const receive = {
 /* ---- History ---- */
 const H = { kind: "all", q: "", page: 0, per: 15, seq: 0, items: [] };
 async function loadHistory(poll) {
-  const my = ++H.seq;
+  const my = ++H.seq, context = walletContext();
   let r;
-  try { r = await api(`/api/history?offset=${H.page * H.per}&limit=${H.per}&kind=${H.kind}&q=${encodeURIComponent(H.q)}`, null, { poll }); } catch (e) { return put("hist", `<p class="muted">${esc(e.message)}</p>`); }
-  if (my !== H.seq) return;
+  try { r = await api(`/api/history?offset=${H.page * H.per}&limit=${H.per}&kind=${H.kind}&q=${encodeURIComponent(H.q)}`, null, { poll }); } catch (e) { if (!e.walletChanged && my === H.seq && sameWallet(context) && current() === "history") put("hist", `<p class="muted">${esc(e.message)}</p>`); return; }
+  if (my !== H.seq || !sameWallet(context) || current() !== "history") return;
   H.items = r.items || [];
   HIST = H.items;
   const s = r.sums || {};
@@ -410,6 +422,7 @@ export const history = {
   },
   every: 8000,
   after() { loadHistory(); },
+  leave() { H.seq++; clearTimeout(H.t); H.items = []; HIST = []; },
   poll() { if (store.S.recent && store.S.recent.some((h) => h.height == null)) loadHistory(true); },
 };
 
@@ -437,7 +450,8 @@ function proofReport(r) {
 const CT = { list: [], loaded: false, wid: null, q: "", max: 1000, sel: -1 };
 const ctStale = () => !CT.loaded || CT.wid !== (store.S.active || {}).id;
 async function ctLoad() {
-  try { const r = await api("/api/contacts"); CT.list = r.contacts || []; CT.max = r.max || 1000; CT.loaded = true; CT.wid = (store.S.active || {}).id; } catch (e) { CT.list = []; CT.loaded = false; }
+  const context = walletContext();
+  try { const r = await api("/api/contacts"); if (!sameWallet(context)) return; CT.list = r.contacts || []; CT.max = r.max || 1000; CT.loaded = true; CT.wid = context.id; } catch (e) { if (!sameWallet(context)) return; CT.list = []; CT.loaded = false; }
   ctRender();
 }
 function ctEnsure() { if (ctStale()) ctLoad(); }

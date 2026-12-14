@@ -76,6 +76,11 @@ export function ask({ title, body = "", ok = T("OK"), cancel = T("Cancel"), icon
 /* The password typed into the last dialog, read once and then cleared. */
 export function takePass() { const p = $("mPass"); const v = p ? p.value : ""; if (p) p.value = ""; return v; }
 export const modalOpen = () => !!modalDone;
+export function cancelModal() {
+  if (modalDone) modalDone(null);
+  const body = $("mBody");
+  if (body) body.innerHTML = "";
+}
 
 actions({
   "modal-ok"() { const i = $("mInput"); if (modalDone) modalDone(i ? i.value : true); },
