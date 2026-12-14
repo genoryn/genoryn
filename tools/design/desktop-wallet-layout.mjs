@@ -7,7 +7,7 @@ import {createRequire} from 'node:module';
 import {createEngine} from '../../apps/krypton-extension/src/engine-mock.js';
 const require=createRequire(import.meta.url);
 const {chromium}=require(process.env.PLAYWRIGHT_DIR||'playwright');
-const root=process.cwd(),out=path.join(root,'target/design-qa/desktop-1.0.73');
+const root=process.cwd(),out=path.join(root,'target/design-qa/desktop-1.0.77');
 await fs.mkdir(out,{recursive:true});
 const memory=new Map(),engine=await createEngine({get:async key=>memory.get(key),set:async(key,value)=>memory.set(key,value)});
 await engine.handle('POST','/api/wallets/add',JSON.stringify({name:'Synthetic desktop fixture',password:'Disposable visual fixture 8362!'}));
@@ -20,16 +20,15 @@ async function answer(method,url,body){
   try{
     const data=JSON.parse(await engine.handle(method,url,body?JSON.stringify(body):null));
     if(url.split('?')[0]==='/api/wallets')Object.assign(data.total,{total:amount,spendable:amount});
-    if(url.split('?')[0]==='/api/state')Object.assign(data,{genesis:'0'.repeat(64),version:'1.0.73',network:'mainnet',unlocked,balance:{...data.balance,total:amount,spendable:amount},wallet_count:4,settings:{...data.settings,language:'en'},miner:{running:false},tip:{...data.tip,peers:0,hashrate:0,supply:0},wallet_names:[{...data.active,unlocked,work:!unlocked},...Array.from({length:3},(_,index)=>({id:'synthetic-locked-'+index,name:'Pending fixture '+(index+1),unlocked:false,work:pending}))]});
+    if(url.split('?')[0]==='/api/state')Object.assign(data,{genesis:'0'.repeat(64),version:'1.0.77',network:'mainnet',unlocked,balance:{...data.balance,total:amount,spendable:amount},wallet_count:4,settings:{...data.settings,language:'en'},miner:{running:false},tip:{...data.tip,peers:0,hashrate:0,supply:0},wallet_names:[{...data.active,unlocked,work:!unlocked},...Array.from({length:3},(_,index)=>({id:'synthetic-locked-'+index,name:'Pending fixture '+(index+1),unlocked:false,work:pending}))]});
     return data;
   }catch{
     const name=url.split('?')[0];
     if(name==='/api/blocks')return [];
     if(name==='/api/chain')return new URL(url,'http://localhost').searchParams.get('what')==='peers'?[]:null;
-    if(name==='/api/privacy')return {mode:'off',status:'off',node:{port:30333,running:false,mode:'light'},tor:{phase:'off'},gate:{ok:true,counts:{}},proxy:{active:false,set:false},sources:[],btc:{local:true,host:'localhost'},board:{host:'localhost'},talks:{linked:false},updates:{auto:true}};
+    if(name==='/api/privacy')return {mode:'off',status:'off',node:{port:30333,running:false,mode:'light'},tor:{phase:'off'},gate:{ok:true,counts:{}},proxy:{active:false,set:false},sources:[],btc:{local:true,host:'localhost'},board:{host:'localhost'},updates:{auto:true}};
     if(name==='/api/stats')return {points:[],stats:[],range:'day'};
     if(name==='/api/node')return {running:false,enabled:false,peers:[],mode:'light'};
-    if(name.includes('chat'))return {messages:[],users:[],online:0};
     if(name==='/api/qr')return '';
     return {};
   }

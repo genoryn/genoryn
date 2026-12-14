@@ -18,7 +18,9 @@ function picker(source) {
   assert(end > start, "Emoji initializer is complete");
   return source.slice(start, end + 4);
 }
-assert.equal(picker(desktop), picker(talks), "Desktop and browser use identical picker behavior");
+assert(!desktop.includes("installEmojiPicker("), "The desktop wallet does not embed the chat composer");
+assert(!/data-tab=["']talks["']|\/api\/talks\//.test(desktop), "No desktop Talks tab or requests");
+assert(desktop.includes("openLink('community')"), "Community opens externally");
 
 const browser = await chromium.launch({ headless: true, channel: "chrome" });
 let passed = 0;
@@ -27,7 +29,7 @@ try {
   let requests = 0;
   await page.route("**/*", (route) => { requests++; return route.abort(); });
   await page.setContent('<form><div id="row"><textarea id="message" maxlength="4000"></textarea><button type="submit">Send</button></div></form><button id="outside">Outside</button>');
-  await page.addScriptTag({ content: picker(desktop) + `
+  await page.addScriptTag({ content: picker(talks) + `
     window.submits = 0; window.inputs = 0;
     document.querySelector("form").addEventListener("submit", (e) => { e.preventDefault(); window.submits++; });
     document.querySelector("textarea").addEventListener("input", () => window.inputs++);
@@ -107,7 +109,7 @@ try {
   assert.equal(requests, 0, "Emoji insertion makes no network request");
   assert.equal(await page.evaluate(() => window.submits), 0);
   passed++;
-  console.log(`PASS ${passed} emoji regression scenarios on identical desktop and browser implementations.`);
+  console.log(`PASS ${passed} emoji regression scenarios in the browser and desktop Community link checks.`);
 } finally {
   await browser.close();
 }

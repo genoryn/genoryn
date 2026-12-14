@@ -17,17 +17,16 @@ const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.jso
 async function answer(method,url,body){
  try {
   const data=JSON.parse(await engine.handle(method,url,body?JSON.stringify(body):null));
-  if(url.split('?')[0]==='/api/state')Object.assign(data,{genesis:'0'.repeat(64),version:'1.0.72',settings:{...data.settings,language:'en'},miner:{running:false},tip:{...data.tip,peers:0,hashrate:0,supply:0}});
+  if(url.split('?')[0]==='/api/state')Object.assign(data,{genesis:'0'.repeat(64),version:'1.0.77',settings:{...data.settings,language:'en'},miner:{running:false},tip:{...data.tip,peers:0,hashrate:0,supply:0}});
   return data;
  }catch(e){
   const name=url.split('?')[0];fixtureMisses.add(name);
   if(name==='/api/blocks')return [];
   if(name==='/api/chain')return new URL(url,'http://localhost').searchParams.get('what')==='peers'?[]:null;
-  if(name==='/api/privacy')return {mode:'off',status:'off',node:{port:30333,running:false,mode:'light'},tor:{phase:'off'},gate:{ok:true,counts:{}},proxy:{active:false,set:false},sources:[],btc:{local:true,host:'localhost'},board:{host:'localhost'},talks:{linked:false},updates:{auto:true}};
+  if(name==='/api/privacy')return {mode:'off',status:'off',node:{port:30333,running:false,mode:'light'},tor:{phase:'off'},gate:{ok:true,counts:{}},proxy:{active:false,set:false},sources:[],btc:{local:true,host:'localhost'},board:{host:'localhost'},updates:{auto:true}};
   if(name==='/api/dev')return {public:'http://127.0.0.1:32334',own_rpc:'http://127.0.0.1:32334',info:{}};
   if(name==='/api/stats')return {points:[],stats:[],range:'day'};
   if(name==='/api/node')return {running:false,enabled:false,peers:[],mode:'light'};
-  if(name.includes('chat'))return {messages:[],users:[],online:0};
   if(name==='/api/qr')return '';
   return {};
  }
@@ -38,7 +37,7 @@ const server=http.createServer(async(req,res)=>{
   if(url.pathname==='/fixture-api'){
    let text='';for await(const b of req)text+=b;
    const msg=JSON.parse(text);
-   const data=msg.type==='hello'?{mock:true,version:'1.0.72'}:{ok:true,data:await answer(msg.method,msg.path,msg.body)};
+   const data=msg.type==='hello'?{mock:true,version:'1.0.77'}:{ok:true,data:await answer(msg.method,msg.path,msg.body)};
    res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify(data));return;
   }
   if(url.pathname.startsWith('/api/')){
@@ -70,18 +69,18 @@ try {
     localStorage.setItem('gk-theme',theme);localStorage.setItem('gk-fx','low');localStorage.setItem('gk-auto-told','1');
     if(surface!=='desktop'){
      const prefs={'ui:prefs':{lang}};
-     window.chrome={runtime:{getURL:p=>base+'/extension/'+p,getManifest:()=>({version:'1.0.72'}),sendMessage:async msg=>(await fetch(base+'/fixture-api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(msg)})).json(),connect:()=>({onDisconnect:{addListener:()=>{}},postMessage:()=>{}})},storage:{local:{get:async key=>({[key]:prefs[key]}),set:async values=>Object.assign(prefs,values)}},tabs:{create:()=>{}}};
+     window.chrome={runtime:{getURL:p=>base+'/extension/'+p,getManifest:()=>({version:'1.0.77'}),sendMessage:async msg=>(await fetch(base+'/fixture-api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(msg)})).json(),connect:()=>({onDisconnect:{addListener:()=>{}},postMessage:()=>{}})},storage:{local:{get:async key=>({[key]:prefs[key]}),set:async values=>Object.assign(prefs,values)}},tabs:{create:()=>{}}};
     }
    },{theme,base,surface,lang});
    await page.goto(base+(surface==='desktop'?'/desktop.html':'/extension/'+(surface==='popup'?'popup.html':'app.html')),{waitUntil:'networkidle'});
    await page.waitForTimeout(700);
-   const views=lang!=='en'?['home','send','settings']:surface==='desktop'?['wallet','history','security','settings','about','swap','market','vaults','node','mining','talks','contacts','refunds','privacy','news','dev','network','netmap']:['home','send','receive','history','contacts','exchange','quick','vaults','wallets','security','settings','about'];
+   const views=lang!=='en'?['home','send','settings']:surface==='desktop'?['wallet','history','security','settings','about','swap','market','vaults','node','mining','contacts','refunds','privacy','news','dev','network','netmap']:['home','send','receive','history','contacts','wallets','security','settings','about'];
    for(const view of views){
     if(surface==='desktop')await page.evaluate(v=>window.goTab(v),view);
     else await page.evaluate(v=>{location.hash='#'+v},view);
     await page.waitForTimeout(250);
     const result=await page.evaluate(()=>({width:innerWidth,overflow:document.documentElement.scrollWidth-innerWidth,text:document.body.innerText.length,title:document.querySelector('#pgTitle')?.textContent||document.querySelector('main h2')?.textContent,primary:[...document.querySelectorAll('.btn-primary')].filter(e=>e.getBoundingClientRect().width>0).slice(0,5).map(e=>({background:getComputedStyle(e).backgroundColor,color:getComputedStyle(e).color}))}));
-    const label=surface+'-'+view+'-'+theme+(lang==='en'?'':'-'+lang);
+    const label=surface+'-'+(view==='news'?'updates':view)+'-'+theme+(lang==='en'?'':'-'+lang);
     await page.screenshot({path:path.join(out,label+'.png')});
     reports.push({label,...result});
     if(result.overflow>1)failures.push(label+' overflow '+result.overflow);
