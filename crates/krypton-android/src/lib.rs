@@ -3,6 +3,7 @@
 //! Calls block their caller: Kotlin must use background threads, including for close().
 mod host;
 mod runtime;
+mod telemetry;
 mod update;
 
 use anyhow::{Context, Result};
@@ -113,3 +114,6 @@ pub extern "system" fn Java_io_genoryn_wallet_NativeBridge_verifyUpdate(
 
 #[cfg(test)]
 mod devnet;
+
+#[cfg(test)]
+mod mainnet_probe;

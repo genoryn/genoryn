@@ -3,7 +3,8 @@ package io.genoryn.wallet
 import android.content.Intent
 import android.net.Uri
 
-import androidx.compose.foundation.Image
+import androidx.biometric.BiometricPrompt
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -14,7 +15,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
@@ -32,7 +35,9 @@ import java.security.SecureRandom
     var words by remember { mutableStateOf("") }
     var birthday by remember { mutableStateOf("0") }
     var backupPassword by remember { mutableStateOf("") }
-    Image(painterResource(R.drawable.brand_mark), null, Modifier.size(64.dp))
+    val context = LocalContext.current
+    val canEnroll = remember(context) { BiometricVault(context.applicationContext).available() }
+    var setupBiometrics by remember { mutableStateOf(false) }
     Headline(vm.t(if(vm.exists) "Add a wallet" else "Welcome"), vm.t("Private payments: amounts, sender and recipient stay hidden on chain."))
     FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
         listOf("create" to "Create new wallet", "restore" to "Restore", "import" to "Backup file").forEach { (key, title) ->
@@ -53,6 +58,11 @@ import java.security.SecureRandom
         WalletField(vm.t("Choose a password for this wallet (12+ characters)"),password,{password=it},secret=true,enabled=!vm.busy)
         WalletField(vm.t("Repeat the password"),repeat,{repeat=it},secret=true,enabled=!vm.busy)
         if(vm.exists) WalletField(vm.t("Confirm with this wallet's password"),owner,{owner=it},secret=true,enabled=!vm.busy)
+        if (canEnroll) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(vm.t("Use biometrics for this wallet"), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+            Switch(checked = setupBiometrics, enabled = !vm.busy, onCheckedChange = { setupBiometrics = it },
+                modifier = Modifier.semantics { contentDescription = vm.t("Use biometrics for this wallet") })
+        }
     }
     ActionButton(vm.t(when(mode){"restore"->"Restore";"import"->"Import wallet";else->"Create new wallet"}),Modifier.fillMaxWidth(),enabled=!vm.busy) {
         when {
@@ -65,8 +75,8 @@ import java.security.SecureRandom
             else -> {
                 val pass=password; val ownerPass=owner; val backupPass=backupPassword; val phrase=words
                 password="";repeat="";owner="";backupPassword="";words=""
-                if(mode=="import")vm.importWallet(name,pass,backupPass,ownerPass)
-                else vm.create(name,pass,if(mode=="restore")phrase else "",birthday.toLongOrNull()?:0,ownerPass)
+                if(mode=="import")vm.importWallet(name,pass,backupPass,ownerPass,setupBiometrics)
+                else vm.create(name,pass,if(mode=="restore")phrase else "",birthday.toLongOrNull()?:0,ownerPass,setupBiometrics)
             }
         }
     }
@@ -76,21 +86,75 @@ import java.security.SecureRandom
 }
 
 @Composable fun UnlockScreen(vm: WalletModel) {
-    var password by remember { mutableStateOf("") }
-    Image(painterResource(R.drawable.brand_mark),null,Modifier.size(64.dp))
-    Headline(vm.t("Unlock {name}","name" to vm.wallet.optJSONObject("active")?.optString("name").orEmpty()),vm.t("Genoryn Krypton Wallet"))
+    val activity = LocalContext.current as MainActivity
+    val id = vm.activeId
+    val epoch = vm.privacyEpoch
+    val vault = remember(activity) { BiometricVault(activity.applicationContext) }
+    var useBiometrics by remember(id, epoch) { mutableStateOf(vault.enabled(id) && vault.available()) }
+    var password by remember(id, epoch) { mutableStateOf("") }
+    var prompt by remember(id, epoch) { mutableStateOf<BiometricPrompt?>(null) }
+    var picking by remember(id, epoch) { mutableStateOf(false) }
+    val wallets = vm.wallet.objects("wallet_names")
+    val currentName = vm.wallet.optJSONObject("active")?.optString("name").orEmpty()
+    val idle = !vm.busy && prompt == null
+    val visible = remember(id, epoch) { mutableStateOf(true) }
+    DisposableEffect(id, epoch) {
+        onDispose { visible.value = false; prompt?.cancelAuthentication() }
+    }
+    Column(Modifier.fillMaxWidth().padding(top = 24.dp, bottom = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Box(Modifier.size(54.dp).clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
+            contentAlignment = Alignment.Center) { Symbol("lock", Modifier.size(26.dp)) }
+        Text(vm.t("Unlock"), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
+        Text(vm.t("Unlock your wallet to continue."), style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+    }
     Panel {
-        WalletField(vm.t("Wallet password"),password,{password=it},secret=true,enabled=!vm.busy)
-        ActionButton(vm.t("Unlock"),Modifier.fillMaxWidth(),enabled=password.isNotBlank()&&!vm.busy,icon="lock") { val pass=password;password="";vm.unlock(pass) }
-        BiometricUnlock(vm)
+        Box {
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                .clickable(enabled = wallets.size > 1 && idle, onClickLabel = vm.t("Switch wallet")) { picking = true }
+                .padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Symbol("wallet")
+                Text(currentName, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (wallets.size > 1) Symbol("next", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            DropdownMenu(expanded = picking, onDismissRequest = { picking = false }) {
+                wallets.forEach { row ->
+                    val next = row.optString("id")
+                    DropdownMenuItem(text = { Text(row.optString("name")) }, enabled = idle && next != id,
+                        onClick = { picking = false; password = ""; vm.switchWallet(next) })
+                }
+            }
+        }
+        if (useBiometrics) {
+            ActionButton(vm.t("Use biometrics"), Modifier.fillMaxWidth(), enabled = idle, icon = "shield") {
+                val valid = { visible.value && !vm.unlocked && vm.biometricContextMatches(id, epoch) }
+                prompt = vault.unlock(activity, id, vm.translations, validContext = valid,
+                    success = { secret -> prompt = null; vm.unlockBiometric(id, epoch, secret) },
+                    failure = { cancelled ->
+                        prompt = null
+                        if (valid() && !cancelled) {
+                            useBiometrics = false
+                            vm.error = "Biometric unlock is unavailable. Use your wallet password."
+                        }
+                    }, subtitle = currentName)
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        }
+        WalletField(vm.t("Wallet password"), password, { password = it }, secret = true, enabled = idle)
+        ActionButton(vm.t("Unlock"), Modifier.fillMaxWidth(), primary = !useBiometrics,
+            enabled = password.isNotBlank() && idle, icon = "lock") {
+            val pass = password
+            password = ""
+            vm.unlock(pass)
+        }
     }
-    val wallets=vm.wallet.objects("wallet_names")
-    if(wallets.size>1) Panel {
-        SectionTitle(vm.t("Switch wallet"))
-        wallets.forEach { row -> TextButton(onClick={vm.switchWallet(row.optString("id"))},enabled=!vm.busy&&row.optString("id")!=vm.activeId) {Text(row.optString("name"))} }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
+        LanguageChooser(vm)
+        PublicPrivacyLink(vm)
     }
-    LanguageChooser(vm)
-    PublicPrivacyLink(vm)
 }
 
 @Composable private fun PublicPrivacyLink(vm: WalletModel) {
@@ -153,43 +217,58 @@ import java.security.SecureRandom
     ActionButton(vm.t("Lock"),Modifier.fillMaxWidth(),primary=false,icon="lock",enabled=!vm.busy,onClick=vm::lock)
 }
 
-@Composable private fun BiometricUnlock(vm: WalletModel) {
-    val activity = LocalContext.current as? MainActivity ?: return
-    val vault = remember { BiometricVault(activity.applicationContext) }
-    if (vault.enabled(vm.activeId) && vault.available()) ActionButton(vm.t("Use biometrics"), Modifier.fillMaxWidth(), primary = false, enabled = !vm.busy, icon = "shield") {
-        val id = vm.activeId; val epoch = vm.privacyEpoch
-        vault.unlock(activity, id, vm.translations, { secret -> vm.unlockBiometric(id, epoch, secret) }) {
-            if(vm.biometricContextMatches(id, epoch)) vm.error = "Biometric unlock is unavailable. Use your wallet password."
-        }
+@Composable private fun BiometricSettings(vm: WalletModel) {
+    val context = LocalContext.current
+    val vault = remember(context) { BiometricVault(context.applicationContext) }
+    var enabled by remember(vm.activeId) { mutableStateOf(vault.enabled(vm.activeId)) }
+    val available = remember(context) { vault.available() }
+    SectionTitle(vm.t("Biometric unlock"))
+    Text(vm.t("Unlock and confirm reviewed payments with your fingerprint or face. You can always use your wallet password."),
+        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    ActionButton(vm.t(if (enabled) "Disable biometric unlock" else "Set up biometrics"),
+        primary = false, enabled = !vm.busy && (enabled || available)) {
+        if (enabled) {
+            vault.remove(vm.activeId)
+            enabled = vault.enabled(vm.activeId)
+        } else vm.navigate("biometric")
     }
+    if (!available) Text(vm.t("Biometric unlock is unavailable. Use your wallet password."),
+        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
-@Composable private fun BiometricSettings(vm: WalletModel) {
-    val activity = LocalContext.current as? MainActivity ?: return
-    val vault = remember { BiometricVault(activity.applicationContext) }
-    var enabled by remember(vm.activeId) { mutableStateOf(vault.enabled(vm.activeId)) }
-    var dialog by remember { mutableStateOf(false) }
-    var password by remember { mutableStateOf("") }
-    SectionTitle(vm.t("Biometric unlock"))
-    Text(vm.t("Biometric unlock is optional. Your password and recovery phrase still work."), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    ActionButton(vm.t(if(enabled) "Disable biometric unlock" else "Enable biometric unlock"), primary = false, enabled = !vm.busy && (enabled || vault.available())) {
-        if(enabled) { vault.remove(vm.activeId); enabled = false } else dialog = true
+@Composable fun BiometricSetupScreen(vm: WalletModel) {
+    val activity = LocalContext.current as MainActivity
+    val id = vm.activeId
+    val epoch = vm.privacyEpoch
+    val vault = remember(activity) { BiometricVault(activity.applicationContext) }
+    var password by remember(id, epoch) { mutableStateOf("") }
+    var prompt by remember(id, epoch) { mutableStateOf<BiometricPrompt?>(null) }
+    val visible = remember(id, epoch) { mutableStateOf(true) }
+    val valid = { visible.value && vm.unlocked && vm.route == "biometric" && vm.biometricContextMatches(id, epoch) }
+    DisposableEffect(id, epoch) {
+        onDispose { visible.value = false; prompt?.cancelAuthentication() }
     }
-    if(!vault.available()) Text(vm.t("Biometric unlock is unavailable. Use your wallet password."), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    if(dialog) AlertDialog(onDismissRequest = { password = ""; dialog = false }, title = { Text(vm.t("Enable biometric unlock")) },
-        text = { WalletField(vm.t("Wallet password"), password, { password = it }, secret = true) },
-        confirmButton = { TextButton(enabled = password.isNotBlank(), onClick = {
-            val secret = password; val id = vm.activeId; val epoch = vm.privacyEpoch; password = ""; dialog = false
+    Headline(vm.t("Set up biometrics"), vm.t("Unlock and confirm reviewed payments with your fingerprint or face. You can always use your wallet password."))
+    Panel {
+        SectionTitle(vm.wallet.optJSONObject("active")?.optString("name").orEmpty())
+        WalletField(vm.t("Wallet password"), password, { password = it }, secret = true, enabled = !vm.busy && prompt == null)
+        ActionButton(vm.t("Use biometrics for this wallet"), Modifier.fillMaxWidth(), icon = "shield",
+            enabled = !vm.busy && prompt == null && password.isNotBlank()) {
+            val secret = password
+            password = ""
             vm.confirmBiometric(id, epoch, secret) {
-                vault.enroll(activity, id, secret, vm.translations) { success ->
-                    if(vm.biometricContextMatches(id, epoch)) {
-                        enabled = success
-                        if(!success) vm.error = "Biometric unlock is unavailable. Use your wallet password."
-                    } else vault.remove(id)
+                if (valid()) prompt = vault.enroll(activity, id, secret, vm.translations, valid) { result ->
+                    prompt = null
+                    if (valid()) when (result) {
+                        BiometricOutcome.SUCCESS -> { vm.finishBiometricSetup(); vm.notice = "Biometrics enabled for this wallet" }
+                        BiometricOutcome.CANCELLED -> Unit
+                        BiometricOutcome.UNAVAILABLE -> vm.error = "Biometric unlock is unavailable. Use your wallet password."
+                    }
                 }
             }
-        }) { Text(vm.t("Continue")) } },
-        dismissButton = { TextButton(onClick = { password = ""; dialog = false }) { Text(vm.t("Cancel")) } })
+        }
+        TextButton(onClick = vm::finishBiometricSetup, enabled = !vm.busy && prompt == null) { Text(vm.t("Not now")) }
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -228,6 +307,14 @@ import java.security.SecureRandom
         SectionTitle(vm.t("Theme"))
         FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {listOf("dark" to "Dark","light" to "Light","system" to "System").forEach{(key,label)->FilterChip(selected=vm.theme==key,onClick={vm.chooseTheme(key)},label={Text(vm.t(label))})}}
         LanguageChooser(vm)
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(vm.t("Startup sound"), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            Switch(checked = vm.startupSound, onCheckedChange = vm::changeStartupSound,
+                modifier = Modifier.semantics { contentDescription = vm.t("Startup sound") })
+        }
+        Text(vm.t("Play a quiet tone when opening the wallet. Silent mode, Do Not Disturb and system volume are respected."),
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     Panel {
         SectionTitle(vm.t("Wallets"))

@@ -425,5 +425,10 @@
  "9d76baafcc": "Sem pré-mineração: 5 GNR por bloco, halving a cada 2,100,000 blocos, no máximo 21,000,000 GNR.",
  "fe67446ffc": "Todas as atualizações do Genoryn Krypton (GNR) desde o lançamento da mainnet, das mais recentes para as mais antigas: versões da carteira, do nó e do minerador, e mudanças no genoryn.io.",
  "115ba7fe91": "Atualizações do Genoryn Krypton: cada versão e mudança desde o lançamento",
- "b959677865": "Atualizações do Genoryn Krypton"
+ "b959677865": "Atualizações do Genoryn Krypton",
+ "ea6fb8575f": "Uma carteira nativa para Android e um design mais claro em todo o Genoryn",
+ "fd8c694e73": "No Android, configure a biometria de cada carteira para desbloqueá-la e confirmar um pagamento após conferir os detalhes. A senha da carteira continua disponível.",
+ "393526cc0a": "O Android mostra o progresso da verificação da carteira leve e retoma do último ponto salvo. Restaurar uma carteira pode exigir a verificação de pagamentos antigos. O celular não armazena o banco de dados de um nó completo.",
+ "91b1b3bbea": "O Android tem um logo menor, uma nova tela de desbloqueio, um seletor de tema no canto superior direito e um som de inicialização opcional.",
+ "6c5302c661": "No computador, GNR fica ao lado do valor. O aviso completo sobre swaps pendentes agora aparece na seção de swaps."
 }

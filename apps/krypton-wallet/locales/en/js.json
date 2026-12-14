@@ -1615,6 +1615,7 @@
  "01d64dee76": "This wallet has a swap that is not finished. Unlock it and leave it open until the swap is done. Your coins are safe meanwhile: the other side's wallet and the nodes that watch swaps can finish it too.",
  "e569fb01cc": "Also locked with a swap that is not finished: {names}. Unlock it so it finishes the swap.",
  "7ec6dbee4c": "{names}: unlock it and leave it open until the swap is done. Its coins are safe meanwhile; the other side's wallet and the nodes that watch swaps can finish it too.",
+ "6f7ed5892b": "Swaps need attention",
  "0ad658e605": "Genoryn Krypton {version} is available",
  "3ecc971100": "Install now",
  "cd6c9851e9": "Open release page",

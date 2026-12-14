@@ -425,5 +425,10 @@
  "9d76baafcc": "Kein Premine: 5 GNR pro Block, Halving alle 2,100,000 Blöcke, höchstens 21,000,000 GNR.",
  "fe67446ffc": "Jedes Update von Genoryn Krypton (GNR) seit dem Mainnet-Start, das Neueste zuerst: Releases der Wallet, des Nodes und des Miners sowie Änderungen an genoryn.io.",
  "115ba7fe91": "Genoryn Krypton Updates: jedes Release und jede Änderung seit dem Start",
- "b959677865": "Genoryn Krypton Updates"
+ "b959677865": "Genoryn Krypton Updates",
+ "ea6fb8575f": "Eine native Android-Wallet und ein übersichtlicheres Design für Genoryn",
+ "fd8c694e73": "Richte unter Android für jede Wallet die Biometrie ein, um sie zu entsperren und Zahlungen nach Prüfung der Details zu bestätigen. Dein Wallet-Passwort funktioniert weiterhin.",
+ "393526cc0a": "Android zeigt den Fortschritt der Light-Wallet-Prüfung an und setzt die Prüfung an der gespeicherten Stelle fort. Bei der Wiederherstellung müssen eventuell ältere Zahlungen geprüft werden. Das Telefon speichert keine Full-Node-Datenbank.",
+ "91b1b3bbea": "Android hat ein kleineres Logo, einen neuen Entsperrbildschirm, einen Designschalter oben rechts und einen optionalen Startton.",
+ "6c5302c661": "Auf dem Desktop steht GNR neben dem Betrag. Der vollständige Hinweis zu offenen Swaps erscheint jetzt im Swap-Bereich."
 }

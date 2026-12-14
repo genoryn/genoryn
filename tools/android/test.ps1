@@ -7,9 +7,11 @@ param(
     [switch]$Offline,
     [switch]$QaScreenshots,
     [switch]$Visual,
-    [switch]$Preview
+    [switch]$Preview,
+    [switch]$QaUnlock
 )
 $ErrorActionPreference = 'Stop'
+if ($QaUnlock -and -not $Preview) { throw '-QaUnlock is only available with -Preview.' }
 if ($Preview) {
     if ($PSBoundParameters.ContainsKey('Distribution') -and $Distribution -ne 'Play') { throw 'Store preview captures require the Play distribution.' }
     $Distribution = 'Play'
@@ -45,6 +47,7 @@ try {
     $arguments = @('-p', $app, '--console=plain', "connected$($Distribution)$($testBuildType)AndroidTest", "-PandroidTestBuildType=$($testBuildType.ToLowerInvariant())", "-Pandroid.testInstrumentationRunnerArguments.class=io.genoryn.wallet.$testClass")
     $qaRunId = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds().ToString()
     if ($Visual) { $arguments += "-Pandroid.testInstrumentationRunnerArguments.qaRunId=$qaRunId" }
+    if ($QaUnlock) { $arguments += '-Pandroid.testInstrumentationRunnerArguments.qaUnlock=true' }
     if ($Offline) { $arguments += '--offline' }
     if ($QaScreenshots) { $arguments += '-PqaScreenshots=true' }
     & (Join-Path $app 'gradlew.bat') @arguments

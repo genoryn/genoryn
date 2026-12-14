@@ -104,7 +104,6 @@
  "b6f2391f89": "Em uma versão futura, qualquer pessoa poderá criar stablecoins e outros tokens, tão privados e seguros contra a computação quântica quanto o GNR.",
  "4f83cff0b8": "Ver o plano",
  "c5d7462dc5": "Última atualização · 14 de dezembro de 2026",
- "ea6fb8575f": "Uma carteira nativa para Android e um design mais claro em todo o Genoryn",
  "e4d3c04db0": "Todas as atualizações",
  "9215bab81a": "Trocas, ao vivo",
  "d8e3dc9c0a": "Bitcoin e GNR trocam de mãos aqui, de carteira para carteira.",
@@ -180,7 +179,6 @@
  "53023590c8": "Várias carteiras, um só total",
  "2040a0b488": "Mineração proporcional em GPU ou CPU",
  "23881e1f99": "O câmbio, dentro da carteira",
- "8f445f39de": "Prévias da interface do Genoryn Krypton 1.0.72. Carteiras vazias; sem fundos reais.",
  "041c7dcc75": "Formas de usar",
  "121f78fb29": "Gratuito, de código aberto, você escolhe.",
  "ad2ea94850": "Mais popular",
@@ -253,5 +251,7 @@
  "7e97772dc9": "Carteira para computador: saldo, envio e recebimento (prévia da interface).",
  "d9aad84353": "Carteira para computador: controles de mineração e estatísticas da rede (prévia da interface).",
  "c531fc475a": "A aba Câmbio da carteira: o preço do GNR, os totais do quadro e o livro de ofertas",
- "743bd41c43": "Uma ilustração de Zarazi Sokani: uma figura de capuz preto, o rosto perdido na sombra, só a barba à mostra"
+ "743bd41c43": "Uma ilustração de Zarazi Sokani: uma figura de capuz preto, o rosto perdido na sombra, só a barba à mostra",
+ "c5b91994e4": "Prévias da interface do Genoryn Krypton com carteiras vazias.",
+ "c7ee0c7ae5": "Confirmação biométrica de pagamentos e sincronização mais clara da carteira leve no Android"
 }

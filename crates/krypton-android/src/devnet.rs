@@ -167,17 +167,30 @@ fn native_wallet_devnet_roundtrip() {
     let fee = api("GET", "/api/fees", Value::Null)["normal"]
         .as_u64()
         .unwrap();
+    // Even a valid password cannot apply a missing or stale wallet review.
+    for expected in [None, Some(&id_b)] {
+        let mut body = json!({"to":address_b,"amount":"1","password":PW_A});
+        if let Some(id) = expected {
+            body["expected_wallet_id"] = json!(id);
+        }
+        let result = runtime::request(
+            "POST".into(),
+            "/api/send".into(),
+            Zeroizing::new(body.to_string()),
+        );
+        assert!(result.is_err_and(|e| e.to_string() == "wallet locked"));
+    }
     let wrong = runtime::request(
         "POST".into(),
         "/api/send".into(),
         Zeroizing::new(
-            json!({"to":address_b,"amount":"1","password":"incorrect test password"}).to_string(),
+            json!({"expected_wallet_id":id_a,"to":address_b,"amount":"1","password":"incorrect test password"}).to_string(),
         ),
     );
     assert!(wrong.is_err());
     let sent = post(
         "/api/send",
-        json!({"to":address_b,"amount":"1","memo":"Android native roundtrip","password":PW_A,"fee":krypton_core::emission::format_amount(fee),"max_fee":fee.to_string()}),
+        json!({"expected_wallet_id":id_a,"to":address_b,"amount":"1","memo":"Android native roundtrip","password":PW_A,"fee":krypton_core::emission::format_amount(fee),"max_fee":fee.to_string()}),
     );
     assert!(sent["unconfirmed"].is_null());
     let txid = sent["txid"].as_str().unwrap().to_string();

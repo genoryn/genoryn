@@ -39,6 +39,11 @@ class NativeWalletTest {
         val changedPassword="Changed wallet QA "+UUID.randomUUID()
         try {
             initialize(root)
+            val activity = api("/api/sync-status?_poll=1")
+            assertEquals("light", activity.getString("mode"))
+            assertFalse(activity.getBoolean("round_active"))
+            assertEquals(0L, activity.getLong("session_bytes"))
+            assertFalse(activity.has("synced_height"))
             val first=api("/api/wallets/add",json("name" to "First QA","password" to firstPassword)).getString("id")
             val firstAddress=api("/api/state?_poll=1").getString("address")
             val denied=JSONObject(NativeBridge.request("POST","/api/wallets/add",json("name" to "Unconfirmed QA","password" to secondPassword,"owner_password" to secondPassword).toString()))
@@ -49,8 +54,18 @@ class NativeWalletTest {
             assertEquals(2,api("/api/wallets?_poll=1").getJSONArray("wallets").length())
             assertEquals(first,api("/api/wallets?_poll=1").getString("active"))
             api("/api/wallets/use",json("id" to second))
-            val secondAddress=api("/api/state?_poll=1").getString("address")
+            val secondState = api("/api/state?_poll=1")
+            val secondAddress = secondState.getString("address")
+            assertEquals("light", secondState.getJSONObject("android_sync").getString("mode"))
+            assertFalse(secondState.getBoolean("node_running"))
             assertTrue("Wallet addresses must be distinct",firstAddress!=secondAddress)
+            // Stale approvals cannot submit to a different active wallet, even while it is open.
+            assertTrue(api("/api/state?_poll=1").getBoolean("unlocked"))
+            for (request in listOf(json("expected_wallet_id" to first), JSONObject())) {
+                val rejection = JSONObject(NativeBridge.request("POST", "/api/send", request.toString()))
+                assertFalse("Sending requires the reviewed wallet", rejection.optBoolean("ok"))
+                assertTrue("Sender must be checked before payment processing", rejection.optString("error") == "wallet locked")
+            }
             api("/api/wallets/lock-all",JSONObject())
 
             for((id,password,otherPassword,address) in listOf(

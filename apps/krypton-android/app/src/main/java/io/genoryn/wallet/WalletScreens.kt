@@ -1,6 +1,8 @@
 package io.genoryn.wallet
 
 import android.graphics.Bitmap
+import androidx.biometric.BiometricPrompt
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -15,6 +17,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
@@ -32,27 +39,77 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import kotlin.math.abs
 
-@Composable fun HomeScreen(vm: WalletModel) {
-    val balance = vm.wallet.optJSONObject("balance") ?: JSONObject()
-    val tip = vm.wallet.optJSONObject("tip")?.optLong("height") ?: 0
-    val height = vm.wallet.optLong("synced_height")
-    val problem = vm.wallet.optString("error").takeUnless { it == "null" }.orEmpty()
-    val status = when { problem.isNotBlank() -> "offline"; tip == 0L -> "connecting…"; height < tip -> "Syncing…"; else -> "In sync" }
+@Composable private fun LightWalletStatus(vm: WalletModel, sync: LightSyncView) {
+    var expanded by remember(vm.activeId) { mutableStateOf(false) }
+    val secondary = MaterialTheme.colorScheme.onSurfaceVariant
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(7.dp).clip(CircleShape).background(if (status == "In sync") Success else MaterialTheme.colorScheme.onSurfaceVariant))
-            Text(vm.t(status), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (tip > 0) Text("$height / $tip", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).clickable { expanded = !expanded }
+            .padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(7.dp).clip(CircleShape).background(if (sync.complete) Success else secondary))
+            Column(Modifier.weight(1f)) {
+                Text(vm.t("Light wallet"), style = MaterialTheme.typography.labelLarge)
+                Text(vm.t(sync.status), style = MaterialTheme.typography.bodyMedium, color = secondary)
+            }
+            Symbol("next", Modifier.rotate(if (expanded) -90f else 90f), secondary)
         }
         IconAction(vm.t("Refresh"), "refresh") { vm.sync() }
     }
+    if (expanded) {
+        val bytes = vm.syncStatus.takeUnless { it.isNull("session_bytes") }?.optLong("session_bytes")
+        Panel {
+            val height = sync.verified?.toString() ?: "—"
+            val tip = sync.tip?.takeIf { it >= (sync.verified ?: 0) }
+            BalanceLine(vm.t("Verified height"), if (tip == null) height else "$height / $tip")
+            sync.fraction?.let { progress ->
+                if (!sync.complete && sync.problem.isBlank()) LinearProgressIndicator(
+                    progress = { progress }, modifier = Modifier.fillMaxWidth(),
+                    color = MaterialTheme.colorScheme.onSurface, trackColor = MaterialTheme.colorScheme.outlineVariant)
+            }
+            BalanceLine(vm.t("Data received this session"),
+                if (bytes == null) "—" else android.text.format.Formatter.formatShortFileSize(LocalContext.current, bytes))
+        }
+    }
+    if (!sync.complete) Text(vm.t("Balance and history may be incomplete until verification finishes."),
+        style = MaterialTheme.typography.bodyMedium, color = secondary)
+}
+
+/** Keep every digit and the unit together, even for fractional balances and large text settings. */
+@Composable private fun BalanceAmount(amount: String) {
+    val display = MaterialTheme.typography.displayLarge
+    val secondary = MaterialTheme.colorScheme.onSurfaceVariant
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val width = constraints.maxWidth
+        val (text, style) = remember(amount, display, secondary, measurer, width) {
+            (48 downTo 16 step 2).firstNotNullOf { size ->
+                val value = buildAnnotatedString {
+                    append(amount)
+                    withStyle(SpanStyle(color = secondary, fontSize = (size * .48f).coerceAtLeast(13f).sp, letterSpacing = 0.sp)) {
+                        append("\u00a0GNR")
+                    }
+                }
+                val font = display.copy(fontSize = size.sp, lineHeight = (size + 6).sp, letterSpacing = (-size * .03f).sp)
+                if (size == 16 || measurer.measure(value, font, softWrap = false, maxLines = 1).size.width <= width)
+                    value to font else null
+            }
+        }
+        Text(text, Modifier.horizontalScroll(rememberScrollState()), style = style, maxLines = 1, softWrap = false)
+    }
+}
+
+@Composable fun HomeScreen(vm: WalletModel) {
+    val balance = vm.wallet.optJSONObject("balance") ?: JSONObject()
+    val sync = vm.syncView
+    val verified = vm.stateReady && sync.verified != null
+    LightWalletStatus(vm, sync)
     Column(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(vm.t("Balance"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+            Text(vm.t(if (verified && !sync.complete) "Last verified balance" else "Balance"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
             IconAction(vm.t(if(vm.balanceHidden) "Show balance" else "Hide balance"), "eye") { vm.toggleBalance() }
         }
-        Text(if (vm.balanceHidden) "••••••" else if(!vm.stateReady) "—" else WalletFormat.amount(balance.optLong("total")), style = MaterialTheme.typography.displayLarge)
-        Text("GNR", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        BalanceAmount(if (vm.balanceHidden) "••••••" else if (!verified || balance.isNull("total")) "—"
+            else WalletFormat.amount(balance.getLong("total")))
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         ActionButton(vm.t("Send"), Modifier.weight(1f), icon = "send", enabled = !vm.busy && !vm.recoveryPending && vm.stateReady) { vm.navigate("send") }
@@ -64,7 +121,7 @@ import kotlin.math.abs
         ActionButton(vm.t("Show the words again"), enabled = !vm.busy) { vm.navigate("reveal") }
     }
     Panel {
-        BalanceLine(vm.t("Spendable"), if(vm.balanceHidden) "••••" else if(!vm.stateReady) "—" else WalletFormat.amount((balance.optLong("spendable") - vm.wallet.optLong("reserved")).coerceAtLeast(0)) + " GNR")
+        BalanceLine(vm.t("Spendable"), if(vm.balanceHidden) "••••" else if(!verified || balance.isNull("spendable")) "—" else WalletFormat.amount((balance.optLong("spendable") - vm.wallet.optLong("reserved")).coerceAtLeast(0)) + " GNR")
         if(vm.wallet.optLong("reserved") > 0) BalanceLine(vm.t("Reserved"), if(vm.balanceHidden) "••••" else WalletFormat.amount(vm.wallet.optLong("reserved")) + " GNR")
         if (balance.optLong("pending") > 0) BalanceLine(vm.t("Pending"), if(vm.balanceHidden) "••••" else WalletFormat.amount(balance.optLong("pending")) + " GNR")
         if (balance.optLong("immature") > 0) BalanceLine(vm.t("Maturing mining rewards"), if(vm.balanceHidden) "••••" else WalletFormat.amount(balance.optLong("immature")) + " GNR")
@@ -79,7 +136,7 @@ import kotlin.math.abs
     SectionTitle(vm.t("Latest transactions")) { TextButton(onClick = { vm.navigate("history") }) { Text(vm.t("All history")) } }
     val recent = vm.wallet.objects("recent")
     if (recent.isEmpty()) EmptyHistory(vm) else recent.forEach { TransactionRow(vm, it) }
-    if (problem.isNotBlank()) StatusNote(vm.translations.error(problem), "info", true)
+    if (sync.problem.isNotBlank() && !sync.throttled) StatusNote(vm.translations.error(sync.problem), "info", true)
 }
 @Composable private fun BalanceLine(label: String, value: String) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -103,23 +160,73 @@ import kotlin.math.abs
     ActionButton(vm.t("Continue"), Modifier.fillMaxWidth(), enabled = !vm.busy && !vm.recoveryPending, icon = "send") { vm.reviewPayment(recipient, amount, memo) }
 }
 @Composable fun PaymentDialog(vm: WalletModel, review: PaymentReview) {
-    var password by remember { mutableStateOf("") }
+    val activity = LocalContext.current as MainActivity
+    val vault = remember(activity) { BiometricVault(activity.applicationContext) }
+    val supportsBio = remember(review.reviewId) { vault.enabled(review.walletId) && vault.available() }
+    var manual by remember(review.reviewId) { mutableStateOf(!supportsBio) }
+    var password by remember(review.reviewId) { mutableStateOf("") }
+    var ticket by remember(review.reviewId) { mutableStateOf<PaymentAuthorization?>(null) }
+    var prompt by remember(review.reviewId) { mutableStateOf<BiometricPrompt?>(null) }
+    val amount = WalletFormat.amount(review.units) + " GNR"
+    val idle = ticket == null && !vm.busy
+    DisposableEffect(review.reviewId) {
+        onDispose {
+            ticket?.let(vm::cancelBiometricPayment)
+            ticket = null
+            prompt?.cancelAuthentication()
+        }
+    }
+    fun confirmBiometric() {
+        if (ticket != null) return
+        val authorization = vm.beginBiometricPayment(review) ?: return
+        ticket = authorization
+        prompt = vault.unlock(activity, review.walletId, vm.translations,
+            validContext = { ticket === authorization && vm.biometricPaymentValid(authorization) },
+            success = { secret ->
+                ticket = null
+                prompt = null
+                vm.sendBiometric(authorization, secret)
+            },
+            failure = { cancelled ->
+                vm.cancelBiometricPayment(authorization)
+                if (ticket === authorization) {
+                    ticket = null
+                    prompt = null
+                    manual = true
+                    if (!cancelled && vm.review === review) vm.error = "Biometric unlock is unavailable. Use your wallet password."
+                }
+            },
+            title = vm.t("Confirm payment"), subtitle = amount,
+            description = vm.t("Recipient") + " · " + review.short,
+            negative = vm.t("Use wallet password"))
+    }
     AlertDialog(onDismissRequest = vm::cancelReview,
         title = { Text(vm.t("Confirm payment")) },
         text = { Column(Modifier.heightIn(max = 500.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text(WalletFormat.amount(review.units) + " GNR", style = MaterialTheme.typography.headlineMedium)
+            Text(amount, style = MaterialTheme.typography.headlineMedium)
+            DetailRow(vm.t("Wallet"), vm.wallet.optJSONObject("active")?.optString("name").orEmpty())
             DetailRow(vm.t("Recipient"), review.short, true)
-            DetailRow(vm.t("Network fee"), WalletFormat.amount(review.fee) + " GNR")
+            DetailRow(vm.t(if (review.merges > 0) "Fee per transaction" else "Network fee"), WalletFormat.amount(review.fee) + " GNR")
             if(review.merges > 0) {
-                DetailRow(vm.t("All network fees"), WalletFormat.amount(review.totalFee) + " GNR")
+                DetailRow(vm.t("Estimated network fees"), WalletFormat.amount(review.totalFee) + " GNR")
                 StatusNote(vm.t("This payment takes a few minutes."), "history")
             }
-            DetailRow(vm.t("Total"), WalletFormat.amount(Math.addExact(review.units, review.totalFee)) + " GNR")
+            DetailRow(vm.t(if (review.merges > 0) "Estimated total" else "Total"), WalletFormat.amount(Math.addExact(review.units, review.totalFee)) + " GNR")
             if(review.memo.isNotBlank()) DetailRow(vm.t("Private memo"), review.memo)
             Text(vm.t("Transfers are final. Amount, sender and recipient stay hidden on chain; proving takes a few seconds."), style = MaterialTheme.typography.bodyMedium)
-            WalletField(vm.t("Wallet password"), password, { password = it }, secret = true)
+            if (manual) WalletField(vm.t("Wallet password"), password, { password = it }, secret = true, enabled = idle)
+            if (supportsBio) TextButton(enabled = idle, onClick = { password = ""; manual = !manual }) {
+                Text(vm.t(if (manual) "Use biometrics" else "Use wallet password"))
+            }
         } },
-        confirmButton = { TextButton(enabled = password.isNotBlank() && !vm.busy, onClick = { val value = password; password = ""; vm.send(value) }) { Text(vm.t("Send now")) } },
+        confirmButton = {
+            if (manual) TextButton(enabled = password.isNotBlank() && idle, onClick = {
+                val value = password
+                password = ""
+                vm.send(review, value)
+            }) { Text(vm.t("Send now")) }
+            else TextButton(enabled = idle, onClick = ::confirmBiometric) { Text(vm.t("Confirm with biometrics")) }
+        },
         dismissButton = { TextButton(onClick = vm::cancelReview) { Text(vm.t("Cancel")) } })
 }
 @Composable fun ReceiveScreen(vm: WalletModel, activity: MainActivity) {
@@ -169,6 +276,8 @@ import kotlin.math.abs
         }
     }
     val items = vm.history.objects("items")
+    if (items.isNotEmpty() && !vm.syncView.complete)
+        StatusNote(vm.t("Balance and history may be incomplete until verification finishes."), "history")
     if(items.isEmpty()) EmptyHistory(vm) else items.forEach { TransactionRow(vm, it) }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         TextButton(onClick = { vm.loadHistory(offset = vm.historyOffset - 20) }, enabled = vm.historyOffset > 0) { Text(vm.t("Previous page")) }
@@ -178,8 +287,11 @@ import kotlin.math.abs
 @Composable private fun EmptyHistory(vm: WalletModel) {
     Panel {
         Symbol("history", Modifier.size(32.dp), MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(vm.t("No transactions yet"), style = MaterialTheme.typography.titleMedium)
-        Text(vm.t("Send and receive"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        val sync = vm.syncView
+        Text(vm.t(if (sync.complete) "No transactions yet" else sync.status), style = MaterialTheme.typography.titleMedium)
+        if (sync.complete || vm.route == "history")
+            Text(vm.t(if (sync.complete) "Send and receive" else "Balance and history may be incomplete until verification finishes."),
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 @Composable fun TransactionRow(vm: WalletModel, item: JSONObject) {

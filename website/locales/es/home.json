@@ -104,7 +104,6 @@
  "b6f2391f89": "En una versión futura, cualquiera podrá desplegar stablecoins y otros tokens, tan privados y seguros frente a la computación cuántica como GNR.",
  "4f83cff0b8": "Ver el plan",
  "c5d7462dc5": "Última actualización · 14 de diciembre de 2026",
- "ea6fb8575f": "Una cartera nativa para Android y un diseño más claro en Genoryn",
  "e4d3c04db0": "Todas las actualizaciones",
  "9215bab81a": "Intercambios, en vivo",
  "d8e3dc9c0a": "Bitcoin y GNR cambian de manos aquí, de billetera a billetera.",
@@ -180,7 +179,6 @@
  "53023590c8": "Varias billeteras, un total",
  "2040a0b488": "Minería proporcional con GPU o CPU",
  "23881e1f99": "El Cambio, dentro de la billetera",
- "8f445f39de": "Vistas previas de la interfaz de Genoryn Krypton 1.0.72. Carteras vacías; sin fondos reales.",
  "041c7dcc75": "Formas de usarlo",
  "121f78fb29": "Gratis, de código abierto, tú eliges.",
  "ad2ea94850": "Más popular",
@@ -253,5 +251,7 @@
  "7e97772dc9": "Cartera de escritorio: saldo, envío y recepción (vista previa de la interfaz).",
  "d9aad84353": "Cartera de escritorio: controles de minería y estadísticas de la red (vista previa de la interfaz).",
  "c531fc475a": "La pestaña Cambio de la billetera: el precio de GNR, los totales del tablón y el libro de órdenes",
- "743bd41c43": "Una ilustración de Zarazi Sokani: una figura con capucha negra, el rostro perdido en la sombra, solo se ve una barba"
+ "743bd41c43": "Una ilustración de Zarazi Sokani: una figura con capucha negra, el rostro perdido en la sombra, solo se ve una barba",
+ "c5b91994e4": "Vistas previas de Genoryn Krypton con monederos vacíos.",
+ "c7ee0c7ae5": "Confirmación biométrica de pagos y sincronización más clara del monedero ligero en Android"
 }

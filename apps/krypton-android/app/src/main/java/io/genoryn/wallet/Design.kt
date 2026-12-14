@@ -83,6 +83,23 @@ private val Light = lightColorScheme(primary = Color.Black, onPrimary = Color.Wh
             "wallet" -> { rect(3f,5f,18f,15f);rect(14f,10f,8f,6f);drawCircle(color,scale,point(17f,13f));line(4f,5f,17f,2f) }
             "history" -> { circle(12f,12f,9f);line(12f,6f,12f,12f);line(12f,12f,16f,14f) }
             "lock" -> { rect(5f,10f,14f,11f);drawArc(color,180f,180f,false,point(8f,2f),Size(8f*scale,14f*scale),style=Stroke(1.6f*scale));line(12f,14f,12f,17f) }
+            "sun" -> {
+                circle(12f, 12f, 4f)
+                line(12f, 2f, 12f, 4f); line(12f, 20f, 12f, 22f)
+                line(2f, 12f, 4f, 12f); line(20f, 12f, 22f, 12f)
+                line(5f, 5f, 6.5f, 6.5f); line(17.5f, 17.5f, 19f, 19f)
+                line(5f, 19f, 6.5f, 17.5f); line(17.5f, 6.5f, 19f, 5f)
+            }
+            "moon" -> {
+                val moon = Path().apply {
+                    moveTo(10f * scale, 3f * scale)
+                    cubicTo(-2f * scale, 6f * scale, 3f * scale, 26f * scale, 16f * scale, 20f * scale)
+                    quadraticBezierTo(20f * scale, 18f * scale, 21f * scale, 14f * scale)
+                    cubicTo(14f * scale, 17f * scale, 7f * scale, 10f * scale, 10f * scale, 3f * scale)
+                    close()
+                }
+                drawPath(moon, color, style = Stroke(1.6f * scale))
+            }
             "shield" -> { val p=Path().apply {moveTo(12f*scale,2f*scale);lineTo(21f*scale,6f*scale);lineTo(19f*scale,15f*scale);quadraticBezierTo(17f*scale,20f*scale,12f*scale,22f*scale);quadraticBezierTo(7f*scale,20f*scale,5f*scale,15f*scale);lineTo(3f*scale,6f*scale);close()};drawPath(p,color,style=Stroke(1.6f*scale));line(8f,12f,11f,15f);line(11f,15f,16f,9f) }
             "settings" -> { line(3f,6f,21f,6f);line(3f,12f,21f,12f);line(3f,18f,21f,18f);rect(7f,3f,4f,6f,1f);rect(15f,9f,4f,6f,1f);rect(5f,15f,4f,6f,1f) }
             "copy" -> { rect(8f,8f,12f,13f);line(15f,4f,4f,4f);line(4f,4f,4f,16f) }

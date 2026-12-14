@@ -52,8 +52,12 @@ class MainActivity : FragmentActivity() {
             GenorynTheme(dark) { WalletApp(model, this) }
         }
     }
-    override fun onStart() { super.onStart(); model.foreground() }
-    override fun onStop() { model.background(); super.onStop() }
+    override fun onStart() {
+        super.onStart()
+        model.foreground()
+        StartupSound.playOnce(this, model.startupSound)
+    }
+    override fun onStop() { StartupSound.stop(); model.background(); super.onStop() }
 }
 
 class SecureCaptureActivity : CaptureActivity() {
@@ -90,7 +94,7 @@ class SecureCaptureActivity : CaptureActivity() {
     }
     val openBackup = { vm.externalActivity = true; readFile.launch(arrayOf("application/octet-stream", "application/json", "text/plain", "*/*")) }
     val contentScroll = key(vm.route, vm.privacyEpoch) { rememberScrollState() }
-    BackHandler(enabled = vm.route != "home" && !vm.busy) { vm.route = if (vm.route in setOf("reveal", "backup", "password", "autolock")) "security" else "home" }
+    BackHandler(enabled = vm.route != "home" && !vm.busy) { vm.goBack() }
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Scaffold(containerColor = MaterialTheme.colorScheme.background,
@@ -122,6 +126,7 @@ class SecureCaptureActivity : CaptureActivity() {
                                     "reveal", "backup", "password", "autolock" -> SecurityForm(vm)
                                     "add" -> OnboardingScreen(vm, openBackup)
                                     "nodes" -> NodeSettingsScreen(vm)
+                                    "biometric" -> BiometricSetupScreen(vm)
                                     else -> HomeScreen(vm)
                                 }
                             }
@@ -140,16 +145,20 @@ class SecureCaptureActivity : CaptureActivity() {
 }
 
 @Composable private fun TopBar(vm: WalletModel) {
-    Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         if (vm.unlocked && vm.route !in setOf("home", "history", "security", "settings")) {
-            IconAction(vm.t("Back"), "back") { if (!vm.busy) vm.route = "home" }
-        } else Image(painterResource(R.drawable.brand_mark), null, Modifier.padding(8.dp).size(34.dp))
+            IconAction(vm.t("Back"), "back") { if (!vm.busy) vm.goBack() }
+        } else Image(painterResource(R.drawable.brand_mark), null, Modifier.padding(9.dp).size(29.dp))
         Column(Modifier.weight(1f).padding(start = 6.dp)) {
-            Text("Genoryn", style = MaterialTheme.typography.titleMedium)
+            Text("Genoryn", style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(vm.wallet.optJSONObject("active")?.optString("name")?.takeIf { it.isNotBlank() && it != "null" } ?: "Krypton Wallet",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (vm.unlocked) IconAction(vm.t("Lock"), "lock") { vm.lock() }
+        val dark = vm.theme == "dark" || vm.theme == "system" && isSystemInDarkTheme()
+        IconAction(vm.t(if (dark) "Switch to light theme" else "Switch to dark theme"), if (dark) "sun" else "moon") {
+            vm.chooseTheme(if (dark) "light" else "dark")
+        }
     }
 }
 @Composable private fun BottomBar(vm: WalletModel) {
@@ -167,8 +176,8 @@ class SecureCaptureActivity : CaptureActivity() {
 }
 @Composable private fun BootScreen(vm: WalletModel) {
     Column(Modifier.fillMaxSize().padding(32.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-        Image(painterResource(R.drawable.brand_mark), "Genoryn", Modifier.size(76.dp))
-        Spacer(Modifier.height(24.dp)); Text("Genoryn Krypton", style = MaterialTheme.typography.headlineMedium)
+        Image(painterResource(R.drawable.brand_mark), "Genoryn", Modifier.size(56.dp))
+        Spacer(Modifier.height(24.dp)); Text("Genoryn Krypton", style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(12.dp)); Text(vm.t("Private payments: amounts, sender and recipient stay hidden on chain."), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(32.dp))
         if (vm.bootError.isNotBlank()) {

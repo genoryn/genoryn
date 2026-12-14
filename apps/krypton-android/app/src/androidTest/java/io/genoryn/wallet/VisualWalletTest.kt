@@ -88,9 +88,9 @@ class VisualWalletTest {
         fail("Navigation visibility or system-bar appearance did not match the route and theme")
     }
 
-    private fun await(scenario:ActivityScenario<MainActivity>,condition:(WalletModel)->Boolean) {
-        val deadline=System.currentTimeMillis()+60_000
-        while(System.currentTimeMillis()<deadline) {
+    private fun await(scenario:ActivityScenario<MainActivity>,timeoutMs:Long=60_000L,condition:(WalletModel)->Boolean) {
+        val deadline=android.os.SystemClock.elapsedRealtime()+timeoutMs
+        while(android.os.SystemClock.elapsedRealtime()<deadline) {
             var ready=false
             scenario.onActivity{ready=condition(ViewModelProvider(it)[WalletModel::class.java])}
             if(ready)return
@@ -149,8 +149,35 @@ class VisualWalletTest {
             val launched=ActivityScenario.launch(MainActivity::class.java)
             scenario=launched
             await(launched){!it.booting&&it.exists&&!it.busy}
+            // Optional captures occur before any password has been supplied to the activity.
+            if (preview && InstrumentationRegistry.getArguments().getString("qaUnlock") == "true") {
+                val label = Translations(context, "en").t("Menu")
+                for (theme in listOf("dark", "light")) {
+                    launched.onActivity { activity ->
+                        ViewModelProvider(activity)[WalletModel::class.java].apply { chooseLanguage("en"); chooseTheme(theme) }
+                    }
+                    await(launched) { !it.unlocked && it.activeId == fixtureId && it.language == "en" && it.theme == theme }
+                    instrumentation.waitForIdleSync()
+                    awaitChrome(launched, label, false, theme == "light")
+                    Thread.sleep(450)
+                    launched.onActivity {
+                        val vm = ViewModelProvider(it)[WalletModel::class.java]
+                        check(!vm.unlocked && vm.mnemonic == null && vm.activeId == fixtureId && !vm.busy)
+                    }
+                    val image = requireNotNull(instrumentation.uiAutomation.takeScreenshot())
+                    try { exportScreenshot(context, image, "android-en-$theme-unlock.png", runId) }
+                    finally { image.recycle() }
+                }
+            }
             launched.onActivity{ViewModelProvider(it)[WalletModel::class.java].unlock(password)}
             await(launched){it.unlocked&&it.stateReady&&!it.busy&&it.wallet.optString("address").length>20}
+            // Give the fresh fixture time to verify its first tip. If peers are unavailable the
+            // screenshot must reflect the genuine pending/offline state, never a staged balance.
+            val verificationBudget = if (preview) 240_000L else 5_000L
+            val firstTipDeadline = android.os.SystemClock.elapsedRealtime() + verificationBudget
+            await(launched, timeoutMs = verificationBudget + 5_000L) {
+                it.syncView.complete || android.os.SystemClock.elapsedRealtime() >= firstTipDeadline
+            }
             val screens=listOf("home","send","receive","history","security","settings")
             var captures=0
             for(language in Translations.languages.keys) {

@@ -425,5 +425,10 @@
  "9d76baafcc": "Ön madencilik yok: blok başına 5 GNR, her 2,100,000 blokta bir yarılanma, en fazla 21,000,000 GNR.",
  "fe67446ffc": "Ana ağın başlatılmasından bu yana Genoryn Krypton (GNR) için yapılan her güncelleme, en yenisi en üstte: cüzdan, düğüm ve madenci sürümleri ile genoryn.io&#x27;daki değişiklikler.",
  "115ba7fe91": "Genoryn Krypton güncellemeleri: lansmandan bu yana her sürüm ve değişiklik",
- "b959677865": "Genoryn Krypton güncellemeleri"
+ "b959677865": "Genoryn Krypton güncellemeleri",
+ "ea6fb8575f": "Yerel Android cüzdanı ve Genoryn genelinde daha anlaşılır bir tasarım",
+ "fd8c694e73": "Android’de her cüzdan için biyometriyi ayarlayarak kilidi açabilir ve ayrıntılarını incelediğiniz ödemeyi onaylayabilirsiniz. Cüzdan parolanızı da kullanabilirsiniz.",
+ "393526cc0a": "Android, hafif cüzdanın doğrulama ilerlemesini gösterir ve kaydedilen noktadan devam eder. Cüzdanı geri yüklemek için eski ödemelerin kontrol edilmesi gerekebilir. Telefon tam düğüm veritabanı saklamaz.",
+ "91b1b3bbea": "Android’de logo küçüldü, kilit açma ekranı yenilendi, sağ üste tema düğmesi ve isteğe bağlı başlangıç sesi eklendi.",
+ "6c5302c661": "Masaüstünde GNR tutarın yanında kalır. Tamamlanmamış takasların ayrıntılı uyarısı artık takas bölümünde görünür."
 }

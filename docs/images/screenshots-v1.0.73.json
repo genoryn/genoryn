@@ -1,0 +1,99 @@
+{
+  "release": "1.0.73",
+  "date": "2026-12-14",
+  "base_release_commit": "ec8c2cc6e57fcbb2cbb722aac5ca564fc02f9f6f",
+  "scope": "Updated the six desktop previews and the download page. The extension and Talks interface are unchanged since 1.0.72. The Android home screenshots are documented in apps/krypton-android/play/graphics/manifest.json. The Android unlock screen shows the same disposable wallet before authentication.",
+  "data_safety": "No real wallet files, recovery phrases, receive addresses, funds, public messages or production accounts used for these previews. External browser requests blocked for desktop, extension and Talks preview captures.",
+  "files": [
+    {
+      "file": "docs/images/wallet-v1.0.73.png",
+      "source": "target/design-qa/release-previews-1.0.73/desktop/desktop-wallet-dark.png",
+      "kind": "Offline desktop wallet overview with an empty balance",
+      "width": 1440,
+      "height": 980,
+      "sha256": "7e66bef6f4b27fc84bb355d467138e7f03b10578e18a1bd57f519663956ac650",
+      "unchanged_capture": true
+    },
+    {
+      "file": "docs/images/swap-v1.0.73.png",
+      "source": "target/design-qa/release-previews-1.0.73/desktop/desktop-swap-dark.png",
+      "kind": "offline desktop UI preview with zero balances and no offers",
+      "width": 1440,
+      "height": 980,
+      "sha256": "072665b8298a84bb59810e91ab54a3d159566682bb7b13a2cb2c70877a6298ae",
+      "unchanged_capture": true
+    },
+    {
+      "file": "docs/images/mining-v1.0.73.png",
+      "source": "target/design-qa/release-previews-1.0.73/desktop/desktop-mining-dark.png",
+      "kind": "offline desktop UI preview with the miner stopped",
+      "width": 1440,
+      "height": 980,
+      "sha256": "42055f33a07430ba8a9b122ea3379b6544f6025e4e36d95fde9cd6c27105a36b",
+      "unchanged_capture": true
+    },
+    {
+      "file": "docs/images/market-v1.0.73.png",
+      "source": "target/design-qa/release-previews-1.0.73/desktop/desktop-market-dark.png",
+      "kind": "offline desktop UI preview with an empty order book",
+      "width": 1440,
+      "height": 980,
+      "sha256": "85069da6dea225a63a0de5c6ea1fcf8722ff69fc45dde5a88c576b334e71f43f",
+      "unchanged_capture": true
+    },
+    {
+      "file": "docs/images/privacy-v1.0.73.png",
+      "source": "target/design-qa/release-previews-1.0.73/desktop/desktop-privacy-dark.png",
+      "kind": "offline desktop UI preview of privacy controls",
+      "width": 1440,
+      "height": 980,
+      "sha256": "9138e25653ca24cd6d1c5773e9e1f056d24a10f67e432ad96eeaba7d7989f80e",
+      "unchanged_capture": true
+    },
+    {
+      "file": "docs/images/news-v1.0.73.png",
+      "source": "target/design-qa/release-previews-1.0.73/desktop/desktop-news-dark.png",
+      "kind": "offline desktop UI preview using the unchanged embedded release-history JSON",
+      "width": 1440,
+      "height": 980,
+      "sha256": "6a071fd3ed03974788c9aac775cbebd05808dc0b9eb18094d7701c93f07f3b37",
+      "unchanged_capture": true
+    },
+    {
+      "file": "docs/images/extension-v1.0.72.png",
+      "source": "target/design-qa/release-preview-extension/tab-home-dark.png",
+      "kind": "isolated current extension UI preview with empty fixture data",
+      "width": 1440,
+      "height": 980,
+      "sha256": "7dc3ca7a53d6dcfe81deb67f540f524d84ba49c7f6eaed561427a6f0164f6874",
+      "unchanged_capture": true
+    },
+    {
+      "file": "docs/images/site-v1.0.73.png",
+      "source": "target/design-qa/release-preview-site/download-1440-v1.0.73.png",
+      "kind": "Local download page preview before release signing and insertion of final package checksums",
+      "width": 1440,
+      "height": 980,
+      "sha256": "7735bee38ecbb4d3277787a06ec817954623722c3d839ef45bcea16d371f3fca",
+      "unchanged_capture": true
+    },
+    {
+      "file": "docs/images/talks-v1.0.72.png",
+      "source": "target/design-qa/release-preview-site/talks-local-v1.0.72.png",
+      "kind": "local Talks UI with current templates/assets and a fresh empty SQLite database; no public messages or sign-in",
+      "width": 1440,
+      "height": 980,
+      "sha256": "090474705e35ee439a4fae8f921b1105d7f3f7e71f4178b22da9ed383bc3fb89",
+      "unchanged_capture": true
+    },
+    {
+      "file": "docs/images/android-unlock-v1.0.73.png",
+      "source": "target/design-qa/android-preview/android-en-dark-unlock.png",
+      "kind": "Locked Android preview before password entry",
+      "width": 1080,
+      "height": 2400,
+      "sha256": "846ca74806a36ca91953e611daaa0b65f3815d6928334e326c772ab0cda5fe8e",
+      "unchanged_capture": true
+    }
+  ]
+}

@@ -1,6 +1,80 @@
 {
  "releases": [
   {
+   "version": "1.0.73",
+   "date": "2026-12-14",
+   "title": "Biometric payment confirmation and clearer light wallet sync on Android",
+   "tags": [
+    "Wallet",
+    "Security",
+    "Exchange"
+   ],
+   "items": [
+    {
+     "tag": "Added",
+     "text": "On Android, set up biometrics for each wallet to unlock it and confirm a payment after reviewing the details. You can still use your wallet password."
+    },
+    {
+     "tag": "Changed",
+     "text": "Android shows light wallet verification progress and resumes from saved progress. Restoring a wallet may require checking older payments. The phone does not store a full node database."
+    },
+    {
+     "tag": "Changed",
+     "text": "Android has a smaller logo, a new unlock screen, a theme switch at the top right and an optional startup sound."
+    },
+    {
+     "tag": "Fixed",
+     "text": "On desktop, GNR stays beside the amount. The full warning about unfinished swaps now appears in the swap section."
+    },
+    {
+     "tag": "Changed",
+     "text": "This release reuses the node and miner binaries from 1.0.71. It changes no chain rules, node behavior or mining behavior."
+    }
+   ]
+  },
+  {
+   "version": "1.0.72",
+   "date": "2026-12-14",
+   "title": "A native Android wallet and a clearer design across Genoryn",
+   "tags": [
+    "Wallet",
+    "Extension",
+    "Website",
+    "Talks",
+    "Security"
+   ],
+   "items": [
+    {
+     "tag": "",
+     "text": "No change to the rules of the chain: nodes and miners on older versions keep working with this one. Coins, wallets and offers carry over."
+    },
+    {
+     "tag": "Added",
+     "text": "A native Android wallet for storing GNR, sending and receiving payments, scanning payment QR codes and viewing transaction history. It uses the same 24-word recovery phrase and supports the same ten languages as the desktop wallet."
+    },
+    {
+     "tag": "Added",
+     "text": "Android: encrypted backup export and import, recovery phrase verification, optional biometric unlock, automatic locking and dark and light themes. Password unlock remains available."
+    },
+    {
+     "tag": "Added",
+     "text": "Android checks for updates automatically when enabled. Before installation it verifies the project release signatures, the APK checksum and the Android signing certificate. Installation still needs approval in the Android installer."
+    },
+    {
+     "tag": "Changed",
+     "text": "The website, desktop wallet and browser extension have clearer navigation, spacing, cards and loading screens, with their existing colors and functions preserved. The layouts adapt to narrow screens and respect reduced-motion preferences."
+    },
+    {
+     "tag": "Added",
+     "text": "Talks has an emoji picker in the desktop wallet and on the website. It inserts emoji at the cursor, preserves the draft and supports the keyboard without sending a message."
+    },
+    {
+     "tag": "Changed",
+     "text": "This release reuses the node and miner binaries from 1.0.71. It changes no chain rules, node behavior or mining behavior."
+    }
+   ]
+  },
+  {
    "version": "1.0.71",
    "date": "2026-12-13",
    "title": "The desktop wallet no longer freezes a few minutes after it starts",
@@ -1218,72 +1292,6 @@
     {
      "tag": "",
      "text": "No change to the rules of the chain: nodes and wallets on older versions keep working with this one."
-    }
-   ]
-  },
-  {
-   "version": "1.0.43",
-   "date": "2026-11-19",
-   "title": "Offers only for buyers whose bitcoin is ready, faster swaps, one wallet on two computers",
-   "tags": [
-    "Swap",
-    "Wallet"
-   ],
-   "items": [
-    {
-     "tag": "",
-     "text": "A sell offer can be for buyers whose bitcoin is already deposited (the default). The seller's wallet checks on the Bitcoin chain that the bitcoin is waiting before it locks any GNR, so nobody can take the offer and leave the GNR locked unpaid."
-    },
-    {
-     "tag": "",
-     "text": "For other buyers a wallet locks GNR for at most two at a time who have not paid."
-    },
-    {
-     "tag": "",
-     "text": "Fewer confirmations before a buyer pays, by the size of the payment: 3 GNR blocks up to 0.001 BTC, 6 up to 0.01 BTC, 15 up to 0.1 BTC, 30 above. A small swap now starts in about three minutes instead of fifteen."
-    },
-    {
-     "tag": "",
-     "text": "Shorter locks when both wallets are on this version: GNR of a swap nobody pays comes back after about 21 hours instead of 32, and the bitcoin lock is about 3 hours instead of 6."
-    },
-    {
-     "tag": "",
-     "text": "One wallet on two computers: each shows the swaps the other runs, with their progress, and can carry a swap on if the other computer is switched off or lost."
-    },
-    {
-     "tag": "",
-     "text": "Updates install by themselves while no swap is running, unless you turn that off under About. Linux nodes update with one command."
-    }
-   ]
-  },
-  {
-   "version": "1.0.42",
-   "date": "2026-11-18",
-   "title": "A sell offer commits its GNR for a week; nothing waits without saying why",
-   "tags": [
-    "Swap",
-    "Wallet"
-   ],
-   "items": [
-    {
-     "tag": "",
-     "text": "Publishing a sell offer commits its GNR for 7 days. Within that time it can be sold or put into another sell offer at once, but not sent, also after you cancel or the offer runs its time. The wallet shows this before you publish."
-    },
-    {
-     "tag": "",
-     "text": "A seller whose buyer did not pay sees the block at which the GNR returns and about how many hours that is. The GNR is safe; nobody can open such a lock sooner, and the wallet takes it back by itself."
-    },
-    {
-     "tag": "",
-     "text": "Taking a buy offer that the other wallet does not answer is shown while it waits and ends by itself after ten minutes. Before, it stayed open without being shown."
-    },
-    {
-     "tag": "",
-     "text": "A swap that ran out ends even while the Bitcoin server cannot be reached, and a swap that waits for that server says so."
-    },
-    {
-     "tag": "",
-     "text": "A seller whose bitcoin claim lost to the buyer's refund takes the GNR back at its refund block."
     }
    ]
   }

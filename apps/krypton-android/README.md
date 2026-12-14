@@ -19,6 +19,28 @@ its own password or enrolled biometric credential. Selection clears the prior wa
 cached history, filters and sensitive forms; late responses from another wallet are
 discarded. Balances and history come from the selected wallet's native engine state.
 
+## Light wallet sync
+
+The app uses the browser extension’s Rust light client. It verifies proof of work
+and checks compact payment data locally. It saves verified progress with the
+encrypted wallet. It does not start a node or keep the full blockchain on the phone.
+During initial verification, balances and history can be incomplete. If you restore
+a phrase and do not know when the wallet was created, keep the scan start at zero
+so earlier payments are included.
+
+## Unlocking and sending
+
+Enable biometrics separately for each wallet in Security. Review the recipient,
+amount and fee, then confirm the payment with a fresh biometric prompt or enter the
+wallet password. Switching wallets, locking the app or leaving a review invalidates
+its authorization. A biometric unlock alone never authorizes a transfer.
+If a payment needs several transactions to consolidate funds, the review shows
+the fee per transaction and an estimated total. A changed fee plan detected
+before submission requires another review.
+
+Use the button at the top right to switch between dark and light themes. The
+optional startup sound follows the phone’s sound and Do Not Disturb settings.
+
 ## Build and test
 
 Requirements: JDK 17 or 21, Android SDK 36, NDK 27, Rust Android targets, and
@@ -44,6 +66,10 @@ send/receive and compatibility with the desktop wallet.
 Screenshots are disabled by default. `-PqaScreenshots=true` enables capture in a
 debug build for disposable QA wallets. The isolated `.preview` package captures actual
 empty mainnet wallet screens for store review. Release builds always keep `FLAG_SECURE`.
+
+Use `tools/android/test.ps1 -Preview -QaUnlock` on the disposable emulator to
+capture both lock screen themes before password entry and the ten localized
+sets after unlock. Never use a personal wallet for screenshots.
 
 ## Security boundaries
 

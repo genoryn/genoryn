@@ -1812,11 +1812,14 @@ header .btn, .nav-search { border-radius: 9px; }
 .wsel { padding: 10px; border-radius: 12px; }
 .wsel-ic { width: 42px; height: 42px; border-radius: 11px; }
 .wbar-total { padding-inline: 4px; }
-.wbar-total b { font-size: 24px; line-height: 1.35; }
+.wbar-total b { font-size: 24px; line-height: 1.35; white-space: nowrap; }
 .wbar-acts .btn { min-height: 42px; }
 .wl-bal { padding: 28px; border-color: var(--line-strong); background: var(--surface); }
-.wl-bal .big.bal-main { font-size: clamp(34px, 3.2vw, 54px); letter-spacing: -.05em; margin-block: 12px; }
+.wl-bal .big.bal-main { font-size: clamp(34px, 3.2vw, 54px); letter-spacing: -.05em; margin-block: 12px; flex-wrap: nowrap; column-gap: clamp(8px, 1vw, 12px); }
+.wl-bal .big.bal-main > .coin, .wl-bal .big.bal-main > small { flex: none; }
+.wl-bal .big.bal-main > .num { min-width: 0; flex: 0 1 auto; }
 .wl-bal .big.bal-main small { letter-spacing: 0; }
+.work-bar.update-bar { margin: 0 0 20px; padding: 16px 20px; }
 .wl-btc-n { line-height: 1.35; }
 .wl-io .card > h2 { font-size: 16px; color: var(--text-primary); }
 label { margin-top: 16px; line-height: 1.5; }
@@ -1966,7 +1969,7 @@ th { font-weight: 600; }
     <div><b id="updTitle"></b><span id="updText" class="muted"></span></div>
     <button class="btn btn-primary" id="updBtn" onclick="installUpdate()">Install update</button>
   </div>
-  <div id="workBar" class="glass update-bar hidden" role="alert">
+  <div id="workBar" class="glass update-bar work-bar hidden" role="alert">
     <svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg>
     <div><b id="workTitle"></b><span id="workText" class="muted"></span></div>
     <button class="btn btn-primary" id="workBtn" onclick="unlockWorkWallet()">Unlock it</button>
@@ -2020,7 +2023,7 @@ th { font-weight: 600; }
       </div>
       <div class="rail-group" role="group" aria-labelledby="railGEx" data-g="exchange"><button type="button" class="rail-gh" id="railGEx" aria-expanded="true"><span>Exchange</span><i class="rail-cv" aria-hidden="true"></i></button>
         <button class="rail rail-sub" data-tab="market"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><span>Exchange</span></button>
-        <button class="rail rail-sub" data-tab="swap"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg><span>Swap</span></button>
+        <button class="rail rail-sub" data-tab="swap"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg><span>Swap</span><em class="tab-badge hidden" id="workHint" role="img"></em></button>
         <button class="rail rail-sub" data-tab="publish"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg><span>Publish an offer</span></button>
         <button class="rail rail-sub" data-tab="swaps"><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg><span>Your swaps</span><em class="tab-badge hidden" id="swBadge"></em></button>
         <button class="rail rail-sub" data-tab="trades"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><span>Trade history</span></button>
@@ -3402,10 +3405,17 @@ function renderValue(){
 }
 function setShowVal(on){ VAL.show=on; try{ localStorage.setItem('gk-showval', on?'1':'0'); }catch(e){} renderValue(); }
 /* Shrinks a big number until it fits its card (long balances such as 1,022.05775374). */
-function fitBig(el){ if(!el) return; const box=el.parentElement; el.style.fontSize='';
-  const rest=[...box.children].filter(c=>c!==el).reduce((a,c)=>a+c.getBoundingClientRect().width+6,0);
-  const avail=box.clientWidth-rest, w=el.scrollWidth; if(avail>0 && w>avail){ const fs=parseFloat(getComputedStyle(el).fontSize); el.style.fontSize=Math.max(18, Math.floor(fs*avail/w))+'px'; } }
-window.addEventListener('resize', ()=>{ fitBig($('bal')); fitBig($('rUnpaid')); });
+function fitBig(el){ if(!el) return; const box=el.parentElement; if(!box.clientWidth) return; el.style.fontSize='';
+  const css=getComputedStyle(box), children=[...box.children].filter(c=>c.getClientRects().length), margin=c=>{const s=getComputedStyle(c);return (parseFloat(s.marginLeft)||0)+(parseFloat(s.marginRight)||0);};
+  const rest=children.filter(c=>c!==el).reduce((a,c)=>a+c.getBoundingClientRect().width+margin(c),0);
+  const gap=css.display.includes('flex')?(parseFloat(css.columnGap)||0)*Math.max(0,children.length-1):6*Math.max(0,children.length-1);
+  const avail=box.clientWidth-(parseFloat(css.paddingLeft)||0)-(parseFloat(css.paddingRight)||0)-rest-gap-margin(el), w=el.scrollWidth;
+  if(avail>0 && w>avail){ const fs=parseFloat(getComputedStyle(el).fontSize); el.style.fontSize=Math.max(14, Math.floor(fs*avail/w))+'px'; } }
+function fitWalletTotal(){
+  const el=$('wbTotal'); if(!el.clientWidth) return; el.style.fontSize='';
+  if(el.scrollWidth>el.clientWidth) el.style.fontSize=Math.max(14,Math.floor(parseFloat(getComputedStyle(el).fontSize)*el.clientWidth/el.scrollWidth))+'px';
+}
+window.addEventListener('resize', ()=>{ fitBig($('bal')); fitBig($('rUnpaid')); fitWalletTotal(); });
 /* The top bar gives way when it does not fit, a step at a time: the buttons' words, the
    hashrate, the total of all wallets, and at last a second row. Measured, not guessed from
    the window's width: a long wallet name, a large total or a longer language all count. */
@@ -3416,8 +3426,11 @@ function fitHeader(){ const h=document.querySelector('header'); if(!h||!h.client
 if(window.ResizeObserver){ const ro=new ResizeObserver(fitHeader), h=document.querySelector('header'); ro.observe(h); [...h.children].forEach(c=>ro.observe(c)); }
 addEventListener('resize', fitHeader); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fitHeader);
 /* The card can appear (or fonts arrive) after the number was set: refit then, so it never wraps. */
-if(window.ResizeObserver) new ResizeObserver(()=>fitBig($('bal'))).observe($('bal').parentElement);
-if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>fitBig($('bal')));
+if(window.ResizeObserver){
+  new ResizeObserver(()=>fitBig($('bal'))).observe($('bal').parentElement);
+  new ResizeObserver(fitWalletTotal).observe($('wbTotal'));
+}
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ fitBig($('bal')); fitWalletTotal(); });
 /* Numbers that count up to their new value (balances). The size is fitted to the final text
    first, and every frame keeps the same number of decimals, so nothing jumps or wraps. */
 const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3577,7 +3590,13 @@ document.addEventListener('keydown', e=>{ if(e.key==='Escape') closePop(); });
 addEventListener('resize', closePop); document.addEventListener('scroll', closePop, {passive:true, capture:true});
 function renderBar(){
   if(!W) return; const t=W.total||{}, n=W.wallets.length, open=W.wallets.filter(w=>w.unlocked).length;
-  $('wbTotal').textContent=gnr(t.total)+' GNR'; $('wbCount').textContent=Tn(n, "{n} wallet", "{n} wallets", {n})+' · '+T("{n} unlocked", {n: open})+(W.unknown?' · '+T("{n} not counted yet", {n: W.unknown}):'');
+  const total=gnr(t.total)+' GNR';
+  if($('wbTotal').textContent!==total){
+    $('wbTotal').textContent=total;
+    if(window.GKValue) GKValue.markCoins($('wbTotal'));
+    fitWalletTotal();
+  }
+  $('wbCount').textContent=Tn(n, "{n} wallet", "{n} wallets", {n})+' · '+T("{n} unlocked", {n: open})+(W.unknown?' · '+T("{n} not counted yet", {n: W.unknown}):'');
   $('swTotal').textContent=gnr(t.total)+' GNR'; renderValue();
   // Header: every wallet together, at the market price when there is one.
   const tb=$('totBadge'); tb.classList.toggle('hidden', n<2 || t.total==null);
@@ -4418,6 +4437,7 @@ async function openWindow(t){ t=TABS.includes(t)?t:CUR; closeNavMenu();
 function winButtons(){ const solo=document.documentElement.classList.contains('solo'); $('winNavBtn').classList.toggle('hidden', !WIN); $('winNavBtn').setAttribute('aria-pressed', WIN&&!solo?'true':'false'); $('winOpenBtn').classList.toggle('hidden', solo); }
 function winNav(on){ document.documentElement.classList.toggle('solo', !on); try{ sessionStorage.setItem('gk-nav', on?'1':'0'); }catch(e){} winButtons(); }
 function goTab(t){ t=TAB_ALIAS[t]||t; if(!TABS.includes(t)||(t==='talks'&&!tkOn()&&WIN!=='talks')) t='wallet'; CUR=t; closeNavMenu(); closeSwitcher(); railCur(t); try{ sessionStorage.setItem('gk-tab', t); }catch(e){} document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.toggle('on', x.dataset.tab===t)); TABS.forEach(x=>hide('tab-'+x)); show('tab-'+t); const pg=PG[t]||[t,'']; $('pgTitle').textContent=pg[0]; $('pgSub').textContent=pg[1]; winTitle(pg[0]);
+  renderWork();
   const el=$('tab-'+t); el.classList.remove('tab-in'); void el.offsetWidth; el.classList.add('tab-in');
   if(t==='network'){ initNetDash(); loadNetExtras(); } if(t==='history') loadHistory(); if(t==='contacts'||(t==='history'&&ctStale())) ctLoad(); if(TRADE.includes(t)){ mkDock(t); loadSwaps(true); btcLoad(true); renderTradeBars(); } if(t==='publish') bdBalSet(); if(t==='trades') loadTrades(); if(t==='coins') loadCoins(); if(t==='wallet'){ fitBig($('bal')); if(S.unlocked) btcLoad(); renderTradeBars(); } if(t==='mining') loadMining(); if(t==='console') loadConsole(); nmTab(t); if(t==='talks') tkLoad(true); if(t==='node') ndLoad(true); if(t==='refunds') rfLoad(); }
 /* Atomic swaps (BTC ⇄ GNR). The wallet advances swaps in the background; this tab shows them. */
@@ -6397,8 +6417,15 @@ function renderWork(){
   if(!S.unlocked && ws.some(w=>w.id===act)){ $('uWork').textContent=T("This wallet has a swap that is not finished. Unlock it and leave it open until the swap is done. Your coins are safe meanwhile: the other side's wallet and the nodes that watch swaps can finish it too."); show('uWork'); }
   else if(!S.unlocked && ws.length){ $('uWork').textContent=T("Also locked with a swap that is not finished: {names}. Unlock it so it finishes the swap.", {names: workNames(ws)}); show('uWork'); }
   else hide('uWork');
-  if(S.unlocked && ws.length){ $('workTitle').textContent=Tn(ws.length, "A locked wallet has a swap that is not finished", "{n} locked wallets have a swap that is not finished"); $('workText').textContent=T("{names}: unlock it and leave it open until the swap is done. Its coins are safe meanwhile; the other side's wallet and the nodes that watch swaps can finish it too.", {names: workNames(ws)}); show('workBar'); }
-  else hide('workBar');
+  const pending=S.unlocked && ws.length, related=CUR==='swap'||CUR==='swaps';
+  if(pending){
+    const title=Tn(ws.length, "A locked wallet has a swap that is not finished", "{n} locked wallets have a swap that is not finished");
+    $('workTitle').textContent=title; $('workText').textContent=T("{names}: unlock it and leave it open until the swap is done. Its coins are safe meanwhile; the other side's wallet and the nodes that watch swaps can finish it too.", {names: workNames(ws)});
+    const hint=$('workHint');
+    hint.textContent=GKI18N.num(ws.length); hint.title=T("Swaps need attention")+' · '+hint.textContent; hint.setAttribute('aria-label',hint.title);
+    if(related){ const page=$('tab-'+CUR); if($('workBar').parentElement!==page) page.prepend($('workBar')); }
+  }
+  $('workBar').classList.toggle('hidden', !pending||!related); $('workHint').classList.toggle('hidden', !pending);
 }
 async function unlockWorkWallet(){ const w=workWallets()[0]; if(!w) return; try{ await useWallet(w.id); }catch(e){ toast(e.message,true); } }
 /* Offer a found update once per version: install now, later, or always automatically. */

@@ -7,7 +7,7 @@ import re
 
 SITE = "https://genoryn.io"
 NAME = "Genoryn Krypton"
-VERSION = "1.0.72"
+VERSION = "1.0.73"
 # The first release with the browser extension: older builds neither link nor describe its zip.
 EXTENSION_SINCE = (1, 0, 69)
 ANDROID_SINCE = (1, 0, 72)
@@ -170,7 +170,7 @@ APP = {"@type": "SoftwareApplication", "@id": SITE + "/#wallet", "name": "Genory
        "applicationCategory": "FinanceApplication", "applicationSubCategory": "Cryptocurrency wallet and miner",
        "operatingSystem": "Windows 10, Windows 11, Linux", "softwareVersion": VERSION,
        "downloadUrl": "https://github.com/genoryn/genoryn/releases/latest", "url": SITE + "/download",
-       "image": OG, "screenshot": SITE + "/assets/shots/wallet-v1.0.72.png", "license": "https://opensource.org/licenses/MIT",
+       "image": OG, "screenshot": SITE + "/assets/shots/wallet-v1.0.73.png", "license": "https://opensource.org/licenses/MIT",
        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
        "featureList": ["Quantum-resistant zk-STARK shielded transfers", "Hybrid X25519 + ML-KEM-1024 encryption",
                        "GPU and CPU mining", "Verified light sync without a full node", "Optional full node"],
@@ -527,8 +527,8 @@ def head(page, lang="en", langs=("en",)):
 
 
 _HERE = pathlib.Path(__file__).resolve().parent
-_IMAGES = {"home": ["/assets/og.png", "/assets/shots/wallet-v1.0.72.png", "/assets/shots/swap-v1.0.72.png", "/assets/shots/mining-v1.0.72.png"],
-           "download": ["/assets/shots/wallet-v1.0.72.png"], "mining": ["/assets/shots/mining-v1.0.72.png"]}
+_IMAGES = {"home": ["/assets/og.png", "/assets/shots/wallet-v1.0.73.png", "/assets/shots/swap-v1.0.73.png", "/assets/shots/mining-v1.0.73.png"],
+           "download": ["/assets/shots/wallet-v1.0.73.png"], "mining": ["/assets/shots/mining-v1.0.73.png"]}
 
 
 def lastmod(key, lang="en"):

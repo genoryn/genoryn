@@ -4,6 +4,22 @@ Everything that changed in Genoryn Krypton, newest first. The same list, with a 
 [genoryn.io/updates](https://genoryn.io/updates). This file is written by `website/build.py` from
 `website/updates.py`; edit that file, not this one.
 
+## [1.0.73](https://github.com/genoryn/genoryn/releases/tag/v1.0.73) · 2026-12-14: Biometric payment confirmation and clearer light wallet sync on Android
+
+### Added
+
+- On Android, set up biometrics for each wallet to unlock it and confirm a payment after reviewing the details. You can still use your wallet password.
+
+### Changed
+
+- Android shows light wallet verification progress and resumes from saved progress. Restoring a wallet may require checking older payments. The phone does not store a full node database.
+- Android has a smaller logo, a new unlock screen, a theme switch at the top right and an optional startup sound.
+- This release reuses the node and miner binaries from 1.0.71. It changes no chain rules, node behavior or mining behavior.
+
+### Fixed
+
+- On desktop, GNR stays beside the amount. The full warning about unfinished swaps now appears in the swap section.
+
 ## [1.0.72](https://github.com/genoryn/genoryn/releases/tag/v1.0.72) · 2026-12-14: A native Android wallet and a clearer design across Genoryn
 
 - No change to the rules of the chain: nodes and miners on older versions keep working with this one. Coins, wallets and offers carry over.

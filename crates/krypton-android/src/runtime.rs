@@ -1,5 +1,6 @@
 //! One native thread owns the non-Send engine; waits do not block state/progress queries.
 use crate::host::AndroidHost;
+use crate::telemetry::Telemetry;
 use anyhow::{Context, Result, ensure};
 use futures::FutureExt;
 use krypton_core::Network;
@@ -8,7 +9,7 @@ use serde_json::{Value, json};
 use std::panic::AssertUnwindSafe;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
-use std::sync::{Mutex, mpsc};
+use std::sync::{Arc, Mutex, mpsc};
 use std::thread::JoinHandle;
 use tokio::sync::mpsc as async_mpsc;
 use tokio::task::{JoinSet, LocalSet};
@@ -36,6 +37,7 @@ struct Service {
     network: Network,
     tx: async_mpsc::Sender<Command>,
     thread: Option<JoinHandle<()>>,
+    telemetry: Arc<Telemetry>,
 }
 #[derive(Default)]
 struct State {
@@ -107,7 +109,10 @@ pub(crate) fn initialize(dir: &str, network: &str) -> Result<Value> {
                         let _ = ready_tx.send(Err(e.to_string()));
                         return;
                     }
-                    if ready_tx.send(Ok(init_data(network))).is_err() {
+                    if ready_tx
+                        .send(Ok((init_data(network), Arc::clone(&engine.host.telemetry))))
+                        .is_err()
+                    {
                         return;
                     }
                     run(engine, rx).await;
@@ -118,12 +123,13 @@ pub(crate) fn initialize(dir: &str, network: &str) -> Result<Value> {
         })
         .context("start wallet thread")?;
     match ready_rx.recv().map_err(|_| anyhow::anyhow!(STOPPED))? {
-        Ok(value) => {
+        Ok((value, telemetry)) => {
             state.service = Some(Service {
                 dir,
                 network,
                 tx,
                 thread: Some(thread),
+                telemetry,
             });
             Ok(value)
         }
@@ -165,10 +171,14 @@ async fn run(engine: Rc<Engine<AndroidHost>>, mut rx: async_mpsc::Receiver<Comma
                         match command.work {
                             Work::Request { method, path, body } => {
                                 let _mutation = if method == "POST" { Some(mutations.lock().await) } else { None };
-                                let value: Value = serde_json::from_str(&body).context("invalid request JSON")?;
-                                engine.handle(&method, &path, value).await
+                                let value = checked_body(&engine, &path, &body).await?;
+                                let mut result = engine.handle(&method, &path, value).await?;
+                                if method == "GET" && path.split('?').next() == Some("/api/state") {
+                                    result["android_sync"] = engine.host.telemetry.snapshot();
+                                }
+                                Ok(result)
                             }
-                            Work::Tick => { engine.tick().await?; Ok(json!({ "ok": true })) }
+                            Work::Tick => sync_round(&engine).await,
                             Work::Close => unreachable!(),
                         }
                     }).catch_unwind().await;
@@ -213,6 +223,70 @@ async fn run(engine: Rc<Engine<AndroidHost>>, mut rx: async_mpsc::Receiver<Comma
     }
 }
 
+/// Local registry lookup, never a network query. Polling must not extend the idle timer.
+async fn active_wallet(engine: &Engine<AndroidHost>) -> Result<Option<(String, Option<u64>)>> {
+    let registry = engine
+        .handle("GET", "/api/wallets?_poll=1", Value::Null)
+        .await?;
+    let Some(id) = registry["active"].as_str().filter(|id| !id.is_empty()) else {
+        return Ok(None);
+    };
+    Ok(engine
+        .with_wallet(id, |wallet| Ok((id.to_owned(), wallet.synced_height())))
+        .ok())
+}
+
+/// Bind a payment to the wallet reviewed in the UI, under the same mutation
+/// lock as the send. A queued wallet switch must invalidate that review.
+async fn checked_body(engine: &Engine<AndroidHost>, path: &str, body: &str) -> Result<Value> {
+    let active = if path.split('?').next() == Some("/api/send") {
+        Some(active_wallet(engine).await?.context("wallet locked")?.0)
+    } else {
+        None
+    };
+    let mut value: Value = serde_json::from_str(body).context("invalid request JSON")?;
+    if let Some(id) = active
+        && value["expected_wallet_id"].as_str() != Some(&id)
+    {
+        crate::wipe(&mut value);
+        anyhow::bail!("wallet locked");
+    }
+    Ok(value)
+}
+
+/// Persist exactly one normal engine round. The foreground UI can schedule the
+/// next one promptly, and can stop between rounds on lock or backgrounding.
+async fn sync_round(engine: &Engine<AndroidHost>) -> Result<Value> {
+    let Some(_active) = engine.host.telemetry.round() else {
+        return Ok(json!({"ok": true, "running": true}));
+    };
+    let before = active_wallet(engine).await?;
+    engine.tick().await?;
+    engine.host.telemetry.completed();
+    let mut catch_up = false;
+    if let Some((id, previous)) = before
+        && let Ok(Some(height)) = engine.with_wallet(&id, |wallet| Ok(wallet.synced_height()))
+        && previous.is_none_or(|old| height > old)
+    {
+        let state = engine
+            .handle("GET", "/api/state?_poll=1", Value::Null)
+            .await?;
+        catch_up = should_continue(&id, height, &state);
+    }
+    Ok(json!({"ok": true, "catch_up": catch_up}))
+}
+
+fn should_continue(id: &str, height: u64, state: &Value) -> bool {
+    state["active"]["id"] == id
+        && state["unlocked"] == true
+        && state["busy"] == ""
+        && state["error"] == ""
+        && state["synced_height"].as_u64() == Some(height)
+        && state["tip"]["height"]
+            .as_u64()
+            .is_some_and(|tip| height < tip)
+}
+
 fn dispatch(work: Work) -> Result<Value> {
     let tx = {
         let state = STATE.lock().map_err(|_| anyhow::anyhow!(STOPPED))?;
@@ -248,6 +322,16 @@ pub(crate) fn request(method: String, path: String, body: Zeroizing<String>) -> 
         65536
     };
     ensure!(body.len() <= limit, "request is too large");
+    if method == "GET" && path.split('?').next() == Some("/api/sync-status") {
+        let state = STATE.lock().map_err(|_| anyhow::anyhow!(STOPPED))?;
+        ensure!(!state.closing, "wallet is closing");
+        let service = state
+            .service
+            .as_ref()
+            .context("wallet engine is not initialized")?;
+        ensure!(!service.tx.is_closed(), "{STOPPED}");
+        return Ok(service.telemetry.snapshot());
+    }
     dispatch(Work::Request { method, path, body })
 }
 pub(crate) fn tick() -> Result<Value> {
@@ -301,6 +385,7 @@ pub(crate) fn route_allowed(method: &str, path: &str) -> bool {
         "GET" => matches!(
             p,
             "/api/state"
+                | "/api/sync-status"
                 | "/api/wallets"
                 | "/api/send-plan"
                 | "/api/send-progress"
@@ -353,6 +438,7 @@ mod tests {
     #[test]
     fn only_explicit_wallet_operations_are_exposed() {
         assert!(route_allowed("GET", "/api/state?_poll=1"));
+        assert!(route_allowed("GET", "/api/sync-status?_poll=1"));
         assert!(route_allowed("GET", "/api/qr?d=gnr%3Aexample"));
         assert!(route_allowed("POST", "/api/send"));
         for (method, path) in [
@@ -374,10 +460,40 @@ mod tests {
     }
 
     #[test]
+    fn catch_up_stops_on_wallet_switch_error_busy_lock_or_tip() {
+        let mut state = json!({"active":{"id":"a"},"unlocked":true,"busy":"","error":"", "synced_height":1000,"tip":{"height":3000}});
+        assert!(should_continue("a", 1000, &state));
+        assert!(!should_continue("b", 1000, &state));
+        assert!(!should_continue("a", 999, &state));
+        for (field, value) in [
+            ("unlocked", json!(false)),
+            ("busy", json!("send")),
+            ("error", json!("verification failed")),
+            ("synced_height", Value::Null),
+        ] {
+            let mut changed = state.clone();
+            changed[field] = value;
+            assert!(!should_continue("a", 1000, &changed));
+        }
+        state["tip"]["height"] = json!(1000);
+        assert!(!should_continue("a", 1000, &state));
+        state["synced_height"] = json!(0);
+        assert!(should_continue("a", 0, &state));
+    }
+
+    #[test]
     fn initialization_and_concurrent_reads_close_cleanly() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().to_str().unwrap();
         assert_eq!(initialize(path, "devnet").unwrap()["network"], "devnet");
+        let activity = request(
+            "GET".into(),
+            "/api/sync-status?_poll=1".into(),
+            Zeroizing::new("null".into()),
+        )
+        .unwrap();
+        assert_eq!(activity["mode"], "light");
+        assert_eq!(activity["session_requests"], 0);
         assert!(initialize(path, "mainnet").is_err());
         std::thread::scope(|scope| {
             for _ in 0..8 {

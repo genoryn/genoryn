@@ -1,11 +1,13 @@
 //! App-private, durable storage and bounded HTTPS transport. No keys are logged.
 
+use crate::telemetry::Telemetry;
 use anyhow::{Context, Result, ensure};
 use krypton_web::host::{Host, HttpRequest, HttpResponse};
 use sha2::{Digest, Sha256};
 use std::fs::{self, File, OpenOptions};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 const MAX_STORED: u64 = 64 << 20;
@@ -133,6 +135,7 @@ fn reject_link(path: &Path) -> Result<()> {
 pub(crate) struct AndroidHost {
     store: Store,
     client: reqwest::Client,
+    pub(crate) telemetry: Arc<Telemetry>,
 }
 
 impl AndroidHost {
@@ -146,7 +149,11 @@ impl AndroidHost {
             .user_agent(concat!("Genoryn-Android/", env!("CARGO_PKG_VERSION")))
             .build()
             .context("initialize secure network client")?;
-        Ok(Self { store, client })
+        Ok(Self {
+            store,
+            client,
+            telemetry: Arc::new(Telemetry::default()),
+        })
     }
 }
 
@@ -170,6 +177,8 @@ impl Host for AndroidHost {
                 .is_none_or(|b| b.len() <= MAX_HTTP as usize),
             "network request is too large"
         );
+        let compact = reqwest::Url::parse(&req.url)?.path() == "/v1/compact";
+        let activity = self.telemetry.request(compact);
         let timeout = Duration::from_millis(u64::from(req.timeout_ms.clamp(1, 120_000)));
         let mut builder = self
             .client
@@ -210,6 +219,7 @@ impl Host for AndroidHost {
                 chunk.len() <= (req.max_bytes as usize).saturating_sub(body.len()),
                 "node response is too large"
             );
+            activity.received(chunk.len());
             body.extend_from_slice(&chunk);
         }
         Ok(HttpResponse { status, body })
@@ -219,7 +229,11 @@ impl Host for AndroidHost {
         self.store.get(key)
     }
     async fn set(&self, key: &str, value: &[u8]) -> Result<()> {
-        self.store.set(key, value)
+        self.store.set(key, value)?;
+        if key.contains("/wallet/") {
+            self.telemetry.persisted();
+        }
+        Ok(())
     }
     async fn delete(&self, key: &str) -> Result<()> {
         self.store.delete(key)

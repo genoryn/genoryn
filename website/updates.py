@@ -17,6 +17,15 @@ SITE = "https://genoryn.io"
 RELEASES = "https://github.com/genoryn/genoryn/releases/tag/v"
 
 UPDATES = [
+    {"v": "1.0.73", "date": "2026-12-14", "title": "Biometric payment confirmation and clearer light wallet sync on Android",
+     "tags": ["Wallet", "Security", "Exchange"],
+     "items": [
+         ("Added", "On Android, set up biometrics for each wallet to unlock it and confirm a payment after reviewing the details. You can still use your wallet password."),
+         ("Changed", "Android shows light wallet verification progress and resumes from saved progress. Restoring a wallet may require checking older payments. The phone does not store a full node database."),
+         ("Changed", "Android has a smaller logo, a new unlock screen, a theme switch at the top right and an optional startup sound."),
+         ("Fixed", "On desktop, GNR stays beside the amount. The full warning about unfinished swaps now appears in the swap section."),
+         ("Changed", "This release reuses the node and miner binaries from 1.0.71. It changes no chain rules, node behavior or mining behavior."),
+     ]},
     {"v": "1.0.72", "date": "2026-12-14", "title": "A native Android wallet and a clearer design across Genoryn",
      "tags": ["Wallet", "Extension", "Website", "Talks", "Security"],
      "items": [

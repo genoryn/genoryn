@@ -104,7 +104,6 @@
  "b6f2391f89": "Dans une future version, chacun pourra déployer des stablecoins et d'autres jetons, aussi privés et sûrs face aux ordinateurs quantiques que le GNR.",
  "4f83cff0b8": "Voir le plan",
  "c5d7462dc5": "Dernière mise à jour · 14 décembre 2026",
- "ea6fb8575f": "Un portefeuille Android natif et une interface plus claire pour Genoryn",
  "e4d3c04db0": "Toutes les mises à jour",
  "9215bab81a": "Échanges, en direct",
  "d8e3dc9c0a": "Le bitcoin et les GNR changent de mains ici, de portefeuille à portefeuille.",
@@ -180,7 +179,6 @@
  "53023590c8": "Plusieurs portefeuilles, un seul total",
  "2040a0b488": "Minage proportionnel sur GPU ou CPU",
  "23881e1f99": "Le Change, dans le portefeuille",
- "8f445f39de": "Aperçus de l’interface Genoryn Krypton 1.0.72. Portefeuilles vides ; aucun fonds réel.",
  "041c7dcc75": "Façons de l'utiliser",
  "121f78fb29": "Gratuit, open source, à vous de choisir.",
  "ad2ea94850": "Le plus populaire",
@@ -253,5 +251,7 @@
  "7e97772dc9": "Portefeuille de bureau : solde, envoi et réception (aperçu de l’interface).",
  "d9aad84353": "Portefeuille de bureau : commandes de minage et statistiques du réseau (aperçu de l’interface).",
  "c531fc475a": "L'onglet Change du portefeuille : le prix du GNR, les totaux du tableau et le carnet d'ordres",
- "743bd41c43": "Une illustration de Zarazi Sokani : une silhouette sous une capuche noire, le visage perdu dans l’ombre, seule une barbe visible"
+ "743bd41c43": "Une illustration de Zarazi Sokani : une silhouette sous une capuche noire, le visage perdu dans l’ombre, seule une barbe visible",
+ "c5b91994e4": "Aperçus de Genoryn Krypton avec des portefeuilles vides.",
+ "c7ee0c7ae5": "Confirmation biométrique des paiements et suivi de la synchronisation du portefeuille léger sur Android"
 }

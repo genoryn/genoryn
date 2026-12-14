@@ -42,14 +42,15 @@
 </table>
 
 <table align="center">
-  <tr><th>Android · Dark</th><th>Android · Light</th></tr>
+  <tr><th>Unlock</th><th>Android · Dark</th><th>Android · Light</th></tr>
   <tr>
+    <td align="center"><a href="docs/images/android-unlock-v1.0.73.png"><img src="docs/images/android-unlock-v1.0.73.png" width="224" alt="Android unlock screen before password entry"></a></td>
     <td align="center"><a href="apps/krypton-android/play/graphics/en/phone-1-home.png"><img src="apps/krypton-android/play/graphics/en/phone-1-home.png" width="224" alt="Actual Android wallet in dark mode: empty mainnet balance, Send, Receive and history"></a></td>
     <td align="center"><a href="apps/krypton-android/play/graphics/en/phone-3-home-light.png"><img src="apps/krypton-android/play/graphics/en/phone-3-home-light.png" width="224" alt="Actual Android wallet in light mode: empty mainnet balance, Send, Receive and history"></a></td>
   </tr>
 </table>
 
-<p align="center"><sub>Actual Android interface with an empty mainnet wallet. No example funds or transactions.<br><a href="apps/krypton-android/README.md">Android guide</a> · <a href="https://genoryn.io/privacy#android">Android privacy</a></sub></p>
+<p align="center"><sub>Android light wallet · Empty mainnet account · Optional biometric unlock and payment confirmation<br><a href="apps/krypton-android/README.md">Android guide</a> · <a href="https://genoryn.io/privacy#android">Android privacy</a></sub></p>
 
 <p align="center">
   <b>Genoryn Krypton (GNR)</b> is a quantum-resistant, private-by-default proof-of-work cryptocurrency<br>
@@ -78,31 +79,31 @@
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/wallet-v1.0.72.png" alt="Current desktop Network screen: isolated offline UI preview with empty network data"></td>
-    <td width="50%"><img src="docs/images/swap-v1.0.72.png" alt="Current desktop Swap screen: UI preview with zero GNR and Bitcoin balances"></td>
+    <td width="50%"><img src="docs/images/wallet-v1.0.73.png" alt="Desktop wallet with the amount and GNR on one line in a zero-balance preview"></td>
+    <td width="50%"><img src="docs/images/swap-v1.0.73.png" alt="Current desktop Swap screen: UI preview with zero GNR and Bitcoin balances"></td>
   </tr>
   <tr>
-    <td align="center"><sub>Network screen · offline UI preview</sub></td>
+    <td align="center"><sub>Wallet overview · empty balance</sub></td>
     <td align="center"><sub>Atomic BTC ⇄ GNR swap controls · zero-balance preview</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/images/mining-v1.0.72.png" alt="Current desktop Mining screen: preview with the miner stopped and no rewards"></td>
-    <td width="50%"><img src="docs/images/market-v1.0.72.png" alt="Current desktop Exchange screen: UI preview with an empty order book and no quoted price"></td>
+    <td width="50%"><img src="docs/images/mining-v1.0.73.png" alt="Current desktop Mining screen: preview with the miner stopped and no rewards"></td>
+    <td width="50%"><img src="docs/images/market-v1.0.73.png" alt="Current desktop Exchange screen: UI preview with an empty order book and no quoted price"></td>
   </tr>
   <tr>
     <td align="center"><sub>Mining screen · miner stopped</sub></td>
     <td align="center"><sub>Exchange screen · empty order book preview</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/images/privacy-v1.0.72.png" alt="Current desktop Privacy Center controls in an isolated UI preview"></td>
-    <td width="50%"><img src="docs/images/news-v1.0.72.png" alt="Current desktop News screen with its built-in release history"></td>
+    <td width="50%"><img src="docs/images/privacy-v1.0.73.png" alt="Current desktop Privacy Center controls in an isolated UI preview"></td>
+    <td width="50%"><img src="docs/images/news-v1.0.73.png" alt="Current desktop News screen with its built-in release history"></td>
   </tr>
   <tr>
     <td align="center"><sub>Privacy Center: Tor in one click</sub></td>
     <td align="center"><sub>News: the release notes, inside the wallet</sub></td>
   </tr>
   <tr>
-    <td width="50%"><a href="https://genoryn.io/download"><img src="docs/images/site-v1.0.72.png" alt="Current Genoryn download page with Windows, Linux, Android and browser extension downloads"></a></td>
+    <td width="50%"><a href="https://genoryn.io/download"><img src="docs/images/site-v1.0.73.png" alt="Current Genoryn download page with Windows, Linux, Android and browser extension downloads"></a></td>
     <td width="50%"><a href="https://genoryn.io/talks"><img src="docs/images/talks-v1.0.72.png" alt="Current Genoryn Talks layout in a local preview with an empty forum"></a></td>
   </tr>
   <tr>
@@ -117,7 +118,7 @@
   </tr>
 </table>
 
-<p align="center"><sub>Current 1.0.72 design, captured on 14 December 2026. Desktop, extension and Talks images are isolated UI previews with empty fixture data, not live network statistics, real funds or public conversations. Android images above show an actual empty mainnet wallet. <a href="docs/images/screenshots-v1.0.72.json">Screenshot provenance</a>.</sub></p>
+<p align="center"><sub>Version 1.0.73 previews, captured on 14 December 2026. Desktop, extension and Talks images are isolated UI previews with empty fixture data, not live network statistics, real funds or public conversations. Android images above show an actual empty mainnet wallet. <a href="docs/images/screenshots-v1.0.73.json">Screenshot provenance</a>.</sub></p>
 
 </details>
 

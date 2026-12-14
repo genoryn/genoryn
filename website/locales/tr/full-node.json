@@ -70,7 +70,6 @@
  "9d3ff6d06f": "Daha eski sistemlerde ya da tam olarak okuduğunuz kodu çalıştırmak için. Rust 1.89 veya daha yenisi dışında hiçbir şeye ihtiyacınız yoktur:",
  "d5aecbd8ab": "<0>İmzayı da kontrol edin.</0> <1/>, projenin hibrit kuantum sonrası sürüm anahtarıyla (ML-DSA-87 + SLH-DSA, parmak izi <2/>) imzalanmıştır. Kaynak kod elinizdeyse <3/> bu imzayı doğrular. Cüzdanın güncelleyicisi herhangi bir şey yüklemeden önce bunu kendiliğinden yapar.",
  "4b05a902f9": "Kolay yol: cüzdan",
- "6431e264f2": "<1>İndir</1> sayfasından <0>GenorynKrypton-1.0.72-Windows-x64-Setup.exe</0> dosyasını indirin ve çalıştırın. Yalnızca sizin için kurulur ve yönetici hakları istemez. Düğüm de onunla birlikte gelir.",
  "d2ad01f336": "Bir cüzdan oluşturun veya açın",
  "0cac70b994": "Bir parola seçin, 24 kelimeyi kâğıda yazın.",
  "07ca14cd32": "Düğümünüz açık",
@@ -150,5 +149,6 @@
  "da7a51bd52": "Tam düğüm çalıştırmak: Linux, Windows ve macOS üzerinde Genoryn Krypton",
  "cf5b27f261": "Tam düğüm neden önemli, maliyeti ne ve Linux, Windows ve macOS için adım adım talimatlar: kurulum, ilk senkronizasyon, 30333 numaralı portu açma, ince ayar, konsol ve API.",
  "6863067eb0": "Belirti",
- "f5985de1fd": "Neden"
+ "f5985de1fd": "Neden",
+ "7210cc49bd": "<1>İndir</1> sayfasından <0>GenorynKrypton-1.0.73-Windows-x64-Setup.exe</0> dosyasını indirin ve çalıştırın. Yalnızca sizin için kurulur ve yönetici hakları istemez. Düğüm de onunla birlikte gelir."
 }

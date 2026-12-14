@@ -425,5 +425,10 @@
  "9d76baafcc": "Pas de prémine : 5 GNR par bloc, halving tous les 2,100,000 blocs, 21,000,000 GNR au maximum.",
  "fe67446ffc": "Chaque mise à jour de Genoryn Krypton (GNR) depuis le lancement du mainnet, des plus récentes aux plus anciennes : versions du portefeuille, du nœud et du mineur, et modifications de genoryn.io.",
  "115ba7fe91": "Mises à jour de Genoryn Krypton : toutes les versions et tous les changements depuis le lancement",
- "b959677865": "Mises à jour de Genoryn Krypton"
+ "b959677865": "Mises à jour de Genoryn Krypton",
+ "ea6fb8575f": "Un portefeuille Android natif et une interface plus claire pour Genoryn",
+ "fd8c694e73": "Sur Android, activez la biométrie pour chaque portefeuille afin de le déverrouiller et de confirmer un paiement après vérification des détails. Le mot de passe reste disponible.",
+ "393526cc0a": "Android affiche la progression de la vérification du portefeuille léger et reprend au dernier point enregistré. Une restauration peut nécessiter de vérifier des paiements plus anciens. Le téléphone ne stocke pas la base de données d’un nœud complet.",
+ "91b1b3bbea": "Android propose un logo plus petit, un nouvel écran de déverrouillage, un bouton de thème en haut à droite et un son de démarrage facultatif.",
+ "6c5302c661": "Sur ordinateur, GNR reste à côté du montant. L’avertissement complet sur les swaps inachevés apparaît désormais dans la section des swaps."
 }
