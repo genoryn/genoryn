@@ -26,7 +26,9 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
     private val prefs = app.getSharedPreferences("appearance", 0)
     var language by mutableStateOf(prefs.getString("language", null) ?: Translations.deviceLanguage()); private set
     var theme by mutableStateOf(prefs.getString("theme", "dark") ?: "dark"); private set
-    var startupSound by mutableStateOf(prefs.getBoolean("startup_sound", true)); private set
+    // Keep the user's existing startup sound opt-out when upgrading.
+    var soundsEnabled by mutableStateOf(prefs.getBoolean("startup_sound", true)); private set
+    private val soundSession = WalletSoundSession()
     var translations by mutableStateOf(Translations(app, language)); private set
     var wallet by mutableStateOf(JSONObject()); private set
     var history by mutableStateOf(JSONObject()); private set
@@ -224,19 +226,29 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
             finally {
                 operation = ""
                 if (!foreground && lockAfter) { masked = true; clearSensitive(); deferredLock = true }
-                if (deferredLock && lockAfter) { deferredLock = false; lock() }
+                if (deferredLock && lockAfter) { deferredLock = false; lockAll(false) }
             }
         }
     }
 
-    fun foreground() { foreground = true; externalActivity = false; if (started) { refresh(); sync() } }
-    fun background() {
+    fun foreground() {
+        foreground = true
+        externalActivity = false
+        if (started) { refresh(); sync() }
+        WalletSounds.play(getApplication(), soundSession.opened(), soundsEnabled)
+    }
+    fun background(changingConfiguration: Boolean = false) {
+        val tone = soundSession.closed(changingConfiguration, externalActivity)
+        maskAndLock()
+        WalletSounds.play(getApplication(), tone, soundsEnabled)
+    }
+    private fun maskAndLock() {
         foreground = false
         masked = true
         clearSensitive()
         if (busy) { deferredLock = true; return }
         if (!exists) { masked = false; return }
-        lock()
+        lockAll(false)
     }
     private fun clearSensitive() {
         paymentAuthorizations.cancel()
@@ -251,8 +263,11 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
         readLocalState(); masked = !foreground; route = "home"
     }
     fun dismissWords() { mnemonic = null; mnemonicNew = false }
-    fun lock() {
+    fun lock() = lockAll(true)
+    private fun lockAll(manual: Boolean) {
+        val playLock = manual && foreground && unlocked
         masked = true; clearSensitive()
+        val epoch = privacyEpoch
         if (!started) return
         if (busy) { deferredLock = true; return }
         work("Locking…", lockAfter = false) {
@@ -260,11 +275,14 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
             readLocalState()
             masked = false
             route = "home"
+            if (playLock && foreground && epoch == privacyEpoch && !unlocked) playSound(WalletTone.LOCK)
         }
     }
     fun unlock(password: String) = work("Unlocking…") {
+        val epoch = privacyEpoch
         api("/api/unlock", json("password" to password))
         readLocalState(); masked = false; refresh(); sync()
+        if (epoch == privacyEpoch && unlocked) playSound(WalletTone.UNLOCK)
     }
     fun biometricContextMatches(id: String, epoch: Int) = foreground && activeId == id && privacyEpoch == epoch
     fun unlockBiometric(id: String, epoch: Int, password: String) {
@@ -278,6 +296,7 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
                 masked = false
                 refresh()
                 sync()
+                if (unlocked) playSound(WalletTone.UNLOCK)
             } catch (e: Exception) {
                 BiometricVault(getApplication()).remove(id)
                 throw e
@@ -448,10 +467,13 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
             if (!paymentContextMatches(approved) || local.optString("active") != approved.walletId) return@work
             // No retry: an error can arrive after the network accepted a transaction.
             val result = api("/api/send", json("expected_wallet_id" to approved.walletId, "to" to approved.recipient, "amount" to approved.amount, "memo" to approved.memo, "fee" to WalletFormat.amount(approved.fee), "max_fee" to approved.fee.toString(), "password" to password))
+            val sameSession = privacyEpoch == approved.privacyEpoch
             privacyEpoch++
+            val sentEpoch = privacyEpoch
             readState(); route = "history"; readHistory()
             val uncertain = !result.isNull("unconfirmed") && result.optString("unconfirmed").isNotBlank()
             notice = if (uncertain) t("Payment pending") + ": " + translations.error(result.optString("unconfirmed")) else "Payment sent"
+            if (!uncertain && sameSession && privacyEpoch == sentEpoch && unlocked) playSound(WalletTone.SENT)
         }
     }
     fun chooseLanguage(code: String) {
@@ -460,7 +482,15 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
         prefs.edit().putString("language", code).apply()
     }
     fun chooseTheme(value: String) { theme = value; prefs.edit().putString("theme", value).apply() }
-    fun changeStartupSound(enabled: Boolean) { startupSound = enabled; prefs.edit().putBoolean("startup_sound", enabled).apply(); if (!enabled) StartupSound.stop() }
+    private fun playSound(tone: WalletTone) {
+        if (foreground) WalletSounds.play(getApplication(), tone, soundsEnabled)
+    }
+    fun previewSound() = playSound(WalletTone.OPEN)
+    fun changeSounds(enabled: Boolean) {
+        soundsEnabled = enabled
+        prefs.edit().putBoolean("startup_sound", enabled).apply()
+        if (enabled) previewSound() else WalletSounds.stop()
+    }
     fun toggleBalance() { balanceHidden = !balanceHidden; prefs.edit().putBoolean("hide_balance", balanceHidden).apply() }
 
     fun changeAutomaticUpdates(enabled: Boolean) { automaticUpdates = enabled; prefs.edit().putBoolean("automatic_updates", enabled).apply() }

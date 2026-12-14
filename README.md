@@ -645,11 +645,19 @@ proportion to their valid shares.** Guides: [for miners](docs/mining/for-miners.
 
 ### Hive OS
 
-A custom miner package for Hive OS ships with each release (`genoryn-<version>.tar.gz`): add
-it as a Custom miner in a Flight Sheet with your `gnrs1...` address as the wallet and
-`https://genoryn.io` (or your farm's own node) as the pool URL. The package checks the miner's
-SHA-256 before every start and reports hashrate and shares to the Hive dashboard.
-Guide: [docs/hiveos](docs/hiveos/README.md).
+Use the [Hive OS custom miner 1.0.71](https://github.com/genoryn/genoryn/releases/download/v1.0.71/genoryn-1.0.71.tar.gz)
+for a new Flight Sheet. Choose **Custom** and paste this **Installation URL**.
+
+```text
+https://github.com/genoryn/genoryn/releases/download/v1.0.71/genoryn-1.0.71.tar.gz
+```
+
+The miner has its own release schedule. A wallet-only update needs no change to a working
+Flight Sheet. Use your GNR address as the wallet and `https://genoryn.io` or your farm's node
+as the pool URL. The package checks the miner's SHA-256 before every start and reports
+hashrate and shares to the Hive dashboard.
+
+[Hive OS setup](docs/hiveos/README.md) · [1.0.71 checksums](https://github.com/genoryn/genoryn/releases/download/v1.0.71/SHA256SUMS) · [Signature](https://github.com/genoryn/genoryn/releases/download/v1.0.71/SHA256SUMS.sig)
 
 ## Mining and price calculator
 

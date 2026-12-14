@@ -1,4 +1,11 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="64dp" android:height="64dp" android:viewportWidth="256" android:viewportHeight="256">
-    <path android:fillColor="@android:color/transparent" android:strokeColor="#FFFFFF" android:strokeWidth="30" android:pathData="M186,128 A58,58 0,1 1,171.1 89.19"/>
-    <path android:fillColor="#FFFFFF" android:pathData="M134,113 H201 V143 H134 Z M106,31 H120 V85 H106 Z M106,171 H120 V225 H106 Z M136,31 H150 V85 H136 Z M136,171 H150 V225 H136 Z"/>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="256" android:viewportHeight="256">
+    <!-- The 194-unit glyph occupies 44 dp inside the 72 dp launcher mask.
+         This leaves 14 dp at each tip, or 8.5 dp even at 125% zoom. -->
+    <group android:pivotX="128" android:pivotY="128"
+        android:scaleX="0.53761" android:scaleY="0.53761">
+        <path android:fillColor="@android:color/transparent" android:strokeColor="#F2F2F2" android:strokeWidth="30" android:pathData="M186,128 A58,58 0,1 1,171.1 89.19"/>
+        <path android:fillColor="#F2F2F2" android:pathData="M134,113 H201 V143 H134 Z M106,31 H120 V85 H106 Z M106,171 H120 V225 H106 Z M136,31 H150 V85 H136 Z M136,171 H150 V225 H136 Z"/>
+    </group>
 </vector>

@@ -10,6 +10,17 @@ import java.util.Locale
 /** Never pass currency through a floating-point number. The engine uses 10^8 base units. */
 object WalletFormat {
     fun amount(units: Long): String = BigDecimal.valueOf(units, 8).stripTrailingZeros().toPlainString()
+
+    /** Display all eight places, including the last zero in e.g. 0.00002560 GNR. */
+    fun fee(units: Long): String = BigDecimal.valueOf(units, 8).toPlainString() + " GNR"
+
+    /** Merges already carry a summed fee. Returned sends carry an uncharged quote.
+     * Ordinary incoming notes have a zero placeholder, but a claim can carry a real fee. */
+    fun historyFee(kind: String, raw: String?): Long? {
+        if (kind != "out" && kind != "merge" && kind != "in") return null
+        return raw?.toLongOrNull()?.takeIf { it > 0 }
+    }
+
     fun parseAmount(text: String): Long? = try {
         val input = text.trim()
         if (!Regex("(?:0|[1-9][0-9]{0,8})(?:\\.[0-9]{1,8})?").matches(input)) null

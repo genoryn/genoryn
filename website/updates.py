@@ -17,6 +17,15 @@ SITE = "https://genoryn.io"
 RELEASES = "https://github.com/genoryn/genoryn/releases/tag/v"
 
 UPDATES = [
+    {"v": "1.0.75", "date": "2026-12-14", "title": "Android launcher icon, precise fees and Hive OS installation links",
+     "tags": ["Wallet", "Mining", "Website"],
+     "items": [
+         ("Fixed", "The Android launcher icon leaves more space around the G in standard and themed icons."),
+         ("Changed", "Android shows network fees to eight decimal places. Payment reviews and transaction details also show whole krypton. Sent totals already include the fee."),
+         ("Added", "Android has optional sounds for opening and leaving the app, locking, unlocking and sending a payment. Preview or mute them in Settings. Existing mute choices are kept."),
+         ("Fixed", "The mining guides now link directly to the signed Hive OS package 1.0.71. Working Flight Sheets need no change for this wallet update."),
+         ("Changed", "This release preserves the 1.0.71 node, miner and command-line wallet binaries. Consensus and transaction rules are unchanged."),
+     ]},
     {"v": "1.0.73", "date": "2026-12-14", "title": "Biometric payment confirmation and clearer light wallet sync on Android",
      "tags": ["Wallet", "Security", "Exchange"],
      "items": [

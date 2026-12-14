@@ -4,6 +4,22 @@ Everything that changed in Genoryn Krypton, newest first. The same list, with a 
 [genoryn.io/updates](https://genoryn.io/updates). This file is written by `website/build.py` from
 `website/updates.py`; edit that file, not this one.
 
+## [1.0.75](https://github.com/genoryn/genoryn/releases/tag/v1.0.75) · 2026-12-14: Android launcher icon, precise fees and Hive OS installation links
+
+### Added
+
+- Android has optional sounds for opening and leaving the app, locking, unlocking and sending a payment. Preview or mute them in Settings. Existing mute choices are kept.
+
+### Changed
+
+- Android shows network fees to eight decimal places. Payment reviews and transaction details also show whole krypton. Sent totals already include the fee.
+- This release preserves the 1.0.71 node, miner and command-line wallet binaries. Consensus and transaction rules are unchanged.
+
+### Fixed
+
+- The Android launcher icon leaves more space around the G in standard and themed icons.
+- The mining guides now link directly to the signed Hive OS package 1.0.71. Working Flight Sheets need no change for this wallet update.
+
 ## [1.0.73](https://github.com/genoryn/genoryn/releases/tag/v1.0.73) · 2026-12-14: Biometric payment confirmation and clearer light wallet sync on Android
 
 ### Added

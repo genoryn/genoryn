@@ -55,9 +55,11 @@ class MainActivity : FragmentActivity() {
     override fun onStart() {
         super.onStart()
         model.foreground()
-        StartupSound.playOnce(this, model.startupSound)
     }
-    override fun onStop() { StartupSound.stop(); model.background(); super.onStop() }
+    override fun onStop() {
+        model.background(isChangingConfigurations)
+        super.onStop()
+    }
 }
 
 class SecureCaptureActivity : CaptureActivity() {

@@ -309,12 +309,13 @@ import java.security.SecureRandom
         LanguageChooser(vm)
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(vm.t("Startup sound"), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-            Switch(checked = vm.startupSound, onCheckedChange = vm::changeStartupSound,
-                modifier = Modifier.semantics { contentDescription = vm.t("Startup sound") })
+            Text(vm.t("Wallet sounds"), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            Switch(checked = vm.soundsEnabled, onCheckedChange = vm::changeSounds,
+                modifier = Modifier.semantics { contentDescription = vm.t("Wallet sounds") })
         }
-        Text(vm.t("Play a quiet tone when opening the wallet. Silent mode, Do Not Disturb and system volume are respected."),
+        Text(vm.t("Short tones when you open, close, lock or unlock the wallet and when a payment is sent. Uses system volume and respects silent mode and Do Not Disturb."),
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (vm.soundsEnabled) TextButton(onClick = vm::previewSound) { Text(vm.t("Preview sound")) }
     }
     Panel {
         SectionTitle(vm.t("Wallets"))

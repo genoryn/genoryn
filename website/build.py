@@ -26,6 +26,9 @@ JS_FILES = [ROOT / "site.js", ROOT / "explorer.js", ROOT / "market.js", ROOT / "
             DESIGN / "assets" / "value.js", DESIGN / "assets" / "charts.js"]
 _TR = {}
 RELEASE = "https://github.com/genoryn/genoryn/releases/download/v{v}/{f}"
+# Hive OS ships independently. Only advance this pin when that signed release contains the package.
+HIVEOS_VERSION = "1.0.71"
+HIVEOS_PACKAGE = RELEASE.format(v=HIVEOS_VERSION, f=f"genoryn-{HIVEOS_VERSION}.tar.gz")
 # The files the download page offers, by placeholder (<!--SUM:win-setup--> and so on).
 DOWNLOADS = {
     "win-setup": "GenorynKrypton-{v}-Windows-x64-Setup.exe",
@@ -177,7 +180,8 @@ def assemble(page, key, lang, langs, head, nav, foot):
     if not seo.released(seo.ANDROID_SINCE):
         html = re.sub(r"<!--ANDROID-->.*?<!--/ANDROID-->", "", html, flags=re.S)
     html = sums_html(html).replace("<!--KEYFP-->", key_fingerprint())
-    # Guides name the files of the current release.
+    # Resolve the pinned miner links independently of the current wallet release.
+    html = html.replace("<!--HIVEOS_VERSION-->", HIVEOS_VERSION).replace("<!--HIVEOS_PACKAGE-->", HIVEOS_PACKAGE)
     return html.replace("<!--VERSION-->", seo.VERSION)
 
 

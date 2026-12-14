@@ -31,14 +31,16 @@ if ((Git-Text @('rev-parse', '--verify', 'refs/heads/main')) -ne $SourceCommit) 
 if (Git-Text @('status', '--porcelain=v1', '--untracked-files=normal')) { throw 'Commit all intended tracked/nonignored work through the project commit script before finalizing.' }
 $manifest = Get-Content -LiteralPath (Join-Path $repo 'Cargo.toml') -Raw
 $version = [regex]::Match($manifest, '(?m)^version = "(\d+\.\d+\.\d+)"').Groups[1].Value
-if ($version -ne '1.0.73') { throw 'This reviewed finalization script is scoped to release 1.0.73.' }
+if ($version -ne '1.0.75') { throw 'This reviewed finalization script is scoped to release 1.0.75.' }
 if ((Git-Text @('show', "${SourceCommit}:Cargo.toml")) -ne $manifest.Replace("`r`n", "`n").Trim()) { throw 'Workspace version manifest does not match the source commit.' }
 $base = Git-Text @('rev-parse', '--verify', '6e7598c^{commit}')
 $protected = @('crates/krypton-crypto', 'crates/krypton-zk', 'crates/krypton-pow', 'crates/krypton-core', 'crates/krypton-store',
     'crates/krypton-light', 'crates/krypton-wallet-core', 'crates/krypton-p2p', 'crates/krypton-swap', 'crates/krypton-assets',
     'crates/krypton-web', 'crates/krypton-sdk', 'apps/kryptond', 'apps/krypton-miner', 'apps/krypton-wallet-cli',
     'apps/krypton-release', 'docs/spec', 'docs/release-key.pub', 'deploy', 'integrations/hiveos', 'design/assets/tokens.css')
-if (Git-Text (@('diff', '--name-only', $base, $SourceCommit, '--') + $protected)) { throw 'Protected consensus/crypto/node/miner/CLI/release-key or deployment sources changed from 6e7598c.' }
+# Only the reviewed Hive OS guide changed. Keep the entire integration, including file modes, protected.
+if ((Git-Text @('ls-tree', $SourceCommit, '--', 'integrations/hiveos/README.md')) -ne "100644 blob b240cecff4673eb0d9e7224b6159b95bb95cc971`tintegrations/hiveos/README.md") { throw 'Unexpected Hive OS guide revision.' }
+if (Git-Text (@('diff', '--name-only', $base, $SourceCommit, '--') + $protected + @(':(exclude)integrations/hiveos/README.md'))) { throw 'Protected consensus/crypto/node/miner/CLI/release-key or deployment sources changed from 6e7598c.' }
 $tree = Git-Text @('ls-tree', '-r', '--name-only', $SourceCommit)
 if ($tree -match '(?im)(^|/)(\.local/|target/|\.env(?:\.|$)|[^/]*(?:RECOVERY-PHRASE|SECRET\.hex)[^/]*$)|\.(?:dpapi|jks|keystore)$') { throw 'Source archive contains a prohibited private/generated path.' }
 $releaseRoot = Target-Path (Join-Path $repo "target/release-$version")
@@ -58,6 +60,8 @@ $sums = Join-Path $out 'SHA256SUMS'
 $signature = Join-Path $out 'SHA256SUMS.sig'
 $assemblyPath = Join-Path $final 'assembly.json'
 if (-not $SignOnly) {
+    & python (Join-Path $PSScriptRoot 'verify_hiveos.py')
+    if ($LASTEXITCODE -ne 0) { throw 'The separate Hive OS installation link or its signed checksum could not be verified.' }
     if (Test-Path -LiteralPath $final) { throw 'Final release stage already exists; use SignOnly for an intact AssembleOnly result.' }
     if (-not $LinuxOutDirectory) { $LinuxOutDirectory = Join-Path $releaseRoot 'linux/out' }
     $LinuxOutDirectory = Target-Path $LinuxOutDirectory

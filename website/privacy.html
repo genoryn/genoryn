@@ -22,6 +22,23 @@
     <p class="lead">On most blockchains anyone can read who paid whom and how much, forever. In Genoryn Krypton every transfer is shielded: the chain proves that the payment obeys the rules without showing its sender, its recipient or its amount. There is no transparent mode to fall back to, so there is no small group of "private users" to single out.</p>
   </header>
   <nav class="pg-tabs" aria-label="Features"><a href="/features">Overview</a><a href="/validation">Validation</a><a href="/privacy" aria-current="page">Privacy</a><a href="/quantum">Quantum security</a><a href="/requirements">Requirements</a><a href="/interface">User interface</a><a href="/network">Network support</a></nav>
+  <section class="pg-sec" id="extension">
+    <h2>Genoryn Krypton extension privacy policy</h2>
+    <p>Updated 2026-12-14. The Genoryn Krypton project uses data only to operate and protect your wallet. The Chrome Web Store build asks for consent before starting the wallet or connecting. The standard ZIP starts without this prompt.</p>
+    <h3>Inside your browser</h3>
+    <p>Wallet files are encrypted. Private keys, recovery words and wallet passwords stay on your device. The wallet processes contacts, balances, payment memos and history locally.</p>
+    <p>The store build encrypts the local wallet list (names and public addresses), connection settings and failed unlock counters with a separate browser profile key. The standard ZIP stores this metadata without that encryption. Display preferences and consent records are separate from wallet files.</p>
+    <p>The extension uses browser storage for multiple wallets and alarms for automatic locking and background checks. It does not read your browsing history or the pages you visit.</p>
+    <h3>Who receives data</h3>
+    <p>The wallet contacts genoryn.io via Cloudflare to sync, check fees and relay signed transactions. You can grant access to individual HTTPS servers or local nodes in Settings. Services can see your IP address, request times and requested data, including short address lookups.</p>
+    <p>Bitcoin queries can send addresses and transaction IDs to mempool.space, blockstream.info or your chosen server. A Bitcoin Core server receives its own login credentials. Bitcoin transactions are public.</p>
+    <p>GNR payments hide amounts and memos from the public. Fees and timing are public. Publishing a short address reveals its full address. The genoryn.io board publishes offer terms and relays encrypted swap messages. Public and configured nodes may receive data needed to finish swaps or release vaults.</p>
+    <h3>Your choices</h3>
+    <p>Only copy or export data to trusted destinations. Contacts and trade exports can be readable. Removing a wallet can leave an encrypted copy unless you choose permanent deletion. Back up every wallet before uninstalling. Uninstalling clears extension storage but cannot erase clipboard copies, exported files, blockchain records or providers’ logs.</p>
+    <p>We do not sell data or use it for advertising. Our handling of user data complies with the Chrome Web Store User Data Policy, including its <a href="https://developer.chrome.com/docs/webstore/program-policies/limited-use" rel="noopener noreferrer">Limited Use requirements</a>.</p>
+    <p><a href="https://github.com/genoryn/genoryn/issues/new" rel="noopener noreferrer">Contact the project on GitHub</a>. Issues are public. Never post secrets or transaction details.</p>
+  </section>
+
   <section class="pg-sec" id="android">
     <h2>Genoryn Krypton Android privacy policy</h2>
     <p>Updated 14 December 2026. This policy covers the Genoryn Krypton Android wallet, published by the Genoryn Krypton open-source project.</p>

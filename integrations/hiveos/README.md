@@ -18,13 +18,16 @@ hours) by the chain itself. See [docs/mining](../../docs/mining/for-miners.md).
 
 ## Flight Sheet
 
+For new installations, use [Hive OS custom miner 1.0.71](https://github.com/genoryn/genoryn/releases/download/v1.0.71/genoryn-1.0.71.tar.gz).
+[Verify the download](#safety) before applying the Flight Sheet.
+
 | Field | Value |
 |---|---|
 | Coin | `GNR` (add it under Wallets if Hive OS does not list it) |
 | Wallet | your GNR address |
 | Pool | Configure in miner |
 | Miner | Custom |
-| Installation URL | `https://github.com/genoryn/genoryn/releases/download/v<version>/genoryn-<version>.tar.gz` |
+| Installation URL | `https://github.com/genoryn/genoryn/releases/download/v1.0.71/genoryn-1.0.71.tar.gz` |
 | Hash algorithm | `kryptohash` |
 | Wallet and worker template | `%WAL%` |
 | Pool URL | `https://genoryn.io` (or your own node, see below) |
@@ -42,21 +45,22 @@ the miner starts:
 | `--max-cpu` | upper bound on CPU use in percent, 1 to 100 |
 | `--batch` | nonces per GPU launch (auto-tuned when omitted) |
 
-To update, change the version in the Installation URL. To go back, put the earlier version
-back; Hive OS installs exactly the package that URL names.
+A wallet-only update needs no changes to a working Flight Sheet. When a new Hive OS
+package is available, copy its exact asset URL from the [release](https://github.com/genoryn/genoryn/releases).
+Keep the previous URL if you need to roll back. The `latest/download` shortcut follows
+the wallet release and may return 404 for the miner.
 
 ## Your own node (recommended for farms)
 
 Every rig asks its node for work about every two seconds. The public node limits requests
-per IP address, so a farm behind one IP should run one node on its network and point every
-rig at it, for example `http://192.168.1.10:30334`:
+per IP address. For a farm behind one IP, install a single `kryptond` on your network.
 
-```sh
-# On any Linux machine of the farm (Ubuntu 22.04 or later):
-wget https://github.com/genoryn/genoryn/releases/latest/download/genoryn-krypton-<version>-linux-x64.tar.gz
-tar -xzf genoryn-krypton-*-linux-x64.tar.gz && cd genoryn-krypton-*/
-./kryptond --data-dir ~/.genoryn --rpc 0.0.0.0:30334   # keep port 30334 inside the farm
-```
+The [Linux x64 download](https://genoryn.io/download) includes the node. Follow the
+[Linux installation and verification instructions](https://genoryn.io/full-node#linux)
+for that package. Keep the Hive OS archive in the Flight Sheet's **Installation URL**.
+
+Use your node's private network address as the **Pool URL** on each rig, for example
+`http://192.168.1.10:30334`. Keep port 30334 accessible only inside the farm.
 
 Plain `http://` is accepted only to this computer and to private network addresses
 (`10.x`, `172.16-31.x`, `192.168.x`). Anything else must be `https://`.
@@ -84,11 +88,15 @@ genoryn.io/mining.
 - The Flight Sheet's values are checked with fixed patterns and never run as shell code. The config file is readable by root only.
 - There is no developer fee and no hidden address: the miner refuses any work from a node that does not pay your own address.
 
-Verify a download yourself:
+Download the [1.0.71 checksums](https://github.com/genoryn/genoryn/releases/download/v1.0.71/SHA256SUMS)
+and [signature](https://github.com/genoryn/genoryn/releases/download/v1.0.71/SHA256SUMS.sig)
+to the same directory as the archive. Use a trusted `krypton-release` verifier and the
+project's [pinned public key](https://github.com/genoryn/genoryn/blob/main/docs/release-key.pub)
+saved as `release-key.pub`. Both checks must pass before installation.
 
 ```sh
-sha256sum -c SHA256SUMS --ignore-missing     # genoryn-<version>.tar.gz
-krypton-release verify release-key.pub SHA256SUMS SHA256SUMS.sig
+krypton-release verify release-key.pub SHA256SUMS SHA256SUMS.sig &&
+  grep -E '^[0-9a-f]{64}  genoryn-1[.]0[.]71[.]tar[.]gz$' SHA256SUMS | sha256sum -c -
 ```
 
 ## Troubleshooting

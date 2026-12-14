@@ -159,6 +159,15 @@ import kotlin.math.abs
     StatusNote(vm.t("Fees go to miners. Amounts, sender and recipient are hidden on chain by a zk-STARK proof."))
     ActionButton(vm.t("Continue"), Modifier.fillMaxWidth(), enabled = !vm.busy && !vm.recoveryPending, icon = "send") { vm.reviewPayment(recipient, amount, memo) }
 }
+@Composable private fun FeeDetail(label: String, units: Long) {
+    val secondary = MaterialTheme.colorScheme.onSurfaceVariant
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = secondary)
+        Text(WalletFormat.fee(units), style = MaterialTheme.typography.titleMedium,
+            fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurface)
+        Text("$units krypton", style = MaterialTheme.typography.bodyMedium, color = secondary)
+    }
+}
 @Composable fun PaymentDialog(vm: WalletModel, review: PaymentReview) {
     val activity = LocalContext.current as MainActivity
     val vault = remember(activity) { BiometricVault(activity.applicationContext) }
@@ -206,9 +215,9 @@ import kotlin.math.abs
             Text(amount, style = MaterialTheme.typography.headlineMedium)
             DetailRow(vm.t("Wallet"), vm.wallet.optJSONObject("active")?.optString("name").orEmpty())
             DetailRow(vm.t("Recipient"), review.short, true)
-            DetailRow(vm.t(if (review.merges > 0) "Fee per transaction" else "Network fee"), WalletFormat.amount(review.fee) + " GNR")
+            FeeDetail(vm.t(if (review.merges > 0) "Fee per transaction" else "Network fee"), review.fee)
             if(review.merges > 0) {
-                DetailRow(vm.t("Estimated network fees"), WalletFormat.amount(review.totalFee) + " GNR")
+                FeeDetail(vm.t("Estimated network fees"), review.totalFee)
                 StatusNote(vm.t("This payment takes a few minutes."), "history")
             }
             DetailRow(vm.t(if (review.merges > 0) "Estimated total" else "Total"), WalletFormat.amount(Math.addExact(review.units, review.totalFee)) + " GNR")
@@ -297,6 +306,7 @@ import kotlin.math.abs
 @Composable fun TransactionRow(vm: WalletModel, item: JSONObject) {
     val kind = item.optString("kind")
     val incoming = item.optLong("amount") >= 0
+    val sign = when { kind == "returned" -> ""; incoming -> "+"; else -> "−" }
     val pending = item.isNull("height") && kind != "returned"
     val label = when(kind) { "out" -> "Sent"; "mining" -> "Mining reward"; "merge" -> "Notes merged"; "returned" -> "Not sent"; else -> "Received" }
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable { vm.transaction = item }.padding(vertical = 14.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -304,7 +314,11 @@ import kotlin.math.abs
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(vm.t(label), style = MaterialTheme.typography.titleMedium)
             Text(if(pending) vm.t("Pending") else WalletFormat.time(item.optLong("time"), vm.translations.locale), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(if(vm.balanceHidden) "•••• GNR" else (if(incoming) "+" else "−") + WalletFormat.amount(abs(item.optLong("amount"))) + " GNR", style = MaterialTheme.typography.bodyMedium)
+            Text(if(vm.balanceHidden) "•••• GNR" else sign + WalletFormat.amount(abs(item.optLong("amount"))) + " GNR", style = MaterialTheme.typography.bodyMedium)
+            if (!vm.balanceHidden) WalletFormat.historyFee(kind, item.optString("fee"))?.let { units ->
+                Text(vm.t("Network fee") + "  " + WalletFormat.fee(units),
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
         Symbol("next", color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -312,11 +326,16 @@ import kotlin.math.abs
 }
 @Composable fun TransactionDialog(vm: WalletModel, item: JSONObject) {
     val context = LocalContext.current
+    val kind = item.optString("kind")
+    val fee = WalletFormat.historyFee(kind, item.optString("fee"))
+    // The signed wallet movement already includes any fee for this entry.
+    val debit = kind == "out" || kind == "merge"
     AlertDialog(onDismissRequest = { vm.transaction = null }, title = { Text(vm.t("Transaction")) }, text = {
         SelectionContainer { Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            DetailRow(vm.t("Amount"), WalletFormat.amount(item.optLong("amount")) + " GNR")
-            DetailRow(vm.t("Network fee"), WalletFormat.amount(item.optLong("fee")) + " GNR")
-            DetailRow(vm.t("Status"), vm.t(if(item.optString("kind") == "returned") "Not sent" else if(item.isNull("height")) "Pending" else "Confirmed"))
+            DetailRow(vm.t(if (debit) "Total" else "Amount"), WalletFormat.amount(item.optLong("amount")) + " GNR")
+            if (fee != null) FeeDetail(vm.t("Network fee"), fee)
+            else if (debit) DetailRow(vm.t("Network fee"), "—")
+            DetailRow(vm.t("Status"), vm.t(if(kind == "returned") "Not sent" else if(item.isNull("height")) "Pending" else "Confirmed"))
             if(!item.isNull("height")) DetailRow(vm.t("Block"), item.optLong("height").toString())
             DetailRow(vm.t("Transaction ID"), item.optString("txid"), true)
             if(!item.isNull("to")) DetailRow(vm.t("Recipient"), item.optString("to"), true)

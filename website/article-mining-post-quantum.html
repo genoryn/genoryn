@@ -91,7 +91,9 @@
 <pre class="code">krypton-miner --list-devices
 krypton-miner --node http://127.0.0.1:30334 --address-file my-address.txt --backend auto
 krypton-miner --node http://127.0.0.1:30334 --address-file my-address.txt --backend cpu --max-cpu 50</pre>
-      <p>Rigs on Hive OS use the custom miner package that ships with every release; it checks the miner's SHA-256 before every start. See the <a href="https://github.com/genoryn/genoryn/blob/main/docs/hiveos/README.md" rel="noopener">Hive OS guide</a>.</p>
+      <p>For Hive OS, use custom miner package <code><!--HIVEOS_VERSION--></code>. Its version can differ from the wallet version. Copy the full link below into <b>Installation URL</b>. The miner's SHA-256 is checked before each start. See the <a href="https://github.com/genoryn/genoryn/blob/main/docs/hiveos/README.md" rel="noopener">Hive OS guide</a> for details.</p>
+      <p><a class="mono" href="<!--HIVEOS_PACKAGE-->" translate="no" rel="noopener"><!--HIVEOS_PACKAGE--></a></p>
+      <p translate="no"><a href="https://github.com/genoryn/genoryn/releases/download/v<!--HIVEOS_VERSION-->/SHA256SUMS" rel="noopener">SHA256SUMS</a> · <a href="https://github.com/genoryn/genoryn/releases/download/v<!--HIVEOS_VERSION-->/SHA256SUMS.sig" rel="noopener">SHA256SUMS.sig</a></p>
     </section>
 
     <section id="supply">

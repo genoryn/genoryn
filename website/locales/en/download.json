@@ -24,6 +24,7 @@
  "50db4ff294": "Send and receive privately, with history, contacts and payment proofs",
  "fa781f9957": "Vaults, and the exchange: the offer board, Quick Swap and the Bitcoin balance",
  "5e4a6fca49": "No mining, no node, no Tor, no Talks and no console: those stay in the desktop wallet",
+ "503ab0c865": "Browser extension privacy policy",
  "2469a30ad3": "Download the extension (.zip)",
  "54d43f608d": "<0>For every feature, install the desktop wallet.</0> The Chrome Web Store listing comes later; until then the extension is installed from the release's zip, which is listed in the signed <1/> like every other file (<2>verify it</2>).",
  "375ef5d1f7": "Install it in Chrome, Brave or Edge",

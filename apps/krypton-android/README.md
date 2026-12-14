@@ -38,8 +38,15 @@ If a payment needs several transactions to consolidate funds, the review shows
 the fee per transaction and an estimated total. A changed fee plan detected
 before submission requires another review.
 
-Use the button at the top right to switch between dark and light themes. The
-optional startup sound follows the phone’s sound and Do Not Disturb settings.
+Payment reviews and transaction details show each fee to eight decimal places
+and in whole krypton. The total debited for a sent transaction includes its fee.
+An incoming payment normally has no sender fee recorded in the receiving wallet.
+
+Use the button at the top right to switch between dark and light themes.
+Under **Settings → Wallet sounds**, you can preview the opening tone or turn off
+all sounds. The wallet plays short tones when you open or leave the app, lock
+or unlock the wallet, or successfully send a payment. It follows system volume,
+silent mode and Do Not Disturb. A previous choice to mute startup sounds is kept.
 
 ## Build and test
 
@@ -62,6 +69,17 @@ encrypted backup import beside an existing wallet, and 24-word recovery. Its wal
 are generated in dedicated temporary directories and are deleted after the test. It
 does not print passwords or recovery phrases. Native devnet tests also exercise funded
 send/receive and compatibility with the desktop wallet.
+
+On a clean disposable Android 10+ emulator, check the launcher mask, audio tracks
+and fee display with a synthetic transaction. Run from the repository root with
+`ANDROID_SERIAL` set to the test emulator. Replace `Direct` with `Play` to check
+the store build.
+
+```powershell
+apps/krypton-android/gradlew.bat -p apps/krypton-android connectedDirectDebugAndroidTest `
+  '-PqaScreenshots=true' `
+  '-Pandroid.testInstrumentationRunnerArguments.class=io.genoryn.wallet.LauncherIconTest,io.genoryn.wallet.WalletSoundsDeviceTest,io.genoryn.wallet.TransactionFeeTest'
+```
 
 Screenshots are disabled by default. `-PqaScreenshots=true` enables capture in a
 debug build for disposable QA wallets. The isolated `.preview` package captures actual

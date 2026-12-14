@@ -31,6 +31,8 @@
  "6377a06e81": "Evet, tıpkı GNR gibi: token, miktar, gönderici ve alıcı bir sıfır bilgi kanıtıyla gizlenecek. Yalnızca tokenlerin oluşturulması ve yok edilmesi herkese açık olacak.",
  "377ed0c796": "Hayır. Hiçbir ihraççı token alamayacak, bakiyeleri göremeyecek veya tek bir sahibin varlıklarını donduramayacak; bir ihraççının yapabileceği her şey token var olmadan önce beyan edilecek.",
  "c914a0c430": "Hayır. Cüzdanınızı güncel tutun; Tokenler sekmesi, tokenler etkinleştirildiğinde kendiliğinden açılır.",
+ "5f74b07e7c": "Genoryn Krypton 1.0.75: Android uygulama simgesi, kesin ücretler ve Hive OS kurulum bağlantıları",
+ "5bd6b9bae8": "Genoryn Krypton 1.0.73: Android’de biyometrik ödeme onayı ve daha anlaşılır hafif cüzdan eşitlemesi",
  "2e453c2601": "Genoryn Krypton 1.0.72: Yerel Android cüzdanı ve Genoryn genelinde daha anlaşılır bir tasarım",
  "0d5dc3f643": "Genoryn Krypton 1.0.71: Masaüstü cüzdan artık başladıktan birkaç dakika sonra donmuyor",
  "69cecb1625": "Genoryn Krypton 1.0.70: Quick Swap her teklifi gösteriyor, Tor artık cüzdanı durdurmuyor ve tarayıcı eklentisi mainnet üzerinde eşitleniyor",
@@ -48,8 +50,6 @@
  "d7b709b04d": "Genoryn Krypton 1.0.58: Takip edebileceğiniz ödemeler, kontrol edilen adresler ve iki zincirde de kanıtlayabileceğiniz takaslar",
  "980f47eb5d": "Genoryn Krypton 1.0.57: Cüzdanınızın ödediği takas sizden asla ödeme istemez, para üstü para üstü olarak gösterilir ve bir Yenile düğmesi",
  "bb46f586f7": "Genoryn Krypton 1.0.56: Sıkı kurallı bir piyasa: her teklifin arkasında coinleri var ve kimse söz vererek satın alamaz",
- "6b654526e0": "Genoryn Krypton 1.0.55: Yeni bir tasarım, önce doğrulanmış takasları gösteren bir işlem geçmişi ve yeni bir Genoryn Talks",
  "6d3134bd7c": "Post-kuantum kriptografi ve bugünün kriptografisi",
- "93e3dc4fac": "Borsa olmadan GNR nasıl alınır",
- "5bd6b9bae8": "Genoryn Krypton 1.0.73: Android’de biyometrik ödeme onayı ve daha anlaşılır hafif cüzdan eşitlemesi"
+ "93e3dc4fac": "Borsa olmadan GNR nasıl alınır"
 }
