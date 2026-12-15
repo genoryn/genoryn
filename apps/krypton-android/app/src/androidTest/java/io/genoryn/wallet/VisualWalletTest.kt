@@ -3,9 +3,19 @@ package io.genoryn.wallet
 import android.content.ContentValues
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Rect
 import android.provider.MediaStore
+import android.view.WindowManager
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.inspector.WindowInspector
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.material3.Text
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -99,6 +109,114 @@ class VisualWalletTest {
         fail("Visual wallet did not reach the expected state")
     }
 
+    private fun awaitControl(label: String, state: String? = null): AccessibilityNodeInfo {
+        fun find(node: AccessibilityNodeInfo): AccessibilityNodeInfo? {
+            if (node.isVisibleToUser && (node.text?.toString() == label || node.contentDescription?.toString() == label) &&
+                (state == null || android.os.Build.VERSION.SDK_INT >= 30 && node.stateDescription?.toString() == state)) return node
+            for (i in 0 until node.childCount) node.getChild(i)?.let { find(it) }?.let { return it }
+            return null
+        }
+        val ui = InstrumentationRegistry.getInstrumentation().uiAutomation
+        val deadline = android.os.SystemClock.elapsedRealtime() + 10_000
+        while (android.os.SystemClock.elapsedRealtime() < deadline) {
+            ui.rootInActiveWindow?.let { find(it) }?.let { return it }
+            Thread.sleep(100)
+        }
+        error("Missing QA control: $label")
+    }
+
+    // Opt in on a disposable devnet emulator with CAMERA permission. Use the actual
+    // camera surface and inject only the decoded text, never a payment or an address.
+    private fun scannerLifecycle(scenario: ActivityScenario<MainActivity>) {
+        fun withVm(action: WalletModel.() -> Unit) {
+            scenario.onActivity { action(ViewModelProvider(it)[WalletModel::class.java]) }
+        }
+        withVm { chooseLanguage("en") }
+        val badge = awaitControl("Node connection")
+        val bounds = Rect().also { badge.getBoundsInScreen(it) }
+        val density = InstrumentationRegistry.getInstrumentation().targetContext.resources.displayMetrics.density
+        assertTrue(bounds.width() >= 48 * density - 1 && bounds.height() >= 48 * density - 1)
+        assertTrue(badge.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+        awaitControl("Verified height")
+        InstrumentationRegistry.getInstrumentation().uiAutomation.performGlobalAction(
+            android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
+        awaitControl("Node connection")
+
+        lateinit var first: AddressScan
+        withVm { navigate("send"); startScan(); first = checkNotNull(scan) }
+        awaitControl("Close")
+        scenario.onActivity {
+            assertTrue(it.lifecycle.currentState == Lifecycle.State.RESUMED)
+            assertTrue(WindowInspector.getGlobalWindowViews().any { view ->
+                val flags = (view.layoutParams as? WindowManager.LayoutParams)?.flags ?: 0
+                flags and WindowManager.LayoutParams.FLAG_SECURE != 0 && view.filterTouchesWhenObscured
+            })
+        }
+        val fixture = "SyntheticScanFixture1234"
+        withVm {
+            check(unlocked && scan === first)
+            finishScan(first, fixture)
+            finishScan(first, "DuplicateCallback")
+            check(scanned == fixture && scan == null && review == null && privacyEpoch == first.epoch)
+        }
+        awaitControl(fixture)
+        withVm {
+            check(scanned.isEmpty() && unlocked && route == "send")
+            startScan()
+            val cancelled = checkNotNull(scan)
+            goBack()
+            finishScan(cancelled, "CancelledScan")
+            check(scanned.isEmpty() && unlocked && scan == null)
+            startScan()
+            finishScan(checkNotNull(scan), "invalid://payment")
+            check(error == "Not a valid address" && scanned.isEmpty())
+            error = ""
+            startScan()
+            finishScan(checkNotNull(scan), fixture)
+            navigate("home")
+            navigate("send")
+            check(scanned.isEmpty() && scan == null)
+            startScan()
+            first = checkNotNull(scan)
+        }
+        awaitControl("Close")
+        scenario.moveToState(Lifecycle.State.CREATED)
+        scenario.moveToState(Lifecycle.State.RESUMED)
+        await(scenario) { !it.busy && !it.unlocked && it.route == "home" }
+        withVm {
+            finishScan(first, "ExpiredScan")
+            check(privacyEpoch != first.epoch && scan == null && scanned.isEmpty() && review == null && !unlocked)
+        }
+        if (android.os.Build.VERSION.SDK_INT >= 30) verifyNodeGeometry(scenario)
+    }
+
+    private fun verifyNodeGeometry(scenario: ActivityScenario<MainActivity>) {
+        // No wallet data. Exercise every state on the same Compose surface and compare
+        // both the button bounds and the position of the content that follows it.
+        val verified = LightSyncView(42, 42, "", "idle")
+        val state = mutableStateOf(verified)
+        scenario.onActivity { activity ->
+            val vm = ViewModelProvider(activity)[WalletModel::class.java]
+            check(!vm.unlocked)
+            activity.setContent {
+                GenorynTheme(dark = true) {
+                    Column(Modifier.systemBarsPadding()) {
+                        NodeIndicator(vm, state.value)
+                        Text("Layout marker")
+                    }
+                }
+            }
+        }
+        val geometry = listOf(verified, verified.copy(problem = "offline"), verified.copy(tip = null),
+            verified.copy(verified = 40, phase = "verifying"), verified.copy(problem = "HTTP 429")).map { next ->
+            scenario.onActivity { state.value = next }
+            val badge = awaitControl("Node connection", next.status)
+            val marker = awaitControl("Layout marker")
+            Rect().also(badge::getBoundsInScreen) to Rect().also(marker::getBoundsInScreen)
+        }
+        assertEquals(1, geometry.distinct().size)
+    }
+
     @Test fun realWalletScreensInBothThemesAndAllTenLanguages() {
         val preview=BuildConfig.BUILD_TYPE=="preview"&&BuildConfig.APPLICATION_ID=="io.genoryn.wallet.preview"&&BuildConfig.DISTRIBUTION=="play"&&BuildConfig.WALLET_NETWORK=="mainnet"
         val debug=BuildConfig.BUILD_TYPE=="debug"&&BuildConfig.APPLICATION_ID=="io.genoryn.wallet.debug"&&BuildConfig.WALLET_NETWORK=="devnet"
@@ -171,6 +289,10 @@ class VisualWalletTest {
             }
             launched.onActivity{ViewModelProvider(it)[WalletModel::class.java].unlock(password)}
             await(launched){it.unlocked&&it.stateReady&&!it.busy&&it.wallet.optString("address").length>20}
+            if (debug && InstrumentationRegistry.getArguments().getString("qaScanner") == "true") {
+                scannerLifecycle(launched)
+                return
+            }
             // Give the fresh fixture time to verify its first tip. If peers are unavailable the
             // screenshot must reflect the genuine pending/offline state, never a staged balance.
             val verificationBudget = if (preview) 240_000L else 5_000L
@@ -178,9 +300,11 @@ class VisualWalletTest {
             await(launched, timeoutMs = verificationBudget + 5_000L) {
                 it.syncView.complete || android.os.SystemClock.elapsedRealtime() >= firstTipDeadline
             }
-            val screens=listOf("home","send","receive","history","security","settings")
+            val sendOnly = preview && InstrumentationRegistry.getArguments().getString("qaSendOnly") == "true"
+            val screens = if (sendOnly) listOf("send") else listOf("home","send","receive","history","security","settings")
+            val languages = if (sendOnly) setOf("en") else Translations.languages.keys
             var captures=0
-            for(language in Translations.languages.keys) {
+            for(language in languages) {
                 val navigationLabel=Translations(context,language).t("Menu")
                 for(theme in listOf("dark","light")) {
                     launched.onActivity{activity->ViewModelProvider(activity)[WalletModel::class.java].apply{chooseLanguage(language);chooseTheme(theme)}}
@@ -198,7 +322,7 @@ class VisualWalletTest {
                     }
                 }
             }
-            assertEquals(120,captures)
+            assertEquals(if (sendOnly) 2 else 120, captures)
         } finally {
             val id=fixtureId
             var removeFixture=false

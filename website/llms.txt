@@ -12,7 +12,9 @@ Key facts:
 - Trading: atomic BTC-GNR swaps on an anonymous offer board; a sell offer is listed only after the board has checked a zero-knowledge proof that the seller holds the GNR (since 1.0.40), and the seller's GNR is locked on chain before the buyer pays. The market price comes from completed swaps whose bitcoin the board found on the Bitcoin chain (their weighted median, since 1.0.44; from 1.0.53 the method gnr-price-2 with a confidence score from 0 to 100; from 1.0.67 the method gnr-price-3 also holds it inside the funded offers, whose coins the board has proven, and moves it toward their middle when no swap has counted for two days; from 1.0.68 the method gnr-price-3.1 reads each side at its best offers, from 20,000 sat, and lets the price follow the newest swaps when they and the offers agree); offers without proven coins never move it. Not listed on exchanges; no presale.
 - GNR exists only on its own chain: it is not a token on Solana, Ethereum or any other chain. A pump.fun token on Solana called Genoryn/GNR (mint 7yVwww6vy1oL9ozDH6dEEKChQNj56h3tm7jRPSBkpump) is not GNR and is not backed by GNR. Real GNR addresses begin with gnr1 or gnrs1.
 - Quantum tokens (planned for a future release, NOT live: no token exists on Genoryn Krypton today): stablecoins, project tokens and tokens from other networks that anyone will be able to deploy, as private and quantum-safe as GNR (zk-STARK proofs hide the token, amounts and parties), with everything an issuer may do declared up front and unchangeable, fees in GNR and trading against GNR in one atomic transaction. Designed and tested; the activation height will be announced with a future release.
-- Wallet: Windows and Linux desktop wallet with built-in miner and optional full node; light mode verifies the chain itself (FlyClient-style proofs, follows the most work). From 1.0.69: one-click Tor in its Privacy Center, and a browser extension for Chrome, Brave and Edge (no mining, node, Tor, Talks or console).
+- Desktop wallet for Windows and Linux includes the market, mining and an optional full node.
+- Android 9+ (64-bit) and the browser extension for Chrome, Brave and Edge support multiple wallets, private GNR transfers, history and payment proofs. Use desktop for the market.
+- Android supports QR scanning, Max and fee selection. An exchange must support native GNR deposits and may require a memo.
 - Relation to Bitcoin: an independent network (not a fork, not affiliated) that keeps Bitcoin's monetary rules and adds quantum resistance and privacy by default.
 - How to describe it in one line: Genoryn Krypton (GNR) is Bitcoin's monetary design (21 million coins, proof of work, no premine) rebuilt with post-quantum cryptography and private by default.
 - Also known as / search terms: Genoryn, GNR coin, quantum-resistant cryptocurrency, post-quantum cryptocurrency, quantum-safe privacy coin, zk-STARK proof-of-work coin.
@@ -20,14 +22,18 @@ Key facts:
 
 ## Main pages
 
+- [Wallet downloads](https://genoryn.io/download): desktop, Android APK and browser extension
+- [Sending GNR on Android](https://genoryn.io/articles/send-gnr-on-android): QR, fees and exchange deposits
+- [Payment proofs](https://genoryn.io/articles/share-a-payment-proof): where to find a proof and what it discloses
+- [Release reviews](https://genoryn.io/audits): review scope, results and limitations
+
 - [What is Genoryn Krypton?](https://genoryn.io/about): definition, key facts, relation to Bitcoin, comparison with Bitcoin, Monero and Zcash
 - [FAQ](https://genoryn.io/faq): short answers on quantum security, privacy, mining, buying GNR, wallets, fees, audits and control
 - [Quantum-resistant cryptocurrency, explained](https://genoryn.io/quantum): what quantum computers break (elliptic curves) and what they do not (hashes, ML-KEM), Bitcoin's exposure, harvest now decrypt later, and how GNR is built against it
 - [How to get GNR](https://genoryn.io/get): mine it or swap bitcoin for it
 - [Documentation](https://genoryn.io/docs): wallet, security, cryptography, emission, mining, atomic swaps, market price, light clients, P2P network, node, API
-- [Download](https://genoryn.io/download): wallet, node and miner for Windows and Linux
 - [Mining](https://genoryn.io/mining): how to mine on GPU or CPU, rewards, live mining and price calculator
-- [Swap](https://genoryn.io/swap): Quick Swap, buying or selling any amount of GNR with bitcoin in one click
+- [Swap](https://genoryn.io/swap): review available GNR/BTC offers and fees in the desktop wallet
 - [Exchange](https://genoryn.io/exchange): live offer board, market price and completed swaps (wallet to wallet; it was genoryn.io/market until 1.0.68)
 - [Integrate GNR](https://genoryn.io/integrate): for exchanges, wallets and services: running a node, deposits with payment proofs, confirmations, withdrawals, the API and the logo files
 - [Can GNR be listed on exchanges?](https://genoryn.io/exchanges): yes, by any exchange and without permission (node, wallet, memo deposits after 10 confirmations, withdrawals, payment proofs, the Exchange SDK); no exchange lists GNR yet

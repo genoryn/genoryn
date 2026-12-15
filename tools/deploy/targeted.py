@@ -40,12 +40,25 @@ TALKS_REACTIONS = {
 }
 
 
+# Reviewed SQLite/JSON dependency refresh and bounded markup rendering.
+TALKS_MAINTENANCE = {
+    "Cargo.toml": ("4465f2c5d10817dbfe08ef465596ae82df09d45270e6e51c5a003cf1212f5e22",
+                   "97bbb2d6fd3ee9b8632f5972cd60dcbd5fb74d394be006ed0b953b8d07c42921"),
+    "Cargo.lock": ("bf7ca592f753b6cccc09587d6b91a718d45568c5422dc714744548692eec43a3",
+                   "7cc30e6ec9e572f3d0c01788b659c3b6c85409c95562e2e96e7e0c4ee6fadd3d"),
+    "src/markup.rs": ("cdc56a6eaff1a27cc4828bca6465e0393dadfb49654a295301c7c2587a6722e0",
+                      "ba75ef308029df64d30222c09637774787619396e434b4ff970f359617686cbe"),
+}
+
+
 def reference_hashes(files):
-    if any(files.get(n) == new for n, (_, new) in TALKS_REACTIONS.items()):
-        if not all(files.get(n) == new for n, (_, new) in TALKS_REACTIONS.items()):
-            raise RuntimeError("Incomplete Talks reactions update")
-        return {**files, **{n: old for n, (old, _) in TALKS_REACTIONS.items()}}
-    return files
+    reference = dict(files)
+    for label, group in (("reactions", TALKS_REACTIONS), ("maintenance", TALKS_MAINTENANCE)):
+        if any(files.get(n) == new for n, (_, new) in group.items()):
+            if not all(files.get(n) == new for n, (_, new) in group.items()):
+                raise RuntimeError(f"Incomplete Talks {label} update")
+            reference.update({n: old for n, (old, _) in group.items()})
+    return reference
 
 
 HTTP_FILES = {

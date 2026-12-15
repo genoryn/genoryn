@@ -85,9 +85,11 @@ export function parseAmount(s: string): bigint {
   return BigInt(m[1] || "0") * COIN + BigInt((m[2] || "").padEnd(8, "0") || "0");
 }
 
+/** Format signed balance changes. Payment input remains unsigned in parseAmount. */
 export function formatAmount(krypton: bigint | number): string {
   const v = BigInt(krypton);
-  return `${v / COIN}.${(v % COIN).toString().padStart(8, "0")}`;
+  const magnitude = v < 0n ? -v : v;
+  return `${v < 0n ? "-" : ""}${magnitude / COIN}.${(magnitude % COIN).toString().padStart(8, "0")}`;
 }
 
 /** Bitcoin-style schedule: 5 GNR, halving every 2,100,000 blocks. */

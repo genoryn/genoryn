@@ -7,7 +7,7 @@ import re
 
 SITE = "https://genoryn.io"
 NAME = "Genoryn Krypton"
-VERSION = "1.0.77"
+VERSION = "1.0.78"
 # The first release with the browser extension: older builds neither link nor describe its zip.
 EXTENSION_SINCE = (1, 0, 69)
 ANDROID_SINCE = (1, 0, 72)
@@ -17,12 +17,6 @@ def released(since):
     return tuple(int(x) for x in VERSION.split(".")) >= since
 
 OG = SITE + "/assets/og.png"
-TODAY = datetime.date.today().isoformat()
-KEYWORDS = ("Genoryn Krypton, GNR, quantum-resistant cryptocurrency, post-quantum cryptocurrency, quantum-safe Bitcoin alternative, "
-            "private cryptocurrency, anonymous cryptocurrency, privacy coin, zk-STARK, ML-KEM, post-quantum privacy coin, "
-            "GPU mining, CPU mining, new cryptocurrency to mine, fair launch, no premine, 21 million supply, "
-            "atomic swap bitcoin, light wallet, KryptoHash, "
-            "quantum tokens, private tokens, private stablecoins, deploy a token")
 INDEXNOW_KEY = "4cd0c3283a0fa22bc5f39f8d68fb4209"
 
 PAGES = {
@@ -123,9 +117,14 @@ PAGES = {
                  "og_desc": "Explore wallets, payment proofs and trade history, then learn how mining and post-quantum cryptography work."},
 }
 
-# Long-form articles, served under /articles/ (newest last). Each has an Article, a FAQPage
+# Long-form articles, served under /articles/ (featured first). Each has an Article, a FAQPage
 # and a three-level BreadcrumbList; its questions are shown on the page from ARTICLE_FAQ.
 ARTICLES = {
+    "art-android": {"path": "/articles/send-gnr-on-android", "file": "article-send-gnr-on-android.html",
+                    "crumb": "How to send GNR on Android", "published": "2026-12-15",
+                    "og_title": "How to send GNR on Android",
+                    "og_desc": "Scan a QR code, choose a network fee and check the memo before sending GNR to an exchange.",
+                    "about": ["Android", "GNR", "QR code", "network fees", "exchange deposit"]},
     "art-quantum": {"path": "/articles/quantum-resistant-cryptocurrency", "file": "article-quantum-resistant.html",
                     "crumb": "What is a quantum-resistant cryptocurrency?", "published": "2026-12-12",
                     "og_title": "What is a quantum-resistant cryptocurrency?",
@@ -203,10 +202,20 @@ APP = {"@type": "SoftwareApplication", "@id": SITE + "/#wallet", "name": "Genory
        "featureList": ["Quantum-resistant zk-STARK shielded transfers", "Hybrid X25519 + ML-KEM-1024 encryption",
                        "GPU and CPU mining", "Verified light sync without a full node", "Optional full node"],
        "publisher": {"@id": SITE + "/#org"}}
+ANDROID = {"@type": "MobileApplication", "@id": SITE + "/#android-wallet", "name": "Genoryn Krypton",
+           "applicationCategory": "FinanceApplication", "applicationSubCategory": "Cryptocurrency wallet",
+           "operatingSystem": "Android 9+", "softwareVersion": VERSION,
+           "downloadUrl": f"https://github.com/genoryn/genoryn/releases/download/v{VERSION}/genoryn-krypton-{VERSION}-android.apk",
+           "url": SITE + "/download#android", "image": OG, "license": "MIT OR Apache-2.0",
+           "screenshot": [SITE + f"/assets/shots/android-{view}-v1.0.78.png" for view in ("home", "send", "history")],
+           "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+           "featureList": ["Multiple wallets", "Send privately", "Receive payments", "Transaction history", "Payment proofs"],
+           "publisher": {"@id": SITE + "/#org"}}
 EXTENSION = {"@type": "SoftwareApplication", "@id": SITE + "/#extension", "name": "Genoryn Krypton browser extension",
              "applicationCategory": "FinanceApplication", "applicationSubCategory": "Cryptocurrency wallet",
              "operatingSystem": "Chrome, Brave, Microsoft Edge", "softwareVersion": VERSION,
              "downloadUrl": f"https://github.com/genoryn/genoryn/releases/download/v{VERSION}/genoryn-extension-{VERSION}.zip",
+             "screenshot": SITE + "/assets/shots/extension-tab-v1.0.77.png",
              "url": SITE + "/download#extension", "image": OG, "license": "MIT OR Apache-2.0",
              "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
              "featureList": ["Light wallet in the browser", "Private sends and receipts", "Payment proofs", "Multiple wallets"],
@@ -366,6 +375,8 @@ ART_MINING_FAQ = [
 # Questions shown on a page (<!--FAQ:key--> in its source) and in its FAQPage JSON-LD.
 PAGE_FAQ = {"exchanges": EXCHANGES_FAQ, "art-quantum": ART_QUANTUM_FAQ, "art-pqc": ART_PQC_FAQ,
             "art-private": ART_PRIVATE_FAQ, "art-buy": ART_BUY_FAQ, "art-mining": ART_MINING_FAQ,
+    "art-android": [("Why does Max change when I choose another fee?",
+                     "Max reserves the network fee before filling in the amount. Check both numbers again if you change the fee.")],
     "art-proof": [("What if the proof says pending?",
                    "The transfer has yet to enter a block. Check its status again before considering another payment.")],
     "art-swap": [("Why does the current price differ?",
@@ -396,6 +407,7 @@ def faq_page_html():
 
 
 _ICONS = {"art-quantum": "n-explorer", "art-pqc": "n-check", "art-private": "n-eye", "art-buy": "n-swap", "art-mining": "n-mining",
+    "art-android": "n-wallet",
     "art-proof": "n-check",
     "art-swap": "n-swap",
     "art-wallet": "n-wallet",
@@ -431,33 +443,42 @@ HOWTO = {"@type": "HowTo", "name": "How to mine Genoryn Krypton (GNR)", "totalTi
              {"@type": "HowToStep", "name": "Start mining", "text": "Press Start mining. You earn in proportion to your hashrate; rewards are paid every 360 blocks and mature after 100 blocks."}]}
 
 
-def graph(page):
+def graph(page, lang="en"):
     p = PAGES[page]
     url = SITE + p["path"]
+    modified = lastmod(page, lang)
     items = [ORG, WEBSITE]
     if page == "home":
         items += [APP, CODE, faq(HOME_FAQ),
                   {"@type": "WebPage", "@id": url, "url": url, "name": p["og_title"], "isPartOf": {"@id": SITE + "/#website"},
-                   "about": {"@id": SITE + "/#wallet"}, "primaryImageOfPage": OG, "dateModified": TODAY}]
+                   "about": {"@id": SITE + "/#wallet"}, "primaryImageOfPage": OG, "dateModified": modified}]
     elif page == "download":
-        items += [APP] + ([EXTENSION] if released(EXTENSION_SINCE) else []) + [crumbs("Download", p["path"])]
+        apps = [APP]
+        if released(ANDROID_SINCE):
+            apps.append(ANDROID)
+        if released(EXTENSION_SINCE):
+            apps.append(EXTENSION)
+        items += apps + [crumbs("Download", p["path"]),
+                         {"@type": "WebPage", "url": url, "name": p["og_title"], "inLanguage": "en",
+                          "dateModified": modified, "isPartOf": {"@id": SITE + "/#website"},
+                          "mainEntity": [{"@id": app["@id"]} for app in apps]}]
     elif page == "mining":
         items += [HOWTO, crumbs("Mining", p["path"])]
     elif page == "docs":
         items += [{"@type": "TechArticle", "headline": "Genoryn Krypton documentation", "url": url, "inLanguage": "en",
-                   "dateModified": TODAY, "author": {"@type": "Person", "name": "Zarazi Sokani"},
+                   "dateModified": modified, "author": {"@type": "Person", "name": "Zarazi Sokani"},
                    "publisher": {"@id": SITE + "/#org"}, "image": OG,
                    "about": ["post-quantum cryptography", "zk-STARK", "cryptocurrency mining", "light clients"]},
                   crumbs("Documentation", p["path"])]
     elif page == "about":
         items += [{"@type": "Article", "headline": "What is Genoryn Krypton?", "url": url, "inLanguage": "en",
-                   "dateModified": TODAY, "author": {"@type": "Person", "name": "Zarazi Sokani"},
+                   "dateModified": modified, "author": {"@type": "Person", "name": "Zarazi Sokani"},
                    "publisher": {"@id": SITE + "/#org"}, "image": OG, "mainEntityOfPage": url,
                    "about": ["Genoryn Krypton", "quantum-resistant cryptocurrency", "privacy coin", "post-quantum cryptography", "Bitcoin"]},
                   CODE, faq(ABOUT_FAQ), crumbs("About", p["path"])]
     elif page == "tokens":
         items += [{"@type": "Article", "headline": "Quantum Tokens: planned for Genoryn Krypton", "url": url, "inLanguage": "en",
-                   "dateModified": TODAY, "author": {"@type": "Person", "name": "Zarazi Sokani"},
+                   "dateModified": modified, "author": {"@type": "Person", "name": "Zarazi Sokani"},
                    "publisher": {"@id": SITE + "/#org"}, "image": OG, "mainEntityOfPage": url,
                    "about": ["quantum tokens", "private tokens", "stablecoins", "zk-STARK", "Genoryn Krypton"]},
                   faq(COINS_FAQ), crumbs("Quantum tokens", p["path"])]
@@ -465,7 +486,7 @@ def graph(page):
         items += [faq([qa for _, _, pairs in FAQ_GROUPS for qa in pairs]), crumbs("FAQ", p["path"])]
     elif page == "quantum":
         items += [{"@type": "Article", "headline": "Quantum-resistant cryptocurrency: what quantum computers break, and what they do not",
-                   "url": url, "inLanguage": "en", "datePublished": "2026-11-18", "dateModified": TODAY,
+                   "url": url, "inLanguage": "en", "datePublished": "2026-11-18", "dateModified": modified,
                    "author": {"@type": "Person", "name": "Zarazi Sokani"}, "publisher": {"@id": SITE + "/#org"},
                    "image": OG, "mainEntityOfPage": url,
                    "about": ["quantum-resistant cryptocurrency", "post-quantum cryptography", "Shor's algorithm", "Bitcoin",
@@ -493,7 +514,7 @@ def graph(page):
         items += [{"@type": "WebPage", "url": url, "name": p["og_title"], "isPartOf": {"@id": SITE + "/#website"}},
                   crumbs("Explorer", p["path"])]
     elif page == "full-node":
-        items += [{"@type": "TechArticle", "headline": p["og_title"], "url": url, "inLanguage": "en", "dateModified": TODAY,
+        items += [{"@type": "TechArticle", "headline": p["og_title"], "url": url, "inLanguage": "en", "dateModified": modified,
                    "author": {"@type": "Person", "name": "Zarazi Sokani"}, "publisher": {"@id": SITE + "/#org"}, "image": OG,
                    "mainEntityOfPage": url, "about": ["full node", "blockchain validation", "Genoryn Krypton", "kryptond"]},
                   crumbs(p["crumb"], p["path"])]
@@ -505,7 +526,7 @@ def graph(page):
                   crumbs(p["crumb"], p["path"])]
     elif page in PAGE_FAQ:
         items += [{"@type": "Article", "headline": p["og_title"], "description": p["og_desc"], "url": url, "inLanguage": "en",
-                   "datePublished": p["published"], "dateModified": lastmod(page),
+                   "datePublished": p["published"], "dateModified": modified,
                    "author": {"@type": "Person", "name": "Zarazi Sokani"}, "publisher": {"@id": SITE + "/#org"},
                    "image": OG, "mainEntityOfPage": url, "isPartOf": {"@id": SITE + "/#website"},
                    **({"about": p["about"]} if "about" in p else {})},
@@ -513,7 +534,7 @@ def graph(page):
     elif "crumb" in p:
         kind = "Article" if p.get("type") == "article" else "WebPage"
         entry = {"@type": kind, "url": url, "name": p["og_title"], "isPartOf": {"@id": SITE + "/#website"},
-                 "inLanguage": "en", "dateModified": TODAY}
+                 "inLanguage": "en", "dateModified": modified}
         if kind == "Article":
             entry.update({"headline": p["og_title"], "author": {"@type": "Person", "name": "Zarazi Sokani"},
                           "publisher": {"@id": SITE + "/#org"}, "image": OG, "mainEntityOfPage": url})
@@ -541,7 +562,6 @@ def head(page, lang="en", langs=("en",)):
     return "\n".join([
         f'<link rel="canonical" href="{url}">',
         '<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">',
-        f'<meta name="keywords" content="{KEYWORDS}">',
         '<meta name="author" content="Zarazi Sokani">',
         '<meta name="application-name" content="Genoryn Krypton">',
         '<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">',
@@ -567,20 +587,23 @@ def head(page, lang="en", langs=("en",)):
         f'<meta name="twitter:image" content="{OG}">',
         '<meta name="twitter:image:alt" content="Genoryn Krypton: quantum-resistant, private money">',
         '<link rel="alternate" type="application/atom+xml" title="Genoryn Krypton releases" href="https://github.com/genoryn/genoryn/releases.atom">',
-        f'<script type="application/ld+json">{graph(page)}</script>',
+        f'<script type="application/ld+json">{graph(page, lang)}</script>',
     ])
 
 
 _HERE = pathlib.Path(__file__).resolve().parent
 _IMAGES = {"home": ["/assets/og.png", "/assets/shots/wallet-v1.0.77.png", "/assets/shots/swap-v1.0.77.png", "/assets/shots/mining-v1.0.77.png"],
-           "download": ["/assets/shots/wallet-v1.0.77.png"], "mining": ["/assets/shots/mining-v1.0.77.png"]}
+           "download": ["/assets/shots/wallet-v1.0.77.png", "/assets/shots/extension-tab-v1.0.77.png",
+                        "/assets/shots/android-home-v1.0.78.png", "/assets/shots/android-send-v1.0.78.png"],
+           "art-android": ["/assets/shots/android-send-v1.0.78.png"],
+           "mining": ["/assets/shots/mining-v1.0.77.png"]}
 
 
 def lastmod(key, lang="en"):
     """The day the page's own source last changed (search engines ignore a date that is always today)."""
     files = [_HERE / PAGES[key]["file"]]
     if lang != "en":
-        files += list((_HERE / "locales" / lang).glob("*.json"))
+        files.append(_HERE / "locales" / lang / (key + ".json"))
     if key in ("faq", "quantum", "articles") or key in PAGE_FAQ:
         files.append(_HERE / "seo.py")
     if key == "articles":

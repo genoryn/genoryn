@@ -6,6 +6,8 @@ import { createRequire } from 'node:module';
 import { createEngine } from '../../apps/krypton-extension/src/engine-mock.js';
 const require = createRequire(import.meta.url);
 const {chromium} = require(process.env.PLAYWRIGHT_DIR || 'playwright');
+const news=JSON.parse(await fs.readFile('apps/krypton-wallet/src/news.json','utf8'));
+const version=(await fs.readFile('Cargo.toml','utf8')).match(/^version = "(\d+\.\d+\.\d+)"/m)[1];
 const root=process.cwd(), out=path.join(root,'target/design-qa/wallets');
 await fs.mkdir(out,{recursive:true});
 const memory=new Map();
@@ -15,9 +17,10 @@ const failures=[],fixtureMisses=new Set(),reports=[];
 const desktop=(await fs.readFile('apps/krypton-wallet/src/ui.html','utf8')).replace('<!--FX_HEAD-->',await fs.readFile('design/fx-head.html','utf8'));
 const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2'};
 async function answer(method,url,body){
+ if(url==='/api/news')return news;
  try {
   const data=JSON.parse(await engine.handle(method,url,body?JSON.stringify(body):null));
-  if(url.split('?')[0]==='/api/state')Object.assign(data,{genesis:'0'.repeat(64),version:'1.0.77',settings:{...data.settings,language:'en'},miner:{running:false},tip:{...data.tip,peers:0,hashrate:0,supply:0}});
+  if(url.split('?')[0]==='/api/state')Object.assign(data,{genesis:'0'.repeat(64),version,settings:{...data.settings,language:'en'},miner:{running:false},tip:{...data.tip,peers:0,hashrate:0,supply:0}});
   return data;
  }catch(e){
   const name=url.split('?')[0];fixtureMisses.add(name);
@@ -37,7 +40,7 @@ const server=http.createServer(async(req,res)=>{
   if(url.pathname==='/fixture-api'){
    let text='';for await(const b of req)text+=b;
    const msg=JSON.parse(text);
-   const data=msg.type==='hello'?{mock:true,version:'1.0.77'}:{ok:true,data:await answer(msg.method,msg.path,msg.body)};
+   const data=msg.type==='hello'?{mock:true,version}:{ok:true,data:await answer(msg.method,msg.path,msg.body)};
    res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify(data));return;
   }
   if(url.pathname.startsWith('/api/')){
@@ -65,13 +68,13 @@ try {
    const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
    await page.route('**/*',r=>r.request().url().startsWith(base)||r.request().url().startsWith('data:')?r.continue():r.abort());
-   await page.addInitScript(({theme,base,surface,lang})=>{
+   await page.addInitScript(({theme,base,surface,lang,version})=>{
     localStorage.setItem('gk-theme',theme);localStorage.setItem('gk-fx','low');localStorage.setItem('gk-auto-told','1');
     if(surface!=='desktop'){
      const prefs={'ui:prefs':{lang}};
-     window.chrome={runtime:{getURL:p=>base+'/extension/'+p,getManifest:()=>({version:'1.0.77'}),sendMessage:async msg=>(await fetch(base+'/fixture-api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(msg)})).json(),connect:()=>({onDisconnect:{addListener:()=>{}},postMessage:()=>{}})},storage:{local:{get:async key=>({[key]:prefs[key]}),set:async values=>Object.assign(prefs,values)}},tabs:{create:()=>{}}};
+     window.chrome={runtime:{getURL:p=>base+'/extension/'+p,getManifest:()=>({version}),sendMessage:async msg=>(await fetch(base+'/fixture-api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(msg)})).json(),connect:()=>({onDisconnect:{addListener:()=>{}},postMessage:()=>{}})},storage:{local:{get:async key=>({[key]:prefs[key]}),set:async values=>Object.assign(prefs,values)}},tabs:{create:()=>{}}};
     }
-   },{theme,base,surface,lang});
+   },{theme,base,surface,lang,version});
    await page.goto(base+(surface==='desktop'?'/desktop.html':'/extension/'+(surface==='popup'?'popup.html':'app.html')),{waitUntil:'networkidle'});
    await page.waitForTimeout(700);
    const views=lang!=='en'?['home','send','settings']:surface==='desktop'?['wallet','history','security','settings','about','swap','market','vaults','node','mining','contacts','refunds','privacy','news','dev','network','netmap']:['home','send','receive','history','contacts','wallets','security','settings','about'];

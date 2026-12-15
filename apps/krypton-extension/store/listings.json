@@ -1,0 +1,52 @@
+{
+  "en": {
+    "title": "Genoryn Krypton Wallet",
+    "summary": "Send and receive GNR in Chrome. Switch wallets, show your QR code, review transactions and verify payment proofs.",
+    "description": "Open Genoryn Krypton Wallet from the toolbar to check your GNR balance or show your receiving address as a QR code. Use the full tab to review transaction details and send a payment. Confirm the recipient, amount and network fee before sending.\n\nOpen an eligible outgoing payment in your history to copy its proof, or check a proof someone sent you. A proof reveals the amount, recipient and memo to anyone who has it.\n\nManage multiple wallets in one browser profile. You control your keys. Keep your recovery words offline so you can restore your wallet if you lose access to the browser."
+  },
+  "de": {
+    "title": "Genoryn Krypton Wallet",
+    "summary": "Sende und empfange GNR in Chrome. Wechsle die Wallet, zeige deinen QR-Code und prüfe Verlauf und Zahlungsnachweise.",
+    "description": "Öffne die Genoryn Krypton Wallet über die Symbolleiste, um dein Guthaben zu prüfen oder deine Empfangsadresse als QR-Code zu zeigen. Im eigenen Tab kannst du Transaktionsdetails ansehen und GNR senden. Prüfe zuvor Empfänger, Betrag und Netzwerkgebühr.\n\nÖffne eine ausgehende Zahlung im Verlauf und kopiere den Nachweis, falls verfügbar. Du kannst auch erhaltene Nachweise prüfen. Wer den Nachweis hat, sieht Betrag, Empfänger und Mitteilung.\n\nVerwalte mehrere Wallets in einem Browserprofil. Du kontrollierst deine Schlüssel. Bewahre die Wiederherstellungswörter offline auf, damit du deine Wallet auch ohne Zugriff auf den Browser wiederherstellen kannst."
+  },
+  "fr": {
+    "title": "Genoryn Krypton Wallet",
+    "summary": "Envoyez et recevez des GNR dans Chrome. Affichez votre code QR, consultez l’historique et vérifiez vos preuves de paiement.",
+    "description": "Ouvrez Genoryn Krypton Wallet dans la barre d’outils pour consulter votre solde ou afficher votre adresse de réception sous forme de code QR. Dans un onglet, consultez le détail des transactions et envoyez des GNR. Vérifiez le destinataire, le montant et les frais de réseau avant l’envoi.\n\nDans l’historique, ouvrez un paiement envoyé pour copier sa preuve si elle est disponible. Vous pouvez aussi vérifier une preuve reçue. Elle révèle le montant, le destinataire et le mémo à quiconque la détient.\n\nGérez plusieurs portefeuilles dans un même profil de navigateur. Vous gardez le contrôle de vos clés. Conservez vos mots de récupération hors ligne pour restaurer votre portefeuille si vous perdez l’accès au navigateur."
+  },
+  "es": {
+    "title": "Genoryn Krypton Wallet",
+    "summary": "Envía y recibe GNR en Chrome. Muestra tu código QR, consulta el historial y verifica los comprobantes de pago.",
+    "description": "Abre Genoryn Krypton Wallet en la barra de herramientas para consultar tu saldo o mostrar tu dirección de recepción como código QR. Abre la pestaña completa para ver los detalles de las transacciones y enviar GNR. Revisa el destinatario, el importe y la comisión de red antes del envío.\n\nAbre un pago enviado en el historial para copiar su comprobante si está disponible. También puedes verificar los que recibas. Quien tenga el comprobante podrá ver el importe, el destinatario y la nota.\n\nGestiona varios monederos en un mismo perfil del navegador. Tú controlas tus claves. Guarda las palabras de recuperación sin conexión para restaurar el monedero si pierdes el acceso al navegador."
+  },
+  "pt": {
+    "title": "Genoryn Krypton Wallet",
+    "summary": "Envie e receba GNR no Chrome. Mostre seu QR Code, consulte o histórico e confira os comprovantes de pagamento.",
+    "description": "Abra a Genoryn Krypton Wallet na barra de ferramentas para consultar seu saldo ou mostrar seu endereço de recebimento como QR Code. Abra a carteira em uma aba para ver os detalhes das transações e enviar GNR. Confira o destinatário, o valor e a taxa da rede antes do envio.\n\nAbra um pagamento enviado no histórico para copiar o comprovante, se disponível. Você também pode verificar comprovantes recebidos. Quem tiver o comprovante poderá ver o valor, o destinatário e a mensagem.\n\nGerencie várias carteiras no mesmo perfil do navegador. Você controla suas chaves. Guarde as palavras de recuperação offline para restaurar a carteira caso perca o acesso ao navegador."
+  },
+  "ru": {
+    "title": "Кошелёк Genoryn Krypton",
+    "summary": "Отправляйте и получайте GNR в Chrome. Показывайте свой QR-код, просматривайте историю и проверяйте подтверждения платежей.",
+    "description": "Откройте кошелёк Genoryn Krypton с панели инструментов, чтобы узнать баланс или показать адрес для получения в виде QR-кода. В отдельной вкладке можно просматривать детали транзакций и отправлять GNR. Перед отправкой проверьте получателя, сумму и комиссию сети.\n\nОткройте исходящий платёж в истории, чтобы скопировать подтверждение, если оно доступно. Можно также проверить полученное подтверждение. Любой, у кого оно есть, увидит сумму, получателя и примечание.\n\nУправляйте несколькими кошельками в одном профиле браузера. Ключи остаются под вашим контролем. Храните слова для восстановления офлайн, чтобы восстановить кошелёк при потере доступа к браузеру."
+  },
+  "tr": {
+    "title": "Genoryn Krypton Cüzdan",
+    "summary": "Chrome’da GNR gönderip alın. QR kodunuzu gösterin, geçmişi inceleyin ve ödeme kanıtlarını doğrulayın.",
+    "description": "Bakiyenizi görmek veya alım adresinizi QR kodu olarak göstermek için araç çubuğundan Genoryn Krypton Cüzdan’ı açın. İşlem ayrıntılarını görüntülemek ve GNR göndermek için ayrı bir sekme kullanın. Göndermeden önce alıcıyı, tutarı ve ağ ücretini kontrol edin.\n\nGeçmişteki bir giden ödemeyi açıp varsa ödeme kanıtını kopyalayın. Size gönderilen kanıtları da doğrulayabilirsiniz. Kanıtı alan herkes tutarı, alıcıyı ve notu görebilir.\n\nTek bir tarayıcı profilinde birden fazla cüzdanı yönetin. Anahtarlarınız sizin kontrolünüzdedir. Tarayıcıya erişiminizi kaybederseniz cüzdanı geri yükleyebilmek için kurtarma kelimelerinizi çevrimdışı saklayın."
+  },
+  "zh-cn": {
+    "title": "Genoryn Krypton 钱包",
+    "summary": "在 Chrome 中收发 GNR，切换钱包，出示收款二维码，查看交易记录并验证付款凭证。",
+    "description": "从工具栏打开 Genoryn Krypton 钱包，即可查看余额或显示收款地址的二维码。在单独的标签页中查看交易详情并发送 GNR。发送前请核对收款人、金额和网络手续费。\n\n在交易记录中打开一笔已发送的付款，即可复制可用的付款凭证。您也可以验证收到的凭证。任何持有凭证的人都能看到付款金额、收款人和备注。\n\n您可以在同一浏览器个人资料中管理多个钱包。密钥由您自己掌管。请离线保存助记词，以便在无法访问浏览器时恢复钱包。"
+  },
+  "ja": {
+    "title": "Genoryn Krypton ウォレット",
+    "summary": "Chrome で GNR を送受信。ウォレットの切り替え、受取用 QR コードの表示、取引履歴の確認、支払い証明の検証ができます。",
+    "description": "ツールバーから Genoryn Krypton ウォレットを開くと、残高や受取アドレスの QR コードを表示できます。別のタブで取引の詳細を確認し、GNR を送金できます。送金前に受取人、金額、ネットワーク手数料をご確認ください。\n\n履歴から送金の詳細を開くと、利用可能な支払い証明をコピーできます。受け取った証明の検証も可能です。証明を持つ人は誰でも金額、受取人、メモを確認できます。\n\n同じブラウザのプロファイルで複数のウォレットを管理できます。鍵はご自身で管理します。ブラウザが使えなくなったときにウォレットを復元できるよう、復元用の単語はオフラインで保管してください。"
+  },
+  "ko": {
+    "title": "Genoryn Krypton 지갑",
+    "summary": "Chrome에서 GNR을 주고받으세요. 지갑을 전환하고 수신용 QR 코드와 거래 내역을 확인하거나 결제 증명을 검증할 수 있습니다.",
+    "description": "도구 모음에서 Genoryn Krypton 지갑을 열면 잔액을 확인하거나 받는 주소를 QR 코드로 표시할 수 있습니다. 별도 탭에서 거래 세부 정보를 보고 GNR을 보낼 수 있습니다. 보내기 전에 받는 사람, 금액, 네트워크 수수료를 확인하세요.\n\n거래 내역에서 보낸 결제를 열면 사용 가능한 결제 증명을 복사할 수 있습니다. 다른 사람이 보낸 증명도 검증할 수 있습니다. 증명을 가진 사람은 누구나 금액, 받는 사람, 메모를 볼 수 있습니다.\n\n하나의 브라우저 프로필에서 여러 지갑을 관리하세요. 키는 직접 관리합니다. 브라우저에 접근할 수 없을 때 지갑을 복원할 수 있도록 복구 단어는 오프라인에 보관하세요."
+  }
+}

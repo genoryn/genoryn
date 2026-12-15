@@ -32,7 +32,24 @@ During initial verification, balances and history can be incomplete. If you rest
 a phrase and do not know when the wallet was created, keep the scan start at zero
 so earlier payments are included.
 
+Tap the status icon in the header for connection details and a refresh button.
+Grey means offline. Yellow means connecting, waiting or verifying. Green means
+the wallet’s verified height matches the node’s reported tip.
+
 ## Unlocking and sending
+
+Scan a recipient’s QR code inside the wallet or paste their address. Moving the
+app to the background during a scan still locks the wallet.
+
+Choose **Economy**, **Normal**, **Fast** or **Custom** under **Network fee**.
+Enter custom fees in GNR within the displayed range. **Max** uses the selected
+wallet’s spendable notes, reserves and estimated consolidation fees. Changing
+the fee recalculates Max.
+
+For a GNR deposit, check that the exchange accepts this network. If it requires
+a private memo, paste its reference exactly, including any leading zeros, and
+verify it on the review screen. The memo accepts up to 128 UTF-8 bytes. If the
+exchange requires a different tag mechanism, do not send.
 
 Enable biometrics separately for each wallet in Security. Review the recipient,
 amount and fee, then confirm the payment with a fresh biometric prompt or enter the
@@ -81,8 +98,9 @@ Run the JVM amount/QR tests with `:app:testDirectDebugUnitTest`. On a disposable
 create, independent wallet passwords and selection, lock/unlock, restart persistence,
 encrypted backup import beside an existing wallet, and 24-word recovery. Its wallets
 are generated in dedicated temporary directories and are deleted after the test. It
-does not print passwords or recovery phrases. Native devnet tests also exercise funded
-send/receive and compatibility with the desktop wallet.
+does not print passwords or recovery phrases. Native devnet tests also exercise
+custom fees, multi-note Max planning, an encrypted deposit reference, a Max
+transfer and compatibility with the desktop wallet.
 
 On a clean disposable Android 10+ emulator, check the launcher mask, audio tracks
 and fee display with a synthetic transaction. Run from the repository root with

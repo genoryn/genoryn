@@ -1,0 +1,122 @@
+{
+  "release": "1.0.78",
+  "date": "2026-12-15",
+  "base_release_commit": "807d59f78f00a57f4c30d9d633b7df54bb610caa",
+  "scope": "Isolated Android preview and synthetic payment history. Desktop Updates uses the embedded feed and a synthetic wallet. Browser store images use synthetic accounts. Website previews use the local build before release signing. Unchanged views are identified by their previous release numbers.",
+  "files": [
+    {
+      "file": "apps/krypton-extension/store/promo-marquee.png",
+      "width": 1400,
+      "height": 560,
+      "sha256": "857a4648bad1c793f58a99b6a49aa0d170cabfb1df20ce81a1973c94cb902df6"
+    },
+    {
+      "file": "apps/krypton-extension/store/promo-small.png",
+      "width": 440,
+      "height": 280,
+      "sha256": "480d306df0c04607ccc7289eb92ebda7f441ba6dcaf10f4f28c8b3b2ea0fc5b8"
+    },
+    {
+      "file": "apps/krypton-extension/store/store-1-popup.png",
+      "width": 1280,
+      "height": 800,
+      "sha256": "d6acfef6a465e8a9a3e9bb7ee60b64ab4ed3ca73b3fb409199eb8230c7622204"
+    },
+    {
+      "file": "apps/krypton-extension/store/store-2-tab-home.png",
+      "width": 1280,
+      "height": 800,
+      "sha256": "8b9b15fc1c7a56872941e1f3b0528588a9568f97c28be5a3a7304e6fd0c2ef0c"
+    },
+    {
+      "file": "apps/krypton-extension/store/store-3-tab-send.png",
+      "width": 1280,
+      "height": 800,
+      "sha256": "47546874c33b2ff6d149b18dd6ad6543f7b6803df315fb30778311f2f1f521f2"
+    },
+    {
+      "file": "apps/krypton-extension/store/store-4-tab-history.png",
+      "width": 1280,
+      "height": 800,
+      "sha256": "343abadb5c52b2c2a6427252a81d6cda5a06cad4344b9acf68263fc68f1aba02"
+    },
+    {
+      "file": "apps/krypton-extension/store/store-5-tab-proof.png",
+      "width": 1280,
+      "height": 800,
+      "sha256": "17efbfdf3083228961247225175763fd330206d10cc9d533f30cca9c7b3ed18f"
+    },
+    {
+      "file": "docs/images/android-home-light-v1.0.78.png",
+      "width": 1080,
+      "height": 2400,
+      "sha256": "28ca3e061ca892baea3095a4be9ca9ef149473d0c453f79e72119117f53c0054"
+    },
+    {
+      "file": "docs/images/android-home-v1.0.78.png",
+      "width": 1080,
+      "height": 2400,
+      "sha256": "55be0c99eb0812d2f248ddea427584a72469d2c7e523c2c3baa56a0c73780073"
+    },
+    {
+      "file": "docs/images/android-payment-proof-v1.0.78.png",
+      "width": 1008,
+      "height": 1874,
+      "sha256": "1a9ac11827ce3ed5c3d44684d35b262bf5b6c61bac9cc14a719bb56e37da8879"
+    },
+    {
+      "file": "docs/images/android-send-v1.0.78.png",
+      "width": 1080,
+      "height": 2400,
+      "sha256": "364d1376631366a3c7af0e320e676d7f3b6fbbc59f4dadb6a501fbdd3d283faa"
+    },
+    {
+      "file": "docs/images/android-unlock-v1.0.78.png",
+      "width": 1080,
+      "height": 2400,
+      "sha256": "0afe79e759b3e4e4d6c34e985af955d0713ba0d4428345997d2e6a640ef8649d"
+    },
+    {
+      "file": "docs/images/site-articles-v1.0.78.png",
+      "width": 1440,
+      "height": 970,
+      "sha256": "4e6c6c7f2f7977b7a029a666a53b98191a40258b732472ac58e3706ad4a39f79"
+    },
+    {
+      "file": "docs/images/site-audits-v1.0.78.png",
+      "width": 1440,
+      "height": 970,
+      "sha256": "2529fa42e08d202fe7ad7c66cf0bce259274d96dc3625e84f5b78c3f0b2d1f15"
+    },
+    {
+      "file": "docs/images/updates-v1.0.78.png",
+      "width": 1440,
+      "height": 980,
+      "sha256": "6349b4363ea488291304349e44d60542e18bd0f24311dbbf486bf074279a9113"
+    },
+    {
+      "file": "website/assets/shots/android-history-v1.0.78.png",
+      "width": 1080,
+      "height": 2400,
+      "sha256": "f56ddabe54191f2f27defc9f0487b076fcb6c8ef1bcf87ffc12595c0f1fc7370"
+    },
+    {
+      "file": "website/assets/shots/android-home-v1.0.78.png",
+      "width": 1080,
+      "height": 2400,
+      "sha256": "55be0c99eb0812d2f248ddea427584a72469d2c7e523c2c3baa56a0c73780073"
+    },
+    {
+      "file": "website/assets/shots/android-send-v1.0.78.png",
+      "width": 1080,
+      "height": 2400,
+      "sha256": "364d1376631366a3c7af0e320e676d7f3b6fbbc59f4dadb6a501fbdd3d283faa"
+    },
+    {
+      "file": "website/assets/shots/updates-v1.0.78.png",
+      "width": 1440,
+      "height": 980,
+      "sha256": "6349b4363ea488291304349e44d60542e18bd0f24311dbbf486bf074279a9113"
+    }
+  ]
+}

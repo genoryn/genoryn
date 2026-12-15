@@ -80,6 +80,11 @@ try {
   await first.waitForSelector('[data-action="words-done"]');
   await first.click('[data-action="words-done"]');
   const indices = await first.locator('input[id^="ck"]').evaluateAll(nodes => nodes.map(node => Number(node.id.slice(2))));
+  assert.equal(indices.length, 3);
+  for (const index of indices) await first.fill("#ck" + index, createdWords.split(/\s+/)[index].replace(/-\d+$/, ""));
+  await first.click('[data-action="words-check"]');
+  await first.waitForFunction(() => document.querySelector("#toast")?.textContent.includes("does not match"));
+  assert.equal(await first.locator('input[id^="ck"]').count(), 3, "missing numeric suffixes do not pass the backup check");
   for (const index of indices) await first.fill("#ck" + index, createdWords.split(/\s+/)[index]);
   createdWords = "";
   await first.click('[data-action="words-check"]');
@@ -144,6 +149,61 @@ try {
   assert.equal(await first.locator("#mPass").count(), 0, "cross-tab switch clears the pending password confirmation");
   assert.equal(await first.inputValue("#amount"), "", "send form starts empty for the new wallet");
   assert.equal(sendCount, 0, "switching does not submit or retry a payment");
+  await navigate(first, "security");
+  await first.fill("#revPass", password);
+  await first.click('[data-action="reveal"]');
+  await first.waitForSelector("#revWords > div");
+  assert.equal(await first.locator("#revWords > div").count(), 24);
+  await first.selectOption("#revSel", "main");
+  assert.equal(await first.locator("#revWords > div").count(), 0, "selecting another wallet conceals the old phrase");
+  // Hold a synthetic response until the user has selected another wallet and come back.
+  const delayed = await first.evaluate(async password => {
+    const runtime = window.chrome.runtime, original = runtime.sendMessage;
+    let release, notify;
+    const ready = new Promise(resolve => { notify = resolve; });
+    const pending = new Promise(resolve => { release = resolve; });
+    runtime.sendMessage = async message => {
+      const result = await original(message);
+      if (message.path === "/api/wallets/reveal") { notify(); await pending; }
+      return result;
+    };
+    document.querySelector("#revPass").value = password;
+    document.querySelector('[data-action="reveal"]').click();
+    await ready;
+    const selector = document.querySelector("#revSel");
+    const id = selector.value;
+    selector.value = [...selector.options].find(o => o.value !== id).value;
+    selector.dispatchEvent(new Event("change", { bubbles: true }));
+    selector.value = id;
+    selector.dispatchEvent(new Event("change", { bubbles: true }));
+    release();
+    runtime.sendMessage = original;
+    await new Promise(resolve => setTimeout(resolve, 50));
+    return document.querySelectorAll("#revWords > div").length;
+  }, password);
+  assert.equal(delayed, 0, "a delayed reveal cannot reappear after a selection change");
+  for (const operation of ["switch", "lock"]) {
+    await navigate(first, "wallets"); await first.click('[data-action="w-add"]');
+    await first.fill("#newName", "Backup fixture " + operation);
+    await first.fill("#newPass", password); await first.fill("#newPass2", password);
+    await first.click('[data-action="onb-create"]'); await first.fill("#mPass", password); await first.click("#mOk");
+    await first.waitForSelector('[data-action="words-done"]');
+    createdWords = "";
+    await refresh(second);
+    if (operation === "switch") await choose(second, "main");
+    else {
+      await second.click('[data-action="lock-now"]');
+      await second.waitForSelector("#unlockPass");
+    }
+    await refresh(first);
+    assert.equal(await first.locator(".words > div").count(), 0, "cross-tab " + operation + " clears the new phrase");
+    if (operation === "lock") {
+      await first.fill("#unlockPass", password);
+      await first.click("#unlockBtn");
+      await first.waitForSelector(".wchip");
+      assert.equal(await first.locator(".words > div").count(), 0, "unlock does not redisplay a phrase");
+    }
+  }
   assert.deepEqual(errors, []);
   console.log("PASS: extension create, restore, header switch, payment proof export and verification, delayed history isolation, unseen-switch resync and cross-tab payment cancellation");
 } finally {

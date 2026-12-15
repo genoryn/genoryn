@@ -1,0 +1,12 @@
+{
+ "_review": "machine",
+ "83e0868e60": "Artículo · <0>15 de diciembre de 2026</0>",
+ "5d4b90accf": "Qué comprobar",
+ "9be10bfd6b": "Elige la cartera desde la que quieres pagar. Abre Enviar y escanea el código QR del destinatario. Compara la dirección completa con la que te proporcionó.",
+ "5582d6b3f3": "Introduce el importe o toca Máx. Elige una comisión económica, normal, rápida o personalizada. Revisa el total antes de confirmar.",
+ "089e9a89d5": "Depósitos en una plataforma de intercambio",
+ "d943af2652": "Comprueba que la plataforma acepta GNR en la red Genoryn. Respeta el depósito mínimo y, si se requiere un memo, cópialo exactamente, incluidos los ceros iniciales.",
+ "b63f0ad962": "Después del envío, abre el historial para ver el ID de la transacción. Espera a que la plataforma confirme el depósito antes de volver a enviar.",
+ "85a8a778af": "¿Por qué cambia el máximo al elegir otra comisión?",
+ "9894bef32d": "Máx. reserva la comisión de red antes de introducir el importe. Si cambias la comisión, comprueba de nuevo ambas cifras."
+}

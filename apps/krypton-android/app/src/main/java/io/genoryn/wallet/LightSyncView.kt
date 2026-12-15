@@ -1,11 +1,18 @@
 package io.genoryn.wallet
 
+internal enum class NodeSignal { Offline, Checking, Verified }
+
 /** Bytes received and transport activity never count as authenticated wallet history. */
 data class LightSyncView(val verified: Long?, val tip: Long?, val problem: String, val phase: String) {
     val complete get() = problem.isBlank() && verified != null && tip != null && tip >= 0 && verified == tip
     // A cached tip can briefly lag the verified chain. Wait for a fresh match before sending.
     val readyToSpend get() = complete
     val throttled get() = SyncBackoff.limited(problem)
+    internal val signal get() = when {
+        complete -> NodeSignal.Verified
+        problem.isNotBlank() && !throttled -> NodeSignal.Offline
+        else -> NodeSignal.Checking
+    }
     val status get() = when {
         throttled -> "Network busy. Retrying shortly…"
         problem.isNotBlank() -> "offline"

@@ -41,6 +41,15 @@ class DeploymentSafety(unittest.TestCase):
                 deploy.reference_hashes({**files, name: "changed"})
         self.assertEqual(deploy.reference_hashes({"src/chat.rs": "different"}), {"src/chat.rs": "different"})
 
+    def test_reviewed_maintenance_is_atomic_and_preserves_all_other_pins(self):
+        pins = {**deploy.TALKS_REACTIONS, **deploy.TALKS_MAINTENANCE}
+        files = {"static/pow.js": "same", **{n: new for n, (_, new) in pins.items()}}
+        expected = {"static/pow.js": "same", **{n: old for n, (old, _) in pins.items()}}
+        self.assertEqual(deploy.reference_hashes(files), expected)
+        for name in pins:
+            with self.assertRaises(RuntimeError):
+                deploy.reference_hashes({**files, name: "different"})
+
     def test_every_unchanged_talks_file_is_required(self):
         manifest = self.manifest()
         deploy.validate_manifest(manifest)

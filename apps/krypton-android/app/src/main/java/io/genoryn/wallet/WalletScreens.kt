@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -18,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -25,9 +27,12 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.google.zxing.BarcodeFormat
@@ -39,39 +44,64 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import kotlin.math.abs
 
-@Composable private fun LightWalletStatus(vm: WalletModel, sync: LightSyncView) {
-    var expanded by remember(vm.activeId) { mutableStateOf(false) }
-    val secondary = MaterialTheme.colorScheme.onSurfaceVariant
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Row(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).clickable { expanded = !expanded }
-            .padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(7.dp).clip(CircleShape).background(if (sync.complete) Success else secondary))
-            Column(Modifier.weight(1f)) {
-                Text(vm.t("Node connection"), style = MaterialTheme.typography.labelLarge)
-                Text(vm.t(sync.status), style = MaterialTheme.typography.bodyMedium, color = secondary)
-            }
-            Symbol("next", Modifier.rotate(if (expanded) -90f else 90f), secondary)
-        }
-        IconAction(vm.t("Refresh"), "refresh") { vm.sync() }
+@Composable private fun NodeSymbol(signal: NodeSignal) {
+    val (icon, tint) = when (signal) {
+        NodeSignal.Verified -> "check" to Success
+        NodeSignal.Checking -> "history" to Warning
+        NodeSignal.Offline -> "close" to Color(0xFFA3A3A3)
     }
-    if (expanded) {
-        val bytes = vm.syncStatus.takeUnless { it.isNull("session_bytes") }?.optLong("session_bytes")
-        Panel {
-            val height = sync.verified?.toString() ?: "—"
-            val tip = sync.tip?.takeIf { it >= (sync.verified ?: 0) }
-            BalanceLine(vm.t("Verified height"), if (tip == null) height else "$height / $tip")
-            sync.fraction?.let { progress ->
-                if (!sync.complete && sync.problem.isBlank()) LinearProgressIndicator(
-                    progress = { progress }, modifier = Modifier.fillMaxWidth(),
-                    color = MaterialTheme.colorScheme.onSurface, trackColor = MaterialTheme.colorScheme.outlineVariant)
-            }
-            BalanceLine(vm.t("Data received this session"),
-                if (bytes == null) "—" else android.text.format.Formatter.formatShortFileSize(LocalContext.current, bytes))
-        }
+    Box(Modifier.size(28.dp).background(Color(0xFF141414), CircleShape), contentAlignment = Alignment.Center) {
+        Symbol(icon, Modifier.size(18.dp), tint)
     }
-    if (!sync.complete) Text(vm.t("Balance and history may be incomplete until verification finishes."),
-        style = MaterialTheme.typography.bodyMedium, color = secondary)
+}
+
+/** Only the icon changes while polling. Detailed, localized status belongs in a separate surface. */
+@Composable internal fun NodeIndicator(vm: WalletModel, sync: LightSyncView) {
+    var expanded by remember(vm.activeId, vm.privacyEpoch) { mutableStateOf(false) }
+    val label = vm.t("Node connection")
+    val status = vm.t(sync.status)
+    IconButton(onClick = { expanded = true }, modifier = Modifier.size(48.dp).semantics {
+        contentDescription = label
+        stateDescription = status
+    }) { NodeSymbol(sync.signal) }
+    if (!expanded) return
+
+    val bytes = vm.syncStatus.takeUnless { it.isNull("session_bytes") }?.optLong("session_bytes")
+    AlertDialog(
+        onDismissRequest = { expanded = false },
+        title = { Text(label) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    NodeSymbol(sync.signal)
+                    Text(status, style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                val height = sync.verified?.toString() ?: "—"
+                val tip = sync.tip?.takeIf { it >= (sync.verified ?: 0) }
+                BalanceLine(vm.t("Verified height"), if (tip == null) height else "$height / $tip")
+                sync.fraction?.let { progress ->
+                    if (!sync.complete && sync.problem.isBlank()) LinearProgressIndicator(
+                        progress = { progress }, modifier = Modifier.fillMaxWidth(),
+                        color = MaterialTheme.colorScheme.onSurface, trackColor = MaterialTheme.colorScheme.outlineVariant)
+                }
+                BalanceLine(vm.t("Data received this session"),
+                    if (bytes == null) "—" else android.text.format.Formatter.formatShortFileSize(LocalContext.current, bytes))
+                if (!sync.complete) Text(vm.t("Balance and history may be incomplete until verification finishes."),
+                    style = MaterialTheme.typography.bodyMedium)
+                if (sync.signal == NodeSignal.Offline) StatusNote(vm.translations.error(sync.problem), "info", true)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { vm.sync() }, enabled = !vm.busy && !sync.throttled) {
+                Symbol("refresh", Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(vm.t("Refresh"))
+            }
+        },
+        confirmButton = { TextButton(onClick = { expanded = false }) { Text(vm.t("Close")) } }
+    )
 }
 
 /** Keep every digit and the unit together, even for fractional balances and large text settings. */
@@ -79,7 +109,8 @@ import kotlin.math.abs
     val display = MaterialTheme.typography.displayLarge
     val secondary = MaterialTheme.colorScheme.onSurfaceVariant
     val measurer = rememberTextMeasurer()
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
+    val lineHeight = with(LocalDensity.current) { display.lineHeight.toDp() }
+    BoxWithConstraints(Modifier.fillMaxWidth().heightIn(min = lineHeight), contentAlignment = Alignment.CenterStart) {
         val width = constraints.maxWidth
         val (text, style) = remember(amount, display, secondary, measurer, width) {
             (48 downTo 16 step 2).firstNotNullOf { size ->
@@ -102,14 +133,28 @@ import kotlin.math.abs
     val balance = vm.wallet.optJSONObject("balance") ?: JSONObject()
     val sync = vm.syncView
     val verified = sync.verified != null
-    LightWalletStatus(vm, sync)
-    Column(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(vm.t(if (verified && !sync.complete) "Last verified balance" else "Balance"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-            IconAction(vm.t(if(vm.balanceHidden) "Show balance" else "Hide balance"), "eye") { vm.toggleBalance() }
+    val colors = MaterialTheme.colorScheme
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
+        .background(Brush.linearGradient(listOf(colors.surfaceVariant, colors.surface)))
+        .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(vm.t(if (verified && !sync.complete) "Last verified balance" else "Balance"),
+                    style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant,
+                    modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                IconAction(vm.t(if (vm.balanceHidden) "Show balance" else "Hide balance"), "eye") { vm.toggleBalance() }
+            }
+            BalanceAmount(if (vm.balanceHidden) "••••••" else if (!verified || balance.isNull("total")) "—"
+                else WalletFormat.amount(balance.getLong("total")))
         }
-        BalanceAmount(if (vm.balanceHidden) "••••••" else if (!verified || balance.isNull("total")) "—"
-            else WalletFormat.amount(balance.getLong("total")))
+        HorizontalDivider(color = colors.outlineVariant)
+        BalanceLine(vm.t("Spendable"), if(vm.balanceHidden) "••••" else if(!vm.stateReady || !sync.readyToSpend || balance.isNull("spendable")) "—" else WalletFormat.amount((balance.optLong("spendable") - vm.wallet.optLong("reserved")).coerceAtLeast(0)) + " GNR")
+        if(vm.wallet.optLong("reserved") > 0) BalanceLine(vm.t("Reserved"), if(vm.balanceHidden) "••••" else WalletFormat.amount(vm.wallet.optLong("reserved")) + " GNR")
+        if (balance.optLong("pending") > 0) BalanceLine(vm.t("Pending"), if(vm.balanceHidden) "••••" else WalletFormat.amount(balance.optLong("pending")) + " GNR")
+        if (balance.optLong("immature") > 0) BalanceLine(vm.t("Maturing mining rewards"), if(vm.balanceHidden) "••••" else WalletFormat.amount(balance.optLong("immature")) + " GNR")
+        val incoming = vm.wallet.objects("incoming").sumOf { it.optLong("value") }
+        if (incoming > 0) BalanceLine(vm.t("Incoming, not confirmed yet"), if(vm.balanceHidden) "••••" else WalletFormat.amount(incoming) + " GNR")
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         ActionButton(vm.t("Send"), Modifier.weight(1f), icon = "send", enabled = !vm.busy && !vm.recoveryPending && vm.stateReady) { vm.navigate("send") }
@@ -121,44 +166,114 @@ import kotlin.math.abs
         Text(vm.t("Write all 24 words with their numbers on paper, in order, and keep them offline. Anyone with them controls your funds."), style = MaterialTheme.typography.bodyMedium)
         ActionButton(vm.t("Show the words again"), enabled = !vm.busy) { vm.navigate("reveal") }
     }
-    Panel {
-        BalanceLine(vm.t("Spendable"), if(vm.balanceHidden) "••••" else if(!vm.stateReady || !sync.readyToSpend || balance.isNull("spendable")) "—" else WalletFormat.amount((balance.optLong("spendable") - vm.wallet.optLong("reserved")).coerceAtLeast(0)) + " GNR")
-        if(vm.wallet.optLong("reserved") > 0) BalanceLine(vm.t("Reserved"), if(vm.balanceHidden) "••••" else WalletFormat.amount(vm.wallet.optLong("reserved")) + " GNR")
-        if (balance.optLong("pending") > 0) BalanceLine(vm.t("Pending"), if(vm.balanceHidden) "••••" else WalletFormat.amount(balance.optLong("pending")) + " GNR")
-        if (balance.optLong("immature") > 0) BalanceLine(vm.t("Maturing mining rewards"), if(vm.balanceHidden) "••••" else WalletFormat.amount(balance.optLong("immature")) + " GNR")
-        val incoming = vm.wallet.objects("incoming").sumOf { it.optLong("value") }
-        if (incoming > 0) BalanceLine(vm.t("Incoming, not confirmed yet"), if(vm.balanceHidden) "••••" else WalletFormat.amount(incoming) + " GNR")
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Symbol("shield", color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(vm.t("Private payments: amounts, sender and recipient stay hidden on chain."), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Symbol("shield", color = colors.onSurfaceVariant)
+        Text(vm.t("Private payments: amounts, sender and recipient stay hidden on chain."),
+            style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
     }
     SectionTitle(vm.t("Latest transactions")) { TextButton(onClick = { vm.navigate("history") }) { Text(vm.t("All history")) } }
     val recent = vm.wallet.objects("recent")
     if (recent.isEmpty()) EmptyHistory(vm) else recent.forEach { TransactionRow(vm, it) }
-    if (sync.problem.isNotBlank() && !sync.throttled) StatusNote(vm.translations.error(sync.problem), "info", true)
 }
 @Composable private fun BalanceLine(label: String, value: String) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+        Text(value, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.End)
     }
 }
-@Composable fun SendScreen(vm: WalletModel, scan: () -> Unit) {
+@Composable fun SendScreen(vm: WalletModel, scan: () -> Unit) = key(vm.activeId, vm.privacyEpoch) {
     var recipient by remember { mutableStateOf("") }
     var amount by remember { mutableStateOf("") }
     var memo by remember { mutableStateOf("") }
+    var refresh by remember { mutableIntStateOf(0) }
+    var fees by remember(refresh) { mutableStateOf<PaymentFees?>(null) }
+    var failed by remember(refresh) { mutableStateOf(false) }
+    var choice by remember { mutableStateOf(FeeChoice.NORMAL) }
+    var custom by remember { mutableStateOf("") }
+    var maxMode by remember { mutableStateOf(false) }
+    val fee = fees?.selected(choice, custom, vm.translations.locale)
+    val ready = vm.syncView.readyToSpend
+    var maximum by remember(maxMode, fee, ready) { mutableStateOf<String?>(null) }
+    val validMemo = remember(memo) { PaymentLimits.validMemo(memo) }
+    val editable = !vm.busy && !vm.recoveryPending && vm.stateReady
     LaunchedEffect(vm.scanned) { if(vm.scanned.isNotBlank()) { recipient = vm.scanned; vm.scanned = "" } }
-    Headline(vm.t("Send"), vm.t("Private payments: amounts, sender and recipient stay hidden on chain."))
+    LaunchedEffect(refresh) {
+        try { fees = vm.sendFees() }
+        catch (e: kotlinx.coroutines.CancellationException) { throw e }
+        catch (_: Exception) { failed = true }
+    }
+    // Changing a fee immediately invalidates the old Max, including while typing a custom fee.
+    LaunchedEffect(maxMode, fee, ready) {
+        if (maxMode && fee != null && ready) {
+            if (choice == FeeChoice.CUSTOM) kotlinx.coroutines.delay(250)
+            try { maximum = vm.maximumPayment(fee) }
+            catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (e: Exception) { maxMode = false; vm.error = e.message ?: "internal error" }
+        }
+    }
+    Headline(vm.t("Send"))
     Panel {
-        WalletField(vm.t("Recipient"), recipient, { recipient = it }, multiline = true, enabled = !vm.busy)
-        ActionButton(vm.t("Scan QR code"), primary = false, icon = "qr", enabled = !vm.busy, onClick = scan)
-        WalletField(vm.t("Amount (GNR)"), amount, { amount = it }, keyboard = KeyboardType.Decimal, enabled = !vm.busy)
-        WalletField(vm.t("Private memo (only the recipient can read it)"), memo, { if(it.length <= 120) memo = it }, enabled = !vm.busy)
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            WalletField(vm.t("Recipient"), recipient, { recipient = it }, multiline = true, enabled = editable)
+            ActionButton(vm.t("Scan QR code"), primary = false, icon = "qr", enabled = editable, onClick = scan)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                WalletField(vm.t("Amount (GNR)"), if (maxMode) maximum.orEmpty() else amount,
+                    { maxMode = false; amount = it }, Modifier.weight(1f), keyboard = KeyboardType.Decimal, enabled = editable)
+                ActionButton(vm.t("Max"), primary = maxMode, enabled = editable && fee != null && ready && !maxMode) {
+                    amount = ""; maxMode = true
+                }
+            }
+            if (failed) {
+                Text(vm.t("The network fee is not known yet; try again in a moment"))
+                TextButton(onClick = { refresh++ }) { Text(vm.t("Refresh")) }
+            } else {
+                var expanded by remember { mutableStateOf(false) }
+                Box {
+                    Surface(onClick = { expanded = true }, enabled = editable && fees != null,
+                        shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
+                        Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(vm.t("Network fee") + " · " + vm.t(choice.label), style = MaterialTheme.typography.labelLarge)
+                                if (fee != null) Text(WalletFormat.fee(fee), fontFamily = FontFamily.Monospace)
+                                else if (fees == null) LinearProgressIndicator(Modifier.fillMaxWidth())
+                            }
+                            Symbol("next", Modifier.rotate(90f))
+                        }
+                    }
+                    DropdownMenu(expanded, { expanded = false }) {
+                        FeeChoice.entries.forEach { option ->
+                            val quote = fees?.selected(option, custom, vm.translations.locale)
+                            DropdownMenuItem(text = {
+                                Column {
+                                    Text(vm.t(option.label))
+                                    if (quote != null && option != FeeChoice.CUSTOM)
+                                        Text(WalletFormat.fee(quote), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
+                                }
+                            }, enabled = option == FeeChoice.CUSTOM || quote != null,
+                                onClick = { choice = option; expanded = false })
+                        }
+                    }
+                }
+                if (choice == FeeChoice.CUSTOM) fees?.let { bounds ->
+                    OutlinedTextField(custom, { custom = it }, Modifier.fillMaxWidth(), enabled = editable,
+                        label = { Text(vm.t("Custom fee in GNR")) }, singleLine = true, shape = RoundedCornerShape(14.dp),
+                        isError = custom.isNotEmpty() && fee == null,
+                        supportingText = { Text("${WalletFormat.amount(bounds.min)} – ${WalletFormat.amount(bounds.max)} GNR") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, autoCorrectEnabled = false))
+                }
+            }
+            OutlinedTextField(memo, { memo = it }, Modifier.fillMaxWidth(), enabled = editable,
+                label = { Text(vm.t("Private memo (only the recipient can read it)"), style = MaterialTheme.typography.bodyMedium) }, singleLine = true,
+                isError = !validMemo, shape = RoundedCornerShape(14.dp), keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
+                supportingText = { Text(vm.t(if (validMemo) "If an exchange requires a deposit reference, enter it exactly in the memo."
+                    else "Use up to 128 bytes of plain text for the memo.")) })
+        }
     }
     StatusNote(vm.t("Fees go to miners. Amounts, sender and recipient are hidden on chain by a zk-STARK proof."))
-    ActionButton(vm.t("Continue"), Modifier.fillMaxWidth(), enabled = !vm.busy && !vm.recoveryPending, icon = "send") { vm.reviewPayment(recipient, amount, memo) }
+    ActionButton(vm.t("Continue"), Modifier.fillMaxWidth(),
+        enabled = editable && fee != null && validMemo && (!maxMode || maximum != null), icon = "send") {
+        if (fee != null) vm.reviewPayment(recipient, if (maxMode) maximum.orEmpty() else amount, memo, fee)
+    }
 }
 @Composable private fun FeeDetail(label: String, units: Long) {
     val secondary = MaterialTheme.colorScheme.onSurfaceVariant
@@ -222,7 +337,7 @@ import kotlin.math.abs
                 StatusNote(vm.t("This payment takes a few minutes."), "history")
             }
             DetailRow(vm.t(if (review.merges > 0) "Estimated total" else "Total"), WalletFormat.amount(Math.addExact(review.units, review.totalFee)) + " GNR")
-            if(review.memo.isNotBlank()) DetailRow(vm.t("Private memo"), review.memo)
+            if(review.memo.isNotEmpty()) DetailRow(vm.t("Private memo"), review.memo, true)
             Text(vm.t("Transfers are final. Amount, sender and recipient stay hidden on chain; proving takes a few seconds."), style = MaterialTheme.typography.bodyMedium)
             if (manual) WalletField(vm.t("Wallet password"), password, { password = it }, secret = true, enabled = idle)
             if (supportsBio) TextButton(enabled = idle, onClick = { password = ""; manual = !manual }) {
@@ -300,12 +415,18 @@ import kotlin.math.abs
 }
 @Composable private fun EmptyHistory(vm: WalletModel) {
     Panel {
-        Symbol("history", Modifier.size(32.dp), MaterialTheme.colorScheme.onSurfaceVariant)
-        val sync = vm.syncView
-        Text(vm.t(if (sync.complete) "No transactions yet" else sync.status), style = MaterialTheme.typography.titleMedium)
-        if (sync.complete || vm.route == "history")
-            Text(vm.t(if (sync.complete) "Send and receive" else "Balance and history may be incomplete until verification finishes."),
-                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        val secondary = MaterialTheme.colorScheme.onSurfaceVariant
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Box(Modifier.size(42.dp).background(MaterialTheme.colorScheme.surfaceVariant, CircleShape),
+                contentAlignment = Alignment.Center) { Symbol("history", color = secondary) }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                val complete = vm.syncView.complete
+                Text(vm.t(if (complete) "No transactions yet" else "History"), style = MaterialTheme.typography.titleMedium)
+                Text(vm.t(if (complete) "Send and receive" else "Balance and history may be incomplete until verification finishes."),
+                    style = MaterialTheme.typography.bodyMedium, color = secondary)
+            }
+        }
     }
 }
 @Composable fun TransactionRow(vm: WalletModel, item: JSONObject) {

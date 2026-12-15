@@ -1,7 +1,5 @@
 {
  "_review": "machine",
- "83e0868e60": "Article · <0>15 décembre 2026</0>",
- "5d4b90accf": "Points à vérifier",
  "b9eb25870f": "Dans le portefeuille utilisé pour l’envoi, ouvrez le paiement sortant. Comparez l’identifiant de transaction et sélectionnez Preuve si cette option existe. La preuve révèle le montant, le destinataire et la note du paiement.",
  "ad39e69e82": "L’identifiant de transaction permet de retrouver le bloc et les frais dans l’explorateur. Le montant et les adresses y restent privés. Si le destinataire souhaite seulement vérifier l’inclusion dans un bloc, commencez par l’identifiant.",
  "d029f87e3d": "Exemple",

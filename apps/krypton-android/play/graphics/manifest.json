@@ -26,9 +26,9 @@
       "height": 500,
       "bitDepth": 8,
       "colorType": 2,
-      "sha256": "3ef509c5d167df5c8eb8cb0ad6a91656aa79add12a10560862c9f441d98616e1",
+      "sha256": "752ba05238938a02b754956f97dad08a2ca48646017b53837c0c27d0e228a5ae",
       "sourceScreenshot": "android-en-dark-home.png",
-      "sourceScreenshotSha256": "346feffe52569bc21fa38dc026f0fbfc3060e2a31e379cd3a82781a966e0716a"
+      "sourceScreenshotSha256": "55be0c99eb0812d2f248ddea427584a72469d2c7e523c2c3baa56a0c73780073"
     },
     {
       "file": "en/phone-1-home.png",
@@ -36,7 +36,7 @@
       "height": 2400,
       "bitDepth": 8,
       "colorType": 2,
-      "sha256": "346feffe52569bc21fa38dc026f0fbfc3060e2a31e379cd3a82781a966e0716a",
+      "sha256": "55be0c99eb0812d2f248ddea427584a72469d2c7e523c2c3baa56a0c73780073",
       "sourceScreenshot": "android-en-dark-home.png",
       "unchangedCopy": true
     },
@@ -46,7 +46,7 @@
       "height": 2400,
       "bitDepth": 8,
       "colorType": 2,
-      "sha256": "f25a4ca49cf6e57f8bae8d087a43b36aa5636b4cd92d90f8bf94ef2f7f6a8eed",
+      "sha256": "32828b13b2030195d827ae64ce67b6dcf8a827183d7c3b16c164339a73f7a29d",
       "sourceScreenshot": "android-en-dark-history.png",
       "unchangedCopy": true
     },
@@ -56,7 +56,7 @@
       "height": 2400,
       "bitDepth": 8,
       "colorType": 2,
-      "sha256": "62cf219cfe7e7bcfce6b7d9be9659c7cc2c190891520a7e884f3b5b6ba022bd0",
+      "sha256": "155cb3b8a23e7e7f8b5b5274bf346be57a818093847646c70123826050154ff1",
       "sourceScreenshot": "android-de-dark-home.png",
       "unchangedCopy": true
     },
@@ -66,7 +66,7 @@
       "height": 2400,
       "bitDepth": 8,
       "colorType": 2,
-      "sha256": "a60f6ecc69a7b8145848ef3fdc76d291ebc25b31c54fe27e62048818d9705a3a",
+      "sha256": "f2a074b6e8d0b371de7dc83b4c826abbbd37037d70d2f7ca4edbdd58d6db0795",
       "sourceScreenshot": "android-de-dark-history.png",
       "unchangedCopy": true
     },
@@ -76,7 +76,7 @@
       "height": 2400,
       "bitDepth": 8,
       "colorType": 2,
-      "sha256": "d20ee7d31d3a62cdcdfddd11715f776d9c65c7035fd11ea13920c91149a8b363",
+      "sha256": "dd23e7b9f222687dd6d687eecffe52b25a859f3ee249aee4d323cb2c7a73eeb2",
       "sourceScreenshot": "android-fr-dark-home.png",
       "unchangedCopy": true
     },
@@ -86,7 +86,7 @@
       "height": 2400,
       "bitDepth": 8,
       "colorType": 2,
-      "sha256": "c495bd9668115efc3c63f9c805fffd0513022f4b4e1f5fa7f8c1899fc0ce506b",
+      "sha256": "036038e7e59bb28dfea675bf3ee41f0c179097d0194955519131ac4e1504980e",
       "sourceScreenshot": "android-fr-dark-history.png",
       "unchangedCopy": true
     },
@@ -96,7 +96,7 @@
       "height": 2400,
       "bitDepth": 8,
       "colorType": 2,
-      "sha256": "75ad2866b44600b60b862403ce5489d3653abd32b99ab8600966cea4623b7cad",
+      "sha256": "a7712fd10428c05fd75a18d1ec5dd2c61acd8bf2b5e49742c08ba2f790409a9c",
       "sourceScreenshot": "android-es-dark-home.png",
       "unchangedCopy": true
     },
@@ -106,7 +106,7 @@
       "height": 2400,
       "bitDepth": 8,
       "colorType": 2,
-      "sha256": "f284fd104f799d53a949fac057a9279b6e3a85b8b33483b8d53eaca7a3a753ce",
+      "sha256": "83d045c828f2ef012517aa051380c894c309df791637db2956c08f9d5c225499",
       "sourceScreenshot": "android-es-dark-history.png",
       "unchangedCopy": true
     },
@@ -116,7 +116,7 @@
       "height": 2400,
       "bitDepth": 8,
       "colorType": 2,
-      "sha256": "f0e379babcb8e8d7a835f3f301c17ddc118555d58c91748982ca0f7872ed3d2a",
+      "sha256": "d300d150a9fd8c876791c898d6a9f0b804b7c8a2cc807958906bff077943a613",
       "sourceScreenshot": "android-pt-dark-home.png",
       "unchangedCopy": true
     },
@@ -126,7 +126,7 @@
       "height": 2400,
       "bitDepth": 8,
       "colorType": 2,
-      "sha256": "5206602ec297a1fc5fb827c4a54a793b778937cd578a4f65cf6db8445c5e8073",
+      "sha256": "054390c43905ef41453c3e66794bf199fc68ae923de88bd1493b15d27b4d61e6",
       "sourceScreenshot": "android-pt-dark-history.png",
       "unchangedCopy": true
     },
@@ -136,7 +136,7 @@
       "height": 2400,
       "bitDepth": 8,
       "colorType": 2,
-      "sha256": "d5788d97a815f77427b69d4cadfa89aad0574b020df79dd8847a6fa72a2cae0d",
+      "sha256": "109a863685f844c9752b5bf4c1e70bb7af5879f7c9953aff33ada3e4508b2fde",
       "sourceScreenshot": "android-ru-dark-home.png",
       "unchangedCopy": true
     },
@@ -146,7 +146,7 @@
       "height": 2400,
       "bitDepth": 8,
       "colorType": 2,
-      "sha256": "fc0c0eb8e5d4319c070e84da9a182e7d9470c1d61acbcc86e0d9b2a0e1e08b41",
+      "sha256": "a188d0ed954b1bdce3873b9b23ffad84335017f71f07fa3b499ef361256ea361",
       "sourceScreenshot": "android-ru-dark-history.png",
       "unchangedCopy": true
     },
@@ -156,7 +156,7 @@
       "height": 2400,
       "bitDepth": 8,
       "colorType": 2,
-      "sha256": "7403428a2f2f2b6866429c08c9a3a587a3e13bd6fb43ce42cecb5c91c10bafa1",
+      "sha256": "25f9d4f31452df1fc26c3d1378c39c5387072a9af45a2d8792f55d6467143c62",
       "sourceScreenshot": "android-tr-dark-home.png",
       "unchangedCopy": true
     },
@@ -166,7 +166,7 @@
       "height": 2400,
       "bitDepth": 8,
       "colorType": 2,
-      "sha256": "e1a2f3662df2ce7685febd1b5e8e1b2c44e500fa644ee29fd7b2558f1f1cecbb",
+      "sha256": "dfeda5d2344cefd861544d27831157f0c9e4907632e6ba013070684f1820336b",
       "sourceScreenshot": "android-tr-dark-history.png",
       "unchangedCopy": true
     },
@@ -176,7 +176,7 @@
       "height": 2400,
       "bitDepth": 8,
       "colorType": 2,
-      "sha256": "47c0786bb1ba7a7db53f577405c563c9ff903d9b96a94abb065430c6844a9105",
+      "sha256": "02a69a99c01710d427a35baeef6cd43dbc04f9e660a83825211f768a341167f4",
       "sourceScreenshot": "android-zh-cn-dark-home.png",
       "unchangedCopy": true
     },
@@ -186,7 +186,7 @@
       "height": 2400,
       "bitDepth": 8,
       "colorType": 2,
-      "sha256": "f2f9391391659aeb39b59614d53bb2eb7bc2516642332b4536eb8b6d90fdcb9d",
+      "sha256": "390e8363cf0dc9a3264d17fbd8b96ea78e87b2fbf9fab2c7c49824307751897e",
       "sourceScreenshot": "android-zh-cn-dark-history.png",
       "unchangedCopy": true
     },
@@ -196,7 +196,7 @@
       "height": 2400,
       "bitDepth": 8,
       "colorType": 2,
-      "sha256": "de4b2473c9fd329a063577bbf2a25a66107578b49aa8a3441032e226d62642ca",
+      "sha256": "ff93c203bf0f3053aa3bdaae6ef3d365ab5283bf67e9863325fd3c76b8d5b85f",
       "sourceScreenshot": "android-ja-dark-home.png",
       "unchangedCopy": true
     },
@@ -206,7 +206,7 @@
       "height": 2400,
       "bitDepth": 8,
       "colorType": 2,
-      "sha256": "3fbba35124d696d1b9415c287f936331f906e0eb57bf13ba347115c7fd134fc9",
+      "sha256": "41455763a0d3a9facf83af64fc217db676df982eeb382d4c9f566ccee83f00f8",
       "sourceScreenshot": "android-ja-dark-history.png",
       "unchangedCopy": true
     },
@@ -216,7 +216,7 @@
       "height": 2400,
       "bitDepth": 8,
       "colorType": 2,
-      "sha256": "826e707fc5dd9682a57439fa58f67a2aaa7dcce12f90383540ca1e405097d99f",
+      "sha256": "7d3d3fc508372f92c018d86468101604e23b1692543904c0f4c51eec56f3ab79",
       "sourceScreenshot": "android-ko-dark-home.png",
       "unchangedCopy": true
     },
@@ -226,7 +226,7 @@
       "height": 2400,
       "bitDepth": 8,
       "colorType": 2,
-      "sha256": "04d81c65b357394dc87bed23af2269ffde3913f8e016ad24366bc6f0591d7a30",
+      "sha256": "2bcb7632913a8321c65bb56b229f25447f11ab650e55047d26b080d942510327",
       "sourceScreenshot": "android-ko-dark-history.png",
       "unchangedCopy": true
     },
@@ -236,7 +236,7 @@
       "height": 2400,
       "bitDepth": 8,
       "colorType": 2,
-      "sha256": "def0660e53ccba93ba3bcdd5f40e1632b991da41fec5c5a28350476aeff2ae65",
+      "sha256": "28ca3e061ca892baea3095a4be9ca9ef149473d0c453f79e72119117f53c0054",
       "sourceScreenshot": "android-en-light-home.png",
       "unchangedCopy": true
     }

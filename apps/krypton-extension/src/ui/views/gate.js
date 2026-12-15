@@ -4,17 +4,25 @@ import { T, TE, TH, TR } from "../i18n.js";
 import { esc } from "../format.js";
 import { $, actions, ask, takePass, toast, icon } from "../dom.js";
 import { api } from "../api.js";
-import { store, refresh, useWallet } from "../state.js";
+import { store, refresh, useWallet, invalidateWallet } from "../state.js";
 import { surface, openInTab, desktopNote, go } from "../shell.js";
 
-const G = { mode: "create", words: null, wordsFor: "", check: null, adding: false };
+const G = { mode: "create", words: null, wordsFor: "", wordsId: "", check: null, adding: false };
 
 const mark = () => `<div class="hero-mark"><img src="assets/genoryn-mark-dark.svg" alt="" class="mk-dark"><img src="assets/genoryn-mark-light.svg" alt="" class="mk-light"></div>`;
 const meter = (id) => `<div class="pw-meter" data-for="${id}"><i><s></s></i><span></span></div>`;
 
 export function isAdding() { return G.adding; }
 export function startAdding() { G.adding = true; G.mode = "create"; }
-export function wordsPending() { return !!G.words; }
+function clearWords() {
+  G.words = null; G.wordsFor = ""; G.wordsId = ""; G.check = null;
+}
+export function wordsPending() {
+  // Another tab may have locked this wallet or selected a different one.
+  // The owner can reveal the phrase again in Security using the wallet password.
+  if (G.words && (!store.S.unlocked || store.S.active?.id !== G.wordsId)) clearWords();
+  return !!G.words;
+}
 
 export function onboardingHtml() {
   const tab = surface() === "tab", first = !store.S.exists;
@@ -109,7 +117,7 @@ function paintMeter(id, r) {
   m.querySelector("span").textContent = r ? TR(r.hint) || "" : "";
 }
 async function wordsCheckOrDone() {
-  G.words = null; G.check = null;
+  clearWords();
   await refresh();
   go("home");
 }
@@ -124,9 +132,10 @@ async function ownerPass() {
 async function afterAdd(r, name) {
   const switchNeeded = store.S.wallet_count > 0;
   G.adding = false;
-  if (r.mnemonic) { G.words = r.mnemonic; G.wordsFor = name; G.check = null; }
+  if (r.mnemonic) { G.words = r.mnemonic; G.wordsFor = name; G.wordsId = r.id; G.check = null; }
   else toast(T("Wallet “{name}” added", { name }));
-  // Keep a new wallet's recovery phrase visible even if switching to it fails.
+  // Discard pre-creation state polls before checking which wallet may show the phrase.
+  if (!switchNeeded) invalidateWallet();
   try { if (switchNeeded) await useWallet(r.id); }
   finally { await refresh(); go("home"); }
 }
@@ -195,7 +204,8 @@ actions({
     if (!G.check || !G.words) return;
     const words = G.words.split(/\s+/);
     const norm = (s) => s.trim().toLowerCase().replace(/^\d+[.)]?\s+/, "");
-    const bad = G.check.filter((i) => norm($("ck" + i).value) !== words[i].toLowerCase() && norm($("ck" + i).value) !== words[i].toLowerCase().replace(/-\d+$/, ""));
+    // The numeric suffix is part of each new recovery word.
+    const bad = G.check.filter((i) => norm($("ck" + i).value) !== words[i].toLowerCase());
     if (bad.length) return toast(T("Word {n} does not match. Look at your paper again.", { n: bad[0] + 1 }), true);
     toast(T("Your recovery phrase is written down correctly."));
     await wordsCheckOrDone();

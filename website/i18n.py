@@ -426,10 +426,10 @@ def localize(doc, lang, tr, report, page_key, pages):
                     return v
                 if k == "inLanguage":
                     return INFO[lang]["lang"]
-                if k in ("item", "url", "mainEntityOfPage") and v.startswith(url + "/") and "#" not in v:
-                    p = v[len(url):]
+                if k in ("item", "url", "mainEntityOfPage") and v.startswith(url + "/"):
+                    p, sep, fragment = v[len(url):].partition("#")
                     if p in page_paths(pages):
-                        return url + local_path(lang, p)
+                        return url + local_path(lang, p) + sep + fragment
             return v
         return ('<script type="application/ld+json">' + json.dumps(walk(data), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
                 + "</script>")

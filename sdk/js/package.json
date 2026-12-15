@@ -1,13 +1,16 @@
 {
   "name": "@genoryn/krypton",
-  "version": "1.0.71",
+  "version": "1.0.78",
   "description": "TypeScript client for the Genoryn Krypton node API",
   "license": "MIT OR Apache-2.0",
   "type": "module",
   "main": "dist/krypton.js",
   "types": "dist/krypton.d.ts",
   "files": ["dist", "krypton.ts"],
-  "scripts": { "build": "tsc krypton.ts --target es2020 --module es2020 --declaration --outDir dist" },
+  "scripts": {
+    "build": "tsc krypton.ts --strict --target es2020 --module es2020 --declaration --outDir dist",
+    "test": "npm run build && node --test test/amounts.test.mjs"
+  },
   "repository": "https://github.com/genoryn/genoryn",
   "homepage": "https://genoryn.io/docs#sdk",
   "bugs": "https://github.com/genoryn/genoryn/issues",

@@ -22,6 +22,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import zlib from "node:zlib";
+import { writeStoreMetadata } from "./tools/store-metadata.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..", "..");
@@ -310,6 +311,9 @@ function main() {
     // A test network's nodes run on this computer by default.
     man.host_permissions = man.host_permissions.concat(["http://127.0.0.1/*", "http://localhost/*"]);
     man.optional_host_permissions = man.optional_host_permissions.filter((p) => !man.host_permissions.includes(p));
+  } else {
+    // Localize release metadata only. Test labels must survive in every browser language.
+    writeStoreMetadata(out, man, ["en", ...LANGS]);
   }
   fs.writeFileSync(path.join(out, "manifest.json"), JSON.stringify(man, null, 2) + "\n");
 

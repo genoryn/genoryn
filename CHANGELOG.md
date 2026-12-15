@@ -4,6 +4,20 @@ Everything that changed in Genoryn Krypton, newest first. The same list, with a 
 [genoryn.io/updates](https://genoryn.io/updates). This file is written by `website/build.py` from
 `website/updates.py`; edit that file, not this one.
 
+## [1.0.78](https://github.com/genoryn/genoryn/releases/tag/v1.0.78) · 2026-12-15: Android payments and QR scanning
+
+### Added
+
+- Choose a network fee and use Max to fill in the spendable amount. Check the memo before sending GNR to an exchange.
+
+### Changed
+
+- Tap the status light to check the node connection. The balance stays in place during sync.
+
+### Fixed
+
+- Scan a QR code in the Android wallet without switching apps. The wallet still locks in the background.
+
 ## [1.0.77](https://github.com/genoryn/genoryn/releases/tag/v1.0.77) · 2026-12-15: Payment proofs and order book totals
 
 ### Added

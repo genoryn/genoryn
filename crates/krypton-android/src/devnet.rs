@@ -40,6 +40,7 @@ fn until(what: &str, seconds: u64, ready: impl Fn(&Value) -> bool) -> Value {
         let _ = runtime::tick();
         let value = state();
         if ready(&value) {
+            eprintln!("Devnet verified: {what}");
             return value;
         }
         assert!(
@@ -166,9 +167,22 @@ fn native_wallet_devnet_roundtrip() {
     ]);
     fixture.children.push(spawn(miner));
     until("mature devnet reward", 300, |v| spendable(v) >= 2 * GNR);
-    let fee = api("GET", "/api/fees", Value::Null)["normal"]
-        .as_u64()
-        .unwrap();
+    let fees = api("GET", "/api/fees", Value::Null);
+    let min = fees["min"].as_u64().unwrap();
+    let max = fees["max"].as_u64().unwrap();
+    for preset in ["economy", "normal", "fast"] {
+        assert!((min..=max).contains(&fees[preset].as_u64().unwrap()));
+    }
+    let fee = fees["normal"].as_u64().unwrap() + 1; // custom, down to one krypton
+    let max_path = format!("/api/send-plan?max=1&fee={fee}");
+    for invalid in [min - 1, max + 1] {
+        let result = runtime::request(
+            "GET".into(),
+            format!("/api/send-plan?max=1&fee={invalid}"),
+            Zeroizing::new("null".into()),
+        );
+        assert!(result.is_err());
+    }
     // Even a valid password cannot apply a missing or stale wallet review.
     for expected in [None, Some(&id_b)] {
         let mut body = json!({"to":address_b,"amount":"1","password":PW_A});
@@ -190,14 +204,26 @@ fn native_wallet_devnet_roundtrip() {
         ),
     );
     assert!(wrong.is_err());
+    let capped = runtime::request(
+        "POST".into(),
+        "/api/send".into(),
+        Zeroizing::new(
+            json!({"expected_wallet_id":id_a,"to":address_b,"amount":"1","password":PW_A,"fee":krypton_core::emission::format_amount(fee),"max_fee":(fee - 1).to_string()}).to_string(),
+        ),
+    );
+    assert!(capped.is_err_and(|e| e.to_string() == "Network fee went up, review again"));
+    const REFERENCE: &str = "GX000000123456";
     let sent = post(
         "/api/send",
-        json!({"expected_wallet_id":id_a,"to":address_b,"amount":"1","memo":"Android native roundtrip","password":PW_A,"fee":krypton_core::emission::format_amount(fee),"max_fee":fee.to_string()}),
+        json!({"expected_wallet_id":id_a,"to":address_b,"amount":"1","memo":REFERENCE,"password":PW_A,"fee":krypton_core::emission::format_amount(fee),"max_fee":fee.to_string()}),
     );
     assert!(sent["unconfirmed"].is_null());
     let txid = sent["txid"].as_str().unwrap().to_string();
     post("/api/wallets/use", json!({"id":id_b}));
     until("confirmed native payment", 300, |v| spendable(v) == GNR);
+    let single = api("GET", &max_path, Value::Null);
+    assert!(single["merge"] == false);
+    assert_eq!(single["max"], GNR - fee);
     let snapshot = runtime::tick().unwrap();
     assert_eq!(snapshot["state"]["active"]["id"], id_b);
     assert!(snapshot["state"]["receipt_height"].is_u64());
@@ -208,9 +234,7 @@ fn native_wallet_devnet_roundtrip() {
         .unwrap()
         .iter()
         .find(|r| {
-            r["amount"].as_u64() == Some(GNR)
-                && r["memo"] == "Android native roundtrip"
-                && r["height"].is_u64()
+            r["amount"].as_u64() == Some(GNR) && r["memo"] == REFERENCE && r["height"].is_u64()
         })
         .expect("confirmed incoming receipt")["txid"]
         .as_str()
@@ -238,7 +262,7 @@ fn native_wallet_devnet_roundtrip() {
             .as_array()
             .unwrap()
             .iter()
-            .any(|r| r["txid"] == txid && r["provable"] == true)
+            .any(|r| r["txid"] == txid && r["provable"] == true && r["fee"] == fee)
     );
     let proof = post("/api/proof", json!({"expected_wallet_id":id_a,"txid":txid}));
     let code = Zeroizing::new(proof["proof"].as_str().unwrap().to_string());
@@ -258,7 +282,7 @@ fn native_wallet_devnet_roundtrip() {
     );
     assert!(checked["txid"] == txid);
     assert!(checked["value"] == GNR);
-    assert!(checked["memo"] == "Android native roundtrip");
+    assert!(checked["memo"] == REFERENCE);
     assert!(checked["recipient_confirmed"] == true);
     assert!(checked["pending"] != true);
     let invalid = runtime::request(
@@ -309,5 +333,48 @@ fn native_wallet_devnet_roundtrip() {
     );
     let imported_state = until("encrypted backup import", 120, |v| spendable(v) == GNR);
     assert_eq!(imported_state["address"], address_b);
+    let return_max = api("GET", &max_path, Value::Null);
+    assert_eq!(return_max, single);
+    let returned = post(
+        "/api/send",
+        json!({"expected_wallet_id":imported_state["active"]["id"],"to":address_a,"amount":return_max["max_text"],"password":RESTORE_PW,"fee":krypton_core::emission::format_amount(fee),"max_fee":fee.to_string()}),
+    );
+    assert!(returned["unconfirmed"].is_null());
+    until("confirmed Max payment", 300, |v| {
+        spendable(v) == 0
+            && api("GET", "/api/history?kind=out&_poll=1", Value::Null)["items"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|r| r["txid"] == returned["txid"] && r["height"].is_u64() && r["fee"] == fee)
+    });
+    runtime::close().unwrap();
+    // Alice now has change, the returned Max and further mining payouts. The
+    // pool batches credits, so wait for the actual note count, not a balance.
+    runtime::initialize(first.to_str().unwrap(), "devnet").unwrap();
+    post("/api/wallets/use", json!({"id":id_a}));
+    post("/api/unlock", json!({"password":PW_A}));
+    let funded = until("multi-note Max payment plan", 600, |_| {
+        api("GET", &max_path, Value::Null)["merge"] == true
+            && api("GET", "/api/history?kind=in&_poll=1", Value::Null)["items"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|r| r["height"].is_u64() && r["amount"] == GNR - fee)
+    });
+    let maximum = api("GET", &max_path, Value::Null);
+    let amount = maximum["max_text"].as_str().unwrap();
+    let plan = api(
+        "GET",
+        &format!("/api/send-plan?amount={amount}&fee={fee}"),
+        Value::Null,
+    );
+    let merges = plan["merges"].as_u64().unwrap();
+    assert!(merges > 0);
+    assert_eq!(plan["total_fee"], (merges + 1) * fee);
+    assert_eq!(
+        maximum["max"].as_u64().unwrap() + (merges + 1) * fee,
+        spendable(&funded)
+    );
     runtime::close().unwrap();
 }

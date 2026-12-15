@@ -66,9 +66,25 @@
   </tr>
 </table>
 
-## New in 1.0.77
+## New in 1.0.78
 
-**History → Proof** opens a sent payment's proof when the wallet still has the required data. Send it privately to the recipient. [See how to check a proof](https://genoryn.io/articles/share-a-payment-proof) · [Android example from a test network](docs/images/android-payment-proof-v1.0.77.png).
+[Android wallet guide](https://genoryn.io/articles/send-gnr-on-android) · [Download the signed APK](https://genoryn.io/download#android) · [Browser extension](https://genoryn.io/download#extension) · [Release review](docs/audit/2026-12-15-release-review-1.0.78.md)
+
+Choose a wallet, open **Send** and scan a QR code without leaving the app. **Max** uses the available balance after fees. Choose **Economy**, **Normal**, **Fast** or a custom fee, then check the amount, fee and recipient on the confirmation screen. Tap the status light to check the node connection.
+
+If an exchange accepts deposits on the Genoryn network, follow its minimum and copy its memo exactly, including any leading zeros. Check the transaction ID in History. The market is available on desktop.
+
+<p align="center">
+  <a href="docs/images/android-home-v1.0.78.png"><img src="docs/images/android-home-v1.0.78.png" width="28%" alt="Genoryn Android wallet with a compact connection indicator"></a>
+  <a href="docs/images/android-send-v1.0.78.png"><img src="docs/images/android-send-v1.0.78.png" width="28%" alt="Send GNR with a QR code, Max, network fee and private memo"></a>
+  <a href="website/assets/shots/android-history-v1.0.78.png"><img src="website/assets/shots/android-history-v1.0.78.png" width="28%" alt="Android payment history, filters and proof verification"></a>
+</p>
+
+The browser extension now checks the complete words when you confirm a new backup. Locking or switching wallets clears the displayed recovery words. [View the extension screenshots](apps/krypton-extension/store/README.md).
+
+## Payment proofs and trading in 1.0.77
+
+**History → Proof** opens a sent payment's proof when the wallet still has the required data. Send it privately to the recipient. [See how to check a proof](https://genoryn.io/articles/share-a-payment-proof) · [Android preview with example data](docs/images/android-payment-proof-v1.0.78.png).
 
 | [Desktop payment proof](docs/images/payment-proof-v1.0.77.png) | [Extension payment proof](website/assets/shots/extension-proof-v1.0.77.png) |
 | --- | --- |
@@ -86,12 +102,12 @@ Each swap starts separately. A changed offer or an interrupted request can leave
 
 | [Mining setup](https://genoryn.io/mining) | [Wallet and network guides](https://genoryn.io/articles) | [Release review](https://genoryn.io/audits#latest) |
 | --- | --- | --- |
-| ![Mining routes and setup options](docs/images/site-mining-v1.0.77.png) | ![Guides for wallet users](docs/images/site-articles-v1.0.77.png) | ![Internal release review](docs/images/site-audits-v1.0.77.png) |
+| ![Mining routes and setup options](docs/images/site-mining-v1.0.77.png) | ![Guides for wallet users](docs/images/site-articles-v1.0.78.png) | ![Internal release review](docs/images/site-audits-v1.0.78.png) |
 
 ## Wallets on the go
 
 The **Android wallet** runs on 64-bit devices with Android 9 or later. Switch between wallets, scan a QR code,
-send GNR and check [payment history](website/assets/shots/android-history-v1.0.77.png).
+send GNR and check [payment history](website/assets/shots/android-history-v1.0.78.png).
 You can unlock with biometrics and confirm a payment with a fresh biometric check.
 The app verifies compact chain data locally without storing the full blockchain.
 
@@ -102,9 +118,9 @@ from the signed release, extract it and load the folder in Chrome, Brave or Edge
 <table>
   <tr>
     <td width="25%" align="center" valign="top"><sub><b>Browser popup</b></sub><br><a href="website/assets/shots/extension-popup-v1.0.77.png"><img src="website/assets/shots/extension-popup-v1.0.77.png" width="100%" alt="Browser wallet popup with shortcuts to send, receive and review history"></a></td>
-    <td width="25%" align="center" valign="top"><sub><b>Android · Unlock</b></sub><br><a href="docs/images/android-unlock-v1.0.77.png"><img src="docs/images/android-unlock-v1.0.77.png" width="100%" alt="Android unlock screen before password entry"></a></td>
-    <td width="25%" align="center" valign="top"><sub><b>Android · Dark</b></sub><br><a href="website/assets/shots/android-home-v1.0.77.png"><img src="website/assets/shots/android-home-v1.0.77.png" width="100%" alt="Android wallet home and recent payments in dark mode"></a></td>
-    <td width="25%" align="center" valign="top"><sub><b>Android · Light</b></sub><br><a href="docs/images/android-home-light-v1.0.77.png"><img src="docs/images/android-home-light-v1.0.77.png" width="100%" alt="Android wallet home in light mode"></a></td>
+    <td width="25%" align="center" valign="top"><sub><b>Android · Unlock</b></sub><br><a href="docs/images/android-unlock-v1.0.78.png"><img src="docs/images/android-unlock-v1.0.78.png" width="100%" alt="Android unlock screen before password entry"></a></td>
+    <td width="25%" align="center" valign="top"><sub><b>Android · Dark</b></sub><br><a href="website/assets/shots/android-home-v1.0.78.png"><img src="website/assets/shots/android-home-v1.0.78.png" width="100%" alt="Android wallet home and recent payments in dark mode"></a></td>
+    <td width="25%" align="center" valign="top"><sub><b>Android · Light</b></sub><br><a href="docs/images/android-home-light-v1.0.78.png"><img src="docs/images/android-home-light-v1.0.78.png" width="100%" alt="Android wallet home in light mode"></a></td>
   </tr>
 </table>
 
@@ -164,7 +180,7 @@ every **2,100,000 blocks**. The supply limit is **21,000,000 GNR**. One GNR cont
     </td>
     <td width="50%" valign="top">
       <a href="#updates"><b>Wallet news</b></a><br>
-      <a href="docs/images/updates-v1.0.77.png"><img src="docs/images/updates-v1.0.77.png" width="100%" alt="Release history in the desktop wallet"></a><br>
+      <a href="docs/images/updates-v1.0.78.png"><img src="docs/images/updates-v1.0.78.png" width="100%" alt="Release history in the desktop wallet"></a><br>
       <sub>Read what changed in a release and check for a signed update from inside the wallet.</sub>
     </td>
   </tr>
@@ -182,7 +198,7 @@ every **2,100,000 blocks**. The supply limit is **21,000,000 GNR**. One GNR cont
   </tr>
 </table>
 
-<sub>The homepage and explorer show mainnet data captured on 15 December 2026. Open the <a href="https://genoryn.io/explorer">live explorer</a> for current values. Wallet and forum previews use disposable accounts or illustrative data. <a href="docs/images/profile-screenshots.json">Image sources</a> · <a href="docs/images/screenshots-v1.0.77.json">Release previews</a></sub>
+<sub>The homepage and explorer show mainnet data captured on 15 December 2026. Open the <a href="https://genoryn.io/explorer">live explorer</a> for current values. Wallet and forum previews use disposable accounts or illustrative data. <a href="docs/images/profile-screenshots.json">Image sources</a> · <a href="docs/images/screenshots-v1.0.78.json">1.0.78 previews</a> · <a href="docs/images/screenshots-v1.0.77.json">1.0.77 previews</a></sub>
 
 ## Start mining in three steps
 
@@ -1102,7 +1118,8 @@ independent nodes, compatible implementations and a migration plan if a primitiv
 
 ## Security and audits
 
-* **15 December 2026, 1.0.77 internal release review** ([report](docs/audit/2026-12-15-release-review-1.0.77.md), [summary](https://genoryn.io/audits#latest)). The report covers payment proofs, batch order reviews, trade dates, wallet UI, Talks, build checks and the scope of the unchanged protocol.
+* **15 December 2026, 1.0.78 internal release review** ([report](docs/audit/2026-12-15-release-review-1.0.78.md), [summary](https://genoryn.io/audits#latest)). Android QR scanning and fee handling, extension recovery screens, desktop, network components, the exchange SDK, website, Talks and release checks.
+* **15 December 2026, 1.0.77 internal release review** ([report](docs/audit/2026-12-15-release-review-1.0.77.md), [summary](https://genoryn.io/audits#review-77)). The report covers payment proofs, batch order reviews, trade dates, wallet UI, Talks, build checks and the scope of the unchanged protocol.
 
 * **1 December 2026, 1.0.63 audit** ([full report](docs/audit/2026-12-01-system-audit-1.0.63.md),
   [summary on genoryn.io](https://genoryn.io/audits)): three reviewers covered everything 1.0.63
@@ -1145,7 +1162,7 @@ independent nodes, compatible implementations and a migration plan if a primitiv
 | Public node API and P2P | Per-client limits, bounded downloads, side-branch disk limit, WebSocket caps, public-only address book |
 | Swaps and the board | Maker-only board actions, unique swap secrets, end-to-end swaps against Bitcoin Core before releases |
 | Explorer and website | Strict CSP, no inline script, API data escaped |
-| Dependencies | No known vulnerabilities (`cargo audit`) |
+| Dependencies | See the [dependency review and build-specific advisory](docs/audit/2026-12-15-release-review-1.0.78.md#dependencies). |
 | Server | Key-only SSH, sandboxed services, web traffic only via Cloudflare over HTTPS, no keys stored |
 
 Over a hundred automated tests cover consensus, proofs, reorganizations, forged light-client

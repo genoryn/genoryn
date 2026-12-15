@@ -44,7 +44,7 @@ export const wallets = {
 };
 
 /* ---- Security ---- */
-let REVEAL_T = 0;
+let REVEAL_T = 0, revealGeneration = 0;
 const wOpts = () => ((store.W && store.W.wallets) || (store.S.wallet_names || [])).map((w) => `<option value="${esc(w.id)}"${w.id === (store.S.active || {}).id ? " selected" : ""}>${esc(w.name)}</option>`).join("");
 const meter = (id) => `<div class="pw-meter" data-for="${id}"><i><s></s></i><span></span></div>`;
 export const security = {
@@ -59,7 +59,7 @@ export const security = {
       <p class="muted">${TE("Unlocked wallets lock themselves after {time} without use.", { time: lockLabel(m) })} ${TE("Closing the browser, or Chrome stopping the extension in the background, locks them at once.")}</p></section>
     <section class="glass card"><h2>${icon("key")}${TE("Recovery phrase")}</h2>
       <p class="warn">${TH("**Never share your 24 words.** No one from Genoryn will ever ask for them: not support, not a website, not another extension. Whoever has them can take every coin.")}</p>
-      <label for="revSel">${TE("Wallet")}</label><select id="revSel">${wOpts()}</select>
+      <label for="revSel">${TE("Wallet")}</label><select id="revSel" data-change="reveal-hide">${wOpts()}</select>
       <label for="revPass">${TE("Wallet password")}</label><input id="revPass" type="password" autocomplete="current-password" data-enter="reveal">
       <div class="row-flex"><button class="btn btn-primary" data-action="reveal">${TE("Show the 24 words")}</button><button class="btn hidden" id="revHide" data-action="reveal-hide">${TE("Hide")}</button></div>
       <p class="muted hidden" id="revFor"></p><div id="revWords" class="words" translate="no"></div></section>
@@ -79,7 +79,15 @@ export const security = {
   after() { if (!store.W) loadWallets(); },
   leave() { revealHide(); },
 };
-function revealHide() { clearTimeout(REVEAL_T); const w = $("revWords"); if (w) w.innerHTML = ""; show("revFor", false); show("revHide", false); }
+function revealHide() {
+  revealGeneration++;
+  clearTimeout(REVEAL_T);
+  const words = $("revWords"), pass = $("revPass"), label = $("revFor");
+  if (words) words.replaceChildren();
+  if (pass) pass.value = "";
+  if (label) label.textContent = "";
+  show("revFor", false); show("revHide", false);
+}
 
 /* ---- Settings ---- */
 import { PAYMENTS_ONLY } from "../../distribution.js";
@@ -231,11 +239,13 @@ actions({
     if (store.S.exists && store.S.unlocked) put("wList", walletRows()); else go("home");
   },
   async reveal() {
-    const id = $("revSel").value, pw = $("revPass").value;
+    const selector = $("revSel"), id = selector.value, pw = $("revPass").value;
     if (!pw) return toast(T("Enter the password of this wallet"), true);
+    revealHide();
+    const generation = revealGeneration;
     try {
       const r = await api("/api/wallets/reveal", { id, password: pw });
-      $("revPass").value = "";
+      if (generation !== revealGeneration || selector !== $("revSel") || selector.value !== id) return;
       $("revWords").innerHTML = r.mnemonic.split(/\s+/).map((w, i) => `<div><span>${i + 1}</span>${esc(w)}</div>`).join("");
       const opt = $("revSel").selectedOptions[0];
       $("revFor").textContent = T("The 24 words of “{name}”, and of no other wallet.", { name: opt ? opt.textContent : "" }) + " " + T("They hide again in a minute.");

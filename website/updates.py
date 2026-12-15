@@ -17,6 +17,13 @@ SITE = "https://genoryn.io"
 RELEASES = "https://github.com/genoryn/genoryn/releases/tag/v"
 
 UPDATES = [
+    {"v": "1.0.78", "date": "2026-12-15", "title": "Android payments and QR scanning",
+     "tags": ["Wallet", "Website"],
+     "items": [
+         ("Fixed", "Scan a QR code in the Android wallet without switching apps. The wallet still locks in the background."),
+         ("Added", "Choose a network fee and use Max to fill in the spendable amount. Check the memo before sending GNR to an exchange."),
+         ("Changed", "Tap the status light to check the node connection. The balance stays in place during sync."),
+     ]},
     {"v": "1.0.77", "date": "2026-12-15", "title": "Payment proofs and order book totals",
      "tags": ["Wallet", "Exchange", "Website"],
      "items": [

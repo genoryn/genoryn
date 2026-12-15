@@ -1,0 +1,12 @@
+{
+ "_review": "machine",
+ "83e0868e60": "Artikel · <0>15. Dezember 2026</0>",
+ "5d4b90accf": "Was du prüfen solltest",
+ "9be10bfd6b": "Wähle die Wallet, von der du zahlen möchtest. Öffne Senden und scanne den QR-Code des Empfängers. Vergleiche die vollständige Adresse mit der Adresse, die du von ihm erhalten hast.",
+ "5582d6b3f3": "Gib den Betrag ein oder tippe auf Max. Wähle eine günstige, normale, schnelle oder eigene Gebühr. Prüfe vor der Bestätigung den Gesamtbetrag.",
+ "089e9a89d5": "Einzahlungen bei einer Börse",
+ "d943af2652": "Prüfe, ob die Börse GNR im Genoryn-Netzwerk akzeptiert. Beachte den Mindesteinzahlungsbetrag und kopiere das Memo bei Bedarf exakt, einschließlich führender Nullen.",
+ "b63f0ad962": "Öffne nach dem Senden den Verlauf, um die Transaktions-ID zu finden. Warte vor einer weiteren Zahlung, bis die Börse die Einzahlung bestätigt.",
+ "85a8a778af": "Warum ändert sich Max, wenn ich eine andere Gebühr wähle?",
+ "9894bef32d": "Max zieht die Netzwerkgebühr ab, bevor der Betrag eingetragen wird. Prüfe nach jeder Änderung beide Werte."
+}

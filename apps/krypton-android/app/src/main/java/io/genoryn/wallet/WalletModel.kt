@@ -49,6 +49,7 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
     var balanceHidden by mutableStateOf(prefs.getBoolean("hide_balance", false)); private set
     var recoveryPending by mutableStateOf(false); private set
     var scanned by mutableStateOf("")
+    internal var scan by mutableStateOf<AddressScan?>(null); private set
     var review by mutableStateOf<PaymentReview?>(null); private set
     var transaction by mutableStateOf<JSONObject?>(null)
     var backup by mutableStateOf<BackupDocument?>(null)
@@ -309,6 +310,7 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
     }
     private fun clearSensitive() {
         paymentAuthorizations.cancel()
+        scan = null
         syncStatus = JSONObject()
         mnemonic = null; review = null; transaction = null; scanned = ""; error = ""; notice = ""; privacyEpoch++
         historySequence++; history = JSONObject(); historyKind = "all"; historyOffset = 0; historyQuery = ""
@@ -434,6 +436,8 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
     }
     fun goBack() {
         if (busy) return
+        scanned = ""
+        if (scan != null) { scan = null; return }
         when (route) {
             "biometric" -> finishBiometricSetup()
             "reveal", "backup", "password", "autolock" -> route = "security"
@@ -443,8 +447,26 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
     }
     fun navigate(screen: String) {
         if (busy) return
+        scan = null
+        scanned = ""
         route = screen
         if (screen == "history") loadHistory()
+    }
+    internal fun startScan() {
+        if (!foreground || !unlocked || busy || route != "send" || review != null || scan != null) return
+        scan = AddressScan(activeId, privacyEpoch)
+    }
+    /** Consume a camera result once, only in the original unlocked send form. */
+    internal fun finishScan(request: AddressScan, raw: String? = null, unavailable: Boolean = false) {
+        if (scan !== request) return
+        scan = null
+        if (!foreground || !unlocked || busy || route != "send" || review != null ||
+            activeId != request.walletId || privacyEpoch != request.epoch) return
+        if (unavailable) error = "Camera unavailable. Check camera permission or paste the address."
+        else if (raw != null) {
+            val address = WalletFormat.scannedAddress(raw)
+            if (address == null) error = "Not a valid address" else scanned = address
+        }
     }
     private suspend fun readHistory() {
         val sequence = ++historySequence
@@ -481,7 +503,39 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
         check(biometricContextMatches(owner, epoch) && unlocked && route == "verify-proof") { "wallet locked" }
         return report
     }
-    fun reviewPayment(to: String, amount: String, memo: String) {
+    internal suspend fun sendFees(): PaymentFees {
+        val fees = api("/api/fees")
+        return PaymentFees(fees.getLong("min"), fees.getLong("max"), fees.getLong("economy"),
+            fees.getLong("normal"), fees.getLong("fast"))
+    }
+    private fun availableForPayment() = PaymentLimits.available(
+        wallet.getJSONObject("balance").getLong("spendable"), wallet.getLong("reserved")
+    )
+    private suspend fun currentSender(owner: String, epoch: Int): Boolean {
+        val local = api("/api/wallets?_poll=1")
+        return local.optString("active") == owner && biometricContextMatches(owner, epoch) &&
+            route == "send" && unlocked && stateReady && !recoveryPending
+    }
+    internal suspend fun maximumPayment(fee: Long): String {
+        val owner = activeId
+        val generation = privacyEpoch
+        check(currentSender(owner, generation)) { "wallet locked" }
+        check(syncView.readyToSpend) { "Balance and history may be incomplete until verification finishes." }
+        val nativeMax = api("/api/send-plan?max=1&fee=$fee").getLong("max")
+        val available = availableForPayment()
+        val units = PaymentLimits.maximum(nativeMax, available, fee) { candidate ->
+            val plan = api("/api/send-plan?amount=${WalletFormat.amount(candidate)}&fee=$fee")
+            val merges = plan.getInt("merges")
+            val total = plan.getLong("total_fee")
+            check(merges >= 0 && total == Math.multiplyExact(fee, merges.toLong() + 1)) { "invalid fee" }
+            total
+        }
+        check(currentSender(owner, generation)) { "wallet locked" }
+        check(syncView.readyToSpend && available == availableForPayment()) { "Network fees changed. Review the payment again." }
+        check(units > 0) { "Nothing to send: what is spendable does not cover the network fee" }
+        return WalletFormat.amount(units)
+    }
+    fun reviewPayment(to: String, amount: String, memo: String, fee: Long) {
         if (!foreground || !unlocked || !stateReady || recoveryPending || busy) return
         if (!syncView.readyToSpend) { error = "Balance and history may be incomplete until verification finishes."; sync(); return }
         val owner = activeId; val generation = privacyEpoch
@@ -489,18 +543,17 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
         val units = canonical?.let(WalletFormat::parseAmount)
         if (canonical == null || units == null) { error = "Enter the amount to send"; return }
         if (to.isBlank()) { error = "Enter the recipient's address"; return }
+        if (fee <= 0 || !PaymentLimits.validMemo(memo)) return
         work("Checking…") {
             val address = to.trim()
             val recipient = api("/api/resolve?to=${encode(address)}")
             val flat = address.replace(Regex("\\s+"), "").lowercase()
             val short = recipient.getString("short")
             if (flat.contains("s1") && flat.length < 120 && !flat.equals(short, true)) error("This is not the address you typed. Do not send: check the recipient's address again.")
-            val fee = api("/api/fees").getLong("normal")
             val plan = api("/api/send-plan?amount=${encode(canonical)}&fee=$fee")
             val totalFee = plan.getLong("total_fee")
-            if (!biometricContextMatches(owner, generation) || !unlocked) return@work
-            val spendable = ((wallet.optJSONObject("balance")?.optLong("spendable") ?: 0) - wallet.optLong("reserved")).coerceAtLeast(0)
-            if (Math.addExact(units, totalFee) > spendable) error("insufficient funds")
+            if (!currentSender(owner, generation)) return@work
+            if (!PaymentLimits.covers(availableForPayment(), units, totalFee)) error("insufficient funds")
             val candidate = PaymentReview(owner, generation, address, short, canonical, units, memo, fee, totalFee, plan.getInt("merges"))
             if (!candidate.matchesPlan(totalFee, candidate.merges)) error("invalid fee")
             paymentAuthorizations.cancel()
@@ -542,6 +595,7 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
             if (!syncView.readyToSpend) error("Balance and history may be incomplete until verification finishes.")
             val local = api("/api/wallets?_poll=1")
             if (!paymentContextMatches(approved) || local.optString("active") != approved.walletId) return@work
+            if (!stateReady || !PaymentLimits.covers(availableForPayment(), approved.units, approved.totalFee)) error("insufficient funds")
             // No retry: an error can arrive after the network accepted a transaction.
             val result = api("/api/send", json("expected_wallet_id" to approved.walletId, "to" to approved.recipient, "amount" to approved.amount, "memo" to approved.memo, "fee" to WalletFormat.amount(approved.fee), "max_fee" to approved.fee.toString(), "password" to password))
             val sameSession = paymentContextMatches(approved)

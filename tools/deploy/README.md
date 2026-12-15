@@ -2,7 +2,7 @@
 
 `targeted.py` prepares immutable bundles under `target/deploy`. Preparation does not
 contact the server. It refuses protocol, node, miner and existing wallet-engine source
-changes relative to the reviewed release. Talks may change only its two emoji assets.
+changes relative to the reviewed release. Talks allows uncommitted changes only in the two static interface files. Backend changes require an exact reviewed set of old and new source hashes, including dependency manifests. The build runs offline with the locked dependencies.
 
 ```powershell
 python tools/deploy/targeted.py preflight

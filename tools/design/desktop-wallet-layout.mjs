@@ -7,7 +7,9 @@ import {createRequire} from 'node:module';
 import {createEngine} from '../../apps/krypton-extension/src/engine-mock.js';
 const require=createRequire(import.meta.url);
 const {chromium}=require(process.env.PLAYWRIGHT_DIR||'playwright');
-const root=process.cwd(),out=path.join(root,'target/design-qa/desktop-1.0.77');
+const news=JSON.parse(await fs.readFile('apps/krypton-wallet/src/news.json','utf8'));
+const version=(await fs.readFile('Cargo.toml','utf8')).match(/^version = "(\d+\.\d+\.\d+)"/m)[1];
+const root=process.cwd(),out=path.join(root,'target/design-qa/desktop-'+version);
 await fs.mkdir(out,{recursive:true});
 const memory=new Map(),engine=await createEngine({get:async key=>memory.get(key),set:async(key,value)=>memory.set(key,value)});
 await engine.handle('POST','/api/wallets/add',JSON.stringify({name:'Synthetic desktop fixture',password:'Disposable visual fixture 8362!'}));
@@ -16,11 +18,12 @@ const desktop=(await fs.readFile('apps/krypton-wallet/src/ui.html','utf8')).repl
 const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2'};
 const failures=[],reports=[],pageErrors=[],posts=[];
 async function answer(method,url,body){
+  if(url==='/api/news')return news;
   if(method==='POST')posts.push(url);
   try{
     const data=JSON.parse(await engine.handle(method,url,body?JSON.stringify(body):null));
     if(url.split('?')[0]==='/api/wallets')Object.assign(data.total,{total:amount,spendable:amount});
-    if(url.split('?')[0]==='/api/state')Object.assign(data,{genesis:'0'.repeat(64),version:'1.0.77',network:'mainnet',unlocked,balance:{...data.balance,total:amount,spendable:amount},wallet_count:4,settings:{...data.settings,language:'en'},miner:{running:false},tip:{...data.tip,peers:0,hashrate:0,supply:0},wallet_names:[{...data.active,unlocked,work:!unlocked},...Array.from({length:3},(_,index)=>({id:'synthetic-locked-'+index,name:'Pending fixture '+(index+1),unlocked:false,work:pending}))]});
+    if(url.split('?')[0]==='/api/state')Object.assign(data,{genesis:'0'.repeat(64),version,network:'mainnet',unlocked,balance:{...data.balance,total:amount,spendable:amount},wallet_count:4,settings:{...data.settings,language:'en'},miner:{running:false},tip:{...data.tip,peers:0,hashrate:0,supply:0},wallet_names:[{...data.active,unlocked,work:!unlocked},...Array.from({length:3},(_,index)=>({id:'synthetic-locked-'+index,name:'Pending fixture '+(index+1),unlocked:false,work:pending}))]});
     return data;
   }catch{
     const name=url.split('?')[0];
@@ -38,13 +41,15 @@ const server=http.createServer(async(req,res)=>{
     const url=new URL(req.url,'http://localhost');
     if(url.pathname.startsWith('/api/')){
       let text='';for await(const chunk of req)text+=chunk;
-      res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify(await answer(req.method,req.url,text?JSON.parse(text):null)));return;
+      const payload=JSON.stringify(await answer(req.method,req.url,text?JSON.parse(text):null));
+      res.writeHead(200,{'Content-Type':'application/json'});res.end(payload);return;
     }
     if(url.pathname==='/desktop.html'){res.writeHead(200,{'Content-Type':'text/html'});res.end(desktop);return;}
     if(!url.pathname.startsWith('/assets/'))throw Error('path');
     const base=path.join(root,'design/assets'),file=path.resolve(base,decodeURIComponent(url.pathname.slice('/assets/'.length)));
     if(!file.startsWith(base+path.sep))throw Error('path');
-    res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream'});res.end(await fs.readFile(file));
+    const asset=await fs.readFile(file);
+    res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream'});res.end(asset);
   }catch{res.writeHead(404);res.end();}
 });
 await new Promise(done=>server.listen(0,'127.0.0.1',done));

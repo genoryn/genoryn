@@ -30,9 +30,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.ViewModelProvider
-import com.journeyapps.barcodescanner.CaptureActivity
-import com.journeyapps.barcodescanner.ScanContract
-import com.journeyapps.barcodescanner.ScanOptions
 
 class MainActivity : FragmentActivity() {
     private val model by lazy { ViewModelProvider(this)[WalletModel::class.java] }
@@ -66,21 +63,7 @@ class MainActivity : FragmentActivity() {
     }
 }
 
-class SecureCaptureActivity : CaptureActivity() {
-    override fun onCreate(state: Bundle?) {
-        if (!BuildConfig.QA_SCREENSHOTS) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        super.onCreate(state)
-    }
-}
-
 @Composable private fun WalletApp(vm: WalletModel, activity: MainActivity) {
-    val scan = rememberLauncherForActivityResult(ScanContract()) { result ->
-        vm.externalActivity = false
-        result.contents?.let { raw ->
-            val address = WalletFormat.scannedAddress(raw)
-            if (address == null) vm.error = "Not a valid address" else { vm.scanned = address; vm.route = "send" }
-        }
-    }
     val readFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         vm.externalActivity = false
         if (uri != null) vm.readImport(uri)
@@ -92,11 +75,6 @@ class SecureCaptureActivity : CaptureActivity() {
     }
     LaunchedEffect(vm.backup) {
         vm.backup?.let { vm.externalActivity = true; writeFile.launch(it.name) }
-    }
-    val scanAddress = {
-        vm.externalActivity = true
-        scan.launch(ScanOptions().setDesiredBarcodeFormats(ScanOptions.QR_CODE).setCaptureActivity(SecureCaptureActivity::class.java)
-            .setPrompt(vm.t("Scan it with a camera, or copy the address.")).setBeepEnabled(false).setBarcodeImageEnabled(false).setOrientationLocked(false))
     }
     val openBackup = { vm.externalActivity = true; readFile.launch(arrayOf("application/octet-stream", "application/json", "text/plain", "*/*")) }
     val contentScroll = key(vm.route, vm.privacyEpoch) { rememberScrollState() }
@@ -124,7 +102,7 @@ class SecureCaptureActivity : CaptureActivity() {
                                 !vm.exists -> OnboardingScreen(vm, openBackup)
                                 !vm.unlocked -> UnlockScreen(vm)
                                 else -> when (vm.route) {
-                                    "send" -> SendScreen(vm, scanAddress)
+                                    "send" -> SendScreen(vm, vm::startScan)
                                     "receive" -> ReceiveScreen(vm, activity)
                                     "history" -> HistoryScreen(vm)
                                     "verify-proof" -> VerifyProofScreen(vm)
@@ -147,6 +125,9 @@ class SecureCaptureActivity : CaptureActivity() {
     if (vm.error.isNotBlank()) AlertDialog(onDismissRequest = { vm.error = "" },
         title = { Text(vm.t("Genoryn Krypton Wallet")) }, text = { Text(vm.translations.error(vm.error)) },
         confirmButton = { TextButton(onClick = { vm.error = "" }) { Text(vm.t("OK")) } })
+    vm.scan?.let { request ->
+        if (vm.unlocked && vm.route == "send") key(request) { AddressScanner(vm, request, activity) }
+    }
     vm.review?.let { PaymentDialog(vm, it) }
     vm.transaction?.let { item -> key(vm.privacyEpoch, item) { TransactionDialog(vm, item) } }
 }
@@ -161,7 +142,10 @@ class SecureCaptureActivity : CaptureActivity() {
             Text(vm.wallet.optJSONObject("active")?.optString("name")?.takeIf { it.isNotBlank() && it != "null" } ?: "Krypton Wallet",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        if (vm.unlocked) IconAction(vm.t("Lock"), "lock") { vm.lock() }
+        if (vm.unlocked) {
+            NodeIndicator(vm, vm.syncView)
+            IconAction(vm.t("Lock"), "lock") { vm.lock() }
+        }
         val dark = vm.theme == "dark" || vm.theme == "system" && isSystemInDarkTheme()
         IconAction(vm.t(if (dark) "Switch to light theme" else "Switch to dark theme"), if (dark) "sun" else "moon") {
             vm.chooseTheme(if (dark) "light" else "dark")

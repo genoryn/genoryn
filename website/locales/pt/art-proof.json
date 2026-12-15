@@ -1,7 +1,5 @@
 {
  "_review": "machine",
- "83e0868e60": "Artigo · <0>15 de dezembro de 2026</0>",
- "5d4b90accf": "O que verificar",
  "b9eb25870f": "Abra o pagamento enviado na carteira que fez o envio. Confira o ID da transação e escolha Comprovante, se disponível. Quem receber o comprovante verá o valor, o destinatário e a mensagem desse pagamento.",
  "ad39e69e82": "O ID da transação permite consultar o bloco e a taxa no explorador. O valor e os endereços permanecem privados. Se o destinatário só precisa confirmar que a transação entrou em um bloco, comece pelo ID.",
  "d029f87e3d": "Exemplo",

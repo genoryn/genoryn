@@ -1,7 +1,5 @@
 {
  "_review": "machine",
- "83e0868e60": "Artikel · <0>15. Dezember 2026</0>",
- "5d4b90accf": "Was du prüfen solltest",
  "b9eb25870f": "Öffne die ausgehende Zahlung in der Wallet, die sie gesendet hat. Vergleiche die Transaktions-ID und wähle Nachweis, falls verfügbar. Wer diesen Nachweis hat, sieht Betrag, Empfänger und Notiz dieser Zahlung.",
  "ad39e69e82": "Mit der Transaktions-ID lassen sich Block und Gebühr im Explorer nachschlagen. Betrag und Adressen bleiben dort privat. Will der Empfänger nur die Aufnahme in einen Block prüfen, gib ihm zuerst die ID.",
  "d029f87e3d": "Beispiel",

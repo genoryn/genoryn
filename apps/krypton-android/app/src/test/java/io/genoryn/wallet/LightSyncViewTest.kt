@@ -4,6 +4,17 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class LightSyncViewTest {
+    @Test fun greenRequiresAnAuthenticatedTipWithoutAnError() {
+        val view = LightSyncView(42, 42, "", "idle")
+        assertEquals(NodeSignal.Verified, view.signal)
+        assertEquals(NodeSignal.Checking, view.copy(verified = null, tip = null, phase = "connecting").signal)
+        assertEquals(NodeSignal.Checking, view.copy(verified = 41, phase = "verifying").signal)
+        assertEquals(NodeSignal.Checking, view.copy(tip = 41).signal)
+        assertEquals(NodeSignal.Checking, view.copy(problem = "HTTP 429").signal)
+        assertEquals(NodeSignal.Offline, view.copy(problem = "transport failed").signal)
+        assertEquals(NodeSignal.Offline, view.copy(verified = null, tip = null, problem = "offline").signal)
+    }
+
     @Test fun networkActivityAloneCannotDeclareHistoryVerified() {
         for (phase in listOf("connecting", "downloading", "verifying", "idle")) {
             val sync = LightSyncView(null, 2500, "", phase)

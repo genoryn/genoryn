@@ -1,6 +1,4 @@
 {
- "83e0868e60": "Article · <0>15 December 2026</0>",
- "5d4b90accf": "What to check",
  "b9eb25870f": "Open the sent payment in the wallet that made it. Match the transaction ID and choose Proof if available. Anyone with this proof can see the amount, recipient and memo for that payment.",
  "ad39e69e82": "A transaction ID lets someone look up the block and fee in the explorer. The amount and addresses stay private there. If the recipient only needs to check inclusion in a block, start with the ID.",
  "d029f87e3d": "Example",
