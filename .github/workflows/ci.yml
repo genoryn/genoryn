@@ -47,6 +47,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Use the same Ubuntu image on either registry, including when the
+      # runner's Docker Hub credentials are unavailable.
+      - name: Prepare pinned Ubuntu 20.04 test image
+        run: |
+          digest=sha256:8feb4d8ca5354def3d8fce243717141ce31e2c428701f6682bd2fafe15388214
+          image="docker.io/library/ubuntu@$digest"
+          if ! docker pull "$image"; then
+            image="mirror.gcr.io/library/ubuntu@$digest"
+            docker pull "$image"
+          fi
+          docker tag "$image" ubuntu:20.04
       # The package's scripts in Ubuntu 20.04, the oldest base Hive OS uses.
       - run: bash integrations/hiveos/tests/run.sh
   audit:
