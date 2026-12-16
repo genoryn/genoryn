@@ -136,6 +136,8 @@
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
 }
 .news-cover .news-illustration { display: block; width: 100%; height: 100%; object-fit: contain; }
+.news-mac-cover { aspect-ratio: 1632/1080; }
+#news-mac .news-copy p { display: block; }
 .news-cover .news-play { background: #070707; }
 .news-missing { display: grid; place-items: center; background: radial-gradient(circle, #303030, #0a0a0a); }
 .news-missing .ni { width: 52px; height: 52px; margin: 0; }

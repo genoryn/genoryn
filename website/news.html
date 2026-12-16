@@ -43,7 +43,19 @@
       </label>
     </div>
     <div class="news-reset"><button type="button" id="news-reset" hidden>Clear filters</button></div>
-    <div id="news-grid"></div>
+    <div id="news-grid">
+      <article class="news-card news-with-cover" id="news-mac" data-post="macos-1-0-79">
+        <div class="news-screen news-cover news-mac-cover"><img class="news-illustration" src="/assets/shots/macos-market-v1.0.79.jpg" alt="Genoryn Krypton · macOS · Exchange" width="1632" height="1080"></div>
+        <div class="news-copy">
+          <time datetime="2026-12-16T15:55:00Z" translate="no">2026-12-16</time>
+          <h2>Genoryn Krypton 1.0.79 is available for Mac</h2>
+          <p class="news-summary">The macOS 14+ preview runs on Apple silicon and Intel. It includes the GNR wallet, GNR/BTC Exchange and Quick Swap. No miner is included.</p>
+          <p>While the full node syncs in the background, the wallet verifies data in Light mode. It switches to the local node once the chains match and returns to Light if the connection drops. Your wallet and transaction history stay the same.</p>
+          <p>Choose the universal DMG or ZIP and verify the signed checksums before opening it. This preview has no Apple Developer ID or notarization. macOS may block it.</p>
+          <a class="btn btn-primary news-source" href="/download#macos">Download for macOS</a>
+        </div>
+      </article>
+    </div>
   </div>
   <div id="news-detail" hidden>
     <a href="#top" id="news-back"><svg class="ni" aria-hidden="true"><use href="#n-arrow"/></svg>Back to news</a>

@@ -11,6 +11,17 @@
   ]);
   const dates = new Intl.DateTimeFormat(lang, {day: "numeric", month: "short", year: "numeric"});
   const posts = new Map();
+  // Keep the localized release available even if the community feed is offline.
+  // String slugs cannot collide with the API's numeric IDs or affect its cursor.
+  const release = $("mac");
+  const mac = release && {
+    id: release.dataset.post, kind: "announcement", source: "Genoryn", url: "",
+    published_at: Date.parse(release.querySelector("time").dateTime) / 1000,
+    title: release.querySelector("h2").textContent,
+    summary: release.querySelector(".news-summary").textContent,
+    body: Array.from(release.querySelectorAll("p:not(.news-summary)"), p => p.textContent).join("\n\n")
+  };
+  if (mac) posts.set(mac.id, mac);
   let category = "all", cursor = null, hasMore = false;
   let request = null, error = "", previousCard = null, selected = null;
 
@@ -106,6 +117,7 @@
   }
 
   function sourceCover(post) {
+    if (post === mac) return release.querySelector(".news-cover").cloneNode(true);
     if (typeof post.image_url !== "string") return null;
     const url = external(post.image_url);
     if (!url) return null;
@@ -231,6 +243,7 @@
     const url = external(post.url);
     const watch = post.kind === "video" || (post.kind === "short" && !content.querySelector("video"));
     if (!watch && post.body) content.append(el("div", "news-text", post.body));
+    if (post === mac) content.append(release.querySelector(".news-source").cloneNode(true));
     if (url) {
       const link = el("a", "btn btn-primary news-source");
       link.href = url.href;
@@ -257,7 +270,7 @@
     if (selected) return;
     if (stopPlayer) stopPlayer();
     const query = $("query").value.trim().toLocaleLowerCase(lang);
-    const matches = Array.from(posts.values()).filter(p =>
+    const matches = Array.from(posts.values()).sort((a, b) => b.published_at - a.published_at).filter(p =>
       (category === "all" || category === p.kind) &&
       (!query || [p.title, p.summary, p.source, p.body].some(s => s.toLocaleLowerCase(lang).includes(query))));
     $("reset").hidden = category === "all" && !$("query").value;
@@ -317,6 +330,7 @@
     if (stopPlayer) stopPlayer();
     const match = /^#post-([1-9]\d*)$/.exec(location.hash);
     selected = match && Number.isSafeInteger(Number(match[1])) ? Number(match[1]) : null;
+    if (mac && location.hash === "#post-" + mac.id) selected = mac.id;
     for (const link of document.querySelectorAll("a[data-lang]")) link.hash = selected ? "post-" + selected : "";
     $("list").hidden = !!selected;
     $("detail").hidden = !selected;
@@ -329,6 +343,7 @@
       if (posts.has(selected)) article(posts.get(selected));
       else load();
     } else if (cursor === null) {
+      render();
       load();
     } else {
       if (previousCard && previousCard.isConnected) previousCard.focus();

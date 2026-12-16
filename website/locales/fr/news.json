@@ -12,5 +12,10 @@
  "d8b8392e2c": "Réessayer",
  "3af7c3a3bf": "Activez JavaScript pour lire les actualités.",
  "51035b5b67": "Filtrer par type",
- "7477c17c04": "Rechercher des actualités"
+ "7477c17c04": "Rechercher des actualités",
+ "100db3fe9d": "Genoryn Krypton 1.0.79 est disponible sur Mac",
+ "3fc2e3f424": "Cette préversion pour macOS 14+ fonctionne sur les Mac à puce Apple et Intel. Elle comprend le portefeuille GNR, le marché GNR/BTC et Quick Swap. Aucun logiciel de minage n’est inclus.",
+ "7f0683ec6a": "Pendant que le nœud complet se synchronise en arrière-plan, le portefeuille vérifie les données en mode léger. Il passe au nœud local lorsque les chaînes concordent et revient au mode léger si la connexion est interrompue. Vous conservez le même portefeuille et le même historique.",
+ "7100a93767": "Choisissez le fichier universel DMG ou ZIP et vérifiez les sommes de contrôle signées avant de l’ouvrir. Cette préversion n’est ni signée avec un identifiant Apple Developer ID ni notarisée par Apple. macOS peut en bloquer l’ouverture.",
+ "5910c059ea": "Télécharger pour macOS"
 }

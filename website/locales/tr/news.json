@@ -12,5 +12,10 @@
  "d8b8392e2c": "Tekrar dene",
  "3af7c3a3bf": "Haberleri okumak için JavaScript’i etkinleştirin.",
  "51035b5b67": "Türe göre filtrele",
- "7477c17c04": "Haberlerde ara"
+ "7477c17c04": "Haberlerde ara",
+ "100db3fe9d": "Genoryn Krypton 1.0.79 artık Mac’te",
+ "3fc2e3f424": "macOS 14+ için ön sürüm, Apple çipli ve Intel işlemcili Mac’lerde çalışır. GNR cüzdanını, GNR/BTC piyasasını ve Quick Swap’ı içerir. Madencilik yazılımı içermez.",
+ "7f0683ec6a": "Tam düğüm arka planda eşitlenirken cüzdan, verileri hafif modda doğrular. Zincirler eşleştiğinde yerel düğüme geçer. Bağlantı kesilirse hafif moda döner. Cüzdanınız ve işlem geçmişiniz aynı kalır.",
+ "7100a93767": "Evrensel DMG veya ZIP dosyasını seçin ve açmadan önce imzalı sağlama toplamlarını doğrulayın. Bu ön sürüm Apple Developer ID ile imzalanmamıştır ve Apple tarafından onaylanmamıştır. macOS açılmasını engelleyebilir.",
+ "5910c059ea": "macOS için indir"
 }
