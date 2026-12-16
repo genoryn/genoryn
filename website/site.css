@@ -1780,3 +1780,20 @@ footer a { padding-block: 7px; }
 .android-shots img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 20px; }
 .android-shots figcaption { grid-column: 1 / -1; color: var(--text-tertiary); font-size: 13.5px; }
 @media (max-width: 520px) { .android-shots { grid-template-columns: minmax(0, 1fr); gap: 20px; } .android-shots img { max-width: 290px; justify-self: center; } }
+
+/* Phones show the signed Android download ahead of desktop instructions. */
+@media (max-width: 900px), (pointer: coarse) and (max-height: 500px) {
+  .download-page { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .download-page > .page-head { display: contents; }
+  .download-page > .page-head .eyebrow { order: -2; justify-self: start; margin-top: 24px; }
+  .download-page > .page-head h1 { order: -2; }
+  .download-page > .muted { order: -2; font-size: 13px; margin: 12px 0 0; }
+  .download-page > .android-dl { order: -1; grid-template-columns: minmax(0, 1fr); padding: 20px; margin: 18px 0; }
+  .android-release { grid-row: 1; padding: 0; background: none; border: 0; }
+  .android-release .btn { min-height: 46px; white-space: normal; text-align: center; }
+}
+@media (pointer: coarse) and (max-height: 500px) {
+  .download-page .page-head .eyebrow { display: none; }
+  .download-page > .android-dl { margin-top: 10px; padding-block: 14px; }
+  .android-release .tag + p { display: inline; margin-left: 8px; }
+}
