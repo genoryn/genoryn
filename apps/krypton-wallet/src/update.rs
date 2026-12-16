@@ -35,6 +35,10 @@ pub struct Available {
     /// Installer asset for this platform (None: download manually).
     #[serde(skip)]
     installer: Option<(String, String)>,
+    /// From the authenticated manifest at check time. Used only to recognize
+    /// an already-applied node-only update, never to authorize a download.
+    #[serde(skip)]
+    pub(super) installer_sha256: Option<String>,
     #[serde(skip)]
     sums: Option<String>,
     #[serde(skip)]
@@ -59,6 +63,15 @@ fn parse(v: &str) -> Option<(u64, u64, u64)> {
 pub fn newer(candidate: &str, current: &str) -> bool {
     match (parse(candidate), parse(current)) {
         (Some(a), Some(b)) => a > b,
+        _ => false,
+    }
+}
+
+/// Preserve the guard for a pair already at or ahead of the offered release.
+/// Missing or unrecognized versions must not suppress an update attempt.
+pub(super) fn programs_current(release: &str, node: &str, miner: &str) -> bool {
+    match (parse(release), parse(node), parse(miner)) {
+        (Some(v), Some(n), Some(m)) => n >= v && m >= v,
         _ => false,
     }
 }
@@ -154,6 +167,7 @@ pub fn check() -> Result<Option<Available>> {
         page: format!("https://github.com/genoryn/genoryn/releases/tag/v{version}"),
         version,
         installer,
+        installer_sha256: checksum(&signed, &installer_name),
         sums,
         sig,
         can_install,
@@ -210,7 +224,7 @@ fn copy_capped(src: impl Read, max: u64, f: &mut std::fs::File) -> Result<String
     Ok(hex::encode(h.finalize()))
 }
 
-fn sha256_file(path: &Path) -> Result<String> {
+pub(super) fn sha256_file(path: &Path) -> Result<String> {
     let mut f = std::fs::File::open(path)?;
     let mut h = Sha256::new();
     std::io::copy(&mut f, &mut h)?;
@@ -292,9 +306,10 @@ fn now() -> u64 {
         .map_or(0, |d| d.as_secs())
 }
 
-/// Downloads the installer and verifies the signed checksums. Returns its path. A release
+/// Downloads the installer and verifies the signed checksums. Returns its path and verified
+/// SHA-256 (from this download, even if the signed manifest changed since check). A release
 /// whose download failed waits (see [`HOLD_FIRST`]); `state` is the wallet's folder.
-pub fn download_verified(a: &Available, dir: &Path, state: &Path) -> Result<PathBuf> {
+pub fn download_verified(a: &Available, dir: &Path, state: &Path) -> Result<(PathBuf, String)> {
     let t = now();
     let left = hold_of(state, &mut HOLD.lock(), t).map_or(0, |h| h.left(&a.version, t));
     if left > 0 {
@@ -325,7 +340,14 @@ pub fn download_verified(a: &Available, dir: &Path, state: &Path) -> Result<Path
     r
 }
 
-fn download(a: &Available, dir: &Path) -> Result<PathBuf> {
+fn checksum(sums: &str, name: &str) -> Option<String> {
+    sums.lines().find_map(|l| {
+        let (h, n) = l.split_once("  ")?;
+        (n.trim() == name).then(|| h.trim().to_lowercase())
+    })
+}
+
+fn download(a: &Available, dir: &Path) -> Result<(PathBuf, String)> {
     let (name, url) = a
         .installer
         .clone()
@@ -345,13 +367,7 @@ fn download(a: &Available, dir: &Path) -> Result<PathBuf> {
         a.sums.as_deref().context("SHA256SUMS missing")?,
         a.sig.as_deref().context("SHA256SUMS.sig missing")?,
     )?;
-    let want = sums
-        .lines()
-        .find_map(|l| {
-            let (h, n) = l.split_once("  ")?;
-            (n.trim() == name).then(|| h.trim().to_lowercase())
-        })
-        .context("installer not listed in the signed checksums")?;
+    let want = checksum(&sums, &name).context("installer not listed in the signed checksums")?;
     let r = c.get(&url).send()?.error_for_status()?;
     if let Some(len) = r.content_length() {
         ensure!(len <= MAX_INSTALLER, "download too large");
@@ -382,12 +398,34 @@ fn download(a: &Available, dir: &Path) -> Result<PathBuf> {
     if checked.is_err() {
         let _ = std::fs::remove_dir_all(&dir);
     }
-    checked.map(|()| path)
+    checked.map(|()| (path, want))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn installer_digest_requires_the_exact_asset_name() {
+        let hash = "ab".repeat(32);
+        let sums = format!(
+            "{}  other-setup.exe\n{}  setup.exe\r\n",
+            "c".repeat(64),
+            hash
+        );
+        assert_eq!(checksum(&sums, "setup.exe"), Some(hash));
+        assert!(checksum(&sums, "missing.exe").is_none());
+    }
+
+    #[test]
+    fn versions_guard_an_already_current_or_newer_pair() {
+        assert!(programs_current("1.0.79", "1.0.80", "1.0.79"));
+        assert!(programs_current("1.0.79", "1.0.81", "1.0.80"));
+        assert!(programs_current("1.0.79", "1.0.79", "1.0.79"));
+        assert!(!programs_current("1.0.79", "1.0.71", "1.0.71"));
+        assert!(!programs_current("1.0.79", "1.0.80", "1.0.71"));
+        assert!(!programs_current("1.0.79", "unknown", "1.0.80"));
+    }
+
     #[test]
     fn version_order() {
         assert!(newer("v1.0.1", "1.0.0"));

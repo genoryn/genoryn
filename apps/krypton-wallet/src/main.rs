@@ -72,6 +72,25 @@ fn versioned(page: &str) -> String {
 
 #[cfg(test)]
 mod page_tests {
+    #[tokio::test]
+    async fn the_desktop_order_book_script_is_embedded_and_served() {
+        let src = concat!("/assets/order-book.js?v=", env!("CARGO_PKG_VERSION"));
+        assert!(super::versioned(super::UI).contains(&format!("src=\"{src}\"")));
+        let response = super::asset(axum::extract::Path("order-book.js".into())).await;
+        assert_eq!(response.status(), axum::http::StatusCode::OK);
+        assert_eq!(
+            response.headers()[axum::http::header::CONTENT_TYPE],
+            "text/javascript; charset=utf-8"
+        );
+        let body = axum::body::to_bytes(response.into_body(), 1 << 20)
+            .await
+            .unwrap();
+        assert_eq!(
+            body.as_ref(),
+            include_bytes!("../../../design/assets/order-book.js")
+        );
+    }
+
     #[test]
     fn scripts_and_style_sheets_carry_the_version() {
         let v = super::versioned(
@@ -2870,10 +2889,53 @@ fn program_version(name: &str) -> Option<String> {
     Some(s.split_whitespace().last()?.to_string())
 }
 
+/// A wallet-only release may still ship an earlier node and miner. Remember only
+/// successful applications of a verified installer, for this process only.
+struct AppliedPrograms {
+    installer: String,
+    programs: [String; 2],
+}
+
+impl AppliedPrograms {
+    fn matches(&self, installer: Option<&str>, read: impl FnOnce() -> Option<[String; 2]>) -> bool {
+        installer == Some(&self.installer) && read().as_ref() == Some(&self.programs)
+    }
+}
+
+fn installed_hashes() -> Option<[String; 2]> {
+    Some([
+        update::sha256_file(&sibling("kryptond")).ok()?,
+        update::sha256_file(&sibling("krypton-miner")).ok()?,
+    ])
+}
+
+#[cfg(test)]
+mod program_update_tests {
+    use super::AppliedPrograms;
+
+    #[test]
+    fn only_identical_installer_and_identical_programs_skip_reapplication() {
+        let applied = AppliedPrograms {
+            installer: "signed-setup".into(),
+            programs: ["node".into(), "miner".into()],
+        };
+        let same = || Some(applied.programs.clone());
+        assert!(applied.matches(Some("signed-setup"), same));
+        assert!(!applied.matches(Some("changed-setup"), same));
+        assert!(!applied.matches(None, same));
+        assert!(!applied.matches(Some("signed-setup"), || None));
+        for i in 0..2 {
+            let mut changed = applied.programs.clone();
+            changed[i].push_str("-changed");
+            assert!(!applied.matches(Some("signed-setup"), || Some(changed)));
+        }
+    }
+}
+
 /// The wallet is busy (a swap runs or an offer is open) and cannot restart for the found
 /// release: its node and miner are updated on their own, so that no node stays behind
-/// because its owner trades. The wallet follows when it is free. Nothing happens when both
-/// are that release already, or when anything fails: then all stays as it was.
+/// because its owner trades. The wallet follows when it is free. A previously applied
+/// installer can be skipped only while the installed program hashes still match.
 async fn update_programs(app: &Arc<App>) {
     let Some(av) = app.update.lock().clone().filter(|a| a.can_install) else {
         return;
@@ -2892,20 +2954,37 @@ async fn update_programs(app: &Arc<App>) {
     }
     let a = app.clone();
     let r = blocking(move || {
-        let current =
-            |name: &str| program_version(name).is_some_and(|v| !update::newer(&av.version, &v));
-        if current("kryptond") && current("krypton-miner") {
+        static APPLIED: Mutex<Option<AppliedPrograms>> = Mutex::new(None);
+        if APPLIED
+            .lock()
+            .as_ref()
+            .is_some_and(|last| last.matches(av.installer_sha256.as_deref(), installed_hashes))
+        {
+            return Ok(None);
+        }
+        let versions = || program_version("kryptond").zip(program_version("krypton-miner"));
+        if versions().is_some_and(|(n, m)| update::programs_current(&av.version, &n, &m)) {
             return Ok(None);
         }
         let dir = std::env::temp_dir().join(format!("genoryn-update-{}", av.version));
-        let installer = update::download_verified(&av, &dir, &a.dir)?;
+        let (installer, digest) = update::download_verified(&av, &dir, &a.dir)?;
         let done = update_programs_with(&a, &installer);
         // The download is not kept: the wallet's own update fetches and checks it again.
         if let Some(folder) = installer.parent() {
             let _ = std::fs::remove_dir_all(folder);
         }
         done?;
-        Ok(Some(av.version))
+        *APPLIED.lock() = installed_hashes().map(|programs| AppliedPrograms {
+            installer: digest,
+            programs,
+        });
+        Ok(versions().map(|(node, miner)| {
+            if node == miner {
+                node
+            } else {
+                format!("kryptond {node} / krypton-miner {miner}")
+            }
+        }))
     })
     .await;
     match r {
@@ -2935,7 +3014,7 @@ fn update_programs_with(a: &App, installer: &std::path::Path) -> Result<()> {
     // From here to the end nothing else starts the node or the miner, and the watchdogs
     // leave them alone; one update at a time.
     if PROGRAMS_UPDATING.swap(true, Ordering::AcqRel) {
-        return Ok(());
+        anyhow::bail!("another node update is already in progress");
     }
     struct Done;
     impl Drop for Done {
@@ -3045,7 +3124,7 @@ async fn start_install(app: &Arc<App>) -> Result<()> {
     let a = app.clone();
     let r = blocking(move || {
         let dir = std::env::temp_dir().join(format!("genoryn-update-{}", av.version));
-        let installer = update::download_verified(&av, &dir, &a.dir)?;
+        let (installer, _) = update::download_verified(&av, &dir, &a.dir)?;
         let mining = a
             .miner
             .lock()

@@ -1,8 +1,11 @@
 {
  "_review": "machine",
  "d1269d8113": "Sicherheitsaudits von Genoryn Krypton: was geprüft und was behoben wurde",
- "e9c53e00ca": "Geprüft, behoben und veröffentlicht.",
- "512364f8fc": "Geld ist nur so sicher wie der Code dahinter. Jeder Teil von Genoryn Krypton wird immer wieder geprüft: die Wallet, die Swaps mit Bitcoin, der Node, die Regeln der Chain, diese Website und das Forum. Hier steht, was jede Prüfung untersucht und gefunden hat und wie jeder Befund behoben wurde.",
+ "3d868833a3": "Sicherheitsprüfungen",
+ "ef61b98851": "Jeder Bericht beschreibt die Prüfungen, Korrekturen und verbleibenden Risiken für Wallets, Netzwerk und Webdienste.",
+ "096f5292ea": "Interne Systemprüfung",
+ "b03ad6cd82": "Wir haben die Knotenwarnung der Wallet, Börsenpreise, Zahlungsvorgänge und Release-Dateien geprüft. Zwei Sicherheitsmeldungen zu Abhängigkeiten sind noch offen. Der Bericht erläutert die Grenzen der Datenschutztests.",
+ "c0290201c2": "Offene Sicherheitsmeldungen",
  "ba8bb80705": "Interne Prüfung der Version",
  "3c3e8e3cc9": "Wir haben Android-Zahlungen, die Wallet-Wiederherstellung in der Erweiterung, die Desktop-Wallet, Talks, die Website und das Börsen-SDK geprüft. Der Bericht beschreibt Korrekturen, Netzwerktests und Grenzen der Prüfung.",
  "38f569a757": "Bericht lesen",
@@ -93,7 +96,5 @@
  "ab59f32bb3": "Etwas gefunden?",
  "3c15cff09b": "Melde Schwachstellen privat, nie öffentlich: Du bekommst eine Antwort, eine Behebung und, wenn du willst, eine Nennung. Teste bitte nie mit den Münzen oder Nodes anderer.",
  "2ee2089470": "So meldest du",
- "82255ab85b": "Jede Sicherheitsprüfung von Genoryn Krypton: die Wallet, Swaps mit Bitcoin, Bitcoin-Schlüssel und Signaturen, der Node, der Konsens, die Website und das Forum. Was geprüft und für richtig befunden wurde, was gefunden wurde und wie es behoben wurde.",
- "1cd7004100": "Sicherheitsaudits von Genoryn Krypton: was geprüft und was behoben wurde",
- "89f934f3fa": "Jede Sicherheitsprüfung von Wallet, Node, Swaps, Bitcoin-Signaturen, Website und Forum von Genoryn Krypton: was geprüft und für richtig befunden wurde, was gefunden wurde und wie jedes Problem behoben wurde."
+ "1cd7004100": "Sicherheitsaudits von Genoryn Krypton: was geprüft und was behoben wurde"
 }

@@ -3648,14 +3648,14 @@ pub async fn list(axum::extract::State(app): S, h: HeaderMap) -> Response {
             .filter_map(|o| serde_json::from_value::<Offer>(o.clone()).ok())
             .filter(|o| swap_id_ok(&o.id))
             .collect();
-        let online: std::collections::HashMap<String, bool> = raw["offers"]
+        let listings: std::collections::HashMap<_, _> = raw["offers"]
             .as_array()
             .into_iter()
             .flatten()
             .filter_map(|o| {
                 Some((
                     o["id"].as_str()?.to_string(),
-                    o["online"].as_bool().unwrap_or(true),
+                    (o["online"].as_bool().unwrap_or(true), o["listed"].as_u64()),
                 ))
             })
             .collect();
@@ -3725,7 +3725,8 @@ pub async fn list(axum::extract::State(app): S, h: HeaderMap) -> Response {
                 "btc_text": Amount::from_sat(o.sats).to_string_in(Denomination::Bitcoin),
                 "price": o.price(), "expires_in": o.expires.saturating_sub(t),
                 "mine": mine.contains(&&o.id),
-                "online": mine.contains(&&o.id) || online.get(&o.id).copied().unwrap_or(false),
+                "online": mine.contains(&&o.id) || listings.get(&o.id).is_some_and(|v| v.0),
+                "listed": listings.get(&o.id).and_then(|v| v.1),
                 "backed": proven.contains(&o.id),
                 "deposited": deposited.contains(&o.id),
                 "auto": autos.get(&o.id).map(|m| json!({"min": m, "min_text": format_amount(*m)})),
@@ -3733,7 +3734,9 @@ pub async fn list(axum::extract::State(app): S, h: HeaderMap) -> Response {
         };
         // Fresh from the board (an offer just published shows at once), with the cached
         // BTC price.
-        let mut market = get(&base, "/v1/swap/market").unwrap_or_else(|_| cached_market());
+        let response = get(&base, "/v1/swap/market");
+        let market_live = response.is_ok();
+        let mut market = response.unwrap_or_else(|_| cached_market());
         market["btc_usd"] = cached_market()["btc_usd"].clone();
         if market["quick"].is_object()
             && let Some(listing) = raw["offers"].as_array()
@@ -3744,6 +3747,9 @@ pub async fn list(axum::extract::State(app): S, h: HeaderMap) -> Response {
         }
         Ok(json!({
             "board": base,
+            "offers_loaded": raw["offers"].as_array().is_some_and(|v| v.len() == offers.len())
+                && raw["in_progress"].as_array().is_some_and(|v| v.len() == in_progress.len()),
+            "market_live": market_live,
             "offers": offers.iter().map(view).collect::<Vec<_>>(),
             "in_progress": in_progress,
             "my_offers": st.offers.iter().rev().take(200).map(|m| {

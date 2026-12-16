@@ -241,6 +241,7 @@
  "89d47d9f18": "The node and the miner were updated to {1}. The wallet itself updates as soon as no swap runs and no offer is open.",
  "fc2b7dbab9": "The node could not be updated yet ({1}); the wallet tries again.",
  "e650b3be89": "install directory",
+ "5a3226d8b0": "another node update is already in progress",
  "9a50dca69d": "start the installer",
  "886d82b507": "the installer did not replace the node",
  "05923378b9": "no update available",

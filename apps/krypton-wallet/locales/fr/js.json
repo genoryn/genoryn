@@ -642,7 +642,6 @@
  "b5d0edd7b3": "Les échanges démarrent avec la mise à niveau du réseau",
  "8c7736b520": "Auteur hors ligne",
  "43315d79d0": "Expire dans {time}",
- "b46cd0031b": "Aucune offre de vente pour l'instant. Publiez-en une : elle fixe le premier prix.",
  "6d0f92788e": "Aucune offre d'achat pour l'instant.",
  "5d026d14cd": "‹ Précédent",
  "240ab6d8dc": "Page {page} sur {pages}",
@@ -2101,5 +2100,7 @@
  "801e219b67": "Demandes d’échange envoyées : {n} sur {total}. Consultez « Vos échanges » avant de réessayer.",
  "cc7d3ff581": "Consultez « Vos échanges » avant de demander une nouvelle cotation.",
  "ba5d658281": "Aucune mise à jour dans cette version.",
- "1d1b8a0200": "Les nœuds interrogés, le tableau des offres, le serveur Bitcoin, le service de cours du BTC et la vérification des mises à jour voient l’adresse d’un relais de sortie Tor à la place de celle de cet ordinateur."
+ "1d1b8a0200": "Les nœuds interrogés, le tableau des offres, le serveur Bitcoin, le service de cours du BTC et la vérification des mises à jour voient l’adresse d’un relais de sortie Tor à la place de celle de cet ordinateur.",
+ "c1351f3a77": "Aucune offre sur cette page",
+ "1170f7b3ce": "Aucune offre de vente pour le moment."
 }

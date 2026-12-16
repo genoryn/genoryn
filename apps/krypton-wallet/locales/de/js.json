@@ -642,7 +642,6 @@
  "b5d0edd7b3": "Swaps starten mit dem Netzwerk-Upgrade",
  "8c7736b520": "Anbieter offline",
  "43315d79d0": "Läuft ab in {time}",
- "b46cd0031b": "Noch keine Verkaufsangebote. Veröffentliche eines: Es legt den ersten Preis fest.",
  "6d0f92788e": "Noch keine Kaufangebote.",
  "5d026d14cd": "‹ Zurück",
  "240ab6d8dc": "Seite {page} von {pages}",
@@ -2041,5 +2040,7 @@
  "801e219b67": "Swap-Anfragen gesendet: {n} von {total}. Prüfe vor einem neuen Versuch „Deine Swaps“.",
  "cc7d3ff581": "Prüfe „Deine Swaps“, bevor du ein neues Preisangebot anforderst.",
  "ba5d658281": "Keine Updates in dieser Version.",
- "1d1b8a0200": "Die abgefragten Knoten, die Angebotstafel, der Bitcoin-Server, der BTC-Kursdienst und die Update-Prüfung sehen die Adresse eines Tor-Ausgangs statt der dieses Computers."
+ "1d1b8a0200": "Die abgefragten Knoten, die Angebotstafel, der Bitcoin-Server, der BTC-Kursdienst und die Update-Prüfung sehen die Adresse eines Tor-Ausgangs statt der dieses Computers.",
+ "c1351f3a77": "Keine Angebote auf dieser Seite",
+ "1170f7b3ce": "Noch keine Verkaufsangebote."
 }

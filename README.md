@@ -66,6 +66,22 @@
   </tr>
 </table>
 
+## Exchange and desktop review · 16 December 2026
+
+[Open the exchange](https://genoryn.io/exchange) · [Read the system review](docs/audit/2026-12-16-system-review.md) · [Check the open advisories](https://genoryn.io/review-2026-12-16)
+
+Each side opens with the **30 most recent offers**, ordered by the lowest price per GNR. Choose **All offers** to include older listings. A slightly muted row and a red **≥2× market price** label flag quotes at least 100% above the verified reference. Exact GNR and BTC amounts determine the comparison, even when dollar prices round to the same cent. The order book still includes these offers. Totals, trade history, Quick Swap and settlement rules are unchanged.
+
+**No GNR for sale** appears alongside the current reference price only when the sell side is confirmed empty. Offline sellers, pending sales, missing data and stale prices cannot trigger the notice. Prices reflect past trades. A buyer still needs an available seller.
+
+| [Website order book](docs/images/exchange-2026-12-16.png) | [Desktop preview](docs/images/market-2026-12-16.png) |
+| --- | --- |
+| ![Buy and sell offers by price](docs/images/exchange-2026-12-16.png) | ![Desktop wallet showing the 2× price warning](docs/images/market-2026-12-16.png) |
+
+[Mobile view](docs/images/exchange-mobile-2026-12-16.png) · [Empty sell side](docs/images/exchange-empty-2026-12-16.png). Screenshots use sample data. The desktop changes are pending a signed release.
+
+**Wallet 1.0.78 and node 1.0.71 are a valid pair.** The signed desktop packages reuse the same node. Reinstalling solely for this message is unnecessary. The desktop fix compares the running node with the bundled engine version and packaging checks the expected node digest. A genuinely older node still triggers the warning.
+
 ## New in 1.0.78
 
 [Android wallet guide](https://genoryn.io/articles/send-gnr-on-android) · [Download the signed APK](https://genoryn.io/download#android) · [Browser extension](https://genoryn.io/download#extension) · [Release review](docs/audit/2026-12-15-release-review-1.0.78.md)
@@ -100,9 +116,9 @@ Each swap starts separately. A changed offer or an interrupted request can leave
 
 ### Website guides
 
-| [Mining setup](https://genoryn.io/mining) | [Wallet and network guides](https://genoryn.io/articles) | [Release review](https://genoryn.io/audits#latest) |
+| [Mining setup](https://genoryn.io/mining) | [Wallet and network guides](https://genoryn.io/articles) | [System review](https://genoryn.io/audits#latest) |
 | --- | --- | --- |
-| ![Mining routes and setup options](docs/images/site-mining-v1.0.77.png) | ![Guides for wallet users](docs/images/site-articles-v1.0.78.png) | ![Internal release review](docs/images/site-audits-v1.0.78.png) |
+| ![Mining routes and setup options](docs/images/site-mining-v1.0.77.png) | ![Guides for wallet users](docs/images/site-articles-v1.0.78.png) | ![Internal system review and open advisories](docs/images/site-audits-2026-12-16.png) |
 
 ## Wallets on the go
 
@@ -168,7 +184,7 @@ every **2,100,000 blocks**. The supply limit is **21,000,000 GNR**. One GNR cont
     </td>
     <td width="50%" valign="top">
       <a href="#the-offer-board"><b>Exchange and offers</b></a><br>
-      <a href="docs/images/market-v1.0.77.png"><img src="docs/images/market-v1.0.77.png" width="100%" alt="Desktop exchange with sample offers"></a><br>
+      <a href="docs/images/market-2026-12-16.png"><img src="docs/images/market-2026-12-16.png" width="100%" alt="Desktop exchange with sample offers"></a><br>
       <sub>Compare buy and sell offers. The price history uses completed swaps, so an unfilled offer does not move the chart.</sub>
     </td>
   </tr>
@@ -869,7 +885,7 @@ It makes such a swap cost what a real one costs, real bitcoin through a real con
 fees of both chains, and it bounds what any one swap can do. An offer that follows the market
 price therefore never goes past the limit its owner set.
 
-[genoryn.io/exchange](https://genoryn.io/exchange) lists every offer and every completed swap with
+[genoryn.io/exchange](https://genoryn.io/exchange) opens on the latest 30 offers per side. **All offers** includes older listings. Completed swaps show
 what the GNR chain proves: the claim transaction, its block, the hash lock, the revealed secret
 and the refund height.
 
@@ -1118,7 +1134,8 @@ independent nodes, compatible implementations and a migration plan if a primitiv
 
 ## Security and audits
 
-* **15 December 2026, 1.0.78 internal release review** ([report](docs/audit/2026-12-15-release-review-1.0.78.md), [summary](https://genoryn.io/audits#latest)). Android QR scanning and fee handling, extension recovery screens, desktop, network components, the exchange SDK, website, Talks and release checks.
+* **16 December 2026, internal system review** ([report](docs/audit/2026-12-16-system-review.md), [summary](https://genoryn.io/audits#latest)). Desktop component versions, pricing, wallet and network tests, STARK privacy limits, signed archives and open dependency advisories.
+* **15 December 2026, 1.0.78 internal release review** ([report](docs/audit/2026-12-15-release-review-1.0.78.md), [summary](https://genoryn.io/audits#review-78)). Android QR scanning and fee handling, extension recovery screens, desktop, network components, the exchange SDK, website, Talks and release checks.
 * **15 December 2026, 1.0.77 internal release review** ([report](docs/audit/2026-12-15-release-review-1.0.77.md), [summary](https://genoryn.io/audits#review-77)). The report covers payment proofs, batch order reviews, trade dates, wallet UI, Talks, build checks and the scope of the unchanged protocol.
 
 * **1 December 2026, 1.0.63 audit** ([full report](docs/audit/2026-12-01-system-audit-1.0.63.md),
@@ -1266,8 +1283,9 @@ Yes, in a future release: quantum tokens are designed and tested but not active 
 </p>
 
 **[Genoryn Talks](https://genoryn.io/talks)** is a temporary forum and chat for early development
-and direct contact with Zarazi Sokani. **Talks closes permanently on 5 May 2027 at 00:00 in
-New York (04:00 UTC).** Zarazi plans to leave the project permanently at that point.
+and direct contact with Zarazi Sokani. **Talks closes permanently on 3 November 2028 at 16:43:11 in
+New York (20:43:11 UTC), exactly two years after [mainnet launch](docs/launch.md).**
+The server automatically closes the forum, chat and linked APIs at that moment. Zarazi plans to leave the project permanently at that point.
 This deadline applies to Talks and author contact. Independent nodes can keep running.
 
 The countdown appears in the web chat and on the author's page. Use **Community** in the desktop wallet to open the site. Right-click a message, use the touch menu or press Shift+F10 to vote up or down. Choose the same reaction again to remove it. Only nonzero counts appear under messages. Completed swaps display an execution price, a separate market quote when available and proof links. Open offers stay on the exchange page.

@@ -1482,6 +1482,21 @@ button.recv-qr:active{transform:scale(.985)}
 .bd-book .bd-head{flex-wrap:wrap;row-gap:8px}
 .bd-book .bd-head h2,.mk-mine .bd-head h2{font-size:14px}
 .bd-book .bd-head .seg button{padding:6px 12px;font-size:12.5px}
+.bd-scope:not([hidden]){display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--text-secondary)}
+.bd-scope button{color:inherit;background:transparent;border:1px solid transparent;font:inherit;font-weight:600;border-radius:99px;padding:5px 10px;cursor:pointer}
+.bd-scope button:hover{color:var(--text-primary);background:var(--bg-hover)}
+.bd-scope button[aria-pressed="true"]{color:var(--text-primary);border-color:var(--line-strong);background:var(--bg-raised)}
+.bd-scope button:disabled{cursor:default;opacity:.55}
+.bd-scope span{margin-inline-start:auto}
+.bd-table .bd-expensive td:not(:last-child),.bd-table .bd-expensive td.p b{color:var(--text-secondary)}
+.bd-table td.bd-empty{white-space:normal;font-size:12px;color:var(--text-secondary);padding:14px 6px}
+.bd-premium,.bd-scarcity{font:600 11.5px/1.35 var(--font-sans);border-radius:7px;padding:3px 7px;white-space:normal}
+.bd-premium{display:block;width:fit-content;max-width:15em;margin-top:4px;color:#ff9292;background:#ee44441a;border:1px solid #ee44444a}
+.bd-premium:empty{display:none}
+[data-theme="light"] .bd-premium{color:#a01a20}
+.bd-scarcity{display:inline-block;color:var(--text-primary);border:1px solid var(--line-strong);background:var(--bg-raised);margin-inline-end:4px}
+.mk-top .mk-stat b.bd-supply{font:600 12.5px/1.4 var(--font-sans)}
+.bd-supply::before,.bd-scarcity::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--status-warning);margin-inline-end:6px;vertical-align:1px}
 .bd-book .bd-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:start;gap:10px;margin-top:10px}
 .bd-book .bd-mid{grid-column:1/-1;margin:0;padding:8px 14px}
 .bd-book .bd-col{padding:8px 6px 4px}
@@ -1578,6 +1593,11 @@ table.bd-table.bd-half{display:table;width:100%}
   .bd-sb{display:block;font-size:11px;color:var(--text-tertiary);margin-top:1px;white-space:nowrap}
   .bd-half td{padding:6px 4px}
   .bd-half td.p b{font-size:12.5px}
+}
+@media (max-width:370px){
+  .bd-book .bd-half td { padding-inline: 2px; font-size: 11px; }
+  .bd-book .bd-half .btn { padding-inline: 6px; }
+  .bd-book .bd-half .bd-sb { white-space:normal; }
 }
 /* The fee choice in a narrow card: four labels side by side, in every language */
 .fee-seg button{min-width:0}
@@ -2253,8 +2273,8 @@ th { font-weight: 600; }
           <div class="mk-pt"><span class="mk-lbl"><span class="mk-dot"></span>GNR price</span><b id="bdUsd">-</b><span class="mk-sub"><span id="bdPrice">-</span> <span class="muted" id="bdPriceL"></span></span></div>
         </div>
         <div class="mk-conf" id="bdConfBox" title="How far the market price can be trusted: the bitcoin, the number of swaps and their agreement behind it, and how fresh they are (0 to 100)."><span>Price confidence <b id="bdDepth">-</b></span><i><s id="bdConf" style="width:0"></s></i><span class="muted" id="bdIdx"></span></div>
-        <div class="mk-stat"><span>Sell now <em id="bdBidN"></em></span><b id="bdBid">-</b><small id="bdBidU"></small></div>
-        <div class="mk-stat"><span>Buy now <em id="bdAskN"></em></span><b id="bdAsk">-</b><small id="bdAskU"></small></div>
+        <div class="mk-stat"><span>Sell now <em id="bdBidN"></em></span><b id="bdBid">-</b><small id="bdBidU"></small><i class="bd-premium" id="bdBidPremium"></i></div>
+        <div class="mk-stat"><span>Buy now <em id="bdAskN"></em></span><b id="bdAsk">-</b><small id="bdAskU"></small><i class="bd-premium" id="bdAskPremium"></i></div>
         <div class="mk-stat"><span>Last swap</span><b id="bdLast">-</b><small id="bdLastU"></small></div>
         <div class="mk-stat"><span>Swaps, 24 h</span><b id="bdVol">-</b><small id="bdSpread"></small></div>
       </section>
@@ -2263,6 +2283,11 @@ th { font-weight: 600; }
           <div class="bd-head">
             <h2><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg>Order book</h2>
             <div class="seg" id="bdTab" role="group" aria-label="Offers"><button type="button" data-t="book" class="on">Offers</button><button type="button" data-t="pending">In progress <em id="bdTabP">0</em></button><button type="button" data-t="mine">Mine <em id="bdTabM">0</em></button></div>
+          </div>
+          <div class="bd-scope" id="bdScope" role="group" hidden>
+            <button type="button" data-scope="latest"></button>
+            <button type="button" data-scope="all"></button>
+            <span></span>
           </div>
           <div class="bd-two" id="bdTwo">
             <div class="bd-mid hidden" id="bdMid"></div>
@@ -2282,7 +2307,7 @@ th { font-weight: 600; }
               <input id="bdMin" inputmode="decimal" placeholder="Min GNR" aria-label="Minimum GNR">
               <input id="bdMax" inputmode="decimal" placeholder="Max GNR" aria-label="Maximum GNR">
               <input id="bdMaxBtc" inputmode="decimal" placeholder="Max BTC" aria-label="Maximum BTC">
-              <select id="bdPerPage" aria-label="Offers per page"><option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option></select>
+              <select id="bdPerPage" aria-label="Offers per page"><option value="10">10</option><option value="25">25</option><option value="30" selected>30</option><option value="50">50</option><option value="100">100</option></select>
             </div>
             <p class="muted bd-host">Offer board: <span class="mono" id="bdBoard"></span></p>
           </details>
@@ -3225,6 +3250,7 @@ th { font-weight: 600; }
 <script src="/assets/fx.js" data-base="/assets/"></script>
 <script src="/assets/charts.js"></script>
 <script src="/assets/value.js"></script>
+<script src="/assets/order-book.js"></script>
 <script src="/assets/netmap3d.js"></script>
 <script>
 // The page in the wallet's language, before anything is drawn (the catalog is in the page).
@@ -4779,7 +4805,7 @@ document.querySelectorAll('#thRng button').forEach(b=>b.addEventListener('click'
 document.querySelectorAll('#thMode button').forEach(b=>b.addEventListener('click',()=>{ if(b.disabled) return; TRD.mode=b.dataset.m; TRD.page=0; loadTrades(); }));
 /* Offer board: an order book that stays usable with thousands of offers. */
 let BD={}, bdSide='buy_gnr';
-const BDV={tab:'book', sort:'price', min:'', max:'', maxBtc:'', per:10, page:0};
+const BDV={tab:'book', sort:'price', min:'', max:'', maxBtc:'', latest:true, per:GKBook.limit, page:0};
 /* Prices per GNR in bitcoin (the board stores satoshis): 0.000097 BTC, 1 BTC, 1,250.5 BTC. */
 const btcFmt=v=>!isFinite(v)?'-':v===0?'0':v<1e-8?'< 0.00000001':v>=1?GKI18N.num(v,{maximumFractionDigits:4}):v.toFixed(8).replace(/0+$/,'').replace(/\.$/,'');
 const fmtPx=p=>p==null?'-':btcFmt(p/1e8)+' BTC';
@@ -4860,7 +4886,13 @@ async function reviewBook(buy){
   }
 }
 async function loadBoard(){
-  try{ BD=await api('/api/board'); }catch(e){ return; }
+  try{ BD=await api('/api/board'); }catch(e){
+    BD.offers_loaded=false; BD.market_live=false;
+    $('bdAskPremium').textContent=$('bdBidPremium').textContent='';
+    if($('bdAsk').classList.contains('bd-supply')){ $('bdAsk').classList.remove('bd-supply'); $('bdAsk').textContent='-'; }
+    if(BDV.tab==='book') renderBook();
+    return;
+  }
   const m=bdMkt();
   $('bdBoard').textContent=(BD.board||'').replace(/^https?:\/\//,'');
   const u=btcUsd(), n=(m.asks||0)+(m.bids||0);
@@ -4876,7 +4908,12 @@ async function loadBoard(){
   // What you can sell at right now (the best buy offer) and buy at (the best sell offer), and
   // the last swap with what changed hands.
   const pxU=p=>p&&u?GKValue.usd(p*u/1e8):'';
-  $('bdAsk').textContent=m.best_ask?pxMain(m.best_ask):'-'; $('bdAskN').textContent=m.asks?'('+m.asks+')':''; $('bdAskU').textContent=m.best_ask?pxSub(m.best_ask):'';
+  const scarce=GKBook.availability(BD.offers_loaded,BD.offers||[],BD.in_progress||[],'sell_gnr',m,bdReference())==='scarce';
+  $('bdAsk').classList.toggle('bd-supply',scarce);
+  const warning=(side,p)=>BD.offers_loaded&&GKBook.topPremium(BD.offers||[],side,p,bdReference())?T("≥2× market price"):'';
+  $('bdAskPremium').textContent=warning('sell_gnr',m.best_ask);
+  $('bdBidPremium').textContent=warning('buy_gnr',m.best_bid);
+  $('bdAsk').textContent=m.best_ask?pxMain(m.best_ask):scarce?T("No GNR for sale"):'-'; $('bdAskN').textContent=m.asks?'('+m.asks+')':''; $('bdAskU').textContent=m.best_ask?pxSub(m.best_ask):'';
   $('bdBid').textContent=m.best_bid?pxMain(m.best_bid):'-'; $('bdBidN').textContent=m.bids?'('+m.bids+')':''; $('bdBidU').textContent=m.best_bid?pxSub(m.best_bid):'';
   const lastAt=x=>(x.claim&&x.claim.time)||x.at||0, last=((BD.market&&BD.market.recent)||[]).slice().sort((a,b)=>lastAt(b)-lastAt(a))[0];
   const lp=last?Number(last.price)||0:m.last_price;
@@ -4933,20 +4970,36 @@ function bdList(){
   const cmp={price:best, big:(a,b)=>b.gnr-a.gnr, small:(a,b)=>a.gnr-b.gnr, soon:(a,b)=>a.expires_in-b.expires_in}[BDV.sort]||best;
   return v.slice().sort(cmp);
 }
-function bdOffers(side){ const min=Number(BDV.min)||0, max=Number(BDV.max)||Infinity, maxB=Number(BDV.maxBtc)||Infinity;
-  const v=(BD.offers||[]).filter(o=>o.side===side&&(o.online!==false||o.mine)).filter(o=>{ const g=o.gnr/1e8; return g>=min&&g<=max&&o.sats/1e8<=maxB; });
-  const best=side==='buy_gnr'?(a,b)=>b.price-a.price:(a,b)=>a.price-b.price;
-  return v.slice().sort({price:best, big:(a,b)=>b.gnr-a.gnr, small:(a,b)=>a.gnr-b.gnr, soon:(a,b)=>a.expires_in-b.expires_in}[BDV.sort]||best); }
+function bdOffers(offers, recent){
+  const min=Number(BDV.min)||0, max=Number(BDV.max)||Infinity, maxB=Number(BDV.maxBtc)||Infinity;
+  const v=offers.filter(o=>{ const g=o.gnr/1e8; return g>=min&&g<=max&&o.sats/1e8<=maxB; });
+  const compare={big:(a,b)=>b.gnr-a.gnr, small:(a,b)=>a.gnr-b.gnr, soon:(a,b)=>a.expires_in-b.expires_in}[BDV.sort];
+  return GKBook.view(v,recent,compare);
+}
+const bdReference=()=>BD.market_live?GKBook.reference(BD.market):null;
 function renderBook(){
   const all=BD.offers||[];
   const shown=o=>o.online!==false||o.mine;
-  $('bdTabS').textContent=all.filter(o=>o.side==='sell_gnr'&&shown(o)).length; $('bdTabB').textContent=all.filter(o=>o.side==='buy_gnr'&&shown(o)).length;
+  const asks=all.filter(o=>o.side==='sell_gnr'&&shown(o)), bids=all.filter(o=>o.side==='buy_gnr'&&shown(o));
+  $('bdTabS').textContent=asks.length; $('bdTabB').textContent=bids.length;
   $('bdTabM').textContent=(BD.my_offers||[]).filter(o=>!o.cancelled&&!o.taken&&!o.expired).length; $('bdTabP').textContent=(BD.in_progress||[]).length;
   const two=BDV.tab==='book'; $('bdTwo').classList.toggle('hidden',!two); $('bdOne').classList.toggle('hidden',two);
-  const list=bdList(), pages=Math.max(1,Math.ceil((two?Math.max(bdOffers('sell_gnr').length,bdOffers('buy_gnr').length):list.length)/BDV.per)); BDV.page=Math.min(BDV.page,pages-1);
-  const rows=list.slice(BDV.page*BDV.per,(BDV.page+1)*BDV.per), mp=bdMkt().price;
-  const vs=p=>{ if(!mp) return '-'; const d=(p/mp-1)*100;
-    return `<span class="${d>=0?'bd-up':'bd-dn'}">${d>=0?'+':''}${d.toFixed(1)}%</span>${Math.abs(d)>25?' <em class="bd-far" title="'+TE("More than 25 % from the market price: Quick Swap never takes it, and it is not counted as ready to swap")+'">'+TE("far from market")+'</em>':''}`; };
+  const dated=GKBook.dated(asks)&&GKBook.dated(bids), recent=BDV.latest&&dated;
+  const scope=$('bdScope'), buttons=scope.querySelectorAll('button');
+  scope.hidden=!two;
+  scope.setAttribute('aria-label', T("Open offers"));
+  buttons[0].textContent=T("Latest 30 per side");
+  buttons[0].disabled=!dated;
+  buttons[0].setAttribute('aria-pressed',String(recent));
+  buttons[1].textContent=T("All offers");
+  buttons[1].setAttribute('aria-pressed',String(!recent));
+  scope.querySelector('span').textContent=BDV.sort==='price'?T("Lowest price first"):'';
+  $('bdSort').options[0].textContent=T("Lowest price first");
+  const sells=two?bdOffers(asks,recent):[], buys=two?bdOffers(bids,recent):[];
+  const list=two?[]:bdList(), pages=Math.max(1,Math.ceil((two?Math.max(sells.length,buys.length):list.length)/BDV.per)); BDV.page=Math.min(BDV.page,pages-1);
+  const rows=list.slice(BDV.page*BDV.per,(BDV.page+1)*BDV.per), mp=bdMkt().price, ref=bdReference();
+  const vs=(p,high=false)=>{ if(!ref) return '-'; const d=(p/ref.price-1)*100;
+    return `<span class="${d>=0?'bd-up':'bd-dn'}">${d>=0?'+':''}${d.toFixed(1)}%</span>${Math.abs(d)>25?' <em class="'+(high?'bd-premium':'bd-far')+'" title="'+TE("More than 25 % from the market price: Quick Swap never takes it, and it is not counted as ready to swap")+'">'+(high?TE("≥2× market price"):TE("far from market"))+'</em>':''}`; };
   const qtag=o=>o.auto?'<em class="bd-q" title="'+TE("Quick Swap: anyone can swap any part of it, in one click")+'">Quick</em>':'';
   const act=(o,bare)=>{
     if(o.pending) return o.funded?'<span class="pill ok" title="'+TE("The bitcoin is in its contract: the swap is running")+'">'+TE("bitcoin paid")+'</span>':'<span class="pill" title="'+TE("The offer was taken and the GNR is locked, but no bitcoin has been paid yet")+'">'+TE("taken, not paid yet")+'</span>';
@@ -4965,9 +5018,23 @@ function renderBook(){
   if(two){
     const um=btcUsd(); $('bdMid').classList.toggle('hidden', mp==null);
     if(mp!=null) $('bdMid').innerHTML=`<span>${TE("Market price")}</span><b>${fmtPx(mp)}</b>${um?'<em>'+GKValue.usd(mp*um/1e8)+'</em>':''}<i>${esc($('bdSpread').textContent)}</i>`;
-    const side=(s,id,empty)=>{ const l=bdOffers(s), r=l.slice(BDV.page*BDV.per,(BDV.page+1)*BDV.per), bg=Math.max(1,...r.map(o=>o.gnr)); /* asks highest first, so the best ask meets the best bid at the market price (#51) */ if(s==='sell_gnr'&&(BDV.sort||'price')==='price') r.reverse();
-      $(id).innerHTML=r.length?r.map(o=>`<tr class="${o.online===false?'bd-off':''}" title="${TE("Expires in {time}", {time: bdAgo(o.expires_in)})}"><td class="p"><i class="bd-depth" style="width:${Math.max(6,Math.round(o.gnr/bg*100))}%"></i><b>${live(o)}${esc(pxMain(o.price))}${qtag(o)}</b><span>${[esc(pxSub(o.price)), mp?vs(o.price):''].filter(Boolean).join(' · ')}${o.pending?'':' '+bdCodeBtn(o)}</span></td><td class="mono r" title="${esc(o.gnr_text)} GNR">${gnrShort(o.gnr)}${ok(o)}<span class="bd-sb">${esc(o.btc_text)} BTC${okB(o)}</span></td><td class="mono r bd-cb">${esc(o.btc_text)}${okB(o)}</td><td>${act(o, true)}</td></tr>`).join(''):`<tr><td colspan="4" class="muted">${empty}</td></tr>`; return l.length; };
-    const n=side('sell_gnr','bdAskRows',TE("No sell offers yet. Publish one: it sets the first price."))+side('buy_gnr','bdBidRows',TE("No buy offers yet."));
+    const side=(s,id,l)=>{
+      const r=l.slice(BDV.page*BDV.per,(BDV.page+1)*BDV.per), bg=Math.max(1,...r.map(o=>o.gnr));
+      const state=GKBook.availability(BD.offers_loaded,all,BD.in_progress||[],s,bdMkt(),ref);
+      const empty=state==='unavailable'?TE("Order book unavailable"):
+        state==='offline'?TE("No offer is online right now."):
+        state==='pending'?TE("Swaps in progress · no open offers"):
+        state==='scarce'?'<strong class="bd-scarcity">'+TE("No GNR for sale")+'</strong> '+TE("Market price")+' · '+esc(pxMain(ref.price)):
+        l.length?TE("No offers on this page"):
+        state==='open'?TE("No offers match the filter."):
+        s==='sell_gnr'?TE("No sell offers yet."):TE("No buy offers yet.");
+      $(id).innerHTML=r.length?r.map(o=>{
+        const high=GKBook.premium(o,ref);
+        return `<tr class="${high?'bd-expensive':''}" title="${TE("Expires in {time}", {time: bdAgo(o.expires_in)})}"><td class="p"><i class="bd-depth" style="width:${Math.max(6,Math.round(o.gnr/bg*100))}%"></i><b>${live(o)}${esc(pxMain(o.price))}${qtag(o)}</b><span>${[esc(pxSub(o.price)), ref?vs(o.price,high):''].filter(Boolean).join(' · ')}${o.pending?'':' '+bdCodeBtn(o)}</span></td><td class="mono r" title="${esc(o.gnr_text)} GNR">${gnrShort(o.gnr)}${ok(o)}<span class="bd-sb">${esc(o.btc_text)} BTC${okB(o)}</span></td><td class="mono r bd-cb">${esc(o.btc_text)}${okB(o)}</td><td>${act(o, true)}</td></tr>`;
+      }).join(''):`<tr><td colspan="4" class="muted bd-empty">${empty}</td></tr>`;
+      return l.length;
+    };
+    const n=side('sell_gnr','bdAskRows',sells)+side('buy_gnr','bdBidRows',buys);
     $('bdPager').innerHTML=pages>1?`<button class="btn" ${BDV.page?'':'disabled'} onclick="BDV.page--;renderBook()">${TE("‹ Previous")}</button><span>${TE("Page {page} of {pages}", {page: BDV.page+1, pages})} · ${esc(Tn(n, "{n} offers", "{n} offers", {n}))}</span><button class="btn" ${BDV.page<pages-1?'':'disabled'} onclick="BDV.page++;renderBook()">${TE("Next ›")}</button>`:(n?`<span>${esc(Tn(n, "{n} offer", "{n} offers", {n}))}</span>`:'');
     return;
   }
@@ -4987,6 +5054,7 @@ function renderMine(){
     +(cool.length?`<div class="bd-cool"><b>${TE("{amount} GNR committed by ended offers", {amount: gnrShort(cool.reduce((a,c)=>a+Number(c.value||0),0))})}</b>${cool.slice(0,3).map(c=>`<span>${gnrShort(c.value)} GNR · ${TE("free {time}", {time: fmtTime(c.until)})}</span>`).join('')}<em>${TE("You can put it into a new offer now.")}</em></div>`:'');
 }
 document.querySelectorAll('#bdTab button').forEach(b=>b.onclick=()=>{ BDV.tab=b.dataset.t; BDV.page=0; document.querySelectorAll('#bdTab button').forEach(x=>x.classList.toggle('on',x===b)); renderBook(); });
+$('bdScope').querySelectorAll('button').forEach(b=>b.onclick=()=>{ BDV.latest=b.dataset.scope==='latest'; BDV.page=0; renderBook(); });
 $('bdSort').onchange=e=>{ BDV.sort=e.target.value; BDV.page=0; renderBook(); };
 $('bdPerPage').onchange=e=>{ BDV.per=Number(e.target.value); BDV.page=0; renderBook(); };
 const durText=h=>h>=8760?T("1 year"):h>=720?T("1 month"):h>=168?T("1 week"):h>=48?Tn(h/24, "{n} days", "{n} days", {n: h/24}):Tn(h, "{n} hour", "{n} hours", {n: h});
@@ -5414,7 +5482,7 @@ async function modeSet(full){ const cur=(S.settings&&S.settings.mode)==='full'; 
   modeRender(full); $('ndFull').checked=full; await ndSet({full}); modeRender((S.settings&&S.settings.mode)==='full'); }
 /* Health check: what is right and what is not with the node, each in plain words with what
    to do about it. Only what the node and this wallet already report; it changes nothing. */
-function verOf(a){ const m=String(a||'').match(/(\d+)\.(\d+)\.(\d+)/); return m?[+m[1],+m[2],+m[3]]:null; }
+function verOf(a){ const m=String(a||'').match(/^(?:kryptond\/)?(\d{1,6})\.(\d{1,6})\.(\d{1,6})$/); return m?[+m[1],+m[2],+m[3]]:null; }
 function verOlder(a,b){ for(let i=0;i<3;i++){ if(a[i]!==b[i]) return a[i]<b[i]; } return false; }
 function ndHealth(n, ps){ const box=$('ndhList'); if(!box||!n) return; const L=[], add=(lv, t, d, fix)=>L.push({lv, t, d, fix:fix||''});
   const full=n.mode==='full', st=n.state, live=n.running||st!=='off', p=n.port, net=Number(n.network)||0, h=Number(n.height)||0, behind=net?Math.max(0, net-h):0;
@@ -5443,10 +5511,18 @@ function ndHealth(n, ps){ const box=$('ndhList'); if(!box||!n) return; const L=[
     else if(n.reachable===false) add('bad', T("Not reachable from the internet"), T("Your node listens, but nodes on the internet cannot get through to port {p}: the router or a firewall stops them.", {p}),
       n.portmap_on?T("Your router did not open the port by itself. Open port {p} (TCP) to this computer in the router's settings, and let kryptond through the firewall.", {p}):T("Turn on Open its port on my router, or open port {p} (TCP) to this computer in the router's settings.", {p}));
     else add('info', T("Not checked yet whether the internet reaches it"), T("A public node tries to connect back now and then, about every 15 minutes."), '');
-    const rel=verOf(n.release), own=verOf(n.agent);
-    if(rel&&own&&verOlder(own, rel)) add('info', T("Your node runs an older version ({v})", {v: own.join('.')}), T("This wallet is {v}.", {v: rel.join('.')}), T("It is updated together with the wallet. If this stays, restart the wallet."));
-    const vs=(ps||[]).map(x=>verOf(x.agent)).filter(Boolean), old=rel?vs.filter(v=>verOlder(v, rel)).length:0;
-    if(vs.length) add(old?'info':'ok', old?Tn(old, "{n} of {m} connected nodes runs an older version", "{n} of {m} connected nodes run an older version", {n: old, m: vs.length}):T("Every connected node runs {v} or newer", {v: rel?rel.join('.'):''}), old?T("That is up to their owners. It does not slow your node; it still checks everything they send."):T("Versions as the nodes name themselves."), '');
+    // Only the bundled node version is comparable to our daemon or its peers.
+    const target=verOf(n.node_release), own=verOf(n.agent);
+    if(target){
+      if(own&&verOlder(own,target)){
+        const wallet=verOf(n.release), bundled='kryptond '+target.join('.');
+        const title=T("Your node runs an older version ({v})", {v: own.join('.')});
+        const detail=wallet?T("This wallet is {v}.", {v: wallet.join('.')+' ('+bundled+')'}):bundled;
+        add('info', title, detail, T("It is updated together with the wallet. If this stays, restart the wallet."));
+      }
+      const vs=(ps||[]).map(x=>verOf(x.agent)).filter(Boolean), old=vs.filter(v=>verOlder(v, target)).length;
+      if(old||(vs.length&&vs.length===ps.length)) add(old?'info':'ok', old?Tn(old, "{n} of {m} connected nodes runs an older version", "{n} of {m} connected nodes run an older version", {n: old, m: vs.length}):T("Every connected node runs {v} or newer", {v: target.join('.')}), old?T("That is up to their owners. It does not slow your node; it still checks everything they send."):T("Versions as the nodes name themselves."), '');
+    }
   }
   const bad=L.filter(x=>x.lv==='bad').length, sum=$('ndhSum');
   sum.textContent=bad?Tn(bad, "{n} thing to look at", "{n} things to look at", {n: bad}):T("All good"); sum.className='ndh-sum '+(bad?'prob':'good');
@@ -5526,10 +5602,11 @@ async function bdFind(text){ const h=offerHex(text);
   const run=(BD.in_progress||[]).some(o=>String(o.id).startsWith(h));
   if(!hits.length) return ask({title:T("Not on the board"), icon:'globe', ok:T("OK"), hideCancel:true, body:`<p class="mtext">${run?TE("A swap of this offer is already running: someone took it."):TE("No offer on the board has this code. It may have been taken, cancelled or expired, or the code is mistyped.")}</p>`});
   if(hits.length>1) return ask({title:T("Several offers have this code"), icon:'globe', ok:T("OK"), hideCancel:true, body:`<p class="mtext warn">${TE("More than one offer matches. Someone may be copying a code: take an offer only from a link with its whole id, or compare amount and price with what its maker told you.")}</p>${hits.map(o=>`<div class="of-card"><div class="row"><span>${TE("Code")}</span><b>${esc(String(o.id))}</b></div><div class="row"><span>${o.side==='sell_gnr'?TE("Sells"):TE("Buys")}</span><b>${esc(o.gnr_text)} GNR · ${esc(o.btc_text)} BTC</b></div><div class="row"><span>${TE("Price per GNR")}</span><b>${esc(fmtPx(o.price))}</b></div></div>`).join('')}`});
-  const o=hits[0], sell=o.side==='sell_gnr', mp=bdMkt().price, d=mp?(o.price/mp-1)*100:null, u=btcUsd();
+  const o=hits[0], sell=o.side==='sell_gnr', ref=bdReference(), mp=ref&&ref.price, d=mp?(o.price/mp-1)*100:null, u=btcUsd();
   const row=(k,v)=>`<div class="row"><span>${k}</span><b>${v}</b></div>`;
   const checks=sell?(o.backed?TE("its GNR is proven"):TE("its GNR is not proven yet")):(o.deposited?TE("its bitcoin is deposited"):TE("its bitcoin is not deposited yet"));
   const body=`<div class="of-card">${row(TE("Code"), esc(offerCode(o.id)))}${row(sell?TE("Sells"):TE("Buys"), esc(o.gnr_text)+' GNR')}${row(sell?TE("For"):TE("Pays"), esc(o.btc_text)+' BTC'+(u?' ≈ '+esc(GKValue.usd(o.sats/1e8*u)):''))}${row(TE("Price per GNR"), esc(fmtPx(o.price))+(d!=null?' · '+(d>=0?'+':'')+d.toFixed(1)+'% '+TE("vs market"):''))}${row(TE("Backing"), checks)}${row(TE("Maker"), o.online===false?TE("offline"):TE("online"))}${o.auto?row(TE("Kind"), TE("Quick Swap: any part of it")):''}</div>
+    ${GKBook.premium(o,ref)?'<strong class="bd-premium">'+TE("≥2× market price")+'</strong>':''}
     ${d!=null&&Math.abs(d)>25?'<p class="mtext warn">'+TE("This price is more than 25 % from the market price. Check it before you take the offer.")+'</p>':''}
     <p class="mtext muted">${TE("A code only finds an offer. Taking it asks for your password and shows every rule again before anything is locked or paid.")}</p>`;
   if(o.mine) return ask({title:T("Your own offer"), icon:'globe', ok:T("Copy its code"), body}).then(v=>{ if(v) bdShare(o.id); });

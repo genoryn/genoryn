@@ -1,8 +1,11 @@
 {
  "_review": "machine",
  "d1269d8113": "Genoryn Krypton güvenlik denetimleri: neler kontrol edildi, neler düzeltildi",
- "e9c53e00ca": "Kontrol edildi, düzeltildi ve yayımlandı.",
- "512364f8fc": "Para, arkasındaki kod kadar güvenlidir. Genoryn Krypton'un her parçası tekrar tekrar incelenir: cüzdan, bitcoin ile takaslar, düğüm, zincirin kuralları, bu web sitesi ve forum. Her incelemenin neyi kontrol ettiği, ne bulduğu ve her bulgunun nasıl düzeltildiği burada.",
+ "3d868833a3": "Güvenlik incelemeleri",
+ "ef61b98851": "Her rapor cüzdanlar, ağ ve web hizmetlerindeki kontrolleri, düzeltmeleri ve kalan riskleri açıklar.",
+ "096f5292ea": "Dahili sistem incelemesi",
+ "b03ad6cd82": "Cüzdandaki düğüm uyarısını, piyasa fiyatlarını, ödemeleri ve sürüm dosyalarını kontrol ettik. Bağımlılıklarla ilgili iki uyarı hâlâ açık. Raporda gizlilik testlerinin sınırlarını açıkladık.",
+ "c0290201c2": "Açık uyarılar",
  "ba8bb80705": "Sürümün proje içi incelemesi",
  "3c3e8e3cc9": "Android ödemelerini, uzantıda cüzdan kurtarmayı, masaüstü cüzdanını, Talks’u, siteyi ve borsa araçlarını inceledik. Rapor düzeltmeleri, ağ testlerini ve incelemenin sınırlarını açıklıyor.",
  "38f569a757": "Raporu oku",
@@ -93,7 +96,5 @@
  "ab59f32bb3": "Bir şey mi buldunuz?",
  "3c15cff09b": "Güvenlik açıklarını özel olarak bildirin, asla herkese açık değil: bir yanıt, bir düzeltme ve isterseniz adınızın anılmasını alırsınız. Lütfen asla başkalarının coin'leri veya düğümleri üzerinde test etmeyin.",
  "2ee2089470": "Nasıl bildirilir",
- "82255ab85b": "Genoryn Krypton'un her güvenlik incelemesi: cüzdan, bitcoin ile takaslar, Bitcoin anahtarları ve imzalama, düğüm, uzlaşı, web sitesi ve forum. Neyin kontrol edilip doğru bulunduğu, ne bulunduğu ve nasıl düzeltildiği.",
- "1cd7004100": "Genoryn Krypton güvenlik denetimleri: neler kontrol edildi, neler düzeltildi",
- "89f934f3fa": "Genoryn Krypton cüzdanı, düğümü, takasları, Bitcoin imzalaması, web sitesi ve forumunun her güvenlik incelemesi: neyin kontrol edilip doğru bulunduğu, ne bulunduğu ve her sorunun nasıl düzeltildiği."
+ "1cd7004100": "Genoryn Krypton güvenlik denetimleri: neler kontrol edildi, neler düzeltildi"
 }

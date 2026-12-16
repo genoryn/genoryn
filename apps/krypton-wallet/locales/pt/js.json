@@ -642,7 +642,6 @@
  "b5d0edd7b3": "As trocas começam com a atualização da rede",
  "8c7736b520": "Criador offline",
  "43315d79d0": "Expira em {time}",
- "b46cd0031b": "Nenhuma oferta de venda ainda. Publique uma: ela define o primeiro preço.",
  "6d0f92788e": "Nenhuma oferta de compra ainda.",
  "5d026d14cd": "‹ Anterior",
  "240ab6d8dc": "Página {page} de {pages}",
@@ -2101,5 +2100,7 @@
  "801e219b67": "Pedidos de troca enviados: {n} de {total}. Confira “Suas trocas” antes de tentar novamente.",
  "cc7d3ff581": "Confira “Suas trocas” antes de pedir outra cotação.",
  "ba5d658281": "Nenhuma atualização nesta versão.",
- "1d1b8a0200": "Os nós consultados, o quadro de ofertas, o servidor Bitcoin, o serviço de cotação do BTC e a verificação de atualizações veem o endereço de uma saída do Tor em vez do endereço deste computador."
+ "1d1b8a0200": "Os nós consultados, o quadro de ofertas, o servidor Bitcoin, o serviço de cotação do BTC e a verificação de atualizações veem o endereço de uma saída do Tor em vez do endereço deste computador.",
+ "c1351f3a77": "Nenhuma oferta nesta página",
+ "1170f7b3ce": "Ainda não há ofertas de venda."
 }

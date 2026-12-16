@@ -1,8 +1,11 @@
 {
  "_review": "machine",
  "d1269d8113": "Audits de sécurité de Genoryn Krypton : ce qui a été vérifié et ce qui a été corrigé",
- "e9c53e00ca": "Vérifié, corrigé et publié.",
- "512364f8fc": "Une monnaie n'est sûre que si le code qui la porte l'est. Chaque partie de Genoryn Krypton est examinée encore et encore : le portefeuille, les échanges avec le bitcoin, le nœud, les règles de la chaîne, ce site et le forum. Voici ce que chaque audit a vérifié, ce qu'il a trouvé et comment chaque constat a été corrigé.",
+ "3d868833a3": "Revues de sécurité",
+ "ef61b98851": "Chaque rapport présente les contrôles, les correctifs et les risques résiduels pour les portefeuilles, le réseau et les services web.",
+ "096f5292ea": "Revue interne du système",
+ "b03ad6cd82": "Nous avons vérifié l’alerte de version du nœud, les prix du marché, les paiements et les fichiers distribués. Deux alertes sur les dépendances restent ouvertes. Le rapport précise les limites des tests de confidentialité.",
+ "c0290201c2": "Alertes en cours",
  "ba8bb80705": "Revue interne de la version",
  "3c3e8e3cc9": "Nous avons examiné les paiements Android, la restauration du portefeuille dans l’extension, le portefeuille de bureau, Talks, le site et le kit pour les plateformes d’échange. Le rapport présente les corrections, les tests réseau et les limites de l’examen.",
  "38f569a757": "Lire le rapport",
@@ -93,7 +96,5 @@
  "ab59f32bb3": "Vous avez trouvé quelque chose ?",
  "3c15cff09b": "Signalez les vulnérabilités en privé, jamais en public : vous recevez une réponse, une correction, et une mention si vous le souhaitez. Ne testez jamais sur les pièces ou les nœuds d'autres personnes.",
  "2ee2089470": "Comment signaler",
- "82255ab85b": "Chaque audit de sécurité de Genoryn Krypton : le portefeuille, les échanges avec le bitcoin, les clés et signatures Bitcoin, le nœud, le consensus, le site et le forum. Ce qui a été vérifié et jugé correct, ce qui a été trouvé et comment cela a été corrigé.",
- "1cd7004100": "Audits de sécurité de Genoryn Krypton : ce qui a été vérifié et ce qui a été corrigé",
- "89f934f3fa": "Chaque audit de sécurité du portefeuille, du nœud, des échanges, des signatures Bitcoin, du site et du forum de Genoryn Krypton : ce qui a été vérifié et jugé correct, ce qui a été trouvé et comment chaque problème a été corrigé."
+ "1cd7004100": "Audits de sécurité de Genoryn Krypton : ce qui a été vérifié et ce qui a été corrigé"
 }

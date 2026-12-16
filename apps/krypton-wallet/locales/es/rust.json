@@ -722,5 +722,6 @@
  "ffa124e402": "Las ofertas han cambiado",
  "2eadee2c58": "Las comisiones o el saldo disponible han cambiado",
  "22966e084b": "Billetera bloqueada",
- "c8e1f054bf": "Oferta no disponible"
+ "c8e1f054bf": "Oferta no disponible",
+ "5a3226d8b0": "ya hay otra actualización del nodo en curso"
 }

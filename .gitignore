@@ -4,6 +4,8 @@
 *.wallet
 *.key
 *.secret
+*.dpapi
+GENORYN_NEWS_TOKEN.txt
 .env
 .env.*
 /data

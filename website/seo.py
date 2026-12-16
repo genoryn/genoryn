@@ -95,7 +95,7 @@ PAGES = {
                "og_desc": "The latest block, the miners of the last hour, the addresses each block paid and the nodes connected right now, as a live 3D graph updated every minute."},
     "audits": {"path": "/audits", "file": "audits.html", "type": "article", "priority": "0.7", "freq": "monthly", "crumb": "Security audits",
                "og_title": "Security audits of Genoryn Krypton: what was checked, and what was fixed",
-               "og_desc": "Every security review of the Genoryn Krypton wallet, node, swaps, Bitcoin signing, website and forum: what was checked and found correct, what was found, and how each issue was fixed."},
+               "og_desc": "Each report describes the checks, fixes and remaining risks for the wallets, network and web services."},
     "integrate": {"path": "/integrate", "file": "integrate.html", "type": "article", "priority": "0.8", "freq": "monthly", "crumb": "Integrate GNR",
                   "og_title": "Integrate GNR: a guide for exchanges, wallets and services",
                   "og_desc": "The facts of Genoryn Krypton (GNR), running a node, accepting deposits with payment proofs, confirmations, withdrawals, the node API and the official logo files. Anyone may integrate it."},
@@ -115,6 +115,9 @@ PAGES = {
     "articles": {"path": "/articles", "file": "articles.html", "priority": "0.7", "freq": "monthly", "crumb": "Articles",
                  "og_title": "Genoryn guides and explainers",
                  "og_desc": "Explore wallets, payment proofs and trade history, then learn how mining and post-quantum cryptography work."},
+    "news": {"path": "/news", "file": "news.html", "priority": "0.8", "freq": "daily", "crumb": "News",
+             "og_title": "Genoryn News",
+             "og_desc": "Read stories, watch videos and follow announcements from the Genoryn community."},
 }
 
 # Long-form articles, served under /articles/ (featured first). Each has an Article, a FAQPage
@@ -517,6 +520,10 @@ def graph(page, lang="en"):
         items += [{"@type": "TechArticle", "headline": p["og_title"], "url": url, "inLanguage": "en", "dateModified": modified,
                    "author": {"@type": "Person", "name": "Zarazi Sokani"}, "publisher": {"@id": SITE + "/#org"}, "image": OG,
                    "mainEntityOfPage": url, "about": ["full node", "blockchain validation", "Genoryn Krypton", "kryptond"]},
+                  crumbs(p["crumb"], p["path"])]
+    elif page == "news":
+        items += [{"@type": "CollectionPage", "url": url, "name": p["og_title"], "description": p["og_desc"],
+                   "inLanguage": "en", "isPartOf": {"@id": SITE + "/#website"}},
                   crumbs(p["crumb"], p["path"])]
     elif page == "articles":
         items += [{"@type": "CollectionPage", "url": url, "name": p["og_title"], "description": p["og_desc"], "inLanguage": "en",

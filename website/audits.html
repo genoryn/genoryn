@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Security Audits of Genoryn Krypton: What Was Checked, and What Was Fixed</title>
-<meta name="description" content="Every security review of Genoryn Krypton: the wallet, swaps with bitcoin, Bitcoin keys and signing, the node, consensus, the website and the forum. What was checked and found correct, what was found, and how it was fixed.">
+<meta name="description" content="Each report describes the checks, fixes and remaining risks for the wallets, network and web services.">
 <!--SEO:audits-->
 <link rel="icon" href="/assets/genoryn-mark-dark.svg" type="image/svg+xml">
 <!--FX_HEAD-->
@@ -18,11 +18,25 @@
   <header class="pg-head">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span aria-hidden="true">/</span> <a href="/help">Help</a> <span aria-hidden="true">/</span> <span>Security audits</span></nav>
     <span class="eyebrow">Security audits</span>
-    <h1 class="h2 glow">Checked, fixed, and published.</h1>
-    <p class="lead">Money is only as safe as the code behind it. Every part of Genoryn Krypton is reviewed again and again: the wallet, the swaps with bitcoin, the node, the rules of the chain, this website and the forum. Here is what each review checked, what it found, and how every finding was fixed.</p>
+    <h1 class="h2 glow">Security reviews</h1>
+    <p class="lead">Each report describes the checks, fixes and remaining risks for the wallets, network and web services.</p>
   </header>
 
   <section class="pg-sec" id="latest">
+    <div class="glass au-hero reveal">
+      <div class="au-hero-main">
+        <span class="au-date" translate="no">2026-12-16</span>
+        <h2>Internal system review</h2>
+        <p>We checked the wallet’s node warning, exchange prices, payment flows and release files. Two dependency advisories remain open. The report explains the limits of the privacy tests.</p>
+        <div class="row-btns"><a class="btn btn-primary" href="/review-2026-12-16" hreflang="en">Read the report</a><a class="btn" href="https://rustsec.org/advisories/RUSTSEC-2026-0682.html" rel="noopener" translate="no">RustSec · 0682</a></div>
+      </div>
+      <div class="au-hero-side">
+        <div class="au-big"><b>2</b><span>Open advisories</span></div>
+        <p class="muted">No changes to consensus or mining rules.</p>
+      </div>
+    </div>
+  </section>
+  <section class="pg-sec" id="review-78">
     <div class="glass au-hero reveal">
       <div class="au-hero-main">
         <span class="au-date" translate="no">2026-12-15 · 1.0.78</span>

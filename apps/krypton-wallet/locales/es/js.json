@@ -642,7 +642,6 @@
  "b5d0edd7b3": "Los intercambios empiezan con la actualización de la red",
  "8c7736b520": "Creador sin conexión",
  "43315d79d0": "Caduca en {time}",
- "b46cd0031b": "Aún no hay ofertas de venta. Publica una: fija el primer precio.",
  "6d0f92788e": "Aún no hay ofertas de compra.",
  "5d026d14cd": "‹ Anterior",
  "240ab6d8dc": "Página {page} de {pages}",
@@ -2101,5 +2100,7 @@
  "801e219b67": "Solicitudes de intercambio enviadas: {n} de {total}. Revisa «Tus intercambios» antes de volver a intentarlo.",
  "cc7d3ff581": "Revisa «Tus intercambios» antes de solicitar otra cotización.",
  "ba5d658281": "No hay actualizaciones en esta versión.",
- "1d1b8a0200": "Los nodos consultados, el tablón de ofertas, el servidor de Bitcoin, el servicio de cotización de BTC y la comprobación de actualizaciones ven la dirección de un nodo de salida de Tor en lugar de la de este equipo."
+ "1d1b8a0200": "Los nodos consultados, el tablón de ofertas, el servidor de Bitcoin, el servicio de cotización de BTC y la comprobación de actualizaciones ven la dirección de un nodo de salida de Tor en lugar de la de este equipo.",
+ "c1351f3a77": "No hay ofertas en esta página",
+ "1170f7b3ce": "Aún no hay ofertas de venta."
 }

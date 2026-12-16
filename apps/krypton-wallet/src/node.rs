@@ -22,6 +22,9 @@ use std::time::{Duration, Instant};
 const NEAR_TIP: u64 = 3;
 /// How often the node is looked at.
 const EVERY: Duration = Duration::from_secs(10);
+/// The first line identifies the node in the signed desktop packages. The
+/// packager verifies the remaining lines against the actual node binaries.
+const BUNDLED_NODE: &str = include_str!("../bundled-node.txt");
 
 /// The owner wants the node to run (full-node mode, or started by hand): it is started again
 /// if it stops. Off once the owner stops it.
@@ -335,8 +338,9 @@ pub async fn status(axum::extract::State(app): S, h: HeaderMap) -> Response {
         "port": app.network.params().p2p_port,
         "reading": reading,
         "up_secs": o.since.map(|t| t.elapsed().as_secs()),
-        // This release, for the health card to tell which peers run an older one.
+        // A wallet-only update can leave the bundled node several versions behind.
         "release": env!("CARGO_PKG_VERSION"),
+        "node_release": BUNDLED_NODE.lines().next(),
     }))
     .into_response()
 }

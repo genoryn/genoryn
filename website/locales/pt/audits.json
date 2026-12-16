@@ -1,8 +1,11 @@
 {
  "_review": "machine",
  "d1269d8113": "Auditorias de segurança do Genoryn Krypton: o que foi verificado e o que foi corrigido",
- "e9c53e00ca": "Verificado, corrigido e publicado.",
- "512364f8fc": "O dinheiro só é tão seguro quanto o código por trás dele. Cada parte do Genoryn Krypton é revisada várias vezes: a carteira, as trocas com bitcoin, o nó, as regras da cadeia, este site e o fórum. Aqui está o que cada revisão verificou, o que encontrou e como cada achado foi corrigido.",
+ "3d868833a3": "Revisões de segurança",
+ "ef61b98851": "Cada relatório descreve os testes, as correções e os riscos restantes para as carteiras, a rede e os serviços web.",
+ "096f5292ea": "Revisão interna do sistema",
+ "b03ad6cd82": "Verificamos o aviso de versão do nó na carteira, os preços do mercado, os pagamentos e os arquivos de distribuição. Dois alertas sobre dependências continuam em aberto. O relatório explica os limites dos testes de privacidade.",
+ "c0290201c2": "Alertas em aberto",
  "ba8bb80705": "Revisão interna da versão",
  "3c3e8e3cc9": "Analisamos os pagamentos no Android, a recuperação da carteira na extensão, a carteira para computador, o Talks, o site e o kit de integração de corretoras. O relatório detalha correções, testes de rede e limites da análise.",
  "38f569a757": "Ler o relatório",
@@ -93,7 +96,5 @@
  "ab59f32bb3": "Encontrou algo?",
  "3c15cff09b": "Relate vulnerabilidades em privado, nunca em público: você recebe uma resposta, uma correção e crédito, se quiser. Nunca teste com as moedas ou os nós de outras pessoas.",
  "2ee2089470": "Como relatar",
- "82255ab85b": "Cada revisão de segurança do Genoryn Krypton: a carteira, as trocas com bitcoin, as chaves e assinaturas do Bitcoin, o nó, o consenso, o site e o fórum. O que foi verificado e considerado correto, o que foi encontrado e como foi corrigido.",
- "1cd7004100": "Auditorias de segurança do Genoryn Krypton: o que foi verificado e o que foi corrigido",
- "89f934f3fa": "Cada revisão de segurança da carteira, do nó, das trocas, das assinaturas do Bitcoin, do site e do fórum do Genoryn Krypton: o que foi verificado e considerado correto, o que foi encontrado e como cada problema foi corrigido."
+ "1cd7004100": "Auditorias de segurança do Genoryn Krypton: o que foi verificado e o que foi corrigido"
 }

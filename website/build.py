@@ -23,7 +23,7 @@ ROOT = pathlib.Path(__file__).resolve().parent
 DESIGN = ROOT.parent / "design"
 DIST = ROOT / "dist"
 JS_FILES = [ROOT / "site.js", ROOT / "explorer.js", ROOT / "market.js", ROOT / "trades.js", ROOT / "miner-check.js", ROOT / "network-map.js",
-            DESIGN / "assets" / "value.js", DESIGN / "assets" / "charts.js"]
+            DESIGN / "assets" / "value.js", DESIGN / "assets" / "charts.js", ROOT / "assets" / "news.js"]
 _TR = {}
 RELEASE = "https://github.com/genoryn/genoryn/releases/download/v{v}/{f}"
 # Hive OS ships independently. Only advance this pin when that signed release contains the package.

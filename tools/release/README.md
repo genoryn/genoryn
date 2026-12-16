@@ -13,6 +13,14 @@ stage is an error; no old release is deleted or overwritten. `out/` contains pub
 assets; `preserved-binaries.json` records the authenticated baseline and all retained
 file hashes. Neither script signs, publishes, installs, or reads private keys.
 
+The desktop health check uses the first line of
+`apps/krypton-wallet/bundled-node.txt` as the expected node version. The other
+lines pin the Windows and Linux node hashes. The packager checks the applicable
+hash against the authenticated archive, including when the baseline is overridden.
+A wallet-only release can keep the same node version. When the node changes,
+update its version and both hashes from the verified node release before building
+the wallet. The packaging report records both the archive and the node version.
+
 Windows (PowerShell, Python 3.11+, Cargo, Node and the existing extension build tools):
 
 ```powershell

@@ -1,13 +1,16 @@
 {
  "d1269d8113": "Security Audits of Genoryn Krypton: What Was Checked, and What Was Fixed",
- "e9c53e00ca": "Checked, fixed, and published.",
- "512364f8fc": "Money is only as safe as the code behind it. Every part of Genoryn Krypton is reviewed again and again: the wallet, the swaps with bitcoin, the node, the rules of the chain, this website and the forum. Here is what each review checked, what it found, and how every finding was fixed.",
+ "3d868833a3": "Security reviews",
+ "ef61b98851": "Each report describes the checks, fixes and remaining risks for the wallets, network and web services.",
+ "096f5292ea": "Internal system review",
+ "b03ad6cd82": "We checked the wallet’s node warning, exchange prices, payment flows and release files. Two dependency advisories remain open. The report explains the limits of the privacy tests.",
+ "38f569a757": "Read the report",
+ "c0290201c2": "Open advisories",
+ "ef0f3580ed": "No changes to consensus or mining rules.",
  "ba8bb80705": "Internal release review",
  "3c3e8e3cc9": "We reviewed Android payments, wallet recovery in the extension, the desktop wallet, Talks, the website and the exchange toolkit. The report covers fixes, network tests and remaining limits.",
- "38f569a757": "Read the report",
  "fae83bd48c": "GitHub Actions",
  "93a156848f": "Desktop · Android · Browser",
- "ef0f3580ed": "No changes to consensus or mining rules.",
  "f56ba87ade": "We checked payment proofs, order totals, trade history, Talks and release packaging. The report lists tests, corrections and limits. This review was conducted by the project.",
  "573ee3d248": "12 December 2026 ·",
  "63a0a4c32f": "Everything new in 1.0.69, reviewed before release",
@@ -92,7 +95,5 @@
  "ab59f32bb3": "Found something?",
  "3c15cff09b": "Report vulnerabilities privately, never in public: you get an answer, a fix, and credit if you want it. Please never test against other people's coins or nodes.",
  "2ee2089470": "How to report",
- "82255ab85b": "Every security review of Genoryn Krypton: the wallet, swaps with bitcoin, Bitcoin keys and signing, the node, consensus, the website and the forum. What was checked and found correct, what was found, and how it was fixed.",
- "1cd7004100": "Security audits of Genoryn Krypton: what was checked, and what was fixed",
- "89f934f3fa": "Every security review of the Genoryn Krypton wallet, node, swaps, Bitcoin signing, website and forum: what was checked and found correct, what was found, and how each issue was fixed."
+ "1cd7004100": "Security audits of Genoryn Krypton: what was checked, and what was fixed"
 }

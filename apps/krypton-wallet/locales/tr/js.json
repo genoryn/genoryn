@@ -642,7 +642,6 @@
  "b5d0edd7b3": "Takaslar ağ yükseltmesiyle başlar",
  "8c7736b520": "Teklif sahibi çevrimdışı",
  "43315d79d0": "{time} içinde sona erer",
- "b46cd0031b": "Henüz satış teklifi yok. Bir tane yayımlayın: ilk fiyatı o belirler.",
  "6d0f92788e": "Henüz alış teklifi yok.",
  "5d026d14cd": "‹ Önceki",
  "240ab6d8dc": "Sayfa {page} / {pages}",
@@ -2041,5 +2040,7 @@
  "801e219b67": "Gönderilen takas isteği: {n}/{total}. Yeniden denemeden önce “Takaslarınız” bölümünü kontrol edin.",
  "cc7d3ff581": "Yeni bir fiyat istemeden önce “Takaslarınız” bölümünü kontrol edin.",
  "ba5d658281": "Bu sürümde güncelleme yok.",
- "1d1b8a0200": "Cüzdanın sorguladığı düğümler, teklif panosu, Bitcoin sunucusu, BTC fiyat hizmeti ve güncelleme denetimi bu bilgisayarın adresi yerine bir Tor çıkış düğümünün adresini görür."
+ "1d1b8a0200": "Cüzdanın sorguladığı düğümler, teklif panosu, Bitcoin sunucusu, BTC fiyat hizmeti ve güncelleme denetimi bu bilgisayarın adresi yerine bir Tor çıkış düğümünün adresini görür.",
+ "c1351f3a77": "Bu sayfada teklif yok",
+ "1170f7b3ce": "Henüz satış teklifi yok."
 }

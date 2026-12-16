@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Genoryn News</title>
+<meta name="description" content="Read stories, watch videos and follow announcements from the Genoryn community.">
+<!--SEO:news-->
+<link rel="icon" href="/assets/genoryn-mark-dark.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<!--FX_HEAD-->
+<link rel="stylesheet" href="/assets/tokens.css">
+<link rel="stylesheet" href="/assets/fx.css">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/assets/news.css">
+</head>
+<body data-page="news">
+<!--NAV-->
+<main id="top" class="wrap pg newsroom">
+  <svg width="0" height="0" aria-hidden="true" class="news-symbols">
+    <symbol id="news-video" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3Z"/></symbol>
+    <symbol id="news-short" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="4"/><path d="m10 9 5 3-5 3ZM11 19h2"/></symbol>
+    <symbol id="news-announcement" viewBox="0 0 24 24"><path d="M3 10v4l4 1 10 4V5L7 9ZM7 9v6l2 5h3l-1-3M20 9q3 3 0 6"/></symbol>
+  </svg>
+  <div id="news-list">
+    <header class="pg-head">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span aria-hidden="true">/</span> <span>News</span></nav>
+      <h1 class="h2 glow" tabindex="-1">Genoryn News</h1>
+      <p class="lead">Read stories, watch videos and follow announcements from the Genoryn community.</p>
+    </header>
+    <div class="news-tools">
+      <div id="news-kinds" role="group" aria-label="Filter by type">
+        <button type="button" data-kind="all" aria-pressed="true">All</button>
+        <button type="button" data-kind="article" aria-pressed="false">Articles</button>
+        <button type="button" data-kind="video" aria-pressed="false">Videos</button>
+        <button type="button" data-kind="short" aria-pressed="false">Shorts</button>
+        <button type="button" data-kind="announcement" aria-pressed="false">Announcements</button>
+      </div>
+      <label class="news-search">
+        <svg class="ni" aria-hidden="true"><use href="#n-search"/></svg>
+        <input id="news-query" type="search" aria-label="Search news" placeholder="Search news" maxlength="150" autocomplete="off">
+      </label>
+    </div>
+    <div class="news-reset"><button type="button" id="news-reset" hidden>Clear filters</button></div>
+    <div id="news-grid"></div>
+  </div>
+  <div id="news-detail" hidden>
+    <a href="#top" id="news-back"><svg class="ni" aria-hidden="true"><use href="#n-arrow"/></svg>Back to news</a>
+    <article id="news-post"></article>
+  </div>
+  <div class="news-end">
+    <p id="news-status" role="status" aria-live="polite"></p>
+    <button type="button" class="btn btn-ghost" id="news-more" hidden>Load older posts</button>
+    <button type="button" class="btn btn-ghost" id="news-retry" hidden>Try again</button>
+  </div>
+  <noscript>Enable JavaScript to read the news.</noscript>
+  <div class="news-links">
+    <a class="btn btn-ghost" href="/articles"><svg class="ni" aria-hidden="true"><use href="#n-docs"/></svg>Articles</a>
+    <a class="btn btn-ghost" href="/updates"><svg class="ni" aria-hidden="true"><use href="#n-history"/></svg>Updates</a>
+  </div>
+</main>
+<!--FOOTER-->
+<script src="/assets/fx.js" data-base="/assets/" defer></script>
+<script src="/site.js" defer></script>
+<script src="/assets/news.js" defer></script>
+</body>
+</html>

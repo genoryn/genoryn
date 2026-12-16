@@ -44,6 +44,7 @@ Key facts:
 - [Get help](https://genoryn.io/help), [bug reports](https://genoryn.io/bug-reports), [contribute](https://genoryn.io/contribute)
 - [Quantum tokens](https://genoryn.io/tokens): what quantum tokens will be (planned, not live yet)
 - [Explorer](https://genoryn.io/explorer): live blocks, supply, hashrate and network stats
+- [News](https://genoryn.io/news) — articles, videos, shorts and announcements from the Genoryn community
 - [Updates](https://genoryn.io/updates): every release and change since the launch, newest first (feed: https://genoryn.io/updates.xml)
 
 ## Source and specifications

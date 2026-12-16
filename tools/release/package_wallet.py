@@ -45,6 +45,17 @@ def manifest_entries(data: str) -> dict[str, str]:
     return entries
 
 
+def bundled_node_version(filename: str, checksum: str) -> str:
+    """Check the node contents, since a newer baseline archive can reuse an older node."""
+    manifest = ROOT / "apps/krypton-wallet/bundled-node.txt"
+    version, _, hashes = manifest.read_text(encoding="ascii").partition("\n")
+    version_tuple(version)
+    expected = manifest_entries(hashes)
+    if set(expected) != {"kryptond", "kryptond.exe"} or expected.get(filename) != checksum:
+        raise ValueError("The authenticated node does not match the wallet's bundled-node.txt")
+    return version
+
+
 def verified_assets(baseline: Path, verifier: Path, names: list[str]) -> dict[str, str]:
     # Verify exact manifest bytes BEFORE trusting its asset hashes. Never use a key
     # from the download: trust only the key in this reviewed source checkout.
@@ -173,6 +184,7 @@ def package(platform: str, baseline: Path, verifier: Path, previous: str, versio
     for engine in ENGINES:
         if engine + suffix not in before:
             raise ValueError(f"Baseline engine is missing: {engine}")
+    node_version = bundled_node_version("kryptond" + suffix, before["kryptond" + suffix])
     shutil.copy2(wallet, payload / wallet.name)
     readme = "README.txt" if platform == "windows" else "README.md"
     if platform == "windows":
@@ -184,6 +196,7 @@ def package(platform: str, baseline: Path, verifier: Path, previous: str, versio
         shutil.copy2(ROOT / "README.md", payload / readme)
     preserved = unchanged(before, inventory(payload), {wallet.name, readme})
     report = {"version": version, "baseline_version": previous, "platform": platform,
+              "bundled_node_version": node_version,
               "verified_assets": verified, "wallet_sha256": digest(wallet),
               "preserved_archive_files": preserved}
     if platform == "windows":

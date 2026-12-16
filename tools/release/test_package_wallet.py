@@ -1,7 +1,9 @@
 """Security boundaries for application-only packaging (no private keys needed)."""
 import importlib.util
 from contextlib import redirect_stdout
+import hashlib
 import io
+import json
 from pathlib import Path
 import stat
 import subprocess
@@ -21,6 +23,10 @@ class PackageSafetyTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             (root / "Cargo.toml").write_text('[workspace.package]\nversion = "1.0.72"\n')
+            manifest = root / "apps/krypton-wallet/bundled-node.txt"
+            manifest.parent.mkdir(parents=True)
+            node_hash = hashlib.sha256(b"kryptond").hexdigest()
+            manifest.write_text(f"1.0.70\n{node_hash}  kryptond.exe\n{'a' * 64}  kryptond\n")
             baseline = root / "previous"
             baseline.mkdir()
             name = "genoryn-krypton-1.0.71-windows-x64-portable.zip"
@@ -38,6 +44,9 @@ class PackageSafetyTests(unittest.TestCase):
             with patch.object(pack, "ROOT", root), patch.object(pack, "verified_assets", return_value={}), \
                     redirect_stdout(io.StringIO()):
                 stage = pack.package("windows", baseline, Path("verifier"), "1.0.71", "1.0.72", wallet)
+                report = json.loads((stage / "preserved-binaries.json").read_text())
+                self.assertEqual(report["baseline_version"], "1.0.71")
+                self.assertEqual(report["bundled_node_version"], "1.0.70")
                 with zipfile.ZipFile(stage / "payload.zip") as archive:
                     self.assertEqual(archive.read("krypton-wallet.exe"), wallet.read_bytes())
                     self.assertEqual(archive.read("kryptond.exe"), b"kryptond")
@@ -45,6 +54,19 @@ class PackageSafetyTests(unittest.TestCase):
                 with self.assertRaises(FileExistsError):
                     pack.package("windows", baseline, Path("verifier"), "1.0.71", "1.0.72", wallet)
                 self.assertEqual(pack.inventory(stage), first)
+
+    def test_node_version_is_bound_to_the_release_binary_for_each_platform(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(pack, "ROOT", Path(temp)):
+            manifest = pack.ROOT / "apps/krypton-wallet/bundled-node.txt"
+            manifest.parent.mkdir(parents=True)
+            manifest.write_text(f"1.2.3\n{'a' * 64}  kryptond\n{'b' * 64}  kryptond.exe\n")
+            self.assertEqual(pack.bundled_node_version("kryptond", "a" * 64), "1.2.3")
+            self.assertEqual(pack.bundled_node_version("kryptond.exe", "b" * 64), "1.2.3")
+            with self.assertRaisesRegex(ValueError, "bundled-node"):
+                pack.bundled_node_version("kryptond.exe", "a" * 64)
+            manifest.write_text(f"1.2.3\n{'a' * 64}  kryptond\n")
+            with self.assertRaisesRegex(ValueError, "bundled-node"):
+                pack.bundled_node_version("kryptond", "a" * 64)
 
     def test_traversal_and_absolute_archive_paths_are_rejected(self):
         for name in ("../escape", "/tmp/escape", "C:/escape", "a/../../escape", "a\\..\\escape"):
