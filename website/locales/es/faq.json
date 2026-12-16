@@ -67,7 +67,6 @@
  "e590b6257a": "Un intercambio lo ejecuta la billetera que lo inició, y su registro está en el archivo de esa billetera, no en la cadena. La otra computadora muestra tu saldo y los GNR bloqueados en el intercambio, con el bloque en el que vuelven, pero no el progreso del intercambio. Ejecuta las ofertas y los intercambios de una billetera en una sola computadora.",
  "5ca5641748": "Ambas partes bloquean sus monedas con el mismo bloqueo de hash y un bloqueo de tiempo. Los GNR del vendedor se bloquean en la cadena antes de que pague el comprador, tomar el bitcoin revela el secreto que libera los GNR y, si alguien se detiene, ambas partes reciben su reembolso tras los bloqueos de tiempo.",
  "8615558686": "¿En qué sistemas funciona la billetera?",
- "09472b23d4": "Windows 10 y 11 (x64), Linux (Ubuntu 24.04, Debian 13 o posteriores) y Android 9+ (64 bits). La cartera Android permite guardar GNR, consultar saldos, enviar, recibir y ver el historial de transacciones. Las carteras para iOS y macOS están en desarrollo. <0>Descargar</0>.",
  "9af094fc2e": "No. La billetera ligera verifica la cadena por sí misma con pruebas de trabajo y pruebas Merkle Mountain Range, y comprueba cada bloque que lee. Un nodo completo es opcional.",
  "f4e4cddbbc": "¿Cómo hago una copia de seguridad de mi billetera?",
  "41ad0a0933": "Anota la frase de recuperación de 24 palabras con sus números al crear la billetera. La frase restaura la billetera en cualquier computadora. Nadie puede recuperar las monedas sin la frase, o sin el archivo de la billetera y su contraseña.",
@@ -92,5 +91,6 @@
  "8338c1ea77": "Respuestas sobre Genoryn Krypton (GNR): qué es, cómo resiste a las computadoras cuánticas, qué es privado, cómo minar y comprar GNR, billeteras, comisiones, auditorías y control.",
  "c668de18eb": "Preguntas frecuentes sobre Genoryn Krypton (GNR): seguridad cuántica, privacidad, minería, intercambios",
  "a6de955eeb": "Respuestas directas sobre Genoryn Krypton: qué es, cómo resiste a las computadoras cuánticas, qué es privado, cómo minar y comprar GNR, billeteras, comisiones, auditorías y quién lo controla.",
- "e22820fcf5": "Temas"
+ "e22820fcf5": "Temas",
+ "b94b398869": "Windows 10 y 11 (x64), Linux (Ubuntu 24.04, Debian 13 o posteriores) y Android 9+ (64 bits). La cartera Android permite guardar GNR, consultar saldos, enviar, recibir y ver el historial de transacciones. macOS 14+ · Cartera, intercambio y nodo completo · Sin minero. iOS está en desarrollo. <0>Descargar</0>."
 }

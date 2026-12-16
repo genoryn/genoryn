@@ -83,7 +83,6 @@
  "8b98b868f2": "Cüzdan olmadan: komut satırı",
  "f53130b195": "Düğüm, cüzdanın kurulduğu klasörde (ve taşınabilir zip dosyasında) bulunan bağımsız bir programdır: <0/>. PowerShell&#x27;de:",
  "3e719b2a25": "Windows ile birlikte başlatmak için <0>Görev Zamanlayıcı</0> içinde <1/> programını \"oturum açıldığında\" çalıştıran bir görev oluşturun. Bu programı ve cüzdanın kendi düğümünü aynı anda çalıştırmayın: aynı klasörü ve aynı portları kullanırlar.",
- "e9227cc4d1": "macOS için henüz paketlenmiş bir derleme yok, bu nedenle düğüm kaynak kodundan derlenir. Projenin testleri her değişiklikte macOS üzerinde çalıştırılır. Xcode komut satırı araçlarına ve Rust&#x27;a ihtiyacınız var:",
  "fa32091b7b": "Zincir <0/> içinde saklanır. İkinci bir Terminal penceresinde <1/>, düğümün ne kadar ilerlediğini gösterir. macOS, <2/> programının gelen bağlantıları kabul edip edemeyeceğini sorar: diğer düğümlerin sizinkine ulaşmasını istiyorsanız izin verin.",
  "7ef84dcd83": "Ne beklemeli",
  "d0d29a3f5a": "Yeni bir düğüm 0. bloktan başlar ve doğrulama yaparak yukarı doğru ilerler. Hızlı bir masaüstü işlemcide (Intel Core Ultra 9 285K) 19 Kasım 2026&#x27;da, 21,800. blokta 32 dakika sürdü; daha yavaş bir bilgisayar daha uzun süreye ihtiyaç duyar ve süre zincirle birlikte artar. Zaman zaman duraklayıp devam edebilir; onu istediğiniz zaman durdurabilirsiniz, kaldığı yerden devam eder.",
@@ -150,5 +149,7 @@
  "da7a51bd52": "Tam düğüm çalıştırmak: Linux, Windows ve macOS üzerinde Genoryn Krypton",
  "cf5b27f261": "Tam düğüm neden önemli, maliyeti ne ve Linux, Windows ve macOS için adım adım talimatlar: kurulum, ilk senkronizasyon, 30333 numaralı portu açma, ince ayar, konsol ve API.",
  "6863067eb0": "Belirti",
- "f5985de1fd": "Neden"
+ "f5985de1fd": "Neden",
+ "54601c7de5": "<0>macOS 14+</0> · Apple silicon ve Intel · Madenci yok",
+ "bf9cf0e220": "Kaynaktan derlemek için Xcode Command Line Tools ve Rust kurun."
 }

@@ -1301,6 +1301,29 @@ pub fn cached_market() -> Value {
     market_cache().lock().1.clone()
 }
 
+#[cfg(target_os = "macos")]
+fn public_display(base: &str, path: &str) -> Result<Value> {
+    if base != PUBLIC_NODE {
+        return get(base, path);
+    }
+    crate::handoff::display(path, || {
+        let v = get(base, path)?;
+        if path == "/v1/btc-price" {
+            let usd = v["USD"]
+                .as_f64()
+                .filter(|p| p.is_finite() && *p > 0.)
+                .context("price unavailable")?;
+            return Ok(json!({"USD":usd}));
+        }
+        ensure!(v.is_object(), "invalid market response");
+        Ok(v)
+    })
+}
+#[cfg(not(target_os = "macos"))]
+fn public_display(base: &str, path: &str) -> Result<Value> {
+    get(base, path)
+}
+
 /// Refreshes the cached market (at most once a minute).
 pub fn refresh_market(a: &App) {
     if market_cache()
@@ -1311,21 +1334,30 @@ pub fn refresh_market(a: &App) {
         return;
     }
     let base = board_url(a);
-    let mut v = get(&base, "/v1/swap/market").unwrap_or(Value::Null);
-    // BTC/USD through genoryn.io (it fetches mempool.space prices, so this wallet's address
-    // is not shown to a third party); mempool.space directly if that fails.
-    let price = |u: &str| {
-        http()
-            .get(u)
-            .send()
-            .and_then(|r| r.json::<Value>())
-            .ok()
-            .filter(|p| p["USD"].is_number())
-    };
-    if let Some(p) = price(&format!("{PUBLIC_NODE}/v1/btc-price"))
-        .or_else(|| price("https://mempool.space/api/v1/prices"))
+    let mut v = public_display(&base, "/v1/swap/market").unwrap_or(Value::Null);
+    #[cfg(target_os = "macos")]
+    if a.network == Network::Mainnet
+        && let Ok(price) = public_display(&base, "/v1/btc-price")
     {
-        v["btc_usd"] = p["USD"].clone();
+        v["btc_usd"] = price["USD"].clone();
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        // BTC/USD through genoryn.io (it fetches mempool.space prices, so this wallet's address
+        // is not shown to a third party); mempool.space directly if that fails.
+        let price = |u: &str| {
+            http()
+                .get(u)
+                .send()
+                .and_then(|r| r.json::<Value>())
+                .ok()
+                .filter(|p| p["USD"].is_number())
+        };
+        if let Some(p) = price(&format!("{PUBLIC_NODE}/v1/btc-price"))
+            .or_else(|| price("https://mempool.space/api/v1/prices"))
+        {
+            v["btc_usd"] = p["USD"].clone();
+        }
     }
     *market_cache().lock() = (Some(Instant::now()), v);
 }
@@ -3631,7 +3663,7 @@ pub async fn list(axum::extract::State(app): S, h: HeaderMap) -> Response {
     let a = app.clone();
     match blocking(move || {
         let base = board_url(&a);
-        let raw = get(&base, "/v1/swap/offers").unwrap_or_default();
+        let raw = public_display(&base, "/v1/swap/offers").unwrap_or_default();
         // What a board lists reaches the page: each offer is read on its own and only one
         // with an id in the form every wallet makes is kept.
         let offers: Vec<Offer> = raw["offers"]
@@ -3734,10 +3766,16 @@ pub async fn list(axum::extract::State(app): S, h: HeaderMap) -> Response {
         };
         // Fresh from the board (an offer just published shows at once), with the cached
         // BTC price.
-        let response = get(&base, "/v1/swap/market");
+        let response = public_display(&base, "/v1/swap/market");
         let market_live = response.is_ok();
         let mut market = response.unwrap_or_else(|_| cached_market());
-        market["btc_usd"] = cached_market()["btc_usd"].clone();
+        #[cfg(target_os="macos")]
+        if a.network==Network::Mainnet && let Ok(price)=public_display(&base,"/v1/btc-price"){
+            market["btc_usd"]=price["USD"].clone();
+            if market_live { *market_cache().lock()=(Some(Instant::now()),market.clone()); }
+        }
+        #[cfg(not(target_os="macos"))]
+        {market["btc_usd"] = cached_market()["btc_usd"].clone();}
         if market["quick"].is_object()
             && let Some(listing) = raw["offers"].as_array()
         {

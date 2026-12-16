@@ -83,7 +83,6 @@
  "8b98b868f2": "Ohne die Wallet: die Kommandozeile",
  "f53130b195": "Der Node ist ein eigenes Programm, <0/>, im Ordner, in den die Wallet installiert wurde (und im portablen Zip). In PowerShell:",
  "3e719b2a25": "Damit er mit Windows startet, lege in der <0>Aufgabenplanung</0> eine Aufgabe an, die <1/> „bei der Anmeldung“ ausführt. Führe ihn nicht gleichzeitig mit dem eigenen Node der Wallet aus: Beide würden denselben Ordner und dieselben Ports verwenden.",
- "e9227cc4d1": "Für macOS gibt es noch keinen fertigen Build, daher wird der Node aus seinem Quellcode gebaut. Die Tests des Projekts laufen bei jeder Änderung auf macOS. Du brauchst die Xcode-Kommandozeilentools und Rust:",
  "fa32091b7b": "Die Chain wird in <0/> gespeichert. In einem zweiten Terminal-Fenster zeigt <1/>, wie weit der Node ist. macOS fragt, ob <2/> eingehende Verbindungen annehmen darf: Erlaube es, wenn andere Nodes deinen erreichen sollen.",
  "7ef84dcd83": "Was dich erwartet",
  "d0d29a3f5a": "Ein neuer Node beginnt bei Block 0 und arbeitet sich nach oben, wobei er laufend prüft. Auf einem schnellen Desktop-Prozessor (Intel Core Ultra 9 285K) dauerte das bei Block 21,800 am 19. November 2026 32 Minuten; ein langsamerer Computer braucht länger, und die Zeit wächst mit der Chain. Er kann pausieren und weitermachen; du kannst ihn jederzeit stoppen, und er macht dort weiter, wo er war.",
@@ -150,5 +149,7 @@
  "da7a51bd52": "Einen Full Node betreiben: Genoryn Krypton unter Linux, Windows und macOS",
  "cf5b27f261": "Warum ein Full Node wichtig ist, was er kostet, und Schritt-für-Schritt-Anleitungen für Linux, Windows und macOS: Installation, erste Synchronisierung, Port 30333 öffnen, Anpassung, die Konsole und die API.",
  "6863067eb0": "Symptom",
- "f5985de1fd": "Ursache"
+ "f5985de1fd": "Ursache",
+ "54601c7de5": "<0>macOS 14+</0> · Apple silicon und Intel · Ohne Miner",
+ "bf9cf0e220": "Installieren Sie für den Build aus dem Quellcode die Xcode Command Line Tools und Rust."
 }

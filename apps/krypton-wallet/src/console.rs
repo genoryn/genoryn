@@ -140,6 +140,7 @@ pub const COMMANDS: &[Cmd] = &[
         "Mining",
         "Unpaid rewards and recent shares of a miner: this wallet when you name none. Mining income is public per miner.",
     ),
+    #[cfg(not(target_os = "macos"))]
     cmd(
         "getmininginfo",
         "",
@@ -849,6 +850,7 @@ fn exec(a: &Arc<App>, line: &str) -> Result<Value> {
             };
             ask(format!("/v1/miner/{who}"))?
         }
+        #[cfg(not(target_os = "macos"))]
         "getmininginfo" => {
             let running = a.miner_running();
             let ms = a.miner_stats.lock().clone();

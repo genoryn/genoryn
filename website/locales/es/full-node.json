@@ -83,7 +83,6 @@
  "8b98b868f2": "Sin la billetera: la línea de comandos",
  "f53130b195": "El nodo es un programa independiente, <0/>, en la carpeta donde se instaló la billetera (y en el zip portátil). En PowerShell:",
  "3e719b2a25": "Para iniciarlo con Windows, crea una tarea en el <0>Programador de tareas</0> que ejecute <1/> \"al iniciar la sesión\". No lo ejecutes al mismo tiempo que el nodo propio de la billetera: usarían la misma carpeta y los mismos puertos.",
- "e9227cc4d1": "Todavía no hay una compilación empaquetada para macOS, así que el nodo se compila a partir de su código fuente. Las pruebas del proyecto se ejecutan en macOS con cada cambio. Necesitas las herramientas de línea de comandos de Xcode y Rust:",
  "fa32091b7b": "La cadena se guarda en <0/>. En una segunda ventana de Terminal, <1/> muestra cuánto ha avanzado el nodo. macOS pregunta si <2/> puede aceptar conexiones entrantes: permítelo si quieres que otros nodos lleguen al tuyo.",
  "7ef84dcd83": "Qué esperar",
  "d0d29a3f5a": "Un nodo nuevo empieza en el bloque 0 y va avanzando, verificando a medida que avanza. En un procesador de escritorio rápido (Intel Core Ultra 9 285K) tardó 32 minutos en el bloque 21,800, el 19 de noviembre de 2026; una computadora más lenta necesita más, y el tiempo crece con la cadena. Puede detenerse un momento y continuar; puedes pararlo en cualquier momento y seguirá donde estaba.",
@@ -150,5 +149,7 @@
  "da7a51bd52": "Ejecutar un nodo completo: Genoryn Krypton en Linux, Windows y macOS",
  "cf5b27f261": "Por qué importa un nodo completo, cuánto cuesta e instrucciones paso a paso para Linux, Windows y macOS: instalación, primera sincronización, apertura del puerto 30333, ajuste, la consola y la API.",
  "6863067eb0": "Síntoma",
- "f5985de1fd": "Causa"
+ "f5985de1fd": "Causa",
+ "54601c7de5": "<0>macOS 14+</0> · Apple silicon e Intel · Sin minero",
+ "bf9cf0e220": "Para compilar desde el código fuente, instala Xcode Command Line Tools y Rust."
 }

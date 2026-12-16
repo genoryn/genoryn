@@ -21,7 +21,6 @@
  "ea3ae996e2": "2 GB frei. Ein ausgelasteter öffentlicher Node mit 40 Peers braucht etwa 0.7 GB; eine erste Synchronisierung erreichte in der Spitze 0.5 GB.",
  "e50b89a5af": "Der Mining-Datensatz: heute 2 GiB, langsam wachsend. Auf einer Grafikkarte liegt er im Speicher der Karte, daher braucht die Karte mehr als das.",
  "54aac653f0": "Prozessor",
- "ed6d9a7701": "Jeder 64-Bit-x86-Prozessor der letzten zehn Jahre.",
  "5cc8e8f736": "Zwei Kerne oder mehr. Die erste Synchronisierung verifiziert jeden Beweis seit dem ersten Block: Auf einem schnellen Desktop-Prozessor (Intel Core Ultra 9 285K) dauerte sie bei Block 21,800 am 19. November 2026 32 Minuten; ein langsamerer Computer braucht länger, und die Zeit wächst mit der Chain.",
  "ee63c287fd": "Eine Grafikkarte ist um ein Vielfaches schneller (eine RTX 5090 schafft etwa 125 MH/s, gemessen mit 1.0.69; ein Desktop-Prozessor mit 24 Threads etwa 1.4 MH/s), aber ein Prozessor funktioniert auch. NVIDIA-Karten minen mit CUDA ab der GTX 10-Serie (Compute Capability 6.0); die Unterstützung für GTX 10 ist neu in 1.0.69 und noch nicht auf einer echten GTX 10-Karte getestet. Ältere NVIDIA-Karten können mit OpenCL minen.",
  "57e8a431de": "Internet",
@@ -44,7 +43,6 @@
  "0f823bbe91": "Die paketierten Programme brauchen glibc 2.39. Die Desktop-Wallet braucht eine grafische Sitzung, der Node und der Miner nicht.",
  "ee84c17449": "<0>Anderes Linux</0> (x86-64, glibc 2.39 oder neuer)",
  "c1aec4be3c": "Entpacken und starten. Auf einem älteren System aus dem Quellcode bauen.",
- "03ce0a6c9e": "Es gibt noch keinen paketierten Build. Die Tests des Projekts laufen bei jeder Änderung unter macOS, und der Node und die Kommandozeilen-Wallet lassen sich mit Rust bauen.",
  "0ad7fe9eea": "Alles andere mit Rust",
  "7e42b55e8c": "Rust 1.89 oder neuer: <0/>. Keine weitere Toolchain nötig.",
  "73b6e48a1b": "Später",
@@ -60,5 +58,9 @@
  "802fad4c42": "<0>Das Gesetz.</0> Die Nutzung, das Mining oder der Betrieb eines Nodes für eine Kryptowährung ist in manchen Ländern eingeschränkt. Prüfe, was dort gilt, wo du lebst.",
  "0d20591717": "Systemanforderungen für Genoryn Krypton: Die Light-Wallet braucht keinen Chain-Download, ein Full Node heute etwa 1 GB Speicherplatz, Mining am besten eine Grafikkarte. Speicherplatz, Arbeitsspeicher, Netzwerk und Betriebssysteme, mit gemessenen Zahlen.",
  "19d7ad1a3c": "Anforderungen für die Wallet, einen Full Node und Mining mit Genoryn Krypton",
- "a4459b551a": "Die Light-Wallet braucht keinen Chain-Download, ein Full Node heute etwa 0.5 GB Speicherplatz, Mining am besten eine Grafikkarte. Gemessene Zahlen für Speicherplatz, Arbeitsspeicher und Netzwerk."
+ "a4459b551a": "Die Light-Wallet braucht keinen Chain-Download, ein Full Node heute etwa 0.5 GB Speicherplatz, Mining am besten eine Grafikkarte. Gemessene Zahlen für Speicherplatz, Arbeitsspeicher und Netzwerk.",
+ "d3027796be": "x86-64 oder Apple silicon",
+ "aed6b7aa2a": "macOS",
+ "dc2337aaf8": "DMG / ZIP",
+ "26f22c3502": "macOS 14+ · Apple silicon und Intel · Ohne Miner"
 }

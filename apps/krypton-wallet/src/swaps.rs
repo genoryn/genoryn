@@ -157,6 +157,18 @@ pub async fn list(axum::extract::State(app): S, h: HeaderMap) -> Response {
     if let Err(x) = check_open(&app, &h) {
         return x;
     }
+    // This is a periodic WebView poll. Never block an async runtime worker
+    // behind a long initial scan: the lock request must be able to interrupt
+    // that scan. The UI preserves its last result and retries on the next poll.
+    #[cfg(target_os = "macos")]
+    let Some(g) = app.wallet.try_lock() else {
+        return (
+            axum::http::StatusCode::SERVICE_UNAVAILABLE,
+            "wallet is syncing",
+        )
+            .into_response();
+    };
+    #[cfg(not(target_os = "macos"))]
     let g = app.wallet.lock();
     let swaps = g.as_ref().map(engine::load).unwrap_or_default();
     let linked = g.as_ref().map(crate::board::linked_ids).unwrap_or_default();

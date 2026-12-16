@@ -83,7 +83,6 @@
  "8b98b868f2": "Sans le portefeuille : la ligne de commande",
  "f53130b195": "Le nœud est un programme à part entière, <0/>, situé dans le dossier où le portefeuille a été installé (et dans le zip portable). Dans PowerShell :",
  "3e719b2a25": "Pour le démarrer avec Windows, créez dans le <0>Planificateur de tâches</0> une tâche qui exécute <1/> « à l'ouverture de session ». Ne l'exécutez pas en même temps que le nœud intégré au portefeuille : ils utiliseraient le même dossier et les mêmes ports.",
- "e9227cc4d1": "Il n'existe pas encore de version empaquetée pour macOS : le nœud est donc compilé à partir de son code source. Les tests du projet s'exécutent sur macOS à chaque modification. Il vous faut les outils en ligne de commande Xcode et Rust :",
  "fa32091b7b": "La chaîne est stockée dans <0/>. Dans une seconde fenêtre du Terminal, <1/> indique où en est le nœud. macOS demande si <2/> peut accepter les connexions entrantes : autorisez-le si vous voulez que d'autres nœuds puissent joindre le vôtre.",
  "7ef84dcd83": "À quoi s'attendre",
  "d0d29a3f5a": "Un nouveau nœud part du bloc 0 et progresse en vérifiant au fur et à mesure. Sur un processeur de bureau rapide (Intel Core Ultra 9 285K), cela a pris 32 minutes au bloc 21,800, le 19 novembre 2026 ; un ordinateur plus lent met plus longtemps, et la durée augmente avec la chaîne. Il peut marquer des pauses puis reprendre ; vous pouvez l'arrêter à tout moment, il reprendra là où il en était.",
@@ -150,5 +149,7 @@
  "da7a51bd52": "Faire tourner un nœud complet : Genoryn Krypton sous Linux, Windows et macOS",
  "cf5b27f261": "Pourquoi un nœud complet est important, ce qu'il coûte, et des instructions pas à pas pour Linux, Windows et macOS : installation, première synchronisation, ouverture du port 30333, réglage, la console et l'API.",
  "6863067eb0": "Constat",
- "f5985de1fd": "Cause"
+ "f5985de1fd": "Cause",
+ "54601c7de5": "<0>macOS 14+</0> · Apple silicon et Intel · Sans mineur",
+ "bf9cf0e220": "Pour compiler les sources, installez Xcode Command Line Tools et Rust."
 }

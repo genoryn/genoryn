@@ -2750,6 +2750,7 @@ version = "1.0.79"
 dependencies = [
  "anyhow",
  "axum",
+ "cc",
  "clap",
  "fs4",
  "hex",

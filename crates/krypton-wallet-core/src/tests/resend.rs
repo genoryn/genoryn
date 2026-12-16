@@ -651,3 +651,62 @@ fn a_send_no_node_got_is_released_after_its_expiry() {
     assert_eq!(b.balance().total, 5_000);
     assert_eq!(a.balance().total, before.total - 5_000 - DEFAULT_FEE);
 }
+
+#[test]
+fn devnet_light_local_disconnect_same_wallet_and_one_payment() {
+    let dir = tempfile::tempdir().unwrap();
+    let chain = Chain::open(&dir.path().join("remote"), Network::Devnet).unwrap();
+    let other = Chain::open(&dir.path().join("local"), Network::Devnet).unwrap();
+    let remote = Local {
+        chain: &chain,
+        pool: RefCell::new(vec![]),
+    };
+    let local = Local {
+        chain: &other,
+        pool: RefCell::new(vec![]),
+    };
+    let mut alice = new_wallet(dir.path(), "a.wallet", &keys::new_mnemonic());
+    let mut bob = new_wallet(dir.path(), "b.wallet", &keys::new_mnemonic());
+    let initial = alice.address().encode();
+    mine_until(&remote, &alice.address(), 12);
+    alice.sync(&remote, |_, _| {}).unwrap();
+    let (height, hash) = alice.verified_anchor().unwrap();
+    assert!(other.tip().height() < height);
+    for h in 1..=height {
+        let block = chain.block_at(h).unwrap().unwrap();
+        other.process_block(&block, u64::MAX / 4).unwrap();
+    }
+    assert_eq!(other.tip().hash, hash);
+    alice.sync(&local, |_, _| {}).unwrap();
+    let disconnect = Node {
+        lost: Some(Lost::AfterRelay),
+        ..Node::new(&local)
+    };
+    let id = alice
+        .send(&disconnect, &bob.address(), 10_000, DEFAULT_FEE, "handoff")
+        .unwrap();
+    assert!(alice.unacknowledged(&id).is_some());
+    // The reply was lost. Light mode only rebroadcasts the same signed bytes.
+    alice.sync(&remote, |_, _| {}).unwrap();
+    assert_eq!(local.pool.borrow().len(), 1);
+    assert_eq!(remote.pool.borrow().len(), 1);
+    assert!(in_pool(&remote, &id) && in_pool(&local, &id));
+    mine(&remote, &alice.address());
+    alice.sync(&remote, |_, _| {}).unwrap();
+    bob.sync(&remote, |_, _| {}).unwrap();
+    assert_eq!(bob.balance().total, 10_000);
+    let block = chain.block_at(height + 1).unwrap().unwrap();
+    other.process_block(&block, u64::MAX / 4).unwrap();
+    local.pool.borrow_mut().clear();
+    alice.sync(&local, |_, _| {}).unwrap();
+    assert_eq!(alice.address().encode(), initial);
+    assert_eq!(alice.verified_anchor().unwrap().1, other.tip().hash);
+    assert_eq!(
+        alice
+            .history()
+            .iter()
+            .filter(|h| h.txid == hex::encode(id))
+            .count(),
+        1
+    );
+}

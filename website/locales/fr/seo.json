@@ -7,7 +7,6 @@
  "2af74173bb": "Portefeuille et mineur de cryptomonnaie",
  "e48eefd9b2": "Transferts protégés zk-STARK résistants aux ordinateurs quantiques",
  "44fb4692ce": "Chiffrement hybride X25519 + ML-KEM-1024",
- "f332ae089c": "Minage sur GPU et CPU",
  "6d3590279e": "Synchronisation légère vérifiée sans nœud complet",
  "14634e475c": "Nœud complet facultatif",
  "78c1cac589": "Nœud complet, mineur, portefeuilles et moteur d'échange de Genoryn Krypton : transferts protégés zk-STARK, chiffrement ML-KEM, preuve de travail KryptoHash, clients légers et échanges atomiques avec bitcoin.",
@@ -53,5 +52,6 @@
  "6362acb5d4": "Genoryn Krypton 1.0.59 : Le portefeuille sur plusieurs écrans, et un mineur qui s'arrête sans figer l'affichage",
  "6d3134bd7c": "Cryptographie post-quantique et cryptographie actuelle",
  "93e3dc4fac": "Acheter des GNR sans plateforme d'échange",
- "d5dd2700bc": "Genoryn Krypton 1.0.79: Cours du marché et mises à jour du portefeuille"
+ "d5dd2700bc": "Genoryn Krypton 1.0.79: Cours du marché et mises à jour du portefeuille",
+ "b181eb073b": "Minage par GPU et CPU sous Windows et Linux"
 }

@@ -7,7 +7,6 @@
  "2af74173bb": "Billetera y minero de criptomonedas",
  "e48eefd9b2": "Transferencias protegidas zk-STARK resistentes a la computación cuántica",
  "44fb4692ce": "Cifrado híbrido X25519 + ML-KEM-1024",
- "f332ae089c": "Minería con GPU y CPU",
  "6d3590279e": "Sincronización ligera verificada sin nodo completo",
  "14634e475c": "Nodo completo opcional",
  "78c1cac589": "Nodo completo, minero, billeteras y motor de intercambios de Genoryn Krypton: transferencias protegidas zk-STARK, cifrado ML-KEM, prueba de trabajo KryptoHash, clientes ligeros e intercambios atómicos con bitcoin.",
@@ -53,5 +52,6 @@
  "6362acb5d4": "Genoryn Krypton 1.0.59: La billetera en varias pantallas, y un minero que se detiene sin congelar la imagen",
  "6d3134bd7c": "Criptografía poscuántica frente a la criptografía actual",
  "93e3dc4fac": "Cómo comprar GNR sin un exchange",
- "d5dd2700bc": "Genoryn Krypton 1.0.79: Precios del mercado y actualizaciones de la cartera"
+ "d5dd2700bc": "Genoryn Krypton 1.0.79: Precios del mercado y actualizaciones de la cartera",
+ "b181eb073b": "Minería con GPU y CPU en Windows y Linux"
 }

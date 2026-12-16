@@ -765,6 +765,13 @@ impl Wallet {
         self.verifier.as_ref().map(|v| v.last.height)
     }
 
+    /// The last block this wallet actually verified, never an advertised height.
+    pub fn verified_anchor(&self) -> Option<(u64, Hash32)> {
+        self.verifier
+            .as_ref()
+            .map(|v| (v.last.height, v.last.hash()))
+    }
+
     fn restore_verifier(&self) -> Result<Option<CompactVerifier>> {
         let Some(c) = self.state.checkpoints.last() else {
             return Ok(None);
@@ -2356,6 +2363,21 @@ impl Wallet {
         amount: u64,
         fee: u64,
         memo: &str,
+        status: impl FnMut(&SendProgress),
+    ) -> Result<Hash32> {
+        self.send_auto_limited(src, to, amount, (fee, usize::MAX), memo, status)
+    }
+
+    /// A confirmed per-transaction fee and an upper bound on paid merges.
+    /// A changed source or a different set of spendable notes must never
+    /// silently increase the cost the user reviewed.
+    pub fn send_auto_limited(
+        &mut self,
+        src: &impl ChainSource,
+        to: &Address,
+        amount: u64,
+        (fee, max_merges): (u64, usize),
+        memo: &str,
         mut status: impl FnMut(&SendProgress),
     ) -> Result<Hash32> {
         // Merge transactions of earlier rounds, all in blocks by now.
@@ -2387,7 +2409,12 @@ impl Wallet {
                 round_txs: plan.first().copied().unwrap_or(0),
                 ..Default::default()
             };
-            let ids = self.consolidate_each(src, fee, MERGE_TXS, |sent, of| {
+            let remaining = max_merges.saturating_sub(done);
+            ensure!(
+                remaining > 0 && ahead <= remaining,
+                "fee plan changed, review the payment again"
+            );
+            let ids = self.consolidate_each(src, fee, MERGE_TXS.min(remaining), |sent, of| {
                 p.round_txs = of;
                 p.total = p.total.max(done + of);
                 p.round_sent = sent;

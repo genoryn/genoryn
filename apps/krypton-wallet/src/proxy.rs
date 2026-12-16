@@ -303,6 +303,8 @@ fn round() -> &'static watch::Sender<u64> {
 
 /// The way out changed: connections open now are closed, the next ones take the new way.
 pub fn reroute() {
+    #[cfg(target_os = "macos")]
+    crate::handoff::clear();
     round().send_modify(|g| *g = g.wrapping_add(1));
 }
 

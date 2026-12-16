@@ -7,7 +7,6 @@
  "2af74173bb": "加密货币钱包和挖矿程序",
  "e48eefd9b2": "抗量子的 zk-STARK 屏蔽转账",
  "44fb4692ce": "X25519 + ML-KEM-1024 混合加密",
- "f332ae089c": "GPU 和 CPU 挖矿",
  "6d3590279e": "无需全节点的已验证轻同步",
  "14634e475c": "可选全节点",
  "78c1cac589": "Genoryn Krypton 的全节点、挖矿程序、钱包和兑换引擎：zk-STARK 屏蔽转账、ML-KEM 加密、KryptoHash 工作量证明、轻客户端以及与比特币的原子交换。",
@@ -53,5 +52,6 @@
  "6362acb5d4": "Genoryn Krypton 1.0.59：多块屏幕上的钱包，以及停止时不会让画面卡住的挖矿程序",
  "6d3134bd7c": "后量子密码学与当今密码学",
  "93e3dc4fac": "如何不通过交易所买入 GNR",
- "d5dd2700bc": "Genoryn Krypton 1.0.79: 市场价格与钱包更新"
+ "d5dd2700bc": "Genoryn Krypton 1.0.79: 市场价格与钱包更新",
+ "b181eb073b": "Windows 和 Linux 上的 GPU 和 CPU 挖矿"
 }

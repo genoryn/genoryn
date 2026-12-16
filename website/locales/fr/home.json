@@ -84,11 +84,9 @@
  "47b64e4635": "Chiffrement ML-KEM<0>NIST FIPS 203</0>",
  "114d5e567c": "Aucune courbe elliptique ne protège les pièces GNR ni la confidentialité.",
  "12cef29dfa": "Deux façons d'en obtenir",
- "10b80ef907": "<0>Minez-le</0> depuis le portefeuille",
  "73ba510b77": "<0>Échangez des bitcoins</0> contre du GNR, de portefeuille à portefeuille",
  "71c01d6c34": "Ni prévente ni cotation sur une plateforme d'échange.",
  "18dbc7a2c7": "Comment obtenir des GNR",
- "d9fe8a3995": "Une seule application : portefeuille, mineur et nœud complet en option.",
  "dfce10680c": "Windows 10 et 11",
  "4828e60247": "Linux",
  "8e0084b055": "Synchronisation légère vérifiée",
@@ -256,5 +254,8 @@
  "c531fc475a": "L'onglet Change du portefeuille : le prix du GNR, les totaux du tableau et le carnet d'ordres",
  "743bd41c43": "Une illustration de Zarazi Sokani : une silhouette sous une capuche noire, le visage perdu dans l’ombre, seule une barbe visible",
  "fad845ed9f": "Dernière mise à jour · 16 décembre 2026",
- "cd852fddfc": "Cours du marché et mises à jour du portefeuille"
+ "cd852fddfc": "Cours du marché et mises à jour du portefeuille",
+ "49260c0581": "<0>Miner</0> sous Windows ou Linux",
+ "d80ff331bb": "Portefeuille, échange et nœud complet",
+ "31b36e7423": "macOS · Sans mineur"
 }

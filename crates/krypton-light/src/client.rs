@@ -1,6 +1,7 @@
 //! HTTP client for the public node API (`/v1/...`), usable by wallets, explorers,
 //! exchanges and the light client. Every response that matters is verified locally.
 
+pub use crate::public_reads::PublicReads;
 use crate::{CompactBlock, FlyProof, decode_compact_list};
 use anyhow::{Context, Result, bail};
 use krypton_core::tree::Frontier;
@@ -13,6 +14,8 @@ use std::time::Duration;
 #[derive(Clone)]
 pub struct NodeClient {
     pub base: String,
+    public: Option<std::sync::Arc<PublicReads>>,
+    route: Option<std::sync::Arc<dyn Fn() -> bool + Send + Sync>>,
     http: reqwest::blocking::Client,
     /// How often a GET is tried again after the connection failed or timed out.
     retries: u32,
@@ -168,6 +171,8 @@ impl NodeClient {
         Ok(Self {
             base: base.trim_end_matches('/').to_string(),
             http,
+            public: None,
+            route: None,
             retries: 0,
             deadline: None,
         })
@@ -179,16 +184,33 @@ impl NodeClient {
             .map(|d| d.saturating_duration_since(std::time::Instant::now()))
     }
 
+    /// Invalidate an already selected route when the desktop privacy mode changes.
+    pub fn guard_route(mut self, valid: impl Fn() -> bool + Send + Sync + 'static) -> Self {
+        self.route = Some(std::sync::Arc::new(valid));
+        self
+    }
+    fn check_route(&self) -> Result<()> {
+        anyhow::ensure!(
+            self.route.as_ref().is_none_or(|valid| valid()),
+            "node route changed"
+        );
+        Ok(())
+    }
     fn get(&self, path: &str) -> Result<Body> {
         let url = format!("{}{}", self.base, path);
         let mut tried = 0;
         let r = loop {
+            self.check_route()?;
             let mut req = self.http.get(&url);
             if let Some(left) = self.left() {
                 if left.is_zero() {
                     return Err(anyhow::Error::new(Deadline).context(format!("GET {path}")));
                 }
                 req = req.timeout(left.min(SLOW_REQUEST));
+            } else if self.public.is_some() && self.retries == 0 {
+                // Bound direct reads while the desktop scanner holds the wallet.
+                // Tor keeps its independent circuit and overall deadlines.
+                req = req.timeout(Duration::from_secs(12));
             }
             match req.send() {
                 Err(e) if transient(&e) && tried < self.retries => {
@@ -212,8 +234,20 @@ impl NodeClient {
         Ok(Body(read_limited(r, MAX_RESPONSE)?))
     }
 
+    /// Share only public chain reads within a single network and privacy route.
+    pub fn share_public(mut self, pool: std::sync::Arc<PublicReads>) -> Self {
+        self.public = Some(pool);
+        self
+    }
+
     pub fn info(&self) -> Result<NodeInfo> {
-        self.get("/v1/info")?.json()
+        let get = || self.get("/v1/info")?.json();
+        if let Some(pool) = &self.public {
+            return pool
+                .tips
+                .read(self.base.clone(), Duration::from_secs(3), get);
+        }
+        get()
     }
 
     /// Chart series for `range` (1h, 6h, 24h, 7d, 30d, all); informational.
@@ -249,14 +283,33 @@ impl NodeClient {
     }
 
     pub fn header(&self, height: u64) -> Result<BlockHeader> {
-        self.get(&format!("/v1/header/{height}"))?.json()
+        let get = || self.get(&format!("/v1/header/{height}"))?.json();
+        if let Some(pool) = &self.public {
+            return pool.headers.read(
+                format!("{}/{height}", self.base),
+                Duration::from_secs(2),
+                get,
+            );
+        }
+        get()
     }
 
     pub fn compact_blocks(&self, from: u64, count: u32) -> Result<Vec<CompactBlock>> {
-        let b = self
-            .get(&format!("/v1/compact?from={from}&count={count}"))?
-            .bytes()?;
-        decode_compact_list(&b)
+        let path = format!("/v1/compact?from={from}&count={count}");
+        let get = || self.get(&path)?.bytes();
+        if let Some(pool) = &self.public {
+            let b = pool.batches.read(
+                format!("{}{path}", self.base),
+                Duration::from_secs(2),
+                || {
+                    let data = get()?;
+                    decode_compact_list(&data)?;
+                    Ok(data)
+                },
+            )?;
+            return decode_compact_list(&b);
+        }
+        decode_compact_list(&get()?)
     }
 
     pub fn frontier(&self, height: u64) -> Result<Frontier> {
@@ -338,6 +391,7 @@ impl NodeClient {
     /// that it refuses the transaction (HTTP 4xx with its reason); after any other error the
     /// node may have taken and relayed it.
     pub fn submit(&self, tx: &Transaction) -> Result<Hash32> {
+        self.check_route()?;
         let r = self
             .http
             .post(format!("{}/v1/tx", self.base))
@@ -571,6 +625,17 @@ impl NodeClient {
 
     /// Fee suggestions per KB from the node's mempool (None for nodes before 1.0.7).
     pub fn fee_rates(&self) -> Result<Option<FeeRates>> {
+        if let Some(pool) = &self.public {
+            return pool
+                .fees
+                .read(self.base.clone(), Duration::from_secs(10), || {
+                    self.read_fees()
+                });
+        }
+        self.read_fees()
+    }
+    fn read_fees(&self) -> Result<Option<FeeRates>> {
+        self.check_route()?;
         let r = self
             .http
             .get(format!("{}/v1/fee", self.base))

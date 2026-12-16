@@ -15,6 +15,9 @@ use std::time::Duration;
 
 const LATEST: &str = "https://api.github.com/repos/genoryn/genoryn/releases/latest";
 const LATEST_PAGE: &str = "https://github.com/genoryn/genoryn/releases/latest";
+#[cfg(target_os = "macos")]
+const RELEASE_KEY_HEX: &str = include_str!("../../../docs/macos-release-key.pub");
+#[cfg(not(target_os = "macos"))]
 const RELEASE_KEY_HEX: &str = include_str!("../../../docs/release-key.pub");
 const CTX: &[u8] = b"genoryn-krypton/release/v1";
 /// The installer of 1.0.66 is 25.7 MB (1.0.0: 14.6 MB). A release whose installer outgrows
@@ -147,8 +150,13 @@ pub fn check() -> Result<Option<Available>> {
     } else {
         None
     };
-    let sums = find(&|n: &str| n == "SHA256SUMS").map(|x| x.1);
-    let sig = find(&|n: &str| n == "SHA256SUMS.sig").map(|x| x.1);
+    let manifest = if cfg!(target_os = "macos") {
+        "SHA256SUMS-macOS"
+    } else {
+        "SHA256SUMS"
+    };
+    let sums = find(&|n: &str| n == manifest).map(|x| x.1);
+    let sig = find(&|n: &str| n == format!("{manifest}.sig")).map(|x| x.1);
     // Announce nothing that the release key has not signed: someone holding only the
     // GitHub account could otherwise steer users to an unsigned download page.
     let (Some(sums_url), Some(sig_url)) = (sums.clone(), sig.clone()) else {
@@ -156,6 +164,18 @@ pub fn check() -> Result<Option<Available>> {
     };
     let c = http()?;
     let signed = signed_sums(&c, &sums_url, &sig_url)?;
+    #[cfg(target_os = "macos")]
+    {
+        let file = format!("GenorynKrypton-{version}-macOS-Universal.dmg");
+        if !signed.lines().any(|line| {
+            line.split_once("  ").is_some_and(|(hash, name)| {
+                hash.len() == 64 && hash.bytes().all(|b| b.is_ascii_hexdigit()) && name == file
+            })
+        }) || find(&|n| n == file).is_none()
+        {
+            return Ok(None);
+        }
+    }
     if !signed
         .lines()
         .any(|l| l.contains(&format!("-{version}-")) || l.contains(&format!("_{version}_")))

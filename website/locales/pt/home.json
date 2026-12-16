@@ -84,11 +84,9 @@
  "47b64e4635": "Criptografia ML-KEM<0>NIST FIPS 203</0>",
  "114d5e567c": "Nenhuma curva elíptica protege as moedas ou a privacidade do GNR.",
  "12cef29dfa": "Duas formas de entrar",
- "10b80ef907": "<0>Minere</0> pela carteira",
  "73ba510b77": "<0>Troque bitcoin</0> por ele, de carteira para carteira",
  "71c01d6c34": "Sem pré-venda e sem listagem em corretoras.",
  "18dbc7a2c7": "Como obter GNR",
- "d9fe8a3995": "Um só app: carteira, minerador e nó completo opcional.",
  "dfce10680c": "Windows 10 e 11",
  "4828e60247": "Linux",
  "8e0084b055": "Sincronização leve verificada",
@@ -256,5 +254,8 @@
  "c531fc475a": "A aba Câmbio da carteira: o preço do GNR, os totais do quadro e o livro de ofertas",
  "743bd41c43": "Uma ilustração de Zarazi Sokani: uma figura de capuz preto, o rosto perdido na sombra, só a barba à mostra",
  "fad845ed9f": "Última atualização · 16 de dezembro de 2026",
- "cd852fddfc": "Preços de mercado e atualizações da carteira"
+ "cd852fddfc": "Preços de mercado e atualizações da carteira",
+ "49260c0581": "<0>Minerar</0> no Windows ou Linux",
+ "d80ff331bb": "Carteira, câmbio e nó completo",
+ "31b36e7423": "macOS · Sem minerador"
 }

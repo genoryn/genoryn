@@ -7,7 +7,6 @@
  "2af74173bb": "Kripto para cüzdanı ve madenci",
  "e48eefd9b2": "Kuantuma dayanıklı zk-STARK korumalı transferler",
  "44fb4692ce": "Hibrit X25519 + ML-KEM-1024 şifreleme",
- "f332ae089c": "GPU ve CPU madenciliği",
  "6d3590279e": "Tam düğüm olmadan doğrulanmış hafif senkronizasyon",
  "14634e475c": "İsteğe bağlı tam düğüm",
  "78c1cac589": "Genoryn Krypton'un tam düğümü, madencisi, cüzdanları ve takas motoru: zk-STARK korumalı transferler, ML-KEM şifreleme, KryptoHash iş kanıtı, hafif istemciler ve bitcoin ile atomik takaslar.",
@@ -53,5 +52,6 @@
  "6362acb5d4": "Genoryn Krypton 1.0.59: Birden fazla ekranda cüzdan ve görüntüyü dondurmadan duran bir madenci",
  "6d3134bd7c": "Post-kuantum kriptografi ve bugünün kriptografisi",
  "93e3dc4fac": "Borsa olmadan GNR nasıl alınır",
- "d5dd2700bc": "Genoryn Krypton 1.0.79: Piyasa fiyatları ve cüzdan güncellemeleri"
+ "d5dd2700bc": "Genoryn Krypton 1.0.79: Piyasa fiyatları ve cüzdan güncellemeleri",
+ "b181eb073b": "Windows ve Linux üzerinde GPU ve CPU madenciliği"
 }

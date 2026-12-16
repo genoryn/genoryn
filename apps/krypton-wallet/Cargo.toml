@@ -33,13 +33,15 @@ unicode-normalization = "0.1"
 fs4 = { version = "1.1", default-features = false }
 qrcode = { version = "0.14", default-features = false, features = ["svg"] }
 
-[target.'cfg(windows)'.dependencies]
+[target.'cfg(any(windows, target_os = "macos"))'.dependencies]
 wry = "0.57"
 tao = "0.37"
 png = "0.17"
+[target.'cfg(windows)'.dependencies]
 # Already in the build: who listens on a local port (a Tor on 9050/9150 must be this user's tor.exe).
 windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_NetworkManagement_IpHelper", "Win32_Security", "Win32_System_Threading"] }
 
 [build-dependencies]
+cc = "1"
 winresource = "0.1"
 

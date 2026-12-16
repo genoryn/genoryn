@@ -27,6 +27,10 @@ JS_FILES = [ROOT / "site.js", ROOT / "explorer.js", ROOT / "market.js", ROOT / "
 _TR = {}
 RELEASE = "https://github.com/genoryn/genoryn/releases/download/v{v}/{f}"
 # Hive OS ships independently. Only advance this pin when that signed release contains the package.
+MAC_VERSION = "1.0.79"
+MAC_RELEASE = RELEASE.format(v=MAC_VERSION, f="")
+MAC_KEY = ROOT.parent / "docs" / "macos-release-key.pub"
+MAC_DOWNLOADS = {f"mac-{ext}": f"GenorynKrypton-{MAC_VERSION}-macOS-Universal.{ext}" for ext in ("dmg", "zip")}
 HIVEOS_VERSION = "1.0.71"
 HIVEOS_PACKAGE = RELEASE.format(v=HIVEOS_VERSION, f=f"genoryn-{HIVEOS_VERSION}.tar.gz")
 # The files the download page offers, by placeholder (<!--SUM:win-setup--> and so on).
@@ -113,9 +117,28 @@ def release_sums():
     return out
 
 
+def mac_sums():
+    """Check the Mac manifest separately. Platform signing keys are not interchangeable."""
+    tool = ROOT.parent / "target" / "release" / ("krypton-release.exe" if os.name == "nt" else "krypton-release")
+    if not tool.is_file():
+        return {}
+    manifest = ROOT.parent / "release" / "macos" / MAC_VERSION / "SHA256SUMS-macOS"
+    subprocess.run([str(tool), "verify", str(MAC_KEY), str(manifest), str(manifest) + ".sig"], check=True)
+    rows = manifest.read_text(encoding="ascii").splitlines()
+    out = {}
+    for row in rows:
+        pair = re.fullmatch(r"([0-9a-f]{64})  (\S+)", row)
+        if not pair or pair[2] in out:
+            raise SystemExit("Unexpected macOS checksum line")
+        out[pair[2]] = pair[1]
+    if set(out) != set(MAC_DOWNLOADS.values()):
+        raise SystemExit("Unexpected files in macOS manifest")
+    return out
+
+
 def sums_html(html):
     """The verified SHA-256 under each download button (code, never translated)."""
-    for k, f in DOWNLOADS.items():
+    for k, f in {**DOWNLOADS, **MAC_DOWNLOADS}.items():
         name = f.format(v=seo.VERSION)
         h = _SUMS.get(name)
         html = html.replace(f"<!--SUM:{k}-->", f'<p class="dl-sum"><code>{name}</code><code>SHA-256 {h}</code></p>' if h else "")
@@ -179,6 +202,7 @@ def assemble(page, key, lang, langs, head, nav, foot):
         html = re.sub(r"<!--EXT-->.*?<!--/EXT-->", "", html, flags=re.S)
     if not seo.released(seo.ANDROID_SINCE):
         html = re.sub(r"<!--ANDROID-->.*?<!--/ANDROID-->", "", html, flags=re.S)
+    html = html.replace("<!--MAC_VERSION-->", MAC_VERSION).replace("<!--MAC_RELEASE-->", MAC_RELEASE)
     html = sums_html(html).replace("<!--KEYFP-->", key_fingerprint())
     # Resolve the pinned miner links independently of the current wallet release.
     html = html.replace("<!--HIVEOS_VERSION-->", HIVEOS_VERSION).replace("<!--HIVEOS_PACKAGE-->", HIVEOS_PACKAGE)
@@ -230,6 +254,7 @@ def logos_zip():
 
 def main():
     _SUMS.update(release_sums())
+    _SUMS.update(mac_sums())
     if DIST.exists():
         shutil.rmtree(DIST)
     DIST.mkdir()
@@ -284,6 +309,7 @@ def main():
         shutil.copy(ROOT.parent / "docs" / f, DIST / f)
     # The release key, so the download page can be checked without GitHub.
     shutil.copy(KEY, DIST / "release-key.pub")
+    shutil.copy(MAC_KEY, DIST / "macos-release-key.pub")
     (DIST / "sitemap.xml").write_text(seo.sitemap(langs), encoding="utf-8")
     (DIST / "robots.txt").write_text(seo.ROBOTS, encoding="utf-8")
     (DIST / "site.webmanifest").write_text(seo.MANIFEST, encoding="utf-8")

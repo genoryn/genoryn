@@ -16,6 +16,8 @@
 
 #[cfg(feature = "client")]
 pub mod client;
+#[cfg(feature = "client")]
+mod public_reads;
 
 /// A node's explicit refusal of a submitted transaction: it answered that it will not take
 /// it. Any other failure of a submission (a timeout, a dropped connection, an answer that

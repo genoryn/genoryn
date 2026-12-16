@@ -24,6 +24,9 @@ const NEAR_TIP: u64 = 3;
 const EVERY: Duration = Duration::from_secs(10);
 /// The first line identifies the node in the signed desktop packages. The
 /// packager verifies the remaining lines against the actual node binaries.
+#[cfg(target_os = "macos")]
+const BUNDLED_NODE: &str = env!("CARGO_PKG_VERSION");
+#[cfg(not(target_os = "macos"))]
 const BUNDLED_NODE: &str = include_str!("../bundled-node.txt");
 
 /// The owner wants the node to run (full-node mode, or started by hand): it is started again
@@ -63,6 +66,10 @@ pub struct Own {
     pub network: Option<u64>,
     /// Caught up: the wallet reads from it.
     pub synced: bool,
+    #[cfg(target_os = "macos")]
+    pub anchor: Option<crate::handoff::Anchor>,
+    #[cfg(target_os = "macos")]
+    pub reference: Option<crate::handoff::Anchor>,
     pub since: Option<Instant>,
     pub checked: Option<Instant>,
     /// What a public node found when it tried to connect back: reachable, and when.
@@ -110,7 +117,7 @@ pub fn is_local(url: &str, rpc_port: u16) -> bool {
     ) && port.parse::<u16>() == Ok(rpc_port)
 }
 
-fn running(app: &App) -> bool {
+pub(crate) fn running(app: &App) -> bool {
     app.node
         .lock()
         .as_mut()
@@ -138,11 +145,12 @@ fn look(app: &App) -> Own {
     o.checked = Some(Instant::now());
     let rpc_port = app.network.params().rpc_port;
     let local = NodeClient::quick(&app.local_node()).ok();
-    match local.as_ref().map(|c| c.info()) {
-        Some(Ok(i)) => {
+    let local_info = local.as_ref().and_then(|c| c.info().ok());
+    match local_info.as_ref() {
+        Some(i) => {
             o.answers = true;
             o.height = i.height;
-            o.agent = i.version;
+            o.agent.clone_from(&i.version);
         }
         _ => {
             o.answers = false;
@@ -185,9 +193,23 @@ fn look(app: &App) -> Own {
         .iter()
         .filter(|u| !is_local(u, rpc_port))
         .find_map(|u| {
-            let i = NodeClient::quick(u).ok()?.info().ok()?;
+            let c = NodeClient::quick(u).ok()?;
+            #[cfg(target_os = "macos")]
+            let c = crate::handoff::public(c);
+            let i = c.info().ok()?;
+            #[cfg(target_os = "macos")]
+            if !crate::handoff::valid_network(app.network, &i) {
+                return None;
+            }
             (i.network == app.network.as_str()).then(|| {
                 asked.get_or_insert(u.clone());
+                #[cfg(target_os = "macos")]
+                {
+                    o.reference = hex::decode(i.tip)
+                        .ok()
+                        .and_then(|b| b.try_into().ok())
+                        .map(|hash| (i.height, hash));
+                }
                 i.height
             })
         });
@@ -199,6 +221,21 @@ fn look(app: &App) -> Own {
         .as_ref()
         .map_or(0, |c| c.height);
     o.synced = caught_up(o.answers, o.height, checkpoint, o.network);
+    #[cfg(target_os = "macos")]
+    {
+        let a = crate::handoff::anchor(app);
+        let s = app.settings.lock().clone();
+        o.anchor = a;
+        o.synced =
+            o.synced
+                && o.running
+                && !crate::proxied(&s)
+                && s.mode == "full"
+                && (app.network == krypton_core::Network::Devnet || o.inbound + o.outbound > 0)
+                && local.as_ref().zip(local_info.as_ref()).zip(a).is_some_and(
+                    |((c, i), anchor)| crate::handoff::agrees(app.network, c, i, anchor, &o),
+                );
+    }
     // Whether the internet can reach the node: asked of a public light-mode node of this
     // network now and then, once the node listens (never behind a proxy: the answer would be
     // the proxy's). Every answer, or none, waits its time before the next question.
@@ -290,6 +327,11 @@ pub async fn status(axum::extract::State(app): S, h: HeaderMap) -> Response {
     }
     let s = app.settings.lock().clone();
     let o = own();
+    #[cfg(target_os = "macos")]
+    let o = Own {
+        synced: crate::handoff::eligible(&app, &o),
+        ..o
+    };
     let checkpoint = app
         .network
         .params()

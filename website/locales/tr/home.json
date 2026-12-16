@@ -84,11 +84,9 @@
  "47b64e4635": "ML-KEM şifreleme<0>NIST FIPS 203</0>",
  "114d5e567c": "GNR coinlerinin ve gizliliğinin korunması hiçbir eliptik eğriye dayanmaz.",
  "12cef29dfa": "İki yol",
- "10b80ef907": "Cüzdandan <0>madenciliğini yapın</0>",
  "73ba510b77": "Cüzdandan cüzdana, <0>bitcoin karşılığında alın</0>",
  "71c01d6c34": "Ön satış yok, borsa listelemesi yok.",
  "18dbc7a2c7": "GNR nasıl edinilir",
- "d9fe8a3995": "Tek uygulama: cüzdan, madenci ve isteğe bağlı tam düğüm.",
  "dfce10680c": "Windows 10 ve 11",
  "4828e60247": "Linux",
  "8e0084b055": "Doğrulanmış hafif senkronizasyon",
@@ -256,5 +254,8 @@
  "c531fc475a": "Cüzdanın Alım Satım sekmesi: GNR fiyatı, panodaki toplamlar ve emir defteri",
  "743bd41c43": "Zarazi Sokani'nin bir illüstrasyonu: siyah kapüşonlu bir figür, yüzü gölgede kaybolmuş, yalnızca sakalı görünüyor",
  "fad845ed9f": "Son güncelleme · 16 Aralık 2026",
- "cd852fddfc": "Piyasa fiyatları ve cüzdan güncellemeleri"
+ "cd852fddfc": "Piyasa fiyatları ve cüzdan güncellemeleri",
+ "49260c0581": "Windows veya Linux üzerinde <0>madencilik</0>",
+ "d80ff331bb": "Cüzdan, takas ve tam düğüm",
+ "31b36e7423": "macOS · Madenci yok"
 }

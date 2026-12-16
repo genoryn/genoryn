@@ -7,7 +7,6 @@
  "2af74173bb": "암호화폐 지갑 및 채굴기",
  "e48eefd9b2": "양자 내성 zk-STARK 보호 전송",
  "44fb4692ce": "하이브리드 X25519 + ML-KEM-1024 암호화",
- "f332ae089c": "GPU 및 CPU 채굴",
  "6d3590279e": "풀 노드 없이 검증되는 라이트 동기화",
  "14634e475c": "선택형 풀 노드",
  "78c1cac589": "Genoryn Krypton의 풀 노드, 채굴기, 지갑, 스왑 엔진: zk-STARK 보호 전송, ML-KEM 암호화, KryptoHash 작업 증명, 라이트 클라이언트, 비트코인과의 아토믹 스왑.",
@@ -53,5 +52,6 @@
  "6362acb5d4": "Genoryn Krypton 1.0.59: 여러 모니터에서 쓰는 지갑, 그리고 화면 멈춤 없이 중지되는 채굴기",
  "6d3134bd7c": "포스트 양자 암호 대 오늘날의 암호",
  "93e3dc4fac": "거래소 없이 GNR 사는 법",
- "d5dd2700bc": "Genoryn Krypton 1.0.79: 거래 가격 및 지갑 업데이트"
+ "d5dd2700bc": "Genoryn Krypton 1.0.79: 거래 가격 및 지갑 업데이트",
+ "b181eb073b": "Windows 및 Linux에서 GPU 및 CPU 채굴"
 }

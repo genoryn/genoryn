@@ -173,7 +173,11 @@ impl AndroidHost {
             .no_proxy()
             .connect_timeout(Duration::from_secs(15))
             .timeout(Duration::from_secs(60))
-            .user_agent(concat!("Genoryn-Android/", env!("CARGO_PKG_VERSION")))
+            .user_agent(if cfg!(target_os = "ios") {
+                concat!("Genoryn-iOS/", env!("CARGO_PKG_VERSION"))
+            } else {
+                concat!("Genoryn-Android/", env!("CARGO_PKG_VERSION"))
+            })
             .build()
             .context("initialize secure network client")?;
         Ok(Self {

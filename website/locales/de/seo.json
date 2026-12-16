@@ -7,7 +7,6 @@
  "2af74173bb": "Kryptowährungs-Wallet und Miner",
  "e48eefd9b2": "Quantenresistente, mit zk-STARK abgeschirmte Überweisungen",
  "44fb4692ce": "Hybride Verschlüsselung mit X25519 + ML-KEM-1024",
- "f332ae089c": "Mining auf GPU und CPU",
  "6d3590279e": "Verifizierte Light-Synchronisierung ohne Full Node",
  "14634e475c": "Optionaler Full Node",
  "78c1cac589": "Full Node, Miner, Wallets und Swap-Engine von Genoryn Krypton: mit zk-STARK abgeschirmte Überweisungen, ML-KEM-Verschlüsselung, KryptoHash-Proof-of-Work, Light-Clients und Atomic Swaps mit Bitcoin.",
@@ -53,5 +52,6 @@
  "6362acb5d4": "Genoryn Krypton 1.0.59: Die Wallet auf mehreren Bildschirmen, und ein Miner, der stoppt, ohne die Anzeige einzufrieren",
  "6d3134bd7c": "Post-Quanten-Kryptografie vs. heutige Kryptografie",
  "93e3dc4fac": "GNR ohne Börse kaufen",
- "d5dd2700bc": "Genoryn Krypton 1.0.79: Börsenkurse und Wallet-Updates"
+ "d5dd2700bc": "Genoryn Krypton 1.0.79: Börsenkurse und Wallet-Updates",
+ "b181eb073b": "GPU- und CPU-Mining unter Windows und Linux"
 }

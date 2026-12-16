@@ -21,7 +21,6 @@
  "ea3ae996e2": "2 GB livres. Um nó público movimentado com 40 pares usa cerca de 0.7 GB; uma primeira sincronização chegou a um pico de 0.5 GB.",
  "e50b89a5af": "O conjunto de dados de mineração: 2 GiB hoje, crescendo devagar. Em uma placa de vídeo, ele fica na memória da placa, então a placa precisa de mais do que isso.",
  "54aac653f0": "Processador",
- "ed6d9a7701": "Qualquer processador x86 de 64 bits dos últimos dez anos.",
  "5cc8e8f736": "Dois núcleos ou mais. A primeira sincronização verifica todas as provas desde o primeiro bloco: em um processador de desktop rápido (Intel Core Ultra 9 285K), levou 32 minutos no bloco 21,800, em 19 de novembro de 2026; um computador mais lento precisa de mais tempo, e o tempo cresce com a cadeia.",
  "ee63c287fd": "Uma placa de vídeo é muitas vezes mais rápida (uma RTX 5090 faz cerca de 125 MH/s, medido com a 1.0.69; um processador de desktop de 24 threads, cerca de 1.4 MH/s), mas um processador funciona. Placas NVIDIA mineram com CUDA a partir da série GTX 10 (compute capability 6.0); o suporte a GTX 10 é novo na 1.0.69 e ainda não foi testado em uma placa GTX 10 real. Placas NVIDIA mais antigas podem minerar com OpenCL.",
  "57e8a431de": "Internet",
@@ -44,7 +43,6 @@
  "0f823bbe91": "Os programas empacotados precisam da glibc 2.39. A carteira para desktop precisa de uma sessão gráfica; o nó e o minerador, não.",
  "ee84c17449": "<0>Outros Linux</0> (x86-64, glibc 2.39 ou posterior)",
  "c1aec4be3c": "Descompacte e execute. Em um sistema mais antigo, compile a partir do código-fonte.",
- "03ce0a6c9e": "Ainda não há build empacotado. Os testes do projeto rodam no macOS a cada alteração, e o nó e a carteira de linha de comando compilam com Rust.",
  "0ad7fe9eea": "Qualquer outro sistema com Rust",
  "7e42b55e8c": "Rust 1.89 ou posterior: <0/>. Nenhuma outra toolchain é necessária.",
  "73b6e48a1b": "Mais adiante",
@@ -60,5 +58,9 @@
  "802fad4c42": "<0>A lei.</0> Usar, minerar ou rodar um nó de uma criptomoeda é restrito em alguns países. Verifique o que se aplica onde você mora.",
  "0d20591717": "Requisitos de sistema do Genoryn Krypton: a carteira leve não precisa baixar a cadeia, um nó completo precisa de cerca de 1 GB de disco hoje, a mineração pede uma placa de vídeo. Disco, memória, rede e sistemas operacionais, com números medidos.",
  "19d7ad1a3c": "Requisitos para a carteira Genoryn Krypton, um nó completo e a mineração",
- "a4459b551a": "A carteira leve não precisa baixar a cadeia; um nó completo precisa de cerca de 0.5 GB de disco hoje; a mineração pede uma placa de vídeo. Números medidos de disco, memória e rede."
+ "a4459b551a": "A carteira leve não precisa baixar a cadeia; um nó completo precisa de cerca de 0.5 GB de disco hoje; a mineração pede uma placa de vídeo. Números medidos de disco, memória e rede.",
+ "d3027796be": "x86-64 ou Apple silicon",
+ "aed6b7aa2a": "macOS",
+ "dc2337aaf8": "DMG / ZIP",
+ "26f22c3502": "macOS 14+ · Apple silicon e Intel · Sem minerador"
 }

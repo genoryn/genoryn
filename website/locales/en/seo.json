@@ -6,7 +6,7 @@
  "2af74173bb": "Cryptocurrency wallet and miner",
  "e48eefd9b2": "Quantum-resistant zk-STARK shielded transfers",
  "44fb4692ce": "Hybrid X25519 + ML-KEM-1024 encryption",
- "f332ae089c": "GPU and CPU mining",
+ "b181eb073b": "GPU and CPU mining on Windows and Linux",
  "6d3590279e": "Verified light sync without a full node",
  "14634e475c": "Optional full node",
  "78c1cac589": "Full node, miner, wallets and swap engine of Genoryn Krypton: zk-STARK shielded transfers, ML-KEM encryption, KryptoHash proof of work, light clients and atomic swaps with bitcoin.",

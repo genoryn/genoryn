@@ -185,7 +185,7 @@ pub async fn privacy(axum::extract::State(app): S, h: HeaderMap) -> Response {
         "sources": sources,
         "board": {"host": host_of(&board), "local": on_this_computer(&board)},
         "btc": btc,
-        "updates": {"auto": s.auto_update || !s.auto_update_chosen},
+        "updates": {"auto": !cfg!(target_os = "macos") && (s.auto_update || !s.auto_update_chosen)},
         "share_prices": s.share_prices.unwrap_or(true),
     }))
     .into_response()

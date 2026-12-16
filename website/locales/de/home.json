@@ -84,11 +84,9 @@
  "47b64e4635": "ML-KEM-Verschlüsselung<0>NIST FIPS 203</0>",
  "114d5e567c": "Keine elliptische Kurve schützt die Coins oder die Privatsphäre von GNR.",
  "12cef29dfa": "Zwei Wege hinein",
- "10b80ef907": "<0>Minen</0>, direkt in der Wallet",
  "73ba510b77": "<0>Gegen Bitcoin tauschen</0>, von Wallet zu Wallet",
  "71c01d6c34": "Kein Presale und kein Börsenlisting.",
  "18dbc7a2c7": "So bekommst du GNR",
- "d9fe8a3995": "Eine App: Wallet, Miner und optionaler Full Node.",
  "dfce10680c": "Windows 10 und 11",
  "4828e60247": "Linux",
  "8e0084b055": "Verifizierte Light-Synchronisierung",
@@ -256,5 +254,8 @@
  "c531fc475a": "Der Tab Tauschplatz der Wallet: der GNR-Preis, die Summen auf der Angebotstafel und das Orderbuch",
  "743bd41c43": "Eine Illustration von Zarazi Sokani: eine Gestalt mit schwarzer Kapuze, das Gesicht im Schatten verborgen, nur ein Bart ist zu sehen",
  "fad845ed9f": "Neuestes Update · 16. Dezember 2026",
- "cd852fddfc": "Börsenkurse und Wallet-Updates"
+ "cd852fddfc": "Börsenkurse und Wallet-Updates",
+ "49260c0581": "<0>Mining</0> unter Windows oder Linux",
+ "d80ff331bb": "Wallet, Börse und Full Node",
+ "31b36e7423": "macOS · Ohne Miner"
 }

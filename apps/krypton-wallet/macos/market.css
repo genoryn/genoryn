@@ -1,0 +1,22 @@
+.mac-total{padding:10px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);margin:4px 6px 8px;overflow-wrap:anywhere}
+.mac-total b{font:600 13px/1.5 var(--font-mono);font-variant-numeric:tabular-nums}
+.mac-total small{display:block;color:var(--text-secondary);font-size:11.5px;line-height:1.5}
+.mk-top .mk-price b{overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere}
+.mk-top .mk-stat b,.mk-top .mk-stat small{overflow-wrap:anywhere}
+.bd-half td.bd-cb,.bd-half th.bd-cb{display:table-cell;min-width:100px}
+.bd-half .bd-sb{display:none}
+.bd-book .bd-col{overflow-x:auto}
+@media(max-width:760px){.bd-half .bd-sb{display:block}.bd-half td.bd-cb,.bd-half th.bd-cb{display:none}}
+.mk-top .mk-price{grid-row:auto}
+.mk-top.card,.mac-summary.card{padding:0;margin-bottom:12px}
+.mac-summary[hidden]{display:none}
+.mac-summary .swt{padding:12px;gap:5px}
+.mac-summary .swt b{font:600 15px/1.35 var(--font-mono);font-variant-numeric:tabular-nums}
+.mac-summary .swt em,.mac-summary .swt-depth{font-size:11.5px;line-height:1.4}
+.mac-summary .swt-depth{padding:9px 12px}
+@media(min-width:1080px){.mac-summary{grid-template-columns:repeat(5,minmax(0,1fr))}.mac-summary .swt+.swt{border-left:1px solid var(--line)}}
+@media(max-width:740px){.mk-top{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1560px){header #netBadge{display:none!important}}
+header #sync,header #ndChip{font-variant-numeric:tabular-nums;flex-shrink:0}
+@media(max-width:1120px){header #sync,header #ndChip{font-size:11px;padding-inline:7px}header #net,header #totBadge{display:none!important}}
+@media(max-width:940px){header #sync{white-space:normal;line-height:1.25;max-width:146px;height:auto}header .brand h1{display:none}}

@@ -1890,3 +1890,18 @@ footer a { padding-block: 7px; }
   .download-page > .android-dl { margin-top: 10px; padding-block: 14px; }
   .android-release .tag + p { display: inline; margin-left: 8px; }
 }
+
+/* Universal desktop preview */
+.mac-dl{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);align-items:center;gap:24px 36px;padding:clamp(20px,3vw,38px);margin:24px 0 32px;scroll-margin-top:98px}
+.mac-copy h2{margin:8px 0;font-size:clamp(28px,3vw,40px);letter-spacing:-.035em}
+.mac-copy p{line-height:1.55;margin:0 0 12px}
+.mac-copy .muted,.mac-dl figcaption,.mac-check{font-size:13px}
+.mac-copy .row-btns{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
+.mac-copy .btn{min-width:116px}
+.mac-dl figure{margin:0;min-width:0}
+.mac-dl img{display:block;border-radius:12px;width:100%;height:auto}
+.mac-dl figcaption{margin-top:10px;opacity:.75}
+.mac-check{grid-column:1/-1;overflow-wrap:anywhere}
+.mac-check a,.mac-copy>a{text-decoration:underline;text-underline-offset:3px}
+.mac-check .dl-sum{margin:8px 0 0}
+@media(max-width:900px){.mac-dl{grid-template-columns:minmax(0,1fr)}}

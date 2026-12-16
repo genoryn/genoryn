@@ -164,10 +164,12 @@ fn address_fingerprint(encoded: &str) -> String {
 
 /// Name of the registered wallet with this encoded address, if known. For display only:
 /// `wallets.json` is a plain file another program can write (see `resume`).
+#[cfg(not(target_os = "macos"))]
 pub fn name_for_address(app: &App, encoded: &str) -> Option<String> {
     registered(&app.vault.reg.lock(), encoded).map(|e| e.name.clone())
 }
 
+#[cfg(any(test, not(target_os = "macos")))]
 fn registered<'a>(reg: &'a Registry, encoded: &str) -> Option<&'a Entry> {
     let fp = address_fingerprint(encoded);
     reg.wallets.iter().find(|e| !e.fp.is_empty() && e.fp == fp)
@@ -395,8 +397,45 @@ pub fn any_work(app: &App) -> bool {
         || app.vault.work.lock().values().any(|w| *w)
 }
 
+// A first sync can take many minutes. Let a lock request interrupt the scan
+// between batches instead of keeping the wallet unlocked until the tip.
+// Count simultaneous requests so an earlier completion can't clear a later one.
+#[cfg(target_os = "macos")]
+mod locking {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    static WAITING: AtomicUsize = AtomicUsize::new(0);
+    pub struct Request;
+    impl Request {
+        pub fn start() -> Self {
+            WAITING.fetch_add(1, Ordering::AcqRel);
+            Self
+        }
+    }
+    impl Drop for Request {
+        fn drop(&mut self) {
+            WAITING.fetch_sub(1, Ordering::AcqRel);
+        }
+    }
+    pub fn pending() -> bool {
+        WAITING.load(Ordering::Acquire) != 0
+    }
+    #[test]
+    fn overlapping_requests_keep_sync_paused() {
+        let a = Request::start();
+        let b = Request::start();
+        drop(a);
+        assert!(pending());
+        drop(b);
+        assert!(!pending());
+    }
+}
+#[cfg(target_os = "macos")]
+pub use locking::pending as lock_pending;
+
 /// Locks one wallet (active or not). The miner keeps running.
 pub fn lock_wallet(app: &App, id: &str) {
+    #[cfg(target_os = "macos")]
+    let _request = locking::Request::start();
     crate::locks::forget_words();
     if app.vault.active_id() == id {
         // Clear the wallet before dropping its unlock record, so `expired` keeps
@@ -1031,6 +1070,7 @@ pub async fn remove(State(app): S, h: HeaderMap, Json(r): Json<RemoveReq>) -> Re
                 !unfinished(&a, &r.id, &src, &w)?,
                 "this wallet has a swap in progress or an offer on the board: finish or cancel them first, and wait for any refund. Only this wallet can take its coins back from them"
             );
+            #[cfg(not(target_os = "macos"))]
             if r.permanent {
                 let mining = a.miner.lock().as_mut().is_some_and(|c| c.try_wait().ok().flatten().is_none())
                     && std::fs::read_to_string(a.dir.join("miner-address.txt"))

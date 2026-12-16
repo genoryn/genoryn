@@ -1,6 +1,7 @@
 //! krypton-release: post-quantum release signing.
 //!
 //!   krypton-release keygen <secret-seed-file> <public-key-file>
+//!   krypton-release public <secret-seed-file|-> <public-key-file>
 //!   krypton-release sums <dir>                          -> writes <dir>/SHA256SUMS
 //!   krypton-release sign <secret-seed-file> <SHA256SUMS> -> writes SHA256SUMS.sig
 //!     (`-` as the seed file reads the hex seed from standard input, so it never has to
@@ -63,6 +64,21 @@ fn main() -> Result<()> {
                 &hex::encode(Sha256::digest(k.public_bytes()))[..16]
             );
         }
+        Some("public") if a.len() == 3 => {
+            let raw = Zeroizing::new(read_hex(&a[1])?);
+            let seed: Zeroizing<[u8; 128]> = Zeroizing::new(
+                raw.as_slice()
+                    .try_into()
+                    .map_err(|_| anyhow::anyhow!("bad seed"))?,
+            );
+            let key = HybridKey::from_seed(&seed);
+            let mut out = std::fs::OpenOptions::new()
+                .create_new(true)
+                .write(true)
+                .open(&a[2])?;
+            std::io::Write::write_all(&mut out, hex::encode(key.public_bytes()).as_bytes())?;
+            std::io::Write::write_all(&mut out, b"\n")?;
+        }
         Some("sums") if a.len() == 2 => {
             let dir = Path::new(&a[1]);
             let mut names: Vec<String> = std::fs::read_dir(dir)?
@@ -110,7 +126,9 @@ fn main() -> Result<()> {
                 bail!("INVALID signature");
             }
         }
-        _ => bail!("usage: krypton-release keygen|sums|sign|verify|sign-coins|verify-coins ..."),
+        _ => bail!(
+            "usage: krypton-release keygen|public|sums|sign|verify|sign-coins|verify-coins ..."
+        ),
     }
     Ok(())
 }

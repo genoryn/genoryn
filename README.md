@@ -24,6 +24,7 @@
 
 <p align="center">
   <a href="https://genoryn.io/download"><b>Windows &amp; Linux</b></a> ·
+  <a href="docs/macos.md"><b>macOS · Universal</b></a> ·
   <a href="https://genoryn.io/download#extension"><b>Browser extension</b></a> ·
   <a href="https://github.com/genoryn/genoryn/releases/latest/download/genoryn-krypton-android.apk"><b>Android APK</b></a> ·
   <a href="#verify-your-download">Verify a download</a>
@@ -65,6 +66,12 @@
     </td>
   </tr>
 </table>
+
+## macOS preview · 1.0.79
+
+[Install and verify on Apple silicon or Intel](docs/macos.md) · [Universal DMG](https://github.com/genoryn/genoryn/releases/download/v1.0.79/GenorynKrypton-1.0.79-macOS-Universal.dmg) · [Universal ZIP](https://github.com/genoryn/genoryn/releases/download/v1.0.79/GenorynKrypton-1.0.79-macOS-Universal.zip)
+
+macOS 14+ includes Exchange, Quick Swap, the CLI and a background full node. **No miner.** The same wallet uses verified Light sync until the local chain agrees. This preview has no Apple Developer ID or notarization. Verify the separate signed Mac checksums before opening.
 
 ## New in 1.0.79 · Exchange and desktop wallet
 

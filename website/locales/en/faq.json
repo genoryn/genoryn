@@ -66,7 +66,7 @@
  "e590b6257a": "A swap is run by the wallet that started it, and its record is in that wallet's own file, not on the chain. The other computer shows your balance and the GNR that is locked in the swap, with the block at which it returns, but not the swap's progress. Run the offers and swaps of one wallet on one computer.",
  "5ca5641748": "Both sides lock their coins under the same hash lock with a time lock. The seller's GNR is locked on chain before the buyer pays, taking the bitcoin reveals the secret that releases the GNR, and if anyone stops, both sides are refunded after the time locks.",
  "8615558686": "Which systems does the wallet run on?",
- "09472b23d4": "Windows 10 and 11 (x64), Linux (Ubuntu 24.04, Debian 13 or newer), and Android 9+ (64-bit). The Android wallet stores GNR and provides balances, sending, receiving and transaction history. Wallets for iOS and macOS are in development. <0>Download</0>.",
+ "b94b398869": "Windows 10 and 11 (x64), Linux (Ubuntu 24.04, Debian 13 or newer), and Android 9+ (64-bit). The Android wallet stores GNR and provides balances, sending, receiving and transaction history. The macOS 14+ preview includes Exchange and a full node without mining. iOS is in development. <0>Download</0>.",
  "9af094fc2e": "No. The light wallet verifies the chain itself with proofs of work and Merkle Mountain Range proofs, and checks every block it reads. A full node is optional.",
  "f4e4cddbbc": "How do I back up my wallet?",
  "41ad0a0933": "Write down the 24-word recovery phrase with its numbers when you create the wallet. The phrase restores the wallet on any computer. Nobody can recover coins without the phrase, or the wallet file and its password.",

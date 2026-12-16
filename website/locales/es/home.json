@@ -84,11 +84,9 @@
  "47b64e4635": "Cifrado ML-KEM<0>NIST FIPS 203</0>",
  "114d5e567c": "Ninguna curva elíptica protege las monedas ni la privacidad de GNR.",
  "12cef29dfa": "Dos formas de entrar",
- "10b80ef907": "<0>Mínalo</0> desde la billetera",
  "73ba510b77": "<0>Cambia bitcoin</0> por GNR, de billetera a billetera",
  "71c01d6c34": "Sin preventa y sin cotización en exchanges.",
  "18dbc7a2c7": "Cómo obtener GNR",
- "d9fe8a3995": "Una sola app: billetera, minero y nodo completo opcional.",
  "dfce10680c": "Windows 10 y 11",
  "4828e60247": "Linux",
  "8e0084b055": "Sincronización ligera verificada",
@@ -256,5 +254,8 @@
  "c531fc475a": "La pestaña Cambio de la billetera: el precio de GNR, los totales del tablón y el libro de órdenes",
  "743bd41c43": "Una ilustración de Zarazi Sokani: una figura con capucha negra, el rostro perdido en la sombra, solo se ve una barba",
  "fad845ed9f": "Última actualización · 16 de diciembre de 2026",
- "cd852fddfc": "Precios del mercado y actualizaciones de la cartera"
+ "cd852fddfc": "Precios del mercado y actualizaciones de la cartera",
+ "49260c0581": "<0>Minar</0> en Windows o Linux",
+ "d80ff331bb": "Cartera, intercambio y nodo completo",
+ "31b36e7423": "macOS · Sin minero"
 }
