@@ -165,7 +165,14 @@
     var how = m.status === "verified" ? Tn(np, "median of {n} verified swap", "median of {n} verified swaps") : m.status === "forming" ? T("forming") + ": " + Tn(np, "average of {n} swap", "average of {n} swaps") : Tn(np, "average of {n} swap", "average of {n} swaps");
     var extra = (m.change_24h != null ? " · " + T("24 h: {pct} %", { pct: (m.change_24h > 0 ? "+" : "") + GKI18N.num(m.change_24h, { maximumFractionDigits: 1 }) }) : "") +
       (m.freshness_secs != null ? " · " + T("newest verified swap {t} ago", { t: ago(m.freshness_secs) }) : "");
-    $("mkPriceL").textContent = m.price != null ? how + (m.volatile ? " · " + T("catching up with recent swaps") : "") + extra : T("after the first completed swap");
+    var signal = GKBook.indicators(data.snapshot);
+    if (signal) {
+      how = T("Reference price");
+      if (signal.recent) how += " · " + T("Recent median") + " " + (usd(signal.recent) || sat(signal.recent));
+      if (signal.held) how += " · " + T("Reference held · low confidence and no qualifying two-sided book");
+      extra = "";
+    }
+    $("mkPriceL").textContent = !data.snapshot ? T("price unavailable") : m.price != null ? how + (m.volatile ? " · " + T("catching up with recent swaps") : "") + extra : T("after the first completed swap");
     if ($("mkDepthChart")) gk.depthChart($("mkDepthChart"), data.offers, mprice(), sat);
     // Dollars first at today's BTC price, the offer's own price in bitcoin under it.
     $("mkAsk").textContent = m.best_ask != null ? usd(m.best_ask) || sat(m.best_ask) : "—"; $("mkAskU").textContent = m.best_ask != null && usd(m.best_ask) ? sat(m.best_ask) : "";
@@ -460,13 +467,16 @@
     qcalc();
   });
   if ($("qxAmt")) $("qxAmt").addEventListener("input", qcalc);
+  var generation = 0;
   function load() {
+    var request = ++generation;
     Promise.all([
       gk.api("/v1/swap/offers").catch(function () { return {}; }),
-      gk.api("/v1/swap/market").catch(function () { return { market: {}, recent: [] }; }),
+      gk.api("/v1/swap/market").catch(function () { return {}; }),
       gk.api("/v1/btc-price").catch(function () { return {}; }),
       gk.api("/v1/info").catch(function () { return null; })
     ]).then(function (r) {
+      if (request !== generation) return;
       // Only offers with their coins behind them are shown, whatever the board answers: GNR it
       // has proven, bitcoin it has found (a board from 1.0.56 lists nothing else).
       var raw = Array.isArray(r[0].offers) ? r[0].offers : [];
@@ -480,6 +490,18 @@
       data.issued = Number(r[0].issued) || 0;
       data.market = r[1].market || {}; data.recent = r[1].recent || []; data.quick = r[1].quick || null;
       data.btc = Number(r[2].USD) || 0;
+      data.snapshot = r[1].market ? r[1] : null;
+      if ($("mkSell") && gk.value) {
+        gk.mk = data.market;
+        gk.mkRecent = data.recent;
+        gk.btcUsd = data.btc;
+        gk.value(r[3]);
+        var live = document.querySelector(".mk-hero-price .hp-live");
+        if (live) live.hidden = !data.snapshot;
+        if (!data.snapshot) {
+          document.querySelectorAll(".mk-hero-price [data-mk-usd],.mk-hero-price [data-mk-sat],.mk-hero-price [data-mk-last-full],.mk-hero-price [data-ix-conf]").forEach(function (el) { el.textContent = "—"; });
+        }
+      }
       render();
       quick();
       // A shared link (market#offer=<code>) opens the offer once the board is in.
@@ -523,6 +545,7 @@
     page[b.getAttribute("data-mk")] += Number(b.getAttribute("data-d"));
     render();
   });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
   load();
   hashrate();
   setInterval(function () { if (!document.hidden) load(); }, 15000);

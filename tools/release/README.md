@@ -72,7 +72,7 @@ Examples (replace SHA/IDs with observed values):
 {"action":"check_green","sha":"FULL_40_CHARACTER_SHA"}
 {"action":"download_artifact","artifact_id":123,"expected_sha":"FULL_40_CHARACTER_SHA","destination":"target/release-session/linux-artifact.zip"}
 {"action":"push_main","sha":"FULL_40_CHARACTER_SHA","expected_old_sha":"OBSERVED_OLD_MAIN_40_CHARACTER_SHA"}
-{"action":"upload_release_asset","release_id":123,"file":"target/release-1.0.79/android/out/genoryn-krypton-1.0.79-android.apk"}
+{"action":"upload_release_asset","release_id":123,"file":"target/release-1.0.80/android/out/genoryn-krypton-1.0.80-android.apk"}
 ```
 
 API routes are relative to `genoryn/genoryn`; mutations are limited to PRs,
@@ -92,12 +92,16 @@ commit can still fast-forward safely. API ref mutations cannot bypass this gate.
 The helper does not create commits, run arbitrary shell commands, sign releases,
 or read private signing material. Returned API data is deliberately condensed.
 
-## Final 1.0.79 assembly and offline signature
+## Final 1.0.80 assembly and offline signature
 
 Only after every check is green on the exact source SHA and main is fast-forwarded,
 use the reviewed `finalize.ps1`. It requires that SHA explicitly, matching HEAD and
 local main, a clean checkout, and unchanged protected engine/crypto/deployment
-sources compared with `6e7598c`. Linux input must be the artifact downloaded from
+sources compared with `6e7598c`. Only the pinned Hive OS guide and the seven
+reviewed macOS integration files from `c35a440` can differ inside the protected
+paths. The script checks the exact blob and file mode of each, plus the separate
+Mac key and manifest. Use the previously vetted Windows signer for this release.
+Linux input must be the artifact downloaded from
 the successful exact-commit Actions run; keep the authenticated artifact's download
 hash and workflow provenance. The final input check re-verifies the signed baseline
 and actual portable binaries. Debian engine preservation is checked against the CI
@@ -106,7 +110,7 @@ and final signed checksum, not re-extracted on Windows.
 
 ```powershell
 ./tools/release/finalize.ps1 -SourceCommit <full40hex> -LinuxOutDirectory C:/path/inside/checkout/target/linux-ci/out -AssembleOnly
-# Review final/out, assembly.json and notes-1.0.79.md before the existing local signer:
+# Review final/out, assembly.json and notes-1.0.80.md before the existing local signer:
 ./tools/release/finalize.ps1 -SourceCommit <samefull40hex> -SignOnly
 ```
 
@@ -115,7 +119,7 @@ an unchanged unsigned assembly; it never regenerates the manifest or overwrites 
 signature. Ten payload assets are collected: Windows Setup/portable/extension,
 Linux TAR/DEB, Android versioned/stable APK, Play AAB, explicit `git archive` source,
 and the public release key. The manifest and its signature bring the published set
-to twelve files. All writes stay in new `target/release-1.0.79/final/` paths; the
+to twelve files. All writes stay in new `target/release-1.0.80/final/` paths; the
 original staged artifacts and old releases are retained.
 
 The signing step uses only the previously authorized DPAPI file, decrypted for this
@@ -131,7 +135,7 @@ root-controlled steps; this script never stops or changes a running application.
 After upload/publication, run:
 
 ```powershell
-python tools/release/verify_published.py --version 1.0.79 --commit <full40hex>
+python tools/release/verify_published.py --version 1.0.80 --commit <full40hex>
 ```
 
 This uses public HTTPS only. It does not read a token from environment, prompt for

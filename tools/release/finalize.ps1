@@ -31,16 +31,38 @@ if ((Git-Text @('rev-parse', '--verify', 'refs/heads/main')) -ne $SourceCommit) 
 if (Git-Text @('status', '--porcelain=v1', '--untracked-files=normal')) { throw 'Commit all intended tracked/nonignored work through the project commit script before finalizing.' }
 $manifest = Get-Content -LiteralPath (Join-Path $repo 'Cargo.toml') -Raw
 $version = [regex]::Match($manifest, '(?m)^version = "(\d+\.\d+\.\d+)"').Groups[1].Value
-if ($version -ne '1.0.79') { throw 'This reviewed finalization script is scoped to release 1.0.79.' }
+if ($version -ne '1.0.80') { throw 'This reviewed finalization script is scoped to release 1.0.80.' }
 if ((Git-Text @('show', "${SourceCommit}:Cargo.toml")) -ne $manifest.Replace("`r`n", "`n").Trim()) { throw 'Workspace version manifest does not match the source commit.' }
 $base = Git-Text @('rev-parse', '--verify', '6e7598c^{commit}')
 $protected = @('crates/krypton-crypto', 'crates/krypton-zk', 'crates/krypton-pow', 'crates/krypton-core', 'crates/krypton-store',
     'crates/krypton-light', 'crates/krypton-wallet-core', 'crates/krypton-p2p', 'crates/krypton-swap', 'crates/krypton-assets',
     'crates/krypton-web', 'crates/krypton-sdk', 'apps/kryptond', 'apps/krypton-miner', 'apps/krypton-wallet-cli',
     'apps/krypton-release', 'docs/spec', 'docs/release-key.pub', 'deploy', 'integrations/hiveos', 'design/assets/tokens.css')
-# Only the reviewed Hive OS guide changed. Keep the entire integration, including file modes, protected.
-if ((Git-Text @('ls-tree', $SourceCommit, '--', 'integrations/hiveos/README.md')) -ne "100644 blob b240cecff4673eb0d9e7224b6159b95bb95cc971`tintegrations/hiveos/README.md") { throw 'Unexpected Hive OS guide revision.' }
-if (Git-Text (@('diff', '--name-only', $base, $SourceCommit, '--') + $protected + @(':(exclude)integrations/hiveos/README.md'))) { throw 'Protected consensus/crypto/node/miner/CLI/release-key or deployment sources changed from 6e7598c.' }
+# Only these exact blobs may differ in protected paths. The macOS integration
+# (c35a440) adds a separate signing interface, optional shared public reads and
+# bounded merge fees. The original engine, release public key and node stay pinned.
+$reviewed = @{
+    'apps/krypton-release/src/lib.rs' = '3d5b7129a898589379094373fef01cebb303af09'
+    'apps/krypton-release/src/main.rs' = 'e153a7288378b7101db5f82ae9c180d089c43268'
+    'crates/krypton-light/src/client.rs' = '308416528b3e6a1a1d3a93cb7a1c40e6429cd85f'
+    'crates/krypton-light/src/lib.rs' = '938d81f1d2e6dec29c68c799678ebf44fc0643a5'
+    'crates/krypton-light/src/public_reads.rs' = '3d74a9f07f1b4ab692376ba13e9aa72802114eed'
+    'crates/krypton-wallet-core/src/lib.rs' = 'e696e7cdcf1bb454a212462f1529ffcf8963193d'
+    'crates/krypton-wallet-core/src/tests/resend.rs' = '3f6efb8a84abff60865cb3fd1de4c36a8136561b'
+    'integrations/hiveos/README.md' = 'b240cecff4673eb0d9e7224b6159b95bb95cc971'
+    'docs/macos-release-key.pub' = '89279d9751f07623775a17f3fd8e0e270b51cb80'
+    'release/macos/1.0.79/SHA256SUMS-macOS' = 'ede61d99192aa10b04515806e9b8aff11390ced3'
+    'release/macos/1.0.79/SHA256SUMS-macOS.sig' = '2fed298077d1b71084e644026860a33fc9b9007e'
+}
+foreach ($path in $reviewed.Keys) {
+    if ((Git-Text @('ls-tree', $SourceCommit, '--', $path)) -cne "100644 blob $($reviewed[$path])`t$path") {
+        throw "Unexpected reviewed file or mode: $path"
+    }
+}
+$changed = Git-Text (@('diff', '--no-renames', '--name-only', $base, $SourceCommit, '--') + $protected)
+foreach ($path in ($changed -split '\r?\n')) {
+    if ($path -and $reviewed.Keys -cnotcontains $path) { throw "Unexpected protected change since 6e7598c: $path" }
+}
 $tree = Git-Text @('ls-tree', '-r', '--name-only', $SourceCommit)
 if ($tree -match '(?im)(^|/)(\.local/|target/|\.env(?:\.|$)|[^/]*(?:RECOVERY-PHRASE|SECRET\.hex)[^/]*$)|\.(?:dpapi|jks|keystore)$') { throw 'Source archive contains a prohibited private/generated path.' }
 $releaseRoot = Target-Path (Join-Path $repo "target/release-$version")

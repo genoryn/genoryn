@@ -99,7 +99,15 @@ On a fresh mainnet installation with at least 5 GiB free and no proxy, the full 
 [mac-dmg]: https://github.com/genoryn/genoryn/releases/download/v1.0.79/GenorynKrypton-1.0.79-macOS-Universal.dmg
 [mac-zip]: https://github.com/genoryn/genoryn/releases/download/v1.0.79/GenorynKrypton-1.0.79-macOS-Universal.zip
 
-## New in 1.0.79 · Exchange and desktop wallet
+## New in 1.0.80 · A responsive order book
+
+The desktop wallet keeps every digit of a quote together. USD and BTC totals have separate lines. When the available space cannot fit all four columns, each offer becomes a labelled card with its own **Buy** or **Sell** button. Resizing the window leaves prices, order selection and trading controls unchanged.
+
+The [layout regression test](tools/design/wallet-order-layout.mjs) checks both sides of the book at 18 window widths in ten languages. It measures individual digits, totals and buttons, including offers with eight decimal places.
+
+**Reading price differences.** The exchange shows the board's reference, the recent median and the last completed swap separately. The recent indicator uses the latest three eligible swaps in seven days, weighted by verified bitcoin, with at least 20,000 sat each. The main calculation requires at least 100,000 sat per swap. When confidence falls below 40/100 and the funded order book cannot supply a qualifying two-sided price, the reference can stay unchanged. See the [pricing rules](docs/spec/market-price.md). These indicators never override the amount offered or the protections on an automatic order.
+
+## Exchange and desktop wallet · 1.0.79
 
 [Open the exchange](https://genoryn.io/exchange) · [Read the system review](docs/audit/2026-12-16-system-review.md) · [Review dependency status](https://genoryn.io/review-2026-12-16)
 

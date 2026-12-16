@@ -343,6 +343,7 @@ main { overflow-x: clip; }
 .hp-coins { display: inline-flex; }
 .hp-coins .coin { width: 22px; height: 22px; border-radius: 50%; background: var(--bg-solid); box-shadow: 0 0 0 2px var(--bg-solid); }
 .hp-coins .coin + .coin { margin-left: -7px; }
+.hp-live[hidden] { display: none; }
 .hp-live { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; font: 500 12px var(--font-sans); color: var(--text-secondary); }
 .hero-price > b { font: 700 clamp(40px, 5vw, 64px)/1 var(--font-display); letter-spacing: -.045em; font-variant-numeric: tabular-nums; margin-top: 10px; }
 .hero-price .hp-sub { color: var(--text-secondary); font-size: 13.5px; display: flex; gap: 6px; flex-wrap: wrap; }
@@ -1202,25 +1203,50 @@ a.pg-card:hover .pg-go svg { transform: translateX(4px); }
   .mk-side .mk-table th { white-space: normal; }
   .mk-side .mk-table td.num { white-space: normal; }
 }
-@media (max-width: 480px) {
-  .mk-side .mk-table { table-layout: fixed; }
-  .mk-side .mk-table thead tr { display: flex; align-items: center; border-bottom: 1px solid var(--line); }
-  .mk-side .mk-table th { border: none; white-space: normal; font-size: 11px; }
-  .mk-side .mk-table th:nth-child(2) { margin-inline-start: auto; }
-  .mk-side .mk-table tbody tr { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line); }
-  .mk-side .mk-table td { padding-inline: 3px; border: none; white-space: normal; font-size: 11.5px; }
-  .mk-side .mk-table td.mk-empty { grid-column: 1 / -1; }
-  .mk-side .mk-table td.mk-px { grid-row: 1 / 3; align-self: center; }
-  .mk-side .mk-table td.num:nth-child(2) { align-self: end; padding-bottom: 2px; }
-  .mk-side .mk-table td.num:nth-child(2) b { display: inline-flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
-  .mk-side .mk-table td.num:nth-child(2) b::after { content: "GNR"; margin-inline-start: .45em; }
-  .mk-side .mk-table td.num:nth-child(2) .mk-ok { order: 1; }
-  .mk-side .mk-table .mk-vs { white-space: nowrap; }
-  .mk-side .mk-table td.num:nth-child(3) { padding-top: 2px; }
+.mk-pend .mk-table :is(td,th) { white-space: normal; }
+.mk-pend .mk-pxw > div { min-width: 0; }
+.mk-pend .mk-table .num b { white-space: nowrap; }
+@media (min-width: 561px) and (max-width: 760px) {
+  .mk-pend .mk-head { flex-direction: column; gap: 8px; }
+  .mk-pend .mk-tot { text-align: left; }
+  .mk-pend .mk-table :is(td,th) { padding-inline: 5px; }
+}
+@media (max-width: 560px) {
+  :is(.mk-side, .mk-pend) .mk-table { table-layout: fixed; }
+  :is(.mk-side, .mk-pend) .mk-table thead tr { display: flex; align-items: center; border-bottom: 1px solid var(--line); }
+  :is(.mk-side, .mk-pend) .mk-table th { border: none; white-space: normal; font-size: 11px; }
+  :is(.mk-side, .mk-pend) .mk-table th:nth-child(2) { margin-inline-start: auto; }
+  :is(.mk-side, .mk-pend) .mk-table tbody tr { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line); }
+  :is(.mk-side, .mk-pend) .mk-table td { padding-inline: 3px; border: none; white-space: normal; font-size: 11.5px; }
+  :is(.mk-side, .mk-pend) .mk-table td.mk-empty { grid-column: 1 / -1; }
+  :is(.mk-side, .mk-pend) .mk-table td.mk-px { grid-row: 1 / 3; align-self: center; }
+  :is(.mk-side, .mk-pend) .mk-table td.num:nth-child(2) { align-self: end; padding-bottom: 2px; }
+  :is(.mk-side, .mk-pend) .mk-table td.num:nth-child(2) b { display: inline-flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+  :is(.mk-side, .mk-pend) .mk-table td.num:nth-child(2) b::after { content: "GNR"; margin-inline-start: .45em; }
+  :is(.mk-side, .mk-pend) .mk-table td.num:nth-child(2) .mk-ok { order: 1; }
+  :is(.mk-side, .mk-pend) .mk-table .mk-vs { white-space: nowrap; }
+  :is(.mk-side, .mk-pend) .mk-table td.num:nth-child(3) { padding-top: 2px; }
   .mk-side .mk-table .mk-code { font-size: 10px; white-space: normal; }
-  .mk-side .mk-table .mk-pxw { gap: 5px; }
-  .mk-side .mk-table .mk-qtag { margin-left: 0; }
+  :is(.mk-side, .mk-pend) .mk-table .mk-pxw { gap: 5px; }
+  :is(.mk-side, .mk-pend) .mk-table .mk-qtag { margin-left: 0; }
   .mk-side .mk-table .mk-premium { font-size: 10.5px; }
+}
+@media (min-width: 1121px) and (max-width: 1279px), (min-width: 561px) and (max-width: 640px), (max-width: 420px) {
+  :is(.mk-side, .mk-pend) .mk-table .mk-pxw { display: block; position: relative; }
+  :is(.mk-side, .mk-pend) .mk-pxw .mk-live { position: absolute; top: .55em; left: 0; }
+  :is(.mk-side, .mk-pend) .mk-table .mk-quote-line { padding-inline-start: 14px; }
+  :is(.mk-side, .mk-pend) .mk-table em .coin { display: none; }
+  :is(.mk-side, .mk-pend) .mk-table td em { font-size: 11px; }
+  :is(.mk-side, .mk-pend) .mk-table .mk-total em { white-space: nowrap; }
+  :is(.mk-side, .mk-pend) .mk-table td.num b { font-size: 12px; white-space: nowrap; }
+  :is(.mk-side, .mk-pend) .mk-table .mk-ok { width: 13px; height: 13px; margin-left: 4px; }
+}
+@media (max-width: 420px) {
+  .mk-batch summary b { font-size: 11px; overflow-wrap: normal; }
+  .mk-batch summary b .coin { display: none; }
+  :is(.mk-side, .mk-pend) .mk-table td em { font-size: 10.5px; }
+  :is(.mk-side, .mk-pend) .mk-table td.num b { font-size: 11px; }
+  :is(.mk-side, .mk-pend) .mk-px .mk-quote-line b { font-size: 13px; }
 }
 .mk-depth { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 22px; margin: -4px 4px 0; font-size: 13px; color: var(--text-secondary); }
 .mk-depth:empty { display: none; }

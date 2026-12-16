@@ -717,7 +717,7 @@ header{padding:14px 30px}
 .mk-stat b{font-size:19px;font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:anywhere;line-height:1.3}
 .mk-stat small{font-size:11.5px;color:var(--text-tertiary);min-height:1em;overflow-wrap:anywhere}
 .bd-two{display:flex;flex-direction:column;gap:0}
-.bd-half td.p{width:54%}.bd-table td.p span span{display:inline;margin:0;font-size:inherit}
+.bd-table td.p span span{display:inline;margin:0;font-size:inherit}
 .bd-mid{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:10px 0;padding:11px 16px;border-radius:var(--radius-sm);border:1px dashed var(--line-strong);font-size:12.5px;color:var(--text-tertiary)}
 .bd-mid b{font:600 15px var(--font-mono);color:var(--text-primary)}.bd-mid em{font-style:normal;color:var(--text-secondary)}.bd-mid i{font-style:normal;margin-left:auto}
 @media (max-width:1180px){.mk-hero{grid-template-columns:1fr 1fr}.mk-price{grid-row:auto}.mk-hero>.mk-stat{border-left:0}.mk-hero>.mk-stat:nth-child(odd){border-left:1px solid var(--line)}}
@@ -1476,7 +1476,7 @@ button.recv-qr:active{transform:scale(.985)}
 .mk-top .mk-stat span{font-size:11.5px}
 .mk-top .mk-stat b{font:600 14px/1.3 var(--font-mono)}
 .mk-top .mk-stat small{font-size:11px;line-height:1.35;color:var(--text-tertiary)}
-.mk-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,380px);gap:12px;align-items:start}
+.mk-main{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,21vw,380px);gap:12px;align-items:start}
 .mk-side{display:grid;gap:12px;min-width:0}
 .bd-book{padding:14px 16px 12px;min-width:0}
 .bd-book .bd-head{flex-wrap:wrap;row-gap:8px}
@@ -1502,33 +1502,79 @@ button.recv-qr:active{transform:scale(.985)}
 .mk-top .mk-stat.bd-last small{color:var(--text-secondary)}
 .mk-top .mk-stat,.mk-top .mk-sub{overflow-wrap:anywhere}
 .mk-top .mk-price .mk-pt>b{white-space:normal;overflow-wrap:anywhere}
-.bd-half .bd-cb small,.bd-half .bd-sb small{display:block;font-size:11px;color:var(--text-secondary);margin-top:3px}
-.bd-half .bd-cb,.bd-half .bd-sb{overflow-wrap:anywhere;white-space:normal}
-.bd-half .bd-sb b{color:var(--text-primary)}
 .bd-half tr.bd-off.bd-expensive td.p{opacity:1}
 .bd-half tr.bd-off.bd-expensive td.p b{opacity:.72}
 [data-theme="light"] .bd-premium{color:#a01a20}
 .bd-scarcity{display:inline-block;color:var(--text-primary);border:1px solid var(--line-strong);background:var(--bg-raised);margin-inline-end:4px}
 .mk-top .mk-stat b.bd-supply{font:600 12.5px/1.4 var(--font-sans)}
 .bd-supply::before,.bd-scarcity::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--status-warning);margin-inline-end:6px;vertical-align:1px}
-.bd-book .bd-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:start;gap:10px;margin-top:10px}
-.bd-book .bd-mid{grid-column:1/-1;margin:0;padding:8px 14px}
-.bd-book .bd-col{padding:8px 6px 4px}
-.bd-book .bd-colh{padding:2px 8px 4px}.bd-book .bd-colh b{font-size:13.5px}
-.bd-half th{padding:4px 6px}
-.bd-half td{padding:6px}
-.bd-half td.p b{font-size:13px}
-.bd-half td.p span{font-size:11px;margin-top:1px}
-.bd-half td.p .bd-code{font-size:10.5px;margin:0 0 0 2px;padding:0}
-.bd-half .btn{height:28px;min-height:28px;padding:0 12px;font-size:12px}
-.bd-sb{display:none}
-/* The book stays a table at every width: four short columns read faster than cards. */
-table.bd-table.bd-half{display:table;width:100%}
+/* Keep monetary values atomic. Let the table size the columns from the
+   live values and translated headings, not a percentage of the window. */
+.bd-book .bd-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px;margin-top:12px}
+.bd-book{container:order-book / inline-size}
+@container order-book (max-width:795px){.bd-book .bd-two{grid-template-columns:minmax(0,1fr)}}
+.bd-book .bd-mid{grid-column:1/-1;margin:0;padding:9px 12px;border-style:solid;background:var(--bg-inset)}
+.bd-book .bd-mid b,.bd-book .bd-mid em{white-space:nowrap}
+.bd-book .bd-recent{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+.bd-book .bd-recent b{font-size:13px}
+.mk-top .mk-conf .muted{color:var(--text-secondary)}
+.bd-book .bd-col{padding:10px 8px 6px;container:offers / inline-size}
+.bd-book .bd-colh{padding:0 5px 9px;align-items:center;border-bottom:1px solid var(--line)}
+.bd-book .bd-colh b{font-size:14px}
+.bd-colh em{font:500 11px var(--font-mono);color:var(--text-secondary);border-radius:6px;padding:2px 5px;background:var(--bg-raised)}
+table.bd-table.bd-half{display:table;width:100%;table-layout:auto;border-spacing:0;font-variant-numeric:tabular-nums}
 .bd-half thead{display:table-header-group}.bd-half tbody{display:table-row-group}
 .bd-half tr{display:table-row;border:0;padding:0;margin:0;background:none}
-.bd-half th,.bd-half td{display:table-cell;width:auto}
+.bd-half th,.bd-half td{display:table-cell;width:auto;padding:9px 6px;vertical-align:middle;overflow-wrap:normal;word-break:normal}
+.bd-half th{white-space:nowrap;font-size:11.5px;letter-spacing:0}
+.bd-half td{font-size:12.5px}
+.bd-half tbody tr+tr td{border-top:1px solid var(--line)}
 .bd-half td::before{content:none}
+.bd-half td.p{white-space:normal}
+.bd-half td.p b,.bd-half td.mono,.bd-half td.bd-cb,.bd-half td.bd-cb small,.bd-half td.p .bd-unit,.bd-half .bd-code{white-space:nowrap;word-break:normal;overflow-wrap:normal}
+.bd-half td.p b{font-size:13px}
+.bd-half td.p .bd-unit{width:max-content}
+.bd-half td.mono,.bd-half td.bd-cb b{color:var(--text-primary)}
+.bd-half td.bd-cb{padding-left:14px}
+.bd-half td.p .bd-meta .bd-code{color:var(--text-secondary);text-decoration:none}
+.bd-half td.p .bd-meta .bd-code:hover{text-decoration:underline}
+.bd-half td.p .bd-unit,.bd-half td.bd-cb small{display:block;color:var(--text-secondary);font:500 11px/1.4 var(--font-mono);margin-top:3px}
+.bd-half td.p .bd-meta{display:flex;align-items:center;flex-wrap:wrap;gap:3px 6px;margin-top:4px;font:500 11px/1.35 var(--font-sans)}
+.bd-half td.p .bd-meta:empty{display:none}
+.bd-half .bd-meta .bd-premium,.bd-half .bd-meta .bd-far,.bd-half .bd-meta .bd-code{margin:0;line-height:1.35}
+.bd-half .bd-meta .bd-code{font-size:10.5px;padding:0}
+.bd-half .bd-meta .bd-premium{font-size:11px;padding:1px 5px}
+.bd-half .bd-meta .bd-up,.bd-half .bd-meta .bd-dn{white-space:nowrap}
 .bd-half td:last-child{width:1%}
+.bd-half .btn{height:30px;min-height:30px;padding:0 12px;font-size:12px;white-space:nowrap}
+.bd-half .bd-ok{margin-left:4px;width:13px;height:13px}
+.bd-half .bd-field,.bd-half td.p .bd-field{display:none}
+@container offers (max-width:500px){
+  .bd-half th,.bd-half td{padding-inline:4px}
+  .bd-half .btn{padding-inline:9px}
+  .bd-half td.mono{font-size:12px}
+}
+/* If a side cannot fit, reflow the same cells and controls into labelled
+   offers. Never hide totals, duplicate action buttons or crop precision. */
+.bd-cards table.bd-half,.bd-cards .bd-half tbody{display:block}
+.bd-cards .bd-half thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.bd-cards .bd-half tbody tr{display:flex;align-items:flex-start;flex-wrap:wrap;gap:10px 14px;padding:12px 6px}
+.bd-cards .bd-half tbody tr+tr{border-top:1px solid var(--line)}
+.bd-cards .bd-half tbody tr td{display:block;flex:1 0 max-content;width:auto;border:none;padding:0;border-radius:0;background:none}
+.bd-cards .bd-half tbody tr td.p{flex:1 1 46%;min-width:min-content}
+.bd-cards .bd-half tbody tr td.bd-cb{flex:1 0 52%;min-width:min-content;text-align:left}
+.bd-cards .bd-half tbody tr td:last-child{align-self:center;margin-left:auto}
+.bd-cards .bd-half .bd-field,.bd-cards .bd-half td.p .bd-field{display:block;font:500 11px/1.35 var(--font-sans);color:var(--text-tertiary);margin:0 0 4px;white-space:normal}
+.bd-cards .bd-half tbody td.bd-empty{flex-basis:100%;white-space:normal}
+.bd-cards .bd-half tr:hover{background:var(--bg-inset);border-radius:9px}
+@container offers (max-width:320px){
+  .bd-cards .bd-half tbody tr{gap:9px}
+  .bd-cards .bd-half tbody tr td:not(.bd-empty){flex-basis:100%;min-width:0;text-align:left}
+  .bd-cards .bd-half tbody tr td.mono{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:flex-end;gap:3px}
+  .bd-cards .bd-half td.mono .bd-field{margin-right:auto}
+  .bd-cards .bd-half td.bd-cb small{width:100%;text-align:right;margin:0}
+  .bd-cards .bd-half .btn{width:100%;height:34px}
+}
 .bd-tune{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
 .bd-tune>summary{cursor:pointer;font-size:12.5px;color:var(--text-secondary);padding:2px 0}
 .bd-tune .bd-find{margin:10px 0 8px}
@@ -1581,7 +1627,7 @@ table.bd-table.bd-half{display:table;width:100%}
   .mk-top>.mk-stat{border-top:1px solid var(--line)}
   .mk-top>.mk-stat:nth-child(3){border-left:0}
 }
-@media (max-width:1080px){
+@media (max-width:1510px){
   .mk-main{grid-template-columns:minmax(0,1fr)}
   .mk-side{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start}
 }
@@ -1601,17 +1647,6 @@ table.bd-table.bd-half{display:table;width:100%}
   .tbar .tb-gnr b{font-size:20px}.tbar .tb-btc b{font-size:14px}
   .bd-book,.mk-mine{padding:12px}
   .bd-book .bd-col{padding:6px 2px 2px}
-}
-@media (max-width:560px){
-  .bd-half .bd-cb{display:none}
-  .bd-sb{display:block;font-size:11px;color:var(--text-tertiary);margin-top:1px;white-space:nowrap}
-  .bd-half td{padding:6px 4px}
-  .bd-half td.p b{font-size:12.5px}
-}
-@media (max-width:370px){
-  .bd-book .bd-half td { padding-inline: 2px; font-size: 11px; }
-  .bd-book .bd-half .btn { padding-inline: 6px; }
-  .bd-book .bd-half .bd-sb { white-space:normal; }
 }
 /* The fee choice in a narrow card: four labels side by side, in every language */
 .fee-seg button{min-width:0}
@@ -4913,12 +4948,15 @@ async function loadBoard(){
   const u=btcUsd(), n=(m.asks||0)+(m.bids||0);
   $('bdUsd').textContent=m.price!=null?pxMain(m.price):n?T("No swaps yet"):T("No offers yet");
   $('bdPrice').textContent=m.price!=null?T("Market {price} per GNR", {price: GKBook.unitBTC(m.price)}):n?T("The first completed swap sets the price."):T("Publish the first offer: it sets the first price.");
-  $('bdPriceL').textContent=m.price!=null?(m.source==='verified swaps'?'· '+Tn(Number(m.priced)||0, "volume-weighted median of {n} swaps found on both chains", "volume-weighted median of {n} swaps found on both chains", {n: Number(m.priced)||0}):'· '+Tn(Number(m.priced)||0, "average of {n} completed swap", "average of {n} completed swaps", {n: Number(m.priced)||0})+(m.verified!=null?' ('+T("{n} found on the Bitcoin chain so far", {n: Number(m.verified)})+')':'')):'· '+T("after the first completed swap");
+  const index=BD.market_live?GKBook.indicators(BD.market):null;
+  $('bdPriceL').textContent=BD.market_live===false?T("price unavailable"):index?
+    '· '+T("Reference price"):m.price!=null?(m.source==='verified swaps'?'· '+Tn(Number(m.priced)||0, "volume-weighted median of {n} swaps found on both chains", "volume-weighted median of {n} swaps found on both chains", {n: Number(m.priced)||0}):'· '+Tn(Number(m.priced)||0, "average of {n} completed swap", "average of {n} completed swaps", {n: Number(m.priced)||0})+(m.verified!=null?' ('+T("{n} found on the Bitcoin chain so far", {n: Number(m.verified)})+')':'')):'· '+T("after the first completed swap");
   const conf=m.confidence!=null?Number(m.confidence):(m.price!=null?1:0);
   $('bdConfBox').classList.toggle('hidden', m.price==null);
   $('bdDepth').textContent=m.market_status?mkStatus(m.market_status)+(m.reference_price!=null?' · '+Number(m.confidence_score||0)+'/100':''):(TR(m.depth)||(conf>=.8?T("deep"):conf>=.4?T("moderate"):T("thin")))+' · '+Math.round(conf*100)+' %';
   $('bdConf').style.width=Math.max(2,Math.round(conf*100))+'%';
-  $('bdIdx').textContent=m.last_price!=null?T("Last swap {price}", {price: fmtPx(m.last_price)})+(m.trades?' · '+T("{n} in 24 h", {n: m.trades}):'')+(m.change_24h!=null?' · '+T("24 h: {pct} %", {pct: (m.change_24h>0?'+':'')+GKI18N.num(m.change_24h,{maximumFractionDigits:1})}):'')+(m.freshness_secs!=null?' · '+T("newest verified swap {t} ago", {t: bdAgo(m.freshness_secs)}):''):T("No swap yet: the price comes from the offers.");
+  const last=GKBook.lastSwap(BD.market?.recent);
+  $('bdIdx').textContent=index?.held?T("Reference held · low confidence and no qualifying two-sided book"):last?T("Last swap {price}", {price: fmtPx(last.price)})+(m.trades?' · '+T("{n} in 24 h", {n: m.trades}):'')+(m.change_24h!=null?' · '+T("24 h: {pct} %", {pct: (m.change_24h>0?'+':'')+GKI18N.num(m.change_24h,{maximumFractionDigits:1})}):'')+(m.freshness_secs!=null?' · '+T("newest verified swap {t} ago", {t: bdAgo(m.freshness_secs)}):''):T("No swap yet: the price comes from the offers.");
   if($('mkMore').open) depthChart($('bdDepthChart'), BD.offers||[], m.price);
   // What you can sell at right now (the best buy offer) and buy at (the best sell offer), and
   // the last swap with what changed hands.
@@ -4930,7 +4968,6 @@ async function loadBoard(){
   $('bdBidPremium').textContent=warning('buy_gnr',m.best_bid);
   $('bdAsk').textContent=m.best_ask?pxMain(m.best_ask):scarce?T("No GNR for sale"):'-'; $('bdAskN').textContent=m.asks?'('+m.asks+')':''; $('bdAskU').textContent=m.best_ask?pxSub(m.best_ask):'';
   $('bdBid').textContent=m.best_bid?pxMain(m.best_bid):'-'; $('bdBidN').textContent=m.bids?'('+m.bids+')':''; $('bdBidU').textContent=m.best_bid?pxSub(m.best_bid):'';
-  const last=GKBook.lastSwap(BD.market?.recent);
   const lp=last?.price;
   $('bdLast').textContent=lp?pxMain(lp)+' / GNR':T("No swap yet");
   $('bdLastU').textContent=lp?[u?GKBook.unitBTC(lp):'', T("{gnr} GNR for {btc} BTC", {gnr: gnrShort(last.gnr), btc: btcFmt(last.sats/1e8)}), u?T("USD at today's rate"):''].filter(Boolean).join(' · '):'';
@@ -4992,6 +5029,25 @@ function bdOffers(offers, recent){
   return GKBook.view(v,recent,compare,BDV.showOffline);
 }
 const bdReference=()=>BD.market_live?GKBook.reference(BD.market):null;
+// Measure only two tables, after the rows are replaced or the book width
+// changes. The price, GNR, total and action cells always move together.
+function fitBookColumns(){
+  const book=$('bdTwo');
+  if(!book.clientWidth) return;
+  const cols=Array.from(book.querySelectorAll('.bd-col'));
+  for(const col of cols) col.classList.remove('bd-cards');
+  const compact=cols.some(col=>col.scrollWidth>col.clientWidth ||
+    Array.from(col.querySelectorAll('th,td,.bd-unit')).some(cell=>
+      cell.scrollWidth>cell.clientWidth ||
+      (cell.classList.contains('bd-unit')&&cell.offsetWidth>cell.parentElement.clientWidth-8)));
+  for(const col of cols) col.classList.toggle('bd-cards',compact);
+}
+let lastBookWidth=0;
+new ResizeObserver(([entry])=>{
+  const width=entry.contentRect.width;
+  if(width!==lastBookWidth){lastBookWidth=width; fitBookColumns();}
+}).observe($('bdTwo'));
+document.fonts.ready.then(fitBookColumns);
 function renderBook(){
   const all=BD.offers||[];
   const asks=all.filter(o=>o.side==='sell_gnr'), bids=all.filter(o=>o.side==='buy_gnr');
@@ -5036,7 +5092,11 @@ function renderBook(){
   const okB=o=>o.deposited?'<i class="bd-ok" title="'+TE("The buyer's bitcoin is deposited: the board found it on the Bitcoin chain, and the buyer's wallet pays the swap by itself")+'">✓</i>':'';
   if(two){
     const um=btcUsd(); $('bdMid').classList.toggle('hidden', mp==null);
-    if(mp!=null) $('bdMid').innerHTML=`<span>${TE("Market price")}</span><b>${esc(pxMain(mp))}</b>${um?'<em>'+esc(GKBook.unitBTC(mp))+'</em>':''}<i>${esc($('bdSpread').textContent)}</i>`;
+    if(mp!=null){
+      const signal=BD.market_live?GKBook.indicators(BD.market):null;
+      const recent=signal?.recent?`<span class="bd-recent">${TE("Recent median")} <b>${esc(pxMain(signal.recent))}</b></span>`:'';
+      $('bdMid').innerHTML=`<span>${signal?TE("Reference price"):TE("Market price")}</span><b>${esc(pxMain(mp))}</b>${um?'<em>'+esc(GKBook.unitBTC(mp))+'</em>':''}${recent}<i>${esc($('bdSpread').textContent)}</i>`;
+    }
     const total=o=>{
       const btc=esc(o.btc_text)+' BTC'+okB(o);
       return um>0?'<b>'+esc(GKValue.usd(o.sats/1e8*um))+'</b><small>'+btc+'</small>':btc;
@@ -5051,13 +5111,23 @@ function renderBook(){
         l.length?TE("No offers on this page"):
         state==='open'?TE("No offers match the filter."):
         s==='sell_gnr'?TE("No sell offers yet."):TE("No buy offers yet.");
+      const labels=Array.from($(id).closest('table').tHead.rows[0].cells,th=>
+        '<span class="bd-field" aria-hidden="true">'+esc(th.textContent)+'</span>');
       $(id).innerHTML=r.length?r.map(o=>{
         const high=GKBook.premium(o,ref);
-        return `<tr class="${high?'bd-expensive':''}${o.online===false?' bd-off':''}" title="${TE("Expires in {time}", {time: bdAgo(o.expires_in)})}"><td class="p"><i class="bd-depth" style="width:${Math.max(6,Math.round(o.gnr/bg*100))}%"></i><b>${live(o)}${esc(pxMain(o.price))}${qtag(o)}</b><span>${[esc(pxSub(o.price)), ref?vs(o.price,high):''].filter(Boolean).join(' · ')}${o.pending?'':' '+bdCodeBtn(o)}</span></td><td class="mono r" title="${esc(o.gnr_text)} GNR">${gnrShort(o.gnr)}${ok(o)}<span class="bd-sb">${total(o)}</span></td><td class="mono r bd-cb">${total(o)}</td><td>${act(o, true)}</td></tr>`;
+        const unit=pxSub(o.price);
+        const meta=(ref?vs(o.price,high):'')+(o.pending?'':bdCodeBtn(o));
+        return `<tr class="${high?'bd-expensive':''}${o.online===false?' bd-off':''}" title="${TE("Expires in {time}", {time: bdAgo(o.expires_in)})}">
+          <td class="p"><i class="bd-depth" style="width:${Math.max(6,Math.round(o.gnr/bg*100))}%"></i>${labels[0]}<b>${live(o)}${esc(pxMain(o.price))}${qtag(o)}</b>${unit?'<span class="bd-unit">'+esc(unit)+'</span>':''}<span class="bd-meta">${meta}</span></td>
+          <td class="mono r" title="${esc(o.gnr_text)} GNR">${labels[1]}${gnrShort(o.gnr)}${ok(o)}</td>
+          <td class="mono r bd-cb">${labels[2]}${total(o)}</td>
+          <td>${act(o, true)}</td>
+        </tr>`;
       }).join(''):`<tr><td colspan="4" class="muted bd-empty">${empty}</td></tr>`;
       return l.length;
     };
     const n=side('sell_gnr','bdAskRows',sells)+side('buy_gnr','bdBidRows',buys);
+    fitBookColumns();
     $('bdPager').innerHTML=pages>1?`<button class="btn" ${BDV.page?'':'disabled'} onclick="BDV.page--;renderBook()">${TE("‹ Previous")}</button><span>${TE("Page {page} of {pages}", {page: BDV.page+1, pages})} · ${esc(Tn(n, "{n} offers", "{n} offers", {n}))}</span><button class="btn" ${BDV.page<pages-1?'':'disabled'} onclick="BDV.page++;renderBook()">${TE("Next ›")}</button>`:(n?`<span>${esc(Tn(n, "{n} offer", "{n} offers", {n}))}</span>`:'');
     return;
   }

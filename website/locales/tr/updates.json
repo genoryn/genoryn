@@ -459,5 +459,7 @@
  "ef388575cc": "Güncel piyasa fiyatının en az 2 katına ulaşan teklifler kırmızı bir etiketle işaretlenir.",
  "4846c315eb": "Masaüstü cüzdanı, düğümünüzün sürümünü paketteki düğüm sürümüyle karşılaştırır. Yalnızca cüzdanı güncellemek artık yanlış uyarıya yol açmaz.",
  "55af160ce6": "Cüzdan, eş zamanlı düğüm güncellemelerini önler ve doğrulanmış aynı güncellemeyi yinelememek için dosya özetlerini kontrol eder.",
- "ba093d6c94": "Android’de ödemeler ve QR kodu tarama"
+ "ba093d6c94": "Android’de ödemeler ve QR kodu tarama",
+ "ae1c376cb9": "Masaüstü cüzdanının emir defterinde her fiyat ve toplam tek satırda gösterilir. Böylece sayılar bölünmez. İşlem kuralları değişmedi.",
+ "cd852fddfc": "Piyasa fiyatları ve cüzdan güncellemeleri"
 }

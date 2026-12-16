@@ -3,10 +3,6 @@
 .mac-total small{display:block;color:var(--text-secondary);font-size:11.5px;line-height:1.5}
 .mk-top .mk-price b{overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere}
 .mk-top .mk-stat b,.mk-top .mk-stat small{overflow-wrap:anywhere}
-.bd-half td.bd-cb,.bd-half th.bd-cb{display:table-cell;min-width:100px}
-.bd-half .bd-sb{display:none}
-.bd-book .bd-col{overflow-x:auto}
-@media(max-width:760px){.bd-half .bd-sb{display:block}.bd-half td.bd-cb,.bd-half th.bd-cb{display:none}}
 .mk-top .mk-price{grid-row:auto}
 .mk-top.card,.mac-summary.card{padding:0;margin-bottom:12px}
 .mac-summary[hidden]{display:none}
