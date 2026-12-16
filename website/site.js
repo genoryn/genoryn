@@ -418,7 +418,11 @@
       if (!(left > 0)) {
         clock.textContent = "00:00:00";
         clock.parentElement.querySelector("strong").textContent = T("Talks has closed");
-        document.querySelectorAll('.ob-author-body a[href*="/talks"],.ob-author-facts li:has([href="#n-people"])').forEach(el=>el.hidden=true);
+        // Remove the countdown's future-tense note and contact links. Their flex
+        // layout can override the browser's default styling for hidden elements.
+        const author = clock.closest(".ob-author-body");
+        author.querySelectorAll('.author-deadline p, a[href*="/talks"]').forEach(el => el.remove());
+        author.querySelectorAll('.ob-author-facts li [href="#n-people"]').forEach(icon => icon.closest("li").remove());
         return;
       }
       clock.textContent = unit.format(Math.floor(left/86400))+" · "+[Math.floor(left/3600)%24,Math.floor(left/60)%60,left%60].map(two).join(":");
