@@ -27,7 +27,7 @@ JS_FILES = [ROOT / "site.js", ROOT / "explorer.js", ROOT / "market.js", ROOT / "
 _TR = {}
 RELEASE = "https://github.com/genoryn/genoryn/releases/download/v{v}/{f}"
 # Hive OS ships independently. Only advance this pin when that signed release contains the package.
-MAC_VERSION = "1.0.79"
+MAC_VERSION = "1.0.81"
 MAC_RELEASE = RELEASE.format(v=MAC_VERSION, f="")
 MAC_KEY = ROOT.parent / "docs" / "macos-release-key.pub"
 MAC_DOWNLOADS = {f"mac-{ext}": f"GenorynKrypton-{MAC_VERSION}-macOS-Universal.{ext}" for ext in ("dmg", "zip")}

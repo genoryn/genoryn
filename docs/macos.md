@@ -1,23 +1,23 @@
-# Genoryn Krypton 1.0.79 on macOS
+# Genoryn Krypton 1.0.81 on macOS
 
-[Universal DMG](https://github.com/genoryn/genoryn/releases/download/v1.0.79/GenorynKrypton-1.0.79-macOS-Universal.dmg) · [Universal ZIP](https://github.com/genoryn/genoryn/releases/download/v1.0.79/GenorynKrypton-1.0.79-macOS-Universal.zip) · [Release and checksums](https://github.com/genoryn/genoryn/releases/tag/v1.0.79)
+[Universal DMG](https://github.com/genoryn/genoryn/releases/download/v1.0.81/GenorynKrypton-1.0.81-macOS-Universal.dmg) · [Universal ZIP](https://github.com/genoryn/genoryn/releases/download/v1.0.81/GenorynKrypton-1.0.81-macOS-Universal.zip) · [Release and checksums](https://github.com/genoryn/genoryn/releases/tag/v1.0.81)
 
 This preview supports macOS 14 and later on Apple silicon and Intel. It includes the desktop wallet, Exchange, Quick Swap, the node and the command-line wallet. **There is no miner.** The Mac interface shares the desktop wallet's Rust engine and uses a private WebKit window. Bitcoin swaps require an active wallet and a working Bitcoin connection. Finish your swaps before quitting or updating.
 
-![Exchange in the Mac wallet, using a disposable empty account](../website/assets/shots/macos-market-v1.0.79.jpg)
+![Exchange in the Mac wallet, using a disposable empty account](../website/assets/shots/macos-market-v1.0.81.jpg)
 
 ## Verify before opening
 
 This preview uses ad hoc code signatures and a separate Genoryn release signature. It has no Apple Developer ID or Apple notarization. macOS may prevent it from opening. Keep Gatekeeper enabled. If you cannot verify the release or macOS reports damage or malware, stop. See [Apple's guidance for downloaded apps](https://support.apple.com/en-us/102445).
 
 1. Obtain the package, `SHA256SUMS-macOS` and `SHA256SUMS-macOS.sig` from the release.
-2. Use the [Mac public key](macos-release-key.pub) from a trusted checkout. The SHA-256 fingerprint of the decoded public key is `dbc5517c68c5307a5c36a8b44a0da75df998968a38c4b5ab6b231707fc148cd6`. Confirm the key independently before trusting this first release.
+2. Use the [Mac public key](macos-release-key.pub) from a trusted checkout. The SHA-256 fingerprint of the decoded public key is `dbc5517c68c5307a5c36a8b44a0da75df998968a38c4b5ab6b231707fc148cd6`. Confirm the key independently before trusting your first download.
 3. In a trusted checkout with the downloads in the parent directory's Release folder, verify the hybrid ML-DSA-87 and SLH-DSA-SHAKE-256s signature, then compare the SHA-256 of the downloaded file with its exact line in the verified manifest.
 
 ```sh
 cargo build --locked --release -p krypton-release
 target/release/krypton-release verify docs/macos-release-key.pub ../Release/SHA256SUMS-macOS ../Release/SHA256SUMS-macOS.sig
-shasum -a 256 ../Release/GenorynKrypton-1.0.79-macOS-Universal.dmg
+shasum -a 256 ../Release/GenorynKrypton-1.0.81-macOS-Universal.dmg
 cat ../Release/SHA256SUMS-macOS
 ```
 
@@ -31,11 +31,12 @@ cat ../Release/SHA256SUMS-macOS
 - The wallet waits for the node to catch up to the verified wallet block and the known network tip. It checks the network, genesis, block hashes and inclusion proofs for older anchors. Unavailable or conflicting local sources send the next read back to the configured light source. A single public source can withhold data. Local verification does not guarantee availability.
 - Both modes share one encrypted wallet. Switching never initiates a payment. A confirmed payment is bound to its wallet, exact fee, merge limit and confirmation ID. If the relay response is lost, the core can rebroadcast the same signed bytes. **Check History before authorizing another payment.**
 - Tor routing takes priority. The wallet needs a working Tor installation for Tor mode. The package does not ship a Tor executable. Fully private mode keeps the node off. In the explicit private mode that allows a node, its peers can see the node's network address. The wallet still uses its proxied source.
-- Exchange shows total demand, supply, swaps in progress and completed trades. Order book totals count online, funded offers across pages with more than 15 minutes remaining. Exact BTC amounts remain available when the USD rate cannot be obtained. A quote may differ from the displayed sum after fees, limits or expired offers.
+- In [Exchange](market-depth.md), **Sell now** shows the highest bid and funded BTC available across online bids. **Buy now** shows the lowest ask, the GNR for sale at reference value and the BTC sellers request. Market cap uses issued GNR and the reference price. Last swap shows a completed trade.
+- The two summaries above **Buy all** and **Sell all** cover online, backed offers across pages with more than 15 minutes remaining and at least 10,000 satoshis per offer. Check the live quote and fees before confirming. Sorting and pagination never change the totals.
 
-## Building from the macOS source commit
+## Building from the release tag
 
-Use the Mac source commit linked in the 1.0.79 release notes. The original v1.0.79 tag predates the Mac port. The commands below use Xcode, its command-line tools, stable Rust 1.98 and Python 3. Keep build tools outside the distributed app.
+Check out [v1.0.81](https://github.com/genoryn/genoryn/tree/v1.0.81) to build the Mac wallet from the same sources as the other platforms. The commands below use Xcode, its command-line tools, stable Rust 1.98 and Python 3. Keep build tools outside the distributed app.
 
 ```sh
 rustup target add aarch64-apple-darwin x86_64-apple-darwin
@@ -62,4 +63,4 @@ codesign -f -s - --options runtime --timestamp=none target/genoryn-sign
 target/genoryn-sign sign target/mac-packages/SHA256SUMS-macOS
 ```
 
-Verify the signature against the pinned public key before publication. The Mac manifest and its detached signature are independent of the signed Windows, Linux and mobile artifacts. Website builds with the release verifier check the pinned Mac manifest in `release/macos/1.0.79`.
+Verify the signature against the pinned public key before publication. The Mac manifest and its detached signature are independent of the signed Windows, Linux and mobile artifacts. Website builds with the release verifier check the pinned Mac manifest in `release/macos/1.0.81`.

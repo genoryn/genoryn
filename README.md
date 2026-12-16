@@ -25,8 +25,8 @@
 
 <p align="center">
   <a href="https://genoryn.io/download"><b>Windows &amp; Linux</b></a> ·
-  <a href="https://github.com/genoryn/genoryn/releases/download/v1.0.79/GenorynKrypton-1.0.79-macOS-Universal.dmg"><b>macOS DMG</b></a> ·
-  <a href="https://github.com/genoryn/genoryn/releases/download/v1.0.79/GenorynKrypton-1.0.79-macOS-Universal.zip"><b>macOS ZIP</b></a> ·
+  <a href="https://github.com/genoryn/genoryn/releases/download/v1.0.81/GenorynKrypton-1.0.81-macOS-Universal.dmg"><b>macOS DMG</b></a> ·
+  <a href="https://github.com/genoryn/genoryn/releases/download/v1.0.81/GenorynKrypton-1.0.81-macOS-Universal.zip"><b>macOS ZIP</b></a> ·
   <a href="https://genoryn.io/download#extension"><b>Browser extension</b></a> ·
   <a href="https://github.com/genoryn/genoryn/releases/latest/download/genoryn-krypton-android.apk"><b>Android APK</b></a> ·
   <a href="#verify-your-download">Verify a download</a>
@@ -51,7 +51,7 @@
     </td>
     <td width="50%" valign="top">
       <a href="#macos-wallet"><b>Desktop wallet · macOS 14+ · Preview</b></a><br>
-      <a href="website/assets/shots/macos-market-v1.0.79.jpg"><img src="website/assets/shots/macos-market-v1.0.79.jpg" width="100%" alt="Genoryn on Mac showing the GNR/BTC order book, market totals and Quick Swap"></a><br>
+      <a href="website/assets/shots/macos-market-v1.0.81.jpg"><img src="website/assets/shots/macos-market-v1.0.81.jpg" width="100%" alt="Genoryn on Mac showing the GNR/BTC order book, market totals and Quick Swap"></a><br>
       <sub>One universal app for Apple silicon and Intel. Includes Exchange, Quick Swap and a background full node. <b>No miner.</b> <a href="docs/macos.md">Install and verify on Mac</a></sub>
     </td>
   </tr>
@@ -86,9 +86,9 @@
 
 ## macOS wallet
 
-**Genoryn Krypton 1.0.79 preview** runs on macOS 14 or later. Both downloads contain the same app for Apple silicon and Intel, with the GNR wallet, GNR/BTC Exchange, Quick Swap, full node and command-line wallet. **The Mac app has no miner.**
+**Genoryn Krypton 1.0.81 preview** runs on macOS 14 or later. Both downloads contain the same app for Apple silicon and Intel, with the GNR wallet, GNR/BTC Exchange, Quick Swap, full node and command-line wallet. **The Mac app has no miner.**
 
-[Download DMG][mac-dmg] · [Download ZIP][mac-zip] · [Installation and verification](docs/macos.md) · [Release notes](https://github.com/genoryn/genoryn/releases/tag/v1.0.79)
+[Download DMG][mac-dmg] · [Download ZIP][mac-zip] · [Installation and verification](docs/macos.md) · [Release notes](https://github.com/genoryn/genoryn/releases/tag/v1.0.81)
 
 1. Choose one file and [verify the signed Mac checksums](docs/macos.md#verify-before-opening). This preview uses ad hoc signatures and has no Apple Developer ID or notarization. macOS may block it.
 2. Open the DMG or extract the ZIP. Drag **Genoryn Krypton** into **Applications**.
@@ -96,8 +96,8 @@
 
 On a fresh mainnet installation with at least 5 GiB free and no proxy, the full node starts automatically. The wallet verifies data in Light mode until the local node catches up and the chains agree. If the local connection fails, the wallet returns to Light. Both modes use the same encrypted wallet and transaction history. To stay in Light mode, turn off **Run my own full node** under **Your node**.
 
-[mac-dmg]: https://github.com/genoryn/genoryn/releases/download/v1.0.79/GenorynKrypton-1.0.79-macOS-Universal.dmg
-[mac-zip]: https://github.com/genoryn/genoryn/releases/download/v1.0.79/GenorynKrypton-1.0.79-macOS-Universal.zip
+[mac-dmg]: https://github.com/genoryn/genoryn/releases/download/v1.0.81/GenorynKrypton-1.0.81-macOS-Universal.dmg
+[mac-zip]: https://github.com/genoryn/genoryn/releases/download/v1.0.81/GenorynKrypton-1.0.81-macOS-Universal.zip
 
 ## New in 1.0.81 · GNR/BTC market depth
 
@@ -399,8 +399,8 @@ Account setup, owner verification and submission remain outstanding; see the
 
 **macOS** uses a separate [Mac public key](docs/macos-release-key.pub).
 Follow the [Mac verification guide](docs/macos.md#verify-before-opening) with
-[`SHA256SUMS-macOS`](https://github.com/genoryn/genoryn/releases/download/v1.0.79/SHA256SUMS-macOS)
-and [its signature](https://github.com/genoryn/genoryn/releases/download/v1.0.79/SHA256SUMS-macOS.sig).
+[`SHA256SUMS-macOS`](https://github.com/genoryn/genoryn/releases/download/v1.0.81/SHA256SUMS-macOS)
+and [its signature](https://github.com/genoryn/genoryn/releases/download/v1.0.81/SHA256SUMS-macOS.sig).
 
 **Windows and Linux** use `SHA256SUMS` and its signature, `SHA256SUMS.sig`.
 Both ML-DSA-87 and SLH-DSA-SHAKE-256s must verify against the
