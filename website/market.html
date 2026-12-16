@@ -28,7 +28,7 @@
     <span class="hp-break mk-break">
       <span><em>Sell now · best buy offer <i id="mkBidN"></i></em><b id="mkBid">—</b><small id="mkBidU"></small><i class="mk-premium" id="mkBidPremium"></i></span>
       <span><em>Buy now · best sell offer <i id="mkAskN"></i></em><b id="mkAsk">—</b><small id="mkAskU"></small><i class="mk-premium" id="mkAskPremium"></i></span>
-      <span><em>Last swap</em><b data-mk-last-full>—</b><small data-mk-last-amt></small></span>
+      <span class="mk-last"><em>Last swap</em><b data-mk-last-full>—</b><small data-mk-last-amt></small></span>
       <span><em>Last 24 hours</em><b id="mkVol">—</b><small id="mkVolU"></small></span>
       <span><em>Price confidence</em><b data-ix-conf>—</b></span>
     </span>
@@ -67,6 +67,7 @@
   <div class="mk-scope" id="mkScope" role="group" hidden>
     <button type="button" data-scope="latest"></button>
     <button type="button" data-scope="all"></button>
+    <button type="button" id="mkOffline" data-scope="offline" aria-pressed="false"></button>
     <span></span>
   </div>
   <section class="mk-book">

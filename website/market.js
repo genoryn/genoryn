@@ -1,10 +1,13 @@
 /* genoryn.io/exchange and /swap: the live offer board, market price and Quick Swap, read from the node's /v1/swap API. */
 (function () {
-  var PER = 30, latest = true, page = { sell: 0, buy: 0 }, data = { offers: [], pending: [], market: {}, recent: [], btc: 0, now: 0 };
+  var PER = 30, latest = true, showOffline = false, page = { sell: 0, buy: 0 }, data = { offers: [], pending: [], market: {}, recent: [], btc: 0, now: 0 };
   var $ = function (id) { return document.getElementById(id); };
   var e = function (s) { return gk.esc(s); };
-  var sat = function (p) { return GKValue.btc(p); };
-  var usd = function (p) { return data.btc > 0 && p != null ? GKValue.usd(p * data.btc / 1e8) : ""; };
+  // The order book and Quick Swap share this file. Only the book loads the
+  // precise unit-price formatters, and totals always use the original satoshis.
+  var sat = function (p) { return window.GKBook ? GKBook.unitBTC(p) : GKValue.btc(p); };
+  var usd = function (p) { return window.GKBook ? GKBook.unitUSD(p, data.btc) : data.btc > 0 && p != null ? GKValue.usd(p * data.btc / 1e8) : ""; };
+  var quote = function (p) { return [usd(p), sat(p)].filter(Boolean).join(" · "); };
   var gnr = function (v) { return GKI18N.num(v / 1e8, { maximumFractionDigits: 8 }); };
   var gnr2 = function (v) { return GKI18N.num(v / 1e8, { maximumFractionDigits: 2 }); };
   var btc = function (v) { return GKI18N.num(v / 1e8, { minimumFractionDigits: 4, maximumFractionDigits: 8 }); };
@@ -26,7 +29,7 @@
   function vsMarket(p, high) {
     if (!data.ref) return "";
     var d = (p / data.ref.price - 1) * 100;
-    return " · <span class=\"mk-vs\">" + (d >= 0 ? "+" : "") + e(GKI18N.num(d, { minimumFractionDigits: 1, maximumFractionDigits: 1 })) + " %</span>" +
+    return "<span class=\"mk-vs\">" + (d >= 0 ? "+" : "") + e(GKI18N.num(d, { minimumFractionDigits: 1, maximumFractionDigits: 1 })) + " %</span>" +
       (Math.abs(d) > 25 ? "<i class=\"" + (high ? "mk-premium" : "mk-far") + "\" title=\"" + e(T("More than 25 % from the market price: Quick Swap never takes it, and it is not counted as ready to swap")) + "\">" + e(high ? T("≥2× market price") : T("far from market")) + "</i>" : "");
   }
 
@@ -46,7 +49,7 @@
     var o = list[0];
     if (list.length > 1) {
       host.innerHTML = "<div class=\"glass mk-found\"><h3>" + e(T("Several offers have this code")) + "</h3><p class=\"muted\">" + e(T("More than one offer matches. Someone may be copying a code: take an offer only from a link with its whole id, or compare amount and price with what its maker told you.")) + "</p>" +
-        list.map(function (x) { return "<div class=\"row\"><span>" + e(String(x.id)) + "</span><b>" + e((x.side === "sell_gnr" ? T("Sells {gnr} GNR", { gnr: gnr(x.gnr) }) : T("Buys {gnr} GNR", { gnr: gnr(x.gnr) })) + " · " + sat(price(x))) + "</b></div>"; }).join("") + "</div>";
+        list.map(function (x) { return "<div class=\"row\"><span>" + e(String(x.id)) + "</span><b>" + e((x.side === "sell_gnr" ? T("Sells {gnr} GNR", { gnr: gnr(x.gnr) }) : T("Buys {gnr} GNR", { gnr: gnr(x.gnr) })) + " · " + quote(price(x))) + "</b></div>"; }).join("") + "</div>";
       return;
     }
     if (!o) {
@@ -57,8 +60,8 @@
     var row = function (k, v) { return "<div class=\"row\"><span>" + e(k) + "</span><b>" + v + "</b></div>"; };
     host.innerHTML = "<div class=\"glass mk-found\"><h3>" + e(sell ? T("Sells {gnr} GNR", { gnr: gnr(o.gnr) }) : T("Buys {gnr} GNR", { gnr: gnr(o.gnr) })) + "</h3>" +
       row(T("Code"), e(code(o.id))) +
-      row(sell ? T("For") : T("Pays"), e(btc(o.sats) + " BTC") + e(dollars(o.sats) ? " ≈ " + dollars(o.sats) : "")) +
-      row(T("Price per GNR"), e(sat(p)) + vsMarket(p, GKBook.premium(o, data.ref))) +
+      row(sell ? T("For") : T("Pays"), e([dollars(o.sats), btc(o.sats) + " BTC"].filter(Boolean).join(" · "))) +
+      row(T("Price per GNR"), e(quote(p)) + (data.ref ? " · " + vsMarket(p, GKBook.premium(o, data.ref)) : "")) +
       row(T("Backing"), e(sell ? T("its GNR is proven") : T("its bitcoin is deposited"))) +
       row(T("Maker"), e(o.online === false ? T("offline") : T("online"))) +
       (d != null && Math.abs(d) > 25 ? "<p class=\"warn\">" + e(T("This price is more than 25 % from the market price. Check it before you take the offer.")) + "</p>" : "") +
@@ -81,10 +84,15 @@
     return list.map(function (o) {
       var p = price(o), off = o.online === false, w = Math.max(2, Math.round(o.gnr / big * 100));
       var high = kind !== "pend" && GKBook.premium(o, data.ref);
+      var unitUSD = usd(p), totalUSD = dollars(o.sats), totalBTC = e(btc(o.sats) + " BTC");
+      var quick = o.auto ? "<span class=\"mk-qtag\" title=\"" + e(T("Quick Swap: anyone can swap any part of it, in one click")) + "\">Quick</span>" : "";
+      var deposit = o.deposited ? "<i class=\"mk-ok\" title=\"" + e(T("The buyer's bitcoin is deposited: the board found it on the Bitcoin chain, and the buyer's wallet pays the swap by itself")) + "\">✓</i>" : "";
+      var unit = "<div class=\"mk-quote-line\"><b>" + e(unitUSD || sat(p)) + "</b>" + quick + (kind === "pend" ? "" : vsMarket(p, high)) + "</div>" +
+        (unitUSD ? "<em>" + e(sat(p)) + "</em>" : "");
       return "<tr class=\"" + (off ? "mk-off" : "") + (high ? " mk-expensive" : "") + (found && String(o.id).indexOf(found) === 0 ? " mk-hit" : "") + "\" data-id=\"" + e(String(o.id).replace(/[^0-9a-f]/g, "")) + "\" style=\"--depth:" + w + "%\">" +
-        "<td class=\"mk-px\"><div class=\"mk-pxw\"><span class=\"mk-live" + (off ? " off" : "") + "\" title=\"" + e(off ? T("Maker offline: it cannot be taken until the maker's wallet is back") : T("Maker online: the swap starts within seconds")) + "\"></span><div>" + cell(sat(p) + (o.auto ? "<span class=\"mk-qtag\" title=\"" + e(T("Quick Swap: anyone can swap any part of it, in one click")) + "\">Quick</span>" : ""), usd(p) + (kind === "pend" ? "" : vsMarket(p, high))) + (kind === "pend" ? "" : codeBtn(o)) + "</div></div></td>" +
+        "<td class=\"mk-px\"><div class=\"mk-pxw\"><span class=\"mk-live" + (off ? " off" : "") + "\" title=\"" + e(off ? T("Maker offline: it cannot be taken until the maker's wallet is back") : T("Maker online: the swap starts within seconds")) + "\"></span><div>" + unit + (kind === "pend" ? "" : codeBtn(o)) + "</div></div></td>" +
         "<td class=\"num\">" + cell(gnr(o.gnr) + (o.backed ? "<i class=\"mk-ok\" title=\"" + e(T("The seller's GNR is set aside and proven to the board")) + "\">✓</i>" : ""), kind === "pend" ? e(o.funded ? T("bitcoin paid") : T("taken, not paid yet")) : "") + "</td>" +
-        "<td class=\"num\">" + cell(btc(o.sats) + " BTC" + (o.deposited ? "<i class=\"mk-ok\" title=\"" + e(T("The buyer's bitcoin is deposited: the board found it on the Bitcoin chain, and the buyer's wallet pays the swap by itself")) + "\">✓</i>" : ""), dollars(o.sats)) + "</td>" +
+        "<td class=\"num mk-total\">" + (totalUSD ? cell(e(totalUSD), totalBTC + deposit) : cell(totalBTC + deposit, "")) + "</td>" +
         "<td class=\"num\">" + e(when(o)) + "</td></tr>";
     }).join("");
   }
@@ -122,7 +130,7 @@
       data.loaded && GKBook.topPremium(list, side, sell ? data.market.best_ask : data.market.best_bid, data.ref)
         ? T("≥2× market price") : "";
     bookTotal(kind, list);
-    var visible = GKBook.view(list, recent), pages = Math.max(1, Math.ceil(visible.length / PER));
+    var visible = GKBook.view(list, recent, undefined, showOffline), pages = Math.max(1, Math.ceil(visible.length / PER));
     page[kind] = Math.min(page[kind], pages - 1);
     var shown = visible.slice(page[kind] * PER, (page[kind] + 1) * PER);
     var g = list.reduce(function (s, o) { return s + o.gnr; }, 0), b = list.reduce(function (s, o) { return s + o.sats; }, 0);
@@ -137,6 +145,7 @@
       ? e(T("{n} online", { n: on })) + (list.length > on ? " · " + e(T("{n} offline", { n: list.length - on })) : "") + "<br>" + sums
       : state === "unavailable" ? "—" : e(T("none yet"));
     var empty = state === "unavailable" ? e(T("Order book unavailable")) :
+      state === "offline" ? e(T("Only offline offers")) :
       state === "pending" ? e(T("Swaps in progress · no open offers")) :
       state === "scarce" ? '<span class="mk-scarcity">' + e(T("No GNR for sale")) + '</span> ' +
         e(T("Market price")) + " · " + e(usd(data.ref.price) || sat(data.ref.price)) :
@@ -167,7 +176,9 @@
     $("mkVolU").textContent = gnr(m.volume_gnr || 0) + " GNR · " + T("{n} running", { n: m.pending || 0 });
     var asks = data.offers.filter(function (o) { return o.side === "sell_gnr"; });
     var bids = data.offers.filter(function (o) { return o.side === "buy_gnr"; });
-    var dated = GKBook.dated(asks) && GKBook.dated(bids), recent = latest && dated;
+    var visible = function (o) { return showOffline || o.online !== false; };
+    var dated = GKBook.dated(asks.filter(visible)) && GKBook.dated(bids.filter(visible)), recent = latest && dated;
+    var offline = data.offers.filter(function (o) { return o.online === false; }).length;
     var scope = $("mkScope"), buttons = scope.querySelectorAll("button");
     scope.hidden = false;
     scope.setAttribute("aria-label", T("Open offers"));
@@ -176,6 +187,9 @@
     buttons[0].setAttribute("aria-pressed", String(recent));
     buttons[1].textContent = T("All offers");
     buttons[1].setAttribute("aria-pressed", String(!recent));
+    $("mkOffline").textContent = T("Show offline offers") + " · " + GKI18N.num(offline);
+    $("mkOffline").setAttribute("aria-pressed", String(showOffline));
+    $("mkOffline").disabled = !showOffline && !offline;
     scope.querySelector("span").textContent = T("Lowest price first");
     $("mkAvailable").hidden = !(data.loaded && m.best_ask && m.best_bid && asks.some(function (o) { return o.online; }) && bids.some(function (o) { return o.online; }));
     table("sell", asks, recent); table("buy", bids, recent);
@@ -259,13 +273,13 @@
     // In dollars at today's BTC price when it is known (the same curve, scaled), the price in
     // bitcoin in the tip.
     var k = data.btc > 0 ? data.btc / 1e8 : 1;
-    var pxFmt = function (v, axis) { return data.btc > 0 ? (axis ? GKValue.usd(v) : GKValue.usd(v) + " · " + sat(v / k)) : axis ? GKCharts.fmtNum(v) + " sat" : sat(v); };
+    var pxFmt = function (v, axis) { return data.btc > 0 ? (axis ? GKValue.usd(v) : quote(v / k)) : axis ? GKCharts.fmtNum(v) + " sat" : sat(v); };
     draw("mkChartPrice", pick(function (x) { return (Number(x.price) || 0) * k; }), { kind: "area", straight: true, points: true, fmt: pxFmt,
       label: data.btc > 0 ? T("Price per GNR of every completed swap, in dollars at today's BTC price") : T("Price per GNR of every completed swap"), height: 230 });
     draw("mkChartVol", pick(function (x) { return Number(x.gnr || 0) / 1e8; }), { kind: "bars", fmt: function (v, axis) { return axis ? GKCharts.fmtNum(v) : gnr(v * 1e8) + " GNR"; }, label: T("GNR traded in each swap"), height: 230 });
     draw("mkChartBtc", pick(function (x) { return Number(x.sats || 0); }), { kind: "bars", fmt: function (v, axis) { return axis ? GKCharts.fmtNum(v) + " sat" : btc(v) + " BTC" + (dollars(v) ? " · ≈ " + dollars(v) : ""); }, label: T("Bitcoin paid in each swap"), height: 200 });
-    var last = all[all.length - 1];
-    $("mkHistLast").textContent = last ? T("last {price}", { price: usd(last.price) ? usd(last.price) + " · " + sat(last.price) : sat(last.price) }) : T("no swaps yet");
+    var last = GKBook.lastSwap(all);
+    $("mkHistLast").textContent = last ? T("last {price}", { price: quote(last.price) }) : T("no swaps yet");
     $("mkHistVol").textContent = all.length ? gnr(all.reduce(function (a, x) { return a + Number(x.gnr || 0); }, 0)) + " GNR" : "—";
     $("mkHistBtc").textContent = all.length ? btc(all.reduce(function (a, x) { return a + Number(x.sats || 0); }, 0)) + " BTC" : "—";
   }
@@ -292,16 +306,19 @@
       return "<li class=\"" + (on ? "on" : "") + "\"><i aria-hidden=\"true\"></i><b>" + e(label) + "</b><span>" + e(sub) + "</span></li>";
     };
     var h = GKI18N.num(Number(c ? c.height : 0));
+    var usdPrice = usd(t.price), unit = usdPrice || sat(t.price);
+    var label = e(T("{price} per GNR", { price: unit })).replace(e(unit), function (v) { return "<b>" + v + "</b>"; });
+    var totalUSD = dollars(t.sats);
     return "<article class=\"glass mk-sw\">" +
       "<header class=\"mk-sw-top\">" +
-        "<div class=\"mk-sw-amt\"><span class=\"mk-sw-coin\">" + GKValue.coin("gnr") + "<b>" + gnr(t.gnr) + "</b><em>GNR</em></span>" +
-        "<span class=\"mk-sw-arrow\" aria-hidden=\"true\">⇄</span>" +
-        "<span class=\"mk-sw-coin\">" + GKValue.coin("btc") + "<b>" + btc(t.sats) + "</b><em>BTC" + (dollars(t.sats) ? " · ≈ " + dollars(t.sats) : "") + "</em></span></div>" +
+        "<div class=\"mk-sw-price\">" + label + (usdPrice ? " <span>" + e(sat(t.price)) + (gk.old(c ? c.time : t.at) ? " · " + e(T("dollars at today's BTC price")) : "") + "</span>" : "") + "</div>" +
         "<span class=\"mk-sw-badge" + (c ? "" : " wait") + "\">" + e(c ? T("Completed") : T("Reported")) + "</span>" +
       "</header>" +
-      "<div class=\"mk-sw-price\">" + (usd(t.price)
-        ? e(T("{price} per GNR", { price: usd(t.price) })).replace(e(usd(t.price)), function (m) { return "<b>" + m + "</b>"; }) + " <span>" + e(sat(t.price)) + (gk.old(c ? c.time : t.at) ? " · " + e(T("dollars at today's BTC price")) : "") + "</span>"
-        : e(T("{price} per GNR", { price: sat(t.price) })).replace(e(sat(t.price)), "<b>" + e(sat(t.price)) + "</b>")) +
+      "<div class=\"mk-sw-details\">" +
+        "<div class=\"mk-sw-amt\"><span class=\"mk-sw-coin\">" + GKValue.coin("gnr") + "<b>" + gnr(t.gnr) + "</b><em>GNR</em></span>" +
+        "<span class=\"mk-sw-arrow\" aria-hidden=\"true\">⇄</span>" +
+        "<span class=\"mk-sw-coin\">" + GKValue.coin("btc") + "<b>" + btc(t.sats) + "</b><em>BTC</em></span>" +
+        (totalUSD ? "<span class=\"mk-sw-usd\">≈ " + e(totalUSD) + "</span>" : "") + "</div>" +
         "<span class=\"mk-sw-when\">" + e(c ? when(c.time) + " · " + T("{t} ago", { t: ago(Math.max(0, data.now - c.time)) }) : T("{t} ago", { t: ago(Math.max(0, data.now - t.at)) })) + "</span></div>" +
       "<ol class=\"mk-sw-steps\">" +
         step(true, T("GNR locked"), T("for the buyer only")) +
@@ -475,7 +492,13 @@
   document.addEventListener("click", function (ev) {
     var scope = ev.target.closest ? ev.target.closest("#mkScope [data-scope]") : null;
     if (scope) {
-      latest = scope.dataset.scope === "latest";
+      if (scope.dataset.scope === "offline") {
+        showOffline = !showOffline;
+        if (showOffline) {
+          var asks = data.offers.filter(function (o) { return o.side === "sell_gnr"; }).length;
+          if (Math.max(asks, data.offers.length - asks) > PER) latest = false;
+        }
+      } else latest = scope.dataset.scope === "latest";
       page.sell = page.buy = 0;
       render();
       return;

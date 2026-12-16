@@ -3,7 +3,7 @@ resolver = "2"
 members = ["crates/krypton-crypto", "crates/krypton-zk", "crates/krypton-pow", "crates/krypton-core", "crates/krypton-store", "crates/krypton-light", "crates/krypton-wallet-core", "crates/krypton-p2p", "apps/kryptond", "apps/krypton-miner", "apps/krypton-wallet-cli", "apps/krypton-wallet", "crates/krypton-sdk", "apps/krypton-setup", "apps/krypton-release", "crates/krypton-swap", "crates/krypton-assets", "crates/krypton-web", "crates/krypton-android"]
 
 [workspace.package]
-version = "1.0.78"
+version = "1.0.79"
 edition = "2024"
 rust-version = "1.89"
 license = "MIT OR Apache-2.0"
@@ -37,7 +37,7 @@ chacha20poly1305 = "0.10"
 argon2 = "0.5"
 x25519-dalek = { version = "2.0", features = ["static_secrets"] }
 fips203 = "0.4"
-fips204 = "0.4"
+fips204 = "0.5.1"
 fips205 = "0.4"
 winterfell = "0.13"
 tokio = { version = "1", features = ["full"] }

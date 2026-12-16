@@ -452,5 +452,12 @@
  "9d76baafcc": "Ön madencilik yok: blok başına 5 GNR, her 2,100,000 blokta bir yarılanma, en fazla 21,000,000 GNR.",
  "fe67446ffc": "Ana ağın başlatılmasından bu yana Genoryn Krypton (GNR) için yapılan her güncelleme, en yenisi en üstte: cüzdan, düğüm ve madenci sürümleri ile genoryn.io&#x27;daki değişiklikler.",
  "115ba7fe91": "Genoryn Krypton güncellemeleri: lansmandan bu yana her sürüm ve değişiklik",
- "b959677865": "Genoryn Krypton güncellemeleri"
+ "b959677865": "Genoryn Krypton güncellemeleri",
+ "58006883e4": "16 Aralık 2026",
+ "36459d7b71": "Emir defteri, alış ve satış taraflarının her birinde en yeni 30 çevrimiçi teklifi en düşük fiyattan başlayarak gösterir. Çevrimdışı teklifleri listenin sonunda görebilirsiniz.",
+ "ff08bb31fa": "Kur bilgisi varsa fiyatlar önce USD cinsinden gösterilir. BTC tutarları da görünür kalır. Son takas alanında en son tamamlanan takası görürsünüz.",
+ "ef388575cc": "Güncel piyasa fiyatının en az 2 katına ulaşan teklifler kırmızı bir etiketle işaretlenir.",
+ "4846c315eb": "Masaüstü cüzdanı, düğümünüzün sürümünü paketteki düğüm sürümüyle karşılaştırır. Yalnızca cüzdanı güncellemek artık yanlış uyarıya yol açmaz.",
+ "55af160ce6": "Cüzdan, eş zamanlı düğüm güncellemelerini önler ve doğrulanmış aynı güncellemeyi yinelememek için dosya özetlerini kontrol eder.",
+ "ba093d6c94": "Android’de ödemeler ve QR kodu tarama"
 }

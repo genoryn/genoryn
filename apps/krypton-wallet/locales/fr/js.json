@@ -2102,5 +2102,7 @@
  "ba5d658281": "Aucune mise à jour dans cette version.",
  "1d1b8a0200": "Les nœuds interrogés, le tableau des offres, le serveur Bitcoin, le service de cours du BTC et la vérification des mises à jour voient l’adresse d’un relais de sortie Tor à la place de celle de cet ordinateur.",
  "c1351f3a77": "Aucune offre sur cette page",
- "1170f7b3ce": "Aucune offre de vente pour le moment."
+ "1170f7b3ce": "Aucune offre de vente pour le moment.",
+ "7e609a1899": "Afficher les offres hors ligne",
+ "ac669dc30c": "Uniquement des offres hors ligne"
 }

@@ -66,19 +66,19 @@
   </tr>
 </table>
 
-## Exchange and desktop review · 16 December 2026
+## New in 1.0.79 · Exchange and desktop wallet
 
-[Open the exchange](https://genoryn.io/exchange) · [Read the system review](docs/audit/2026-12-16-system-review.md) · [Check the open advisories](https://genoryn.io/review-2026-12-16)
+[Open the exchange](https://genoryn.io/exchange) · [Read the system review](docs/audit/2026-12-16-system-review.md) · [Review dependency status](https://genoryn.io/review-2026-12-16)
 
-Each side opens with the **30 most recent offers**, ordered by the lowest price per GNR. Choose **All offers** to include older listings. A slightly muted row and a red **≥2× market price** label flag quotes at least 100% above the verified reference. Exact GNR and BTC amounts determine the comparison, even when dollar prices round to the same cent. The order book still includes these offers. Totals, trade history, Quick Swap and settlement rules are unchanged.
+Each side opens with the **30 newest online offers**, ordered by the lowest price per GNR. Choose **All offers** to include older listings. **Show offline offers** adds unavailable makers at the bottom. Prices and totals show USD first and retain the corresponding BTC amount. **Last swap** shows the most recent completed trade per GNR, separately from the market reference. USD estimates use the current bitcoin rate. A slightly muted row and a red **≥2× market price** label flag quotes at least 100% above the verified reference. Exact GNR and BTC amounts determine the comparison, even when dollar prices round to the same cent. The order book still includes these offers. Totals, trade history, Quick Swap and settlement rules are unchanged.
 
 **No GNR for sale** appears alongside the current reference price only when the sell side is confirmed empty. Offline sellers, pending sales, missing data and stale prices cannot trigger the notice. Prices reflect past trades. A buyer still needs an available seller.
 
-| [Website order book](docs/images/exchange-2026-12-16.png) | [Desktop preview](docs/images/market-2026-12-16.png) |
+| [Website order book](docs/images/exchange-2026-12-16.png) | [Desktop wallet](docs/images/market-2026-12-16.png) |
 | --- | --- |
 | ![Buy and sell offers by price](docs/images/exchange-2026-12-16.png) | ![Desktop wallet showing the 2× price warning](docs/images/market-2026-12-16.png) |
 
-[Mobile view](docs/images/exchange-mobile-2026-12-16.png) · [Empty sell side](docs/images/exchange-empty-2026-12-16.png). Screenshots use sample data. The desktop changes are pending a signed release.
+[Mobile view](docs/images/exchange-mobile-2026-12-16.png) · [Empty sell side](docs/images/exchange-empty-2026-12-16.png). Screenshots use sample data.
 
 **Wallet 1.0.78 and node 1.0.71 are a valid pair.** The signed desktop packages reuse the same node. Reinstalling solely for this message is unnecessary. The desktop fix compares the running node with the bundled engine version and packaging checks the expected node digest. A genuinely older node still triggers the warning.
 
@@ -885,7 +885,7 @@ It makes such a swap cost what a real one costs, real bitcoin through a real con
 fees of both chains, and it bounds what any one swap can do. An offer that follows the market
 price therefore never goes past the limit its owner set.
 
-[genoryn.io/exchange](https://genoryn.io/exchange) opens on the latest 30 offers per side. **All offers** includes older listings. Completed swaps show
+[genoryn.io/exchange](https://genoryn.io/exchange) opens on the latest 30 online offers per side. **All offers** includes older listings. Completed swaps show
 what the GNR chain proves: the claim transaction, its block, the hash lock, the revealed secret
 and the refund height.
 
@@ -1179,7 +1179,7 @@ independent nodes, compatible implementations and a migration plan if a primitiv
 | Public node API and P2P | Per-client limits, bounded downloads, side-branch disk limit, WebSocket caps, public-only address book |
 | Swaps and the board | Maker-only board actions, unique swap secrets, end-to-end swaps against Bitcoin Core before releases |
 | Explorer and website | Strict CSP, no inline script, API data escaped |
-| Dependencies | See the [dependency review and build-specific advisory](docs/audit/2026-12-15-release-review-1.0.78.md#dependencies). |
+| Dependencies | See the [1.0.79 dependency changes and remaining advisory](docs/audit/2026-12-16-system-review.md#dependencies-and-release-gates). |
 | Server | Key-only SSH, sandboxed services, web traffic only via Cloudflare over HTTPS, no keys stored |
 
 Over a hundred automated tests cover consensus, proofs, reorganizations, forged light-client

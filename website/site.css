@@ -476,7 +476,12 @@ code.fp { word-break: break-all; }
 .mk-sw-badge::before { content: ""; position: absolute; left: 10px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: currentColor; box-shadow: 0 0 10px currentColor; }
 .mk-sw-badge.wait { color: var(--text-tertiary); }
 .mk-sw-price { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; font-size: 13.5px; color: var(--text-secondary); }
-.mk-sw-price b { font: 600 15px var(--font-mono); color: var(--text-primary); }
+.mk-sw-price b { font: 600 19px var(--font-mono); color: var(--text-primary); }
+.mk-sw-price span { font-size: 12px; }
+.mk-sw-details { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; }
+.mk-sw-amt .mk-sw-coin b { font-size: 16px; }
+.mk-sw-amt .mk-sw-coin .coin { width: 17px; height: 17px; }
+.mk-sw-usd { font-size: 13px; color: var(--text-secondary); }
 .mk-sw-when { margin-left: auto; color: var(--text-tertiary); font-size: 12.5px; }
 .mk-sw-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); position: relative; }
 .mk-sw-steps::before { content: ""; position: absolute; left: 12.5%; right: 12.5%; top: 9px; height: 2px; background: var(--line-strong); }
@@ -1148,6 +1153,9 @@ a.pg-card:hover .pg-go svg { transform: translateX(4px); }
 .mk-scope button:hover { color: var(--text-primary); background: var(--bg-hover); }
 .mk-scope button[aria-pressed="true"] { color: var(--text-primary); border-color: var(--line-strong); background: var(--bg-raised); }
 .mk-scope button:disabled { cursor: default; opacity: .55; }
+.mk-scope #mkOffline { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 6px 10px; border-color: var(--line); }
+.mk-scope #mkOffline::before { content: ""; width: 8px; height: 8px; border: 1px solid currentColor; border-radius: 50%; }
+.mk-scope #mkOffline[aria-pressed="true"]::before { background: currentColor; box-shadow: inset 0 0 0 2px var(--bg-card); }
 .mk-scope span { margin-inline-start: auto; }
 .mk-table .mk-expensive td, .mk-table .mk-expensive td b { color: var(--text-secondary); }
 .mk-table tr.mk-off.mk-expensive td.mk-px { opacity: 1; }
@@ -1161,6 +1169,13 @@ a.pg-card:hover .pg-go svg { transform: translateX(4px); }
 .mk-supply::before, .mk-scarcity::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--status-warning); margin-inline-end: 6px; vertical-align: 1px; }
 .mk-side .mk-table td.mk-px { white-space: normal; }
 .mk-side .mk-table .mk-pxw > div { min-width: 0; }
+.mk-table .mk-quote-line { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; }
+.mk-table .mk-quote-line b { font-size: 14px; }
+.mk-table .mk-quote-line .mk-vs { font-size: 11px; color: var(--text-secondary); white-space: nowrap; }
+.mk-side .mk-quote-line :is(.mk-premium, .mk-far, .mk-qtag) { margin: 0; }
+.mk-table :is(.mk-px, .mk-total) em { color: var(--text-secondary); }
+@media (max-width: 1199px) { .mk-side .mk-table .mk-total em { white-space: normal; } }
+.mk-side .mk-table .mk-total em .mk-ok { vertical-align: middle; }
 .mk-side .mk-table td.mk-px .mk-far { white-space: normal; }
 .mk-side .mk-table .mk-code { white-space: nowrap; }
 @media (max-width: 1120px) {
@@ -1453,6 +1468,9 @@ a.pg-card:hover .pg-go svg { transform: translateX(4px); }
    cells of a row one under another, each under the name of its column. */
 .hp-break b, .mkt b, .mk-totals .mkt b, .mc-now b, .lp .hs-kpis .stat b { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
 .hp-break b { line-height: 1.35; }
+.hp-break b[data-mk-last-full] { font: 600 17px/1.3 var(--font-mono); letter-spacing: -.02em; }
+.hp-break .mk-last em, .hp-break small[data-mk-last-amt] { color: var(--text-secondary); }
+.hp-break small[data-mk-last-amt], .hs-px { overflow-wrap: anywhere; }
 /* The figures under the price follow the width of their own card, not of the window: three
    across while there is room, then two, then one under another. */
 .ob-live .hero-price, .mk-hero-price { container-type: inline-size; }

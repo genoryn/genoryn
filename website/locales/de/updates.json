@@ -452,5 +452,12 @@
  "9d76baafcc": "Kein Premine: 5 GNR pro Block, Halving alle 2,100,000 Blöcke, höchstens 21,000,000 GNR.",
  "fe67446ffc": "Jedes Update von Genoryn Krypton (GNR) seit dem Mainnet-Start, das Neueste zuerst: Releases der Wallet, des Nodes und des Miners sowie Änderungen an genoryn.io.",
  "115ba7fe91": "Genoryn Krypton Updates: jedes Release und jede Änderung seit dem Start",
- "b959677865": "Genoryn Krypton Updates"
+ "b959677865": "Genoryn Krypton Updates",
+ "58006883e4": "16. Dezember 2026",
+ "36459d7b71": "Das Orderbuch zeigt auf jeder Seite die 30 neuesten Online-Angebote, beginnend mit dem niedrigsten Preis. Offline-Angebote lassen sich am Ende einblenden.",
+ "ff08bb31fa": "Wenn ein Wechselkurs verfügbar ist, erscheinen die Preise zuerst in USD. Die BTC-Beträge bleiben sichtbar. Der letzte Swap ist der zuletzt abgeschlossene Swap.",
+ "ef388575cc": "Ein roter Hinweis kennzeichnet Angebote, deren Preis mindestens doppelt so hoch ist wie der aktuelle Marktpreis.",
+ "4846c315eb": "Die Desktop-Wallet vergleicht die Version Ihres Nodes mit der mitgelieferten Node-Version. Ein reines Wallet-Update löst keine Fehlwarnung mehr aus.",
+ "55af160ce6": "Die Wallet verhindert gleichzeitige Node-Updates und prüft die Datei-Hashes, um dasselbe verifizierte Update nicht erneut anzuwenden.",
+ "ba093d6c94": "Android-Zahlungen und QR-Scanner"
 }

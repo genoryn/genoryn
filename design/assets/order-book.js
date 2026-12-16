@@ -15,10 +15,15 @@
     const diff = BigInt(a.sats) * BigInt(b.gnr) - BigInt(b.sats) * BigInt(a.gnr);
     return diff < 0n ? -1 : diff > 0n ? 1 : newest(a, b);
   }
-  function view(offers, latest, compare = priceAsc) {
-    let rows = offers.slice();
-    if (latest && rows.length > limit && dated(rows)) rows = rows.sort(newest).slice(0, limit);
-    return rows.sort(compare);
+  function view(offers, latest, compare = priceAsc, showOffline = false) {
+    let rows = showOffline ? offers.slice() : offers.filter(o => o.online !== false);
+    // Keep online makers ahead on every page. Select the newest listings
+    // within each group before applying the user's display sort.
+    const availabilityOrder = (a, b) => Number(a.online === false) - Number(b.online === false);
+    if (latest && rows.length > limit && dated(rows)) {
+      rows = rows.sort((a, b) => availabilityOrder(a, b) || newest(a, b)).slice(0, limit);
+    }
+    return rows.sort((a, b) => availabilityOrder(a, b) || compare(a, b));
   }
 
   // The board publishes sat/GNR × 10^6 as an integer string. Do not use a
@@ -56,5 +61,38 @@
     return "empty";
   }
 
-  window.GKBook = Object.freeze({ limit, dated, priceAsc, view, reference, premium, topPremium, availability });
+  // The GNR claim is the completion event. A market median, unclaimed offer
+  // or in-progress swap must never replace the last execution.
+  function lastSwap(recent) {
+    if (!Array.isArray(recent)) return null;
+    return recent.reduce((best, t) => {
+      if (!t || !t.claim || !positive(t.claim.time) || !valid(t) ||
+          !Number.isFinite(t.price) || t.price <= 0) return best;
+      if (!best || t.claim.time > best.claim.time ||
+          (t.claim.time === best.claim.time && (t.at || 0) > (best.at || 0))) return t;
+      return best;
+    }, null);
+  }
+
+  function unitBTC(p) {
+    if (!Number.isFinite(p) || p <= 0) return "—";
+    if (Number.isInteger(p) && p < 1e8) return GKValue.btc(p);
+    const btc = p / 1e8;
+    const text = new Intl.NumberFormat(window.GKI18N?.lang || "en", { maximumFractionDigits: 14 })
+      .format(Math.max(1e-14, btc));
+    return (btc < 1e-14 ? "< " : "") + text + " BTC";
+  }
+  function unitUSD(p, rate) {
+    if (!Number.isFinite(p) || p <= 0 || !Number.isFinite(rate) || rate <= 0) return "";
+    const usd = p * rate / 1e8;
+    if (!Number.isFinite(usd)) return "";
+    const text = new Intl.NumberFormat(window.GKI18N?.lang || "en", {
+      style: "currency", currency: "USD", currencyDisplay: "narrowSymbol",
+      minimumFractionDigits: 2, maximumFractionDigits: usd < 1 ? 6 : 4
+    }).format(Math.max(1e-6, usd));
+    return (usd < 1e-6 ? "< " : "") + text;
+  }
+
+  window.GKBook = Object.freeze({ limit, dated, priceAsc, view, reference, premium, topPremium, availability,
+    lastSwap, unitBTC, unitUSD });
 })();

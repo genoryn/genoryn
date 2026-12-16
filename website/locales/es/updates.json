@@ -452,5 +452,12 @@
  "9d76baafcc": "Sin preminado: 5 GNR por bloque, con un halving cada 2,100,000 bloques, 21,000,000 GNR como máximo.",
  "fe67446ffc": "Cada actualización de Genoryn Krypton (GNR) desde el lanzamiento de la mainnet, de la más reciente a la más antigua: versiones de la billetera, el nodo y el minero, y cambios en genoryn.io.",
  "115ba7fe91": "Actualizaciones de Genoryn Krypton: cada versión y cada cambio desde el lanzamiento",
- "b959677865": "Actualizaciones de Genoryn Krypton"
+ "b959677865": "Actualizaciones de Genoryn Krypton",
+ "58006883e4": "16 de diciembre de 2026",
+ "36459d7b71": "El libro de órdenes muestra las 30 ofertas en línea más recientes de cada lado, de menor a mayor precio. Puedes mostrar al final las ofertas sin conexión.",
+ "ff08bb31fa": "Los precios aparecen primero en USD si hay un tipo de cambio disponible. Los importes en BTC siguen visibles. El último intercambio mostrado es el más reciente que se ha completado.",
+ "ef388575cc": "Una etiqueta roja identifica las ofertas cuyo precio es al menos el doble del precio actual de mercado.",
+ "4846c315eb": "La cartera de escritorio compara la versión de tu nodo con la del nodo incluido. Actualizar solo la cartera ya no genera una alerta falsa.",
+ "55af160ce6": "La cartera evita que se ejecuten varias actualizaciones del nodo a la vez y comprueba los hashes de los archivos para no repetir la misma actualización verificada.",
+ "ba093d6c94": "Pagos y lectura de códigos QR en Android"
 }

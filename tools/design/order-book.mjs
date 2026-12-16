@@ -7,7 +7,7 @@ import { runInNewContext } from "node:vm";
 
 const read = file => readFileSync(new URL("../../" + file, import.meta.url), "utf8");
 const window = { addEventListener() {} };
-runInNewContext(read("design/assets/order-book.js"), { window });
+runInNewContext(read("design/assets/order-book.js"), { window, GKValue: { btc: String } });
 const { GKBook: book } = window;
 const market = { price: 100, status: "verified", market_status: "moderate", priced: 20,
   freshness_secs: 15, asks: 0, best_ask: null };
@@ -47,6 +47,35 @@ test("premium threshold includes exactly twice the price without floating point 
   const large = { gnr: 8000000000000002, sats: 8000000000000001 };
   assert.equal(small.sats / small.gnr, large.sats / large.gnr);
   assert.equal(book.priceAsc(small, large), -1);
+});
+
+test("offline sellers stay behind every online seller, even at page boundaries", () => {
+  const list = [offer(900, 1), ...orders.map(o => ({ ...o, listed: o.listed + 1, online: false }))];
+  for (const latest of [false, true]) {
+    assert.equal(book.view(list, latest).length, 1);
+    const sorted = book.view(list, latest, undefined, true);
+    assert.equal(sorted[0].price, 900);
+    assert.ok(sorted.slice(1).every(o => o.online === false));
+    assert.equal(sorted.length, latest ? 30 : 34);
+    assert.equal(sorted[1].price, latest ? 200 : 100);
+  }
+  const alternate = book.view(list, true, (a, b) => b.listed - a.listed, true);
+  assert.equal(alternate[0].online, true);
+  assert.equal(alternate[1].listed, 34);
+});
+
+test("latest completion comes from the claim and never an unclaimed quote or median", () => {
+  const a = { ...offer(170), at: 2, claim: { time: 10 } };
+  const b = { ...offer(212), at: 3, claim: { time: 10 } };
+  const items = [a, offer(220), b, { ...b, at: 4, claim: { time: 9 } }];
+  assert.equal(book.lastSwap(items), b);
+  assert.equal(book.lastSwap([offer(220), null, { ...b, price: 0 }]), null);
+  assert.equal(book.lastSwap(null), null);
+  assert.equal(book.unitUSD(212, 44195), "$0.093693");
+  assert.equal(book.unitUSD(140, 50000), "$0.07");
+  assert.equal(book.unitUSD(212, 0), "");
+  assert.equal(book.unitBTC(165.471072), "0.00000165471072 BTC");
+  assert.equal(book.unitBTC(0.000001), "0.00000000000001 BTC");
 });
 
 test("best quote uses the matching online offer and never an offline or stale price", () => {
@@ -116,6 +145,17 @@ test("desktop renders both sides, retains trade controls and distinguishes filte
   c.BDV.min = "101";
   c.renderBook();
   assert.match(c.$("bdAskRows").innerHTML, /No offers match/);
+  c.BDV.min = "";
+  c.BD.offers = [{ ...offer(50, 2), online: false }, offer(100)];
+  c.renderBook();
+  assert.doesNotMatch(c.$("bdAskRows").innerHTML, /bd-off/);
+  c.BDV.showOffline = true;
+  c.renderBook();
+  const bookRows = c.$("bdAskRows").innerHTML;
+  assert.ok(bookRows.indexOf("100</b>") < bookRows.indexOf("50</b>"));
+  assert.match(bookRows, /bd-off/);
+  assert.match(bookRows, /offline/);
+  assert.equal(count(bookRows, "boardTake("), 1);
   c.BD.offers = [];
   c.renderBook();
   assert.match(c.$("bdAskRows").innerHTML, /bd-scarcity/);

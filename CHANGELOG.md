@@ -4,6 +4,25 @@ Everything that changed in Genoryn Krypton, newest first. The same list, with a 
 [genoryn.io/updates](https://genoryn.io/updates). This file is written by `website/build.py` from
 `website/updates.py`; edit that file, not this one.
 
+## [1.0.79](https://github.com/genoryn/genoryn/releases/tag/v1.0.79) · 2026-12-16: Exchange prices and wallet updates
+
+### Added
+
+- A red label marks offers at least twice the current market price.
+
+### Changed
+
+- The order book shows the latest 30 online offers on each side, lowest price first. You can show offline offers at the bottom.
+- Prices appear in USD first when a rate is available. The BTC amounts stay visible. Last swap shows the latest completed swap.
+
+### Fixed
+
+- The desktop wallet checks your node against the bundled node version. A wallet-only update no longer triggers a false warning.
+
+### Security
+
+- The wallet prevents overlapping node updates and checks file hashes to avoid repeating the same verified update.
+
 ## [1.0.78](https://github.com/genoryn/genoryn/releases/tag/v1.0.78) · 2026-12-15: Android payments and QR scanning
 
 ### Added

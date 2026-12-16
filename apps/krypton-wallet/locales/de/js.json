@@ -2042,5 +2042,7 @@
  "ba5d658281": "Keine Updates in dieser Version.",
  "1d1b8a0200": "Die abgefragten Knoten, die Angebotstafel, der Bitcoin-Server, der BTC-Kursdienst und die Update-Prüfung sehen die Adresse eines Tor-Ausgangs statt der dieses Computers.",
  "c1351f3a77": "Keine Angebote auf dieser Seite",
- "1170f7b3ce": "Noch keine Verkaufsangebote."
+ "1170f7b3ce": "Noch keine Verkaufsangebote.",
+ "7e609a1899": "Offline-Angebote anzeigen",
+ "ac669dc30c": "Nur Offline-Angebote"
 }

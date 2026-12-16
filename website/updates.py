@@ -17,6 +17,15 @@ SITE = "https://genoryn.io"
 RELEASES = "https://github.com/genoryn/genoryn/releases/tag/v"
 
 UPDATES = [
+    {"v": "1.0.79", "date": "2026-12-16", "title": "Exchange prices and wallet updates",
+     "tags": ["Wallet", "Exchange", "Website"],
+     "items": [
+         ("Changed", "The order book shows the latest 30 online offers on each side, lowest price first. You can show offline offers at the bottom."),
+         ("Changed", "Prices appear in USD first when a rate is available. The BTC amounts stay visible. Last swap shows the latest completed swap."),
+         ("Added", "A red label marks offers at least twice the current market price."),
+         ("Fixed", "The desktop wallet checks your node against the bundled node version. A wallet-only update no longer triggers a false warning."),
+         ("Security", "The wallet prevents overlapping node updates and checks file hashes to avoid repeating the same verified update."),
+     ]},
     {"v": "1.0.78", "date": "2026-12-15", "title": "Android payments and QR scanning",
      "tags": ["Wallet", "Website"],
      "items": [

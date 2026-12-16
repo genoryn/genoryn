@@ -1,6 +1,38 @@
 {
  "releases": [
   {
+   "version": "1.0.79",
+   "date": "2026-12-16",
+   "title": "Exchange prices and wallet updates",
+   "tags": [
+    "Wallet",
+    "Exchange",
+    "Website"
+   ],
+   "items": [
+    {
+     "tag": "Changed",
+     "text": "The order book shows the latest 30 online offers on each side, lowest price first. You can show offline offers at the bottom."
+    },
+    {
+     "tag": "Changed",
+     "text": "Prices appear in USD first when a rate is available. The BTC amounts stay visible. Last swap shows the latest completed swap."
+    },
+    {
+     "tag": "Added",
+     "text": "A red label marks offers at least twice the current market price."
+    },
+    {
+     "tag": "Fixed",
+     "text": "The desktop wallet checks your node against the bundled node version. A wallet-only update no longer triggers a false warning."
+    },
+    {
+     "tag": "Security",
+     "text": "The wallet prevents overlapping node updates and checks file hashes to avoid repeating the same verified update."
+    }
+   ]
+  },
+  {
    "version": "1.0.78",
    "date": "2026-12-15",
    "title": "Android payments and QR scanning",
@@ -1205,46 +1237,6 @@
     {
      "tag": "Fixed",
      "text": "In the Swap tab, the sell and buy offers no longer run into each other: they stand side by side only where both fit, otherwise one under the other, and amounts of GNR are written shorter."
-    }
-   ]
-  },
-  {
-   "version": "1.0.48",
-   "date": "2026-11-21",
-   "title": "Quick Swap stays near the market price, and a burst of swaps cannot jump the price",
-   "tags": [
-    "Swap",
-    "Wallet",
-    "Site"
-   ],
-   "items": [
-    {
-     "tag": "",
-     "text": "No change to the rules of the chain: nodes and wallets on older versions keep working with this one. Coins, wallets and swaps in progress carry over."
-    },
-    {
-     "tag": "Added",
-     "text": "Price guard: Quick Swap takes no offer more than 20 % from the market price (10 % while the price is forming or the market is thin), and waits while the price is catching up with fast swaps. Offers further away stay on the board, marked far from the market, and can still be taken by hand."
-    },
-    {
-     "tag": "Changed",
-     "text": "The market price comes only from swaps whose bitcoin was found on the Bitcoin chain, of at least 0.001 BTC each, newer ones weighing more, and it moves at most 10 % an hour. Until there are three such swaps it is shown as forming."
-    },
-    {
-     "tag": "Added",
-     "text": "Quick Swap offers follow the market price by default: at the market price or a margin above or below it, never past your limit, and taken off the board by themselves when the market reaches a trigger price you set."
-    },
-    {
-     "tag": "Added",
-     "text": "The offer board shows how far each offer is from the market price, how much can be swapped within 2, 5, 10 and 20 % of it, and the bitcoin buyers have deposited."
-    },
-    {
-     "tag": "Fixed",
-     "text": "\"Ready to buy\" counts only what Quick Swap can really swap near the market price, not offers at many times the price."
-    },
-    {
-     "tag": "Fixed",
-     "text": "More of the wallet's messages are translated (Quick Swap, offers, passwords, updates)."
     }
    ]
   }

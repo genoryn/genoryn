@@ -2102,5 +2102,7 @@
  "ba5d658281": "No hay actualizaciones en esta versión.",
  "1d1b8a0200": "Los nodos consultados, el tablón de ofertas, el servidor de Bitcoin, el servicio de cotización de BTC y la comprobación de actualizaciones ven la dirección de un nodo de salida de Tor en lugar de la de este equipo.",
  "c1351f3a77": "No hay ofertas en esta página",
- "1170f7b3ce": "Aún no hay ofertas de venta."
+ "1170f7b3ce": "Aún no hay ofertas de venta.",
+ "7e609a1899": "Mostrar ofertas sin conexión",
+ "ac669dc30c": "Solo hay ofertas sin conexión"
 }

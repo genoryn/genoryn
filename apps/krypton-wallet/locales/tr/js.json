@@ -2042,5 +2042,7 @@
  "ba5d658281": "Bu sürümde güncelleme yok.",
  "1d1b8a0200": "Cüzdanın sorguladığı düğümler, teklif panosu, Bitcoin sunucusu, BTC fiyat hizmeti ve güncelleme denetimi bu bilgisayarın adresi yerine bir Tor çıkış düğümünün adresini görür.",
  "c1351f3a77": "Bu sayfada teklif yok",
- "1170f7b3ce": "Henüz satış teklifi yok."
+ "1170f7b3ce": "Henüz satış teklifi yok.",
+ "7e609a1899": "Çevrimdışı teklifleri göster",
+ "ac669dc30c": "Yalnızca çevrimdışı teklifler var"
 }

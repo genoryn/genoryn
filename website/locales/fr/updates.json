@@ -452,5 +452,12 @@
  "9d76baafcc": "Pas de prémine : 5 GNR par bloc, halving tous les 2,100,000 blocs, 21,000,000 GNR au maximum.",
  "fe67446ffc": "Chaque mise à jour de Genoryn Krypton (GNR) depuis le lancement du mainnet, des plus récentes aux plus anciennes : versions du portefeuille, du nœud et du mineur, et modifications de genoryn.io.",
  "115ba7fe91": "Mises à jour de Genoryn Krypton : toutes les versions et tous les changements depuis le lancement",
- "b959677865": "Mises à jour de Genoryn Krypton"
+ "b959677865": "Mises à jour de Genoryn Krypton",
+ "58006883e4": "16 décembre 2026",
+ "36459d7b71": "Le carnet d’ordres affiche les 30 offres en ligne les plus récentes de chaque côté, par prix croissant. Vous pouvez afficher les offres hors ligne en fin de liste.",
+ "ff08bb31fa": "Les prix s’affichent d’abord en USD si un taux de change est disponible. Les montants en BTC restent visibles. Le dernier échange affiché est le plus récent des échanges terminés.",
+ "ef388575cc": "Une étiquette rouge signale les offres dont le prix atteint au moins le double du cours actuel du marché.",
+ "4846c315eb": "Le portefeuille de bureau compare la version de votre nœud à celle du nœud fourni. Une mise à jour du portefeuille seul ne déclenche plus de fausse alerte.",
+ "55af160ce6": "Le portefeuille empêche les mises à jour simultanées du nœud et vérifie les empreintes des fichiers pour éviter de répéter la même mise à jour vérifiée.",
+ "ba093d6c94": "Paiements et lecture de codes QR sur Android"
 }

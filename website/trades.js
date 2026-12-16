@@ -6,14 +6,14 @@
   var e = function (s) { return gk.esc(s); };
   var st = { range: 30, page: 0, btc: 0, sum: null, swaps: [], total: 0, charts: {}, mode: null, seq: 0 };
   var CHART_SWAPS = 1000;
-  var sat = function (p) { return p == null || !isFinite(p) ? "—" : GKValue.btc(p); };
-  var usd = function (p) { return st.btc > 0 && p != null && isFinite(p) ? GKValue.usd(p * st.btc / 1e8) : ""; };
+  var sat = function (p) { return GKBook.unitBTC(Number(p)); };
+  var usd = function (p) { return GKBook.unitUSD(Number(p), st.btc); };
   var dollars = function (s) { return st.btc > 0 ? GKValue.usd(Number(s || 0) * st.btc / 1e8) : ""; };
   var gnrShort = function (v) { v = Number(v || 0); return GKI18N.num(v / 1e8, { maximumFractionDigits: v >= 1e10 ? 0 : 2 }); };
   var gnr = function (v) { return GKI18N.num(Number(v || 0) / 1e8, { maximumFractionDigits: 8 }); };
   var btcShort = function (v) { v = Number(v || 0); return GKI18N.num(v / 1e8, { maximumFractionDigits: v >= 1e8 ? 2 : v >= 1e6 ? 4 : 6 }); };
   var btc = function (v) { return GKI18N.num(Number(v || 0) / 1e8, { minimumFractionDigits: 4, maximumFractionDigits: 8 }); };
-  var main = function (p) { return p == null || !isFinite(p) ? "—" : st.btc > 0 ? usd(p) : sat(p); };
+  var main = function (p) { return usd(p) || sat(p); };
   var when = function (t) {
     try { return new Date(t * 1000).toLocaleString(GKI18N.lang, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }); }
     catch (x) { return new Date(t * 1000).toISOString().slice(0, 16).replace("T", " "); }
@@ -94,7 +94,7 @@
     // Prices in dollars at today's BTC price when it is known (the same curves, scaled), each
     // one's price in bitcoin in the tip.
     var k = st.btc > 0 ? st.btc / 1e8 : 1;
-    var satAxis = function (v, axis) { return st.btc > 0 ? (axis ? GKValue.usd(v) : GKValue.usd(v) + " · " + sat(v / k)) : axis ? GKCharts.fmtNum(v) + " sat" : sat(v); };
+    var satAxis = function (v, axis) { return st.btc > 0 ? (axis ? GKValue.usd(v) : usd(v / k) + " · " + sat(v / k)) : axis ? GKCharts.fmtNum(v) + " sat" : sat(v); };
     var scaled = function (r) { return r ? [r[0] * k, r[1] * k] : r; };
     var dayLabel = function (x) { var d = new Date((x.t - mid) * 1000).toLocaleDateString(GKI18N.lang, { day: "numeric", month: "short", year: "numeric" }); return weekly ? T("week of {date}", { date: d }) : d; };
     var span = [days.length ? days[0].day : first, (days.length ? days[days.length - 1].day : today) + step], none = T("no swaps");
@@ -125,7 +125,7 @@
     bars("thChBtc", function (x) { return x.sats; }, function (v, axis) { return axis ? GKCharts.fmtNum(v) + " sat" : btc(v) + " BTC" + (dollars(v) ? " · ≈ " + dollars(v) : ""); }, $("thBtcH").textContent);
     bars("thChCnt", function (x) { return x.swaps; }, function (v, axis) { return axis ? String(Math.round(v)) : Tn(Math.round(v), "{n} swap", "{n} swaps"); }, $("thCntH").textContent, { integer: true, height: 180 });
     var add = function (k) { return daily.reduce(function (a, x) { return a + Number(x[k] || 0); }, 0); };
-    var last = solid[solid.length - 1] || sw[sw.length - 1], ps = solid.map(function (x) { return Number(x.price); }).sort(function (a, b) { return a - b; });
+    var last = GKBook.lastSwap(sw), ps = solid.map(function (x) { return Number(x.price); }).sort(function (a, b) { return a - b; });
     var med = ps.length ? (ps.length % 2 ? ps[(ps.length - 1) / 2] : (ps[ps.length / 2 - 1] + ps[ps.length / 2]) / 2) : null;
     $("thLast").textContent = last ? (st.total > sw.length ? T("newest {n} of {m}", { n: GKI18N.num(sw.length), m: GKI18N.num(st.total) }) + " · " : "") + T("last {price}", { price: main(last.price) }) : "—";
     $("thMedR").textContent = main(med);
@@ -231,7 +231,7 @@
     return "<tr><td>" + e(when(x.at)) + "</td>" +
       "<td><b class=\"mono\">" + e(main(x.price)) + "</b>" + (usd(x.price) ? "<br><small class=\"muted\">" + e(sat(x.price)) + "</small>" : "") + "</td>" +
       "<td class=\"num\">" + e(gnr(x.gnr)) + "</td>" +
-      "<td class=\"num\">" + e(btc(x.sats)) + (dollars(x.sats) ? "<br><small class=\"muted\">≈ " + e(dollars(x.sats)) + "</small>" : "") + "</td>" +
+      "<td class=\"num\">" + e(btc(x.sats)) + " BTC" + (dollars(x.sats) ? "<br><small class=\"muted\">≈ " + e(dollars(x.sats)) + "</small>" : "") + "</td>" +
       "<td class=\"num th-px\">" + (c && HEX.test(c.txid || "") ? "<a href=\"" + explorer + "#/tx/" + c.txid + "\">" + e(T("Block #{h}", { h: h })) + " ↗</a>" : e(T("waiting"))) +
       (isV(x) ? " <i class=\"mk-ok\" title=\"" + e(T("The board found this swap's bitcoin on the Bitcoin chain")) + "\">BTC ✓</i>" : "") +
       (id ? " <button type=\"button\" class=\"btn th-pb\" data-proof=\"" + id + "\" data-i=\"" + n + "\" aria-expanded=\"false\">" + e(T("Proof")) + "</button>" : "") + "</td></tr>";

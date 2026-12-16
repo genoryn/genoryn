@@ -299,31 +299,37 @@
   gk.value = function (info) {
     if (!window.GKValue) return;
     var put = function (sel, text) { document.querySelectorAll(sel).forEach(function (el) { el.textContent = text; }); };
-    var mk = gk.mk || {}, btc = Number(gk.btcUsd) || 0, sat = GKValue.btc;
+    var mk = gk.mk || {}, btc = Number(gk.btcUsd) || 0, book = window.GKBook;
+    var sat = book ? book.unitBTC : GKValue.btc;
     var usd = GKValue.market(mk.price, btc);
-    var dollars = function (p) { var v = GKValue.market(p, btc); return v != null ? " (" + GKValue.usd(v) + ")" : ""; };
-    put("[data-mk-price]", mk.price ? sat(mk.price) + dollars(mk.price) : T("no swaps yet"));
+    var dollars = function (p) {
+      if (book) return book.unitUSD(p, btc);
+      var v = GKValue.market(p, btc);
+      return v != null ? GKValue.usd(v) : "";
+    };
+    var quote = function (p) { return [dollars(p), sat(p)].filter(Boolean).join(" · "); };
+    put("[data-mk-price]", mk.price ? quote(mk.price) : T("no swaps yet"));
     put("[data-mk-book]", (mk.best_ask ? sat(mk.best_ask) : "—") + " / " + (mk.best_bid ? sat(mk.best_bid) : "—"));
-    put("[data-mk-ask]", mk.best_ask ? sat(mk.best_ask) : "—");
-    put("[data-mk-bid]", mk.best_bid ? sat(mk.best_bid) : "—");
-    put("[data-mk-last]", mk.last_price ? sat(mk.last_price) : T("no swap yet"));
+    put("[data-mk-ask]", mk.best_ask ? quote(mk.best_ask) : "—");
+    put("[data-mk-bid]", mk.best_bid ? quote(mk.best_bid) : "—");
     // What you can sell at right now (the best buy offer) and buy at (the best sell offer),
     // and the last swap: its price and what changed hands, in bitcoin and in dollars.
-    put("[data-mk-bid-full]", mk.best_bid ? sat(mk.best_bid) + dollars(mk.best_bid) : "—");
-    put("[data-mk-ask-full]", mk.best_ask ? sat(mk.best_ask) + dollars(mk.best_ask) : "—");
+    put("[data-mk-bid-full]", mk.best_bid ? quote(mk.best_bid) : "—");
+    put("[data-mk-ask-full]", mk.best_ask ? quote(mk.best_ask) : "—");
     put("[data-mk-bid-amt]", mk.bids ? Tn(mk.bids, "{n} buy offer", "{n} buy offers") : T("no buy offer yet"));
     put("[data-mk-ask-amt]", mk.asks ? Tn(mk.asks, "{n} sell offer", "{n} sell offers") : T("no sell offer yet"));
-    var lastAt = function (x) { return (x.claim && x.claim.time) || x.at || 0; };
-    var last = (gk.mkRecent || []).slice().sort(function (a, b) { return lastAt(b) - lastAt(a); })[0];
-    var lp = last ? Number(last.price) || 0 : mk.last_price, lu = GKValue.market(lp, btc);
-    put("[data-mk-last-full]", lp ? (lu != null ? GKValue.usd(lu) : sat(lp)) : T("no swap yet"));
+    // A reported trade can still be waiting for the claim. Never substitute
+    // that report or the current reference price for the last completed swap.
+    var last = book && book.lastSwap(gk.mkRecent), lu = last && dollars(last.price);
+    put("[data-mk-last]", last ? quote(last.price) : T("no swap yet"));
+    put("[data-mk-last-full]", last ? lu || sat(last.price) : T("no swap yet"));
     if (last) {
-      var sv = (Number(last.sats) || 0) / 1e8;
-      put("[data-mk-last-amt]", (lu != null ? sat(lp) + " · " : "") + T("{gnr} GNR for {btc} BTC", { gnr: GKI18N.num((Number(last.gnr) || 0) / 1e8, { maximumFractionDigits: 2 }), btc: GKI18N.num(sv, { maximumFractionDigits: 8 }) }) +
-        (lu != null && gk.old(lastAt(last)) ? " · " + T("in dollars at today's BTC price") : ""));
+      var exact = function (v) { return GKI18N.num(v / 1e8, { maximumFractionDigits: 8 }); };
+      put("[data-mk-last-amt]", (lu ? sat(last.price) + " · " : "") + T("{gnr} GNR for {btc} BTC", { gnr: exact(last.gnr), btc: exact(last.sats) }) +
+        (lu && gk.old(last.claim.time) ? " · " + T("in dollars at today's BTC price") : ""));
     } else put("[data-mk-last-amt]", "");
     put("[data-mk-swaps]", T("{done} done · {running} in progress", { done: GKI18N.num(mk.trades || 0), running: GKI18N.num(mk.pending || 0) }));
-    put("[data-mk-usd]", usd != null ? GKValue.usd(usd) : mk.price ? sat(mk.price) : T("no swaps yet"));
+    put("[data-mk-usd]", mk.price ? dollars(mk.price) || sat(mk.price) : T("no swaps yet"));
     put("[data-mk-sat]", mk.price ? T("{price} per GNR", { price: sat(mk.price) }) : T("be the first to make an offer"));
     var np = Number(mk.priced) || 0;
     put("[data-mk-src]", mk.price ? Tn(np, "average of {n} completed swap", "average of {n} completed swaps") : T("set by the first completed swap"));
@@ -367,7 +373,7 @@
     var series = all.map(function (x) { var grey = ok.length > 0 && x.verified !== true; return { t: at(x), v: (Number(x.price) || 0) * k, h: x.claim ? x.claim.height : null, soft: grey, note: grey ? note : undefined }; });
     var opts = { kind: "area", straight: true, points: true, zero: false, range: range, ordinal: series.length <= 40, height: 190,
       label: btc > 0 ? T("Price per GNR of every completed swap, in dollars at today's BTC price") : T("Price per GNR of every completed swap"),
-      fmt: function (v, axis) { return btc > 0 ? (axis ? GKValue.usd(v) : GKValue.usd(v) + " · " + GKValue.btc(v / k)) : axis ? GKCharts.fmtNum(v) + " sat" : GKValue.btc(v); } };
+      fmt: function (v, axis) { return btc > 0 ? (axis ? GKValue.usd(v) : GKBook.unitUSD(v / k, btc) + " · " + GKBook.unitBTC(v / k)) : axis ? GKCharts.fmtNum(v) + " sat" : GKBook.unitBTC(v); } };
     if (homePriceChart) homePriceChart.update(series, opts); else homePriceChart = GKCharts.chart(host, series, opts);
   };
   // Home: the latest completed swaps, each with its proof on the Genoryn chain.
@@ -392,16 +398,17 @@
     put("hsDone", GKI18N.num(count));
     put("hsGnr", count ? gnr(g) + " GNR" : "—");
     put("hsBtc", count ? btc(s) + " BTC" : "—");
-    put("hsLast", all.length ? T("{t} ago", { t: ago(Math.max(0, now - at(all[0]))) }) : "—");
+    var last = GKBook.lastSwap(all);
+    put("hsLast", last ? T("{t} ago", { t: ago(Math.max(0, now - last.claim.time)) }) : "—");
     put("hsRun", T("Swaps, 24 h") + ": " + T("{done} done · {running} in progress", { done: GKI18N.num(mk.trades || 0), running: GKI18N.num(mk.pending || 0) }));
     var explorer = GKI18N.path("/explorer");
     var e = gk.esc;
     list.innerHTML = all.length ? all.slice(0, 6).map(function (x) {
-      var c = x.claim, p = Number(x.price) || 0, u = GKValue.market(p, btcUsd);
+      var c = x.claim, p = Number(x.price) || 0, u = GKBook.unitUSD(p, btcUsd);
       return "<li class=\"hs-row\">" +
         "<span class=\"hs-pair\"><span class=\"hs-c\">" + GKValue.coin("gnr") + "<b>" + e(gnr(Number(x.gnr) || 0)) + "</b><em>GNR</em></span>" +
         "<i aria-hidden=\"true\">⇄</i><span class=\"hs-c\">" + GKValue.coin("btc") + "<b>" + e(btc(Number(x.sats) || 0)) + "</b><em>BTC</em></span></span>" +
-        "<span class=\"hs-px\"><b>" + e(u != null ? GKValue.usd(u) : GKValue.btc(p)) + "</b>" + (u != null ? "<em>" + e(GKValue.btc(p)) + "</em>" : "") + "</span>" +
+        "<span class=\"hs-px\"><b>" + e(u || GKBook.unitBTC(p)) + "</b>" + (u ? "<em>" + e(GKBook.unitBTC(p)) + "</em>" : "") + "</span>" +
         "<span class=\"hs-when\">" + e(T("{t} ago", { t: ago(Math.max(0, now - at(x))) })) + "</span>" +
         (c ? "<a class=\"hs-proof\" href=\"" + explorer + "#/tx/" + encodeURIComponent(String(c.txid || "")) + "\">" + e(T("Block #{h}", { h: GKI18N.num(Number(c.height) || 0) })) + " ↗</a>"
            : "<span class=\"hs-proof wait\">" + e(T("Reported")) + "</span>") +
