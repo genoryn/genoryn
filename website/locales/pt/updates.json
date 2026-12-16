@@ -459,5 +459,7 @@
  "ef388575cc": "Uma etiqueta vermelha identifica as ofertas com preço igual ou superior ao dobro do preço de mercado atual.",
  "4846c315eb": "A carteira para computador compara a versão do seu nó com a do nó incluído. Atualizar apenas a carteira não gera mais um alerta falso.",
  "55af160ce6": "A carteira impede atualizações simultâneas do nó e verifica os hashes dos arquivos para evitar repetir a mesma atualização verificada.",
- "ba093d6c94": "Pagamentos e leitura de códigos QR no Android"
+ "ba093d6c94": "Pagamentos e leitura de códigos QR no Android",
+ "ae1c376cb9": "No livro de ofertas da carteira para computador, cada preço e cada total aparecem em uma única linha, sem separar os algarismos. As regras de negociação continuam as mesmas.",
+ "cd852fddfc": "Preços de mercado e atualizações da carteira"
 }

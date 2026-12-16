@@ -37,6 +37,17 @@
         Number(snapshot.price_scaled) / 1e6 !== m.price) return null;
     return { price: m.price, scaled: BigInt(snapshot.price_scaled) };
   }
+  // Display the board's faster indicator independently. Only the published
+  // reference may drive order comparisons. Never infer a hold from price alone.
+  function indicators(snapshot) {
+    const m = snapshot?.market;
+    if (m?.algorithm !== "gnr-price-3.1" || !reference(snapshot)) return null;
+    const recent = Number.isFinite(m.recent_price) && m.recent_price > 0 ? m.recent_price : null;
+    const held = m.book === null && m.quiet === false && m.target === m.price &&
+      Number.isInteger(m.confidence_score) && m.confidence_score >= 0 && m.confidence_score < 40;
+    return { recent, held };
+  }
+
   function premium(o, ref) {
     return !!ref && valid(o) && BigInt(o.sats) * 100000000n * 1000000n >= 2n * BigInt(o.gnr) * ref.scaled;
   }
@@ -93,6 +104,6 @@
     return (usd < 1e-6 ? "< " : "") + text;
   }
 
-  window.GKBook = Object.freeze({ limit, dated, priceAsc, view, reference, premium, topPremium, availability,
+  window.GKBook = Object.freeze({ limit, dated, priceAsc, view, reference, indicators, premium, topPremium, availability,
     lastSwap, unitBTC, unitUSD });
 })();

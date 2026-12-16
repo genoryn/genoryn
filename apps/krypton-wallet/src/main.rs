@@ -1002,8 +1002,14 @@ async fn state(State(app): S, h: HeaderMap) -> Response {
         s.auto_update = !cfg!(target_os = "macos") && (s.auto_update || !s.auto_update_chosen);
         let address = wv["address"].as_str().map(str::to_string);
         let sources = a.sources().ok();
-        let selected = sources.as_ref().and_then(|cs|cs.first());
-        let info = selected.and_then(|c|c.info().ok())
+        // Match Multi::first when a configured primary is offline. Reuse the
+        // successful status response, without an extra round trip per refresh.
+        let responding = sources.as_ref().and_then(|cs| {
+            cs.iter().find_map(|c| c.info().ok().map(|i| (c, i)))
+        });
+        #[cfg(target_os = "macos")]
+        let selected = responding.as_ref().map(|(c, _)| *c);
+        let info = responding.map(|(_, i)| i)
             .map(|mut i| {
                 i.stats = i.stats.map(scrub);
                 i

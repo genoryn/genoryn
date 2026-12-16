@@ -4,6 +4,12 @@ Everything that changed in Genoryn Krypton, newest first. The same list, with a 
 [genoryn.io/updates](https://genoryn.io/updates). This file is written by `website/build.py` from
 `website/updates.py`; edit that file, not this one.
 
+## [1.0.80](https://github.com/genoryn/genoryn/releases/tag/v1.0.80) · 2026-12-16: Desktop order book layout
+
+### Fixed
+
+- The desktop order book keeps each price and total on one line so the digits stay together. Trading rules are unchanged.
+
 ## [1.0.79](https://github.com/genoryn/genoryn/releases/tag/v1.0.79) · 2026-12-16: Exchange prices and wallet updates
 
 ### Added

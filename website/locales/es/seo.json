@@ -49,9 +49,9 @@
  "31bab5e1db": "Genoryn Krypton 1.0.62: Un intercambio termina aunque una billetera esté cerrada",
  "60470f55bf": "Genoryn Krypton 1.0.61: Una división de la red durante horas se resuelve sola",
  "698db439ad": "Genoryn Krypton 1.0.60: Los nodos en ramas distintas se ponen de acuerdo enseguida, también a la misma altura",
- "6362acb5d4": "Genoryn Krypton 1.0.59: La billetera en varias pantallas, y un minero que se detiene sin congelar la imagen",
  "6d3134bd7c": "Criptografía poscuántica frente a la criptografía actual",
  "93e3dc4fac": "Cómo comprar GNR sin un exchange",
  "d5dd2700bc": "Genoryn Krypton 1.0.79: Precios del mercado y actualizaciones de la cartera",
- "b181eb073b": "Minería con GPU y CPU en Windows y Linux"
+ "b181eb073b": "Minería con GPU y CPU en Windows y Linux",
+ "c163cb6dbf": "Genoryn Krypton 1.0.80: Diseño del libro de órdenes en la cartera de escritorio"
 }

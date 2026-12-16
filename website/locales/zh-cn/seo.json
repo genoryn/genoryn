@@ -49,9 +49,9 @@
  "31bab5e1db": "Genoryn Krypton 1.0.62：即使钱包已关闭，兑换也会完成",
  "60470f55bf": "Genoryn Krypton 1.0.61：持续数小时的网络分裂会自行愈合",
  "698db439ad": "Genoryn Krypton 1.0.60：处于不同分支的节点会立即达成一致，高度相同时也是如此",
- "6362acb5d4": "Genoryn Krypton 1.0.59：多块屏幕上的钱包，以及停止时不会让画面卡住的挖矿程序",
  "6d3134bd7c": "后量子密码学与当今密码学",
  "93e3dc4fac": "如何不通过交易所买入 GNR",
  "d5dd2700bc": "Genoryn Krypton 1.0.79: 市场价格与钱包更新",
- "b181eb073b": "Windows 和 Linux 上的 GPU 和 CPU 挖矿"
+ "b181eb073b": "Windows 和 Linux 上的 GPU 和 CPU 挖矿",
+ "c163cb6dbf": "Genoryn Krypton 1.0.80: 桌面钱包订单簿布局"
 }

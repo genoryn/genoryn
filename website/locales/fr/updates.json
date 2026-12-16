@@ -459,5 +459,7 @@
  "ef388575cc": "Une étiquette rouge signale les offres dont le prix atteint au moins le double du cours actuel du marché.",
  "4846c315eb": "Le portefeuille de bureau compare la version de votre nœud à celle du nœud fourni. Une mise à jour du portefeuille seul ne déclenche plus de fausse alerte.",
  "55af160ce6": "Le portefeuille empêche les mises à jour simultanées du nœud et vérifie les empreintes des fichiers pour éviter de répéter la même mise à jour vérifiée.",
- "ba093d6c94": "Paiements et lecture de codes QR sur Android"
+ "ba093d6c94": "Paiements et lecture de codes QR sur Android",
+ "ae1c376cb9": "Dans le carnet d’ordres du portefeuille pour ordinateur, chaque prix et chaque total tient sur une seule ligne, sans coupure entre les chiffres. Les règles de négociation restent inchangées.",
+ "cd852fddfc": "Cours du marché et mises à jour du portefeuille"
 }
