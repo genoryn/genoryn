@@ -461,5 +461,8 @@
  "55af160ce6": "Le portefeuille empêche les mises à jour simultanées du nœud et vérifie les empreintes des fichiers pour éviter de répéter la même mise à jour vérifiée.",
  "ba093d6c94": "Paiements et lecture de codes QR sur Android",
  "ae1c376cb9": "Dans le carnet d’ordres du portefeuille pour ordinateur, chaque prix et chaque total tient sur une seule ligne, sans coupure entre les chiffres. Les règles de négociation restent inchangées.",
- "cd852fddfc": "Cours du marché et mises à jour du portefeuille"
+ "cd852fddfc": "Cours du marché et mises à jour du portefeuille",
+ "4f6ab68657": "La meilleure offre d’achat et le prix de vente le plus bas apparaissent en premier. Les totaux incluent toutes les offres en ligne avant frais.",
+ "2ce488e3d6": "Comparez la valeur des GNR émis, les BTC proposés par les acheteurs et les prix demandés par les vendeurs.",
+ "16ab086ab2": "Présentation du carnet d’ordres sur ordinateur"
 }

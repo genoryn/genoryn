@@ -12,14 +12,19 @@ import io
 import json
 from pathlib import Path
 import re
+import subprocess
 import sys
 import urllib.error
 import urllib.parse
 import urllib.request
-from package_wallet import ROOT, manifest_entries
+from package_wallet import ROOT, digest, manifest_entries
 
 ORIGINAL = Path("C:/Users/maxki/Downloads/genoryn-ref/work-1058/verify_release.py")
 ORIGINAL_SHA256 = "023248c5edf066fd85dba3a41f20fd77b41201e4ec1f4c5eb39e331fcb20debe"
+VERIFIER = ROOT / "target/release" / ("krypton-release.exe" if sys.platform == "win32" else "krypton-release")
+MAC_KEY = ROOT / "docs/macos-release-key.pub"
+MAC_KEY_FINGERPRINT = "dbc5517c68c5307a5c36a8b44a0da75df998968a38c4b5ab6b231707fc148cd6"
+MAC_METADATA = {"macos-release-key.pub", "SHA256SUMS-macOS", "SHA256SUMS-macOS.sig"}
 API = "https://api.github.com/repos/genoryn/genoryn"
 DOWNLOADS = "https://github.com/genoryn/genoryn/releases/download/"
 MANIFEST_FILES = {"SHA256SUMS", "SHA256SUMS.sig"}
@@ -32,6 +37,30 @@ def expected_payloads(version):
             f"genoryn-krypton_{version}_amd64.deb", f"genoryn-krypton-{version}-android.apk",
             "genoryn-krypton-android.apk", f"genoryn-krypton-{version}-play.aab",
             f"genoryn-krypton-{version}-source.tar.gz", "release-key.pub"}
+
+
+def mac_payloads(version):
+    return {f"GenorynKrypton-{version}-macOS-Universal.{suffix}" for suffix in ("dmg", "zip")}
+
+
+def verify_macos(directory, version):
+    # Only the pinned checkout key may authenticate this independent manifest.
+    key = MAC_KEY.read_bytes()
+    if hashlib.sha256(bytes.fromhex(key.decode("ascii"))).hexdigest() != MAC_KEY_FINGERPRINT:
+        raise ValueError("Unexpected macOS release key fingerprint")
+    if (directory / MAC_KEY.name).read_bytes() != key:
+        raise ValueError("Published macOS release key differs from the trusted key")
+    manifest = directory / "SHA256SUMS-macOS"
+    result = subprocess.run([str(VERIFIER), "verify", str(MAC_KEY), str(manifest), str(directory / "SHA256SUMS-macOS.sig")],
+                            capture_output=True, text=True, timeout=60)
+    if result.returncode or result.stdout.strip() != "OK: valid ML-DSA-87 + SLH-DSA-SHAKE-256s signature":
+        raise ValueError("Invalid macOS release signature")
+    entries = manifest_entries(manifest.read_bytes().decode("ascii"))
+    if set(entries) != mac_payloads(version):
+        raise ValueError("Unexpected macOS manifest payloads")
+    for name, checksum in entries.items():
+        if digest(directory / name) != checksum:
+            raise ValueError(f"Published macOS checksum mismatch for {name}")
 
 
 def safe_url(url, *, redirect=False):
@@ -132,8 +161,13 @@ def validate_release(release, latest, version, commit):
         names.add(name.casefold())
         ids.add(asset_id)
         assets[name] = asset
-    if set(assets) != expected_payloads(version) | MANIFEST_FILES:
+    primary = expected_payloads(version) | MANIFEST_FILES
+    if set(assets) not in (primary, primary | mac_payloads(version) | MAC_METADATA):
         raise ValueError("Published release has missing or extra assets")
+    if any(assets[name]["size"] > limit for name, limit in (
+            ("SHA256SUMS-macOS", 4096), ("SHA256SUMS-macOS.sig", 128 * 1024),
+            ("macos-release-key.pub", 8192)) if name in assets):
+        raise ValueError("Oversized macOS release metadata")
     notes = release.get("body") or ""
     if not all(name in notes for name in expected_payloads(version)):
         raise ValueError("Release notes do not mention every signed payload")
@@ -154,7 +188,7 @@ def tag_commit(downloads, version):
     raise ValueError("Release tag indirection exceeds the verification limit")
 
 
-def verify(version, commit):
+def verify(version, commit, *, require_macos=False):
     source = ORIGINAL.read_bytes()
     if hashlib.sha256(source).hexdigest() != ORIGINAL_SHA256:
         raise ValueError("The fixed original verifier changed; review it before updating the pin")
@@ -162,6 +196,9 @@ def verify(version, commit):
     release = downloads.json("/releases/tags/v" + version)
     latest = downloads.json("/releases/latest")
     assets = validate_release(release, latest, version, commit)
+    has_macos = "SHA256SUMS-macOS" in assets
+    if require_macos and not has_macos:
+        raise ValueError("The separate macOS release was required but is absent")
     if tag_commit(downloads, version) != commit:
         raise ValueError("Actual Git tag does not resolve to the reviewed source commit")
     downloads.limits.update({asset["url"]: asset["size"] for asset in assets.values()})
@@ -200,12 +237,19 @@ def verify(version, commit):
         raise ValueError("Downloaded asset set changed during verification")
     if (temporary / "genoryn-krypton-android.apk").read_bytes() != (temporary / f"genoryn-krypton-{version}-android.apk").read_bytes():
         raise ValueError("Published Android stable alias differs from the versioned APK")
+    if has_macos:
+        # The original checks all download sizes. Its signed manifest must still
+        # name exactly the ten primary payloads. Verify the five extra files here
+        # before emitting any of the original verifier's success messages.
+        verify_macos(temporary, version)
     final_release, final_latest = downloads.json("/releases/tags/v" + version), downloads.json("/releases/latest")
     final_assets = validate_release(final_release, final_latest, version, commit)
     if {name: (asset["id"], asset["size"]) for name, asset in final_assets.items()} != {name: (asset["id"], asset["size"]) for name, asset in assets.items()} or tag_commit(downloads, version) != commit:
         raise ValueError("Published release changed while its assets were being verified")
     print(output.getvalue().rstrip())
-    print("Strict checks: latest stable tag, exact source commit, twelve safe assets, complete signed manifest, identical Android aliases.")
+    print("Strict checks: latest stable tag, exact source commit, twelve primary assets, complete signed manifest, identical Android aliases.")
+    if has_macos:
+        print("Five separate macOS assets verified with pinned key, hybrid signature and exact DMG and ZIP checksums.")
     print("RELEASE VERIFIED")
 
 
@@ -213,11 +257,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version", required=True)
     parser.add_argument("--commit", required=True)
+    parser.add_argument("--require-macos", action="store_true", help="Fail if the five separately signed macOS assets are absent")
     args = parser.parse_args()
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", args.version) or not re.fullmatch(r"[0-9a-f]{40}", args.commit):
         parser.error("Use a plain x.y.z version and full lowercase source commit SHA")
     try:
-        verify(args.version, args.commit)
+        verify(args.version, args.commit, require_macos=args.require_macos)
     except Exception as error:
         if isinstance(error, urllib.error.HTTPError):
             message = f"public GitHub HTTP {error.code}; retry after rate limiting if applicable"

@@ -461,5 +461,8 @@
  "55af160ce6": "Cüzdan, eş zamanlı düğüm güncellemelerini önler ve doğrulanmış aynı güncellemeyi yinelememek için dosya özetlerini kontrol eder.",
  "ba093d6c94": "Android’de ödemeler ve QR kodu tarama",
  "ae1c376cb9": "Masaüstü cüzdanının emir defterinde her fiyat ve toplam tek satırda gösterilir. Böylece sayılar bölünmez. İşlem kuralları değişmedi.",
- "cd852fddfc": "Piyasa fiyatları ve cüzdan güncellemeleri"
+ "cd852fddfc": "Piyasa fiyatları ve cüzdan güncellemeleri",
+ "4f6ab68657": "En yüksek alış ve en düşük satış teklifi ilk sırada gösterilir. Toplamlar tüm çevrimiçi teklifleri ücretler hariç kapsar.",
+ "2ce488e3d6": "İhraç edilen GNR'nin değerini, alıcıların teklif ettiği BTC miktarını ve satıcıların istediği fiyatları karşılaştırın.",
+ "16ab086ab2": "Masaüstü cüzdanında emir defteri düzeni"
 }

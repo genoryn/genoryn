@@ -3758,6 +3758,9 @@ pub async fn list(axum::extract::State(app): S, h: HeaderMap) -> Response {
                 "price": o.price(), "expires_in": o.expires.saturating_sub(t),
                 "mine": mine.contains(&&o.id),
                 "online": mine.contains(&&o.id) || listings.get(&o.id).is_some_and(|v| v.0),
+                // The owner's UI may keep its own listing accessible even when
+                // offline. Public depth must agree with the board for all users.
+                "board_online": listings.get(&o.id).is_some_and(|v| v.0),
                 "listed": listings.get(&o.id).and_then(|v| v.1),
                 "backed": proven.contains(&o.id),
                 "deposited": deposited.contains(&o.id),

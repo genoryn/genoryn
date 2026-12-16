@@ -461,5 +461,8 @@
  "55af160ce6": "Die Wallet verhindert gleichzeitige Node-Updates und prüft die Datei-Hashes, um dasselbe verifizierte Update nicht erneut anzuwenden.",
  "ba093d6c94": "Android-Zahlungen und QR-Scanner",
  "ae1c376cb9": "Im Orderbuch der Desktop-Wallet stehen Preise und Gesamtbeträge jeweils in einer Zeile. So werden die Ziffern nicht mehr getrennt. Die Handelsregeln bleiben unverändert.",
- "cd852fddfc": "Börsenkurse und Wallet-Updates"
+ "cd852fddfc": "Börsenkurse und Wallet-Updates",
+ "4f6ab68657": "Das höchste Kaufgebot und der niedrigste Verkaufspreis stehen an erster Stelle. Die Summen umfassen alle Online-Angebote vor Gebühren.",
+ "2ce488e3d6": "Vergleiche den Wert der ausgegebenen GNR, die von Käufern gebotenen BTC und die Preisforderungen der Verkäufer.",
+ "16ab086ab2": "Layout des Orderbuchs in der Desktop-Wallet"
 }

@@ -22,24 +22,29 @@
     <a class="mk-qcta glass" href="/swap"><span class="qx-bolt" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span><b>Quick Swap</b><em>Buy or sell any amount of GNR, in one click</em></span><svg class="ni" aria-hidden="true"><use href="#n-arrow"/></svg></a></div>
 
   <a class="glass hero-price mk-hero-price" href="/download" aria-label="GNR price: get the wallet to trade">
-    <span class="hp-top"><span class="hp-coins" aria-hidden="true"><svg class="coin"><use href="#c-gnr"/></svg><svg class="coin"><use href="#c-btc"/></svg></span><span class="eyebrow-s">GNR price</span><span class="hp-live"><span class="dot live ok"></span>live</span></span>
-    <b data-mk-usd>—</b>
-    <span class="hp-sub"><span data-mk-sat>—</span><span class="hp-sep">·</span><span id="mkPriceL">after the first completed swap</span></span>
+    <span class="mk-overview">
+      <span class="mk-reference">
+        <span class="hp-top"><span class="hp-coins" aria-hidden="true"><svg class="coin"><use href="#c-gnr"/></svg><svg class="coin"><use href="#c-btc"/></svg></span><span class="eyebrow-s">GNR price</span><span class="hp-live"><span class="dot live ok"></span>live</span></span>
+        <b data-mk-usd>—</b>
+        <span class="hp-sub"><span data-mk-sat>—</span><span id="mkPriceL">after the first completed swap</span></span>
+      </span>
+      <span class="mk-cap" data-mk-cap></span>
+    </span>
+    <span class="mk-online" data-mk-online></span>
     <span class="hp-break mk-break">
-      <span><em>Sell now · best buy offer <i id="mkBidN"></i></em><b id="mkBid">—</b><small id="mkBidU"></small><i class="mk-premium" id="mkBidPremium"></i></span>
-      <span><em>Buy now · best sell offer <i id="mkAskN"></i></em><b id="mkAsk">—</b><small id="mkAskU"></small><i class="mk-premium" id="mkAskPremium"></i></span>
+      <span><em>Sell now · best buy offer <i id="mkBidN"></i></em><b id="mkBid">—</b><small id="mkBidU"></small><i class="mk-premium" id="mkBidPremium"></i><small data-mk-bid-amt></small></span>
+      <span><em>Buy now · best sell offer <i id="mkAskN"></i></em><b id="mkAsk">—</b><small id="mkAskU"></small><i class="mk-premium" id="mkAskPremium"></i><small data-mk-ask-amt></small></span>
+    </span>
+    <span class="hp-break mk-stats">
       <span class="mk-last"><em>Last swap</em><b data-mk-last-full>—</b><small data-mk-last-amt></small></span>
       <span><em>Last 24 hours</em><b id="mkVol">—</b><small id="mkVolU"></small></span>
       <span><em>Price confidence</em><b data-ix-conf>—</b></span>
     </span>
     <span class="hp-bar" aria-hidden="true"><s data-ix-bar></s></span>
-    <span class="hp-note" id="mkAvailable" hidden>You can sell GNR right now at the best buy offer, and buy it right now at the best sell offer.</span>
   </a>
 
   <section class="glass mk-totals" aria-label="The bitcoin price and the totals on the board">
     <div class="mkt"><span class="mkt-k"><svg class="coin" aria-hidden="true"><use href="#c-btc"/></svg>Bitcoin price</span><b id="mktBtc">—</b><em id="mktBtcN">per bitcoin</em></div>
-    <div class="mkt"><span class="mkt-k"><svg class="coin" aria-hidden="true"><use href="#c-btc"/></svg>Wanted</span><b id="mktBuy">—</b><em id="mktBuyN">buy offers</em></div>
-    <div class="mkt"><span class="mkt-k"><svg class="coin" aria-hidden="true"><use href="#c-gnr"/></svg>For sale</span><b id="mktSell">—</b><em id="mktSellN">sell offers</em></div>
     <div class="mkt"><span class="mkt-k"><svg class="ni" aria-hidden="true"><use href="#n-market"/></svg>In progress</span><b id="mktProg">—</b><em id="mktProgN">swaps running</em></div>
     <div class="mkt"><span class="mkt-k"><svg class="ni" aria-hidden="true"><use href="#n-coin"/></svg>Completed</span><b id="mktDone">—</b><em id="mktDoneN">swaps on record</em></div>
     <p class="mk-depth" id="mktDepth"></p>
@@ -68,7 +73,6 @@
     <button type="button" data-scope="latest"></button>
     <button type="button" data-scope="all"></button>
     <button type="button" id="mkOffline" data-scope="offline" aria-pressed="false"></button>
-    <span></span>
   </div>
   <section class="mk-book">
     <div class="glass card mk-side mk-buy">

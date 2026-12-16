@@ -151,5 +151,5 @@
  "f5985de1fd": "원인",
  "54601c7de5": "<0>macOS 14+</0> · Apple silicon 및 Intel · 채굴기 없음",
  "bf9cf0e220": "소스에서 빌드하려면 Xcode Command Line Tools와 Rust를 설치하세요.",
- "e6d3c4ab82": "<1>다운로드</1>에서 <0>GenorynKrypton-1.0.80-Windows-x64-Setup.exe</0>를 내려받아 실행하세요. 현재 사용자 전용으로 설치되며 관리자 권한을 요구하지 않습니다. 노드가 함께 포함되어 있습니다."
+ "0647da4fd8": "<1>다운로드</1>에서 <0>GenorynKrypton-1.0.81-Windows-x64-Setup.exe</0>를 내려받아 실행하세요. 현재 사용자 전용으로 설치되며 관리자 권한을 요구하지 않습니다. 노드가 함께 포함되어 있습니다."
 }

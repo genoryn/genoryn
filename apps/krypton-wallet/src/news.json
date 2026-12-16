@@ -1,6 +1,26 @@
 {
  "releases": [
   {
+   "version": "1.0.81",
+   "date": "2026-12-16",
+   "title": "Market depth and capitalization",
+   "tags": [
+    "Wallet",
+    "Exchange",
+    "Website"
+   ],
+   "items": [
+    {
+     "tag": "Changed",
+     "text": "The highest bid and the lowest ask come first. Totals cover all online offers before fees."
+    },
+    {
+     "tag": "Added",
+     "text": "Compare the value of issued GNR, the BTC offered by buyers and the prices sellers ask."
+    }
+   ]
+  },
+  {
    "version": "1.0.80",
    "date": "2026-12-16",
    "title": "Desktop order book layout",
@@ -1203,37 +1223,6 @@
     {
      "tag": "Added",
      "text": "genoryn.io/swap: Quick Swap on a page of its own, with the live price and what the board can swap right now. genoryn.io/market keeps the price, the order book, the price history and every completed swap."
-    }
-   ]
-  },
-  {
-   "version": "1.0.50",
-   "date": "2026-11-22",
-   "title": "Swaps that ended elsewhere close, and each wallet shows its own Bitcoin balance and miner",
-   "tags": [
-    "Swap",
-    "Wallet"
-   ],
-   "items": [
-    {
-     "tag": "",
-     "text": "No change to the rules of the chain: nodes and wallets on older versions keep working with this one. Coins, wallets and swaps in progress carry over."
-    },
-    {
-     "tag": "Fixed",
-     "text": "A sale whose GNR came back through another copy of the wallet (a second computer, or the wallet restored from its phrase) no longer waits forever under Your swaps: it ends as refunded. The GNR was never lost; it was back in the wallet."
-    },
-    {
-     "tag": "Fixed",
-     "text": "Switching wallets shows the new wallet's Bitcoin balance and Quick Swap at once, not the last wallet's."
-    },
-    {
-     "tag": "Added",
-     "text": "The Mining tab says by name which wallet the miner pays, and offers to show it when you are looking at another wallet."
-    },
-    {
-     "tag": "Changed",
-     "text": "Your own Quick Swap offers are not counted as ready to swap in your own wallet (you cannot swap with yourself); the wallet says they are listed for others."
     }
    ]
   }

@@ -461,5 +461,8 @@
  "55af160ce6": "A carteira impede atualizações simultâneas do nó e verifica os hashes dos arquivos para evitar repetir a mesma atualização verificada.",
  "ba093d6c94": "Pagamentos e leitura de códigos QR no Android",
  "ae1c376cb9": "No livro de ofertas da carteira para computador, cada preço e cada total aparecem em uma única linha, sem separar os algarismos. As regras de negociação continuam as mesmas.",
- "cd852fddfc": "Preços de mercado e atualizações da carteira"
+ "cd852fddfc": "Preços de mercado e atualizações da carteira",
+ "4f6ab68657": "A maior oferta de compra e a menor oferta de venda aparecem primeiro. Os totais incluem todas as ofertas online antes das taxas.",
+ "2ce488e3d6": "Compare o valor dos GNR emitidos, os BTC oferecidos pelos compradores e os preços pedidos pelos vendedores.",
+ "16ab086ab2": "Layout do livro de ofertas na carteira para computador"
 }

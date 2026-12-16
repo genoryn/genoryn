@@ -30,8 +30,6 @@
  "7360388ba4": "Piyasa derinliği",
  "7fa43eaab4": "henüz takas yok",
  "b1044df319": "henüz takas yok",
- "cba68bc00e": "henüz alış teklifi yok",
- "f25bcbef75": "henüz satış teklifi yok",
  "c6293c99ba": "{btc} BTC karşılığında {gnr} GNR",
  "618f93d75c": "güncel BTC fiyatıyla dolar cinsinden",
  "e902d132ca": "{done} tamamlandı · {running} sürüyor",
@@ -93,14 +91,6 @@
  "c002fa6699": "Ana ağ yayında · blok {h}",
  "bb71a4a58c": "Test ağı yayında · blok {h}",
  "f1d87efb64": "Ağ durumu alınamıyor",
- "0a6801b507": {
-  "one": "{n} alış teklifi",
-  "other": "{n} alış teklifi"
- },
- "c92ce4e982": {
-  "one": "{n} satış teklifi",
-  "other": "{n} satış teklifi"
- },
  "b0cffb0ac1": {
   "one": "tamamlanan {n} takasın ortalaması",
   "other": "tamamlanan {n} takasın ortalaması"
@@ -262,10 +252,6 @@
  "24a6a58b97": "alındı, henüz ödenmedi",
  "527ba7d83f": "Alıcının bitcoin'i yatırıldı: pano onu Bitcoin zincirinde buldu ve alıcının cüzdanı takası kendiliğinden öder",
  "98ca0d5189": "henüz yok",
- "8bc4147580": "piyasa fiyatıyla",
- "f4e785aeef": "istenen: {btc} BTC",
- "3467da09f1": "yatırılmış",
- "ea184b5068": "{gnr} GNR karşılığında",
  "04a85c7894": "{n} çevrimiçi",
  "20e09e15ae": "{n} çevrimdışı",
  "6fc09219f4": "Henüz satış teklifi yok. Cüzdanın Alım Satım sekmesinde bir tane yayımlayın.",
@@ -282,12 +268,6 @@
  "c0e0bd11fe": "Şu anda süren takas yok.",
  "7927ddb37c": "bitcoin başına",
  "e6b8dc8457": "fiyat okunamadı",
- "32a290deda": "ihraç edilen tüm GNR'nin %{pct} kadarı",
- "b97288b6b1": "piyasa fiyatıyla {value} değerinde",
- "1ff2ff99df": "satıcıları toplam {btc} BTC istiyor",
- "e6ef42054e": "satış teklifi yok",
- "bbc438a5a6": "yatırılmış, Bitcoin zincirinde bulundu",
- "33170bcd78": "alış teklifi yok",
  "6990fba430": "şu anda yok",
  "180ca561ce": "Piyasa fiyatına yakın (çevrimiçi teklifler: satılık GNR · teklif edilen bitcoin)",
  "bb3fea050e": "Her takasta el değiştiren GNR",
@@ -739,5 +719,13 @@
  "ac669dc30c": "Yalnızca çevrimdışı teklifler var",
  "ce37c02fd8": "Son fiyatların medyanı",
  "53bffff55b": "Referans fiyat korundu · güven düşük ve emir defterinin en az bir tarafında uygun emir yok",
- "41a303cf9d": "Referans fiyat"
+ "41a303cf9d": "Referans fiyat",
+ "11bdbeb340": "Referans fiyatıyla",
+ "ee7baa5617": "Toplam alış teklifleri",
+ "135f8a7455": "Toplam satış teklifleri",
+ "6c55046054": "Çevrimiçi teklifler · ücretler hariç",
+ "8c68e22ab3": "Piyasa değeri",
+ "4e45187d6f": "İhraç edilen miktar × referans fiyatı",
+ "8aab1d885b": "Önce en yüksek fiyat",
+ "f8505e293d": "Fiyat, karşılığı doğrulanmış alış ve satış tekliflerini izler"
 }

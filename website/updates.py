@@ -17,6 +17,12 @@ SITE = "https://genoryn.io"
 RELEASES = "https://github.com/genoryn/genoryn/releases/tag/v"
 
 UPDATES = [
+    {"v": "1.0.81", "date": "2026-12-16", "title": "Market depth and capitalization",
+     "tags": ["Wallet", "Exchange", "Website"],
+     "items": [
+         ("Changed", "The highest bid and the lowest ask come first. Totals cover all online offers before fees."),
+         ("Added", "Compare the value of issued GNR, the BTC offered by buyers and the prices sellers ask."),
+     ]},
     {"v": "1.0.80", "date": "2026-12-16", "title": "Desktop order book layout",
      "tags": ["Wallet", "Exchange"],
      "items": [

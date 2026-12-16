@@ -30,8 +30,6 @@
  "7360388ba4": "Profondeur du marché",
  "7fa43eaab4": "aucun échange pour l'instant",
  "b1044df319": "aucun échange pour l'instant",
- "cba68bc00e": "aucune offre d'achat pour l'instant",
- "f25bcbef75": "aucune offre de vente pour l'instant",
  "c6293c99ba": "{gnr} GNR pour {btc} BTC",
  "618f93d75c": "en dollars au cours actuel du BTC",
  "e902d132ca": "{done} terminés · {running} en cours",
@@ -93,16 +91,6 @@
  "c002fa6699": "Le mainnet est en ligne · bloc {h}",
  "bb71a4a58c": "Le testnet est en ligne · bloc {h}",
  "f1d87efb64": "État du réseau indisponible",
- "0a6801b507": {
-  "one": "{n} offre d'achat",
-  "many": "{n} d'offres d'achat",
-  "other": "{n} offres d'achat"
- },
- "c92ce4e982": {
-  "one": "{n} offre de vente",
-  "many": "{n} d'offres de vente",
-  "other": "{n} offres de vente"
- },
  "b0cffb0ac1": {
   "one": "moyenne de {n} échange conclu",
   "many": "moyenne de {n} d'échanges conclus",
@@ -272,10 +260,6 @@
  "24a6a58b97": "prise, pas encore payée",
  "527ba7d83f": "Les bitcoins de l'acheteur sont déposés : le tableau des offres les a trouvés sur la chaîne Bitcoin, et le portefeuille de l'acheteur paie l'échange de lui-même",
  "98ca0d5189": "aucune pour l'instant",
- "8bc4147580": "au prix du marché",
- "f4e785aeef": "demandé : {btc} BTC",
- "3467da09f1": "en dépôt",
- "ea184b5068": "pour {gnr} GNR",
  "04a85c7894": "{n} en ligne",
  "20e09e15ae": "{n} hors ligne",
  "6fc09219f4": "Aucune offre de vente pour l'instant. Publiez-en une dans l'onglet Change du portefeuille.",
@@ -292,12 +276,6 @@
  "c0e0bd11fe": "Aucun échange en cours pour le moment.",
  "7927ddb37c": "par bitcoin",
  "e6b8dc8457": "impossible de lire le prix",
- "32a290deda": "{pct} % de tous les GNR émis",
- "b97288b6b1": "d’une valeur de {value} au prix du marché",
- "1ff2ff99df": "ses vendeurs en demandent {btc} BTC au total",
- "e6ef42054e": "aucune offre de vente",
- "bbc438a5a6": "en dépôt, trouvés sur la chaîne Bitcoin",
- "33170bcd78": "aucune offre d'achat",
  "6990fba430": "aucune pour le moment",
  "180ca561ce": "Près du prix du marché (offres en ligne : GNR à vendre · bitcoins proposés)",
  "bb3fea050e": "GNR négociés par échange",
@@ -775,5 +753,13 @@
  "ac669dc30c": "Uniquement des offres hors ligne",
  "ce37c02fd8": "Médiane récente",
  "53bffff55b": "Prix de référence maintenu · confiance faible et absence d’offres admissibles sur au moins un côté du carnet d’ordres",
- "41a303cf9d": "Prix de référence"
+ "41a303cf9d": "Prix de référence",
+ "11bdbeb340": "Au prix de référence",
+ "ee7baa5617": "Total des offres d’achat",
+ "135f8a7455": "Total des offres de vente",
+ "6c55046054": "Offres en ligne · avant frais",
+ "8c68e22ab3": "Capitalisation",
+ "4e45187d6f": "Quantité émise × prix de référence",
+ "8aab1d885b": "Prix le plus élevé en premier",
+ "f8505e293d": "Le prix suit les offres d’achat et de vente dont les fonds ont été vérifiés"
 }

@@ -10,11 +10,13 @@
   function dated(offers) {
     return offers.length <= limit || offers.every(o => positive(o.listed));
   }
-  function priceAsc(a, b) {
+  function comparePrice(a, b, direction) {
     if (!valid(a) || !valid(b)) return Number(valid(b)) - Number(valid(a));
     const diff = BigInt(a.sats) * BigInt(b.gnr) - BigInt(b.sats) * BigInt(a.gnr);
-    return diff < 0n ? -1 : diff > 0n ? 1 : newest(a, b);
+    return diff < 0n ? -direction : diff > 0n ? direction : newest(a, b);
   }
+  const priceAsc = (a, b) => comparePrice(a, b, 1);
+  const priceDesc = (a, b) => comparePrice(a, b, -1);
   function view(offers, latest, compare = priceAsc, showOffline = false) {
     let rows = showOffline ? offers.slice() : offers.filter(o => o.online !== false);
     // Keep online makers ahead on every page. Select the newest listings
@@ -45,7 +47,68 @@
     const recent = Number.isFinite(m.recent_price) && m.recent_price > 0 ? m.recent_price : null;
     const held = m.book === null && m.quiet === false && m.target === m.price &&
       Number.isInteger(m.confidence_score) && m.confidence_score >= 0 && m.confidence_score < 40;
-    return { recent, held };
+    const bookDriven = Number.isInteger(m.confidence_score) && m.confidence_score >= 0 &&
+      (m.confidence_score < 40 || m.quiet === true) && Number.isFinite(m.book?.mid) &&
+      m.book.mid > 0 && m.target === m.book.mid && m.price === m.target;
+    return { recent, held, bookDriven };
+  }
+
+  // An amount on a bid is BTC offered; an amount on an ask is BTC requested.
+  // Neither is a settled trade. Aggregate the complete online book independently
+  // of the view (filters, pagination, my orders and offline toggle).
+  function depth(offers, issued, ref, btcUsd, now) {
+    const coin = 100000000n, micro = 1000000n;
+    const scale = coin * micro; // GNR atoms x micro-sat/GNR to satoshis
+    const lang = window.GKI18N?.lang || "en";
+    const amount = new Intl.NumberFormat(lang, { maximumFractionDigits: 8 });
+    const usd = new Intl.NumberFormat(lang, { style: "currency", currency: "USD",
+      currencyDisplay: "narrowSymbol", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const decimal = amount.formatToParts(1.1).find(p => p.type === "decimal").value;
+    const rate = Number.isFinite(btcUsd) && btcUsd > 0 && positive(Math.round(btcUsd * 1e6))
+      ? BigInt(Math.round(btcUsd * 1e6)) : null;
+    const referenceOK = typeof ref?.scaled === "bigint" && ref.scaled > 0n;
+    const round = (value, div) => (value + div / 2n) / div;
+    function units(atoms, symbol) {
+      const tail = (atoms % coin).toString().padStart(8, "0").replace(/0+$/, "");
+      return amount.format(atoms / coin) + (tail ? decimal + tail : "") + " " + symbol;
+    }
+    // Keep the order totals in base units until the final formatting step.
+    function dollars(n, div) {
+      if (rate === null) return "—";
+      const cents = round(n * rate * 100n, div * coin * micro);
+      if (n > 0n && cents === 0n) return "< " + usd.format(0.01);
+      return usd.formatToParts(cents / 100n).map(p =>
+        p.type === "fraction" ? (cents % 100n).toString().padStart(2, "0") : p.value).join("");
+    }
+    function value(atoms) {
+      if (!referenceOK) return null;
+      const n = atoms * ref.scaled, sats = round(n, scale);
+      return { gnr: units(atoms, "GNR"), btc: n > 0n && !sats ? "< " + units(1n, "BTC") : units(sats, "BTC"),
+        usd: dollars(n, scale) };
+    }
+    const cap = positive(issued) && issued <= 21000000e8 ? value(BigInt(issued)) : null;
+    if (!Array.isArray(offers)) return { cap, bids: null, asks: null };
+    function sideTotal(side, flag, compare) {
+      const ids = new Set();
+      let gnr = 0n, sats = 0n, best = null;
+      for (const o of offers) {
+        if (!o || o.side !== side || (o.board_online ?? o.online) !== true || o[flag] !== true) continue;
+        if ((o.expires_in != null && !(o.expires_in > 0)) ||
+            (now > 0 && o.expires != null && !(o.expires > now))) continue;
+        // Missing/ambiguous data must not produce a plausible partial sum.
+        if (!valid(o) || typeof o.id !== "string" || !o.id || ids.has(o.id)) return null;
+        ids.add(o.id);
+        gnr += BigInt(o.gnr);
+        sats += BigInt(o.sats);
+        if (!best || compare(o, best) < 0) best = o;
+      }
+      const mark = value(gnr);
+      return { count: ids.size, price: best ? best.sats * 1e8 / best.gnr : null,
+        gnr: units(gnr, "GNR"), btc: units(sats, "BTC"), usd: dollars(sats, 1n),
+        marketBtc: mark?.btc ?? "—", marketUsd: mark?.usd ?? "—" };
+    }
+    return { cap, bids: sideTotal("buy_gnr", "deposited", priceDesc),
+      asks: sideTotal("sell_gnr", "backed", priceAsc) };
   }
 
   function premium(o, ref) {
@@ -104,6 +167,6 @@
     return (usd < 1e-6 ? "< " : "") + text;
   }
 
-  window.GKBook = Object.freeze({ limit, dated, priceAsc, view, reference, indicators, premium, topPremium, availability,
+  window.GKBook = Object.freeze({ limit, dated, priceAsc, priceDesc, view, reference, indicators, depth, premium, topPremium, availability,
     lastSwap, unitBTC, unitUSD });
 })();

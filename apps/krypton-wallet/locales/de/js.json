@@ -598,15 +598,6 @@
  "384ecd7a20": "Marktpreis jetzt",
  "7aa82b92d6": "Der Preis jedes deiner Swaps",
  "7b33723c06": "Gespeichert unter {path}",
- "cf308d53f9": "Noch keine Swaps",
- "30242c77ca": "Noch keine Angebote",
- "ac375ad489": "Markt {price} pro GNR",
- "6b74ec8e36": "Der erste abgeschlossene Swap legt den Preis fest.",
- "6712641630": "Veröffentliche das erste Angebot: Es legt den ersten Preis fest.",
- "e357528e74": "{n} bisher auf der Bitcoin-Chain gefunden",
- "036399a9dc": "Letzter Swap {price}",
- "8827e75c7e": "{n} in 24 h",
- "b49de99f52": "Noch kein Swap: Der Preis ergibt sich aus den Angeboten.",
  "af9312db5f": "Noch kein Swap",
  "c6293c99ba": "{gnr} GNR für {btc} BTC",
  "b6b7c00a06": "Spanne {pct}",
@@ -621,7 +612,6 @@
  "32a290deda": "{pct} % aller ausgegebenen GNR",
  "b97288b6b1": "im Wert von {value} zum Marktpreis",
  "1ff2ff99df": "die Verkäufer verlangen dafür insgesamt {btc} BTC",
- "bbc438a5a6": "eingezahlt, auf der Bitcoin-Chain gefunden",
  "ea184b5068": "für {gnr} GNR",
  "180ca561ce": "Nahe am Marktpreis (Angebote online: GNR zum Verkauf · gebotene Bitcoin)",
  "d4056c9c4e": "Mehr als 25 % vom Marktpreis entfernt: Quick Swap nimmt es nie, und es zählt nicht als sofort tauschbar",
@@ -1889,10 +1879,6 @@
   "one": "{n} Tag",
   "other": "{n} Tage"
  },
- "2dfeef57e9": {
-  "one": "volumengewichteter Median aus {n} Swap, gefunden auf beiden Chains",
-  "other": "volumengewichteter Median aus {n} Swaps, gefunden auf beiden Chains"
- },
  "5b3ef09c1f": {
   "one": "{n} Angebot",
   "other": "{n} Angebote"
@@ -2045,7 +2031,8 @@
  "1170f7b3ce": "Noch keine Verkaufsangebote.",
  "7e609a1899": "Offline-Angebote anzeigen",
  "ac669dc30c": "Nur Offline-Angebote",
- "ce37c02fd8": "Median der letzten Preise",
  "53bffff55b": "Referenzpreis beibehalten · geringe Konfidenz, im Orderbuch fehlen geeignete Kauf- oder Verkaufsangebote",
- "41a303cf9d": "Referenzpreis"
+ "41a303cf9d": "Referenzpreis",
+ "f8505e293d": "Der Preis folgt den gedeckten Kauf- und Verkaufsangeboten",
+ "8aab1d885b": "Höchster Preis zuerst"
 }

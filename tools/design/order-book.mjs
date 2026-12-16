@@ -29,12 +29,64 @@ test("low confidence can hold the reference while the recent median and last swa
   assert.equal(readSignals({confidence_score: 40}).held, false);
   assert.equal(readSignals({target: 200}).held, false);
   assert.equal(readSignals({book: {mid: 199}}).held, false);
+  assert.equal(readSignals({book: {mid: 165.471072}}).bookDriven, true);
+  assert.equal(readSignals({book: {mid: 199}}).bookDriven, false);
+  assert.equal(readSignals({book: {mid: 165.471072},confidence_score:40}).bookDriven, false);
   assert.equal(readSignals({quiet: true}).held, false);
   assert.equal(readSignals({recent_price: Infinity}).recent, null);
   assert.equal(readSignals({algorithm: "gnr-price-2"}), null);
   assert.equal(readSignals({market_status: "stale"}), null);
   assert.equal(readSignals({price: 222}), null);
   assert.equal(m.price, 165.471072);
+});
+
+test("highest funded bids first, newer ties first, offline orders last and amounts compared exactly", () => {
+  const b = (n, t) => offer(n, t, "buy_gnr");
+  const rows = [b(122, 3), b(150, 1), b(150, 2), { ...b(900, 4), online:false }];
+  assert.deepEqual(book.view(rows, false, book.priceDesc, true).map(o=>o.listed), [2,1,3,4]);
+  assert.equal(book.priceDesc({sats:0},rows[1]),1);
+  const a = {gnr: 8000000000000001, sats: 8000000000000000};
+  const z = {gnr: 8000000000000002, sats: 8000000000000001};
+  assert.equal(book.priceDesc(a,z), 1);
+});
+
+test("online BTC offered, actual BTC asked and reference value remain distinct", () => {
+  const bid = offer(150,1,"buy_gnr"), ask = offer(220,2);
+  const rows = [ask,bid,offer(249,3),{...bid, online:false}, {...bid, board_online:false, mine:true},
+    {...ask,backed:false},{...bid,deposited:false},{...bid,expires_in:0},{...bid,expires:1}];
+  const before = structuredClone(rows);
+  const v = book.depth(rows, 10000e8, ref, 50000, 2);
+  assert.equal(v.bids.count,1);
+  assert.equal(v.bids.btc,"0.00015 BTC");
+  assert.equal(v.bids.usd,"$7.50");
+  assert.equal(v.asks.count,2);
+  assert.equal(v.asks.price,220);
+  assert.equal(v.asks.gnr,"200 GNR");
+  assert.equal(v.asks.btc,"0.000469 BTC");
+  assert.equal(v.asks.usd,"$23.45");
+  assert.equal(v.asks.marketUsd,"$10.00");
+  assert.equal(v.asks.marketBtc,"0.0002 BTC");
+  assert.equal(v.cap.usd,"$500.00");
+  assert.equal(v.cap.btc,"0.01 BTC");
+  assert.deepEqual(rows,before);
+});
+
+test("sum all pages before rounding and never substitute missing rates or invalid data", () => {
+  const v = book.depth(orders,0,null,0);
+  assert.equal(v.asks.count,33);
+  assert.equal(v.asks.gnr,"3,300 GNR");
+  assert.equal(v.asks.marketUsd,"—");
+  assert.equal(v.asks.usd,"—");
+  assert.equal(v.cap,null);
+  assert.equal(v.bids.btc,"0 BTC");
+  assert.equal(book.depth(null,100e8,ref,40000).asks,null);
+  assert.equal(book.depth([orders[0],orders[0]],1,ref,40000).asks,null);
+  assert.equal(book.depth([{...orders[0],sats:1e19}],1,ref,40000).asks,null);
+  const rare = book.depth([{...orders[0],gnr:1,sats:1}],1,ref,40000);
+  assert.equal(rare.asks.usd,"< $0.01");
+  assert.equal(rare.asks.marketBtc,"< 0.00000001 BTC");
+  assert.equal(rare.asks.gnr,"0.00000001 GNR");
+  assert.equal(book.depth(orders,100e8,ref,0).cap.btc,"0.0001 BTC");
 });
 
 test("take newest 30 by listing time before sorting by price, leave full input intact", () => {
@@ -160,7 +212,7 @@ test("desktop renders both sides, retains trade controls and distinguishes filte
   for (const id of ["bdAskRows", "bdBidRows"]) {
     const rows = c.$(id).innerHTML;
     for (const mark of ["bd-expensive", "bd-premium", "boardTake("]) assert.equal(count(rows, mark), 30);
-    assert.match(rows, /200<\/b>.*229<\/b>/s);
+    assert.match(rows, id === "bdAskRows" ? /200<\/b>.*229<\/b>/s : /229<\/b>.*200<\/b>/s);
     assert.equal(count(rows, 'class="mono r bd-cb"'), 30);
   }
   c.BDV.latest = false;
@@ -200,19 +252,19 @@ async function website(c, offers, snapshot) {
   return clicks;
 }
 
-test("website keeps full totals and both book sides switch to all prices", async () => {
+test("website defaults to the best 30 on each side and keeps full totals in the latest filter", async () => {
   const c = context();
   const clicks = await website(c, () => ({ ...c.BD, now: 1 }), snapshot);
+  assert.match(c.$("mkSell").innerHTML,/100<\/b>.*226<\/b>/);
+  assert.match(c.$("mkBuy").innerHTML,/229<\/b>.*200<\/b>/);
+  assert.equal(count(c.$("mkSell").innerHTML,"mk-premium"),27);
+  for (const id of ["mkSell", "mkBuy"]) assert.match(c.$(id + "P").innerHTML,/1 \/ 2/);
+  clicks.forEach(click => click({ target: { closest: selector => selector.includes("#mkScope") ? { dataset: { scope: "latest" } } : null } }));
   for (const id of ["mkSell", "mkBuy"]) {
     const rows = c.$(id).innerHTML;
     assert.equal(count(rows, "mk-premium"), 30);
-    assert.match(rows, /200<\/b>.*229<\/b>/);
+    assert.match(rows, id === "mkSell" ? /200<\/b>.*229<\/b>/ : /229<\/b>.*200<\/b>/);
     assert.match(c.$(id + "All").textContent, /3300 GNR/);
-  }
-  clicks.forEach(click => click({ target: { closest: selector => selector.includes("#mkScope") ? { dataset: { scope: "all" } } : null } }));
-  for (const id of ["mkSell", "mkBuy"]) {
-    assert.match(c.$(id).innerHTML, /100<\/b>/);
-    assert.match(c.$(id + "P").innerHTML, /1 \/ 2/);
   }
 });
 

@@ -99,7 +99,20 @@ On a fresh mainnet installation with at least 5 GiB free and no proxy, the full 
 [mac-dmg]: https://github.com/genoryn/genoryn/releases/download/v1.0.79/GenorynKrypton-1.0.79-macOS-Universal.dmg
 [mac-zip]: https://github.com/genoryn/genoryn/releases/download/v1.0.79/GenorynKrypton-1.0.79-macOS-Universal.zip
 
-## New in 1.0.80 · A responsive order book
+## New in 1.0.81 · GNR/BTC market depth
+
+[Live exchange](https://genoryn.io/exchange) · [How to read the numbers](docs/market-depth.md) · [Order book](docs/images/book-v1.0.81.png) · [Mobile view](docs/images/exchange-mobile-v1.0.81.png)
+
+The highest bid and lowest ask appear first. **Sell now** shows the BTC buyers offer across all online bids. **Buy now** shows how much GNR is for sale, its value at the reference price and the total sellers ask for it. The market cap uses issued GNR and the reference price. Totals are before fees.
+
+![The desktop exchange with market cap, last swap and online order totals](docs/images/market-v1.0.81.png)
+
+The website and desktop wallet use the same [integer calculations](design/assets/order-book.js). A large bid at a lower price adds demand there. It can leave both the best bid and the reference unchanged. Funding checks at listing do not guarantee a fill.
+
+<details>
+<summary>Website overview, pricing and filters</summary>
+
+![Market overview on the website](docs/images/exchange-v1.0.81.png)
 
 The desktop wallet keeps every digit of a quote together. USD and BTC totals have separate lines. When the available space cannot fit all four columns, each offer becomes a labelled card with its own **Buy** or **Sell** button. Resizing the window leaves prices, order selection and trading controls unchanged.
 
@@ -107,19 +120,15 @@ The [layout regression test](tools/design/wallet-order-layout.mjs) checks both s
 
 **Reading price differences.** The exchange shows the board's reference, the recent median and the last completed swap separately. The recent indicator uses the latest three eligible swaps in seven days, weighted by verified bitcoin, with at least 20,000 sat each. The main calculation requires at least 100,000 sat per swap. When confidence falls below 40/100 and the funded order book cannot supply a qualifying two-sided price, the reference can stay unchanged. See the [pricing rules](docs/spec/market-price.md). These indicators never override the amount offered or the protections on an automatic order.
 
-## Exchange and desktop wallet · 1.0.79
-
-[Open the exchange](https://genoryn.io/exchange) · [Read the system review](docs/audit/2026-12-16-system-review.md) · [Review dependency status](https://genoryn.io/review-2026-12-16)
-
-Each side opens with the **30 newest online offers**, ordered by the lowest price per GNR. Choose **All offers** to include older listings. **Show offline offers** adds unavailable makers at the bottom. Prices and totals show USD first and retain the corresponding BTC amount. **Last swap** shows the most recent completed trade per GNR, separately from the market reference. USD estimates use the current bitcoin rate. A slightly muted row and a red **≥2× market price** label flag quotes at least 100% above the verified reference. Exact GNR and BTC amounts determine the comparison, even when dollar prices round to the same cent. The order book still includes these offers. Totals, trade history, Quick Swap and settlement rules are unchanged.
+Each side opens with **All offers**, ranked across the full online book, 30 per page. **Latest 30 per side** selects the newest listings before sorting. **Show offline offers** adds unavailable makers at the bottom. Prices and totals show USD first and retain the corresponding BTC amount. **Last swap** shows the most recent completed trade per GNR, separately from the market reference. USD estimates use the current bitcoin rate. A slightly muted row and a red **≥2× market price** label flag quotes at least 100% above the verified reference. Exact GNR and BTC amounts determine the comparison, even when dollar prices round to the same cent. The order book still includes these offers. Trade history, Quick Swap and settlement rules are unchanged.
 
 **No GNR for sale** appears alongside the current reference price only when the sell side is confirmed empty. Offline sellers, pending sales, missing data and stale prices cannot trigger the notice. Prices reflect past trades. A buyer still needs an available seller.
 
-| [Website order book](docs/images/exchange-2026-12-16.png) | [Desktop wallet](docs/images/market-2026-12-16.png) |
-| --- | --- |
-| ![Buy and sell offers by price](docs/images/exchange-2026-12-16.png) | ![Desktop wallet showing the 2× price warning](docs/images/market-2026-12-16.png) |
+Screenshots use a demo wallet and a snapshot of public offers from 16 December 2026.
 
-[Mobile view](docs/images/exchange-mobile-2026-12-16.png) · [Empty sell side](docs/images/exchange-empty-2026-12-16.png). Screenshots use sample data.
+</details>
+
+[System review](docs/audit/2026-12-16-system-review.md) · [Dependency status](https://genoryn.io/review-2026-12-16)
 
 **Wallet 1.0.78 and node 1.0.71 are a valid pair.** The signed desktop packages reuse the same node. Reinstalling solely for this message is unnecessary. The desktop fix compares the running node with the bundled engine version and packaging checks the expected node digest. A genuinely older node still triggers the warning.
 
@@ -225,7 +234,7 @@ every **2,100,000 blocks**. The supply limit is **21,000,000 GNR**. One GNR cont
     </td>
     <td width="50%" valign="top">
       <a href="#the-offer-board"><b>Exchange and offers</b></a><br>
-      <a href="docs/images/market-2026-12-16.png"><img src="docs/images/market-2026-12-16.png" width="100%" alt="Desktop exchange with sample offers"></a><br>
+      <a href="docs/images/market-v1.0.81.png"><img src="docs/images/market-v1.0.81.png" width="100%" alt="Desktop exchange with sample offers"></a><br>
       <sub>Compare buy and sell offers. The price history uses completed swaps, so an unfilled offer does not move the chart.</sub>
     </td>
   </tr>

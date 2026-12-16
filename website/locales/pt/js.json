@@ -30,8 +30,6 @@
  "7360388ba4": "Profundidade de mercado",
  "7fa43eaab4": "nenhuma troca ainda",
  "b1044df319": "nenhuma troca ainda",
- "cba68bc00e": "ainda não há oferta de compra",
- "f25bcbef75": "ainda não há oferta de venda",
  "c6293c99ba": "{gnr} GNR por {btc} BTC",
  "618f93d75c": "em dólares, ao preço do BTC de hoje",
  "e902d132ca": "{done} concluídas · {running} em andamento",
@@ -93,16 +91,6 @@
  "c002fa6699": "Mainnet no ar · bloco {h}",
  "bb71a4a58c": "Testnet no ar · bloco {h}",
  "f1d87efb64": "Status da rede indisponível",
- "0a6801b507": {
-  "one": "{n} oferta de compra",
-  "many": "{n} ofertas de compra",
-  "other": "{n} ofertas de compra"
- },
- "c92ce4e982": {
-  "one": "{n} oferta de venda",
-  "many": "{n} ofertas de venda",
-  "other": "{n} ofertas de venda"
- },
  "b0cffb0ac1": {
   "one": "média de {n} troca concluída",
   "many": "média de {n} trocas concluídas",
@@ -272,10 +260,6 @@
  "24a6a58b97": "aceita, ainda não paga",
  "527ba7d83f": "O bitcoin do comprador está depositado: o quadro o encontrou na blockchain do Bitcoin, e a carteira do comprador paga a troca sozinha",
  "98ca0d5189": "nenhuma ainda",
- "8bc4147580": "ao preço de mercado",
- "f4e785aeef": "pedido: {btc} BTC",
- "3467da09f1": "em depósito",
- "ea184b5068": "por {gnr} GNR",
  "04a85c7894": "{n} online",
  "20e09e15ae": "{n} offline",
  "6fc09219f4": "Nenhuma oferta de venda ainda. Publique uma na aba Câmbio da carteira.",
@@ -292,12 +276,6 @@
  "c0e0bd11fe": "Nenhuma troca em andamento no momento.",
  "7927ddb37c": "por bitcoin",
  "e6b8dc8457": "não foi possível ler o preço",
- "32a290deda": "{pct} % de todos os GNR emitidos",
- "b97288b6b1": "valem {value} ao preço de mercado",
- "1ff2ff99df": "os vendedores pedem {btc} BTC no total",
- "e6ef42054e": "nenhuma oferta de venda",
- "bbc438a5a6": "em depósito, encontrado na blockchain do Bitcoin",
- "33170bcd78": "nenhuma oferta de compra",
  "6990fba430": "nenhuma no momento",
  "180ca561ce": "Perto do preço de mercado (ofertas online: GNR à venda · bitcoin oferecido)",
  "bb3fea050e": "GNR negociados em cada troca",
@@ -775,5 +753,13 @@
  "ac669dc30c": "Apenas ofertas offline",
  "ce37c02fd8": "Mediana recente",
  "53bffff55b": "Preço de referência mantido · baixa confiança e falta de ofertas válidas em um ou nos dois lados do livro de ofertas",
- "41a303cf9d": "Preço de referência"
+ "41a303cf9d": "Preço de referência",
+ "11bdbeb340": "Ao preço de referência",
+ "ee7baa5617": "Total das ofertas de compra",
+ "135f8a7455": "Total das ofertas de venda",
+ "6c55046054": "Ofertas online · antes das taxas",
+ "8c68e22ab3": "Capitalização de mercado",
+ "4e45187d6f": "Quantidade emitida × preço de referência",
+ "8aab1d885b": "Maior preço primeiro",
+ "f8505e293d": "O preço acompanha as ofertas de compra e venda com fundos verificados"
 }

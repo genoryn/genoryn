@@ -598,15 +598,6 @@
  "384ecd7a20": "prix du marché actuel",
  "7aa82b92d6": "Le prix de chacun de vos échanges",
  "7b33723c06": "Enregistré dans {path}",
- "cf308d53f9": "Aucun échange pour l'instant",
- "30242c77ca": "Aucune offre pour l'instant",
- "ac375ad489": "Marché {price} par GNR",
- "6b74ec8e36": "Le premier échange conclu fixe le prix.",
- "6712641630": "Publiez la première offre : elle fixe le premier prix.",
- "e357528e74": "{n} trouvé(s) sur la chaîne Bitcoin jusqu'à présent",
- "036399a9dc": "Dernier échange {price}",
- "8827e75c7e": "{n} en 24 h",
- "b49de99f52": "Aucun échange pour l'instant : le prix vient des offres.",
  "af9312db5f": "Aucun échange pour l'instant",
  "c6293c99ba": "{gnr} GNR pour {btc} BTC",
  "b6b7c00a06": "écart {pct}",
@@ -621,7 +612,6 @@
  "32a290deda": "{pct} % de tous les GNR émis",
  "b97288b6b1": "d’une valeur de {value} au prix du marché",
  "1ff2ff99df": "ses vendeurs en demandent {btc} BTC au total",
- "bbc438a5a6": "en dépôt, trouvés sur la chaîne Bitcoin",
  "ea184b5068": "pour {gnr} GNR",
  "180ca561ce": "Près du prix du marché (offres en ligne : GNR à vendre · bitcoins proposés)",
  "d4056c9c4e": "À plus de 25 % du prix du marché : Quick Swap ne la prend jamais, et elle n'est pas comptée comme prête à l'échange",
@@ -1917,11 +1907,6 @@
   "many": "{n} de jours",
   "other": "{n} jours"
  },
- "2dfeef57e9": {
-  "one": "médiane pondérée par le volume de {n} échange trouvé sur les deux chaînes",
-  "many": "médiane pondérée par le volume de {n} d'échanges trouvés sur les deux chaînes",
-  "other": "médiane pondérée par le volume de {n} échanges trouvés sur les deux chaînes"
- },
  "5b3ef09c1f": {
   "one": "{n} offre",
   "many": "{n} d'offres",
@@ -2105,7 +2090,8 @@
  "1170f7b3ce": "Aucune offre de vente pour le moment.",
  "7e609a1899": "Afficher les offres hors ligne",
  "ac669dc30c": "Uniquement des offres hors ligne",
- "ce37c02fd8": "Médiane récente",
  "53bffff55b": "Prix de référence maintenu · confiance faible et absence d’offres admissibles sur au moins un côté du carnet d’ordres",
- "41a303cf9d": "Prix de référence"
+ "41a303cf9d": "Prix de référence",
+ "f8505e293d": "Le prix suit les offres d’achat et de vente dont les fonds ont été vérifiés",
+ "8aab1d885b": "Prix le plus élevé en premier"
 }

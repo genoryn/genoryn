@@ -296,7 +296,7 @@
   };
 
   // The GNR price: the offer board's market price, nothing else.
-  gk.value = function (info) {
+  gk.value = function (info, liquidity) {
     if (!window.GKValue) return;
     var put = function (sel, text) { document.querySelectorAll(sel).forEach(function (el) { el.textContent = text; }); };
     var mk = gk.mk || {}, btc = Number(gk.btcUsd) || 0, book = window.GKBook;
@@ -312,12 +312,33 @@
     put("[data-mk-book]", (mk.best_ask ? sat(mk.best_ask) : "—") + " / " + (mk.best_bid ? sat(mk.best_bid) : "—"));
     put("[data-mk-ask]", mk.best_ask ? quote(mk.best_ask) : "—");
     put("[data-mk-bid]", mk.best_bid ? quote(mk.best_bid) : "—");
-    // What you can sell at right now (the best buy offer) and buy at (the best sell offer),
-    // and the last swap: its price and what changed hands, in bitcoin and in dollars.
-    put("[data-mk-bid-full]", mk.best_bid ? quote(mk.best_bid) : "—");
-    put("[data-mk-ask-full]", mk.best_ask ? quote(mk.best_ask) : "—");
-    put("[data-mk-bid-amt]", mk.bids ? Tn(mk.bids, "{n} buy offer", "{n} buy offers") : T("no buy offer yet"));
-    put("[data-mk-ask-amt]", mk.asks ? Tn(mk.asks, "{n} sell offer", "{n} sell offers") : T("no sell offer yet"));
+    // Never multiply the best quote by the whole book. Orders have different
+    // prices, and the reference is only a valuation of the GNR on that side.
+    if (liquidity) {
+      const text = gk.esc;
+      const figure = value => '<span class="mk-figure">' + text(value) + '</span>';
+      const line = (label, units, value) => '<span class="mk-liq-line"><span>' + text(label) +
+        '</span><span class="mk-liq-values">' + figure(units) + figure(value) + '</span></span>';
+      const renderSide = (key, side, label) => {
+        const p = side && side.price, u = p && dollars(p);
+        put("[data-mk-" + key + "-full]", p ? u || sat(p) : "—");
+        put("[data-mk-" + key + "-unit]", u ? sat(p) : "");
+        put("[data-mk-" + key + "-count]", side ? "(" + GKI18N.num(side.count) + ")" : "");
+        document.querySelectorAll("[data-mk-" + key + "-amt]").forEach(function (el) {
+          if (!side) { el.textContent = T("Order book unavailable"); return; }
+          el.innerHTML = line(label, side.btc, side.usd) + line(T("At reference price"), side.gnr, side.marketUsd);
+        });
+      };
+      renderSide("bid", liquidity.bids, T("Total bids"));
+      renderSide("ask", liquidity.asks, T("Total asks"));
+      put("[data-mk-online]", T("Online offers · before fees"));
+      document.querySelectorAll("[data-mk-cap]").forEach(function (el) {
+        const cap = liquidity.cap;
+        el.innerHTML = '<span class="eyebrow-s">' + text(T("Market cap")) + '</span>' +
+          '<span class="mk-cap-value"><b>' + text(cap ? cap.usd : "—") + '</b>' + (cap ? figure(cap.btc) : "") + '</span>' +
+          '<span class="mk-cap-basis">' + text(T("Issued supply × reference price")) + (cap ? figure(cap.gnr) : "") + '</span>';
+      });
+    }
     // A reported trade can still be waiting for the claim. Never substitute
     // that report or the current reference price for the last completed swap.
     var last = book && book.lastSwap(gk.mkRecent), lu = last && dollars(last.price);
@@ -329,7 +350,11 @@
         (lu && gk.old(last.claim.time) ? " · " + T("in dollars at today's BTC price") : ""));
     } else put("[data-mk-last-amt]", "");
     put("[data-mk-swaps]", T("{done} done · {running} in progress", { done: GKI18N.num(mk.trades || 0), running: GKI18N.num(mk.pending || 0) }));
-    put("[data-mk-usd]", mk.price ? dollars(mk.price) || sat(mk.price) : T("no swaps yet"));
+    var unitUsd = mk.price && dollars(mk.price);
+    put("[data-mk-usd]", mk.price ? unitUsd || sat(mk.price) : T("no swaps yet"));
+    document.querySelectorAll(".mk-reference > b").forEach(function (el) {
+      el.classList.toggle("mk-btc-only", !!mk.price && !unitUsd);
+    });
     put("[data-mk-sat]", mk.price ? T("{price} per GNR", { price: sat(mk.price) }) : T("be the first to make an offer"));
     var np = Number(mk.priced) || 0;
     put("[data-mk-src]", mk.price && mk.algorithm === "gnr-price-3.1" ? T("Reference price") : mk.price ? Tn(np, "average of {n} completed swap", "average of {n} completed swaps") : T("set by the first completed swap"));
@@ -532,12 +557,37 @@
   }
   // Exchange renders the full price header from the same response as the book.
   if (!document.getElementById("mkSell") && document.querySelector("[data-mk-usd], [data-main], [data-mk-price]")) {
+    var homeBook = document.querySelector(".ob-live .mk-break"), marketGeneration = 0;
     var loadMarket = function () {
+      var request = ++marketGeneration;
       var info = gk.api("/v1/info").catch(function () { return null; });
-      var mk = gk.api("/v1/swap/market").then(function (m) { gk.mk = m.market; gk.mkRecent = m.recent || []; }).catch(function () {});
-      var btc = gk.api("/v1/btc-price").then(function (p) { gk.btcUsd = p.USD; }).catch(function () {});
-      var hist = document.getElementById("homeSwaps") ? gk.api("/v1/swap/history/summary").then(function (h) { gk.swapAll = h && h.all; }).catch(function () {}) : null;
-      Promise.all([info, mk, btc, hist]).then(function (r) { gk.value(r[0]); gk.priceChart(); gk.swapFeed(); });
+      var mk = gk.api("/v1/swap/market").catch(function () { return null; });
+      var btc = gk.api("/v1/btc-price").catch(function () { return null; });
+      var hist = document.getElementById("homeSwaps") ? gk.api("/v1/swap/history/summary").catch(function () { return null; }) : null;
+      var offers = homeBook ? gk.api("/v1/swap/offers").catch(function () { return null; }) : null;
+      Promise.all([info, mk, btc, hist, offers]).then(function (r) {
+        if (request !== marketGeneration) return;
+        var snapshot = r[1] || {}, board = r[4] || {}, liquidity;
+        gk.mk = snapshot.market || {};
+        gk.mkRecent = snapshot.recent || [];
+        gk.btcUsd = Number(r[2] && r[2].USD) || 0;
+        gk.swapAll = r[3] && r[3].all;
+        if (homeBook) {
+          liquidity = GKBook.depth(board.offers, board.issued || (r[0] && r[0].supply),
+            GKBook.reference(snapshot), gk.btcUsd, board.now || Math.floor(Date.now() / 1000));
+        }
+        gk.value(r[0], liquidity);
+        if (homeBook) {
+          var live = document.querySelector(".ob-live .hp-live");
+          if (live) live.hidden = !snapshot.market;
+          if (!snapshot.market) {
+            document.querySelectorAll(".ob-live [data-mk-usd], .ob-live [data-mk-sat], .ob-live [data-mk-last-full]").forEach(function (el) { el.textContent = "—"; });
+            document.querySelector(".ob-live [data-mk-src]").textContent = T("price unavailable");
+          }
+        }
+        gk.priceChart();
+        gk.swapFeed();
+      });
     };
     loadMarket();
     setInterval(function () { if (!document.hidden) loadMarket(); }, 60000);

@@ -1,6 +1,6 @@
 /* genoryn.io/exchange and /swap: the live offer board, market price and Quick Swap, read from the node's /v1/swap API. */
 (function () {
-  var PER = 30, latest = true, showOffline = false, page = { sell: 0, buy: 0 }, data = { offers: [], pending: [], market: {}, recent: [], btc: 0, now: 0 };
+  var PER = 30, latest = false, showOffline = false, page = { sell: 0, buy: 0 }, data = { offers: [], pending: [], market: {}, recent: [], btc: 0, now: 0 };
   var $ = function (id) { return document.getElementById(id); };
   var e = function (s) { return gk.esc(s); };
   // The order book and Quick Swap share this file. Only the book loads the
@@ -9,7 +9,6 @@
   var usd = function (p) { return window.GKBook ? GKBook.unitUSD(p, data.btc) : data.btc > 0 && p != null ? GKValue.usd(p * data.btc / 1e8) : ""; };
   var quote = function (p) { return [usd(p), sat(p)].filter(Boolean).join(" · "); };
   var gnr = function (v) { return GKI18N.num(v / 1e8, { maximumFractionDigits: 8 }); };
-  var gnr2 = function (v) { return GKI18N.num(v / 1e8, { maximumFractionDigits: 2 }); };
   var btc = function (v) { return GKI18N.num(v / 1e8, { minimumFractionDigits: 4, maximumFractionDigits: 8 }); };
   var ago = function (s) { return s >= 3600 ? T("{n} h", { n: Math.floor(s / 3600) }) : T("{n} min", { n: Math.max(1, Math.floor(s / 60)) }); };
   var price = function (o) { return o.sats / (o.gnr / 1e8); };
@@ -125,24 +124,19 @@
       $("mkAsk").classList.toggle("mk-supply", state === "scarce");
       if (state === "scarce") $("mkAsk").textContent = T("No GNR for sale");
     }
-    var sell = kind === "sell";
+    var sell = kind === "sell", live = sell ? data.book.asks : data.book.bids;
     $(sell ? "mkAskPremium" : "mkBidPremium").textContent =
-      data.loaded && GKBook.topPremium(list, side, sell ? data.market.best_ask : data.market.best_bid, data.ref)
+      live && GKBook.topPremium(list, side, live.price, data.ref)
         ? T("≥2× market price") : "";
     bookTotal(kind, list);
-    var visible = GKBook.view(list, recent, undefined, showOffline), pages = Math.max(1, Math.ceil(visible.length / PER));
+    var visible = GKBook.view(list, recent, sell ? GKBook.priceAsc : GKBook.priceDesc, showOffline);
+    var pages = Math.max(1, Math.ceil(visible.length / PER));
     page[kind] = Math.min(page[kind], pages - 1);
     var shown = visible.slice(page[kind] * PER, (page[kind] + 1) * PER);
-    var g = list.reduce(function (s, o) { return s + o.gnr; }, 0), b = list.reduce(function (s, o) { return s + o.sats; }, 0);
     var on = list.filter(function (o) { return o.online !== false; }).length;
-    // Sell offers: the GNR on offer and its worth at the market price; what is asked for it is
-    // named as such. Buy offers: the bitcoin on deposit.
-    var mp = mprice(), worth = mp ? dollars(g / 1e8 * mp) : "";
-    var sums = kind === "sell"
-      ? gnr2(g) + " GNR" + (worth ? " · <b>≈ " + worth + "</b> " + e(T("at the market price")) : "") + " · " + e(T("asked: {btc} BTC", { btc: btc(b) }))
-      : btc(b) + " BTC" + (dollars(b) ? " · <b>≈ " + dollars(b) + "</b>" : "") + " " + e(T("on deposit")) + " · " + e(T("for {gnr} GNR", { gnr: gnr2(g) }));
-    $(kind === "sell" ? "mkSellN" : "mkBuyN").innerHTML = list.length
-      ? e(T("{n} online", { n: on })) + (list.length > on ? " · " + e(T("{n} offline", { n: list.length - on })) : "") + "<br>" + sums
+    $(sell ? "mkSellN" : "mkBuyN").innerHTML = list.length
+      ? e(T("{n} online", { n: on })) + (list.length > on ? " · " + e(T("{n} offline", { n: list.length - on })) : "") +
+        "<br>" + e(sell ? T("Lowest price first") : T("Highest price first"))
       : state === "unavailable" ? "—" : e(T("none yet"));
     var empty = state === "unavailable" ? e(T("Order book unavailable")) :
       state === "offline" ? e(T("Only offline offers")) :
@@ -170,17 +164,22 @@
       how = T("Reference price");
       if (signal.recent) how += " · " + T("Recent median") + " " + (usd(signal.recent) || sat(signal.recent));
       if (signal.held) how += " · " + T("Reference held · low confidence and no qualifying two-sided book");
+      if (signal.bookDriven) how += " · " + T("Price follows funded bids and asks");
       extra = "";
     }
     $("mkPriceL").textContent = !data.snapshot ? T("price unavailable") : m.price != null ? how + (m.volatile ? " · " + T("catching up with recent swaps") : "") + extra : T("after the first completed swap");
     if ($("mkDepthChart")) gk.depthChart($("mkDepthChart"), data.offers, mprice(), sat);
-    // Dollars first at today's BTC price, the offer's own price in bitcoin under it.
-    $("mkAsk").textContent = m.best_ask != null ? usd(m.best_ask) || sat(m.best_ask) : "—"; $("mkAskU").textContent = m.best_ask != null && usd(m.best_ask) ? sat(m.best_ask) : "";
-    $("mkAskN").textContent = m.asks ? "(" + m.asks + ")" : "";
-    $("mkBid").textContent = m.best_bid != null ? usd(m.best_bid) || sat(m.best_bid) : "—"; $("mkBidU").textContent = m.best_bid != null && usd(m.best_bid) ? sat(m.best_bid) : "";
-    $("mkBidN").textContent = m.bids ? "(" + m.bids + ")" : "";
-    $("mkVol").textContent = Tn(m.trades || 0, "{n} swap", "{n} swaps");
-    $("mkVolU").textContent = gnr(m.volume_gnr || 0) + " GNR · " + T("{n} running", { n: m.pending || 0 });
+    // Prices, counts and totals use one online book, independent of display filters.
+    function best(id, side) {
+      var p = side && side.price, u = p && usd(p);
+      $(id).textContent = p ? u || sat(p) : "—";
+      $(id + "U").textContent = u ? sat(p) : "";
+      $(id + "N").textContent = side ? "(" + GKI18N.num(side.count) + ")" : "";
+    }
+    best("mkAsk", data.book.asks);
+    best("mkBid", data.book.bids);
+    $("mkVol").textContent = data.snapshot ? Tn(m.trades || 0, "{n} swap", "{n} swaps") : "—";
+    $("mkVolU").textContent = data.snapshot ? gnr(m.volume_gnr || 0) + " GNR · " + T("{n} running", { n: m.pending || 0 }) : "";
     var asks = data.offers.filter(function (o) { return o.side === "sell_gnr"; });
     var bids = data.offers.filter(function (o) { return o.side === "buy_gnr"; });
     var visible = function (o) { return showOffline || o.online !== false; };
@@ -197,8 +196,6 @@
     $("mkOffline").textContent = T("Show offline offers") + " · " + GKI18N.num(offline);
     $("mkOffline").setAttribute("aria-pressed", String(showOffline));
     $("mkOffline").disabled = !showOffline && !offline;
-    scope.querySelector("span").textContent = T("Lowest price first");
-    $("mkAvailable").hidden = !(data.loaded && m.best_ask && m.best_bid && asks.some(function (o) { return o.online; }) && bids.some(function (o) { return o.online; }));
     table("sell", asks, recent); table("buy", bids, recent);
     // A swap runs once its bitcoin is paid; an offer that was only taken may never be.
     var paid = data.pending.filter(function (o) { return o.funded; }), wait = data.pending.length - paid.length;
@@ -214,11 +211,7 @@
     history();
     totals();
   }
-  // What the board holds. Every offer on it has its coins behind it, so these are sums of
-  // coins that exist. "For sale" is GNR its sellers have proven: the amount, its share of all
-  // GNR issued, and its worth at the market price (what the sellers ask for it is another
-  // figure, and is named as such). "Wanted" is bitcoin the board found at its buyers'
-  // deposits. Swaps running and swaps done are counted by the bitcoin paid in them.
+  // Keep swaps in progress and completed swaps separate from the open offers above.
   function totals() {
     if (!$("mktBtc")) return;
     var sum = function (l, k) { return l.reduce(function (a, o) { return a + Number(o[k] || 0); }, 0); };
@@ -229,23 +222,6 @@
     };
     $("mktBtc").textContent = data.btc > 0 ? GKValue.usd(data.btc) : "—";
     $("mktBtcN").textContent = data.btc > 0 ? T("per bitcoin") : T("the price could not be read");
-    var sells = data.offers.filter(function (o) { return o.side === "sell_gnr"; }), buys = data.offers.filter(function (o) { return o.side === "buy_gnr"; });
-    var g = data.forSale != null ? data.forSale : sum(sells, "gnr"), asked = sum(sells, "sats"), mp = mprice();
-    $("mktSell").textContent = sells.length ? gnr2(g) + " GNR" : "—";
-    $("mktSellN").textContent = sells.length ? [
-      data.issued > 0 ? T("{pct} % of all GNR issued", { pct: GKI18N.num(g / data.issued * 100, { maximumFractionDigits: 2 }) }) : "",
-      mp ? T("worth {value} at the market price", { value: dollars(g / 1e8 * mp) || btc(g / 1e8 * mp) + " BTC" }) : "",
-      T("its sellers ask {btc} BTC in all", { btc: btc(asked) }),
-      Tn(sells.length, "{n} sell offer", "{n} sell offers")
-    ].filter(Boolean).join(" · ") : T("no sell offers");
-    var w = data.wanted != null ? data.wanted : sum(buys, "sats");
-    $("mktBuy").textContent = buys.length ? btc(w) + " BTC" : "—";
-    $("mktBuyN").textContent = buys.length ? [
-      dollars(w) ? "≈ " + dollars(w) : "",
-      T("on deposit, found on the Bitcoin chain"),
-      T("for {gnr} GNR", { gnr: gnr2(sum(buys, "gnr")) }),
-      Tn(buys.length, "{n} buy offer", "{n} buy offers")
-    ].filter(Boolean).join(" · ") : T("no buy offers");
     var paidNow = data.pending.filter(function (o) { return o.funded; }), waiting = data.pending.length - paidNow.length;
     put("mktProg", paidNow, waiting ? "" : T("none right now"));
     if (waiting) $("mktProgN").textContent += (paidNow.length ? " · " : "") + T("{n} taken, not paid yet", { n: waiting });
@@ -257,8 +233,8 @@
   function depth() {
     var host = $("mktDepth"), mp = mprice();
     if (!host) return;
-    if (!mp) { host.innerHTML = ""; return; }
-    var on = data.offers.filter(function (o) { return o.online !== false; });
+    if (!mp || !data.loaded) { host.innerHTML = ""; return; }
+    var on = data.offers.filter(function (o) { return o.online === true && o.expires > data.now; });
     var within = function (side, pct) { return on.filter(function (o) { return o.side === side && Math.abs(price(o) / mp - 1) <= pct / 100; }); };
     host.innerHTML = "<em>" + e(T("Near the market price (online offers: GNR for sale · bitcoin bid)")) + "</em>" + [2, 5, 10, 20].map(function (p) {
       var a = within("sell_gnr", p), b = within("buy_gnr", p);
@@ -479,23 +455,25 @@
       if (request !== generation) return;
       // Only offers with their coins behind them are shown, whatever the board answers: GNR it
       // has proven, bitcoin it has found (a board from 1.0.56 lists nothing else).
-      var raw = Array.isArray(r[0].offers) ? r[0].offers : [];
+      var board = r[0] || {}, snapshot = r[1] || {};
+      var raw = Array.isArray(board.offers) ? board.offers : [];
       data.offers = raw.filter(function (o) { return o && (o.side === "sell_gnr" ? o.backed : o.side === "buy_gnr" && o.deposited); });
-      data.pending = Array.isArray(r[0].in_progress) ? r[0].in_progress : [];
-      data.loaded = Array.isArray(r[0].offers) && data.offers.length === raw.length && Array.isArray(r[0].in_progress);
-      data.ref = $("mkSell") ? GKBook.reference(r[1]) : null;
-      data.now = r[0].now || Date.now() / 1000;
-      data.forSale = r[0].for_sale_gnr != null ? Number(r[0].for_sale_gnr) : null;
-      data.wanted = r[0].wanted_sats != null ? Number(r[0].wanted_sats) : null;
-      data.issued = Number(r[0].issued) || 0;
-      data.market = r[1].market || {}; data.recent = r[1].recent || []; data.quick = r[1].quick || null;
-      data.btc = Number(r[2].USD) || 0;
-      data.snapshot = r[1].market ? r[1] : null;
+      data.pending = Array.isArray(board.in_progress) ? board.in_progress : [];
+      data.loaded = Array.isArray(board.offers) && data.offers.length === raw.length && Array.isArray(board.in_progress);
+      data.ref = $("mkSell") ? GKBook.reference(snapshot) : null;
+      data.now = board.now || Math.floor(Date.now() / 1000);
+      data.market = snapshot.market || {}; data.recent = snapshot.recent || []; data.quick = snapshot.quick || null;
+      data.btc = Number(r[2] && r[2].USD) || 0;
+      data.snapshot = snapshot.market ? snapshot : null;
+      if ($("mkSell")) {
+        var issued = board.issued || (r[3] && r[3].supply);
+        data.book = GKBook.depth(Array.isArray(board.offers) ? raw : null, issued, data.ref, data.btc, data.now);
+      }
       if ($("mkSell") && gk.value) {
         gk.mk = data.market;
         gk.mkRecent = data.recent;
         gk.btcUsd = data.btc;
-        gk.value(r[3]);
+        gk.value(r[3], data.book);
         var live = document.querySelector(".mk-hero-price .hp-live");
         if (live) live.hidden = !data.snapshot;
         if (!data.snapshot) {

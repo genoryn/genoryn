@@ -598,15 +598,6 @@
  "384ecd7a20": "precio de mercado ahora",
  "7aa82b92d6": "El precio de cada uno de tus intercambios",
  "7b33723c06": "Guardado en {path}",
- "cf308d53f9": "Aún no hay intercambios",
- "30242c77ca": "Aún no hay ofertas",
- "ac375ad489": "Mercado {price} por GNR",
- "6b74ec8e36": "El primer intercambio completado fija el precio.",
- "6712641630": "Publica la primera oferta: fija el primer precio.",
- "e357528e74": "{n} encontrados en la cadena de Bitcoin hasta ahora",
- "036399a9dc": "Último intercambio {price}",
- "8827e75c7e": "{n} en 24 h",
- "b49de99f52": "Aún no hay intercambios: el precio proviene de las ofertas.",
  "af9312db5f": "Aún no hay intercambios",
  "c6293c99ba": "{gnr} GNR por {btc} BTC",
  "b6b7c00a06": "diferencial {pct}",
@@ -621,7 +612,6 @@
  "32a290deda": "{pct} % de todos los GNR emitidos",
  "b97288b6b1": "con un valor de {value} al precio de mercado",
  "1ff2ff99df": "sus vendedores piden {btc} BTC en total",
- "bbc438a5a6": "en depósito, encontrados en la cadena de Bitcoin",
  "ea184b5068": "por {gnr} GNR",
  "180ca561ce": "Cerca del precio de mercado (ofertas en línea: GNR a la venta · bitcoin ofrecido)",
  "d4056c9c4e": "A más del 25 % del precio de mercado: Quick Swap nunca la toma y no cuenta como lista para intercambiar",
@@ -1917,11 +1907,6 @@
   "many": "{n} días",
   "other": "{n} días"
  },
- "2dfeef57e9": {
-  "one": "mediana ponderada por volumen de {n} intercambio encontrado en ambas cadenas",
-  "many": "mediana ponderada por volumen de {n} intercambios encontrados en ambas cadenas",
-  "other": "mediana ponderada por volumen de {n} intercambios encontrados en ambas cadenas"
- },
  "5b3ef09c1f": {
   "one": "{n} oferta",
   "many": "{n} ofertas",
@@ -2105,7 +2090,8 @@
  "1170f7b3ce": "Aún no hay ofertas de venta.",
  "7e609a1899": "Mostrar ofertas sin conexión",
  "ac669dc30c": "Solo hay ofertas sin conexión",
- "ce37c02fd8": "Mediana reciente",
  "53bffff55b": "Se mantiene el precio de referencia · confianza baja y falta de ofertas válidas en uno o ambos lados del libro de órdenes",
- "41a303cf9d": "Precio de referencia"
+ "41a303cf9d": "Precio de referencia",
+ "f8505e293d": "El precio sigue las ofertas de compra y venta con fondos verificados",
+ "8aab1d885b": "Mayor precio primero"
 }

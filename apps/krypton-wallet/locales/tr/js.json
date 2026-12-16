@@ -598,15 +598,6 @@
  "384ecd7a20": "şu anki piyasa fiyatı",
  "7aa82b92d6": "Takaslarınızın her birinin fiyatı",
  "7b33723c06": "{path} konumuna kaydedildi",
- "cf308d53f9": "Henüz takas yok",
- "30242c77ca": "Henüz teklif yok",
- "ac375ad489": "Piyasa: GNR başına {price}",
- "6b74ec8e36": "Fiyatı ilk tamamlanan takas belirler.",
- "6712641630": "İlk teklifi yayımlayın: ilk fiyatı o belirler.",
- "e357528e74": "Şu ana kadar Bitcoin zincirinde {n} bulundu",
- "036399a9dc": "Son takas {price}",
- "8827e75c7e": "24 saatte {n}",
- "b49de99f52": "Henüz takas yok: fiyat tekliflerden gelir.",
  "af9312db5f": "Henüz takas yok",
  "c6293c99ba": "{btc} BTC karşılığında {gnr} GNR",
  "b6b7c00a06": "makas {pct}",
@@ -621,7 +612,6 @@
  "32a290deda": "ihraç edilen tüm GNR'nin %{pct} kadarı",
  "b97288b6b1": "piyasa fiyatıyla {value} değerinde",
  "1ff2ff99df": "satıcıları toplam {btc} BTC istiyor",
- "bbc438a5a6": "yatırılmış, Bitcoin zincirinde bulundu",
  "ea184b5068": "{gnr} GNR karşılığında",
  "180ca561ce": "Piyasa fiyatına yakın (çevrimiçi teklifler: satılık GNR · teklif edilen bitcoin)",
  "d4056c9c4e": "Piyasa fiyatından %25'ten fazla uzak: Quick Swap onu asla almaz ve takasa hazır sayılmaz",
@@ -1889,10 +1879,6 @@
   "one": "{n} gün",
   "other": "{n} gün"
  },
- "2dfeef57e9": {
-  "one": "her iki zincirde bulunan {n} takasın hacim ağırlıklı medyanı",
-  "other": "her iki zincirde bulunan {n} takasın hacim ağırlıklı medyanı"
- },
  "5b3ef09c1f": {
   "one": "{n} teklif",
   "other": "{n} teklif"
@@ -2045,7 +2031,8 @@
  "1170f7b3ce": "Henüz satış teklifi yok.",
  "7e609a1899": "Çevrimdışı teklifleri göster",
  "ac669dc30c": "Yalnızca çevrimdışı teklifler var",
- "ce37c02fd8": "Son fiyatların medyanı",
  "53bffff55b": "Referans fiyat korundu · güven düşük ve emir defterinin en az bir tarafında uygun emir yok",
- "41a303cf9d": "Referans fiyat"
+ "41a303cf9d": "Referans fiyat",
+ "f8505e293d": "Fiyat, karşılığı doğrulanmış alış ve satış tekliflerini izler",
+ "8aab1d885b": "Önce en yüksek fiyat"
 }

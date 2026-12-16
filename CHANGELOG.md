@@ -4,6 +4,16 @@ Everything that changed in Genoryn Krypton, newest first. The same list, with a 
 [genoryn.io/updates](https://genoryn.io/updates). This file is written by `website/build.py` from
 `website/updates.py`; edit that file, not this one.
 
+## [1.0.81](https://github.com/genoryn/genoryn/releases/tag/v1.0.81) · 2026-12-16: Market depth and capitalization
+
+### Added
+
+- Compare the value of issued GNR, the BTC offered by buyers and the prices sellers ask.
+
+### Changed
+
+- The highest bid and the lowest ask come first. Totals cover all online offers before fees.
+
 ## [1.0.80](https://github.com/genoryn/genoryn/releases/tag/v1.0.80) · 2026-12-16: Desktop order book layout
 
 ### Fixed

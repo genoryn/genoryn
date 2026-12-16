@@ -718,8 +718,6 @@ header{padding:14px 30px}
 .mk-stat small{font-size:11.5px;color:var(--text-tertiary);min-height:1em;overflow-wrap:anywhere}
 .bd-two{display:flex;flex-direction:column;gap:0}
 .bd-table td.p span span{display:inline;margin:0;font-size:inherit}
-.bd-mid{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:10px 0;padding:11px 16px;border-radius:var(--radius-sm);border:1px dashed var(--line-strong);font-size:12.5px;color:var(--text-tertiary)}
-.bd-mid b{font:600 15px var(--font-mono);color:var(--text-primary)}.bd-mid em{font-style:normal;color:var(--text-secondary)}.bd-mid i{font-style:normal;margin-left:auto}
 @media (max-width:1180px){.mk-hero{grid-template-columns:1fr 1fr}.mk-price{grid-row:auto}.mk-hero>.mk-stat{border-left:0}.mk-hero>.mk-stat:nth-child(odd){border-left:1px solid var(--line)}}
 @media (max-width:1300px){.sw-totals .swt+.swt{border-left:0}.sw-totals .swt{border-bottom:1px solid var(--line)}.sw-totals .swt-depth{border-top:0}}
 @media (max-width:1100px){.sw-why ul{grid-template-columns:1fr 1fr}}
@@ -1457,25 +1455,80 @@ button.recv-qr:active{transform:scale(.985)}
 .qs-btc .qs-bal{font-size:20px;min-height:26px}
 /* ---- 1.0.67: the Market tab, one compact trading view ---- */
 #tab-market .tbar{margin-bottom:12px}
+#tab-market .tb-c em{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}
+#tab-market .tb-c b{overflow-wrap:normal;font-size:clamp(16px,1.65vw,24px)}
+#tab-market .tb-btc b{font-size:16px}
+#tab-market .mac-summary{grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr))}
+#tab-market .mac-summary .swt:nth-child(2),#tab-market .mac-summary .swt:nth-child(3){display:none}
 #tab-market .tb-c{padding:10px 18px;gap:12px}
 #tab-market .tb-gnr>.coin{width:32px;height:32px}
 #tab-market .tb-acts{padding:8px 14px}
 #tab-market .tb-acts .btn{height:32px}
-.mk-top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1.15fr) repeat(4,minmax(0,.8fr));align-items:stretch;padding:0;margin-bottom:12px;overflow:hidden}
-.mk-top>div{padding:12px 16px;min-width:0;display:flex;flex-direction:column;justify-content:center}
-.mk-top>div+div{border-left:1px solid var(--line)}
-.mk-top .mk-price{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px}
-.mk-top .mk-pair{margin:0;flex:none}.mk-top .mk-pair .coin{width:22px;height:22px}
-.mk-pt{min-width:0}
-.mk-lbl{display:block;font-size:11.5px;color:var(--text-tertiary)}
-.mk-top .mk-price b{display:block;font:700 22px/1.15 var(--font-display);letter-spacing:-.02em;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mk-top .mk-sub{display:block;font-size:11.5px;line-height:1.4;color:var(--text-secondary)}
-.mk-top .mk-conf{margin:0;gap:5px;font-size:11.5px}
-.mk-top .mk-conf .muted{font-size:11px;line-height:1.4}
-.mk-top .mk-stat{gap:2px}
-.mk-top .mk-stat span{font-size:11.5px}
-.mk-top .mk-stat b{font:600 14px/1.3 var(--font-mono)}
-.mk-top .mk-stat small{font-size:11px;line-height:1.35;color:var(--text-tertiary)}
+.mk-top.card{container:market-summary / inline-size;padding:0;margin-bottom:12px;overflow:hidden;font-variant-numeric:tabular-nums}
+.mk-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.mk-fact,.mk-quote{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+.mk-fact{padding:15px 18px}
+.mk-fact+.mk-fact,.mk-level+.mk-level{border-inline-start:1px solid var(--line)}
+.mk-fact>span,.mk-quote>span{font:600 12px/1.35 var(--font-sans);color:var(--text-secondary)}
+.mk-fact>b,.mk-quote>b{font:650 19px/1.2 var(--font-display);letter-spacing:-.025em;color:var(--text-primary)}
+.mk-fact>small,.mk-quote>small{font:500 11.5px/1.35 var(--font-mono);color:var(--text-secondary)}
+.mk-fact>em,.mk-quote em{font:400 11.5px/1.35 var(--font-sans);color:var(--text-secondary)}
+.mk-fact>em:empty,.mk-fact>small:empty,.mk-quote>small:empty{display:none}
+.mk-fact .mk-dot{margin-inline-end:6px}
+.mk-fact .mk-dot[hidden]{display:none}
+.mk-fact>b.mk-btc-only,.mk-quote>b.mk-btc-only{font-size:14px}
+.mk-top #bdLastPair{text-wrap:balance}
+.mk-top .mk-conf{display:flex;flex-wrap:wrap;align-items:center;gap:5px 12px;background:var(--bg-inset);padding:9px 18px;border-block:1px solid var(--line);font-size:11.5px;margin:0}
+.mk-top .mk-conf b{margin-inline-start:5px;color:var(--text-primary)}
+.mk-top .mk-conf i{width:88px;height:4px;background:var(--line-strong)}
+.mk-top .mk-conf .muted{color:var(--text-secondary)}
+.mk-levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.mk-level{display:flex;align-items:center;justify-content:space-between;gap:12px 18px;flex-wrap:wrap;padding:14px 18px;min-width:0}
+.mk-quote>span{display:flex;align-items:baseline;gap:6px;color:var(--text-primary);font-size:13px}
+.mk-quote>b{font-size:17px}
+.mk-quote .bd-supply{font:600 12.5px/1.4 var(--font-sans)}
+.mk-quote .bd-premium{margin:0}
+.mk-depth{flex:1 1 auto;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.mk-depth>div{display:flex;align-items:baseline;justify-content:flex-end;gap:2px 9px;flex-wrap:wrap}
+.mk-depth span,.mk-foot{font:500 11.5px/1.4 var(--font-sans);color:var(--text-secondary)}
+.mk-depth b,.mk-depth small{font:600 12.5px/1.4 var(--font-mono)}
+.mk-depth small{color:var(--text-secondary);font-size:11.5px}
+.mk-depth small:empty{display:none}
+.mk-foot{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 16px;padding:8px 18px;border-top:1px solid var(--line)}
+.mk-foot strong{color:var(--text-primary);font-weight:500}
+.mk-foot span:last-child{margin-inline-start:auto}
+.mk-fact>b,.mk-fact>small,.mk-quote>b,.mk-quote>small,.mk-depth b,.mk-depth small{white-space:nowrap}
+@container market-summary (max-width:1050px){
+  .mk-fact,.mk-level{padding:12px 14px}
+  .mk-level{align-items:stretch;flex-direction:column;gap:10px}
+  .mk-quote{display:flex;flex-direction:row;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+  .mk-quote>span{margin-inline-end:auto}
+  .mk-depth{align-items:stretch;gap:4px}
+  .mk-depth span{margin-inline-end:auto}
+}
+@container market-summary (max-width:900px){
+  .mk-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mk-fact:nth-child(3){border-inline-start:0}
+  .mk-fact:nth-child(n+3){border-top:1px solid var(--line)}
+  .mk-fact{padding:11px 14px;gap:3px}
+  .mk-fact>b{font-size:17px}
+  .mk-top .mk-conf,.mk-foot{padding:8px 14px}
+}
+@container market-summary (max-width:730px){
+  .mk-levels{grid-template-columns:minmax(0,1fr)}
+  .mk-level+.mk-level{border-inline-start:0;border-top:1px solid var(--line)}
+  .mk-foot span:last-child{margin-inline-start:0}
+}
+@container market-summary (max-width:475px){
+  .mk-facts{grid-template-columns:minmax(0,1fr)}
+  .mk-fact{flex-direction:row;align-items:baseline;flex-wrap:wrap;gap:3px 8px}
+  .mk-fact+.mk-fact{border-inline-start:0;border-top:1px solid var(--line)}
+  .mk-fact>span{margin-inline-end:auto}
+  .mk-fact>small,.mk-fact>em{width:100%;text-align:end}
+  .mk-depth>div{gap:2px 6px}
+  .mk-level{gap:6px}
+  .mk-depth small{font-size:11px}
+}
 .mk-main{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,21vw,380px);gap:12px;align-items:start}
 .mk-side{display:grid;gap:12px;min-width:0}
 .bd-book{padding:14px 16px 12px;min-width:0}
@@ -1487,7 +1540,6 @@ button.recv-qr:active{transform:scale(.985)}
 .bd-scope button:hover{color:var(--text-primary);background:var(--bg-hover)}
 .bd-scope button[aria-pressed="true"]{color:var(--text-primary);border-color:var(--line-strong);background:var(--bg-raised)}
 .bd-scope button:disabled{cursor:default;opacity:.55}
-.bd-scope span{margin-inline-start:auto}
 #bdOffline{display:inline-flex;align-items:center;gap:6px;font-size:11.5px}
 #bdOffline::before{content:"";display:inline-block;width:12px;height:12px;border:1px solid currentColor;border-radius:4px;box-sizing:border-box}
 #bdOffline[aria-pressed="true"]::before{background:currentColor;box-shadow:inset 0 0 0 2px var(--bg-raised)}
@@ -1496,31 +1548,21 @@ button.recv-qr:active{transform:scale(.985)}
 .bd-premium,.bd-scarcity{font:600 11.5px/1.35 var(--font-sans);border-radius:7px;padding:3px 7px;white-space:normal}
 .bd-premium{display:block;width:fit-content;max-width:15em;margin-top:4px;color:#ff9292;background:#ee44441a;border:1px solid #ee44444a}
 .bd-premium:empty{display:none}
-.mk-top .mk-stat.bd-last{background:var(--bg-raised);gap:5px}
-.mk-top .mk-stat.bd-last span{color:var(--text-primary);font-weight:600}
-.mk-top .mk-stat.bd-last b{font:700 16px/1.25 var(--font-mono);letter-spacing:-.03em;overflow-wrap:anywhere}
-.mk-top .mk-stat.bd-last small{color:var(--text-secondary)}
-.mk-top .mk-stat,.mk-top .mk-sub{overflow-wrap:anywhere}
-.mk-top .mk-price .mk-pt>b{white-space:normal;overflow-wrap:anywhere}
 .bd-half tr.bd-off.bd-expensive td.p{opacity:1}
 .bd-half tr.bd-off.bd-expensive td.p b{opacity:.72}
 [data-theme="light"] .bd-premium{color:#a01a20}
 .bd-scarcity{display:inline-block;color:var(--text-primary);border:1px solid var(--line-strong);background:var(--bg-raised);margin-inline-end:4px}
-.mk-top .mk-stat b.bd-supply{font:600 12.5px/1.4 var(--font-sans)}
 .bd-supply::before,.bd-scarcity::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--status-warning);margin-inline-end:6px;vertical-align:1px}
 /* Keep monetary values atomic. Let the table size the columns from the
    live values and translated headings, not a percentage of the window. */
 .bd-book .bd-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px;margin-top:12px}
 .bd-book{container:order-book / inline-size}
 @container order-book (max-width:795px){.bd-book .bd-two{grid-template-columns:minmax(0,1fr)}}
-.bd-book .bd-mid{grid-column:1/-1;margin:0;padding:9px 12px;border-style:solid;background:var(--bg-inset)}
-.bd-book .bd-mid b,.bd-book .bd-mid em{white-space:nowrap}
-.bd-book .bd-recent{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
-.bd-book .bd-recent b{font-size:13px}
-.mk-top .mk-conf .muted{color:var(--text-secondary)}
 .bd-book .bd-col{padding:10px 8px 6px;container:offers / inline-size}
 .bd-book .bd-colh{padding:0 5px 9px;align-items:center;border-bottom:1px solid var(--line)}
 .bd-book .bd-colh b{font-size:14px}
+.bd-book .bd-direction{display:block;margin-top:3px;font:400 11.5px/1.35 var(--font-sans);color:var(--text-secondary)}
+.bd-book .bd-direction:empty{display:none}
 .bd-colh em{font:500 11px var(--font-mono);color:var(--text-secondary);border-radius:6px;padding:2px 5px;background:var(--bg-raised)}
 table.bd-table.bd-half{display:table;width:100%;table-layout:auto;border-spacing:0;font-variant-numeric:tabular-nums}
 .bd-half thead{display:table-header-group}.bd-half tbody{display:table-row-group}
@@ -1621,24 +1663,11 @@ table.bd-table.bd-half{display:table;width:100%;table-layout:auto;border-spacing
 .mk-more[open]>summary{margin-bottom:12px}
 .mk-more .sw-totals{margin-bottom:12px}
 .mk-more .mk-depthc{margin-bottom:6px}
-@media (max-width:1240px){
-  .mk-top{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .mk-top .mk-price,.mk-top .mk-conf{grid-column:span 2}
-  .mk-top>.mk-stat{border-top:1px solid var(--line)}
-  .mk-top>.mk-stat:nth-child(3){border-left:0}
-}
 @media (max-width:1510px){
   .mk-main{grid-template-columns:minmax(0,1fr)}
   .mk-side{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start}
 }
 @media (max-width:640px){
-  .mk-top>div{padding:8px 10px}
-  .mk-top .mk-price,.mk-top .mk-conf{grid-column:1/-1}
-  .mk-top .mk-conf{border-left:0!important;border-top:1px solid var(--line)}
-  .mk-top .mk-price b{font-size:19px}
-  .mk-top .mk-sub .muted,.mk-top .mk-conf .muted{display:none}
-  .mk-top .mk-stat b{font-size:12px}
-  .mk-top .mk-stat span,.mk-top .mk-stat small{font-size:10.5px}
   #tab-market .tbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   #tab-market .tb-c{padding:10px 12px;gap:8px}
   #tab-market .tb-c+.tb-c{border-top:0;border-left:1px solid var(--line)}
@@ -1647,6 +1676,15 @@ table.bd-table.bd-half{display:table;width:100%;table-layout:auto;border-spacing
   .tbar .tb-gnr b{font-size:20px}.tbar .tb-btc b{font-size:14px}
   .bd-book,.mk-mine{padding:12px}
   .bd-book .bd-col{padding:6px 2px 2px}
+}
+@media (max-width:455px){
+  #tab-market .tbar{grid-template-columns:minmax(0,1fr)}
+  #tab-market .tb-c+.tb-c{border-left:0;border-top:1px solid var(--line)}
+  #tab-market .tb-c>div{flex:1;display:flex;flex-wrap:wrap;gap:2px 8px;justify-content:flex-end;align-items:baseline}
+  #tab-market .tb-c span{margin-inline-end:auto}
+  #tab-market .tb-c em{width:100%;text-align:end;font-size:11px}
+  #tab-market .tb-acts{flex-wrap:wrap}
+  #tab-market .tb-acts .btn{height:auto;min-height:32px;white-space:normal}
 }
 /* The fee choice in a narrow card: four labels side by side, in every language */
 .fee-seg button{min-width:0}
@@ -2317,15 +2355,30 @@ th { font-weight: 600; }
       <section class="glass tbar coin-free" aria-label="Your balances for trading"><div class="tb-c tb-gnr"><svg class="coin coin-gnr" aria-hidden="true"><use href="#c-gnr"/></svg><div><span>GNR to trade</span><b data-tb="gnr">-</b><em data-tb="gnru">&nbsp;</em></div></div><div class="tb-c tb-btc"><svg class="coin coin-btc" aria-hidden="true"><use href="#c-btc"/></svg><div><span>Bitcoin balance</span><b data-tb="btc">-</b><em data-tb="btcu">&nbsp;</em><div class="btcp btcp-s hidden" data-btcp="bar" aria-hidden="true"></div></div></div><div class="tb-acts"><button class="btn btn-primary" type="button" onclick="btcAdd()"><svg class="coin coin-btc" aria-hidden="true"><use href="#c-btc"/></svg>Add bitcoin</button><button class="btn" type="button" onclick="btcSend()">Send out</button></div></section>
       <div class="mk-run hidden" id="mkRun"><span class="bd-live"></span><span id="mkRunT"></span><button type="button" class="btn" onclick="goTab('swaps')">Follow them</button></div>
       <section class="glass card mk-top" aria-label="GNR price">
-        <div class="mk-price">
-          <span class="mk-pair" aria-hidden="true"><svg class="coin coin-gnr"><use href="#c-gnr"/></svg><svg class="coin coin-btc"><use href="#c-btc"/></svg></span>
-          <div class="mk-pt"><span class="mk-lbl"><span class="mk-dot"></span>GNR price</span><b id="bdUsd">-</b><span class="mk-sub"><span id="bdPrice">-</span> <span class="muted" id="bdPriceL"></span></span></div>
+        <div class="mk-facts">
+          <div class="mk-fact"><span><i class="mk-dot" aria-hidden="true"></i><span id="bdPriceL">GNR price</span></span><b id="bdUsd">—</b><small id="bdPrice"></small><em id="bdFresh"></em></div>
+          <div class="mk-fact"><span>Market cap</span><b id="bdCap">—</b><small id="bdCapBTC"></small><em>Issued supply × reference price</em></div>
+          <div class="mk-fact"><span>Last swap</span><b id="bdLast">—</b><small id="bdLastU"></small><em id="bdLastPair"></em></div>
+          <div class="mk-fact" id="bdMid"><span>Recent median</span><b id="bdRecent">—</b><small id="bdRecentU"></small></div>
         </div>
-        <div class="mk-conf" id="bdConfBox" title="How far the market price can be trusted: the bitcoin, the number of swaps and their agreement behind it, and how fresh they are (0 to 100)."><span>Price confidence <b id="bdDepth">-</b></span><i><s id="bdConf" style="width:0"></s></i><span class="muted" id="bdIdx"></span></div>
-        <div class="mk-stat"><span>Sell now <em id="bdBidN"></em></span><b id="bdBid">-</b><small id="bdBidU"></small><i class="bd-premium" id="bdBidPremium"></i></div>
-        <div class="mk-stat"><span>Buy now <em id="bdAskN"></em></span><b id="bdAsk">-</b><small id="bdAskU"></small><i class="bd-premium" id="bdAskPremium"></i></div>
-        <div class="mk-stat bd-last"><span>Last swap</span><b id="bdLast">-</b><small id="bdLastU"></small></div>
-        <div class="mk-stat"><span>Swaps, 24 h</span><b id="bdVol">-</b><small id="bdSpread"></small></div>
+        <div class="mk-conf" id="bdConfBox" title="How far the market price can be trusted: the bitcoin, the number of swaps and their agreement behind it, and how fresh they are (0 to 100)."><span>Price confidence <b id="bdDepth">—</b></span><i><s id="bdConf" style="width:0"></s></i><span class="muted" id="bdIdx"></span></div>
+        <div class="mk-levels">
+          <div class="mk-level">
+            <div class="mk-quote"><span>Sell now <em id="bdBidN"></em></span><b id="bdBid">—</b><small id="bdBidU"></small><i class="bd-premium" id="bdBidPremium"></i></div>
+            <div class="mk-depth">
+              <div><span>Wanted</span><b id="bdBidGnr">—</b></div>
+              <div><span>Total bids</span><b id="bdBidTotal">—</b><small id="bdBidTotalUsd"></small></div>
+            </div>
+          </div>
+          <div class="mk-level">
+            <div class="mk-quote"><span>Buy now <em id="bdAskN"></em></span><b id="bdAsk">—</b><small id="bdAskU"></small><i class="bd-premium" id="bdAskPremium"></i></div>
+            <div class="mk-depth">
+              <div><span>At reference price</span><b id="bdAskGnr">—</b><small id="bdAskMarketUsd"></small></div>
+              <div><span>Total asks</span><b id="bdAskTotal">—</b><small id="bdAskTotalUsd"></small></div>
+            </div>
+          </div>
+        </div>
+        <div class="mk-foot"><span>Online offers · before fees</span><strong id="bdSpread"></strong><span><span>Swaps, 24 h</span> · <strong id="bdVol">—</strong></span></div>
       </section>
       <div class="mk-main">
         <section class="glass card bd-book" aria-label="Order book">
@@ -2337,13 +2390,11 @@ th { font-weight: 600; }
             <button type="button" data-scope="latest"></button>
             <button type="button" data-scope="all"></button>
             <button type="button" id="bdOffline" data-scope="offline" aria-pressed="false"></button>
-            <span></span>
           </div>
           <div class="bd-two" id="bdTwo">
-            <div class="bd-mid hidden" id="bdMid"></div>
-            <div class="bd-col bd-asks"><div class="bd-colh"><b>Sell offers <em id="bdTabS">0</em></b><button type="button" class="btn sm bd-all" onclick="reviewBook(true)">Buy all</button></div>
+            <div class="bd-col bd-asks"><div class="bd-colh"><b>Sell offers <em id="bdTabS">0</em><span class="bd-direction" id="bdAskSort"></span></b><button type="button" class="btn sm bd-all" onclick="reviewBook(true)">Buy all</button></div>
               <table class="bd-table bd-half"><thead><tr><th>Price per GNR</th><th class="r">GNR</th><th class="r bd-cb">Total</th><th></th></tr></thead><tbody id="bdAskRows"></tbody></table></div>
-            <div class="bd-col bd-bids"><div class="bd-colh"><b>Buy offers <em id="bdTabB">0</em></b><button type="button" class="btn sm bd-all" onclick="reviewBook(false)">Sell all</button></div>
+            <div class="bd-col bd-bids"><div class="bd-colh"><b>Buy offers <em id="bdTabB">0</em><span class="bd-direction" id="bdBidSort"></span></b><button type="button" class="btn sm bd-all" onclick="reviewBook(false)">Sell all</button></div>
               <table class="bd-table bd-half"><thead><tr><th>Price per GNR</th><th class="r">GNR</th><th class="r bd-cb">Total</th><th></th></tr></thead><tbody id="bdBidRows"></tbody></table></div>
           </div>
           <div class="bd-tablewrap hidden" id="bdOne">
@@ -4855,7 +4906,7 @@ document.querySelectorAll('#thRng button').forEach(b=>b.addEventListener('click'
 document.querySelectorAll('#thMode button').forEach(b=>b.addEventListener('click',()=>{ if(b.disabled) return; TRD.mode=b.dataset.m; TRD.page=0; loadTrades(); }));
 /* Offer board: an order book that stays usable with thousands of offers. */
 let BD={}, bdSide='buy_gnr';
-const BDV={tab:'book', sort:'price', min:'', max:'', maxBtc:'', latest:true, showOffline:false, per:GKBook.limit, page:0};
+const BDV={tab:'book', sort:'price', min:'', max:'', maxBtc:'', latest:false, showOffline:false, per:GKBook.limit, page:0};
 /* Prices per GNR in bitcoin (the board stores satoshis): 0.000097 BTC, 1 BTC, 1,250.5 BTC. */
 const btcFmt=v=>!isFinite(v)?'-':v===0?'0':v<1e-8?'< 0.00000001':v>=1?GKI18N.num(v,{maximumFractionDigits:4}):v.toFixed(8).replace(/0+$/,'').replace(/\.$/,'');
 const fmtPx=p=>p==null?'-':btcFmt(p/1e8)+' BTC';
@@ -4935,69 +4986,92 @@ async function reviewBook(buy){
     if(submitting&&S.active?.id===wallet&&S.unlocked){btcLoad(true); loadBoard(); loadSwaps();}
   }
 }
+// One unfiltered snapshot for the four market statistics and both quotes.
+// Sorting and paging the table never reprice an offer or change these totals.
+function renderBoardSummary(){
+  const m=BD.market_live?bdMkt():{}, ref=bdReference(), u=btcUsd();
+  const offers=BD.offers_loaded?BD.offers:null;
+  const {cap,bids,asks}=GKBook.depth(offers,BD.issued,ref,u);
+  const index=ref?GKBook.indicators(BD.market):null;
+  const last=BD.market_live?GKBook.lastSwap(BD.market?.recent):null;
+  const put=(id,v)=>{ $(id).textContent=v; };
+  const usd=v=>v&&v!=='—'?(v.startsWith('<')?v:'≈ '+v):'';
+  const quote=(id,p,empty='—')=>{
+    $(id).classList.toggle('mk-btc-only',!!p&&!u);
+    put(id,p?pxMain(p)+(u?' / GNR':''):empty);
+    put(id+'U',p?pxSub(p):'');
+  };
+  $('bdPriceL').parentElement.querySelector('.mk-dot').hidden=!ref;
+  put('bdPriceL',ref?T("Reference price"):T("Market price"));
+  $('bdUsd').classList.toggle('mk-btc-only',!!m.price&&!u);
+  put('bdUsd',m.price?pxMain(m.price):BD.market_live?'—':T("price unavailable"));
+  put('bdPrice',m.price?pxSub(m.price):'');
+  put('bdFresh',m.change_24h!=null?T("24 h: {pct} %", {pct:(m.change_24h>0?'+':'')+GKI18N.num(m.change_24h,{maximumFractionDigits:1})}):'');
+  $('bdCap').classList.toggle('mk-btc-only',cap?.usd==='—');
+  put('bdCap',cap?(cap.usd!=='—'?cap.usd:cap.btc):'—');
+  put('bdCapBTC',cap&&cap.usd!=='—'?cap.btc:'');
+  quote('bdLast',last?.price,BD.market_live?T("No swap yet"):'—');
+  put('bdLastPair',last?T("{gnr} GNR for {btc} BTC", {gnr:gnrShort(last.gnr),btc:GKI18N.num(last.sats/1e8,{maximumFractionDigits:8})}).replace(/ (GNR|BTC)\b/g,'\u00a0$1'):'');
+  quote('bdRecent',index?.recent);
+  const conf=Math.max(0,Math.min(100,Math.round((Number(m.confidence)||0)*100)));
+  $('bdConfBox').classList.toggle('hidden',!m.price);
+  put('bdDepth',m.market_status?mkStatus(m.market_status)+(m.reference_price!=null?' · '+Number(m.confidence_score||0)+'/100':''):(TR(m.depth)||'')+' · '+conf+' %');
+  $('bdConf').style.width=conf+'%';
+  put('bdIdx',index?.held?T("Reference held · low confidence and no qualifying two-sided book"):index?.bookDriven?T("Price follows funded bids and asks"):'');
+  const scarce=GKBook.availability(BD.offers_loaded,BD.offers||[],BD.in_progress||[],'sell_gnr',m,ref)==='scarce';
+  $('bdAsk').classList.toggle('bd-supply',scarce);
+  for(const [id,side,total] of [['bdBid','buy_gnr',bids],['bdAsk','sell_gnr',asks]]){
+    quote(id,total?.price,scarce&&side==='sell_gnr'?T("No GNR for sale"):'—');
+    put(id+'N',total?'('+GKI18N.num(total.count)+')':'');
+    put(id+'Premium',total?.price&&GKBook.topPremium(offers,side,total.price,ref)?T("≥2× market price"):'');
+    put(id+'Gnr',total?.gnr??'—');
+    put(id+'Total',total?.btc??'—');
+    put(id+'TotalUsd',usd(total?.usd));
+  }
+  put('bdAskMarketUsd',usd(asks?.marketUsd));
+  put('bdSpread',asks?.price&&bids?.price?T("spread {pct}",{pct:GKI18N.num((asks.price/bids.price-1)*100,{maximumFractionDigits:1})+'%'}):'');
+  put('bdVol',BD.market_live?T("{n} done",{n:m.trades||0})+' · '+T("{n} in progress",{n:m.pending||0}):'—');
+}
 async function loadBoard(){
   try{ BD=await api('/api/board'); }catch(e){
     BD.offers_loaded=false; BD.market_live=false;
-    $('bdAskPremium').textContent=$('bdBidPremium').textContent='';
-    if($('bdAsk').classList.contains('bd-supply')){ $('bdAsk').classList.remove('bd-supply'); $('bdAsk').textContent='-'; }
+    renderBoardSummary(); swTotals();
     if(BDV.tab==='book') renderBook();
     return;
   }
   const m=bdMkt();
   $('bdBoard').textContent=(BD.board||'').replace(/^https?:\/\//,'');
-  const u=btcUsd(), n=(m.asks||0)+(m.bids||0);
-  $('bdUsd').textContent=m.price!=null?pxMain(m.price):n?T("No swaps yet"):T("No offers yet");
-  $('bdPrice').textContent=m.price!=null?T("Market {price} per GNR", {price: GKBook.unitBTC(m.price)}):n?T("The first completed swap sets the price."):T("Publish the first offer: it sets the first price.");
-  const index=BD.market_live?GKBook.indicators(BD.market):null;
-  $('bdPriceL').textContent=BD.market_live===false?T("price unavailable"):index?
-    '· '+T("Reference price"):m.price!=null?(m.source==='verified swaps'?'· '+Tn(Number(m.priced)||0, "volume-weighted median of {n} swaps found on both chains", "volume-weighted median of {n} swaps found on both chains", {n: Number(m.priced)||0}):'· '+Tn(Number(m.priced)||0, "average of {n} completed swap", "average of {n} completed swaps", {n: Number(m.priced)||0})+(m.verified!=null?' ('+T("{n} found on the Bitcoin chain so far", {n: Number(m.verified)})+')':'')):'· '+T("after the first completed swap");
-  const conf=m.confidence!=null?Number(m.confidence):(m.price!=null?1:0);
-  $('bdConfBox').classList.toggle('hidden', m.price==null);
-  $('bdDepth').textContent=m.market_status?mkStatus(m.market_status)+(m.reference_price!=null?' · '+Number(m.confidence_score||0)+'/100':''):(TR(m.depth)||(conf>=.8?T("deep"):conf>=.4?T("moderate"):T("thin")))+' · '+Math.round(conf*100)+' %';
-  $('bdConf').style.width=Math.max(2,Math.round(conf*100))+'%';
-  const last=GKBook.lastSwap(BD.market?.recent);
-  $('bdIdx').textContent=index?.held?T("Reference held · low confidence and no qualifying two-sided book"):last?T("Last swap {price}", {price: fmtPx(last.price)})+(m.trades?' · '+T("{n} in 24 h", {n: m.trades}):'')+(m.change_24h!=null?' · '+T("24 h: {pct} %", {pct: (m.change_24h>0?'+':'')+GKI18N.num(m.change_24h,{maximumFractionDigits:1})}):'')+(m.freshness_secs!=null?' · '+T("newest verified swap {t} ago", {t: bdAgo(m.freshness_secs)}):''):T("No swap yet: the price comes from the offers.");
+  renderBoardSummary();
   if($('mkMore').open) depthChart($('bdDepthChart'), BD.offers||[], m.price);
-  // What you can sell at right now (the best buy offer) and buy at (the best sell offer), and
-  // the last swap with what changed hands.
-  const pxU=p=>p&&u?GKValue.usd(p*u/1e8):'';
-  const scarce=GKBook.availability(BD.offers_loaded,BD.offers||[],BD.in_progress||[],'sell_gnr',m,bdReference())==='scarce';
-  $('bdAsk').classList.toggle('bd-supply',scarce);
-  const warning=(side,p)=>BD.offers_loaded&&GKBook.topPremium(BD.offers||[],side,p,bdReference())?T("≥2× market price"):'';
-  $('bdAskPremium').textContent=warning('sell_gnr',m.best_ask);
-  $('bdBidPremium').textContent=warning('buy_gnr',m.best_bid);
-  $('bdAsk').textContent=m.best_ask?pxMain(m.best_ask):scarce?T("No GNR for sale"):'-'; $('bdAskN').textContent=m.asks?'('+m.asks+')':''; $('bdAskU').textContent=m.best_ask?pxSub(m.best_ask):'';
-  $('bdBid').textContent=m.best_bid?pxMain(m.best_bid):'-'; $('bdBidN').textContent=m.bids?'('+m.bids+')':''; $('bdBidU').textContent=m.best_bid?pxSub(m.best_bid):'';
-  const lp=last?.price;
-  $('bdLast').textContent=lp?pxMain(lp)+' / GNR':T("No swap yet");
-  $('bdLastU').textContent=lp?[u?GKBook.unitBTC(lp):'', T("{gnr} GNR for {btc} BTC", {gnr: gnrShort(last.gnr), btc: btcFmt(last.sats/1e8)}), u?T("USD at today's rate"):''].filter(Boolean).join(' · '):'';
-  $('bdSpread').textContent=m.best_ask&&m.best_bid?T("spread {pct}", {pct: ((m.best_ask/m.best_bid-1)*100).toFixed(1)+'%'}):'';
-  $('bdVol').textContent=T("{n} done", {n: m.trades||0})+' · '+T("{n} in progress", {n: m.pending||0});
   renderBook(); renderMine(); bdPer(); swTotals(); qsBoard(); qsOrders(); btcLoad();
   $('swTakes').innerHTML=(BD.my_takes||[]).map(o=>`<div class="swc swc-else"><div class="swc-head"><span class="swc-pair">${coin('btc','coin-pair')}${coin('gnr','coin-pair')}</span><b>${o.sell?TE("Sell {amount} GNR", {amount: o.gnr_text}):TE("Buy {amount} GNR", {amount: o.gnr_text})}</b><span>${TE("for {coin}{amount} BTC", {amount: o.btc_text}).replace('{coin}', ()=>coin('btc','coin-sm'))}</span><span class="pill">${o.waiting?(o.fund?TE("Waiting for your bitcoin"):TE("Waiting for an answer")):TE("Ended")}</span></div>
     <p class="swc-status">${esc(TR(o.status)||'')}</p>
     ${o.waiting?`<div class="swc-acts">${o.fund?`<button class="btn btn-primary" onclick="showTakeId(${jsq(o.id)})">${TE("Deposit address")}</button>`:''}<button class="btn" onclick="boardUntake(${jsq(o.id)},${o.fund?1:0})">${TE("Call off")}</button><span class="muted">${o.fund?TE("The swap starts by itself once the bitcoin has one confirmation."):TE("Nothing is locked or paid yet.")}</span></div>`:''}</div>`).join('');
 }
-/* What the board holds. Every offer on it has its coins behind it, so these are sums of coins
-   that exist. "For sale" is GNR its sellers have proven: the amount, its share of all GNR
-   issued, and its worth at the market price (what the sellers ask for it is another figure,
-   and is named as such). "Wanted" is bitcoin the board found at its buyers' deposits. Swaps
-   running and swaps done are counted by the bitcoin paid in them. */
+/* The expanded details cover every listing, including offline makers. The
+   bid amounts describe offers, not money in escrow. The summary above uses
+   only the online book and the latest available reference. */
 function swTotals(){
   const u=btcUsd(), all=BD.offers||[], sum=(l,k)=>l.reduce((a,o)=>a+Number(o[k]||0),0), mp=bdMkt().price;
-  const money=s=>u?GKValue.usd(s*u/1e8):btcFmt(s/1e8)+' BTC';
+  const btcAmount=s=>GKI18N.num(s/1e8,{maximumFractionDigits:8});
+  const money=s=>u?GKValue.usd(s*u/1e8):btcAmount(s)+' BTC';
   const put=(id,l,none)=>{ const s=sum(l,'sats'), g=sum(l,'gnr'); $(id).textContent=l.length?money(s):'-';
-    $(id+'N').textContent=l.length?gnrShort(g)+' GNR · '+btcFmt(s/1e8)+' BTC · '+Tn(l.length, "{n} swap", "{n} swaps", {n: l.length}):none; };
+    $(id+'N').textContent=l.length?gnrShort(g)+' GNR · '+btcAmount(s)+' BTC · '+Tn(l.length, "{n} swap", "{n} swaps", {n: l.length}):none; };
   $('swtBtc').textContent=u?GKValue.usd(u):'-'; $('swtBtcN').textContent=u?T("per bitcoin"):T("the price could not be read");
   const sells=all.filter(o=>o.side==='sell_gnr'), buys=all.filter(o=>o.side==='buy_gnr');
   const g=BD.for_sale_gnr!=null?Number(BD.for_sale_gnr):sum(sells,'gnr'), asked=sum(sells,'sats'), issued=Number(BD.issued)||0;
   $('swtSell').textContent=sells.length?GKI18N.num(g/1e8, {maximumFractionDigits: 2})+' GNR':'-'; $('swtSell').title=sells.length?gnrShort(g)+' GNR':'';
-  $('swtSellN').textContent=sells.length?[issued>0?T("{pct} % of all GNR issued", {pct: GKI18N.num(g/issued*100, {maximumFractionDigits: 2})}):'',
+  $('swtSellN').textContent=sells.length?[T("All offers"),issued>0?T("{pct} % of all GNR issued", {pct: GKI18N.num(g/issued*100, {maximumFractionDigits: 2})}):'',
     mp?T("worth {value} at the market price", {value: money(g/1e8*mp)}):'',
-    T("its sellers ask {btc} BTC in all", {btc: btcFmt(asked/1e8)}), Tn(sells.length, "{n} sell offer", "{n} sell offers", {n: sells.length})].filter(Boolean).join(' · '):T("no sell offers");
+    T("its sellers ask {btc} BTC in all", {btc: btcAmount(asked)}), Tn(sells.length, "{n} sell offer", "{n} sell offers", {n: sells.length})].filter(Boolean).join(' · '):T("no sell offers");
   const w=BD.wanted_sats!=null?Number(BD.wanted_sats):sum(buys,'sats');
-  $('swtBuy').textContent=buys.length?btcFmt(w/1e8)+' BTC':'-';
-  $('swtBuyN').textContent=buys.length?[u?'≈ '+GKValue.usd(w*u/1e8):'', T("on deposit, found on the Bitcoin chain"), T("for {gnr} GNR", {gnr: gnrShort(sum(buys,'gnr'))}), Tn(buys.length, "{n} buy offer", "{n} buy offers", {n: buys.length})].filter(Boolean).join(' · '):T("no buy offers");
+  $('swtBuy').textContent=buys.length?btcAmount(w)+' BTC':'-';
+  $('swtBuyN').textContent=buys.length?[u?'≈ '+GKValue.usd(w*u/1e8):'', T("All offers"), T("for {gnr} GNR", {gnr: gnrShort(sum(buys,'gnr'))}), Tn(buys.length, "{n} buy offer", "{n} buy offers", {n: buys.length})].filter(Boolean).join(' · '):T("no buy offers");
+  if(!BD.offers_loaded){
+    $('swtBuy').textContent=$('swtSell').textContent='—';
+    $('swtSell').title='';
+    $('swtBuyN').textContent=$('swtSellN').textContent=T("Order book unavailable");
+  }
   const ip=BD.in_progress||[], paid=ip.filter(o=>o.funded), wait=ip.length-paid.length;
   put('swtProg', paid, wait?'':T("none right now"));
   if(wait) $('swtProgN').textContent+=(paid.length?' · ':'')+T("{n} taken, not paid yet", {n: wait});
@@ -5018,14 +5092,14 @@ function bdList(){
   let v = BDV.tab==='mine' ? mine.filter(o=>(!o.cancelled&&!o.expired&&!o.taken)||(o.fund&&o.fund.closed&&o.fund.recent&&!o.fund.handed)||down.includes(o)) : BDV.tab==='pending' ? (BD.in_progress||[]).map(o=>Object.assign({}, o, {pending:true, expires_in:0})) : all.filter(o=>o.side===(BDV.tab==='sell'?'sell_gnr':'buy_gnr')&&(o.online!==false||o.mine));
   const maxB=Number(BDV.maxBtc)||Infinity;
   v=v.filter(o=>{ const g=o.gnr/1e8; return g>=min && g<=max && o.sats/1e8<=maxB; });
-  const best = BDV.tab==='buy' ? (a,b)=>b.price-a.price : (a,b)=>a.price-b.price;
+  const best = BDV.tab==='buy' ? GKBook.priceDesc : GKBook.priceAsc;
   const cmp={price:best, big:(a,b)=>b.gnr-a.gnr, small:(a,b)=>a.gnr-b.gnr, soon:(a,b)=>a.expires_in-b.expires_in}[BDV.sort]||best;
   return v.slice().sort(cmp);
 }
-function bdOffers(offers, recent){
+function bdOffers(offers, recent, priceOrder){
   const min=Number(BDV.min)||0, max=Number(BDV.max)||Infinity, maxB=Number(BDV.maxBtc)||Infinity;
   const v=offers.filter(o=>{ const g=o.gnr/1e8; return g>=min&&g<=max&&o.sats/1e8<=maxB; });
-  const compare={big:(a,b)=>b.gnr-a.gnr, small:(a,b)=>a.gnr-b.gnr, soon:(a,b)=>a.expires_in-b.expires_in}[BDV.sort];
+  const compare={price:priceOrder, big:(a,b)=>b.gnr-a.gnr, small:(a,b)=>a.gnr-b.gnr, soon:(a,b)=>a.expires_in-b.expires_in}[BDV.sort];
   return GKBook.view(v,recent,compare,BDV.showOffline);
 }
 const bdReference=()=>BD.market_live?GKBook.reference(BD.market):null;
@@ -5068,9 +5142,9 @@ function renderBook(){
   buttons[0].setAttribute('aria-pressed',String(recent));
   buttons[1].textContent=T("All offers");
   buttons[1].setAttribute('aria-pressed',String(!recent));
-  scope.querySelector('span').textContent=BDV.sort==='price'?T("Lowest price first"):'';
-  $('bdSort').options[0].textContent=T("Lowest price first");
-  const sells=two?bdOffers(asks,recent):[], buys=two?bdOffers(bids,recent):[];
+  $('bdAskSort').textContent=BDV.sort==='price'?T("Lowest price first"):'';
+  $('bdBidSort').textContent=BDV.sort==='price'?T("Highest price first"):'';
+  const sells=two?bdOffers(asks,recent,GKBook.priceAsc):[], buys=two?bdOffers(bids,recent,GKBook.priceDesc):[];
   const list=two?[]:bdList(), pages=Math.max(1,Math.ceil((two?Math.max(sells.length,buys.length):list.length)/BDV.per)); BDV.page=Math.min(BDV.page,pages-1);
   const rows=list.slice(BDV.page*BDV.per,(BDV.page+1)*BDV.per), mp=bdMkt().price, ref=bdReference();
   const vs=(p,high=false)=>{ if(!ref) return '-'; const d=(p/ref.price-1)*100;
@@ -5091,12 +5165,7 @@ function renderBook(){
   const ok=o=>o.backed?'<i class="bd-ok" title="'+TE("The seller's GNR is set aside and proven to the board")+'">✓</i>':'';
   const okB=o=>o.deposited?'<i class="bd-ok" title="'+TE("The buyer's bitcoin is deposited: the board found it on the Bitcoin chain, and the buyer's wallet pays the swap by itself")+'">✓</i>':'';
   if(two){
-    const um=btcUsd(); $('bdMid').classList.toggle('hidden', mp==null);
-    if(mp!=null){
-      const signal=BD.market_live?GKBook.indicators(BD.market):null;
-      const recent=signal?.recent?`<span class="bd-recent">${TE("Recent median")} <b>${esc(pxMain(signal.recent))}</b></span>`:'';
-      $('bdMid').innerHTML=`<span>${signal?TE("Reference price"):TE("Market price")}</span><b>${esc(pxMain(mp))}</b>${um?'<em>'+esc(GKBook.unitBTC(mp))+'</em>':''}${recent}<i>${esc($('bdSpread').textContent)}</i>`;
-    }
+    const um=btcUsd();
     const total=o=>{
       const btc=esc(o.btc_text)+' BTC'+okB(o);
       return um>0?'<b>'+esc(GKValue.usd(o.sats/1e8*um))+'</b><small>'+btc+'</small>':btc;

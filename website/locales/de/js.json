@@ -30,8 +30,6 @@
  "7360388ba4": "Markttiefe",
  "7fa43eaab4": "noch keine Swaps",
  "b1044df319": "noch kein Swap",
- "cba68bc00e": "noch kein Kaufangebot",
- "f25bcbef75": "noch kein Verkaufsangebot",
  "c6293c99ba": "{gnr} GNR für {btc} BTC",
  "618f93d75c": "in Dollar zum heutigen BTC-Preis",
  "e902d132ca": "{done} abgeschlossen · {running} laufend",
@@ -93,14 +91,6 @@
  "c002fa6699": "Mainnet ist live · Block {h}",
  "bb71a4a58c": "Testnet ist live · Block {h}",
  "f1d87efb64": "Netzwerkstatus nicht verfügbar",
- "0a6801b507": {
-  "one": "{n} Kaufangebot",
-  "other": "{n} Kaufangebote"
- },
- "c92ce4e982": {
-  "one": "{n} Verkaufsangebot",
-  "other": "{n} Verkaufsangebote"
- },
  "b0cffb0ac1": {
   "one": "Durchschnitt aus {n} abgeschlossenen Swap",
   "other": "Durchschnitt aus {n} abgeschlossenen Swaps"
@@ -262,10 +252,6 @@
  "24a6a58b97": "angenommen, noch nicht bezahlt",
  "527ba7d83f": "Die Bitcoin des Käufers sind eingezahlt: Die Angebotstafel hat sie auf der Bitcoin-Chain gefunden, und die Wallet des Käufers bezahlt den Swap selbstständig",
  "98ca0d5189": "noch keine",
- "8bc4147580": "zum Marktpreis",
- "f4e785aeef": "verlangt: {btc} BTC",
- "3467da09f1": "eingezahlt",
- "ea184b5068": "für {gnr} GNR",
  "04a85c7894": "{n} online",
  "20e09e15ae": "{n} offline",
  "6fc09219f4": "Noch keine Verkaufsangebote. Veröffentliche eines im Tab Tauschplatz der Wallet.",
@@ -282,12 +268,6 @@
  "c0e0bd11fe": "Gerade läuft kein Swap.",
  "7927ddb37c": "pro Bitcoin",
  "e6b8dc8457": "der Preis konnte nicht gelesen werden",
- "32a290deda": "{pct} % aller ausgegebenen GNR",
- "b97288b6b1": "im Wert von {value} zum Marktpreis",
- "1ff2ff99df": "die Verkäufer verlangen dafür insgesamt {btc} BTC",
- "e6ef42054e": "keine Verkaufsangebote",
- "bbc438a5a6": "eingezahlt, auf der Bitcoin-Chain gefunden",
- "33170bcd78": "keine Kaufangebote",
  "6990fba430": "gerade keine",
  "180ca561ce": "Nahe am Marktpreis (Angebote online: GNR zum Verkauf · gebotene Bitcoin)",
  "bb3fea050e": "Gehandelte GNR pro Swap",
@@ -739,5 +719,13 @@
  "ac669dc30c": "Nur Offline-Angebote",
  "ce37c02fd8": "Median der letzten Preise",
  "53bffff55b": "Referenzpreis beibehalten · geringe Konfidenz, im Orderbuch fehlen geeignete Kauf- oder Verkaufsangebote",
- "41a303cf9d": "Referenzpreis"
+ "41a303cf9d": "Referenzpreis",
+ "11bdbeb340": "Zum Referenzpreis",
+ "ee7baa5617": "Kaufgebote gesamt",
+ "135f8a7455": "Verkaufsangebote gesamt",
+ "6c55046054": "Online-Angebote · vor Gebühren",
+ "8c68e22ab3": "Marktkapitalisierung",
+ "4e45187d6f": "Ausgegebene Menge × Referenzpreis",
+ "8aab1d885b": "Höchster Preis zuerst",
+ "f8505e293d": "Der Preis folgt den gedeckten Kauf- und Verkaufsangeboten"
 }
