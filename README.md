@@ -19,12 +19,14 @@
 <p align="center">
   <b>Private payments on a public proof-of-work blockchain.</b><br>
   Genoryn Krypton is an open-source cryptocurrency built around quantum-resistant proofs.<br>
-  Anyone can verify a payment while the sender, recipient, amount and memo stay private.
+  Anyone can verify a payment while the sender, recipient, amount and memo stay private.<br>
+  <b>Desktop wallet for Windows, Linux and <a href="#macos-wallet">macOS</a></b>
 </p>
 
 <p align="center">
   <a href="https://genoryn.io/download"><b>Windows &amp; Linux</b></a> ·
-  <a href="docs/macos.md"><b>macOS · Universal</b></a> ·
+  <a href="https://github.com/genoryn/genoryn/releases/download/v1.0.79/GenorynKrypton-1.0.79-macOS-Universal.dmg"><b>macOS DMG</b></a> ·
+  <a href="https://github.com/genoryn/genoryn/releases/download/v1.0.79/GenorynKrypton-1.0.79-macOS-Universal.zip"><b>macOS ZIP</b></a> ·
   <a href="https://genoryn.io/download#extension"><b>Browser extension</b></a> ·
   <a href="https://github.com/genoryn/genoryn/releases/latest/download/genoryn-krypton-android.apk"><b>Android APK</b></a> ·
   <a href="#verify-your-download">Verify a download</a>
@@ -45,12 +47,27 @@
     <td width="50%" valign="top">
       <a href="#the-desktop-wallet-tab-by-tab"><b>Desktop wallet · Windows &amp; Linux</b></a><br>
       <a href="docs/images/wallet-v1.0.77.png"><img src="docs/images/wallet-v1.0.77.png" width="100%" alt="Genoryn desktop wallet with account selector, payment controls and network map"></a><br>
-      <sub>Manage multiple wallets, receive by QR code and review transactions. The desktop app also includes mining, Bitcoin swaps and full node controls.</sub>
+      <sub>Manage multiple wallets, receive by QR code and review transactions. The Windows and Linux apps include mining, Bitcoin swaps and full node controls.</sub>
     </td>
+    <td width="50%" valign="top">
+      <a href="#macos-wallet"><b>Desktop wallet · macOS 14+ · Preview</b></a><br>
+      <a href="website/assets/shots/macos-market-v1.0.79.jpg"><img src="website/assets/shots/macos-market-v1.0.79.jpg" width="100%" alt="Genoryn on Mac showing the GNR/BTC order book, market totals and Quick Swap"></a><br>
+      <sub>One universal app for Apple silicon and Intel. Includes Exchange, Quick Swap and a background full node. <b>No miner.</b> <a href="docs/macos.md">Install and verify on Mac</a></sub>
+    </td>
+  </tr>
+  <tr>
     <td width="50%" valign="top">
       <a href="https://genoryn.io/download#extension"><b>Browser wallet · Chrome, Brave &amp; Edge</b></a><br>
       <a href="docs/images/extension-v1.0.77.png"><img src="docs/images/extension-v1.0.77.png" width="100%" alt="Browser extension in a full tab with Send, Receive and transaction history"></a><br>
       <sub>Send and receive GNR, check history and manage contacts. Use the desktop wallet for the market. The browser keeps your keys locally.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="#android-wallet"><b>Android wallet · Android 9+</b></a><br>
+      <p align="center">
+        <a href="website/assets/shots/android-home-v1.0.78.png"><img src="website/assets/shots/android-home-v1.0.78.png" width="31%" alt="Android wallet in dark mode"></a>
+        <a href="docs/images/android-home-light-v1.0.78.png"><img src="docs/images/android-home-light-v1.0.78.png" width="31%" alt="Android wallet in light mode"></a>
+      </p>
+      <sub>Scan a QR code, send and receive GNR, and review payments. The app verifies chain data on your phone.</sub>
     </td>
   </tr>
   <tr>
@@ -67,11 +84,20 @@
   </tr>
 </table>
 
-## macOS preview · 1.0.79
+## macOS wallet
 
-[Install and verify on Apple silicon or Intel](docs/macos.md) · [Universal DMG](https://github.com/genoryn/genoryn/releases/download/v1.0.79/GenorynKrypton-1.0.79-macOS-Universal.dmg) · [Universal ZIP](https://github.com/genoryn/genoryn/releases/download/v1.0.79/GenorynKrypton-1.0.79-macOS-Universal.zip)
+**Genoryn Krypton 1.0.79 preview** runs on macOS 14 or later. Both downloads contain the same app for Apple silicon and Intel, with the GNR wallet, GNR/BTC Exchange, Quick Swap, full node and command-line wallet. **The Mac app has no miner.**
 
-macOS 14+ includes Exchange, Quick Swap, the CLI and a background full node. **No miner.** The same wallet uses verified Light sync until the local chain agrees. This preview has no Apple Developer ID or notarization. Verify the separate signed Mac checksums before opening.
+[Download DMG][mac-dmg] · [Download ZIP][mac-zip] · [Installation and verification](docs/macos.md) · [Release notes](https://github.com/genoryn/genoryn/releases/tag/v1.0.79)
+
+1. Choose one file and [verify the signed Mac checksums](docs/macos.md#verify-before-opening). This preview uses ad hoc signatures and has no Apple Developer ID or notarization. macOS may block it.
+2. Open the DMG or extract the ZIP. Drag **Genoryn Krypton** into **Applications**.
+3. Open the app. **Wallet** shows when your wallet is ready and which source it uses. **Full node** shows the separate background sync progress.
+
+On a fresh mainnet installation with at least 5 GiB free and no proxy, the full node starts automatically. The wallet verifies data in Light mode until the local node catches up and the chains agree. If the local connection fails, the wallet returns to Light. Both modes use the same encrypted wallet and transaction history. To stay in Light mode, turn off **Run my own full node** under **Your node**.
+
+[mac-dmg]: https://github.com/genoryn/genoryn/releases/download/v1.0.79/GenorynKrypton-1.0.79-macOS-Universal.dmg
+[mac-zip]: https://github.com/genoryn/genoryn/releases/download/v1.0.79/GenorynKrypton-1.0.79-macOS-Universal.zip
 
 ## New in 1.0.79 · Exchange and desktop wallet
 
@@ -167,7 +193,7 @@ and transactions through the [node API](#api-sdks-and-integration).
       <sub>Follow the previous block hash to see how each block links to its predecessor.</sub>
     </td>
     <td width="50%" valign="top">
-      <a href="#mining"><b>Mining · CPU and GPU</b></a><br>
+      <a href="#mining"><b>Mining · Windows &amp; Linux</b></a><br>
       <a href="docs/images/mining-v1.0.77.png"><img src="docs/images/mining-v1.0.77.png" width="100%" alt="Desktop mining controls and hardware selection with the miner stopped"></a><br>
       <sub>Choose a device and monitor its work. The protocol distributes rewards in proportion to accepted mining shares.</sub>
     </td>
@@ -272,11 +298,11 @@ themselves, and trading with bitcoin without an exchange.
 | Recovery phrase | 24 words with numbers (`orbit-42 …`), 384-bit entropy, checksummed |
 | Addresses | Full post-quantum address with a 128-bit checksum, plus a verified short form |
 | Light clients | FlyClient-style tip proofs, follow the most work, release checkpoint (block 14,800) |
-| Updates | Signed with ML-DSA-87 + SLH-DSA, verified by the wallet before installing |
+| Updates | ML-DSA-87 and SLH-DSA signatures. Verify and install [Mac updates](docs/macos.md#verify-before-opening) manually. |
 
 ## Contents
 
-1. [Download and install](#download-and-install)
+1. [Download and install](#download-and-install) · [macOS wallet](#macos-wallet)
 2. [Quick start](#quick-start)
 3. [The desktop wallet, tab by tab](#the-desktop-wallet-tab-by-tab)
 4. [Recovery phrase, backup and addresses](#recovery-phrase-backup-and-addresses)
@@ -315,20 +341,21 @@ The same material, with more detail, is on [genoryn.io/docs](https://genoryn.io/
 |---|---|---|
 | **Windows 10 / 11 (x64)** | `GenorynKrypton-<version>-Windows-x64-Setup.exe` | Installs for the current user, no administrator rights, into `%LOCALAPPDATA%\Programs\Genoryn Krypton`. Wallets and chain data live in `%APPDATA%\GenorynKrypton` and are kept when the program is removed. |
 | Windows, portable | `genoryn-krypton-<version>-windows-x64-portable.zip` | The same programs without an installer |
+| **macOS 14+ (Apple silicon and Intel)** | [Universal DMG][mac-dmg] or [Universal ZIP][mac-zip] | [Verify the Mac download](docs/macos.md#verify-before-opening), then drag **Genoryn Krypton** into **Applications**. Preview without mining. |
 | **Ubuntu / Debian (x64)** | `genoryn-krypton_<version>_amd64.deb` | `sudo apt install ./genoryn-krypton_<version>_amd64.deb`; desktop entry and systemd units included |
 | Linux, any distribution | `genoryn-krypton-<version>-linux-x64.tar.gz` | Unpack and run `krypton-wallet` |
 | **Android 9+ (64-bit)** | [Latest signed APK](https://github.com/genoryn/genoryn/releases/latest/download/genoryn-krypton-android.apk) | Mainnet wallet: store, send, receive and history |
 | **Chrome, Brave and Edge** | [Browser extension ZIP](https://genoryn.io/download#extension) | Install the verified release ZIP as an unpacked extension. Use the popup or open the full wallet in a tab. |
-| From source | this repository | Rust 1.89+: `cargo build --release`; binaries in `target/release` |
+| From source | This repository | Follow the [universal Mac build guide](docs/macos.md#building-from-the-macos-source-commit). For individual Rust binaries, run `cargo build --release` from the repository root. The binaries appear in `target/release`. |
 
-All downloads: [releases/latest](https://github.com/genoryn/genoryn/releases/latest). Every
-desktop package contains four programs:
+See [GitHub Releases](https://github.com/genoryn/genoryn/releases) for all downloads.
+The Mac package contains the wallet, full node and CLI. Windows and Linux also include the miner.
 
 | Program | What it is |
 |---|---|
-| `krypton-wallet` | Desktop wallet in its own window (WebView2 on Windows, the browser elsewhere) |
+| `krypton-wallet` | Desktop wallet with WebKit on macOS, WebView2 on Windows and a browser on Linux |
 | `kryptond` | Full node: validates the chain, relays blocks and transactions, serves the API |
-| `krypton-miner` | GPU (CUDA, OpenCL) and CPU miner |
+| `krypton-miner` | GPU (CUDA, OpenCL) and CPU miner for Windows and Linux |
 | `krypton-wallet-cli` | Command-line wallet |
 
 ### Android wallet
@@ -353,24 +380,29 @@ Account setup, owner verification and submission remain outstanding; see the
 
 ### Verify your download
 
-Each release publishes `SHA256SUMS` and `SHA256SUMS.sig`, a hybrid post-quantum signature
-(ML-DSA-87 **and** SLH-DSA-SHAKE-256s, both must verify) by the release key, fingerprint
-`e4567fb116258bdd` ([docs/release-key.pub](docs/release-key.pub)):
+**macOS** uses a separate [Mac public key](docs/macos-release-key.pub).
+Follow the [Mac verification guide](docs/macos.md#verify-before-opening) with
+[`SHA256SUMS-macOS`](https://github.com/genoryn/genoryn/releases/download/v1.0.79/SHA256SUMS-macOS)
+and [its signature](https://github.com/genoryn/genoryn/releases/download/v1.0.79/SHA256SUMS-macOS.sig).
+
+**Windows and Linux** use `SHA256SUMS` and its signature, `SHA256SUMS.sig`.
+Both ML-DSA-87 and SLH-DSA-SHAKE-256s must verify against the
+[release key](docs/release-key.pub) with short fingerprint `e4567fb116258bdd`.
 
 ```sh
 sha256sum -c SHA256SUMS --ignore-missing
 cargo run --release -p krypton-release -- verify docs/release-key.pub SHA256SUMS SHA256SUMS.sig
 ```
 
-The wallet's updater performs exactly this check before it installs anything.
+The Windows and Linux updater performs this check before installation.
 
 ## Quick start
 
 1. **Install** the wallet (above) and open it.
 2. **Create a wallet**: choose a strong password and write the 24 words with their numbers on
    paper. Nobody, the project included, can restore a wallet without them.
-3. **Get GNR**: mine in the **Mining** tab, buy with bitcoin in the **Swap** tab, or share your
-   address from **Receive** to be paid.
+3. **Get GNR** by sharing your address from **Receive** or using bitcoin in **Swap**.
+   Windows and Linux users can also open the **Mining** tab.
 4. **Send privately**: address, amount, optional memo; the proof is built on your computer in
    about half a second.
 
@@ -389,7 +421,7 @@ cargo build --release
 # Full node (mainnet): P2P 30333, API http://127.0.0.1:30334
 ./target/release/kryptond
 
-# Miner (best GPU, else CPU)
+# Miner on Windows and Linux (best GPU, else CPU)
 ./target/release/krypton-miner --node http://127.0.0.1:30334 --address-file my-address.txt --backend auto
 ```
 
@@ -404,31 +436,30 @@ in its own window. Keys, scanning and proving never leave your computer.
 | **History** | Paged (15 to 100 per page), filters for received, sent, mining and pending, search by memo, txid, address or block, totals, a **Proof** button for every send, and **View ↗** / **Block ↗** to open a payment's transaction or block on the genoryn.io explorer. A table in a wide window, a list in a narrow one |
 | **Trade** | One group with the GNR and Bitcoin balances on top of every page: **Swap** (Quick Swap: buy or sell any amount in one click), **Market** (the price, the offer board: buy, sell, in progress, yours), **Publish an offer** (1 hour to 1 year), **Your swaps** with their progress, and **Trade history** (every completed swap, in figures and charts: verified swaps first, the ones whose bitcoin the board found on the Bitcoin chain, with every other report one switch away; each swap opens to its proof: the GNR claim, the hash lock, the secret and the two Bitcoin transactions, with the secret checked against the lock in the window). Buying is paid from the wallet's own Bitcoin balance and selling can be paid into it, so trading needs no transfer each time and nothing is paid by hand |
 | **Tokens** | Quantum tokens: planned for a future release (the tab explains them and turns on by itself once the network activates them) |
-| **Mining** | Automatic, NVIDIA (CUDA), AMD / Intel (OpenCL) or CPU with a CPU cap; hashrate, share of the network, expected GNR per day, shares, accruing rewards, payouts, the miner's error if it stops, and the mining and price calculator |
+| **Mining** (Windows and Linux) | Automatic, NVIDIA (CUDA), AMD / Intel (OpenCL) or CPU with a CPU cap. Monitor hashrate, shares, rewards and payouts, or open the mining and price calculator. |
 | **Network** | Charts of hashrate, supply, difficulty, issuance, block time, shares and transactions per block (1 hour to all time), block finders and peers |
-| **Your node** | Run a full node on this computer with one switch, let other nodes connect to it (on by default), and watch it on a map of its own: its state, its sync, the nodes it is connected to. The nodes this wallet reads from and the proxy |
+| **Your node** | Start or stop the local node, track its progress and peers, and configure connections and proxy settings. On Mac, the header shows wallet readiness and node progress separately. |
 | **Network map** | The network live in 3D: the latest block, the miners of the last hour, the addresses it paid and the nodes, about a minute late, with a console of what happens. This wallet and your mining address are bright green. Small on the Wallet page and on the Mining page with the most active miners |
 | **Community** | Open [Genoryn Talks](https://genoryn.io/talks/chat) in the default browser |
 | **Updates** | Read release notes through the installed version, even offline |
 | **Console** | A terminal for the chain and the wallet, as in Bitcoin's wallet: completion as you type, the most used commands one click away, and the node it asks named at the top. The chain (`getblockchaininfo`, `getblock`, `gettransaction`, `getpeerinfo`, `validateaddress`, ...) and the open wallet (`getbalance`, `getaddress`, `listtransactions`). It only reads: no command can send, reveal a phrase or key, or change a setting |
 | **Security** | Change a wallet's password, lock wallets, and **delete a wallet** from this computer (with its password; refused while a swap or an offer of it is open; keep a copy or erase it for good) |
-| **About** | Version, update check, automatic updates, what the wallet does and security audits |
+| **About** | Version, update checks, security audits and automatic updates on Windows and Linux. Mac updates are manual. |
 
-**Search (Ctrl+K)** opens a panel that goes to any tab by a few letters of its name, and locks the
+**Search (⌘K on Mac, Ctrl+K on Windows and Linux)** opens a panel that goes to any tab by a few letters of its name, and locks the
 wallet, switches the theme or opens the explorer. It only moves around: it never sends, swaps or
 signs, and it stays shut while the wallet is locked.
 
-**Your node** (its own section, from 1.0.65). Every wallet runs its own node: the first start of
-1.0.65 switches it on once and says so, except with less than 5 GB of free disk or behind a proxy.
-The header and the Wallet page show which node the wallet reads from.
+**Your node** controls the background full node. On a fresh mainnet installation it starts
+automatically with at least 5 GiB of free space and no proxy. The wallet remembers your choice.
 
-* **Run my own full node**, a switch: starts `kryptond`, which downloads and validates the whole
-  chain, and starts it again if it stops. Until it has caught up (about a quarter of an hour the
-  first time) the wallet reads from genoryn.io, then from your node by itself.
-* **Let other nodes connect to it**, on by default, so new nodes can sync from yours.
-* **Open its port on my router**, on by default: the node asks the home router (NAT-PMP, then
-  UPnP) for its own TCP port, for 20 minutes at a time while it runs; never behind a proxy. The
-  section shows what the router did and whether genoryn.io could reach the node (`/v1/reach`).
+* **Run my own full node** starts `kryptond` to download and validate the chain. On Mac,
+  **Wallet · Ready · Light** can appear while **Full node** still shows a percentage.
+  The wallet checks the local chain against the block it has verified before switching.
+  [How the Mac status indicators work](docs/macos.md#reading-the-two-status-indicators).
+* **Let other nodes connect to it** allows peers to sync from your node. **Open its port on
+  my router** requests a temporary port mapping through NAT-PMP or UPnP. By default, macOS
+  disables both settings and Windows and Linux enable them. A proxy disables automatic port mapping.
 * **Light** mode, with the switch off: remote nodes provide data; headers, outputs and tree
   updates are verified on your computer. Several nodes can be configured and are cross-checked.
 * **Proxy (Tor)**, optional: the wallet's own connections (the nodes it reads, the offer board,
@@ -438,7 +469,7 @@ The header and the Wallet page show which node the wallet reads from.
   through the proxy too. It applies from the next start of the wallet, changing it needs the
   wallet password, and a node or Bitcoin Core on this computer is still reached directly.
 
-**Background mining:** while the miner runs, closing the window keeps the wallet, node and
+**Background mining on Windows and Linux.** While the miner runs, closing the window keeps the wallet, node and
 miner running; **Quit** stops everything. **Stop** tells the miner to finish the batch it is
 working on and to end by itself, which takes a fraction of a second. The wallet does not end
 it by force: on a graphics card that also draws the screen, that freezes the display for a
@@ -505,15 +536,17 @@ Removing a wallet only moves its file to a `removed` folder; its 24 words bring 
 | Guessing | After 5 wrong passwords the wallet refuses for 5 minutes |
 | Auto-lock | An unlocked wallet locks itself after 24 hours, or once its swap is done (up to a week); the miner keeps running, and a locked wallet's swap is finished by the other side and the nodes that watch swaps |
 | Local only | The wallet's server listens on `127.0.0.1`, checks a random token on every request and refuses other host names (DNS rebinding) |
-| Nothing reaches your computer | The wallet's full node only connects out by default; its API listens only on your computer |
-| Signed updates | Installed only if the post-quantum release signature verifies |
+| Node access | The wallet's node API listens only on your computer. The Mac app also defaults to outbound peer connections only. |
+| Signed updates | Windows and Linux verify the release signature before installation. On macOS, [verify the Mac signature and checksum](docs/macos.md#verify-before-opening) manually. |
 
 Your computer is your responsibility: malware running as your user can read your screen and
 keystrokes. Keep the system updated, the phrase offline and the password unique.
 
 ## Updates
 
-The wallet checks GitHub for a newer release, downloads `SHA256SUMS`, verifies its hybrid
+**macOS** checks for releases on GitHub. Download the new Mac package, [verify it](docs/macos.md#verify-before-opening), finish any active swaps and quit the app before replacing it in **Applications**.
+
+**Windows and Linux** check GitHub for a newer release. The wallet downloads `SHA256SUMS`, verifies its hybrid
 ML-DSA-87 + SLH-DSA-SHAKE-256s signature against the release key compiled into the program,
 downloads the installer and checks it against the signed hash. Only then does it install. A
 compromised download host, CDN or GitHub account cannot push code without the release key.
@@ -971,7 +1004,7 @@ A node is built so that other nodes can never use it against the computer it run
 | Limits | Frames ≤ 8 MiB (checked before allocating), caps on every list, 10 s handshakes, ≤ 64 handshakes at once, 30 s to introduce itself, ≤ 8 connections per IP (IPv6 /64; one address serves a whole home or office), one connection out to each public address, 64 inbound and 8 outbound peers, bounded send queues |
 | Bans | Malformed messages, invalid blocks or transactions, shares without work: disconnect and refuse the IP for 24 hours |
 | Address book | Only public internet addresses on unprivileged ports (never this computer, its local network or special ranges), at most 16 per network group (IPv4 /16, IPv6 /32), one list per peer every 10 minutes, seeds first when a node has few peers; kept on disk (`peers.txt`, from 1.0.65), so a node that starts again also tries the nodes it knew and finds the network while the seeds are away |
-| Wallet's node | **Open to other nodes by default** (from 1.0.65), so the network can grow, and it asks the home router for its own port (NAT-PMP or UPnP). Switch either off under Your node; with the first off, nothing on the internet can open a connection to your computer |
+| Wallet's node | On macOS, incoming connections and automatic router port mapping require opt-in. Windows and Linux enable them by default. Change either setting under **Your node**. |
 | Growth | No server holds the network together: each node connects out to 8 others and takes up to 64 in, and nodes pass on the addresses they know, so a new node needs genoryn.io only for its first contact |
 | API | Listens on `127.0.0.1` by default; no administrative or wallet functions |
 
@@ -1098,6 +1131,7 @@ withdrawal is disputed. Guides: [docs/integration](docs/integration).
 | `apps/kryptond` | Full node, API, offer board |
 | `apps/krypton-miner` | Miner |
 | `apps/krypton-wallet` | Desktop wallet (native window, local UI, updater) |
+| [`apps/krypton-wallet/macos`](apps/krypton-wallet/macos) | Mac integration, node selection, market view, Devnet tests and universal app packaging |
 | `apps/krypton-wallet-cli` | Command-line wallet |
 | `apps/krypton-setup` / `apps/krypton-release` | Windows installer / release signing and verification |
 | `website` | genoryn.io (static site, explorer, market) |
