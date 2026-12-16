@@ -20,6 +20,23 @@ function offer(price, listed = 1, side = "sell_gnr") {
 }
 const orders = Array.from({ length: 33 }, (_, i) => offer(i < 3 ? 100 + i : 232 - i, i + 1));
 
+test("low confidence can hold the reference while the recent median and last swap differ", () => {
+  const m = { ...market, algorithm: "gnr-price-3.1", price: 165.471072, target: 165.471072,
+    recent_price: 222, book: null, quiet: false, confidence_score: 26, market_status: "low_confidence" };
+  const readSignals = patch => book.indicators({ market: { ...m, ...patch }, price_scaled: "165471072" });
+  assert.equal(readSignals().recent, 222);
+  assert.equal(readSignals().held, true);
+  assert.equal(readSignals({confidence_score: 40}).held, false);
+  assert.equal(readSignals({target: 200}).held, false);
+  assert.equal(readSignals({book: {mid: 199}}).held, false);
+  assert.equal(readSignals({quiet: true}).held, false);
+  assert.equal(readSignals({recent_price: Infinity}).recent, null);
+  assert.equal(readSignals({algorithm: "gnr-price-2"}), null);
+  assert.equal(readSignals({market_status: "stale"}), null);
+  assert.equal(readSignals({price: 222}), null);
+  assert.equal(m.price, 165.471072);
+});
+
 test("take newest 30 by listing time before sorting by price, leave full input intact", () => {
   const before = structuredClone(orders);
   const latest = book.view(orders, true);
@@ -132,12 +149,19 @@ function context() {
 const count = (html, value) => html.split(value).length - 1;
 test("desktop renders both sides, retains trade controls and distinguishes filters and cached data", () => {
   const c = context(), html = read("apps/krypton-wallet/src/ui.html");
+  c.ResizeObserver = class { observe() {} };
+  c.document = { fonts: { ready: Promise.resolve() } };
+  const cells = ["Price per GNR", "GNR", "Total", ""].map(textContent => ({textContent}));
+  for (const id of ["bdAskRows", "bdBidRows"]) {
+    c.$(id).closest = () => ({tHead: {rows: [{cells}]}});
+  }
   runInNewContext(html.slice(html.indexOf("function bdList()"), html.indexOf("function renderMine()")), c);
   c.renderBook();
   for (const id of ["bdAskRows", "bdBidRows"]) {
     const rows = c.$(id).innerHTML;
     for (const mark of ["bd-expensive", "bd-premium", "boardTake("]) assert.equal(count(rows, mark), 30);
-    assert.match(rows, /200<\/b>.*229<\/b>/);
+    assert.match(rows, /200<\/b>.*229<\/b>/s);
+    assert.equal(count(rows, 'class="mono r bd-cb"'), 30);
   }
   c.BDV.latest = false;
   c.renderBook();

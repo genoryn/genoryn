@@ -736,5 +736,8 @@
  "c22634a906": "Swaps laufen · keine offenen Angebote",
  "9b8c57d738": "Keine GNR zum Verkauf",
  "7e609a1899": "Offline-Angebote anzeigen",
- "ac669dc30c": "Nur Offline-Angebote"
+ "ac669dc30c": "Nur Offline-Angebote",
+ "ce37c02fd8": "Median der letzten Preise",
+ "53bffff55b": "Referenzpreis beibehalten · geringe Konfidenz, im Orderbuch fehlen geeignete Kauf- oder Verkaufsangebote",
+ "41a303cf9d": "Referenzpreis"
 }

@@ -459,5 +459,7 @@
  "ef388575cc": "Una etiqueta roja identifica las ofertas cuyo precio es al menos el doble del precio actual de mercado.",
  "4846c315eb": "La cartera de escritorio compara la versión de tu nodo con la del nodo incluido. Actualizar solo la cartera ya no genera una alerta falsa.",
  "55af160ce6": "La cartera evita que se ejecuten varias actualizaciones del nodo a la vez y comprueba los hashes de los archivos para no repetir la misma actualización verificada.",
- "ba093d6c94": "Pagos y lectura de códigos QR en Android"
+ "ba093d6c94": "Pagos y lectura de códigos QR en Android",
+ "ae1c376cb9": "En el libro de órdenes de la cartera de escritorio, cada precio y cada total se muestran en una sola línea, sin separar las cifras. Las reglas de negociación siguen siendo las mismas.",
+ "cd852fddfc": "Precios del mercado y actualizaciones de la cartera"
 }

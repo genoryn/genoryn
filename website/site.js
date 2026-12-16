@@ -332,7 +332,7 @@
     put("[data-mk-usd]", mk.price ? dollars(mk.price) || sat(mk.price) : T("no swaps yet"));
     put("[data-mk-sat]", mk.price ? T("{price} per GNR", { price: sat(mk.price) }) : T("be the first to make an offer"));
     var np = Number(mk.priced) || 0;
-    put("[data-mk-src]", mk.price ? Tn(np, "average of {n} completed swap", "average of {n} completed swaps") : T("set by the first completed swap"));
+    put("[data-mk-src]", mk.price && mk.algorithm === "gnr-price-3.1" ? T("Reference price") : mk.price ? Tn(np, "average of {n} completed swap", "average of {n} completed swaps") : T("set by the first completed swap"));
     var conf = Number(mk.confidence) || 0;
     var depth = { deep: T("deep"), moderate: T("moderate"), thin: T("thin") };
     var dk = mk.depth || (conf >= 0.8 ? "deep" : conf >= 0.4 ? "moderate" : "thin");
@@ -530,7 +530,8 @@
     // Enter before the script runs submits nothing anywhere.
     if (lkBtn) lkBtn.disabled = false;
   }
-  if (document.querySelector("[data-mk-usd], [data-main], [data-mk-price]")) {
+  // Exchange renders the full price header from the same response as the book.
+  if (!document.getElementById("mkSell") && document.querySelector("[data-mk-usd], [data-main], [data-mk-price]")) {
     var loadMarket = function () {
       var info = gk.api("/v1/info").catch(function () { return null; });
       var mk = gk.api("/v1/swap/market").then(function (m) { gk.mk = m.market; gk.mkRecent = m.recent || []; }).catch(function () {});

@@ -17,6 +17,11 @@ SITE = "https://genoryn.io"
 RELEASES = "https://github.com/genoryn/genoryn/releases/tag/v"
 
 UPDATES = [
+    {"v": "1.0.80", "date": "2026-12-16", "title": "Desktop order book layout",
+     "tags": ["Wallet", "Exchange"],
+     "items": [
+         ("Fixed", "The desktop order book keeps each price and total on one line so the digits stay together. Trading rules are unchanged."),
+     ]},
     {"v": "1.0.79", "date": "2026-12-16", "title": "Exchange prices and wallet updates",
      "tags": ["Wallet", "Exchange", "Website"],
      "items": [

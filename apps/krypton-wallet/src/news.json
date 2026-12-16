@@ -1,6 +1,21 @@
 {
  "releases": [
   {
+   "version": "1.0.80",
+   "date": "2026-12-16",
+   "title": "Desktop order book layout",
+   "tags": [
+    "Wallet",
+    "Exchange"
+   ],
+   "items": [
+    {
+     "tag": "Fixed",
+     "text": "The desktop order book keeps each price and total on one line so the digits stay together. Trading rules are unchanged."
+    }
+   ]
+  },
+  {
    "version": "1.0.79",
    "date": "2026-12-16",
    "title": "Exchange prices and wallet updates",
@@ -1219,24 +1234,6 @@
     {
      "tag": "Changed",
      "text": "Your own Quick Swap offers are not counted as ready to swap in your own wallet (you cannot swap with yourself); the wallet says they are listed for others."
-    }
-   ]
-  },
-  {
-   "version": "1.0.49",
-   "date": "2026-11-22",
-   "title": "The offer board's sell and buy tables no longer overlap",
-   "tags": [
-    "Wallet"
-   ],
-   "items": [
-    {
-     "tag": "",
-     "text": "No change to the rules of the chain: nodes and wallets on older versions keep working with this one. Coins, wallets and swaps in progress carry over."
-    },
-    {
-     "tag": "Fixed",
-     "text": "In the Swap tab, the sell and buy offers no longer run into each other: they stand side by side only where both fit, otherwise one under the other, and amounts of GNR are written shorter."
     }
    ]
   }
