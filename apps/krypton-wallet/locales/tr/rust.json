@@ -723,5 +723,12 @@
  "2eadee2c58": "Ücretler veya kullanılabilir bakiye değişti",
  "22966e084b": "Cüzdan kilitli",
  "c8e1f054bf": "Teklif kullanılamıyor",
- "5a3226d8b0": "başka bir düğüm güncellemesi zaten devam ediyor"
+ "5a3226d8b0": "başka bir düğüm güncellemesi zaten devam ediyor",
+ "9070827ba3": "Fiyat mevcut değil",
+ "d4bdd13917": "Geçersiz piyasa yanıtı",
+ "1e934f5386": "Hafif mod için uygun kaynak yok",
+ "9aff98c1ed": "Cüzdan kilitleniyor",
+ "90237becda": "Önce ücreti onaylayın",
+ "db948c7ec9": "Göndermeden önce eşitleme ve doğrulamanın tamamlanmasını bekleyin",
+ "167e97ce9f": "Ücret değişti. Ödemeyi tekrar inceleyin."
 }

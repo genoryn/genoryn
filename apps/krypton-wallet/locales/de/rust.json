@@ -723,5 +723,12 @@
  "2eadee2c58": "Gebühren oder verfügbares Guthaben geändert",
  "22966e084b": "Wallet gesperrt",
  "c8e1f054bf": "Angebot nicht verfügbar",
- "5a3226d8b0": "ein weiteres Node-Update läuft bereits"
+ "5a3226d8b0": "ein weiteres Node-Update läuft bereits",
+ "9070827ba3": "Preis nicht verfügbar",
+ "d4bdd13917": "Ungültige Antwort vom Markt",
+ "1e934f5386": "Keine geeignete Quelle für den Light-Modus",
+ "9aff98c1ed": "Die Wallet wird gesperrt",
+ "90237becda": "Bestätigen Sie zuerst die Gebühr",
+ "db948c7ec9": "Warten Sie vor dem Senden, bis die Synchronisierung überprüft wurde",
+ "167e97ce9f": "Die Gebühr hat sich geändert. Prüfen Sie die Zahlung erneut."
 }

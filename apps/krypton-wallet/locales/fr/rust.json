@@ -723,5 +723,12 @@
  "2eadee2c58": "Les frais ou le solde disponible ont changé",
  "22966e084b": "Portefeuille verrouillé",
  "c8e1f054bf": "Offre indisponible",
- "5a3226d8b0": "une autre mise à jour du nœud est déjà en cours"
+ "5a3226d8b0": "une autre mise à jour du nœud est déjà en cours",
+ "9070827ba3": "Prix indisponible",
+ "d4bdd13917": "Réponse du marché non valide",
+ "1e934f5386": "Aucune source adaptée au mode léger",
+ "9aff98c1ed": "Verrouillage du portefeuille en cours",
+ "90237becda": "Confirmez d’abord les frais",
+ "db948c7ec9": "Attendez la fin de la synchronisation et de la vérification avant l’envoi",
+ "167e97ce9f": "Les frais ont changé. Vérifiez à nouveau le paiement."
 }

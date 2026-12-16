@@ -723,5 +723,12 @@
  "2eadee2c58": "Las comisiones o el saldo disponible han cambiado",
  "22966e084b": "Billetera bloqueada",
  "c8e1f054bf": "Oferta no disponible",
- "5a3226d8b0": "ya hay otra actualización del nodo en curso"
+ "5a3226d8b0": "ya hay otra actualización del nodo en curso",
+ "9070827ba3": "Precio no disponible",
+ "d4bdd13917": "Respuesta del mercado no válida",
+ "1e934f5386": "No hay ninguna fuente apta para el modo ligero",
+ "9aff98c1ed": "Bloqueando la cartera",
+ "90237becda": "Confirma primero la comisión",
+ "db948c7ec9": "Espera a que finalicen la sincronización y la verificación antes de enviar",
+ "167e97ce9f": "La comisión ha cambiado. Revisa el pago de nuevo."
 }

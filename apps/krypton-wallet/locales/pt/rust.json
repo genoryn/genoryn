@@ -723,5 +723,12 @@
  "2eadee2c58": "As taxas ou o saldo disponível mudaram",
  "22966e084b": "Carteira bloqueada",
  "c8e1f054bf": "Oferta indisponível",
- "5a3226d8b0": "outra atualização do nó já está em andamento"
+ "5a3226d8b0": "outra atualização do nó já está em andamento",
+ "9070827ba3": "Preço indisponível",
+ "d4bdd13917": "Resposta inválida do mercado",
+ "1e934f5386": "Nenhuma fonte adequada para o modo leve",
+ "9aff98c1ed": "Bloqueando a carteira",
+ "90237becda": "Confirme a taxa primeiro",
+ "db948c7ec9": "Aguarde o fim da sincronização e da verificação antes de enviar",
+ "167e97ce9f": "A taxa mudou. Revise o pagamento novamente."
 }
