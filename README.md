@@ -1266,8 +1266,9 @@ Yes, in a future release: quantum tokens are designed and tested but not active 
 </p>
 
 **[Genoryn Talks](https://genoryn.io/talks)** is a temporary forum and chat for early development
-and direct contact with Zarazi Sokani. **Talks closes permanently on 5 May 2027 at 00:00 in
-New York (04:00 UTC).** Zarazi plans to leave the project permanently at that point.
+and direct contact with Zarazi Sokani. **Talks closes permanently on 3 November 2028 at 16:43:11 in
+New York (20:43:11 UTC), exactly two years after [mainnet launch](docs/launch.md).**
+The server automatically closes the forum, chat and linked APIs at that moment. Zarazi plans to leave the project permanently at that point.
 This deadline applies to Talks and author contact. Independent nodes can keep running.
 
 The countdown appears in the web chat and on the author's page. Use **Community** in the desktop wallet to open the site. Right-click a message, use the touch menu or press Shift+F10 to vote up or down. Choose the same reaction again to remove it. Only nonzero counts appear under messages. Completed swaps display an execution price, a separate market quote when available and proof links. Open offers stay on the exchange page.

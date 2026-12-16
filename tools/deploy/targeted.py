@@ -32,11 +32,11 @@ EMOJI = {"static/talks.js", "static/talks.css"}
 # The archive and manifest still bind every byte of the replacement.
 TALKS_REACTIONS = {
     "src/chat.rs": ("55e26640baadad52db719db879bf0a513b214e32992e8ca56dc402faf48644d0",
-                    "e2fe60efe7aab1194fa62632dad304113cb5b0941306c973ed1d4f27742ac09b"),
+                    "97bd769315730af15e3adfb31f15b2dcb2df88334ecd59b92f19bcb1a282e9d6"),
     "src/main.rs": ("811a479d1ec2525a08df14882f63448b7593d3261d93371ac21d1fd62ef9045a",
-                    "cecc42b18ca8fab48e65f823134fbcee452f53afec4c60f13266a6a7c5be3fc7"),
+                    "c8c4a753d64b69af8cc0c85d5847fa96afbcdd602e2ca98d38abb8d4ca322663"),
     "src/db.rs": ("7447e815167df3882cc371c06199548b56dca58cbffacbbceed01b723fa648bc",
-                  "38731b84e3d16fba8d6ea80b32083a06913d500cebabb08ce91687360af0e101"),
+                  "efe75ab76aba764d20dc098d7f102b9e5c37d27b5e2a827765d9c981128a2fa2"),
 }
 
 
