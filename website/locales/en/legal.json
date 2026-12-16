@@ -19,8 +19,8 @@
  "e92a73ed0d": "Miners produce blocks. Each full node independently checks them against the rules it runs. Publishing an update alone cannot force independent nodes to change their rules.",
  "fd83a2ebd3": "The project operates this site, release distribution and the mainnet offer board. The board publishes offers and relays messages. These services can go offline or restrict access even while the blockchain continues to operate.",
  "537394e6d4": "Use of these services for money laundering, terrorist financing, fraud, sanctions evasion or other unlawful activity is prohibited. Operators remain responsible for any applicable registration, identification, reporting and cooperation duties. This statement does not certify compliance, registration or exemption.",
- "5f30aa3f14": "In Georgia, virtual assets are not legal tender. <0>Georgian law</0> generally prohibits payments with them, subject to limited exceptions set by the National Bank of Georgia for virtual asset services.",
- "dacf70b531": "<0>Georgian rules for virtual asset service providers</0> prohibit services involving privacy coins or methods that prevent providers from tracing transactions and identifying the parties through the ledger. Do not use any service where it is prohibited.",
- "3e29f2e0c2": "No signed legal opinion by Georgian counsel is published here. The legal status of the services and the obligations of their operators require a separate assessment by a qualified lawyer. These notices do not establish regulatory approval.",
+ "a003ac722a": "The <0>FATF Recommendations</0> set international standards for preventing money laundering and terrorist financing. They call for measures proportionate to the risks of virtual asset services.",
+ "bc4d68e057": "Applicable laws determine which services are permitted and what obligations apply. Some jurisdictions restrict virtual asset payments or privacy features. Check the rules that apply to you before using a service.",
+ "cbbf1066de": "No signed legal opinion is published here. A qualified lawyer must assess each service and its operator’s obligations separately. These notices do not establish regulatory approval.",
  "fab4ed8912": "Terms for hosted services, risk and liability, wallet custody, network operation, anti-money laundering rules and legal review status."
 }

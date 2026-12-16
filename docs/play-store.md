@@ -56,7 +56,7 @@ Creating a local wallet is not creating a hosted service account. Explain this i
 
 ## Store listing and reviewer access
 
-Localized drafts are in `apps/krypton-android/play/listings.json`: title, short description and full description for English, German, French, Spanish, Portuguese, Russian, Turkish, Simplified Chinese, Japanese and Korean. Have speakers review translations before broad distribution. No Georgian locale is added. Suggested category: Finance; no ads or in-app digital purchases in this build. The owner must supply a verified support email, actual publisher details and truthful content-rating/target-audience answers.
+Localized drafts are in `apps/krypton-android/play/listings.json`: title, short description and full description for English, German, French, Spanish, Portuguese, Russian, Turkish, Simplified Chinese, Japanese and Korean. Have speakers review translations before broad distribution. Suggested category: Finance; no ads or in-app digital purchases in this build. The owner must supply a verified support email, actual publisher details and truthful content-rating/target-audience answers.
 
 Artwork must show the Android wallet actually submitted. Use the existing monochrome mark and colors. Prepare a 512×512 high-resolution icon, 1024×500 feature graphic without alpha, and at least two accurate phone screenshots. Screenshot dimensions must be 320–3840 pixels, with longest side at most 2.3 times the shortest. Avoid awards, rankings, “guaranteed safety,” profit promises, Play badges or fabricated balances. Debug/devnet screenshots are QA evidence, not final listing assets. [Store preview requirements](https://support.google.com/googleplay/android-developer/answer/9866151?hl=en)
 
