@@ -17,6 +17,12 @@ SITE = "https://genoryn.io"
 RELEASES = "https://github.com/genoryn/genoryn/releases/tag/v"
 
 UPDATES = [
+    {"date": "2026-12-17", "title": "Cryptographic agility preview and extension privacy",
+     "tags": ["Website", "Extension"],
+     "items": [
+         ("Documentation", "The engineering preview explains how future upgrades could preserve past transactions and wallet access. Mainnet rules remain unchanged."),
+         ("Security", "In the candidate source code, the browser extension now excludes request paths, server addresses, storage keys and error messages from diagnostics."),
+     ]},
     {"v": "1.0.81", "date": "2026-12-16", "title": "Market depth and capitalization",
      "tags": ["Wallet", "Exchange", "Website"],
      "items": [

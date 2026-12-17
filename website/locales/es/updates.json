@@ -465,5 +465,9 @@
  "4f6ab68657": "La oferta de compra más alta y la de venta más baja aparecen primero. Los totales incluyen todas las ofertas en línea antes de comisiones.",
  "2ce488e3d6": "Compara el valor de los GNR emitidos, los BTC que ofrecen los compradores y los precios que piden los vendedores.",
  "16ab086ab2": "Diseño del libro de órdenes en la cartera de escritorio",
- "e8345a4686": "Vista previa técnica"
+ "e8345a4686": "Vista previa técnica",
+ "0383f7aa9c": "17 de diciembre de 2026",
+ "39709105c5": "Avance sobre agilidad criptográfica y privacidad de la extensión",
+ "39ff9c2e7b": "La vista previa técnica explica cómo las futuras actualizaciones podrían preservar las transacciones anteriores y el acceso a las billeteras. Las reglas de la red principal siguen sin cambios.",
+ "bb02d0e557": "En el código fuente de la versión candidata, los diagnósticos de la extensión del navegador ya excluyen las rutas de las solicitudes, las direcciones de los servidores, las claves de almacenamiento y los mensajes de error."
 }

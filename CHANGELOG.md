@@ -4,6 +4,16 @@ Everything that changed in Genoryn Krypton, newest first. The same list, with a 
 [genoryn.io/updates](https://genoryn.io/updates). This file is written by `website/build.py` from
 `website/updates.py`; edit that file, not this one.
 
+## Site · 2026-12-17: Cryptographic agility preview and extension privacy
+
+### Security
+
+- In the candidate source code, the browser extension now excludes request paths, server addresses, storage keys and error messages from diagnostics.
+
+### Documentation
+
+- The engineering preview explains how future upgrades could preserve past transactions and wallet access. Mainnet rules remain unchanged.
+
 ## [1.0.81](https://github.com/genoryn/genoryn/releases/tag/v1.0.81) · 2026-12-16: Market depth and capitalization
 
 ### Added
