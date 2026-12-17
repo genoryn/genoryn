@@ -131,6 +131,11 @@ PAGES = {
 # Long-form articles, served under /articles/ (featured first). Each has an Article, a FAQPage
 # and a three-level BreadcrumbList; its questions are shown on the page from ARTICLE_FAQ.
 ARTICLES = {
+    "art-century": {"path": "/articles/built-for-a-hundred-years", "file": "article-built-for-a-century.html",
+                    "crumb": "Built for a hundred years", "published": "2026-12-17",
+                    "og_title": "Built for a hundred years: every Mainnet block, checked again",
+                    "og_desc": "We replayed every Mainnet block from genesis and tested how the code can change while the consensus rules stay the same. Here is how the tests went.",
+                    "about": ["consensus", "cryptographic agility", "long-term security"]},
     "art-android": {"path": "/articles/send-gnr-on-android", "file": "article-send-gnr-on-android.html",
                     "crumb": "How to send GNR on Android", "published": "2026-12-15",
                     "og_title": "How to send GNR on Android",
@@ -394,6 +399,10 @@ PAGE_FAQ = {"exchanges": EXCHANGES_FAQ, "art-quantum": ART_QUANTUM_FAQ, "art-pqc
                    "The market estimate uses several recent verified swaps. A single trade keeps its original execution price.")],
     "art-wallet": [("Does switching wallets move funds?",
                    "No. Switching changes which wallet you see. Each wallet needs its own backup.")],
+    "art-century": [("Does Genoryn need a consensus change to keep running?",
+                     "No. Issuance, difficulty, block limits and capacity work unchanged for more than a century: new GNR alone is created for about 116 years."),
+                    ("Did the test touch the live network or any wallet?",
+                     "No. It replayed a saved copy of Mainnet in memory and used disposable test wallets on a private Devnet.")],
     "art-map": [("Can the map count mining machines?",
                    "No. Machines run at different speeds, and one node can serve many miners.")],
     "art-dates": [("Why is a known trade missing?",
@@ -417,7 +426,7 @@ def faq_page_html():
     return "\n".join(out)
 
 
-_ICONS = {"art-quantum": "n-explorer", "art-pqc": "n-check", "art-private": "n-eye", "art-buy": "n-swap", "art-mining": "n-mining",
+_ICONS = {"art-century": "n-check", "art-quantum": "n-explorer", "art-pqc": "n-check", "art-private": "n-eye", "art-buy": "n-swap", "art-mining": "n-mining",
     "art-android": "n-wallet",
     "art-proof": "n-check",
     "art-swap": "n-swap",
