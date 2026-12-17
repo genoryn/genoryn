@@ -4,6 +4,8 @@ This document describes the 1.0.82 engineering change. The [upgrade guide](PROTO
 
 A user restoring an old wallet needs the same keys, the same way to recognize a note, and a verifier that understands the history in which it was created. A miner extending that history needs exactly one set of rules for the next block. The design keeps those decisions separate from release numbers and the capabilities of a particular computer.
 
+See the [protocol evolution study](docs/protocol-evolution/README.md) for a later comparison of modular implementations and the [internal audit](docs/audit/2026-12-17-protocol-evolution.md). The study ran on a development branch. It sets no Mainnet activation height.
+
 ## Inspect a historical profile
 
 Run from the repository with the locked dependencies cached.

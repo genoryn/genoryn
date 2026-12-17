@@ -572,6 +572,7 @@
  "8597d0e152": "<0>Begrenzte Ressourcen:</0> feste Header, 4 MiB große Blöcke, begrenzte Decoder, Mempool und Tafel.",
  "1fbfa3c4ce": "<0>Erledigt:</0> proportionale Mining-Belohnungen, Atomic Swaps mit Bitcoin, die anonyme Angebotstafel, Zahlungsnachweise, signierte Updates in der App.",
  "4003f5fb31": "<0>Roadmap:</0> rekursive Beweisaggregation pro Block, vorkompilierte GPU-Kernel pro Architektur, mehr unabhängige öffentliche Nodes, externe Audits.",
+ "a1f4c6b260": "Kompatibilitätstests ansehen",
  "ab07040f3e": "Genoryn Krypton wurde von dem pseudonymen <0>Zarazi Sokani</0> geschaffen, dessen Identität unbekannt ist und nie enthüllt wird. Jeder darf das Projekt in jede Richtung entwickeln, vermarkten oder erweitern. Keine Person, kein Unternehmen und keine Stiftung kontrolliert das Protokoll oder hält Schlüssel darüber; Regeln ändern sich nur, wenn Node-Betreiber sich entscheiden, neue Software auszuführen. Der Release-Schlüssel signiert die Binärdateien des Projekts; er kann weder Coins von irgendjemandem bewegen noch den Konsens ändern.",
  "fad16a8eaf": "Brauche ich eine GPU?",
  "f10900380f": "Nein. Eine GPU ist etwa 50-mal schneller, aber auch CPUs minen, und die Wallet funktioniert auch ganz ohne Mining.",

@@ -1,0 +1,197 @@
+{
+  "scope": "Internal development study, 2026-12-17. No Mainnet activation or release. Synthetic payments only.",
+  "development_revision": "14c420b28db6d9ec9dcfd57954319c0f06c89d82",
+  "reference": "v1.0.82",
+  "comparison": {
+    "candidate_equal": true,
+    "cases": 256,
+    "control_first_mismatch": [
+      7,
+      "valid"
+    ],
+    "equivalent_equal": true,
+    "genesis": "0a9f15b437fc8e12fa60bf509a8d06e13052c634ee0ea03d120b522e3fb26394",
+    "harness_sha256": "d44a5f33f799fd92150a7edbbeb9079a8eeb0ac7f30b7a84fe2b513456ebbfff",
+    "inputs_sha256": "3fb64e7b374ccf463b4ba016531c83016241cc4df4c1b80591cf55768be793c0",
+    "network": "devnet",
+    "reference_commit": "4937d76864cfd1111c32b5a5479241e0d7978fe9",
+    "report_sha256": {
+      "candidate": "d64ad3a94d046a58c1d52c3d80ea73fb3c9a4b12e60afd3176116e7112a38e80",
+      "control": "4e84026f9962ba853923bf26fe3a4ae1fbd6079c455e56c18c5a03625f7d54ea",
+      "equivalent": "d64ad3a94d046a58c1d52c3d80ea73fb3c9a4b12e60afd3176116e7112a38e80",
+      "reference": "d64ad3a94d046a58c1d52c3d80ea73fb3c9a4b12e60afd3176116e7112a38e80"
+    },
+    "schema": "genoryn/devnet-verdicts/1",
+    "verdicts": {
+      "accept": 16,
+      "decode": 32,
+      "future": 16,
+      "reject": 192
+    }
+  },
+  "mainnet_prefix": {
+    "blocks_including_genesis": 61851,
+    "checkpoint_verified": true,
+    "commitments": 14005,
+    "compact_frontier_verified": true,
+    "fees_atoms": 7145920,
+    "immature_payout_atoms": 50480421541,
+    "included_shares_excluding_block_finders": 1966017,
+    "issued_atoms": 30925000000000,
+    "lock_spends": 216,
+    "matured_payout_atoms": 30753026829216,
+    "nullifiers": 5718,
+    "payout_atoms": 30803507250757,
+    "payouts": 8299,
+    "pin": {
+      "chain_id": "genoryn-krypton-mainnet-1",
+      "cumulative_work": "8638914937061998",
+      "genesis": "3c10136cd72a74d673257249752522e0102b6268f5b8c348ba34ae36740ca3b3",
+      "height": 61850,
+      "network": "mainnet",
+      "note_count": 14005,
+      "note_root": "81e8af543f27d91069620b3e7d5021d257ec87fbd11b7774cb6dd11b450689ac",
+      "reward_pool": 3199707309,
+      "supply": 30925000000000,
+      "timestamp": 1797474721,
+      "tip": "c867eb6c6bf61a53cd714fcff328725f7ef503504c126cbb04cfac311042dcd7",
+      "version": "kryptond/1.0.71"
+    },
+    "pool_atoms": 3199707309,
+    "raw_bytes": 950111306,
+    "sampled_mmr_proofs": 116,
+    "state_chain": "98ba7dd25a50b2868e0c7b66999b5d95ea77764badab1398e763f56f4c79135e",
+    "transactions": 2859,
+    "unpaid_accounts": 57,
+    "unpaid_atoms": 118300187854
+  },
+  "ordered_states_sha256": "5069593211273d9d42596b6e2c9dba53aebf5871a7c09f14ab9bc6009a0d5926",
+  "archive_sha256": "b991cc01e0c75c972c62f0237e768cba8902d1f88928226fe04d64cd8d5cf390",
+  "public_state_stream_matches_reference": true,
+  "wallet_access": "Synthetic test wallets only",
+  "suite_counts_do_not_add": {
+    "workspace": {
+      "passed": 681,
+      "failed": 0,
+      "skipped": 13
+    },
+    "lab-final": {
+      "passed": 78,
+      "failed": 0,
+      "skipped": 0
+    },
+    "sdk/refactor-final-sdk": {
+      "passed": 42,
+      "failed": 0,
+      "skipped": 1
+    },
+    "envelopes": {
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    "ignored": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "history-million": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "gpu": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "android_bridge_devnet": "passed",
+  "wasm": {
+    "wasm": "Devnet",
+    "network_connections": 0,
+    "http_blocked": 6,
+    "lock": true,
+    "wrong_password_rejected": true,
+    "restart_locked": true,
+    "reopened_same_address": true
+  },
+  "restore": {
+    "duplicate_blocks_ignored": 7,
+    "failback_height": 26,
+    "final_height": 28,
+    "final_paid_atoms": 615367179,
+    "final_pool_atoms": 13234214847,
+    "final_supply_atoms": 14000000000,
+    "final_tip": "61db4ca0687fbd2d50d3157ea0521365ead2b4158dc8ddcbf8575561ce166507",
+    "final_unpaid_atoms": 150417974,
+    "matured_atoms_at_restore": 230156268,
+    "network": "devnet",
+    "orphan_no_change": true,
+    "payout_atoms_at_restore": 400185169,
+    "restored_height": 21,
+    "restored_tip": "9402d9ea64a5065b2c9d7aee1450fa5890b91a8d7b698d955f9815a24882e043",
+    "snapshot_bytes": 3686400,
+    "stale_gap_blocks": 7
+  },
+  "archive_restore": [
+    "writer abruptly exited after fsync of 8388608 staged bytes",
+    "missing capture metadata rejected",
+    "archive truncated by one byte rejected",
+    "one-bit archive change rejected",
+    "counterfeit archive digest in manifest rejected",
+    "changed candidate state stream rejected",
+    "prior active generation preserved through failed attempts",
+    "corrupt primary skipped in favor of verified standby",
+    "new generation rebuilt entirely from standby",
+    "all damaged choices rejected without publishing another pointer",
+    "restored generation selected and checked against prior replay",
+    "original public records still match all ten pins"
+  ],
+  "windows_portable": {
+    "baseline_archive": "1.0.82 portable",
+    "baseline_sha256": "a9a4a0b37e442de78863f4315a72f29ca28406544471ac94d42045d8ca4f2cca",
+    "steps": [
+      {
+        "height": 8,
+        "raw_history_bytes": 61492,
+        "paid_atoms": 379642877,
+        "unpaid_atoms": 1307317726,
+        "pool_atoms": 2313039397,
+        "issued_atoms": 4000000000,
+        "wallet_totals_atoms": [
+          379642877,
+          0
+        ],
+        "payments": 0
+      },
+      {
+        "height": 9,
+        "raw_history_bytes": 158605,
+        "paid_atoms": 379642877,
+        "unpaid_atoms": 1318306200,
+        "pool_atoms": 2802060923,
+        "issued_atoms": 4500000000,
+        "wallet_totals_atoms": [
+          354632877,
+          25000000
+        ],
+        "payments": 1
+      },
+      {
+        "height": 10,
+        "raw_history_bytes": 271268,
+        "paid_atoms": 2524317963,
+        "unpaid_atoms": 0,
+        "pool_atoms": 2475702037,
+        "issued_atoms": 5000000000,
+        "wallet_totals_atoms": [
+          2509307963,
+          14990000
+        ],
+        "payments": 2
+      }
+    ]
+  },
+  "limits": "No current public tip, private account inventory, independent cryptographic approval, production failover or signed multi-platform readiness claim."
+}

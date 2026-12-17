@@ -180,6 +180,9 @@ def i18n_note(lang):
 def assemble(page, key, lang, langs, head, nav, foot):
     """The English page with its shared parts, its head written for `lang`."""
     html = page.read_text(encoding="utf-8")
+    if key == "evolution":
+        filename = "README.md" if lang == "en" else f"{lang}.md"
+        html = html.replace("<!--EVOLUTION_GITHUB-->", f"https://github.com/genoryn/genoryn/blob/main/docs/protocol-evolution/{filename}")
     scripts = "" if lang == "en" else f'\n<script src="/assets/i18n/{lang}.js"></script>'
     html = html.replace("<!--FX_HEAD-->", head + scripts).replace("<!--NAV-->", nav).replace("<!--FOOTER-->", foot)
     html = html.replace("<!--LANG-->", lang_menu(key, lang, langs)).replace("<!--LANG_DRAWER-->", lang_menu(key, lang, langs, True))
@@ -262,6 +265,10 @@ def main():
     if (ROOT / "assets").exists():
         shutil.copytree(ROOT / "assets", DIST / "assets", dirs_exist_ok=True)
     logos_zip()
+    # Serve the same report and public totals as the GitHub audit, including offline builds.
+    review = ROOT.parent / "docs" / "audit" / "2026-12-17-protocol-evolution"
+    shutil.copy(review.with_suffix(".md"), DIST / "assets" / "protocol-evolution-review.md")
+    shutil.copy(review.with_suffix(".json"), DIST / "assets" / "protocol-evolution-results.json")
     head = (DESIGN / "fx-head.html").read_text(encoding="utf-8")
     nav = (ROOT / "_nav.html").read_text(encoding="utf-8")
     foot = (ROOT / "_footer.html").read_text(encoding="utf-8")

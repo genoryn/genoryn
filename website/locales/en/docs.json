@@ -571,6 +571,7 @@
  "8597d0e152": "<0>Bounded resources:</0> fixed headers, 4 MiB blocks, bounded decoders, mempool and board.",
  "1fbfa3c4ce": "<0>Done:</0> proportional mining rewards, atomic swaps with bitcoin, the anonymous offer board, payment proofs, signed in-app updates.",
  "4003f5fb31": "<0>Roadmap:</0> recursive proof aggregation per block, prebuilt GPU kernels per architecture, more independent public nodes, external audits.",
+ "a1f4c6b260": "Explore the compatibility tests",
  "ab07040f3e": "Genoryn Krypton was created by the pseudonymous <0>Zarazi Sokani</0>, whose identity is unknown and will never be revealed. Anyone may develop, market or extend the project in any direction. No person, company or foundation controls the protocol or holds keys over it; rules change only when node operators choose to run new software. The release key signs the project's binaries; it cannot move anyone's coins or change consensus.",
  "fad16a8eaf": "Do I need a GPU?",
  "f10900380f": "No. A GPU is about 50 times faster, but CPUs mine too, and the wallet works without mining at all.",

@@ -572,6 +572,7 @@
  "8597d0e152": "<0>Recursos limitados:</0> cabeçalhos de tamanho fixo, blocos de 4 MiB, decodificadores, mempool e quadro com limites.",
  "1fbfa3c4ce": "<0>Concluído:</0> recompensas de mineração proporcionais, trocas atômicas com bitcoin, o quadro de ofertas anônimo, comprovantes de pagamento, atualizações assinadas dentro do app.",
  "4003f5fb31": "<0>Roadmap:</0> agregação recursiva de provas por bloco, kernels de GPU pré-compilados por arquitetura, mais nós públicos independentes, auditorias externas.",
+ "a1f4c6b260": "Conheça os testes de compatibilidade",
  "ab07040f3e": "O Genoryn Krypton foi criado pelo pseudônimo <0>Zarazi Sokani</0>, cuja identidade é desconhecida e nunca será revelada. Qualquer pessoa pode desenvolver, divulgar ou expandir o projeto em qualquer direção. Nenhuma pessoa, empresa ou fundação controla o protocolo ou detém chaves sobre ele; as regras só mudam quando os operadores de nós decidem executar um novo software. A chave de versões assina os binários do projeto; ela não pode mover as moedas de ninguém nem alterar o consenso.",
  "fad16a8eaf": "Preciso de uma GPU?",
  "f10900380f": "Não. Uma GPU é cerca de 50 vezes mais rápida, mas CPUs também mineram, e a carteira funciona sem minerar nada.",

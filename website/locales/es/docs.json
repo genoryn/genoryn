@@ -572,6 +572,7 @@
  "8597d0e152": "<0>Recursos acotados:</0> encabezados fijos, bloques de 4 MiB, decodificadores, mempool y tablón acotados.",
  "1fbfa3c4ce": "<0>Hecho:</0> recompensas de minería proporcionales, intercambios atómicos con bitcoin, el tablón de ofertas anónimo, pruebas de pago, actualizaciones firmadas dentro de la aplicación.",
  "4003f5fb31": "<0>Hoja de ruta:</0> agregación recursiva de pruebas por bloque, kernels de GPU precompilados por arquitectura, más nodos públicos independientes, auditorías externas.",
+ "a1f4c6b260": "Ver las pruebas de compatibilidad",
  "ab07040f3e": "Genoryn Krypton fue creado por el seudónimo <0>Zarazi Sokani</0>, cuya identidad es desconocida y nunca se revelará. Cualquiera puede desarrollar, promocionar o ampliar el proyecto en cualquier dirección. Ninguna persona, empresa ni fundación controla el protocolo ni tiene claves sobre él; las reglas solo cambian cuando los operadores de nodos deciden ejecutar software nuevo. La clave de versiones firma los binarios del proyecto; no puede mover las monedas de nadie ni cambiar el consenso.",
  "fad16a8eaf": "¿Necesito una GPU?",
  "f10900380f": "No. Una GPU es unas 50 veces más rápida, pero las CPU también minan, y la billetera funciona sin minar en absoluto.",

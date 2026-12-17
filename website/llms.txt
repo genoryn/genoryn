@@ -25,6 +25,7 @@ Key facts:
 - [Wallet downloads](https://genoryn.io/download): desktop, Android APK and browser extension
 - [Sending GNR on Android](https://genoryn.io/articles/send-gnr-on-android): QR, fees and exchange deposits
 - [Payment proofs](https://genoryn.io/articles/share-a-payment-proof): where to find a proof and what it discloses
+- [Protocol evolution](https://genoryn.io/protocol-evolution) covers modular cryptography, historical replay, wallet compatibility and the limits of fork-free upgrades.
 - [Release reviews](https://genoryn.io/audits): review scope, results and limitations
 
 - [What is Genoryn Krypton?](https://genoryn.io/about): definition, key facts, relation to Bitcoin, comparison with Bitcoin, Monero and Zcash

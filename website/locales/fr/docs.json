@@ -572,6 +572,7 @@
  "8597d0e152": "<0>Ressources bornées :</0> en-têtes de taille fixe, blocs de 4 MiB, décodeurs, mempool et tableau bornés.",
  "1fbfa3c4ce": "<0>Réalisé :</0> récompenses de minage proportionnelles, échanges atomiques avec le bitcoin, tableau des offres anonyme, preuves de paiement, mises à jour signées intégrées à l’application.",
  "4003f5fb31": "<0>Feuille de route :</0> agrégation récursive des preuves par bloc, noyaux GPU précompilés par architecture, davantage de nœuds publics indépendants, audits externes.",
+ "a1f4c6b260": "Découvrir les tests de compatibilité",
  "ab07040f3e": "Genoryn Krypton a été créé par <0>Zarazi Sokani</0>, un pseudonyme dont l’identité est inconnue et ne sera jamais révélée. Chacun peut développer, promouvoir ou étendre le projet dans n’importe quelle direction. Aucune personne, entreprise ou fondation ne contrôle le protocole ni ne détient de clés sur celui-ci ; les règles ne changent que lorsque les opérateurs de nœuds choisissent d’exécuter un nouveau logiciel. La clé de publication signe les binaires du projet ; elle ne peut ni déplacer les pièces de quiconque ni modifier le consensus.",
  "fad16a8eaf": "Ai-je besoin d’un GPU ?",
  "f10900380f": "Non. Un GPU est environ 50 fois plus rapide, mais les CPU minent aussi, et le portefeuille fonctionne sans aucun minage.",

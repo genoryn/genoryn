@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Changing the code while preserving the chain</title>
+<meta name="description" content="How Genoryn tested modular cryptography, replayed 61,851 blocks and verified payments between old and new wallets without changing Mainnet rules.">
+<!--SEO:evolution-->
+<link rel="icon" href="/assets/genoryn-mark-dark.svg" type="image/svg+xml">
+<!--FX_HEAD-->
+<link rel="stylesheet" href="/assets/tokens.css">
+<link rel="stylesheet" href="/assets/fx.css">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/assets/evolution.css">
+</head>
+<body data-page="evolution">
+<!--NAV-->
+<main id="top" class="wrap pg evolution">
+  <header class="pg-head">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span aria-hidden="true">/</span> <a href="/audits">Security audits</a> <span aria-hidden="true">/</span> <span>Protocol evolution</span></nav>
+    <div class="ev-top">
+      <div>
+        <span class="eyebrow">Protocol evolution</span>
+        <h1 class="h2 glow">Changing the code while preserving the chain</h1>
+        <p class="lead">Can a new implementation verify the same payments as an old one? We tested a modular version of Genoryn against 1.0.82 and checked where compatibility ends.</p>
+        <div class="row-btns">
+          <a class="btn btn-primary" href="#review">Test results</a>
+          <a class="btn" href="/cryptographic-agility">Cryptographic agility in 1.0.82</a>
+        </div>
+      </div>
+      <aside class="ev-note">
+        <div class="ev-meta"><span class="eyebrow">Internal review</span><time datetime="2026-12-17" translate="no">2026-12-17</time></div>
+        <div class="ev-trace" aria-hidden="true"><i></i><i></i><i></i><img src="/assets/genoryn-mark-dark.svg" width="74" height="74" alt=""><i></i><i></i><i></i></div>
+        <p>This work is on a development branch. Mainnet rules and published downloads are unchanged. No activation height has been set.</p>
+      </aside>
+    </div>
+    <div class="ev-metrics">
+      <div><strong translate="no">61 851</strong><span>Mainnet blocks replayed</span></div>
+      <div><strong translate="no">256 / 256</strong><span>Matching Devnet cases</span></div>
+      <div><strong translate="no">2 / 2</strong><span>Test payments, one each way</span></div>
+    </div>
+  </header>
+  <article>
+    <section class="pg-sec ev-row">
+      <h2>What changed in the code?</h2>
+      <div><p>The development version separates four operations. It prepares mining input, identifies blocks, identifies transactions and prepares the data to sign. Each operation still uses its original rules.</p><p>The code that encrypts a wallet file is now separate from the code that saves it. The file format and password checks are unchanged. Opening a wallet does not convert it.</p></div>
+    </section>
+    <section class="pg-sec" id="comparison">
+      <h2>Two ways to replace a component</h2>
+      <div class="ev-pair">
+        <section>
+          <span class="eyebrow" translate="no">01 / SHA3-256</span>
+          <h3>Same algorithm, different implementation</h3>
+          <p>We assembled the input to SHA3-256 in a single buffer instead of feeding it in parts. The reference, the new code and this alternative agreed on all 256 cases, including which blocks to reject.</p>
+          <div class="ev-outcome"><b>All cases matched</b><span translate="no">256 / 256</span></div>
+          <div class="ev-bar" aria-hidden="true"></div>
+        </section>
+        <section>
+          <span class="eyebrow" translate="no">02 / DEVNET</span>
+          <h3>Different rule, different result</h3>
+          <p>In a separate Devnet experiment, we changed the hash used to prepare mining input. After 111 matching cases, the test node rejected a valid reference block at height 7. This happened only on the test chain.</p>
+          <div class="ev-outcome"><b>First difference at block 7</b><span translate="no">111 / 256</span></div>
+          <div class="ev-bar ev-stop" aria-hidden="true"></div>
+        </section>
+      </div>
+    </section>
+    <section class="pg-sec ev-row" id="review">
+      <div><span class="eyebrow">Internal review</span><h2>What the audit verified</h2></div>
+      <div>
+        <p>We replayed a saved copy of Mainnet from genesis through block 61,850. All 61,851 recorded states matched the reference, including 2,859 transactions. Issuance, fees, payouts, unpaid miner rewards and the reward pool reconciled exactly.</p>
+        <div class="ev-hash"><span>Last block in the snapshot</span><code translate="no">c867eb6c6bf61a53cd714fcff328725f7ef503504c126cbb04cfac311042dcd7</code></div>
+        <p>The snapshot ends at a fixed block. Public records cannot reveal each holder’s private balance. We used temporary wallets for recovery and payment tests.</p>
+        <p>On Devnet, the Windows wallet from the 1.0.82 package sent 0.25 test GNR to the new build and received 0.10 back. The bundled engine reports 1.0.71. Both nodes reopened each other’s test databases with matching history.</p>
+        <p>After a chain reorganization, the exchange software reversed a test deposit. When the same payment appeared again, it required review and prevented a second credit.</p>
+        <p class="ev-limit">This internal review used AI assistance. It does not provide independent certification.</p>
+        <div class="row-btns">
+          <a class="btn btn-primary" href="/assets/protocol-evolution-review.md" hreflang="en">Technical report in English</a>
+          <a class="btn" href="/assets/protocol-evolution-results.json" translate="no">JSON</a>
+          <a class="btn" href="<!--EVOLUTION_GITHUB-->" rel="noopener">Read on GitHub</a>
+        </div>
+      </div>
+    </section>
+    <section class="pg-sec ev-row" id="future">
+      <h2>What this makes possible</h2>
+      <div><p>Engineers can replace an implementation without a hard fork if every valid input, result and chain selection rule stays equivalent. Tests can reveal differences, but they cannot prove equivalence for every future block.</p><p>An algorithm that changes which blocks are valid may still require a hard fork. Independent cryptographic review, recovery drills and coordination with network participants remain necessary. A century of operation is a goal, not a guarantee.</p></div>
+    </section>
+    <section class="pg-sec ev-row">
+      <h2>What should wallet owners do?</h2>
+      <div><p>Keep your current wallet and encrypted backup. No transfer, new address or download is required for this research. Never enter a recovery phrase on a website.</p><a href="/audits">Security audits</a></div>
+    </section>
+  </article>
+</main>
+<!--FOOTER-->
+<script src="/assets/fx.js" data-base="/assets/" defer></script>
+<script src="/site.js" defer></script>
+</body>
+</html>

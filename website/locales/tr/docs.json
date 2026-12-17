@@ -572,6 +572,7 @@
  "8597d0e152": "<0>Sınırlı kaynaklar:</0> sabit başlıklar, 4 MiB bloklar, sınırlı kod çözücüler, mempool ve pano.",
  "1fbfa3c4ce": "<0>Tamamlananlar:</0> orantılı madencilik ödülleri, bitcoin ile atomik takaslar, anonim teklif panosu, ödeme kanıtları, imzalı uygulama içi güncellemeler.",
  "4003f5fb31": "<0>Yol haritası:</0> blok başına özyinelemeli kanıt birleştirme, mimari başına önceden derlenmiş GPU çekirdekleri, daha fazla bağımsız herkese açık düğüm, harici denetimler.",
+ "a1f4c6b260": "Uyumluluk testlerini inceleyin",
  "ab07040f3e": "Genoryn Krypton, kimliği bilinmeyen ve asla açıklanmayacak olan, takma adlı <0>Zarazi Sokani</0> tarafından oluşturuldu. Herkes projeyi herhangi bir yönde geliştirebilir, pazarlayabilir veya genişletebilir. Hiçbir kişi, şirket veya vakıf protokolü kontrol etmez ya da onun üzerinde anahtar tutmaz; kurallar yalnızca düğüm operatörleri yeni yazılım çalıştırmayı seçtiğinde değişir. Sürüm anahtarı projenin ikili dosyalarını imzalar; kimsenin coinlerini hareket ettiremez veya konsensüsü değiştiremez.",
  "fad16a8eaf": "GPU'ya ihtiyacım var mı?",
  "f10900380f": "Hayır. Bir GPU yaklaşık 50 kat daha hızlıdır, ancak CPU'lar da madencilik yapar ve cüzdan hiç madencilik yapmadan da çalışır.",

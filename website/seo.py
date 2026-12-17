@@ -118,6 +118,10 @@ PAGES = {
     "news": {"path": "/news", "file": "news.html", "priority": "0.8", "freq": "daily", "crumb": "News",
              "og_title": "Genoryn News",
              "og_desc": "Read stories, watch videos and follow announcements from the Genoryn community."},
+    "evolution": {"path": "/protocol-evolution", "file": "protocol-evolution.html", "type": "article",
+                  "priority": "0.8", "freq": "monthly", "published": "2026-12-17", "crumb": "Protocol evolution",
+                  "og_title": "Changing the code while preserving the chain",
+                  "og_desc": "How Genoryn tested modular cryptography, replayed 61,851 blocks and verified payments between old and new wallets without changing Mainnet rules."},
     "agility": {"path": "/cryptographic-agility", "file": "cryptographic-agility.html", "type": "article",
                 "priority": "0.8", "freq": "monthly", "published": "2026-12-17", "crumb": "Cryptographic agility",
                 "og_title": "How Genoryn prepares for new cryptography",
@@ -535,12 +539,13 @@ def graph(page, lang="en"):
                        {"@type": "ListItem", "position": i + 1, "url": SITE + a["path"], "name": a["og_title"]}
                        for i, a in enumerate(ARTICLES.values())]}},
                   crumbs(p["crumb"], p["path"])]
-    elif page == "agility":
+    elif page in ("agility", "evolution"):
+        parent = ("Security audits", "/audits") if page == "evolution" else ("News", "/news")
         items += [{"@type": "TechArticle", "headline": p["og_title"], "description": p["og_desc"],
                    "url": url, "inLanguage": "en", "datePublished": p["published"], "dateModified": modified,
                    "author": {"@id": SITE + "/#org"}, "publisher": {"@id": SITE + "/#org"},
                    "image": OG, "mainEntityOfPage": url, "isPartOf": {"@id": SITE + "/#website"}},
-                  crumbs(p["crumb"], p["path"], ("News", "/news"))]
+                  crumbs(p["crumb"], p["path"], parent)]
     elif page in PAGE_FAQ:
         items += [{"@type": "Article", "headline": p["og_title"], "description": p["og_desc"], "url": url, "inLanguage": "en",
                    "datePublished": p["published"], "dateModified": modified,

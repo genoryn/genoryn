@@ -105,6 +105,12 @@ Which rules verified a payment at a given height? The new offline tool maps 19 u
 
 The browser extension also keeps request details out of its local diagnostics. Use the [published downloads](https://genoryn.io/download) for installations.
 
+### Protocol evolution
+
+[How we tested compatibility](docs/protocol-evolution/README.md) · [Internal audit](docs/audit/2026-12-17-protocol-evolution.md) · [Website in ten languages](https://genoryn.io/protocol-evolution)
+
+The modular development build reproduced the reference state after all **61,851 blocks** in a saved Mainnet snapshot. On isolated Devnet, two wallets exchanged test payments and a deliberately incompatible rule showed where the chains would diverge. Mainnet rules and wallet downloads are unchanged.
+
 [Cryptographic inventory](CRYPTOGRAPHIC_AGILITY.md) · [Upgrade guide](PROTOCOL_UPGRADE_GUIDE.md) · [Internal security review](docs/audit/2026-12-17-cryptographic-agility.md) · [Mixed-version tests](tools/compat/README.md)
 
 ## New in 1.0.81 · GNR/BTC market depth
