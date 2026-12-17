@@ -1,6 +1,5 @@
 {
  "_review": "machine",
- "0267e536a3": "Agilidade criptográfica significa preparar a substituição de um algoritmo antes que ele deixe de ser seguro. A versão candidata 1.0.82 não prevê mudanças nas regras da rede principal.",
  "1e863749de": "O que muda na minha carteira?",
  "e4e8b1b8b3": "Mantenha sua carteira, seu endereço e sua frase de recuperação. Você não precisa transferir GNR. Nunca digite sua frase de recuperação em um site.",
  "d3bcf80e56": "Novas pesquisas ou computadores quânticos mais potentes podem enfraquecer os algoritmos atuais. O registro proposto indica a função e a versão de cada algoritmo. Um identificador desconhecido não pode ativar código novo.",
@@ -8,6 +7,7 @@
  "1732eb386c": "Antes de desativar um sistema de provas, a rede precisaria permitir que os titulares transferissem seus fundos com privacidade e impedir o gasto duplo. Se as provas puderem ser falsificadas, talvez seja impossível determinar a quem os fundos pertencem.",
  "58c47a4874": "Hash do bloco gênese da rede principal",
  "3ef56f8547": "Guia de atualização do protocolo",
- "5e4640c559": "Na Devnet, as carteiras da versão anterior e da versão candidata trocaram pagamentos nos dois sentidos. Todos os 65 GNR de teste foram contabilizados. A restauração das carteiras e uma nova varredura da cadeia mostraram os mesmos saldos.",
- "ce0d99ff7a": "A análise de privacidade revelou que os diagnósticos da extensão do navegador guardavam trechos das solicitações. A versão candidata omite esses detalhes. Os testes locais cobriram solicitações bem-sucedidas e solicitações que falharam."
+ "d80016e484": "A agilidade criptográfica consiste em preparar a substituição de um algoritmo antes que ele deixe de ser seguro. A versão 1.0.82 não altera as regras da rede principal.",
+ "c685172ccf": "No primeiro teste na Devnet, o mecanismo da carteira 1.0.71 e uma nova compilação do código-fonte da versão 1.0.82 trocaram pagamentos nos dois sentidos. Todos os 65 GNR de teste foram contabilizados. A recuperação e uma nova varredura mostraram os mesmos saldos.",
+ "ae6edc10f9": "A análise de privacidade revelou que os diagnósticos da extensão guardavam trechos das solicitações. A versão 1.0.82 omite esses detalhes. Os testes locais cobriram solicitações bem-sucedidas e solicitações que falharam."
 }

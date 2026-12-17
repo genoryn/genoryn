@@ -1,6 +1,34 @@
 {
  "releases": [
   {
+   "version": "1.0.82",
+   "date": "2026-12-17",
+   "title": "Cryptographic agility and extension privacy",
+   "tags": [
+    "Wallet",
+    "Extension",
+    "Website"
+   ],
+   "items": [
+    {
+     "tag": "Added",
+     "text": "An offline tool lists 19 uses of cryptography. Mainnet rules, mining and access to existing wallets stay the same."
+    },
+    {
+     "tag": "Security",
+     "text": "Extension diagnostics omit request paths, server addresses, storage keys and error messages."
+    },
+    {
+     "tag": "Documentation",
+     "text": "On Windows and Linux, use the verified updater. Install the Android APK over the existing app. Keep the same browser profile and extension ID."
+    },
+    {
+     "tag": "Performance",
+     "text": "In eight local Devnet comparisons, median times rose about 5% for proof generation and 6% for compact verification. Background load varied."
+    }
+   ]
+  },
+  {
    "version": "1.0.81",
    "date": "2026-12-16",
    "title": "Market depth and capitalization",
@@ -1195,34 +1223,6 @@
     {
      "tag": "Added",
      "text": "genoryn.io: a Trade menu, the latest completed swaps on the home page, the security audits page, and a SHA-256 under every download button."
-    }
-   ]
-  },
-  {
-   "version": "1.0.51",
-   "date": "2026-11-23",
-   "title": "Swap and Market, each on a tab and a page of its own",
-   "tags": [
-    "Swap",
-    "Wallet",
-    "Site"
-   ],
-   "items": [
-    {
-     "tag": "",
-     "text": "No change to the rules of the chain: nodes and wallets on older versions keep working with this one. Coins, wallets and swaps in progress carry over."
-    },
-    {
-     "tag": "Changed",
-     "text": "The wallet has a Market tab of its own: the GNR price, the offer board and publishing an offer. The Swap tab keeps Quick Swap, your Bitcoin balance and your swaps."
-    },
-    {
-     "tag": "Changed",
-     "text": "A cleaner design for both: in Quick Swap what you pay stands above what you get, with a button between them that switches between buying and selling; the order book shows the market price between its sell and buy offers; the board's totals stand in one row, and its long explanation folds away."
-    },
-    {
-     "tag": "Added",
-     "text": "genoryn.io/swap: Quick Swap on a page of its own, with the live price and what the board can swap right now. genoryn.io/market keeps the price, the order book, the price history and every completed swap."
     }
    ]
   }

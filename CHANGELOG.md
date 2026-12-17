@@ -4,15 +4,23 @@ Everything that changed in Genoryn Krypton, newest first. The same list, with a 
 [genoryn.io/updates](https://genoryn.io/updates). This file is written by `website/build.py` from
 `website/updates.py`; edit that file, not this one.
 
-## Site · 2026-12-17: Cryptographic agility preview and extension privacy
+## [1.0.82](https://github.com/genoryn/genoryn/releases/tag/v1.0.82) · 2026-12-17: Cryptographic agility and extension privacy
+
+### Added
+
+- An offline tool lists 19 uses of cryptography. Mainnet rules, mining and access to existing wallets stay the same.
 
 ### Security
 
-- In the candidate source code, the browser extension now excludes request paths, server addresses, storage keys and error messages from diagnostics.
+- Extension diagnostics omit request paths, server addresses, storage keys and error messages.
+
+### Performance
+
+- In eight local Devnet comparisons, median times rose about 5% for proof generation and 6% for compact verification. Background load varied.
 
 ### Documentation
 
-- The engineering preview explains how future upgrades could preserve past transactions and wallet access. Mainnet rules remain unchanged.
+- On Windows and Linux, use the verified updater. Install the Android APK over the existing app. Keep the same browser profile and extension ID.
 
 ## [1.0.81](https://github.com/genoryn/genoryn/releases/tag/v1.0.81) · 2026-12-16: Market depth and capitalization
 

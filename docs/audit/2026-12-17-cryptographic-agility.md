@@ -98,6 +98,18 @@ The one-million-swap fixture took 28.14 s to write and 134.6 µs to fetch its fi
 
 An independent loopback counter measured the empty-chain handshake and initial encrypted traffic across all four old/new peer combinations, with three trials each. Every trial transferred 1,326 bytes from the source and 1,422 from the receiver, excluding IP, TCP headers and RPC.
 
+Twelve more trials used the same 10-block history with one confirmed private test payment. All four combinations synchronized the same 214,575 bytes of raw history including genesis. Each trial carried exactly 216,156 bytes from source and 2,438 from receiver, or 218,594 bytes of TCP payload including handshake and encrypted messages, measured through 350 ms of quiet. The counter retained only lengths.
+
+## Additional preservation checks
+
+Compared the implementation with the signed 1.0.81 tag and the source baseline. All 397 entries in the selected chain, wallet, Android, release, design and deployment paths matched, including file modes. A second pass compared production dependency graphs with workspace versions and paths normalized. Native wallet, release, Android, WebAssembly, node, miner and CLI dependencies showed no shared feature drift. The two external lock changes are installer-only.
+
+An offline comparison exercised 4,096 deterministic synthetic histories and heights, including the lock, epoch and halving boundaries. Difficulty, share weights, reward results, serialized header round trips, header and work-input hashes, cumulative issuance and per-block accounting matched byte for byte. The two output streams had SHA-256 `12eb3bf51293bc495a75dbe76b240da3b0cd8b1f2577d2bac9043639538a7087`. This compares deterministic functions on public parameters. It does not replay a production database. A further 41 exchange SDK unit checks and eight local deployment-tool tests passed.
+
+**Low, packaging.** The first Windows candidate showed the previous release in its embedded Updates list. The site preview was unversioned and therefore omitted from the generated wallet history. That package was set aside. Regenerate the versioned update before assembly and require the wallet, installer, extension and embedded release entry to agree on 1.0.82.
+
+The packaging revision replaces the preview with a versioned entry and regenerates the wallet's 30-entry release history. This changes the embedded news data only. Of the 397 entries compared above, the other 396 remain identical to 1.0.81. The previous 29 most recent entries are preserved. Transaction history is unrelated to the release list. The final site candidate passed the same 120 layout checks, with direct links to the report and release.
+
 ## Findings and disposition
 
 Severity refers to reviewed exposure. Upstream advisories are linked for their own scope.

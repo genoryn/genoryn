@@ -465,9 +465,10 @@
  "4f6ab68657": "La meilleure offre d’achat et le prix de vente le plus bas apparaissent en premier. Les totaux incluent toutes les offres en ligne avant frais.",
  "2ce488e3d6": "Comparez la valeur des GNR émis, les BTC proposés par les acheteurs et les prix demandés par les vendeurs.",
  "16ab086ab2": "Présentation du carnet d’ordres sur ordinateur",
- "e8345a4686": "Aperçu technique",
  "0383f7aa9c": "17 décembre 2026",
- "39709105c5": "Aperçu de l’agilité cryptographique et confidentialité de l’extension",
- "39ff9c2e7b": "L’aperçu technique explique comment de futures mises à jour pourraient préserver les transactions passées et l’accès aux portefeuilles. Les règles du réseau principal restent inchangées.",
- "bb02d0e557": "Dans le code source de la version candidate, les diagnostics de l’extension de navigateur excluent désormais les chemins des requêtes, les adresses des serveurs, les clés de stockage et les messages d’erreur."
+ "bbcf5ee0b6": "Un outil hors ligne répertorie 19 usages de la cryptographie. Les règles du réseau principal, le minage et l’accès aux portefeuilles existants restent inchangés.",
+ "fa3a32614f": "Les diagnostics de l’extension excluent les chemins des requêtes, les adresses des serveurs, les clés de stockage et les messages d’erreur.",
+ "583b0ae79c": "Sous Windows et Linux, utilisez le programme de mise à jour vérifié. Installez l’APK Android par-dessus l’application existante. Conservez le même profil de navigateur et le même identifiant d’extension.",
+ "c74bf70a14": "Dans huit comparaisons locales sur le Devnet, les durées médianes ont augmenté d’environ 5% pour la génération des preuves et de 6% pour la vérification compacte. La charge de fond variait.",
+ "0c5ff1463f": "Profondeur et capitalisation du marché"
 }

@@ -465,9 +465,10 @@
  "4f6ab68657": "En yüksek alış ve en düşük satış teklifi ilk sırada gösterilir. Toplamlar tüm çevrimiçi teklifleri ücretler hariç kapsar.",
  "2ce488e3d6": "İhraç edilen GNR'nin değerini, alıcıların teklif ettiği BTC miktarını ve satıcıların istediği fiyatları karşılaştırın.",
  "16ab086ab2": "Masaüstü cüzdanında emir defteri düzeni",
- "e8345a4686": "Teknik önizleme",
  "0383f7aa9c": "17 Aralık 2026",
- "39709105c5": "Kriptografik çeviklik önizlemesi ve eklenti gizliliği",
- "39ff9c2e7b": "Teknik önizleme, gelecekteki güncellemelerin geçmiş işlemleri ve cüzdanlara erişimi nasıl koruyabileceğini açıklıyor. Ana ağ kuralları değişmiyor.",
- "bb02d0e557": "Sürüm adayının kaynak kodunda tarayıcı eklentisi artık istek yollarını, sunucu adreslerini, depolama anahtarlarını ve hata iletilerini tanılama kayıtlarına eklemiyor."
+ "bbcf5ee0b6": "Çevrimdışı bir araç kriptografinin 19 kullanım alanını listeliyor. Ana ağ kuralları, madencilik ve mevcut cüzdanlara erişim değişmiyor.",
+ "fa3a32614f": "Eklenti tanılama kayıtlarında istek yolları, sunucu adresleri, depolama anahtarları ve hata iletileri yer almıyor.",
+ "583b0ae79c": "Windows ve Linux’ta doğrulanmış güncelleyiciyi kullanın. Android APK dosyasını mevcut uygulamanın üzerine yükleyin. Aynı tarayıcı profilini ve eklenti kimliğini koruyun.",
+ "c74bf70a14": "Devnet üzerinde yapılan sekiz yerel karşılaştırmada medyan süreler kanıt üretimi için yaklaşık %5 ve kompakt doğrulama için %6 arttı. Arka plan yükü değişkendi.",
+ "0c5ff1463f": "Piyasa derinliği ve piyasa değeri"
 }

@@ -1,6 +1,5 @@
 {
  "_review": "machine",
- "0267e536a3": "L’agilité cryptographique consiste à préparer le remplacement d’un algorithme avant qu’il ne devienne vulnérable. La version candidate 1.0.82 ne prévoit aucun changement des règles du réseau principal.",
  "1e863749de": "Qu’est-ce qui change pour mon portefeuille ?",
  "e4e8b1b8b3": "Conservez votre portefeuille, votre adresse et votre phrase de récupération. Aucun transfert de GNR n’est nécessaire. Ne saisissez jamais votre phrase de récupération sur un site web.",
  "d3bcf80e56": "Les avancées de la recherche ou des ordinateurs quantiques plus puissants pourraient fragiliser les algorithmes actuels. Le registre proposé indique le rôle et la version de chaque algorithme. Un identifiant inconnu ne peut pas activer de nouveau code.",
@@ -8,6 +7,7 @@
  "1732eb386c": "Avant d’abandonner un système de preuve, le réseau devrait permettre aux propriétaires de transférer leurs fonds de façon confidentielle tout en empêchant la double dépense. Si les preuves deviennent falsifiables, établir la propriété des fonds pourrait devenir impossible.",
  "58c47a4874": "Empreinte du bloc initial du réseau principal",
  "3ef56f8547": "Guide de mise à niveau du protocole",
- "5e4640c559": "Sur le Devnet, les portefeuilles de la version précédente et de la version candidate ont échangé des paiements dans les deux sens. Les 65 GNR de test ont tous été comptabilisés. La restauration des portefeuilles et une nouvelle analyse de la chaîne ont donné les mêmes soldes.",
- "ce0d99ff7a": "L’examen de la confidentialité a révélé que les diagnostics de l’extension de navigateur conservaient des fragments de requêtes. La version candidate supprime ces détails. Les tests locaux ont couvert les requêtes réussies et celles qui ont échoué."
+ "d80016e484": "L’agilité cryptographique consiste à préparer le remplacement d’un algorithme avant qu’il ne devienne vulnérable. La version 1.0.82 ne modifie pas les règles du réseau principal.",
+ "c685172ccf": "Lors du premier essai sur le Devnet, le moteur de portefeuille 1.0.71 et une nouvelle compilation du code source de la version 1.0.82 ont échangé des paiements dans les deux sens. Les 65 GNR de test ont tous été comptabilisés. La restauration et une nouvelle analyse ont donné les mêmes soldes.",
+ "ae6edc10f9": "L’examen de la confidentialité a révélé que les diagnostics de l’extension conservaient des fragments de requêtes. La version 1.0.82 supprime ces détails. Les tests locaux ont couvert les requêtes réussies et celles qui ont échoué."
 }

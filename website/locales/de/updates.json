@@ -465,9 +465,10 @@
  "4f6ab68657": "Das höchste Kaufgebot und der niedrigste Verkaufspreis stehen an erster Stelle. Die Summen umfassen alle Online-Angebote vor Gebühren.",
  "2ce488e3d6": "Vergleiche den Wert der ausgegebenen GNR, die von Käufern gebotenen BTC und die Preisforderungen der Verkäufer.",
  "16ab086ab2": "Layout des Orderbuchs in der Desktop-Wallet",
- "e8345a4686": "Technische Vorschau",
  "0383f7aa9c": "17. Dezember 2026",
- "39709105c5": "Vorschau zur Krypto-Agilität und Datenschutz in der Erweiterung",
- "39ff9c2e7b": "Die technische Vorschau erklärt, wie künftige Updates frühere Transaktionen und den Zugang zu Wallets erhalten könnten. Die Mainnet-Regeln bleiben unverändert.",
- "bb02d0e557": "Im Quellcode des Versionskandidaten erfasst die Browsererweiterung für die Diagnose keine Anfragepfade, Serveradressen, Speicherschlüssel oder Fehlermeldungen mehr."
+ "bbcf5ee0b6": "Ein Offline-Werkzeug listet 19 Einsatzbereiche der Kryptografie auf. Die Mainnet-Regeln, das Mining und der Zugriff auf bestehende Wallets bleiben unverändert.",
+ "fa3a32614f": "Die Diagnose der Browsererweiterung erfasst keine Anfragepfade, Serveradressen, Speicherschlüssel oder Fehlermeldungen.",
+ "583b0ae79c": "Verwende unter Windows und Linux die verifizierte Update-Funktion. Installiere die Android-APK über der vorhandenen App. Behalte dasselbe Browserprofil und dieselbe Erweiterungs-ID.",
+ "c74bf70a14": "In acht lokalen Devnet-Vergleichen stiegen die Medianzeiten für die Beweiserstellung um etwa 5% und für die kompakte Verifizierung um 6%. Die Hintergrundlast schwankte.",
+ "0c5ff1463f": "Markttiefe und Marktkapitalisierung"
 }

@@ -151,5 +151,5 @@
  "f5985de1fd": "原因",
  "54601c7de5": "<0>macOS 14+</0> · Apple silicon 和 Intel · 不含矿工程序",
  "bf9cf0e220": "要从源代码构建，请安装 Xcode Command Line Tools 和 Rust。",
- "0647da4fd8": "从<1>下载</1>页面下载 <0>GenorynKrypton-1.0.81-Windows-x64-Setup.exe</0> 并运行。它只为你本人安装，不需要管理员权限。节点随附其中。"
+ "032de980e8": "从<1>下载</1>页面下载 <0>GenorynKrypton-1.0.82-Windows-x64-Setup.exe</0> 并运行。它只为你本人安装，不需要管理员权限。节点随附其中。"
 }

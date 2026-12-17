@@ -1,6 +1,5 @@
 {
  "_review": "machine",
- "0267e536a3": "Kriptografik çeviklik, bir algoritma güvenliğini yitirmeden önce onu değiştirmeye hazırlanmaktır. 1.0.82 sürüm adayında ana ağ kuralları için herhangi bir değişiklik planlanmıyor.",
  "1e863749de": "Cüzdanımda ne değişecek?",
  "e4e8b1b8b3": "Cüzdanınızı, adresinizi ve kurtarma ifadenizi koruyun. GNR aktarmanız gerekmez. Kurtarma ifadenizi asla bir web sitesine girmeyin.",
  "d3bcf80e56": "Yeni araştırmalar veya daha güçlü kuantum bilgisayarlar günümüz algoritmalarının güvenliğini azaltabilir. Önerilen kayıt sistemi her algoritmanın amacını ve sürümünü belirtir. Bilinmeyen bir tanımlayıcı yeni kodu etkinleştiremez.",
@@ -8,6 +7,7 @@
  "1732eb386c": "Bir ispat sistemini devreden çıkarmadan önce ağ, sahiplerinin fonlarını gizlilik içinde aktarmasına olanak tanımalı ve çifte harcamayı önlemelidir. Sahte ispat üretmek mümkün hâle geldiğinde fonların kime ait olduğunu belirlemek imkânsız olabilir.",
  "58c47a4874": "Ana ağın ilk blok özeti",
  "3ef56f8547": "Protokol güncelleme kılavuzu",
- "5e4640c559": "Devnet üzerinde önceki sürümün ve sürüm adayının cüzdanları karşılıklı ödeme yaptı. 65 test GNR’sinin tamamı hesaba katıldı. Cüzdanların geri yüklenmesi ve zincirin yeniden taranması aynı bakiyeleri verdi.",
- "ce0d99ff7a": "Gizlilik incelemesinde, tarayıcı eklentisinin tanılama kayıtlarında isteklerin bazı bölümlerinin saklandığı görüldü. Sürüm adayı bu ayrıntıları kaydetmiyor. Yerel testlerde hem başarılı hem de başarısız istekler denendi."
+ "d80016e484": "Kriptografik çeviklik, bir algoritma güvenliğini yitirmeden önce onu değiştirmeye hazırlanmaktır. 1.0.82 sürümü ana ağ kurallarını değiştirmiyor.",
+ "c685172ccf": "İlk Devnet testinde 1.0.71 cüzdan motoru ile 1.0.82 kaynak kodundan yeni derlenen sürüm karşılıklı ödeme yaptı. 65 test GNR’sinin tamamı hesaba katıldı. Kurtarma işlemi ve yeniden tarama aynı bakiyeleri verdi.",
+ "ae6edc10f9": "Gizlilik incelemesinde, eklentinin tanılama kayıtlarında isteklerin bazı bölümlerinin saklandığı görüldü. 1.0.82 sürümü bu ayrıntıları kaydetmiyor. Yerel testlerde başarılı ve başarısız istekler denendi."
 }

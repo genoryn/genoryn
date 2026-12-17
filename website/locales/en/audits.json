@@ -5,6 +5,7 @@
  "90ac327ba2": "Cryptographic Agility &amp; Future Protocol Upgradability — Security Review",
  "652b23143e": "The internal review covers historical verification, wallet recovery and simulated rule changes on Devnet.",
  "38f569a757": "Read the report",
+ "b64039e68d": "Version 1.0.82",
  "360e0ec7bd": "This review uses AI assistance. Independent cryptographic review is still needed.",
  "096f5292ea": "Internal system review",
  "8a4ca23bbc": "The audit of 1.0.78 identified two dependency advisories. New builds of 1.0.79 fix one issue. We continue to track the other.",

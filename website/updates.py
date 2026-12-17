@@ -17,11 +17,13 @@ SITE = "https://genoryn.io"
 RELEASES = "https://github.com/genoryn/genoryn/releases/tag/v"
 
 UPDATES = [
-    {"date": "2026-12-17", "title": "Cryptographic agility preview and extension privacy",
-     "tags": ["Website", "Extension"],
+    {"v": "1.0.82", "date": "2026-12-17", "title": "Cryptographic agility and extension privacy",
+     "tags": ["Wallet", "Extension", "Website"],
      "items": [
-         ("Documentation", "The engineering preview explains how future upgrades could preserve past transactions and wallet access. Mainnet rules remain unchanged."),
-         ("Security", "In the candidate source code, the browser extension now excludes request paths, server addresses, storage keys and error messages from diagnostics."),
+         ("Added", "An offline tool lists 19 uses of cryptography. Mainnet rules, mining and access to existing wallets stay the same."),
+         ("Security", "Extension diagnostics omit request paths, server addresses, storage keys and error messages."),
+         ("Documentation", "On Windows and Linux, use the verified updater. Install the Android APK over the existing app. Keep the same browser profile and extension ID."),
+         ("Performance", "In eight local Devnet comparisons, median times rose about 5% for proof generation and 6% for compact verification. Background load varied."),
      ]},
     {"v": "1.0.81", "date": "2026-12-16", "title": "Market depth and capitalization",
      "tags": ["Wallet", "Exchange", "Website"],
