@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Built for a hundred years: every Mainnet block, checked again</title>
+<meta name="description" content="We replayed every Mainnet block from genesis and tested how the code can change while the consensus rules stay the same. Here is how the tests went.">
+<!--SEO:art-century-->
+<link rel="icon" href="/assets/genoryn-mark-dark.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<!--FX_HEAD-->
+<link rel="stylesheet" href="/assets/tokens.css">
+<link rel="stylesheet" href="/assets/fx.css">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body data-page="art-century">
+<!--NAV-->
+<main id="top" class="wrap">
+  <div class="page-head">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span aria-hidden="true">/</span> <a href="/articles">Articles</a> <span aria-hidden="true">/</span> <span>Built for a hundred years</span></nav>
+    <span class="eyebrow">Article · <time datetime="2026-12-17">17 December 2026</time></span>
+    <h1 class="h2 glow">Built for a hundred years: every Mainnet block, checked again</h1>
+    <p class="lead">We replayed every Mainnet block from genesis and tested how the code can change while the consensus rules stay the same. Here is how the tests went.</p>
+  </div>
+
+  <article class="prose docs-body about-body art-body">
+    <section id="rules">
+      <h2>Rules that never need to change</h2>
+      <p>Genoryn does not need a consensus change to keep running for a hundred years and beyond. Its rules were written for that horizon on the first day, and none of them runs out within a century.</p>
+      <ul>
+        <li><strong>Issuance:</strong> 5 GNR per block, halving every 2,100,000 blocks, about every four years. There are 29 halving periods, so new GNR is created until about block 60.9 million, roughly 116 years after genesis. A test pins the total to its last unit: 20,999,999.727 GNR, under the 21 million cap.</li>
+        <li><strong>Room for payments:</strong> the note tree holds 2<sup>40</sup> outputs, about 1.1 trillion. Every output carries at least 1,600 bytes of encrypted note, so a 4 MiB block holds at most about 2,600. Even if every block were full for a hundred years, the tree would be only about one eighth full.</li>
+        <li><strong>Bounded growth:</strong> headers have a fixed size of 332 bytes, blocks are limited to 4 MiB, and a light wallet checks the chain in logarithmic time, so verification stays cheap as the history grows.</li>
+        <li><strong>No owner:</strong> no person, company or key can change the rules. The release signature only signs downloads and has no role in consensus.</li>
+      </ul>
+    </section>
+    <section id="replay">
+      <h2>Every block, checked again</h2>
+      <p>We replayed a saved copy of Mainnet from genesis through block 61,850 on an isolated in-memory state, without touching a live node or a wallet. All 61,851 recorded states matched the reference release, one block after another.</p>
+      <ul>
+        <li>2,859 transactions, 216 lock spends, 14,005 commitments and 5,718 spent markers.</li>
+        <li>1,966,017 mining shares, each paid by the same rules.</li>
+        <li>Issuance of 309,250 GNR plus 0.07145920 GNR of fees equals payouts of 308,035.07250757 GNR, unpaid miner credits of 1,183.00187854 GNR and a reward pool of 31.99707309 GNR, exactly, down to the smallest unit.</li>
+      </ul>
+      <p>The last block in the snapshot is <code>c867eb6c6bf61a53cd714fcff328725f7ef503504c126cbb04cfac311042dcd7</code>. Not a single unit was created, lost or paid twice.</p>
+    </section>
+    <section id="change">
+      <h2>Changing the code without changing consensus</h2>
+      <p>Cryptography and computers will change over a century, so the code has to be replaceable without touching anyone's coins. The development version now keeps mining input, block identity, transaction identity, signing data and the wallet file in separate modules, each with its original rules.</p>
+      <ul>
+        <li><strong>256 of 256:</strong> the released source, the new modular code and an independent implementation of the same hash accepted and rejected exactly the same 256 Devnet blocks, with the same work, supply and payouts after every case.</li>
+        <li><strong>A rule change is caught at once:</strong> a control build with a deliberately different rule agreed for 111 cases, then rejected a valid block at test height 7. That is how any accidental change would be stopped before it reached a user.</li>
+        <li><strong>Old and new together:</strong> the signed 1.0.71 engines and the new build sent 0.25 and 0.10 test GNR to each other, then opened each other's databases with the same history.</li>
+        <li><strong>Reorganizations and exchanges:</strong> after a chain reorganization the Exchange SDK reversed a test deposit, and when the same payment returned it refused to credit it twice.</li>
+        <li><strong>681 tests passed, 0 failed,</strong> plus six GPU modes checked against the CPU, a 1,100 versus 1,200 block network split that healed, and a history of one million swaps.</li>
+      </ul>
+    </section>
+    <section id="future">
+      <h2>If an algorithm ever weakens</h2>
+      <p>Spend authorization and privacy rest on hash functions, the most conservative assumption in cryptography. Where public keys are needed, Genoryn uses two kinds at once: X25519 with ML-KEM-1024 for encrypted notes, and both ML-DSA-87 and SLH-DSA for signed releases. Seven algorithm identifiers are registered; tests refuse all 65,529 others.</p>
+      <p>If one ever has to be replaced, the procedure is public: a specification, test vectors, a replay of the whole chain and voluntary adoption by independent nodes. No administrator can do it, and no user is asked to move funds or reveal a recovery phrase.</p>
+    </section>
+    <section id="limits">
+      <h2>What we do not claim</h2>
+      <p>No one can promise that any algorithm stays unbroken for a hundred years, and no test can check every future block. This is an internal review with AI assistance, and independent cryptographic review is still to come. The modular code stays on a development branch: Mainnet rules and downloads are unchanged, and you have nothing to do.</p>
+      <p>Read the full results in <a href="/protocol-evolution">Protocol evolution</a> and <a href="/cryptographic-agility">Cryptographic agility</a>, or open the <a href="/audits">audits</a>.</p>
+    </section>
+    <section id="faq">
+      <h2>Frequently asked questions</h2>
+      <div class="faq">
+<!--FAQ:art-century-->
+      </div>
+      <div class="row-btns"><a class="btn btn-primary" href="/protocol-evolution">Protocol evolution</a><a class="btn" href="/articles">Articles</a></div>
+    </section>
+  </article>
+</main>
+<!--FOOTER-->
+<script src="/assets/fx.js" data-base="/assets/" defer></script>
+<script src="/site.js" defer></script>
+</body>
+</html>

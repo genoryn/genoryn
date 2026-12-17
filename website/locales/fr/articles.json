@@ -27,5 +27,8 @@
  "87815cac0e": "Dans l’historique des échanges du site ou du portefeuille de bureau, choisissez Aujourd’hui, Hier ou une période personnalisée.",
  "6bce982b05": "Aller plus loin",
  "8495690f9b": "Où trouver les détails",
- "2a7882d090": "La <0>documentation</0> couvre tout, du portefeuille à l'API, les <1>spécifications</1> définissent chaque règle, et la <2>FAQ</2> répond aux questions les plus fréquentes. Pour la version courte de la question quantique, voyez <3>Sécurité quantique</3>."
+ "2a7882d090": "La <0>documentation</0> couvre tout, du portefeuille à l'API, les <1>spécifications</1> définissent chaque règle, et la <2>FAQ</2> répond aux questions les plus fréquentes. Pour la version courte de la question quantique, voyez <3>Sécurité quantique</3>.",
+ "97c23a7c5f": "Conçu pour cent ans : chaque bloc du Mainnet, vérifié à nouveau",
+ "5bb94f3de2": "Nous avons rejoué chaque bloc du Mainnet depuis la genèse et testé comment le code peut changer pendant que les règles de consensus restent les mêmes. Voici comment se sont passés les tests.",
+ "3ddda92ca6": "3 min de lecture"
 }
