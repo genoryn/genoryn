@@ -1,0 +1,12 @@
+{
+ "0267e536a3": "Cryptographic agility means preparing to replace an algorithm before it becomes unsafe. The 1.0.82 candidate schedules no change to mainnet rules.",
+ "1e863749de": "What changes for my wallet?",
+ "e4e8b1b8b3": "Keep your wallet, address and recovery phrase. You do not need to move GNR. Never enter your recovery phrase on a website.",
+ "d3bcf80e56": "New research or more powerful quantum computers could weaken today’s algorithms. The proposed registry records each algorithm’s purpose and version. An unknown identifier cannot activate new code.",
+ "a37f5298bc": "A future mining update could start at an agreed block height. Nodes would check older blocks under their original rules. Changes to block validity require public review and coordination among independent network participants.",
+ "1732eb386c": "Before retiring a proof system, the network would need a way for owners to move funds privately and prevent a second spend. Once proofs can be forged, establishing ownership may be impossible.",
+ "5e4640c559": "On Devnet, the previous and candidate wallets sent payments in both directions. All 65 test GNR were accounted for. Restoring the wallets and rescanning the chain gave the same balances.",
+ "ce0d99ff7a": "The privacy review found that browser extension diagnostics kept parts of requests. The candidate removes these details. Local tests checked both successful and failed requests.",
+ "58c47a4874": "Mainnet genesis hash",
+ "3ef56f8547": "Protocol upgrade guide"
+}

@@ -1,0 +1,13 @@
+{
+ "_review": "machine",
+ "0267e536a3": "La agilidad criptográfica consiste en preparar la sustitución de un algoritmo antes de que deje de ser seguro. La versión candidata 1.0.82 no programa cambios en las reglas de la red principal.",
+ "1e863749de": "¿Qué cambia para mi billetera?",
+ "e4e8b1b8b3": "Conserva tu billetera, tu dirección y tu frase de recuperación. No necesitas transferir GNR. Nunca introduzcas tu frase de recuperación en un sitio web.",
+ "d3bcf80e56": "Los avances de la investigación o las computadoras cuánticas más potentes podrían debilitar los algoritmos actuales. El registro propuesto indica la función y la versión de cada algoritmo. Un identificador desconocido no puede activar código nuevo.",
+ "a37f5298bc": "Una futura actualización de la minería podría entrar en vigor a una altura de bloque acordada. Los nodos verificarían los bloques anteriores según las reglas originales. Modificar los criterios de validez de los bloques requiere una revisión pública y la coordinación de los participantes independientes de la red.",
+ "1732eb386c": "Antes de retirar un sistema de pruebas, la red tendría que permitir a los propietarios transferir sus fondos de forma privada e impedir el doble gasto. Si las pruebas se pueden falsificar, podría resultar imposible determinar a quién pertenecen los fondos.",
+ "58c47a4874": "Hash del bloque génesis de la red principal",
+ "3ef56f8547": "Guía de actualización del protocolo",
+ "5e4640c559": "En Devnet, las billeteras de la versión anterior y de la versión candidata intercambiaron pagos en ambos sentidos. Se contabilizaron los 65 GNR de prueba. Tanto la restauración de las billeteras como el nuevo análisis de la cadena mostraron los mismos saldos.",
+ "ce0d99ff7a": "La revisión de privacidad reveló que los diagnósticos de la extensión del navegador conservaban fragmentos de las solicitudes. La versión candidata omite esos detalles. Las pruebas locales cubrieron tanto solicitudes exitosas como fallidas."
+}

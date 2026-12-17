@@ -22,6 +22,16 @@
     body: Array.from(release.querySelectorAll("p:not(.news-summary)"), p => p.textContent).join("\n\n")
   };
   if (mac) posts.set(mac.id, mac);
+  // A local article has its own translated URL. Keep it in search and filters
+  // when the API refreshes the grid, without mixing it into numeric pagination.
+  const feature = $("agility");
+  const agility = feature && {
+    id: feature.dataset.post, kind: "article", source: "Genoryn", body: feature.querySelector(".news-read").textContent,
+    published_at: Date.parse(feature.querySelector("time").dateTime) / 1000,
+    title: feature.querySelector("h2").textContent,
+    summary: feature.querySelector(".news-summary").textContent
+  };
+  if (agility) posts.set(agility.id, agility);
   let category = "all", cursor = null, hasMore = false;
   let request = null, error = "", previousCard = null, selected = null;
 
@@ -181,6 +191,7 @@
   }
 
   function card(post) {
+    if (post === agility) return feature;
     const clip = videoLink(post);
     const cover = clip ? preview(post, clip) : sourceCover(post);
     const platform = cover && (post.kind === "video" || post.kind === "short") && external(post.url);

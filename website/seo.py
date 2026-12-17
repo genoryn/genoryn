@@ -118,6 +118,10 @@ PAGES = {
     "news": {"path": "/news", "file": "news.html", "priority": "0.8", "freq": "daily", "crumb": "News",
              "og_title": "Genoryn News",
              "og_desc": "Read stories, watch videos and follow announcements from the Genoryn community."},
+    "agility": {"path": "/cryptographic-agility", "file": "cryptographic-agility.html", "type": "article",
+                "priority": "0.8", "freq": "monthly", "published": "2026-12-17", "crumb": "Cryptographic agility",
+                "og_title": "How Genoryn prepares for new cryptography",
+                "og_desc": "How Genoryn plans to test new algorithms, verify historical transactions and preserve access to existing wallets."},
 }
 
 # Long-form articles, served under /articles/ (featured first). Each has an Article, a FAQPage
@@ -531,6 +535,12 @@ def graph(page, lang="en"):
                        {"@type": "ListItem", "position": i + 1, "url": SITE + a["path"], "name": a["og_title"]}
                        for i, a in enumerate(ARTICLES.values())]}},
                   crumbs(p["crumb"], p["path"])]
+    elif page == "agility":
+        items += [{"@type": "TechArticle", "headline": p["og_title"], "description": p["og_desc"],
+                   "url": url, "inLanguage": "en", "datePublished": p["published"], "dateModified": modified,
+                   "author": {"@id": SITE + "/#org"}, "publisher": {"@id": SITE + "/#org"},
+                   "image": OG, "mainEntityOfPage": url, "isPartOf": {"@id": SITE + "/#website"}},
+                  crumbs(p["crumb"], p["path"], ("News", "/news"))]
     elif page in PAGE_FAQ:
         items += [{"@type": "Article", "headline": p["og_title"], "description": p["og_desc"], "url": url, "inLanguage": "en",
                    "datePublished": p["published"], "dateModified": modified,

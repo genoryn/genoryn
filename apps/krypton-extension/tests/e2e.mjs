@@ -512,7 +512,8 @@ await eng(popup, "POST", "/api/mock/knobs", {});
   const d = await p.evaluate(() => chrome.runtime.sendMessage({ type: "diag" }));
   await eng(p, "POST", "/api/unlock", { password: PASSWORD });
   const outAfter = (((await eng(p, "GET", "/api/history?kind=out&limit=100")).data || {}).items || []).length;
-  ok("it is not sent again by itself", !(d.recent || []).some((x) => x.p === "/api/send") && outAfter === outBefore, JSON.stringify({ recent: (d.recent || []).map((x) => x.p), outBefore, outAfter }));
+  const methods = [...d.pending, ...d.recent].map((x) => x.m);
+  ok("it is not sent again by itself", !methods.includes("POST") && outAfter === outBefore, JSON.stringify({ methods, outBefore, outAfter }));
   /* Secrets are answered directly, never kept as a job; kept results go when the wallet locks. */
   const wid = (await eng(p, "GET", "/api/state")).data.active.id;
   const rev = await p.evaluate((b) => chrome.runtime.sendMessage({ type: "api", method: "POST", path: "/api/wallets/reveal", body: b, job: true }), { id: wid, password: PASSWORD });

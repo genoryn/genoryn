@@ -58,21 +58,21 @@ function text(e) {
   return typeof e === "string" ? e : e && e.message ? e.message : String(e);
 }
 
-/* The host's recent work, for the diagnostics of this extension's own pages: requests by
-   host and path (long segments shortened, no query), running or done, and sleeps. */
+/* Diagnostics keep categories, timing and numeric status codes only. Origins,
+   URLs, storage keys and error messages can all contain wallet information. */
 export const activity = { http: [], running: new Map(), sleeps: 0, slept_ms: 0 };
 let httpSeq = 0;
-const label = (u) => `${u.method || "GET"} ${u.host}${u.pathname.split("/").map((s) => (s.length > 16 ? s.slice(0, 8) + "…" : s)).join("/")}`;
 
 async function http(req) {
-  const u0 = checkUrl(req && req.url), id = ++httpSeq, t0 = Date.now(), what = label({ method: req && req.method, host: u0.host, pathname: u0.pathname });
+  const u = checkUrl(req && req.url), id = ++httpSeq, t0 = Date.now(), what = "http";
   activity.running.set(id, { what, at: t0 });
   try {
-    const r = await httpOnce(req);
-    activity.http.push({ what, ms: Date.now() - t0, status: r.status });
+    const r = await httpOnce(req, u);
+    const status = Number.isInteger(r.status) && r.status >= 100 && r.status <= 599 ? r.status : 0;
+    activity.http.push({ what, ms: Date.now() - t0, status });
     return r;
   } catch (e) {
-    activity.http.push({ what, ms: Date.now() - t0, error: String(e).slice(0, 120) });
+    activity.http.push({ what, ms: Date.now() - t0, error: "request failed" });
     throw e;
   } finally {
     activity.running.delete(id);
@@ -80,8 +80,7 @@ async function http(req) {
   }
 }
 
-async function httpOnce(req) {
-  const u = checkUrl(req && req.url);
+async function httpOnce(req, u) {
   if (!(await allowed(u))) throw `this extension may not reach ${u.host}: allow it under Settings`;
   const method = String(req.method || "GET").toUpperCase();
   if (method !== "GET" && method !== "POST") throw `method ${method} is not allowed`;
@@ -151,10 +150,10 @@ async function del(key) {
 
 /* Every method rejects with a string: the engine turns a rejection into its error message. */
 const guard = (f) => (...a) => f(...a).catch((e) => Promise.reject(text(e)));
-/* Storage calls still running, for the diagnostics (their key only). */
+/* Storage calls still running, by operation only. */
 const tracked = (kind, f) => async (key, ...rest) => {
   const id = ++httpSeq;
-  activity.running.set(id, { what: `${kind} ${String(key).slice(0, 40)}`, at: Date.now() });
+  activity.running.set(id, { what: kind, at: Date.now() });
   try { return await f(key, ...rest); } finally { activity.running.delete(id); }
 };
 

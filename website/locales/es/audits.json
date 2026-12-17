@@ -96,5 +96,8 @@
  "ab59f32bb3": "¿Encontraste algo?",
  "3c15cff09b": "Informa de las vulnerabilidades en privado, nunca en público: recibirás una respuesta, una corrección y reconocimiento si lo deseas. Nunca pruebes con las monedas ni los nodos de otras personas.",
  "2ee2089470": "Cómo informar",
- "1cd7004100": "Auditorías de seguridad de Genoryn Krypton: qué se revisó y qué se corrigió"
+ "1cd7004100": "Auditorías de seguridad de Genoryn Krypton: qué se revisó y qué se corrigió",
+ "90ac327ba2": "Agilidad criptográfica y futuras actualizaciones del protocolo — Revisión de seguridad",
+ "652b23143e": "La revisión interna abarca la verificación del historial, la recuperación de billeteras y la simulación de cambios de reglas en Devnet.",
+ "360e0ec7bd": "Esta revisión se realiza con ayuda de IA. Sigue siendo necesaria una revisión criptográfica independiente."
 }

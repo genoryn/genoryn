@@ -17,5 +17,7 @@
  "3fc2e3f424": "Cette préversion pour macOS 14+ fonctionne sur les Mac à puce Apple et Intel. Elle comprend le portefeuille GNR, le marché GNR/BTC et Quick Swap. Aucun logiciel de minage n’est inclus.",
  "7f0683ec6a": "Pendant que le nœud complet se synchronise en arrière-plan, le portefeuille vérifie les données en mode léger. Il passe au nœud local lorsque les chaînes concordent et revient au mode léger si la connexion est interrompue. Vous conservez le même portefeuille et le même historique.",
  "7100a93767": "Choisissez le fichier universel DMG ou ZIP et vérifiez les sommes de contrôle signées avant de l’ouvrir. Cette préversion n’est ni signée avec un identifiant Apple Developer ID ni notarisée par Apple. macOS peut en bloquer l’ouverture.",
- "5910c059ea": "Télécharger pour macOS"
+ "5910c059ea": "Télécharger pour macOS",
+ "8510c04ae1": "Comment Genoryn se prépare aux évolutions de la cryptographie",
+ "0577c23dcf": "Comment Genoryn prévoit de tester de nouveaux algorithmes, de vérifier les anciennes transactions et de préserver l’accès aux portefeuilles existants."
 }

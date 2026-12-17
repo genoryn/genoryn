@@ -21,10 +21,6 @@ function engine() {
   if (!enginePromise) enginePromise = createEngine(host).catch((e) => { enginePromise = null; throw e; });
   return enginePromise;
 }
-/* Whatever woke this worker (most often a page that opens), the engine starts loading at once:
-   the page's first request then finds it ready instead of waiting for the wasm. */
-engine().catch(() => {});
-
 const text = (e) => (typeof e === "string" ? e : e && e.message ? e.message : String(e));
 
 /* One round of background work at a time; a round asked for meanwhile joins the running one. */
@@ -35,7 +31,7 @@ function tick() {
     awake(true);
     ticking = engine()
       .then((e) => e.tick())
-      .catch((e) => { console.warn("tick:", text(e)); keep(tickErrors, { at: Date.now(), error: text(e).slice(0, 300) }, 10); })
+      .catch(() => keep(tickErrors, { at: Date.now(), error: "tick" }, 10))
       .finally(() => { ticking = null; awake(false); });
   }
   return ticking;
@@ -91,9 +87,8 @@ function ownPage(sender) {
     && (sender.origin == null || sender.origin === ORIGIN);
 }
 
-/* What the engine is doing, for this extension's own pages: requests still running with
-   their age, the last ones done, the last background errors. Paths only (no query, no
-   body), so nothing a person typed is kept. */
+/* Diagnostics use only validated methods, fixed categories, counts and timing.
+   A route or an exception can identify a wallet even without a query or body. */
 const pending = new Map();
 const recent = [];
 const tickErrors = [];
@@ -106,8 +101,8 @@ async function api(msg) {
   if (method !== "GET" && method !== "POST") return { ok: false, error: "bad request" };
   if (typeof path !== "string" || !PATH.test(path) || !allowedRoute(path)) return { ok: false, error: "bad request" };
   if (body != null && (typeof body !== "object" || Array.isArray(body))) return { ok: false, error: "bad request" };
-  const t = performance.now(), id = ++seq, p = path.split("?")[0];
-  pending.set(id, { m: method, p, at: Date.now() });
+  const t = performance.now(), id = ++seq;
+  pending.set(id, { m: method, at: Date.now() });
   awake(true);
   try {
     const out = await guardedRequest(await engine(), msg);
@@ -117,7 +112,7 @@ async function api(msg) {
   } finally {
     pending.delete(id);
     awake(false);
-    keep(recent, { m: method, p, ms: Math.round(performance.now() - t) }, 40);
+    keep(recent, { m: method, ms: Math.round(performance.now() - t) }, 40);
   }
 }
 
@@ -151,16 +146,28 @@ function jobResult(id) {
   return { ok: true, done: true, out: j.out };
 }
 
-/* Uncaught errors of this worker (a panic of the engine surfaces as one). */
+/* Engine panics may reach console.error or the worker's default error reporter.
+   Keep a fixed category without formatting or forwarding any exception data. */
 const uncaught = [];
-self.addEventListener("error", (e) => keep(uncaught, { at: Date.now(), error: String(e.message || e.error || e).slice(0, 400) }, 10));
-self.addEventListener("unhandledrejection", (e) => keep(uncaught, { at: Date.now(), error: text(e.reason).slice(0, 400) }, 10));
 const consoleError = console.error.bind(console);
-console.error = (...a) => { keep(uncaught, { at: Date.now(), error: a.map(text).join(" ").slice(0, 600) }, 10); consoleError(...a); };
+function reportFailure(category) {
+  keep(uncaught, { at: Date.now(), error: category }, 10);
+  consoleError("Wallet worker error", category);
+}
+for (const category of ["error", "unhandledrejection"]) {
+  self.addEventListener(category, (event) => {
+    if (event.cancelable) event.preventDefault();
+    reportFailure(category);
+  });
+}
+console.error = () => reportFailure("console");
+
+/* Start the engine as soon as the worker loads, with error handling already in place. */
+engine().catch(() => {});
 
 function diag() {
   const now = Date.now();
-  return { pending: [...pending.values()].map((x) => ({ m: x.m, p: x.p, age_ms: now - x.at })), recent, tick_errors: tickErrors, tick_age_ms: ticking ? now - tickAt : null, uncaught, jobs: jobs.size, awake_ms: awakeSince ? now - awakeSince : 0,
+  return { pending: [...pending.values()].map((x) => ({ m: x.m, age_ms: now - x.at })), recent, tick_errors: tickErrors, tick_age_ms: ticking ? now - tickAt : null, uncaught, jobs: jobs.size, awake_ms: awakeSince ? now - awakeSince : 0,
     host: { running: [...activity.running.values()].map((x) => ({ what: x.what, age_ms: now - x.at })), last_http: activity.http.slice(-12), sleeps: activity.sleeps, slept_ms: activity.slept_ms } };
 }
 

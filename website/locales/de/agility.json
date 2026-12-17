@@ -1,0 +1,13 @@
+{
+ "_review": "machine",
+ "0267e536a3": "Krypto-Agilität bedeutet, den Austausch eines Algorithmus vorzubereiten, bevor er unsicher wird. Der Entwurf für Version 1.0.82 sieht keine Änderung der Mainnet-Regeln vor.",
+ "1e863749de": "Was ändert sich für meine Wallet?",
+ "e4e8b1b8b3": "Behalte deine Wallet, deine Adresse und deine Wiederherstellungsphrase. Du musst keine GNR übertragen. Gib deine Wiederherstellungsphrase niemals auf einer Website ein.",
+ "d3bcf80e56": "Neue Forschungsergebnisse oder leistungsfähigere Quantencomputer könnten heutige Algorithmen schwächen. Das vorgeschlagene Register erfasst Zweck und Version jedes Algorithmus. Eine unbekannte Kennung kann keinen neuen Code aktivieren.",
+ "a37f5298bc": "Eine künftige Änderung des Minings könnte ab einer vereinbarten Blockhöhe gelten. Die Knoten würden frühere Blöcke nach den damaligen Regeln prüfen. Änderungen der Gültigkeitsregeln erfordern eine öffentliche Prüfung und die Abstimmung unabhängiger Netzwerkteilnehmer.",
+ "1732eb386c": "Bevor ein Beweissystem ausläuft, müssen Eigentümer ihre Guthaben vertraulich übertragen können. Das Netzwerk muss dabei eine doppelte Ausgabe verhindern. Lassen sich Beweise bereits fälschen, ist es unter Umständen unmöglich, die Eigentümer zu ermitteln.",
+ "58c47a4874": "Hash des Mainnet-Genesisblocks",
+ "3ef56f8547": "Leitfaden für Protokolländerungen",
+ "5e4640c559": "Im Devnet sendeten die bisherige Wallet-Version und der neue Versionskandidat Zahlungen in beide Richtungen. Der Verbleib aller 65 Test-GNR ließ sich nachvollziehen. Die Wiederherstellung der Wallets und ein erneuter Scan der Blockchain ergaben dieselben Guthaben.",
+ "ce0d99ff7a": "Die Datenschutzprüfung ergab, dass die Diagnosefunktion der Browsererweiterung Teile von Anfragen speicherte. Der Versionskandidat lässt diese Details weg. Lokale Tests prüften erfolgreiche und fehlgeschlagene Anfragen."
+}

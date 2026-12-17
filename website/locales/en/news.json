@@ -6,6 +6,8 @@
  "3c784a16cf": "Shorts",
  "fe02680f24": "Announcements",
  "7179ea0035": "Clear filters",
+ "8510c04ae1": "How Genoryn prepares for new cryptography",
+ "0577c23dcf": "How Genoryn plans to test new algorithms, verify historical transactions and preserve access to existing wallets.",
  "100db3fe9d": "Genoryn Krypton 1.0.79 is available for Mac",
  "3fc2e3f424": "The macOS 14+ preview runs on Apple silicon and Intel. It includes the GNR wallet, GNR/BTC Exchange and Quick Swap. No miner is included.",
  "7f0683ec6a": "While the full node syncs in the background, the wallet verifies data in Light mode. It switches to the local node once the chains match and returns to Light if the connection drops. Your wallet and transaction history stay the same.",

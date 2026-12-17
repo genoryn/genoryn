@@ -96,5 +96,8 @@
  "ab59f32bb3": "Vous avez trouvé quelque chose ?",
  "3c15cff09b": "Signalez les vulnérabilités en privé, jamais en public : vous recevez une réponse, une correction, et une mention si vous le souhaitez. Ne testez jamais sur les pièces ou les nœuds d'autres personnes.",
  "2ee2089470": "Comment signaler",
- "1cd7004100": "Audits de sécurité de Genoryn Krypton : ce qui a été vérifié et ce qui a été corrigé"
+ "1cd7004100": "Audits de sécurité de Genoryn Krypton : ce qui a été vérifié et ce qui a été corrigé",
+ "90ac327ba2": "Agilité cryptographique et évolution du protocole — Examen de sécurité",
+ "652b23143e": "L’examen interne porte sur la vérification de l’historique, la restauration des portefeuilles et la simulation de changements de règles sur le Devnet.",
+ "360e0ec7bd": "Cet examen s’appuie sur des outils d’IA. Une expertise cryptographique indépendante reste nécessaire."
 }

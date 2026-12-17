@@ -96,5 +96,8 @@
  "ab59f32bb3": "Etwas gefunden?",
  "3c15cff09b": "Melde Schwachstellen privat, nie öffentlich: Du bekommst eine Antwort, eine Behebung und, wenn du willst, eine Nennung. Teste bitte nie mit den Münzen oder Nodes anderer.",
  "2ee2089470": "So meldest du",
- "1cd7004100": "Sicherheitsaudits von Genoryn Krypton: was geprüft und was behoben wurde"
+ "1cd7004100": "Sicherheitsaudits von Genoryn Krypton: was geprüft und was behoben wurde",
+ "90ac327ba2": "Krypto-Agilität und künftige Protokolländerungen – Sicherheitsprüfung",
+ "652b23143e": "Die interne Prüfung umfasst die Verifizierung früherer Blöcke, die Wiederherstellung von Wallets und simulierte Regeländerungen im Devnet.",
+ "360e0ec7bd": "Die Prüfung erfolgt mit KI-Unterstützung. Eine unabhängige kryptografische Prüfung steht noch aus."
 }

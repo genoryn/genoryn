@@ -17,5 +17,7 @@
  "3fc2e3f424": "Die Vorschau für macOS 14+ läuft auf Macs mit Apple-Chip oder Intel-Prozessor. Sie enthält die GNR-Wallet, die GNR/BTC-Börse und Quick Swap. Ein Miner ist nicht enthalten.",
  "7f0683ec6a": "Während sich der vollständige Knoten im Hintergrund synchronisiert, prüft die Wallet die Daten im Light-Modus. Sobald die Blockketten übereinstimmen, wechselt sie zum lokalen Knoten. Bricht die Verbindung ab, kehrt sie in den Light-Modus zurück. Wallet und Transaktionsverlauf bleiben erhalten.",
  "7100a93767": "Wählen Sie die universelle DMG- oder ZIP-Datei und prüfen Sie vor dem Öffnen die signierten Prüfsummen. Die Vorschau wurde weder mit einer Apple Developer ID signiert noch von Apple notarisiert. macOS kann den Start blockieren.",
- "5910c059ea": "Für macOS herunterladen"
+ "5910c059ea": "Für macOS herunterladen",
+ "8510c04ae1": "Wie sich Genoryn auf neue Kryptoverfahren vorbereitet",
+ "0577c23dcf": "Wie Genoryn neue Algorithmen testen, frühere Transaktionen prüfen und den Zugang zu bestehenden Wallets erhalten will."
 }

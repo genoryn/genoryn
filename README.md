@@ -99,6 +99,14 @@ On a fresh mainnet installation with at least 5 GiB free and no proxy, the full 
 [mac-dmg]: https://github.com/genoryn/genoryn/releases/download/v1.0.81/GenorynKrypton-1.0.81-macOS-Universal.dmg
 [mac-zip]: https://github.com/genoryn/genoryn/releases/download/v1.0.81/GenorynKrypton-1.0.81-macOS-Universal.zip
 
+## Cryptographic agility · 1.0.82 engineering review
+
+Which rules verified a payment at a given height? The new offline tool maps 19 uses of cryptography to their current versions, checks the original genesis hash and identifies inactive transaction formats. Developers can rehearse a change on an isolated Devnet and replay both sides of a reorganization. No new algorithm activates on Mainnet. Your addresses, funds and recovery phrase stay as they are.
+
+The browser extension also keeps request details out of its local diagnostics. Use the [published downloads](https://genoryn.io/download) for installations.
+
+[Cryptographic inventory](CRYPTOGRAPHIC_AGILITY.md) · [Upgrade guide](PROTOCOL_UPGRADE_GUIDE.md) · [Internal security review](docs/audit/2026-12-17-cryptographic-agility.md) · [Mixed-version tests](tools/compat/README.md)
+
 ## New in 1.0.81 · GNR/BTC market depth
 
 [Live exchange](https://genoryn.io/exchange) · [How to read the numbers](docs/market-depth.md) · [Order book](docs/images/book-v1.0.81.png) · [Mobile view](docs/images/exchange-mobile-v1.0.81.png)

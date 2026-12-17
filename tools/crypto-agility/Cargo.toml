@@ -1,0 +1,23 @@
+[package]
+name = "krypton-agility"
+description = "Offline cryptographic inventory and protocol compatibility checks for Genoryn"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+krypton-light.workspace = true
+krypton-core.workspace = true
+krypton-crypto.workspace = true
+hex.workspace = true
+
+[dev-dependencies]
+krypton-pow.workspace = true
+krypton-zk.workspace = true
+krypton-wallet-core.workspace = true
+krypton-store.workspace = true
+serde_json.workspace = true
+proptest.workspace = true
+tempfile.workspace = true

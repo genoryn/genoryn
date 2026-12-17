@@ -4,9 +4,9 @@ version = 4
 
 [[package]]
 name = "ab_glyph"
-version = "0.2.32"
+version = "0.2.33"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "01c0457472c38ea5bd1c3b5ada5e368271cb550be7a4ca4a0b4634e9913f6cc2"
+checksum = "b197ad61b81eb8cd7e6feaab2e6c3bbca6c3a6f0ab37555c193658a7ff2bffe9"
 dependencies = [
  "ab_glyph_rasterizer",
  "owned_ttf_parser",
@@ -2524,8 +2524,25 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e2db585e1d738fc771bf08a151420d3ed193d9d895a36df7f6f8a9456b911ddc"
 
 [[package]]
+name = "krypton-agility"
+version = "1.0.82"
+dependencies = [
+ "hex",
+ "krypton-core",
+ "krypton-crypto",
+ "krypton-light",
+ "krypton-pow",
+ "krypton-store",
+ "krypton-wallet-core",
+ "krypton-zk",
+ "proptest",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
 name = "krypton-android"
-version = "1.0.81"
+version = "1.0.82"
 dependencies = [
  "anyhow",
  "flate2",
@@ -2547,7 +2564,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-assets"
-version = "1.0.81"
+version = "1.0.82"
 dependencies = [
  "hex",
  "krypton-crypto",
@@ -2557,7 +2574,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-core"
-version = "1.0.81"
+version = "1.0.82"
 dependencies = [
  "hex",
  "krypton-assets",
@@ -2577,7 +2594,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-crypto"
-version = "1.0.81"
+version = "1.0.82"
 dependencies = [
  "anyhow",
  "argon2",
@@ -2600,7 +2617,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-light"
-version = "1.0.81"
+version = "1.0.82"
 dependencies = [
  "anyhow",
  "hex",
@@ -2615,7 +2632,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-miner"
-version = "1.0.81"
+version = "1.0.82"
 dependencies = [
  "anyhow",
  "clap",
@@ -2633,7 +2650,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-p2p"
-version = "1.0.81"
+version = "1.0.82"
 dependencies = [
  "anyhow",
  "chacha20poly1305",
@@ -2651,7 +2668,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-pow"
-version = "1.0.81"
+version = "1.0.82"
 dependencies = [
  "blake3",
  "cudarc",
@@ -2666,7 +2683,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-release"
-version = "1.0.81"
+version = "1.0.82"
 dependencies = [
  "anyhow",
  "hex",
@@ -2679,7 +2696,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-sdk"
-version = "1.0.81"
+version = "1.0.82"
 dependencies = [
  "krypton-core",
  "krypton-crypto",
@@ -2689,7 +2706,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-setup"
-version = "1.0.81"
+version = "1.0.82"
 dependencies = [
  "anyhow",
  "eframe",
@@ -2702,7 +2719,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-store"
-version = "1.0.81"
+version = "1.0.82"
 dependencies = [
  "anyhow",
  "hex",
@@ -2720,7 +2737,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-swap"
-version = "1.0.81"
+version = "1.0.82"
 dependencies = [
  "anyhow",
  "bitcoin",
@@ -2746,7 +2763,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-wallet"
-version = "1.0.81"
+version = "1.0.82"
 dependencies = [
  "anyhow",
  "axum",
@@ -2780,7 +2797,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-wallet-cli"
-version = "1.0.81"
+version = "1.0.82"
 dependencies = [
  "anyhow",
  "clap",
@@ -2798,7 +2815,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-wallet-core"
-version = "1.0.81"
+version = "1.0.82"
 dependencies = [
  "anyhow",
  "bip39",
@@ -2819,7 +2836,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-web"
-version = "1.0.81"
+version = "1.0.82"
 dependencies = [
  "anyhow",
  "argon2",
@@ -2849,7 +2866,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-zk"
-version = "1.0.81"
+version = "1.0.82"
 dependencies = [
  "krypton-crypto",
  "proptest",
@@ -2861,7 +2878,7 @@ dependencies = [
 
 [[package]]
 name = "kryptond"
-version = "1.0.81"
+version = "1.0.82"
 dependencies = [
  "anyhow",
  "axum",
@@ -3729,9 +3746,9 @@ dependencies = [
 
 [[package]]
 name = "owned_ttf_parser"
-version = "0.25.1"
+version = "0.25.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "36820e9051aca1014ddc75770aab4d68bc1e9e632f0f5627c4086bc216fb583b"
+checksum = "9940e65afd456f5d960fb31337ddc19f3ab0d29683527145bde9b68d6a1cf17f"
 dependencies = [
  "ttf-parser",
 ]

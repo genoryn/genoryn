@@ -39,10 +39,11 @@ try {
     await sleep(15000);
     const d = await diag(pa);
     const st = await withTimeout(api(pa, "GET", "/api/state"), 10000);
-    const bd = (d.pending || []).some((x) => x.p === "/api/board") ? { timeout: true, skipped: true } : await withTimeout(api(pa, "GET", "/api/board"), 15000);
+    // Avoid stacking probes during a slow read. Diagnostics do not expose routes.
+    const bd = (d.pending || []).some((x) => x.m === "GET") ? { timeout: true, skipped: true } : await withTimeout(api(pa, "GET", "/api/board"), 15000);
     const offers = (await (await fetch(NODE + "/v1/swap/offers")).json()).offers || [];
     const h = d.host || {};
-    R.log(`#${i} pending=${(d.pending || []).length}${(d.pending || []).length ? " oldest " + (d.pending || [])[0].p + " " + Math.round((d.pending || [])[0].age_ms / 1000) + "s" : ""} tick_age=${d.tick_age_ms == null ? "-" : Math.round(d.tick_age_ms / 1000) + "s"} sleeps+${(h.sleeps || 0) - sleeps0} http_running=${JSON.stringify(h.running || [])} last_http=${JSON.stringify((h.last_http || []).slice(-4))} errs=${JSON.stringify((d.tick_errors || []).slice(-1))} state=${st.timeout ? "TIMEOUT" : st.ok ? "ok" : st.error} board=${bd.timeout ? (bd.skipped ? "STILL WAITING" : "TIMEOUT") : bd.ok ? JSON.stringify((bd.data.my_offers || []).map((o) => [o.gnr_text, o.preparing, (o.status || "").slice(0, 70)])) : bd.error} node_offers=${offers.length}`);
+    R.log(`#${i} pending=${(d.pending || []).length}${(d.pending || []).length ? " oldest " + (d.pending || [])[0].m + " " + Math.round((d.pending || [])[0].age_ms / 1000) + "s" : ""} tick_age=${d.tick_age_ms == null ? "-" : Math.round(d.tick_age_ms / 1000) + "s"} sleeps+${(h.sleeps || 0) - sleeps0} http_running=${JSON.stringify(h.running || [])} last_http=${JSON.stringify((h.last_http || []).slice(-4))} errs=${JSON.stringify((d.tick_errors || []).slice(-1))} state=${st.timeout ? "TIMEOUT" : st.ok ? "ok" : st.error} board=${bd.timeout ? (bd.skipped ? "STILL WAITING" : "TIMEOUT") : bd.ok ? JSON.stringify((bd.data.my_offers || []).map((o) => [o.gnr_text, o.preparing, (o.status || "").slice(0, 70)])) : bd.error} node_offers=${offers.length}`);
     if ((d.uncaught || []).length) R.log(`uncaught in the worker: ${JSON.stringify(d.uncaught)}`);
     sleeps0 = h.sleeps || 0;
     if (offers.length >= (auto ? 2 : 1)) break;
