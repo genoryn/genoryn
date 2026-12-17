@@ -1,8 +1,7 @@
-// Read-only homepage figures. The exchange's validated reference and the
-// board's verified payment volume are different quantities, never proxies.
+// The homepage and exchange use the same order-book calculations. No
+// completed swap, nominal quote or offline offer adds to deposited BTC.
 (function () {
   "use strict";
-  const unit = 100000000n;
   const integer = v => Number.isSafeInteger(v) && v >= 0;
   const fresh = (at, now, age) => integer(at) && at > 0 && at >= now - age && at <= now + 60;
 
@@ -16,30 +15,9 @@
     return { market, price, usd };
   }
 
-  function volume(snapshot, history, usd, now) {
-    const day = fresh(history?.now, now, 180) && history.day;
-    const count = day?.verified, atoms = day?.verified_figures?.gnr;
-    const valid = integer(count) && integer(day.swaps) && count <= day.swaps &&
-      integer(atoms) && (count === 0) === (atoms === 0);
-    // Paid BTC can differ from nominal order amounts due to network fees.
-    // The market computes this total over the entire rolling day, even when
-    // only the most recent 50 trades are included in the response.
-    const sats = fresh(snapshot?.now, now, 180) && snapshot.market?.verified_volume_24h;
-    const lang = GKI18N.lang;
-    const result = { count: "—", gnr: "—", dollars: "—" };
-    if (valid) {
-      result.count = GKI18N.num(count);
-      result.gnr = GKI18N.num(atoms / 1e8, { maximumFractionDigits: atoms >= 1e6 ? 2 : 8 });
-    }
-    if (!integer(sats) || (valid && (count === 0) !== (sats === 0))) return result;
-    if (!usd && sats > 0) return result;
-    const money = new Intl.NumberFormat(lang, { style: "currency", currency: "USD", currencyDisplay: "narrowSymbol" });
-    const div = unit * 1000000n;
-    const cents = (BigInt(sats) * BigInt(Math.round(usd * 1e6)) * 100n + div / 2n) / div;
-    result.dollars = sats && !cents ? "< " + money.format(0.01) :
-      money.formatToParts(cents / 100n).map(p =>
-        p.type === "fraction" ? (cents % 100n).toString().padStart(2, "0") : p.value).join("");
-    return result;
+  function book(orders, supply, view, now) {
+    const active = fresh(orders?.now, now, 120) ? orders : null;
+    return GKBook.depth(active?.offers, active?.issued || supply, view.price, view.usd, Math.max(active?.now || now, now));
   }
 
   // Long translated currencies, larger text and browser zoom can change the
@@ -50,11 +28,11 @@
     if (!board || frame) return;
     frame = requestAnimationFrame(() => {
       frame = null;
-      const fields = [...board.querySelectorAll("b")];
+      const fields = [...board.querySelectorAll("b, small")];
       fields.forEach(el => { el.style.fontSize = ""; });
       const sizes = fields.map(el => el.scrollWidth > el.clientWidth && el.clientWidth > 0
         ? parseFloat(getComputedStyle(el).fontSize) * (el.clientWidth - 1) / el.scrollWidth : 0);
-      fields.forEach((el, i) => { if (sizes[i]) el.style.fontSize = Math.max(13, Math.floor(sizes[i])) + "px"; });
+      fields.forEach((el, i) => { if (sizes[i]) el.style.fontSize = Math.max(el.tagName === "SMALL" ? 11 : 13, Math.floor(sizes[i])) + "px"; });
     });
   }
   if (board) {
@@ -68,12 +46,15 @@
     el.textContent = value;
     fit();
   }
-  function render(view, cap, day) {
+  function render(view, liquidity) {
     show("pulsePrice", view.price ? GKBook.unitUSD(view.price.price, view.usd) || "—" : "—");
-    show("pulseCap", cap?.usd || "—");
-    show("pulseSwaps", day.count);
-    show("pulseGnr", day.gnr);
-    show("pulseUsd", day.dollars);
+    show("pulseCap", liquidity.cap?.usd || "—");
+    show("pulseWanted", liquidity.bids?.gnr.replace(/ GNR$/, "") ?? "—");
+    for (const [label, side] of [["Bid", liquidity.bids], ["Ask", liquidity.asks]]) {
+      show("pulse" + label + "Count", side ? "(" + GKI18N.num(side.count) + ")" : "");
+      show("pulse" + label + "Value", side?.usd ?? "—");
+      show("pulse" + label + "Btc", side?.btc ?? "—");
+    }
   }
-  window.GKPulse = Object.freeze({ quote, volume, render, show });
+  window.GKPulse = Object.freeze({ quote, book, render, show });
 })();

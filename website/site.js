@@ -599,29 +599,52 @@
   // Exchange renders the full price header from the same response as the book.
   if (!document.getElementById("mkSell") && document.querySelector("[data-mk-usd], [data-main], [data-mk-price]")) {
     var homeBook = document.querySelector(".ob-live .mk-break"), marketGeneration = 0;
+    const pulse = homeBook && window.GKPulse;
+    const now = () => Math.floor(Date.now() / 1000);
+    let lastView, ordersRead, ordersAt = 0;
+    function readOrders() {
+      if (!homeBook) return null;
+      // The minute refresh and the visible panel share the same order request.
+      if (!ordersRead || Date.now() - ordersAt >= 14000) {
+        ordersAt = Date.now();
+        ordersRead = liveRead("/v1/swap/offers");
+      }
+      return ordersRead;
+    }
+    function renderMarket(view, ref, liquidity, info) {
+      gk.value(homeMap ? homeInfo : info, liquidity);
+      if (homeBook) {
+        var live = document.querySelector(".ob-live .hp-live");
+        if (live) live.hidden = !ref;
+        if (!ref) {
+          document.querySelectorAll("[data-mk-usd], [data-mk-sat]").forEach(function (el) { el.textContent = "—"; });
+          document.querySelector(".ob-live [data-mk-src]").textContent = T("price unavailable");
+        }
+        if (view && !view.market) {
+          document.querySelectorAll("[data-mk-last-full], [data-mk-swaps]").forEach(el => { el.textContent = "—"; });
+        }
+      }
+    }
     var loadMarket = function () {
       var request = ++marketGeneration;
       var info = homeMap ? networkRead : liveRead("/v1/info");
       var mk = liveRead("/v1/swap/market");
       var btc = liveRead("/v1/btc-price");
       var hist = document.getElementById("homeSwaps") ? liveRead("/v1/swap/history/summary") : null;
-      var offers = homeBook ? liveRead("/v1/swap/offers") : null;
-      const pulse = homeBook && window.GKPulse;
-      const now = () => Math.floor(Date.now() / 1000);
+      var offers = readOrders();
       if (pulse && request === 1) {
-        // Do not wait for offers or the chart to show price and turnover.
-        let snapshot, fx, history;
+        // The price and book can each render without waiting for the chart.
+        let snapshot, fx, orders;
         const paint = () => {
-          if (request !== marketGeneration || !snapshot && !history) return;
+          if (request !== marketGeneration || !snapshot && !orders) return;
           const time = now();
           const view = pulse.quote(snapshot, fx, time);
-          const cap = GKBook.depth(null, homeInfo?.supply, view.price, view.usd, time).cap;
-          pulse.render(view, cap, pulse.volume(snapshot, history, view.usd, time));
+          pulse.render(view, pulse.book(orders, homeInfo?.supply, view, time));
         };
         refreshPulse = paint;
         mk.then(value => { snapshot = value; paint(); });
         btc.then(value => { fx = value; paint(); });
-        hist.then(value => { history = value; paint(); });
+        offers.then(value => { orders = value; paint(); });
       }
       Promise.all([info, mk, btc, hist, offers]).then(function (r) {
         if (request !== marketGeneration) return;
@@ -635,21 +658,15 @@
         gk.btcUsd = view ? view.usd : Number(r[2] && r[2].USD) || 0;
         gk.swapAll = r[3] && r[3].all;
         if (homeBook) {
-          liquidity = GKBook.depth(board.offers, board.issued || homeInfo?.supply, ref, gk.btcUsd, board.now || time);
-          if (pulse) pulse.render(view, liquidity.cap, pulse.volume(snapshot, r[3], view.usd, time));
-        }
-        gk.value(homeMap ? homeInfo : r[0], liquidity);
-        if (homeBook) {
-          var live = document.querySelector(".ob-live .hp-live");
-          if (live) live.hidden = !ref;
-          if (!ref) {
-            document.querySelectorAll("[data-mk-usd], [data-mk-sat]").forEach(function (el) { el.textContent = "—"; });
-            document.querySelector(".ob-live [data-mk-src]").textContent = T("price unavailable");
-          }
-          if (view && !view.market) {
-            document.querySelectorAll("[data-mk-last-full], [data-mk-swaps]").forEach(el => { el.textContent = "—"; });
+          if (pulse) {
+            lastView = view;
+            liquidity = pulse.book(board, homeInfo?.supply, view, time);
+            pulse.render(view, liquidity);
+          } else {
+            liquidity = GKBook.depth(board.offers, board.issued || homeInfo?.supply, ref, gk.btcUsd, board.now || time);
           }
         }
+        renderMarket(view, ref, liquidity, r[0]);
         gk.priceChart();
         gk.swapFeed();
         const feedDot = document.querySelector(".hs-live .dot");
@@ -665,6 +682,18 @@
       });
     };
     watchLive(loadMarket, 60000);
+    if (pulse) {
+      const panel = document.querySelector(".pulse-board");
+      watchLive(async () => {
+        if (!lastView || !panel || panel.getBoundingClientRect().bottom < 0 || Date.now() - ordersAt < 14000) return;
+        const generation = marketGeneration;
+        const orders = await readOrders();
+        if (generation !== marketGeneration) return;
+        const liquidity = pulse.book(orders, homeInfo?.supply, lastView, now());
+        pulse.render(lastView, liquidity);
+        renderMarket(lastView, lastView.price, liquidity, homeInfo);
+      }, 15000);
+    }
   }
 
 // Mining calculator (genoryn.io/mining): live block height and miners from the node.

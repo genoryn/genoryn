@@ -1,9 +1,15 @@
-/* First-screen market and network readings share the site's light and dark tokens. */
-.ob-hero { padding-top: 24px; }
+/* Keep the introduction and wallet actions ahead of the market on every screen. */
+.ob-hero { padding-top: clamp(32px, 4vw, 68px); }
+.ob-hero .display { margin-top: 0; }
+@media (min-width: 901px) {
+  .ob-hero .ob-stage { grid-column: 2; grid-row: 1; }
+  .ob-hero .pulse-board { grid-row: 2; }
+  .ob-hero .hero-search { margin-top: 34px; }
+}
 .pulse-board {
   grid-column: 1 / -1;
   position: relative;
-  margin-bottom: clamp(28px, 3vw, 52px);
+  margin-top: clamp(24px, 3vw, 48px);
   min-width: 0;
   background: linear-gradient(112deg, var(--bg-hover), transparent 54%), var(--bg-card);
   border: 1px solid var(--line-strong);
@@ -73,6 +79,21 @@
   overflow-wrap: anywhere;
 }
 .pulse-grid .ic { width: 15px; height: 15px; flex: none; }
+.pulse-grid i {
+  font: 600 11px/1.4 var(--font-sans);
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pulse-grid i:empty { display: none; }
+.pulse-grid small {
+  display: block;
+  color: var(--text-secondary);
+  font: 500 12px/1.35 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow-x: auto;
+}
 .pulse-grid b {
   font: 600 clamp(20px, 1.72vw, 29px)/1.23 var(--font-sans);
   font-variant-numeric: tabular-nums;
@@ -103,21 +124,24 @@
   .pulse-grid a:hover, .pulse-note summary:hover { background: var(--bg-hover); }
   .pulse-head a:hover { color: var(--text-primary); text-decoration: underline; text-underline-offset: 4px; }
 }
+@media (min-width: 621px) {
+  .pulse-grid a { justify-content: center; }
+}
 @media (max-width: 1160px) {
   .pulse-grid { grid-template-columns: repeat(3,minmax(0,1fr)); row-gap: 4px; }
   .pulse-grid a:nth-child(4)::before { display: none; }
   .pulse-grid b { font-size: clamp(21px, 2.7vw, 26px); }
 }
 @media (max-width: 720px) {
-  .ob-hero { padding-top: 14px; }
+  .ob-hero { padding-top: 32px; }
   .ob-copy { padding-block: 0; }
-  .pulse-board { margin-bottom: 26px; border-radius: 17px; }
+  .pulse-board { margin-top: 18px; border-radius: 18px; }
   .pulse-head a { font-size: 12px; }
   .pulse-head .ok ~ .pulse-brief { display: inline; }
   .pulse-head .ok + #liveText { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
   .pulse-grid { padding-block: 6px; }
   .pulse-grid span { font-size: 12px; }
-  .ob-hero .display { margin-top: 0; line-height: 1.07; text-wrap: balance; overflow-wrap: anywhere; }
+  .ob-hero .display { font-size: clamp(39px, 10.75vw, 56px); line-height: 1.06; text-wrap: balance; overflow-wrap: anywhere; }
   .ob-hero .manifesto, .ob-hero .lead { margin-top: 14px; }
   .ob-hero .lead { line-height: 1.6; }
   .ob-hero .hero-ctas { margin-top: 20px; gap: 8px; }
@@ -125,14 +149,26 @@
   .ob-hero .hero-ctas .btn-ghost { justify-content: center; }
   .ob-hero .hero-search input { font-size: 16px; }
   .ob-hero .hero-search .btn { min-height: 44px; }
-  .ob-stage.ob-map { margin-top: 26px; }
+  .ob-stage.ob-map { margin-top: 40px; }
 }
 @media (max-width: 620px) {
   .pulse-board { --gutter: clamp(11px, 3.5vw, 17px); }
-  .pulse-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0; }
+  .pulse-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0; padding-block: 4px 0; }
   .pulse-grid a:nth-child(odd)::before { display: none; }
   .pulse-grid a:nth-child(4)::before { display: block; }
   .pulse-grid a { gap: 4px; padding-block: 11px; }
+  .pulse-grid a:nth-last-child(-n+2) {
+    border-top: 1px solid var(--line);
+    margin-top: 5px;
+    padding-block: 15px 17px;
+    background: var(--bg-inset);
+    border-radius: 0 0 0 17px;
+  }
+  .pulse-grid a:last-child { border-radius: 0 0 17px 0; }
+  .pulse-grid a:nth-last-child(-n+2) span { color: var(--text-primary); font-weight: 600; }
+  .pulse-grid i { color: var(--text-secondary); font-weight: 500; }
+  .pulse-grid small { font-size: 11.5px; }
+  .pulse-note[open] p { border: 0; }
   .pulse-grid span { gap: 5px; }
   .pulse-grid .ic { width: 14px; height: 14px; }
   .pulse-grid b { font-size: clamp(19px, 5.35vw, 24px); }
@@ -143,4 +179,5 @@
   .pulse-head { gap: 6px; }
   .pulse-head a { font-size: 11px; }
   .pulse-grid span { font-size: 11.5px; }
+  .pulse-grid a { padding-inline: 9px; }
 }

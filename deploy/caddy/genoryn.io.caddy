@@ -73,6 +73,7 @@
 			header_up X-Real-IP {client_ip}
 		}
 	}
+	import /etc/genoryn-news/news.caddy
 	# Genoryn Talks, the community forum and live chat: a service of its own on this
 	# machine. It sets its own security headers and budgets requests by the client address.
 	@talks path /talks /talks/*
@@ -110,7 +111,10 @@
 		# (Chrome and Edge 158+ style it with updates.css; browsers with XSLT use updates.xsl).
 		@feed path /updates.xml /updates.xsl
 		header @feed Content-Type "text/xml; charset=utf-8"
-		header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+		@news_view path /news /news.html /de/news /de/news.html /es/news /es/news.html /fr/news /fr/news.html /ja/news /ja/news.html /ko/news /ko/news.html /pt/news /pt/news.html /ru/news /ru/news.html /tr/news /tr/news.html /zh-cn/news /zh-cn/news.html
+		@not_news_view not path /news /news.html /de/news /de/news.html /es/news /es/news.html /fr/news /fr/news.html /ja/news /ja/news.html /ko/news /ko/news.html /pt/news /pt/news.html /ru/news /ru/news.html /tr/news /tr/news.html /zh-cn/news /zh-cn/news.html
+		header @news_view Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://i.ytimg.com https://pub-6c7bc4b7453240baa9859169ffb3a6b1.r2.dev; frame-src https://www.youtube-nocookie.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+		header @not_news_view Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
 		try_files {path} {path}.html
 		file_server
 	}
