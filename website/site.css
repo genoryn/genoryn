@@ -785,10 +785,10 @@ table.data tbody tr:hover { background: var(--bg-inset); }
 .bx-head .pill { margin-left: auto; }
 .bx > h3 { font-size: clamp(19px, 1.55vw, 24px); line-height: 1.15; letter-spacing: -.025em; }
 .bx-split { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 22px; align-items: start; }
-.bx-num { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.bx-num > b { font: 700 clamp(32px, 3.4vw, 52px)/1 var(--font-display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.bx-num > span { color: var(--text-secondary); font-size: 14px; }
-.bx-num .bx-cap { font: 500 12.5px/1.2 var(--font-sans); color: var(--text-tertiary); margin-bottom: 4px; }
+:is(.bx-num, .bx-data) { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+:is(.bx-num, .bx-data) > b { font: 700 clamp(32px, 3.4vw, 52px)/1 var(--font-display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+:is(.bx-num, .bx-data) > span { color: var(--text-secondary); font-size: 14px; }
+:is(.bx-num, .bx-data) .bx-cap { font: 500 12.5px/1.2 var(--font-sans); color: var(--text-tertiary); margin-bottom: 4px; }
 .bx-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 0; }
 .bx-list li { display: flex; align-items: center; gap: 11px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--text-secondary); min-width: 0; }
 .bx-list li .ic { width: 15px; height: 15px; color: var(--text-tertiary); }
@@ -1949,3 +1949,24 @@ footer a { padding-block: 7px; }
 .mac-check a,.mac-copy>a{text-decoration:underline;text-underline-offset:3px}
 .mac-check .dl-sum{margin:8px 0 0}
 @media(max-width:900px){.mac-dl{grid-template-columns:minmax(0,1fr)}}
+
+/* Keep live figures, translated labels and inline examples readable on phones. */
+@media (max-width: 640px) {
+  .lp .ob-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lp .ob-stats .stat, .lp .hs-kpis .stat {
+    min-width: 0; min-height: 116px; padding: 40px 12px 14px;
+    justify-content: flex-start; overflow-wrap: anywhere;
+  }
+  .lp .ob-stats .stat b { font-size: clamp(18px, 5.8vw, 25px); white-space: normal; }
+  .bx-verdicts li > span, .lp-update-t { overflow-wrap: anywhere; }
+  .bx-list li > span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+  .bx-list li > b { max-width: 60%; overflow-wrap: anywhere; }
+  .docs-body :not(pre) > code { white-space: normal; overflow-wrap: anywhere; }
+  .android-features li { overflow-wrap: anywhere; }
+}
+@media (max-width: 360px) {
+  .android-features { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) and (prefers-reduced-motion: reduce) {
+  .lp-ticker-track > span { max-width: 100%; padding-inline: 16px; white-space: normal; }
+}

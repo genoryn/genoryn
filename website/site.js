@@ -182,7 +182,7 @@
       c = String(c);
       return /^[0-9a-f]+$/i.test(c) ? (c.length > 16 ? c.slice(0, 8) + "…" + c.slice(-6) : c) : "?";
     },
-    api: function (p) { return fetch(p, { headers: { accept: "application/json" } }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); },
+    api: function (p, signal) { return fetch(p, { signal, headers: { accept: "application/json" } }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); },
     gnr: function (v, d) { return GKI18N.num(Number(v || 0) / 1e8, { minimumFractionDigits: d == null ? 2 : d, maximumFractionDigits: d == null ? 8 : d }); },
     // The blocks of /v1/stats?range=1h, one by one: [{h, t, miners, shares}], where miners is
     // how many different payout addresses the block credits. The node gives one point per
@@ -309,9 +309,11 @@
     };
     var quote = function (p) { return [dollars(p), sat(p)].filter(Boolean).join(" · "); };
     put("[data-mk-price]", mk.price ? quote(mk.price) : T("no swaps yet"));
-    put("[data-mk-book]", (mk.best_ask ? sat(mk.best_ask) : "—") + " / " + (mk.best_bid ? sat(mk.best_bid) : "—"));
-    put("[data-mk-ask]", mk.best_ask ? quote(mk.best_ask) : "—");
-    put("[data-mk-bid]", mk.best_bid ? quote(mk.best_bid) : "—");
+    const ask = liquidity ? liquidity.asks?.price : mk.best_ask;
+    const bid = liquidity ? liquidity.bids?.price : mk.best_bid;
+    put("[data-mk-book]", (ask ? sat(ask) : "—") + " / " + (bid ? sat(bid) : "—"));
+    put("[data-mk-ask]", ask ? quote(ask) : "—");
+    put("[data-mk-bid]", bid ? quote(bid) : "—");
     // Never multiply the best quote by the whole book. Orders have different
     // prices, and the reference is only a valuation of the GNR on that side.
     if (liquidity) {
@@ -462,6 +464,29 @@
     };
     tick();
   }
+  // A slow endpoint should never stall the rest of the live display.
+  async function liveRead(path) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8500);
+    try { return await gk.api(path, controller.signal); }
+    catch (_) { return null; }
+    finally { clearTimeout(timeout); }
+  }
+  function watchLive(load, interval) {
+    let next = 0, timer;
+    const refresh = () => {
+      clearTimeout(timer);
+      if (document.hidden) return;
+      if (Date.now() >= next) {
+        next = Date.now() + interval;
+        load();
+      }
+      timer = setTimeout(refresh, Math.max(0, next - Date.now()));
+    };
+    refresh();
+    document.addEventListener("visibilitychange", refresh);
+    window.addEventListener("pageshow", refresh);
+  }
   // Home: the network map, small and live (genoryn.io/network-map has it whole).
   var homeMap = document.getElementById("homeMap");
   if (homeMap && window.GKNetMap) {
@@ -469,19 +494,6 @@
     var loadMap = function () {
       gk.api("/v1/netmap").then(function (d) { hm.update(d); }).catch(function () {});
     };
-    const rate = document.getElementById("homeMapRate"), diff = document.getElementById("homeMapDiff");
-    const live = document.querySelector(".nm-show-live");
-    const networkFigures = () => gk.api("/v1/info").then(i => {
-      if (!(Number(i.hashrate) > 0 && Number(i.difficulty) > 0)) throw new Error("Missing network figures");
-      rate.textContent = gk.rate(i.hashrate);
-      diff.textContent = GKI18N.num(Number(i.difficulty));
-      live.style.visibility = "visible";
-    }).catch(() => {
-      rate.textContent = diff.textContent = "—";
-      live.style.visibility = "hidden";
-    });
-    networkFigures();
-    setInterval(function () { if (!document.hidden) networkFigures(); }, 10000);
     loadMap();
     setInterval(function () { if (!document.hidden) loadMap(); }, 60000);
   }
@@ -555,42 +567,104 @@
     // Enter before the script runs submits nothing anywhere.
     if (lkBtn) lkBtn.disabled = false;
   }
+  // Share one network read between the map, first-screen panel and stats.
+  let homeInfo = null, networkRead, refreshPulse;
+  if (homeMap) {
+    watchLive(async () => {
+      networkRead = liveRead("/v1/info");
+      const data = await networkRead;
+      const i = data?.network === "mainnet" && Number.isSafeInteger(data.height) && data.height >= 0 ? data : null;
+      homeInfo = i;
+      const hash = Number.isFinite(i?.hashrate) && i.hashrate > 0 ? gk.rate(i.hashrate) : "—";
+      const difficulty = Number.isFinite(Number(i?.difficulty)) && Number(i.difficulty) > 0;
+      const set = (id, value) => { document.getElementById(id).textContent = value; };
+      const dot = document.getElementById("liveDot");
+      dot.classList.toggle("ok", !!i);
+      dot.classList.toggle("live", !!i);
+      dot.classList.toggle("off", !i);
+      set("liveText", i ? T("Mainnet is live · block {h}", { h: GKI18N.num(i.height) }) : T("Network status unavailable"));
+      set("homeMapRate", hash);
+      set("homeMapDiff", difficulty ? GKI18N.num(i.difficulty) : "—");
+      document.querySelector(".nm-show-live").style.visibility = hash !== "—" && difficulty ? "visible" : "hidden";
+      set("sHeight", i ? GKI18N.num(i.height) : "—");
+      if (document.getElementById("pulseHeight")) set("pulseHeight", i ? GKI18N.num(i.height) : "—");
+      set("sSupply", i?.supply > 0 ? gk.gnr(i.supply, 0) : "—");
+      set("sRate", hash);
+      if (difficulty) gk.difficulty(i);
+      else set("sDiff", "—");
+      window.GKPulse?.show("pulseRate", hash);
+      if (refreshPulse) refreshPulse();
+    }, 10000);
+  }
   // Exchange renders the full price header from the same response as the book.
   if (!document.getElementById("mkSell") && document.querySelector("[data-mk-usd], [data-main], [data-mk-price]")) {
     var homeBook = document.querySelector(".ob-live .mk-break"), marketGeneration = 0;
     var loadMarket = function () {
       var request = ++marketGeneration;
-      var info = gk.api("/v1/info").catch(function () { return null; });
-      var mk = gk.api("/v1/swap/market").catch(function () { return null; });
-      var btc = gk.api("/v1/btc-price").catch(function () { return null; });
-      var hist = document.getElementById("homeSwaps") ? gk.api("/v1/swap/history/summary").catch(function () { return null; }) : null;
-      var offers = homeBook ? gk.api("/v1/swap/offers").catch(function () { return null; }) : null;
+      var info = homeMap ? networkRead : liveRead("/v1/info");
+      var mk = liveRead("/v1/swap/market");
+      var btc = liveRead("/v1/btc-price");
+      var hist = document.getElementById("homeSwaps") ? liveRead("/v1/swap/history/summary") : null;
+      var offers = homeBook ? liveRead("/v1/swap/offers") : null;
+      const pulse = homeBook && window.GKPulse;
+      const now = () => Math.floor(Date.now() / 1000);
+      if (pulse && request === 1) {
+        // Do not wait for offers or the chart to show price and turnover.
+        let snapshot, fx, history;
+        const paint = () => {
+          if (request !== marketGeneration || !snapshot && !history) return;
+          const time = now();
+          const view = pulse.quote(snapshot, fx, time);
+          const cap = GKBook.depth(null, homeInfo?.supply, view.price, view.usd, time).cap;
+          pulse.render(view, cap, pulse.volume(snapshot, history, view.usd, time));
+        };
+        refreshPulse = paint;
+        mk.then(value => { snapshot = value; paint(); });
+        btc.then(value => { fx = value; paint(); });
+        hist.then(value => { history = value; paint(); });
+      }
       Promise.all([info, mk, btc, hist, offers]).then(function (r) {
         if (request !== marketGeneration) return;
+        refreshPulse = null;
         var snapshot = r[1] || {}, board = r[4] || {}, liquidity;
-        gk.mk = snapshot.market || {};
-        gk.mkRecent = snapshot.recent || [];
-        gk.btcUsd = Number(r[2] && r[2].USD) || 0;
+        const time = now();
+        const view = pulse && pulse.quote(snapshot, r[2], time);
+        const ref = view ? view.price : window.GKBook?.reference(snapshot);
+        gk.mk = view ? { ...view.market, price: ref?.price } : snapshot.market || {};
+        gk.mkRecent = (!view || view.market) && Array.isArray(snapshot.recent) ? snapshot.recent : [];
+        gk.btcUsd = view ? view.usd : Number(r[2] && r[2].USD) || 0;
         gk.swapAll = r[3] && r[3].all;
         if (homeBook) {
-          liquidity = GKBook.depth(board.offers, board.issued || (r[0] && r[0].supply),
-            GKBook.reference(snapshot), gk.btcUsd, board.now || Math.floor(Date.now() / 1000));
+          liquidity = GKBook.depth(board.offers, board.issued || homeInfo?.supply, ref, gk.btcUsd, board.now || time);
+          if (pulse) pulse.render(view, liquidity.cap, pulse.volume(snapshot, r[3], view.usd, time));
         }
-        gk.value(r[0], liquidity);
+        gk.value(homeMap ? homeInfo : r[0], liquidity);
         if (homeBook) {
           var live = document.querySelector(".ob-live .hp-live");
-          if (live) live.hidden = !snapshot.market;
-          if (!snapshot.market) {
-            document.querySelectorAll(".ob-live [data-mk-usd], .ob-live [data-mk-sat], .ob-live [data-mk-last-full]").forEach(function (el) { el.textContent = "—"; });
+          if (live) live.hidden = !ref;
+          if (!ref) {
+            document.querySelectorAll("[data-mk-usd], [data-mk-sat]").forEach(function (el) { el.textContent = "—"; });
             document.querySelector(".ob-live [data-mk-src]").textContent = T("price unavailable");
+          }
+          if (view && !view.market) {
+            document.querySelectorAll("[data-mk-last-full], [data-mk-swaps]").forEach(el => { el.textContent = "—"; });
           }
         }
         gk.priceChart();
         gk.swapFeed();
+        const feedDot = document.querySelector(".hs-live .dot");
+        if (feedDot) feedDot.style.visibility = view && !view.market ? "hidden" : "visible";
+        if (view && !view.market) {
+          const list = document.getElementById("homeSwaps");
+          if (list) list.textContent = "—";
+          for (const id of ["hsRun", "hsLast", ...(!gk.swapAll ? ["hsDone", "hsGnr", "hsBtc"] : [])]) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = "—";
+          }
+        }
       });
     };
-    loadMarket();
-    setInterval(function () { if (!document.hidden) loadMarket(); }, 60000);
+    watchLive(loadMarket, 60000);
   }
 
 // Mining calculator (genoryn.io/mining): live block height and miners from the node.
@@ -701,7 +775,7 @@
   if (window.GKCharts) GKCharts.tilt(".tilt-card");
 
   var h = document.getElementById("sHeight");
-  if (h) {
+  if (h && !homeMap) {
     var load = function () {
       gk.api("/v1/info").then(function (i) {
         h.textContent = GKI18N.num(i.height);

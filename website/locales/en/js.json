@@ -87,6 +87,8 @@
  "1d5de1b901": "the node did not answer (HTTP {status}); try again in a moment",
  "5edc7dd1cd": "Not valid:",
  "6790de2b29": "this does not look like a whole payment proof. Copy the full gnrpay1… text and try again.",
+ "c002fa6699": "Mainnet is live · block {h}",
+ "f1d87efb64": "Network status unavailable",
  "96992f05dd": "no figure per block right now",
  "ec4d862fdf": "blocks {a} to {b}",
  "692d71f893": "average {n}",
@@ -95,9 +97,7 @@
  "25a85aeb27": "{n} avg",
  "cf6430e429": "{n} s avg",
  "682d8d958d": "{n} tx",
- "c002fa6699": "Mainnet is live · block {h}",
  "bb71a4a58c": "Testnet is live · block {h}",
- "f1d87efb64": "Network status unavailable",
  "b0cffb0ac1": {
   "one": "average of {n} completed swap",
   "other": "average of {n} completed swaps"

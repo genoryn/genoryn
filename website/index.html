@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="/assets/tokens.css">
 <link rel="stylesheet" href="/assets/fx.css">
 <link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/assets/home.css">
 </head>
 <body data-page="home" class="lp">
 <!--NAV-->
@@ -48,8 +49,25 @@
 <main id="top">
   <section class="ob-hero" aria-labelledby="hero-h">
     <div class="wrap">
+      <div class="pulse-board">
+        <div class="pulse-head">
+          <a class="ob-pill" href="/explorer"><span class="dot" id="liveDot"></span><span id="liveText">Mainnet</span><span class="pulse-brief" aria-hidden="true"><span>Mainnet</span> · <span id="pulseHeight">—</span></span></a>
+          <a class="pulse-market" href="/exchange">Internal market<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </div>
+        <div class="pulse-grid">
+          <a href="/exchange"><span><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg>GNR price</span><b id="pulsePrice">—</b></a>
+          <a href="/exchange"><span><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg>Market cap</span><b id="pulseCap">—</b></a>
+          <a href="/network-map"><span><svg class="ic" aria-hidden="true"><use href="#i-pulse"/></svg>Hashrate</span><b id="pulseRate">—</b></a>
+          <a href="/trades"><span><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg>Swaps, 24 h</span><b id="pulseSwaps">—</b></a>
+          <a href="/trades"><span><svg class="ic" aria-hidden="true"><use href="#n-coin"/></svg>GNR volume · 24 h</span><b id="pulseGnr">—</b></a>
+          <a href="/trades"><span><svg class="ic" aria-hidden="true"><use href="#n-market"/></svg>USD volume · 24 h</span><b id="pulseUsd">—</b></a>
+        </div>
+        <details class="pulse-note">
+          <summary aria-label="How these figures are calculated"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></summary>
+          <p>The internal market sets the reference price. Market cap is the issued GNR supply times that price. Each verified swap in the last 24 hours counts once for both sides. USD volume uses the BTC paid at the current BTC/USD rate.</p>
+        </details>
+      </div>
       <div class="ob-copy">
-      <a class="ob-pill" href="/explorer"><span class="dot live ok" id="liveDot"></span><span id="liveText">Mainnet is live</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       <h1 id="hero-h" class="display">Privacy is not a crime. <span class="nb">It's a right.</span></h1>
       <p class="manifesto"><span>Money that outlives</span> <span>quantum computers.</span></p>
       <p class="lead"><b>Genoryn Krypton (GNR)</b> is a quantum-resistant, private-by-default cryptocurrency you can mine today. It is secured only by hashes and NIST post-quantum cryptography. No premine, no owner, built for a hundred years.</p>
@@ -122,7 +140,7 @@
         <a class="glass hero-price reveal" href="/exchange" aria-label="GNR price: open the exchange">
           <span class="mk-overview">
             <span class="mk-reference">
-              <span class="hp-top"><span class="hp-coins" aria-hidden="true"><svg class="coin"><use href="#c-gnr"/></svg><svg class="coin"><use href="#c-btc"/></svg></span><span class="eyebrow-s">GNR price</span><span class="hp-live"><span class="dot live ok"></span>live</span></span>
+              <span class="hp-top"><span class="hp-coins" aria-hidden="true"><svg class="coin"><use href="#c-gnr"/></svg><svg class="coin"><use href="#c-btc"/></svg></span><span class="eyebrow-s">GNR price</span><span class="hp-live" hidden><span class="dot live ok"></span>live</span></span>
               <b data-mk-usd>—</b>
               <span class="hp-sub"><span data-mk-sat>—</span><span data-mk-src>set by people on the offer board</span></span>
             </span>
@@ -133,7 +151,7 @@
             <span><em>Sell now · best buy offer <i data-mk-bid-count></i></em><b data-mk-bid-full>—</b><small data-mk-bid-unit></small><small data-mk-bid-amt></small></span>
             <span><em>Buy now · best sell offer <i data-mk-ask-count></i></em><b data-mk-ask-full>—</b><small data-mk-ask-unit></small><small data-mk-ask-amt></small></span>
             <span><em>Last swap</em><b data-mk-last-full>—</b><small data-mk-last-amt></small></span>
-            <span><em>Market depth</em><b data-ix-conf>—</b></span>
+            <span><em>Price confidence</em><b data-ix-conf>—</b></span>
           </span>
           <span class="hp-bar" aria-hidden="true"><s data-ix-bar></s></span>
         </a>
@@ -172,7 +190,7 @@
           <header class="bx-head"><span class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#n-market"/></svg></span><span class="bx-kicker">Exchange</span><a class="bx-go" href="/exchange">Open the exchange<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></header>
           <h3>The price is set by people, wallet to wallet.</h3>
           <div class="bx-split">
-            <div class="bx-num"><b data-mk-usd>—</b><span><span data-mk-sat>—</span></span>
+            <div class="bx-data"><b data-mk-usd>—</b><span><span data-mk-sat>—</span></span>
               <ul class="bx-list">
                 <li><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg><span>Best sell offer</span><b data-mk-ask>—</b></li>
                 <li><svg class="ic" aria-hidden="true"><use href="#i-tag"/></svg><span>Best buy offer</span><b data-mk-bid>—</b></li>
@@ -187,7 +205,7 @@
         <article class="glass bx bx-5 reveal">
           <header class="bx-head"><span class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#n-mining"/></svg></span><span class="bx-kicker">Mining</span><a class="bx-go" href="/mining">Mining guide<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></header>
           <h3>Mine with a GPU or a CPU. No pool needed.</h3>
-          <div class="bx-num"><span class="bx-cap">One RTX 5090 mines today</span><b data-gpu-gnr>—</b><span data-gpu-value></span></div>
+          <div class="bx-data"><span class="bx-cap">One RTX 5090 mines today</span><b data-gpu-gnr>—</b><span data-gpu-value></span></div>
           <ul class="bx-list">
             <li><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span>Every block pays all miners by their work</span></li>
             <li><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span>Payouts every 360 blocks, about six hours</span></li>
@@ -408,6 +426,7 @@
 <script src="/assets/netmap3d.js" defer></script>
 <script src="/assets/value.js" defer></script>
 <script src="/assets/order-book.js" defer></script>
+<script src="/assets/home.js" defer></script>
 <script src="/site.js" defer></script>
 </body>
 </html>
