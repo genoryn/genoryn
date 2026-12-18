@@ -57,6 +57,7 @@ pub fn build() {
             "function setAuto(",
             "if(S.settings && document.activeElement!==$('autoUpd'))",
             "$('uMine').textContent",
+            "id=\"uMineBox\"",
             "chk('pvAuto'",
             "gk-auto-told",
             "const auto=!!(S.settings&&S.settings.auto_update)",
@@ -132,7 +133,6 @@ pub fn build() {
             "The miner and your own node stop too. To keep mining, just close the window instead.",
             "Your node and any pending swap monitoring will stop too.",
         ),
-        (" A running miner resumes automatically.", ""),
         (
             "Changes at once: mining, sync and swaps",
             "Changes at once: sync and swaps",

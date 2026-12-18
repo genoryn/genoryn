@@ -421,6 +421,8 @@ pub fn install(opts: &Options, p: &Arc<Progress>) -> Result<()> {
             files.push(f);
         }
     }
+    #[cfg(windows)]
+    market_links::check(&opts.dir)?;
     p.step.set("Preparing");
     stop_running(&opts.dir);
     sweep(&opts.dir, &files);
@@ -516,6 +518,140 @@ fn shortcut(_: &Path, _: &Path, _: &Path, _: &Path) -> Result<()> {
     Ok(())
 }
 
+/// Market links open a public draft inside the installed wallet. Always invoke
+/// an absolute executable directly, never a shell or a path from the website.
+#[cfg(windows)]
+mod market_links {
+    use super::*;
+    use winreg::RegKey;
+    use winreg::enums::{HKEY_CURRENT_USER, REG_OPENED_EXISTING_KEY};
+
+    const KEY: &str = r"Software\Classes\genoryn-market";
+    const COMMAND: &str = r"shell\open\command";
+    const OWNER: &str = "GenorynKryptonMarketV1";
+
+    fn command(wallet: &Path) -> Result<String> {
+        let path = wallet.to_str().context("unreadable wallet path")?;
+        anyhow::ensure!(
+            wallet.is_absolute()
+                && !path.starts_with(r"\\")
+                && wallet
+                    .file_name()
+                    .is_some_and(|s| s == "krypton-wallet.exe")
+                && !path.contains(['"', '%'])
+                && !path.chars().any(char::is_control),
+            "choose a local installation path without percent signs"
+        );
+        Ok(format!(r#""{path}" --market-review "%1""#))
+    }
+
+    fn owns(wallet: &Path, owner: &str, value: &str) -> bool {
+        wallet.to_str() == Some(owner) && command(wallet).is_ok_and(|expected| value == expected)
+    }
+
+    fn current(key: &RegKey, wallet: &Path) -> bool {
+        let owner: String = key.get_value(OWNER).unwrap_or_default();
+        let value: String = key
+            .open_subkey(COMMAND)
+            .and_then(|k| k.get_value(""))
+            .unwrap_or_default();
+        owns(wallet, &owner, &value)
+    }
+
+    /// A conflicting protocol must surface before replacing any programs.
+    pub fn check(dir: &Path) -> Result<()> {
+        let wallet = std::path::absolute(dir)?.join("krypton-wallet.exe");
+        command(&wallet)?;
+        match RegKey::predef(HKEY_CURRENT_USER).open_subkey(KEY) {
+            Ok(key) => anyhow::ensure!(
+                current(&key, &wallet),
+                "another application handles Genoryn market links"
+            ),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => (),
+            Err(e) => return Err(e.into()),
+        }
+        Ok(())
+    }
+
+    pub fn register(dir: &Path) -> Result<()> {
+        let wallet = std::path::absolute(dir)?.join("krypton-wallet.exe");
+        let value = command(&wallet)?;
+        anyhow::ensure!(wallet.is_file(), "missing installed wallet");
+        let user = RegKey::predef(HKEY_CURRENT_USER);
+        let (key, disposition) = user.create_subkey(KEY)?;
+        if disposition == REG_OPENED_EXISTING_KEY {
+            anyhow::ensure!(
+                current(&key, &wallet),
+                "another application handles Genoryn market links"
+            );
+            return Ok(());
+        }
+        let write = || -> std::io::Result<()> {
+            key.set_value("", &"URL:Genoryn Krypton market review")?;
+            key.set_value(OWNER, &wallet.as_os_str())?;
+            key.create_subkey("DefaultIcon")?
+                .0
+                .set_value("", &format!(r#""{}",0"#, wallet.display()))?;
+            key.create_subkey(COMMAND)?.0.set_value("", &value)?;
+            key.set_value("URL Protocol", &"")?;
+            Ok(())
+        };
+        if let Err(e) = write() {
+            drop(key);
+            let _ = user.delete_subkey_all(KEY);
+            return Err(e.into());
+        }
+        Ok(())
+    }
+
+    pub fn remove(dir: &Path) -> Result<()> {
+        let wallet = std::path::absolute(dir)?.join("krypton-wallet.exe");
+        let user = RegKey::predef(HKEY_CURRENT_USER);
+        match user.open_subkey(KEY) {
+            Ok(key) if current(&key, &wallet) => {
+                drop(key);
+                user.delete_subkey_all(KEY)?;
+            }
+            Ok(_) => (),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => (),
+            Err(e) => return Err(e.into()),
+        }
+        Ok(())
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+
+        #[test]
+        fn protocol_command_is_quoted_and_the_handler_must_be_ours() {
+            let exe = Path::new(r"C:\A folder\krypton-wallet.exe");
+            let value = command(exe).unwrap();
+            assert_eq!(
+                value,
+                r#""C:\A folder\krypton-wallet.exe" --market-review "%1""#
+            );
+            let owner = exe.to_str().unwrap();
+            assert!(owns(exe, owner, &value));
+            assert!(!owns(exe, "", &value));
+            assert!(!owns(exe, owner, &format!("{value} --port 10")));
+            assert!(!owns(
+                Path::new(r"C:\Other\krypton-wallet.exe"),
+                owner,
+                &value
+            ));
+            for bad in [
+                r"krypton-wallet.exe",
+                r"C:\%1\krypton-wallet.exe",
+                r"C:\Other.exe",
+                r"\\host\share\krypton-wallet.exe",
+            ] {
+                assert!(command(Path::new(bad)).is_err());
+            }
+        }
+    }
+}
+
 #[cfg(windows)]
 fn register(dir: &Path, uninst: &Path, icon: &Path) -> Result<()> {
     use winreg::RegKey;
@@ -543,7 +679,7 @@ fn register(dir: &Path, uninst: &Path, icon: &Path) -> Result<()> {
     k.set_value("EstimatedSize", &size_kb)?;
     k.set_value("NoModify", &1u32)?;
     k.set_value("NoRepair", &1u32)?;
-    Ok(())
+    market_links::register(dir)
 }
 
 #[cfg(not(windows))]
@@ -571,6 +707,8 @@ pub fn uninstall(dir: &Path, p: &Arc<Progress>) -> Result<()> {
         let _ = std::fs::remove_dir_all(d);
     }
     p.permille.store(450, Ordering::Relaxed);
+    #[cfg(windows)]
+    market_links::remove(dir)?;
     p.step.set("Removing program files");
     // Only what an install put there: other files in the folder stay, and so does the
     // folder then.

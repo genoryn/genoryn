@@ -202,13 +202,16 @@ ARTICLES = {
 for _k, _a in ARTICLES.items():
     PAGES[_k] = dict(_a, type="article", priority="0.8", freq="monthly", parent=("Articles", "/articles"))
 
-ORG = {"@type": "Organization", "@id": SITE + "/#org", "name": NAME, "alternateName": ["Genoryn", "GNR", "Genoryn Krypton (GNR)"],
+ORG = {"@type": "Organization", "@id": SITE + "/#org", "name": NAME, "alternateName": "Genoryn",
        "url": SITE + "/", "foundingDate": "2026-11-03", "founder": {"@type": "Person", "name": "Zarazi Sokani"},
        "knowsAbout": ["post-quantum cryptography", "quantum-resistant cryptocurrency", "zk-STARK", "ML-KEM", "privacy coin",
                       "proof of work", "GPU mining", "atomic swap", "Bitcoin"],
        "logo": {"@type": "ImageObject", "url": SITE + "/assets/icon-512.png", "width": 512, "height": 512},
        "sameAs": ["https://github.com/genoryn/genoryn", "https://github.com/genoryn"],
        "description": "Genoryn Krypton (GNR) is a quantum-resistant, private-by-default proof-of-work cryptocurrency with Bitcoin's monetary design."}
+# The native coin, its publisher and downloadable software are distinct entities.
+GNR = {"@type": "Thing", "@id": SITE + "/#gnr", "name": NAME, "alternateName": ["GNR", "Genoryn Krypton (GNR)"],
+       "description": ORG["description"], "url": SITE + "/about"}
 CODE = {"@type": "SoftwareSourceCode", "@id": SITE + "/#code", "name": "Genoryn Krypton",
         "codeRepository": "https://github.com/genoryn/genoryn", "programmingLanguage": "Rust",
         "license": "https://opensource.org/licenses/MIT", "author": {"@type": "Person", "name": "Zarazi Sokani"},
@@ -461,15 +464,42 @@ HOWTO = {"@type": "HowTo", "name": "How to mine Genoryn Krypton (GNR)", "totalTi
              {"@type": "HowToStep", "name": "Start mining", "text": "Press Start mining. You earn in proportion to your hashrate; rewards are paid every 360 blocks and mature after 100 blocks."}]}
 
 
+# Keep /swap as an input link and catalog key. The origin serves its guide
+# separately, while the interactive view reuses its localized metadata.
+QUICK = "quick-desk"
+TRADING = {"exchange": "Exchange", QUICK: "Quick Swap"}
+
+
+def metadata(page):
+    if page == "swap":
+        return dict(PAGES[page], path="/swap-guide")
+    return PAGES["swap" if page == QUICK else page]
+
+
 def graph(page, lang="en"):
-    p = PAGES[page]
-    url = SITE + p["path"]
+    p = metadata(page)
+    url = local_url(p["path"], lang)
     modified = lastmod(page, lang)
+    coin = {"@id": GNR["@id"]}
     items = [ORG, WEBSITE]
-    if page == "home":
-        items += [APP, CODE, faq(HOME_FAQ),
-                  {"@type": "WebPage", "@id": url, "url": url, "name": p["og_title"], "isPartOf": {"@id": SITE + "/#website"},
-                   "about": {"@id": SITE + "/#wallet"}, "primaryImageOfPage": OG, "dateModified": modified}]
+    if p["path"] in PORTALS:
+        # Each portal has its own homepage, with language variants on that origin.
+        root = local_url(p["path"], "en")
+        website = {"@type": "WebSite", "@id": root + "#website", "url": root,
+                   "name": TRADING.get(page, p["og_title"]), "description": p["og_desc"],
+                   "publisher": {"@id": ORG["@id"]}}
+        items = [ORG, GNR, website,
+                 {"@type": "WebPage", "@id": url + "#page", "url": url, "name": p["og_title"],
+                  "description": p["og_desc"], "inLanguage": "en", "dateModified": modified,
+                  "isPartOf": {"@id": website["@id"]},
+                  "about": [coin, "Bitcoin", "atomic swaps"] if page in TRADING else coin}]
+    elif page == "home":
+        items += [GNR, APP, CODE, faq(HOME_FAQ),
+                  {"@type": "WebPage", "@id": url + "#page", "url": url, "name": p["og_title"], "inLanguage": "en",
+                   "isPartOf": {"@id": WEBSITE["@id"]}, "description": p["og_desc"], "mainEntity": coin,
+                   "about": [coin, "post-quantum cryptography", "proof of work"],
+                   "mentions": [{"@id": APP["@id"]}, {"@id": CODE["@id"]}],
+                   "primaryImageOfPage": {"@type": "ImageObject", "url": OG}, "dateModified": modified}]
     elif page == "download":
         apps = [APP]
         if released(ANDROID_SINCE):
@@ -489,7 +519,7 @@ def graph(page, lang="en"):
                    "about": ["post-quantum cryptography", "zk-STARK", "cryptocurrency mining", "light clients"]},
                   crumbs("Documentation", p["path"])]
     elif page == "about":
-        items += [{"@type": "Article", "headline": "What is Genoryn Krypton?", "url": url, "inLanguage": "en",
+        items += [GNR, {"@type": "Article", "mainEntity": coin, "headline": "What is Genoryn Krypton?", "url": url, "inLanguage": "en",
                    "dateModified": modified, "author": {"@type": "Person", "name": "Zarazi Sokani"},
                    "publisher": {"@id": SITE + "/#org"}, "image": OG, "mainEntityOfPage": url,
                    "about": ["Genoryn Krypton", "quantum-resistant cryptocurrency", "privacy coin", "post-quantum cryptography", "Bitcoin"]},
@@ -505,11 +535,8 @@ def graph(page, lang="en"):
                              "zk-STARK", "ML-KEM", "harvest now, decrypt later"]},
                   faq(QUANTUM_FAQ), crumbs("Quantum security", p["path"])]
     elif page == "swap":
-        items += [{"@type": "WebPage", "url": url, "name": p["og_title"], "isPartOf": {"@id": SITE + "/#website"}},
-                  crumbs("Swap", p["path"])]
-    elif page == "exchange":
-        items += [{"@type": "WebPage", "url": url, "name": p["og_title"], "isPartOf": {"@id": SITE + "/#website"}},
-                  crumbs("Exchange", p["path"])]
+        items += [{"@type": "WebPage", "url": url, "name": p["og_title"], "inLanguage": "en",
+                   "isPartOf": {"@id": WEBSITE["@id"]}}, crumbs("Swap", url[len(SITE):])]
     elif page == "updates":
         import updates
         items += [{"@type": "CollectionPage", "url": url, "name": p["og_title"], "isPartOf": {"@id": SITE + "/#website"},
@@ -545,7 +572,8 @@ def graph(page, lang="en"):
         items += [{"@type": "TechArticle", "headline": p["og_title"], "description": p["og_desc"],
                    "url": url, "inLanguage": "en", "datePublished": p["published"], "dateModified": modified,
                    "author": {"@id": SITE + "/#org"}, "publisher": {"@id": SITE + "/#org"},
-                   "image": OG, "mainEntityOfPage": url, "isPartOf": {"@id": SITE + "/#website"}},
+                   "image": SITE + "/assets/agility-cover.webp" if page == "agility" else OG,
+                   "mainEntityOfPage": url, "isPartOf": {"@id": SITE + "/#website"}},
                   crumbs(p["crumb"], p["path"], parent)]
     elif page in PAGE_FAQ:
         items += [{"@type": "Article", "headline": p["og_title"], "description": p["og_desc"], "url": url, "inLanguage": "en",
@@ -567,7 +595,8 @@ def graph(page, lang="en"):
 
 
 ENGLISH = "en"
-PORTALS = {"/hub": "org", "/apps": "app", "/community": "community", "/live": "live", "/seed": "net"}
+PORTALS = {"/hub": "org", "/apps": "app", "/community": "community", "/live": "live", "/seed": "net",
+           "/exchange": "exchange", "/swap": "trade"}
 
 
 def local_url(path, lang):
@@ -579,17 +608,21 @@ def local_url(path, lang):
 
 def alternates(page, langs):
     import i18n
-    path = PAGES[page]["path"]
+    path = metadata(page)["path"]
     out = [f'<link rel="alternate" hreflang="{i18n.INFO[c]["lang"]}" href="{local_url(path, c)}">' for c in langs]
     return out + [f'<link rel="alternate" hreflang="x-default" href="{local_url(path, ENGLISH)}">']
 
 
 def head(page, lang="en", langs=("en",)):
     import i18n
-    p = PAGES[page]
+    p = metadata(page)
     url = local_url(p["path"], lang)
     poster = page == "agility"
     image = SITE + "/assets/agility-cover.webp" if poster else OG
+    site_name = p["og_title"] if p["path"] in PORTALS else NAME
+    if page in TRADING:
+        site_name = "Genoryn " + TRADING[page]
+    image_alt = p["og_title"] if poster else "Genoryn Krypton: quantum-resistant, private money"
     t = lambda s: s.replace("&", "&amp;").replace('"', "&quot;")
     return "\n".join([
         f'<link rel="canonical" href="{url}">',
@@ -603,7 +636,7 @@ def head(page, lang="en", langs=("en",)):
         '<link rel="icon" href="/favicon.ico" sizes="any">',
         '<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">',
         f'<meta property="og:type" content="{p.get("type", "website")}">',
-        f'<meta property="og:site_name" content="{NAME}">',
+        f'<meta property="og:site_name" content="{t(site_name)}">',
         f'<meta property="og:locale" content="{i18n.INFO[lang]["og"]}">',
         *[f'<meta property="og:locale:alternate" content="{i18n.INFO[c]["og"]}">' for c in langs if c != lang],
         f'<meta property="og:url" content="{url}">',
@@ -612,27 +645,36 @@ def head(page, lang="en", langs=("en",)):
         f'<meta property="og:image" content="{image}">',
         f'<meta property="og:image:width" content="{1672 if poster else 1200}">',
         f'<meta property="og:image:height" content="{941 if poster else 630}">',
-        '<meta property="og:image:alt" content="Genoryn Krypton: quantum-resistant, private money">',
+        f'<meta property="og:image:alt" content="{t(image_alt)}">',
         '<meta name="twitter:card" content="summary_large_image">',
         f'<meta name="twitter:title" content="{t(p["og_title"])}">',
         f'<meta name="twitter:description" content="{t(p["og_desc"])}">',
         f'<meta name="twitter:image" content="{image}">',
-        '<meta name="twitter:image:alt" content="Genoryn Krypton: quantum-resistant, private money">',
+        f'<meta name="twitter:image:alt" content="{t(image_alt)}">',
         '<link rel="alternate" type="application/atom+xml" title="Genoryn Krypton releases" href="https://github.com/genoryn/genoryn/releases.atom">',
         f'<script type="application/ld+json">{graph(page, lang)}</script>',
     ])
 
 
 _HERE = pathlib.Path(__file__).resolve().parent
-_IMAGES = {"home": ["/assets/og.png", "/assets/shots/wallet-v1.0.83.png", "/assets/shots/swap-v1.0.83.png", "/assets/shots/mining-v1.0.83.png"],
-           "download": ["/assets/shots/wallet-v1.0.83.png", "/assets/shots/extension-tab-v1.0.83.png",
-                        "/assets/shots/android-home-v1.0.83.png", "/assets/shots/android-send-v1.0.83.png"],
-           "art-android": ["/assets/shots/android-send-v1.0.83.png"],
-           "mining": ["/assets/shots/mining-v1.0.83.png"]}
+# Read the first-party screenshots actually embedded in the assembled page, including
+# shared galleries. Keep versioned filenames, dropping only the build cache query.
+_PAGE_IMAGE = re.compile(r'<img\b[^>]*?\ssrc="(/assets/(?:shots/[a-zA-Z0-9._-]+|agility-cover)\.(?:png|webp|jpe?g))(?:\?[^"]*)?"')
+
+
+def sitemap_images(path):
+    dist = _HERE / "dist"
+    page = dist / ("index.html" if path == "/" else path.lstrip("/") + ".html")
+    images = ["/assets/og.png"] if path == "/" else []
+    if page.is_file():
+        images.extend(_PAGE_IMAGE.findall(page.read_text(encoding="utf-8")))
+    return [img for img in dict.fromkeys(images) if (dist / img.lstrip("/")).is_file()]
 
 
 def lastmod(key, lang="en"):
     """The day the page's own source last changed (search engines ignore a date that is always today)."""
+    if key == QUICK:
+        return max(lastmod("exchange", lang), lastmod("swap", lang))
     files = [_HERE / PAGES[key]["file"]]
     if lang != "en":
         files.append(_HERE / "locales" / lang / (key + ".json"))
@@ -646,14 +688,18 @@ def lastmod(key, lang="en"):
     return datetime.datetime.fromtimestamp(t, datetime.timezone.utc).date().isoformat()
 
 
-def sitemap(langs=("en",)):
+def sitemap(langs=("en",), portal=None):
+    """One sitemap per host. Never advertise the /swap and /exchange aliases on .io."""
     import i18n
     urls = ""
-    for key, p in PAGES.items():
-        if p["path"] in PORTALS:
-            continue  # Canonical pages on other origins are linked from navigation.
-        imgs = "".join(f"<image:image><image:loc>{SITE}{i}</image:loc></image:image>"
-                       for i in _IMAGES.get(key, []) if (_HERE / i.lstrip("/")).exists() or (_HERE.parent / "design" / i.lstrip("/")).exists())
+    for key in (*PAGES, QUICK):
+        p = metadata(key)
+        if PORTALS.get(p["path"]) != portal:
+            continue
+        origin = "https://genoryn." + portal if portal else SITE
+        file_path = "/" + QUICK if key == QUICK else PAGES[key]["path"]
+        imgs = "".join(f"<image:image><image:loc>{origin}{i}</image:loc></image:image>"
+                       for i in sitemap_images(file_path))
         alts = "".join(f'<xhtml:link rel="alternate" hreflang="{i18n.INFO[c]["lang"]}" href="{local_url(p["path"], c)}"/>' for c in langs)
         alts += f'<xhtml:link rel="alternate" hreflang="x-default" href="{local_url(p["path"], ENGLISH)}"/>' if len(langs) > 1 else ""
         for c in langs:

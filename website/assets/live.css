@@ -290,9 +290,13 @@ footer { gap:18px }
 }
 
 @media(max-width:640px) {
-  .bar nav { display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;align-items:start }
-  .bar nav a { display:grid;justify-items:center;align-content:start;gap:5px;font-size:11px;text-align:center;white-space:normal;overflow-wrap:anywhere }
+  .bar nav { display:grid;grid-template-columns:repeat(5,minmax(min-content,1fr));gap:4px;align-items:start }
+  .bar nav a { display:grid;justify-items:center;align-content:start;gap:5px;font-size:11px;text-align:center;white-space:normal;overflow-wrap:normal }
   .bar nav svg { width:18px;height:18px }
+}
+@media(max-width:480px) {
+  #modes { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #modes button { min-height:34px;text-wrap:balance }
 }
 
 .nav-lang .locale-flag { display:inline-block; flex:none; width:20px; height:15px; object-fit:cover; vertical-align:middle; border-radius:3px; border:1px solid #8885; }

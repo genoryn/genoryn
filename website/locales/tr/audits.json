@@ -7,7 +7,6 @@
  "f06464c2de": "İç incelemede geçmişe ait 61,851 ağ durumunu ve Devnet’teki 256 testin sonuçlarını karşılaştırdık. Bilerek uyumsuz hâle getirdiğimiz bir kural, eski ve yeni kuralların tam olarak hangi noktada farklı sonuç verdiğini gösterdi.",
  "38f569a757": "Raporu oku",
  "a61fd5eba9": "Bu çalışma neleri mümkün kılıyor?",
- "02d5d8dffc": "İç inceleme",
  "128135366a": "Değişiklikler ayrı bir geliştirme dalında yer alıyor. Ana ağın (Mainnet) kuralları ve indirilebilen sürümler değişmedi. Etkinleştirme için bir blok yüksekliği belirlenmedi.",
  "98baa61661": "Bu iç incelemede yapay zekâ desteğinden yararlandık. İnceleme bağımsız bir sertifikasyon niteliği taşımıyor.",
  "90ac327ba2": "Kriptografik çeviklik ve gelecekteki protokol güncellemeleri — Güvenlik incelemesi",
@@ -106,5 +105,7 @@
  "2ee2089470": "Nasıl bildirilir",
  "1cd7004100": "Genoryn Krypton güvenlik denetimleri: neler kontrol edildi, neler düzeltildi",
  "b57a5414fa": "Cüzdan, mesajlaşma ve ağ güvenliği",
- "fdf2cf9b7d": "Quick Swap rezervasyonlarını, özel mesajları, Android kilidini ve ikinci başlangıç düğümünü inceledik. İki düğüm de 63,831 numaralı blokta aynı sonucu verdi. Raporda kalan riskler listeleniyor."
+ "fdf2cf9b7d": "Quick Swap rezervasyonlarını, özel mesajları, Android kilidini ve ikinci başlangıç düğümünü inceledik. İki düğüm de 63,831 numaralı blokta aynı sonucu verdi. Raporda kalan riskler listeleniyor.",
+ "c5a693ec99": "İşlem ve cüzdan güvenliği",
+ "909382b4d1": "Borsa kullanıma açıldı. Bu inceleme, herkese açık terminali ve geliştirme aşamasındaki cüzdan özelliklerini ayrı ayrı ele alıyor. Otomatik satış için gereken ek testleri açıklıyor."
 }

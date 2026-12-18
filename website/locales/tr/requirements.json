@@ -48,7 +48,6 @@
  "26f22c3502": "macOS 14+ · Apple silicon ve Intel · Madenci yok",
  "0ad7fe9eea": "Rust'ın çalıştığı diğer sistemler",
  "7e42b55e8c": "Rust 1.89 veya üstü: <0/>. Başka bir araç zinciri gerekmez.",
- "73b6e48a1b": "Daha sonra",
  "2d931db3cc": "Zincir ne kadar hızlı büyür",
  "aaf0d2379f": "Bir tam düğüm her bloğu tutar. Blok yüksekliği 21,800 iken bu yaklaşık 0.5 GB eder: blok başına ortalama yaklaşık 25 KB ya da bugünkü kullanımla günde 35 MB kadar. Blokların yaklaşık 4 MiB'lik kesin bir üst sınırı vardır; yani her blok dolu olsaydı zincir günde 5.8 GB'a kadar büyüyebilirdi. Bunun için gece gündüz her dakika yaklaşık 40 transfer gerekirdi; bugün saatte yalnızca birkaç transfer var.",
  "d0069820bb": "Hafif cüzdan bunların hiçbirinden etkilenmez. Yaptığı iş zincir uzunluğunun logaritmasıyla büyür ve yalnızca cüzdan oluşturulduğundan bu yana gelen blokları okur.",

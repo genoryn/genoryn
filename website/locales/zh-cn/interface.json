@@ -42,5 +42,7 @@
  "d09acc770e": "使用 Genoryn Krypton 的所有方式：带有挖矿程序、兑换挂单板和只读控制台的桌面钱包，命令行钱包，全节点及其 REST API、JSON-RPC 和 WebSocket，以及 TypeScript、Rust 和 C 的 SDK。",
  "3534d50d42": "用户界面：Genoryn Krypton 的钱包、控制台、命令行与 API",
  "1feb2b60ae": "带有挖矿程序、兑换挂单板和只读控制台的桌面钱包，命令行钱包，全节点及其 REST API、JSON-RPC 和 WebSocket，以及各类 SDK。",
- "b63828b140": "钱包控制台中的示例会话"
+ "b63828b140": "钱包控制台中的示例会话",
+ "90099c91e9": "全部卖出",
+ "2b3d6b8d96": "全部买入"
 }

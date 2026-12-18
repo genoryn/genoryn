@@ -1,0 +1,83 @@
+# No wallet endpoints, private API or cookies on exchange origins.
+https://genoryn.trade, https://genoryn.exchange {
+	tls {
+		issuer acme {
+			disable_tlsalpn_challenge
+		}
+	}
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		Cross-Origin-Opener-Policy same-origin
+		Content-Security-Policy "default-src 'none'; manifest-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'; object-src 'none'"
+		-Server
+	}
+	route {
+		@write not method GET HEAD
+		respond @write 405
+		handle /exchange-snapshot.json {
+			root * /var/lib/genoryn-board
+			header Cache-Control "public, max-age=2, must-revalidate"
+			file_server
+		}
+		@exchange host genoryn.exchange
+		@trade host genoryn.trade
+		@robots path /robots.txt
+		handle @robots {
+			header Content-Type "text/plain; charset=utf-8"
+			respond <<ROBOTS
+User-agent: *
+Allow: /
+Sitemap: https://{host}/sitemap.xml
+ROBOTS
+		}
+		handle /sitemap.xml {
+			root * /var/www/genoryn-krypton
+			rewrite @exchange /sitemap-exchange.xml
+			rewrite @trade /sitemap-trade.xml
+			file_server
+		}
+		@portable path_regexp portable ^/(de|es|fr|ja|ko|pt|ru|tr|zh-cn)/?$
+		handle @portable {
+			redir @exchange /{re.portable.1}/exchange 302
+			redir @trade /{re.portable.1}/swap 302
+		}
+		@otherSwap {
+			host genoryn.exchange
+			path_regexp swapview ^/((?:de|es|fr|ja|ko|pt|ru|tr|zh-cn)/)?swap/?$
+		}
+		redir @otherSwap https://genoryn.trade/{re.swapview.1}swap 302
+		@otherMarket {
+			host genoryn.trade
+			path_regexp boardview ^/((?:de|es|fr|ja|ko|pt|ru|tr|zh-cn)/)?exchange/?$
+		}
+		redir @otherMarket https://genoryn.exchange/{re.boardview.1}exchange 302
+		@terminal path_regexp terminal ^/((?:de|es|fr|ja|ko|pt|ru|tr|zh-cn)/)?(?:(?:exchange|swap)/?)?$
+		handle @terminal {
+			root * /var/www/genoryn-krypton
+			header Cache-Control "no-cache"
+			rewrite @exchange /{re.terminal.1}exchange.html
+			rewrite @trade /{re.terminal.1}quick-desk.html
+			file_server
+		}
+		@static path /assets/* /site.css /site.js /market.js /favicon.ico /site.webmanifest
+		handle @static {
+			root * /var/www/genoryn-krypton
+			header Cache-Control "public, max-age=3600"
+			file_server
+		}
+		@private path /v1* /rpc* /api* /talks*
+		respond @private 404
+		@link path_regexp docs ^/[a-z0-9-]+(/[a-z0-9-]+)?/?$
+		handle @link {
+			redir https://genoryn.io{uri} 302
+		}
+		handle {
+			respond 404
+		}
+	}
+}

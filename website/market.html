@@ -11,101 +11,108 @@
 <link rel="stylesheet" href="/assets/tokens.css">
 <link rel="stylesheet" href="/assets/fx.css">
 <link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/assets/terminal.css">
+<link rel="stylesheet" href="/assets/workspace.css">
+<link rel="stylesheet" href="/assets/instant.css">
 </head>
 <body data-page="exchange">
-<!--NAV-->
-<main id="top" class="wrap">
-  <div class="page-head"><span class="eyebrow">Exchange · live</span><h1 class="h2 glow">GNR exchange</h1>
-    <p class="lead">Users set prices through offers on the project's board. Wallets exchange funds through atomic swaps. The board does not hold your coins.</p>
-    <p class="muted">Check the <a href="/legal#terms">terms</a> and <a href="/legal#aml">local restrictions</a> before using the offer board.</p>
-    <p class="mk-real">GNR exists only on its own chain. A token called Genoryn or GNR on Solana or any other chain is not GNR. <a href="/real-gnr">How to tell real GNR</a></p>
-    <a class="mk-qcta glass" href="/swap"><span class="qx-bolt" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span><b>Quick Swap</b><em>Buy or sell any amount of GNR, in one click</em></span><svg class="ni" aria-hidden="true"><use href="#n-arrow"/></svg></a></div>
-
-  <a class="glass hero-price mk-hero-price" href="/download" aria-label="GNR price: get the wallet to trade">
-    <span class="mk-overview">
-      <span class="mk-reference">
-        <span class="hp-top"><span class="hp-coins" aria-hidden="true"><svg class="coin"><use href="#c-gnr"/></svg><svg class="coin"><use href="#c-btc"/></svg></span><span class="eyebrow-s">GNR price</span><span class="hp-live"><span class="dot live ok"></span>live</span></span>
-        <b data-mk-usd>—</b>
-        <span class="hp-sub"><span data-mk-sat>—</span><span id="mkPriceL">after the first completed swap</span></span>
-      </span>
-      <span class="mk-cap" data-mk-cap></span>
-    </span>
-    <span class="mk-online" data-mk-online></span>
-    <span class="hp-break mk-break">
-      <span><em>Sell now · best buy offer <i id="mkBidN"></i></em><b id="mkBid">—</b><small id="mkBidU"></small><i class="mk-premium" id="mkBidPremium"></i><small data-mk-bid-amt></small></span>
-      <span><em>Buy now · best sell offer <i id="mkAskN"></i></em><b id="mkAsk">—</b><small id="mkAskU"></small><i class="mk-premium" id="mkAskPremium"></i><small data-mk-ask-amt></small></span>
-    </span>
-    <span class="hp-break mk-stats">
-      <span class="mk-last"><em>Last swap</em><b data-mk-last-full>—</b><small data-mk-last-amt></small></span>
-      <span><em>Last 24 hours</em><b id="mkVol">—</b><small id="mkVolU"></small></span>
-      <span><em>Price confidence</em><b data-ix-conf>—</b></span>
-    </span>
-    <span class="hp-bar" aria-hidden="true"><s data-ix-bar></s></span>
-  </a>
-
-  <section class="glass mk-totals" aria-label="The bitcoin price and the totals on the board">
-    <div class="mkt"><span class="mkt-k"><svg class="coin" aria-hidden="true"><use href="#c-btc"/></svg>Bitcoin price</span><b id="mktBtc">—</b><em id="mktBtcN">per bitcoin</em></div>
-    <div class="mkt"><span class="mkt-k"><svg class="ni" aria-hidden="true"><use href="#n-market"/></svg>In progress</span><b id="mktProg">—</b><em id="mktProgN">swaps running</em></div>
-    <div class="mkt"><span class="mkt-k"><svg class="ni" aria-hidden="true"><use href="#n-coin"/></svg>Completed</span><b id="mktDone">—</b><em id="mktDoneN">swaps on record</em></div>
-    <p class="mk-depth" id="mktDepth"></p>
-  </section>
-
-  <section class="glass card chart-card mk-depthc" aria-labelledby="depth-h">
-    <div class="gk-card-head"><h3 id="depth-h">Market depth · offers online</h3><span class="muted mk-fine">buy offers (solid) · sell offers (dashed) · the line is the market price</span></div>
-    <div id="mkDepthChart"></div>
-  </section>
-
-  <section class="mk-hist" id="history" aria-labelledby="hist-h">
-    <div class="mk-sec"><span class="eyebrow">History</span><h2 id="hist-h" class="h3">Price history</h2><p class="muted">Every point is one completed swap, at the price its two wallets agreed on. Nothing is interpolated: while swaps are few, so are the points. Move over a chart to read a swap.</p><p class="muted mk-fine px-today">The price chart is in dollars at today's BTC price; each swap's price in bitcoin is in its tip.</p></div>
-    <div class="dash-grid">
-      <div class="glass card chart-card wide"><div class="gk-card-head"><h3>Price per GNR · every completed swap</h3><b id="mkHistLast">—</b></div><div id="mkChartPrice"></div></div>
-      <div class="glass card chart-card"><div class="gk-card-head"><h3>GNR traded per swap</h3><b id="mkHistVol">—</b></div><div id="mkChartVol"></div></div>
-      <div class="glass card chart-card"><div class="gk-card-head"><h3>Bitcoin paid per swap</h3><b id="mkHistBtc">—</b></div><div id="mkChartBtc"></div></div>
-      <div class="glass card chart-card wide"><div class="gk-card-head"><h3>Network hashrate · last 7 days</h3><b id="mkHistRate">—</b></div><div id="mkChartRate"></div></div>
+<div hidden><!--NAV--></div>
+<main id="top" class="wrap tx-page">
+<div id="desk" class="tx" translate="no" data-panel="graph">
+  <nav class="tx-switcher">
+    <a id="dxHome" href="https://genoryn.io/" aria-label="Genoryn Krypton"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><img src="/assets/genoryn-mark-dark.svg" alt="" width="24" height="24"><strong>Genoryn<span>.io</span></strong></a>
+    <div class="tx-places">
+      <a id="dxExchange" href="https://genoryn.exchange/"><svg class="ni"><use href="#n-market"/></svg>Exchange</a>
+      <a id="dxSwap" href="https://genoryn.trade/"><svg class="ni"><use href="#n-swap"/></svg>Quick Swap</a>
     </div>
-    <p class="muted mk-fine mk-hist-note">The hashrate shows how much work is competing for each new GNR: the other way to get GNR is to <a href="/mining">mine it</a>.</p>
-  </section>
-
-  <div class="mk-sec"><span class="eyebrow">Order book</span><h2 class="h3">Open offers</h2><p class="muted">Anyone may offer any price, for an hour up to a year. A green dot means the maker's wallet is online: taking the offer starts the swap within seconds. Every offer has a code: share it, and anyone finds the offer by it.</p></div>
-  <form class="glass mk-find" id="mkFind"><label for="mkFindIn">Find an offer by its code</label><div class="mk-find-row"><input id="mkFindIn" class="mono" placeholder="GNR-7F3A-92D0-11BC" spellcheck="false" autocomplete="off" maxlength="120"><button class="btn" type="submit">Find</button></div></form>
-  <div id="mkFound" aria-live="polite"></div>
-  <div class="mk-scope" id="mkScope" role="group" hidden>
-    <button type="button" data-scope="latest"></button>
-    <button type="button" data-scope="all"></button>
-    <button type="button" id="mkOffline" data-scope="offline" aria-pressed="false"></button>
+    <a id="dxHistory" data-t="all" href="https://genoryn.io/trades"></a>
+    <button id="dxBalance" aria-haspopup="dialog"><svg class="ni"><use href="#n-wallet"/></svg><span></span></button>
+    <button id="dxLearn"><svg class="ni"><use href="#n-docs"/></svg><span data-t="how"></span></button>
+    <button id="dxTheme"><svg class="ni"><use href="#n-theme"/></svg></button>
+    <button id="dxLang" aria-haspopup="dialog"></button>
+  </nav>
+  <header class="tx-head"><div class="tx-pair"><div class="tx-marks"><img src="/assets/genoryn-mark-dark.svg" alt="" width="38" height="38"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="currentColor"/><text text-anchor="middle" transform="rotate(12 16 16)" x="16" y="23" font-size="21" fill="var(--bg-app)">₿</text></svg></div>
+    <div><h1>GNR <span>/</span> BTC</h1><div class="tx-small"><i class="tx-dot" id="dxDot"></i><span id="dxStatus" role="status">…</span></div></div></div>
+    <div class="tx-price"><b id="dxPrice">—</b><small id="dxRef">—</small></div>
+    <div class="tx-stats">
+      <div><small data-t="last"></small><b id="dxLast">—</b></div>
+      <div><small data-t="change"></small><b id="dxMove">—</b></div>
+      <div><small data-t="volume"></small><b id="dxVol">—</b></div>
+      <div><small data-t="cap"></small><b id="dxCap">—</b></div>
+    </div>
+    <div class="tx-actions"><button id="dxGuide"><svg class="ni"><use href="#n-docs"/></svg><span data-t="guide"></span></button><button class="tx-cta" id="dxConnect"><svg class="ni"><use href="#n-wallet"/></svg><span data-t="wallet"></span></button></div>
+  </header>
+  <div id="dxWatch" class="tx-row tx-top" role="status" hidden></div>
+  <div class="tx-grid">
+    <section class="tx-panel tx-graph" id="history">
+      <div class="tx-row tx-top"><div class="tx-tabs" id="dxCharts"><button data-chart="candles" data-t="chart"></button><button data-chart="depth" data-t="depth"></button></div>
+      <div class="tx-row"><button id="dxStudies" aria-haspopup="dialog">ƒx</button><button id="dxUnit">USD ⇄</button><button id="dxExpand" aria-label="Fullscreen" title="Fullscreen"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></div></div>
+      <div id="dxRange" class="tx-row"><div class="tx-row" id="dxIntervals"><button data-i="900">15m</button><button data-i="3600">1H</button><button data-i="14400">4H</button><button data-i="86400">1D</button></div>
+      <div class="tx-row"><button id="dxBack" aria-label="Earlier">←</button><button id="dxNow" data-t="latest"></button><button id="dxNext" aria-label="Later">→</button></div></div>
+      <div id="dxOHLC" class="tx-small"></div>
+      <div id="dxPlot"><canvas id="dxCanvas" tabindex="0" role="img" aria-label="GNR / BTC"></canvas><div id="dxTip" hidden></div></div>
+      <div class="tx-note" id="dxChartInfo"></div>
+    </section>
+    <section class="tx-panel tx-book" id="book">
+      <div class="tx-row tx-top"><h2 data-t="book"></h2><div class="tx-row"><button id="dxScope">30</button><button id="dxOffline" aria-pressed="false" data-t="offline"></button></div></div>
+      <div class="tx-filter"><input id="dxSearch" autocomplete="off" maxlength="115" spellcheck="false" placeholder="GNR-…"><button id="dxQuickFilter">Quick</button></div>
+      <div class="tx-orders tx-s"><div class="tx-row tx-label"><b id="dxAsks"></b><small id="dxAskSum"></small></div><div class="tx-level tx-col"><span data-t="price"></span><span>GNR</span><span data-t="total"></span></div><div id="dxAskRows" class="tx-scroll"></div></div>
+      <div class="tx-row tx-mid"><b id="dxMark">—</b><small id="dxSpread"></small></div>
+      <div class="tx-orders tx-b"><div class="tx-row tx-label"><b id="dxBids"></b><small id="dxBidSum"></small></div><div class="tx-level tx-col"><span data-t="price"></span><span>GNR</span><span data-t="total"></span></div><div id="dxBidRows" class="tx-scroll"></div></div>
+    </section>
+    <section class="tx-panel tx-order" id="ticket">
+      <div class="tx-row tx-top"><h2 data-t="trade"></h2><span class="tx-small" id="dxQuality"></span></div>
+      <div class="tx-pad">
+      <div class="tx-pick" id="dxSide"><button data-side="buy" data-t="buy"></button><button data-side="sell" data-t="sell"></button></div>
+      <div class="tx-tabs" id="dxMode"><button data-mode="offer" data-t="best"></button><button data-mode="quick">Quick Swap</button></div>
+      <div id="dxSingle">
+        <label data-t="selected"></label><div class="tx-row tx-select"><strong id="dxName">—</strong><button id="dxBest" data-t="best"></button></div>
+        <div class="tx-line"><span data-t="price"></span><b id="dxUnitPrice">—</b></div>
+        <div class="tx-line"><span data-t="amount"></span><b id="dxSize">—</b></div>
+        <div class="tx-line"><span data-t="expires"></span><b id="dxExpiry">—</b></div>
+      </div>
+      <div id="dxQuick" hidden><label for="dxAmount" data-t="amount"></label><div class="tx-row tx-input"><input id="dxAmount" inputmode="decimal" placeholder="0.00" maxlength="19" autocomplete="off"><b>GNR</b></div>
+        <div class="tx-line"><span data-t="ceiling" id="dxBoundText"></span><small>sat / GNR</small></div><input id="dxLimit" aria-labelledby="dxBoundText" inputmode="decimal" maxlength="18" autocomplete="off" placeholder="—">
+        <div id="dxParts" class="tx-small"></div>
+      </div>
+      <div class="tx-summary"><div class="tx-line"><span data-t="total"></span><strong id="dxTotal">—</strong></div><div class="tx-line"><small data-t="before"></small><b id="dxBTC">—</b></div></div>
+      <div class="tx-note" id="dxWarn" aria-live="polite"></div>
+      <button id="dxOpen" class="tx-cta" disabled data-t="review"></button>
+      <div class="tx-row tx-tools"><button id="dxCopy" data-t="copy"></button><button id="dxQR">QR ↗</button><a href="#rules" data-t="rules"></a></div>
+      </div>
+    </section>
+    <section class="tx-panel tx-list" id="recent"><div class="tx-row tx-top"><div class="tx-tabs" id="dxTradeTabs"><button data-list="trades" data-t="swaps"></button><button data-list="orders" id="dxNewest"></button><button data-list="pending" data-t="pending"></button></div><a href="/trades" data-t="all"></a></div>
+      <div class="tx-tape tx-col"><span>UTC</span><span data-t="price"></span><span>GNR</span><span>BTC</span><span data-t="total"></span><span></span></div>
+      <div id="dxTrades" class="tx-scroll"></div>
+    </section>
+    <section class="tx-panel tx-info"><div class="tx-row tx-top"><h2 data-t="funded"></h2><a href="#price" id="dxAlgo"></a></div>
+      <div class="tx-pad"><div id="dxPool"></div><div id="dxMix"><i></i></div><p id="dxFX" class="tx-note"></p>
+        <details class="tx-batch"><summary><span data-t="buy"></span> · <span data-t="sell"></span></summary><div id="dxTotals"></div></details><a class="tx-row tx-help" href="#how"><span data-t="how"></span><b>↘</b></a></div>
+    </section>
   </div>
-  <section class="mk-book">
-    <div class="glass card mk-side mk-buy">
-      <div class="mk-head"><h3>Buy offers <small>people buying GNR</small></h3><span class="mk-tot" id="mkBuyN"></span></div>
-      <details class="mk-batch">
-        <summary><span>Sell all</span><b id="mkBuyAll" translate="no">—</b></summary>
-        <p>Online funded offers with over 15 minutes left, before fees. Check eligibility and fees in the desktop wallet. Each swap starts separately.</p>
-      </details>
-      <div class="mk-tablewrap"><table class="mk-table"><thead><tr><th>Price per GNR</th><th class="num"><svg class="coin coin-th"><use href="#c-gnr"/></svg>GNR</th><th class="num"><svg class="coin coin-th"><use href="#c-btc"/></svg>Total</th><th class="num">Expires</th></tr></thead><tbody id="mkBuy"></tbody></table></div>
-      <div class="mk-pager" id="mkBuyP"></div>
-    </div>
-    <div class="glass card mk-side mk-sell">
-      <div class="mk-head"><h3>Sell offers <small>people selling GNR</small></h3><span class="mk-tot" id="mkSellN"></span></div>
-      <details class="mk-batch">
-        <summary><span>Buy all</span><b id="mkSellAll" translate="no">—</b></summary>
-        <p>Online funded offers with over 15 minutes left, before fees. Check eligibility and fees in the desktop wallet. Each swap starts separately.</p>
-      </details>
-      <div class="mk-tablewrap"><table class="mk-table"><thead><tr><th>Price per GNR</th><th class="num"><svg class="coin coin-th"><use href="#c-gnr"/></svg>GNR</th><th class="num"><svg class="coin coin-th"><use href="#c-btc"/></svg>Total</th><th class="num">Expires</th></tr></thead><tbody id="mkSell"></tbody></table></div>
-      <div class="mk-pager" id="mkSellP"></div>
-    </div>
-  </section>
-
-  <section class="glass card mk-pend">
-    <div class="mk-head"><h3>Swaps in progress <small>taken offers: paid and running, or still waiting for the bitcoin</small></h3><span class="mk-tot" id="mkPendN"></span></div>
-    <div class="mk-tablewrap"><table class="mk-table"><thead><tr><th>Price per GNR</th><th class="num"><svg class="coin coin-th"><use href="#c-gnr"/></svg>GNR</th><th class="num"><svg class="coin coin-th"><use href="#c-btc"/></svg>Total</th><th class="num">Started</th></tr></thead><tbody id="mkPend"></tbody></table></div>
-  </section>
-  <section class="mk-swaps">
-    <div class="mk-sec" id="recent"><span class="eyebrow">On chain</span><h2 class="h3">Completed swaps <small class="muted" id="mkRecentN"></small></h2><p><a class="btn" href="/trades"><svg class="ic" aria-hidden="true"><use href="#n-history"/></svg>Full trade history</a></p></div>
-    <p class="muted mk-fine">Each swap as the GNR blockchain proves it: the claim, its block and the secret that unlocked both sides. Amounts are private on chain; the ones shown were reported by the two wallets and count only once their claim is on chain.</p>
-    <p class="muted mk-fine px-today">Prices in dollars are worked out at today's BTC price; in bitcoin they are what was paid.</p>
-    <div id="mkRecent" class="mk-cards"></div>
-  </section>
-
+  <div class="tx-deck" id="dxPanels">
+    <button data-panel="graph"><svg class="ni"><use href="#n-market"/></svg><span data-t="chart"></span></button>
+    <button data-panel="book"><svg class="ni"><use href="#n-docs"/></svg><span data-t="book"></span></button>
+    <button data-panel="order"><svg class="ni"><use href="#n-swap"/></svg><span data-t="trade"></span></button>
+    <button data-panel="list"><svg class="ni"><use href="#n-history"/></svg><span data-t="swaps"></span></button>
+    <button data-panel="info"><svg class="ni"><use href="#n-coins"/></svg><span data-t="funded"></span></button>
+  </div>
+  <dialog id="dxDialog"><div class="tx-row tx-top"><h2 id="dxTitle"></h2><button id="dxClose" aria-label="Close">✕</button></div><div id="dxBody" class="tx-pad"></div></dialog>
+</div>
+<dialog id="dxHelp" aria-labelledby="dxHowTitle">
+  <div class="tx-manual" translate="no"><b>GNR <i>/</i> BTC</b><button id="dxExit" type="button" autofocus>✕</button></div>
+  <div class="tx-lessons">
+<section id="how" class="mk-sec"><h2 id="dxHowTitle" class="h3">How to trade</h2>
+<div class="tx-guide">
+<article><b>01</b><h3>Choose a side</h3><p>Browse without an account. Buy GNR takes a sell offer. Sell GNR takes a buy offer. Compare the actual price with the reference and the last swap. Dollars are estimates.</p></article>
+<article><b>02</b><h3>Review the offer</h3><p>Select a row or enter an offer code. Check its full amount and expiry. For Quick Swap, enter a GNR amount. Up to three eligible offers can fill a request. Each part settles separately.</p></article>
+<article><b>03</b><h3>Confirm in your wallet</h3><p>Open Exchange in your desktop wallet. Paste the offer link into Find or enter the amount under Quick Swap. Recheck the price, amount, fees and time limits in the wallet before you confirm.</p></article>
+<article><b>04</b><h3>Track settlement</h3><p>Keep your wallet online and unlocked until the swap finishes. Follow both chains under In progress. If interrupted, reopen the same wallet and check its status before trying again.</p></article>
+</div>
+<p class="mk-real">Never enter a recovery phrase, password or private key on a trading site. A review link identifies a public offer. It cannot spend funds.</p>
+<p class="muted">Check the <a href="/legal#terms">terms</a> and <a href="/legal#aml">local restrictions</a> before using the offer board.</p>
+<p class="mk-real">GNR exists only on its own chain. A token called Genoryn or GNR on Solana or any other chain is not GNR. <a href="/real-gnr">How to tell real GNR</a></p>
+</section>
   <div class="mk-sec" id="rules"><span class="eyebrow">Rules</span><h2 class="h3">What an offer commits you to</h2><p class="muted">The same for everyone. The wallet shows them before you publish.</p></div>
   <section class="mk-rules">
     <div class="glass card"><h3>Buying GNR</h3><ol>
@@ -142,13 +149,17 @@
       <p class="muted mk-fine"><b>Your price is free:</b> publish an offer at any price you like. The board only refuses offers for more than 1,000 BTC and offers without proof of work; offers whose maker is offline stay listed, greyed out, and cannot be taken. Prices are shown in bitcoin and in dollars at the current BTC price.</p>
     </div>
   </section>
+  <!--PREVIEW_STRIP-->
+  </div>
+</dialog>
 </main>
-<!--FOOTER-->
-<script src="/assets/fx.js" data-base="/assets/" defer></script>
-<script src="/assets/charts.js" defer></script>
+
+
+<script src="/assets/balance-view.js" defer></script>
+<script src="/assets/market-studies.js" defer></script>
 <script src="/assets/value.js" defer></script>
 <script src="/assets/order-book.js" defer></script>
-<script src="/site.js" defer></script>
-<script src="/market.js" defer></script>
+
+<script type="module" src="/assets/terminal.js"></script>
 </body>
 </html>

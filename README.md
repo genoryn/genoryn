@@ -42,23 +42,51 @@
   <a href="SECURITY.md">Security</a>
 </p>
 
+## GNR/BTC trading terminal
+
+[Open Genoryn Trade](https://genoryn.trade/) · [Genoryn Exchange](https://genoryn.exchange/) · [How to trade](https://genoryn.exchange/#how) · [Read the market](docs/market-depth.md) · [Internal review](docs/audit/2026-12-18-trading-terminal.md)
+
+**Live on the web.** [Exchange](https://genoryn.exchange/) opens the order book and [Quick Swap](https://genoryn.trade/) compares automatic offers. Both work without a website account. The reference price, last completed swap and best available offer answer three different questions. The first estimates the market, the second records a trade, and the third shows a price you can review for a specific quantity.
+
+[![GNR/BTC terminal with a price chart, ordered bids and asks, selected offer and recent swaps](website/assets/shots/preview-terminal.png)](https://genoryn.io/exchange)
+
+Switch between **Price chart** and **Depth**. Candles group verified swaps into 15-minute, hourly, four-hour or daily intervals in UTC. Depth shows cumulative GNR at online offer prices. Compare bids from highest to lowest and asks from lowest to highest. Expand **30** to **All** to see the full book, or search by offer code. USD figures use the available BTC/USD rate. Check the exact BTC and GNR amounts before fees.
+
+[Quick Swap](docs/images/swap-terminal-dec18.png) · [Indicators](docs/images/indicators-dec18.png) · [Draft an offer](docs/images/offer-dec18.png) · [Trade history](docs/images/trades-dec18.png)
+
+**Balance preview requires a newer wallet than 1.0.83.** In a compatible build, share a single spendable balance with your own browser tab for up to three minutes. Check the exact site and verification code before sharing. Each domain needs its own approval. [See the walkthrough and limits](docs/market-depth.md#preview-a-balance).
+
+### Trade with the signed 1.0.83 desktop wallet
+
+1. Select **Buy GNR** to review a seller’s ask or **Sell GNR** to review a buyer’s bid. Inspect the amount, price and expiry.
+2. Choose **Copy link**. Paste it into **Exchange → Find** in the desktop wallet. For **Quick Swap**, enter the GNR amount again. The wallet calculates a fresh quote. A web price filter applies only to your search.
+3. Check the full offer ID, both amounts and network fees in the wallet. Confirm locally and follow **Your swaps**. Each part of a Quick Swap settles separately. Check the existing swap before retrying an interrupted request.
+
+A link or QR code identifies a public listing. It cannot authorize spending. Never enter a wallet password, private key or recovery phrase on any website.
+
 ## Desktop wallet
 
-[Full-size screenshot gallery](docs/gallery.md) · [Windows and Linux](https://genoryn.app/) · [Android and browser wallets](#wallets-on-the-go) · [Mining](#start-mining-in-three-steps)
+[Full-size screenshots](docs/gallery.md) · [Signed downloads](https://genoryn.app/) · [Desktop trading guide](apps/krypton-wallet/TRADING.md) · [Mobile wallets](#wallets-on-the-go) · [Mining](#start-mining-in-three-steps)
 
-<a href="website/assets/shots/wallet-v1.0.83.png"><img src="website/assets/shots/wallet-v1.0.83.png" width="100%" alt="Wallet"></a>
+**Development preview · sample data.** The wallet features below are under review and are absent from the signed 1.0.83 packages. The web terminal is available independently. No change to consensus, balances or mining rewards is required.
 
-### Exchange
+[![Desktop Exchange preview with a sample wallet, price chart and selected GNR offer](website/assets/shots/preview-wallet.png)](apps/krypton-wallet/TRADING.md)
 
-The GNR price appears next to market capitalization and the last completed swap. The order book puts higher bids and lower asks first. The wallet screenshots use sample balances and prices.
-
-<a href="website/assets/shots/market-v1.0.83.png"><img src="website/assets/shots/market-v1.0.83.png" width="100%" alt="Exchange"></a>
+| Feature in development | How it works |
+| --- | --- |
+| Windows offer review | A compatible installer registers **Open on Windows**. A single-use review request expires after two minutes. The wallet checks the offer ID, side and exact amounts against a fresh listing before confirmation. |
+| Match a Quick Swap first | Choose a fixed price and tolerance. Inspect the proposed match and approve it locally. A failed search leaves the offer unpublished. |
+| Stop-limit sell | A password-approved instruction can attempt one sale within an hour while the wallet remains open, active and unlocked. The bid must meet the gross floor. A trigger never guarantees a fill. See [limits and cancellation](apps/krypton-wallet/TRADING.md#authorize-a-conditional-sale). |
+| Resume mining | The restart option starts checked. Start mining yourself once with it enabled. After an update or wallet restart, unlock the same payout wallet to resume with the approved device and limits. **Stop** or disabling the option cancels that permission. |
+| Android and Chrome | Review public offers by QR code on Android or by link in the extension. Complete trades on desktop. Android also estimates the selected wallet’s total USD value locally when current prices are available. |
 
 ### Network map
 
-[Genoryn Live](https://genoryn.live/) shows the public network map, hashrate, difficulty and recent blocks. Select an interval or expand the map to full screen.
+[Genoryn Live](https://genoryn.live/) shows the network map, hashrate, difficulty and recent blocks. Select a time range or expand the map to full screen. [Genoryn Network](https://genoryn.net/) reports the independent seed node’s status and explains how to run a full node.
 
-<a href="docs/images/site-live-v1.0.83.png"><img src="docs/images/site-live-v1.0.83.png" width="100%" alt="Live"></a>
+| [Network dashboard](https://genoryn.live/) | [Independent seed](https://genoryn.net/) |
+| --- | --- |
+| ![Mainnet overview and network activity](website/assets/shots/preview-live.png) | ![Seed status and node setup](website/assets/shots/preview-node.png) |
 
 ## macOS wallet
 
@@ -89,40 +117,21 @@ The modular development build reproduced the reference state after all **61,851 
 
 [Cryptographic inventory](CRYPTOGRAPHIC_AGILITY.md) · [Upgrade guide](PROTOCOL_UPGRADE_GUIDE.md) · [Internal security review](docs/audit/2026-12-17-cryptographic-agility.md) · [Mixed-version tests](tools/compat/README.md)
 
-## New in 1.0.81 · GNR/BTC market depth
+## Market depth and pricing
 
-[Live exchange](https://genoryn.io/exchange) · [How to read the numbers](docs/market-depth.md) · [Order book](website/assets/shots/book-v1.0.83.png) · [Mobile view](docs/images/site-exchange-mobile-v1.0.83.png)
+The market cap uses issued GNR and the reference price. **Online liquidity** reports BTC offered by buyers and GNR listed by sellers. A large bid below the best price adds demand at that level and can leave the reference unchanged. A listing can expire before a trade begins.
 
-The highest bid and lowest ask appear first. **Sell now** shows the BTC buyers offer across all online bids. **Buy now** shows how much GNR is for sale, its value at the reference price and the total sellers ask for it. The market cap uses issued GNR and the reference price. Totals are before fees.
+[![Depth chart with the available quantity across the GNR/BTC order book](website/assets/shots/preview-depth.png)](docs/market-depth.md)
 
-![The desktop exchange with market cap, last swap and online order totals](website/assets/shots/market-v1.0.83.png)
+[Worked pricing example](docs/market-depth.md#why-can-bids-grow-while-the-price-holds) · [Pricing rules](docs/spec/market-price.md) · [Order totals](design/assets/order-book.js) · [Layout checks](tools/design/wallet-order-layout.mjs) · [Mobile terminal](docs/images/exchange-mobile-dec18.png)
 
-The website and desktop wallet use the same [integer calculations](design/assets/order-book.js). A large bid at a lower price adds demand there. It can leave both the best bid and the reference unchanged. Funding checks at listing do not guarantee a fill.
-
-<details>
-<summary>Website overview, pricing and filters</summary>
-
-![Market overview on the website](docs/images/site-exchange-v1.0.83.png)
-
-The desktop wallet keeps every digit of a quote together. USD and BTC totals have separate lines. When the available space cannot fit all four columns, each offer becomes a labelled card with its own **Buy** or **Sell** button. Resizing the window leaves prices, order selection and trading controls unchanged.
-
-The [layout regression test](tools/design/wallet-order-layout.mjs) checks both sides of the book at 18 window widths in ten languages. It measures individual digits, totals and buttons, including offers with eight decimal places.
-
-**Reading price differences.** The exchange shows the board's reference, the recent median and the last completed swap separately. The recent indicator uses the latest three eligible swaps in seven days, weighted by verified bitcoin, with at least 20,000 sat each. The main calculation requires at least 100,000 sat per swap. When confidence falls below 40/100 and the funded order book cannot supply a qualifying two-sided price, the reference can stay unchanged. See the [pricing rules](docs/spec/market-price.md). These indicators never override the amount offered or the protections on an automatic order.
-
-Each side opens with **All offers**, ranked across the full online book, 30 per page. **Latest 30 per side** selects the newest listings before sorting. **Show offline offers** adds unavailable makers at the bottom. Prices and totals show USD first and retain the corresponding BTC amount. **Last swap** shows the most recent completed trade per GNR, separately from the market reference. USD estimates use the current bitcoin rate. A slightly muted row and a red **≥2× market price** label flag quotes at least 100% above the verified reference. Exact GNR and BTC amounts determine the comparison, even when dollar prices round to the same cent. The order book still includes these offers. Trade history, Quick Swap and settlement rules are unchanged.
-
-**No GNR for sale** appears alongside the current reference price only when the sell side is confirmed empty. Offline sellers, pending sales, missing data and stale prices cannot trigger the notice. Prices reflect past trades. A buyer still needs an available seller.
-
-Screenshots use a demo wallet and a snapshot of public offers from 16 December 2026.
-
-</details>
+### Earlier release checks
 
 [System review](docs/audit/2026-12-16-system-review.md) · [Dependency status](https://genoryn.io/review-2026-12-16)
 
 **Wallet 1.0.78 and node 1.0.71 are a valid pair.** The signed desktop packages reuse the same node. Reinstalling solely for this message is unnecessary. The desktop fix compares the running node with the bundled engine version and packaging checks the expected node digest. A genuinely older node still triggers the warning.
 
-## New in 1.0.78
+## Android release history · 1.0.78
 
 [Android wallet guide](https://genoryn.io/articles/send-gnr-on-android) · [Download the signed APK](https://genoryn.io/download#android) · [Browser extension](https://genoryn.io/download#extension) · [Release review](docs/audit/2026-12-15-release-review-1.0.78.md)
 
@@ -140,20 +149,22 @@ The browser extension now checks the complete words when you confirm a new backu
 
 ## Genoryn websites and guides
 
+The [screenshot gallery](docs/gallery.md#websites) records public pages on 18 December 2026. Open each site for current figures.
+
 | [Genoryn.org](https://genoryn.org/) | [Genoryn Apps](https://genoryn.app/) |
 | --- | --- |
-| ![Genoryn directory](docs/images/site-hub-v1.0.83.png) | ![Device selector and installation steps](docs/images/site-apps-v1.0.83.png) |
-| [Genoryn Live](https://genoryn.live/) | [Genoryn Community](https://genoryn.community/) |
-| ![Network map and historical hashrate](docs/images/site-live-v1.0.83.png) | ![Community news and guides](docs/images/site-community-v1.0.83.png) |
-
-Network figures in the screenshots reflect a snapshot. Open the live pages for current values.
+| ![Genoryn service directory](docs/images/org-dec18.png) | ![Device selector and installation steps](docs/images/app-dec18.png) |
+| [Genoryn.io](https://genoryn.io/) | [Genoryn Community](https://genoryn.community/) |
+| ![Mainnet homepage and project navigation](docs/images/home-dec18.png) | ![Community news and guides](docs/images/community-dec18.png) |
 
 | Destination | What to do there |
 | --- | --- |
+| [Genoryn.io](https://genoryn.io/) | Read the [documentation](https://genoryn.io/docs), [news](https://genoryn.io/news) and [security reviews](https://genoryn.io/audits). |
 | [Genoryn.org](https://genoryn.org/) | Find the wallet, network and community sites. |
 | [Genoryn.app](https://genoryn.app/) | Choose your platform, verify the download and follow the setup guide. |
 | [Genoryn.live](https://genoryn.live/) | Inspect the network map, hashrate, difficulty and block history. |
 | [Genoryn.net](https://genoryn.net/) | Check the independent Mainnet seed. Nodes validate blocks locally. |
+| [Genoryn.trade](https://genoryn.trade/) and [Genoryn.exchange](https://genoryn.exchange/) | Compare bids, asks, market depth and completed swaps. |
 | [Genoryn.community](https://genoryn.community/) | Browse news, external coverage, articles and the forum. |
 | [Genoryn.chat](https://genoryn.chat/talks/chat) | Join the public discussion or message approved contacts. |
 
@@ -166,7 +177,7 @@ reserve their coins. Each lot needs its own eligible note, so a fragmented balan
 still require a confirmation or a wait before consolidation. Ordinary transfers keep
 their previous restrictions.
 
-## Payment proofs and trading in 1.0.77
+## Payment proofs and trading · release history from 1.0.77
 
 **History → Proof** opens a sent payment's proof when the wallet still has the required data. Send it privately to the recipient. [See how to check a proof](https://genoryn.io/articles/share-a-payment-proof) · [Android preview with example data](docs/images/android-payment-proof-v1.0.78.png).
 
@@ -184,11 +195,13 @@ Each swap starts separately. A changed offer or an interrupted request can leave
 
 ### Website guides
 
-| [Mining setup](https://genoryn.io/mining) | [Wallet and network guides](https://genoryn.io/articles) | [System review](https://genoryn.io/audits#latest) |
+| [Mining setup](https://genoryn.io/mining) | [Wallet and network guides](https://genoryn.io/articles) | [System review](https://genoryn.io/audits#exchange) |
 | --- | --- | --- |
-| ![Mining routes and setup options](docs/images/site-mining-v1.0.83.png) | ![Guides for wallet users](docs/images/site-articles-v1.0.83.png) | ![Internal system review and open advisories](docs/images/site-audits-v1.0.83.png) |
+| ![Mining routes and setup options](docs/images/mining-dec18.png) | ![Guides for wallet users](docs/images/articles-dec18.png) | ![Internal system review and open advisories](docs/images/audits-dec18.png) |
 
 ## Wallet guides
+
+The images below show the signed 1.0.83 interface with sample data.
 
 On desktop, open **Guide** and choose a task. On Android, open **Settings → Wallet guide**.
 In the browser extension, open **About → Wallet guide**. The screenshots use demonstration data.
@@ -215,14 +228,9 @@ the BTC figure remains available. Use the desktop wallet to trade.
 controls. Open the full wallet in a tab when you need more space. To install it, verify the ZIP
 from the signed release, extract it and load the folder in Chrome, Brave or Edge.
 
-<table>
-  <tr>
-    <td width="25%" align="center" valign="top"><sub><b>Browser popup</b></sub><br><a href="website/assets/shots/extension-popup-v1.0.83.png"><img src="website/assets/shots/extension-popup-v1.0.83.png" width="100%" alt="Browser wallet popup with shortcuts to send, receive and review history"></a></td>
-    <td width="25%" align="center" valign="top"><sub><b>Android · Unlock</b></sub><br><a href="docs/images/android-unlock-v1.0.78.png"><img src="docs/images/android-unlock-v1.0.78.png" width="100%" alt="Android unlock screen before password entry"></a></td>
-    <td width="25%" align="center" valign="top"><sub><b>Android · Dark</b></sub><br><a href="website/assets/shots/android-home-v1.0.83.png"><img src="website/assets/shots/android-home-v1.0.83.png" width="100%" alt="Android wallet home and recent payments in dark mode"></a></td>
-    <td width="25%" align="center" valign="top"><sub><b>Android · Light</b></sub><br><a href="website/assets/shots/android-home-light-v1.0.83.png"><img src="website/assets/shots/android-home-light-v1.0.83.png" width="100%" alt="Android wallet home in light mode"></a></td>
-  </tr>
-</table>
+**Chrome preview · sample offer.** The extension displays the offer’s ID, price, quantity and expiry. Copy the ID to the desktop wallet to check the current terms. This preview does not sign a swap.
+
+[![Chrome extension reviewing a sample offer with a copyable offer ID](website/assets/shots/preview-extension.png)](docs/gallery.md#browser-wallet)
 
 [Android guide](apps/krypton-android/README.md) · [Android privacy](https://genoryn.io/privacy#android) · [Install the extension](https://genoryn.io/download#extension)
 
@@ -245,8 +253,8 @@ and transactions through the [node API](#api-sdks-and-integration).
     </td>
     <td width="50%" valign="top">
       <a href="#mining"><b>Mining · Windows &amp; Linux</b></a><br>
-      <a href="website/assets/shots/mining-v1.0.83.png"><img src="website/assets/shots/mining-v1.0.83.png" width="100%" alt="Desktop mining controls and hardware selection with the miner stopped"></a><br>
-      <sub>Choose a device and monitor its work. The protocol distributes rewards in proportion to accepted mining shares.</sub>
+      <a href="website/assets/shots/preview-mining.png"><img src="website/assets/shots/preview-mining.png" width="100%" alt="Development preview of desktop mining controls and restart preference"></a><br>
+      <sub>Development preview with sample data. Start manually with the restart option checked to resume after unlocking the payout wallet.</sub>
     </td>
   </tr>
 </table>
@@ -255,23 +263,9 @@ Genoryn launched without a premine. The initial block reward is **5 GNR** and ha
 every **2,100,000 blocks**. The supply limit is **21,000,000 GNR**. One GNR contains
 100,000,000 **krypton**, the smallest unit.
 
-[Latest blocks snapshot](docs/images/mainnet-latest-blocks.png) · [Explore block 58,314](https://genoryn.io/explorer#/block/58314) · [Light wallet verification](#light-clients-no-full-node-required) · [Run a full node](#running-a-node) · [API and SDKs](#api-sdks-and-integration)
+[Latest blocks snapshot](docs/images/explorer-dec18.png) · [Explore block 58,314](https://genoryn.io/explorer#/block/58314) · [Light wallet verification](#light-clients-no-full-node-required) · [Run a full node](#running-a-node) · [API and SDKs](#api-sdks-and-integration)
 
-## Desktop tools and community
-
-[Contacts](docs/gallery.md#contacts) · [Mining](docs/gallery.md#mining) · [Swaps](docs/gallery.md#swap) · [Payment proof](docs/gallery.md#payment-proof)
-
-### Vaults
-
-<a href="website/assets/shots/vaults-v1.0.83.png"><img src="website/assets/shots/vaults-v1.0.83.png" width="100%" alt="Vaults"></a>
-
-### Community and Talks
-
-Use the same account for the forum and chat. Direct messages require an accepted invitation. Never share recovery words or passwords, transfer money or exchange files in chat.
-
-<a href="docs/images/site-community-v1.0.83.png"><img src="docs/images/site-community-v1.0.83.png" width="100%" alt="Community"></a>
-
-[View the complete gallery](docs/gallery.md)
+[Desktop tools and release screenshots](docs/gallery.md#desktop-wallet) · [Private message examples](docs/gallery.md#messenger) · [Community](https://genoryn.community/)
 
 ## Start mining in three steps
 
@@ -1318,7 +1312,7 @@ This deadline applies to Talks and author contact. Independent nodes can keep ru
 
 The countdown appears in the web chat and on the author's page. Use **Community** in the desktop wallet to open the site. Right-click a message, use the touch menu or press Shift+F10 to vote up or down. Choose the same reaction again to remove it. Only nonzero counts appear under messages. Completed swaps display an execution price, a separate market quote when available and proof links. Open offers stay on the exchange page.
 
-[Desktop web preview](docs/images/talks-v1.0.77.png) · [Mobile web preview](docs/images/talks-mobile-v1.0.77.png)
+[Talks and direct messages with fictional members](docs/gallery.md#messenger) · [Community portal](https://genoryn.community/)
 
 ### What you can do before closing
 

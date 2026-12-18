@@ -68,7 +68,6 @@
  "2db6f104bc": "Wählen Sie einen Punkt für Details aus.",
  "2419a5acbd": "Neueste Blöcke",
  "cb4fe9ef46": "Führende Mining-Adressen",
- "7d9eb7acb1": "Schließen",
  "a57b08a480": "Vorheriger",
  "1ff57a29d7": "Weiter",
  "d900ba1dee": "Keine Daten für diesen Zeitraum.",
@@ -80,5 +79,6 @@
  "383e2f8e1f": "Belegter Blockspeicher",
  "6ca5ae8661": "Die Zeitabstände beziehen sich auf aufeinanderfolgende Blöcke dieser Seite. Jeder Block fasst bis zu 4 MiB.",
  "cbe26ec40d": "Größter Block",
- "0fb4eb8caf": "Blockhöhe oder Block-Hash"
+ "0fb4eb8caf": "Blockhöhe oder Block-Hash",
+ "0e76960093": "Verlauf"
 }

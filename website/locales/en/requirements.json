@@ -47,7 +47,6 @@
  "26f22c3502": "macOS 14+ · Apple silicon and Intel. No miner.",
  "0ad7fe9eea": "Anything else with Rust",
  "7e42b55e8c": "Rust 1.89 or newer: <0/>. No other toolchain is needed.",
- "73b6e48a1b": "Later",
  "2d931db3cc": "How fast the chain grows",
  "aaf0d2379f": "A full node keeps every block. At block 21,800 that is about 0.5 GB: on average about 25 KB a block, or some 35 MB a day at today's use. Blocks have a hard ceiling of about 4 MiB, so if every block were full the chain could grow by up to 5.8 GB a day. That would take about 40 transfers every minute, around the clock; today there are a handful an hour.",
  "d0069820bb": "The light wallet is not affected by any of this. Its work grows with the logarithm of the chain's length, and it reads only the blocks since the wallet was created.",

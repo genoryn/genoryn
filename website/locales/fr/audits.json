@@ -7,7 +7,6 @@
  "f06464c2de": "La revue interne a comparé 61 851 états historiques et 256 cas de test sur le Devnet. Une modification délibérément incompatible a permis de repérer le point exact où les anciennes et les nouvelles règles divergeaient.",
  "38f569a757": "Lire le rapport",
  "a61fd5eba9": "Ce que ces travaux rendent possible",
- "02d5d8dffc": "Revue interne",
  "128135366a": "Ces travaux se poursuivent sur une branche de développement. Les règles du réseau principal et les fichiers proposés au téléchargement restent inchangés. Aucune hauteur de bloc n’a été fixée pour l’activation.",
  "98baa61661": "Cette revue interne a bénéficié de l’aide de l’intelligence artificielle. Elle ne constitue pas une certification indépendante.",
  "90ac327ba2": "Agilité cryptographique et évolution du protocole — Examen de sécurité",
@@ -106,5 +105,7 @@
  "2ee2089470": "Comment signaler",
  "1cd7004100": "Audits de sécurité de Genoryn Krypton : ce qui a été vérifié et ce qui a été corrigé",
  "b57a5414fa": "Sécurité des portefeuilles, des messages et du réseau",
- "fdf2cf9b7d": "Nous avons contrôlé les réservations Quick Swap, les messages privés, le déverrouillage Android et le second nœud de démarrage. Les deux nœuds concordaient au bloc 63,831. Le rapport présente les risques résiduels."
+ "fdf2cf9b7d": "Nous avons contrôlé les réservations Quick Swap, les messages privés, le déverrouillage Android et le second nœud de démarrage. Les deux nœuds concordaient au bloc 63,831. Le rapport présente les risques résiduels.",
+ "c5a693ec99": "Sécurité des échanges et du portefeuille",
+ "909382b4d1": "La plateforme est en ligne. Ce rapport distingue le terminal public des fonctions du portefeuille en préparation et précise les tests nécessaires avant la vente automatique."
 }

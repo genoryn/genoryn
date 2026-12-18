@@ -48,7 +48,6 @@
  "26f22c3502": "macOS 14+ · Apple silicon e Intel · Sem minerador",
  "0ad7fe9eea": "Qualquer outro sistema com Rust",
  "7e42b55e8c": "Rust 1.89 ou posterior: <0/>. Nenhuma outra toolchain é necessária.",
- "73b6e48a1b": "Mais adiante",
  "2d931db3cc": "Quão rápido a cadeia cresce",
  "aaf0d2379f": "Um nó completo guarda todos os blocos. No bloco 21,800, isso dá cerca de 0.5 GB: em média, cerca de 25 KB por bloco, ou uns 35 MB por dia com o uso atual. Os blocos têm um teto rígido de cerca de 4 MiB, então, se todos os blocos estivessem cheios, a cadeia poderia crescer até 5.8 GB por dia. Isso exigiria cerca de 40 transferências por minuto, dia e noite; hoje há algumas por hora.",
  "d0069820bb": "A carteira leve não é afetada por nada disso. O trabalho dela cresce com o logaritmo do comprimento da cadeia, e ela lê apenas os blocos desde que a carteira foi criada.",

@@ -14,6 +14,127 @@ const KIND = () => ({ in: T("Received"), out: T("Sent"), mining: T("Mining rewar
 import { PAYMENTS_ONLY } from "../../distribution.js";
 import { mayReadReference, readReference, priceAmounts } from "../reference.js";
 
+import { offerId, readOffer, offerAmounts } from "../offer-review.js";
+import { shareBalance } from "../balance-share.js";
+
+function canShareBalance() {
+  return !store.mock && store.S?.network === "mainnet" && store.S.unlocked === true &&
+    !!store.S.active?.id;
+}
+
+async function confirmBalance({ host, code, expires }, atoms) {
+  const end = new Date(expires * 1000).toISOString().slice(11, 19) + " UTC";
+  const answer = ask({ title:T("Share balance"), icon:"security", ok:T("Copy reply"),
+    body: `<div class="sum offer-sum view-confirm">
+      <div class="sum-amt"><span>${esc(store.S.active.name)} · ${TE("Spendable")}</span>
+        <b class="offer-long">${esc(gnr(atoms))} GNR</b></div>
+      <div class="row" translate="no"><b>https://${esc(host)}</b></div>
+      <div class="row" translate="no"><b class="mono view-code">${esc(code)}</b></div>
+      <div class="row">${TE("Expires")}<b>${end}</b></div></div>
+      <p class="mtext">${TE("Read only. Pasting the reply reveals this amount to the requester. No address, keys or trading access.")}</p>
+      <label class="mcheck"><input id="viewConsent" type="checkbox" autocomplete="off"><span>${TE("I created this request in my own browser and verified the site and code there.")}</span></label>`
+  });
+  const check = $("viewConsent"), ok = $("mOk");
+  ok.disabled = true;
+  check.addEventListener("change", () => { ok.disabled = !check.checked; });
+  check.focus();
+  try {
+    return await answer === true && check.isConnected && check.checked;
+  } finally {
+    ok.disabled = false;
+    if (!modalOpen() && check.isConnected) $("mBody").replaceChildren();
+  }
+}
+
+actions({
+  async "share-balance"(button) {
+    if (!canShareBalance() || modalOpen()) return;
+    const owner = walletContext(), epoch = store.S.walletEpoch;
+    const current = () => button.isConnected && !document.hidden && document.hasFocus() &&
+      !modalOpen() && sameWallet(owner) && epoch === store.S.walletEpoch && canShareBalance();
+    button.disabled = true;
+    try {
+      const pending = ask({ title:T("Share balance"), icon:"security", ok:T("Review"),
+        input:{ max:800, placeholder:"GNRV1:…" },
+        body:'<p class="mtext">'+TE("Paste your request from genoryn.trade or genoryn.exchange. Never use a request sent by someone else.")+'</p>'
+      });
+      const field = $("mInput");
+      const text = await pending;
+      field.value = "";
+      if (text == null || !current()) return;
+      const copied = await shareBalance(text.trim(), {
+        state: () => store.S, current, approve:confirmBalance,
+        // The registry read is strictly local and does not reset auto-lock.
+        registry: () => api("/api/wallets", null, { poll:true }),
+        copy: answer => navigator.clipboard.writeText(answer)
+      });
+      if (copied) toast(T("Encrypted reply copied. Paste it on the site you verified."));
+    } catch (error) {
+      if (current()) toast(error?.message === "stale"
+        ? T("The wallet changed or is out of sync. Check the balance and start again.")
+        : T("Could not copy a reply. Check the request and try again."), true);
+    } finally {
+      button.disabled = false;
+    }
+  }
+});
+
+function canReview() {
+  return !store.mock && mayReadReference(store.S, store.prefs);
+}
+
+// Chrome exposes the active URL only on sites the extension can already read.
+// Never request tabs, activeTab, site scripts, or external messaging access.
+actions({
+  async "review-offer"(button) {
+    if (!canReview() || modalOpen()) return;
+    const owner = walletContext();
+    const valid = () => button.isConnected && !document.hidden && !modalOpen() &&
+      sameWallet(owner) && canReview();
+    button.disabled = true;
+    try {
+      let value = "";
+      try {
+        const [tab] = await chrome.tabs.query({active:true, currentWindow:true});
+        if (offerId(tab?.url)) value = tab.url;
+      } catch { /* Paste works without access to any tab. */ }
+      if (!valid()) return;
+      const text = await ask({ title:T("Review offer"), icon:"swap", ok:T("Check offer"),
+        input:{ value, max:96, placeholder:T("Offer link") },
+        body:'<p class="mtext">'+TE("Read only. Check the public order book on genoryn.io. No balance or keys are shared.")+'</p>'
+      });
+      if (!valid()) return;
+      const field = $("mInput");
+      if (field) field.value = "";
+      if (text == null) return;
+      const id = offerId(text);
+      if (!id) return toast(T("Invalid offer link"), true);
+      const label = button.querySelector("b");
+      label.textContent = T("Checking…");
+      const row = await readOffer(id);
+      if (!valid()) return;
+      if (!row) return toast(T("Cannot confirm a live, funded offer with at least 15 minutes left."), true);
+      const amounts = offerAmounts(row);
+      const end = new Date(row.expires * 1000).toISOString().slice(0,16).replace("T", " ") + " UTC";
+      const request = await ask({ title: T("Review offer"), icon:"swap", ok:T("Copy offer ID"), cancel:T("Close"),
+        body: `<div class="sum offer-sum"><div class="sum-amt"><span>${row.buy ? TE("Buy GNR") : TE("Sell GNR")}</span><b class="${amounts.gnr.length > 12 ? "offer-long" : ""}">${amounts.gnr} GNR</b><span>↔ ${amounts.btc} BTC</span></div>
+          <div class="row">${TE("Price per GNR")}<b>≈ ${amounts.price} sat</b></div>
+          <div class="row">${TE("Expires")}<b>${end}</b></div></div>
+          <p class="mtext mono offer-id" translate="no">${id}</p>
+          <p class="mtext">${TE("Paste the ID in the desktop Exchange. Check the amounts and fees there before confirming.")}</p>`
+      });
+      if (!request || !valid()) return;
+      const now = Math.floor(Date.now() / 1000);
+      if (row.at < now - 90 || row.at > now + 30 || row.expires <= now + 900)
+        return toast(T("Cannot confirm a live, funded offer with at least 15 minutes left."), true);
+      await copyText(id);
+    } finally {
+      button.disabled = false;
+      button.querySelector("b").textContent = T("Review offer");
+    }
+  },
+});
+
 async function refreshReference() {
   const el = $("referencePrice");
   if (!el) return;
@@ -78,6 +199,10 @@ export const home = {
       <div class="big"><span class="coin-big">${coin("gnr")}</span><span id="bal" class="num">${gnr(b.total)}</span><small>GNR</small></div>
       <div class="val-line${v ? "" : " hidden"}" id="balVal">${esc(v)}</div>
       <div class="reference-price" id="referencePrice"></div>
+      ${canReview() || canShareBalance() ? `<div class="review-links">
+        ${canReview() ? `<button class="btn btn-sm review-link" type="button" data-action="review-offer">${icon("swap")}<b>${TE("Review offer")}</b></button>` : ""}
+        ${canShareBalance() ? `<button class="btn btn-sm review-link" type="button" data-action="share-balance">${icon("security")}<b>${TE("Share balance")}</b></button>` : ""}
+      </div>` : ""}
       <div class="qa" role="group" aria-label="${TE("Quick actions")}">
         <button type="button" class="qa-b" data-action="go" data-to="send"><span class="qa-i">${icon("send")}</span><b>${TE("Send")}</b></button>
         <button type="button" class="qa-b" data-action="go" data-to="receive"><span class="qa-i">${icon("download")}</span><b>${TE("Receive")}</b></button>

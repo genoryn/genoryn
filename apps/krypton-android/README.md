@@ -36,6 +36,56 @@ Tap the status icon in the header for connection details and a refresh button.
 Grey means offline. Yellow means connecting, waiting or verifying. Green means
 the wallet’s verified height matches the node’s reported tip.
 
+## Balance in dollars
+
+Home shows the reference price for 1 GNR and the approximate USD value of the
+active wallet’s total GNR balance. Spendable GNR is listed separately. While
+catching up, the estimate follows the last verified balance displayed above it.
+The conversion is local and uses the same public quote as the unit price.
+Hiding the balance also masks its dollar value. If a fresh verified reference
+or BTC/USD rate is unavailable, the dollar field shows a dash.
+
+## Review an Exchange offer
+
+With the default mainnet node and price lookup enabled, unlock the wallet and
+choose **Review offer** on Home. Scan the offer QR code on your computer or
+choose **Paste offer link**. Use the offer scanner here. The payment scanner
+accepts addresses only.
+
+**Check offer** downloads the public book from genoryn.io. The app looks up
+the full 32-character ID locally, checks the board's time, network, online status,
+funding flags and expiry, then displays the taker's side and the exact GNR and BTC
+amounts. The website receives no wallet address, offer ID, balance or spending
+authority from this check. As with any HTTPS request the service sees connection
+metadata.
+
+To continue, use **Copy offer ID** and paste the ID into Exchange on your
+desktop wallet. Review both amounts, the direction, fees and deadlines again.
+The phone only displays the public listing. It does not verify a swap contract,
+reserve an offer, approve a payment or initiate a trade. Never send GNR directly
+to an address someone claims will complete a swap.
+
+## Balance preview on the exchange
+
+Open **Balance** yourself in a browser tab at `https://genoryn.exchange` or
+`https://genoryn.trade`. On Android, unlock the mainnet wallet, make its
+balance visible and wait for verification. Choose **Balance preview** from
+Home or the Wallet guide. Scan your own tab’s QR code or tap **Paste request**.
+
+Check the wallet name, spendable GNR and the **exact HTTPS domain** in your
+browser’s address bar. Compare all ten characters of the verification code on
+both screens. A QR code alone cannot authenticate its creator. Never approve
+someone else’s request or a code from a message. If the details match, tick
+the confirmation and choose **Approve and copy reply**. Paste the encrypted
+reply only into that same tab. The receiving tab can see the disclosed amount.
+
+This is one read-only snapshot. The app deducts reserved GNR, rechecks the
+selected unlocked wallet and rejects stale balances. The screen drops the
+review on lock, switch, expiry or exit. This feature sends no balance to an
+API. The manually copied reply contains no address, payment permission,
+Bitcoin balance or private key. It may remain encrypted on the clipboard
+after the wallet locks. The exchange tab can consume its reply once.
+
 ## Unlocking and sending
 
 Scan a recipient’s QR code inside the wallet or paste their address. Moving the
@@ -51,7 +101,15 @@ a private memo, paste its reference exactly, including any leading zeros, and
 verify it on the review screen. The memo accepts up to 128 UTF-8 bytes. If the
 exchange requires a different tag mechanism, do not send.
 
-Enable biometrics separately for each wallet in Security. Review the recipient,
+Enable biometrics separately for each wallet in **Security**. After a password
+unlock, an eligible phone can show a small setup card below the payment actions.
+It requires a secure screen lock and enrolled strong biometrics. The card appears
+at most once every 30 days per wallet and once per day across the device. Choose
+**Not now** to dismiss it or **Don’t ask again** to stop reminders for that wallet.
+Disabling biometric unlock in Security also stops reminders. Setup still requires
+your wallet password and a biometric check on the phone.
+
+Review the recipient,
 amount and fee, then confirm the payment with a fresh biometric prompt or enter the
 wallet password. Switching wallets, locking the app or leaving a review invalidates
 its authorization. A biometric unlock alone never authorizes a transfer.
@@ -150,7 +208,10 @@ not a substitute for a physical-device security review.
 ## Design and localization
 
 The app uses the existing monochrome dark/light palette and existing semantic status
-colors. Font sizes respect Android accessibility scaling. The ten languages are English,
+colors. Font sizes respect Android accessibility scaling. The bottom menu measures
+translated labels and uses two rows when four tabs would crowd each other. Actions
+can stack, long field labels move above their inputs, and filter chips wrap.
+The ten languages are English,
 German, French, Spanish, Portuguese, Russian, Turkish, Simplified Chinese, Japanese and
 Korean. Rebuild catalogs after changing source translations:
 

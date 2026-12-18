@@ -48,7 +48,6 @@
  "26f22c3502": "macOS 14+ · Apple silicon e Intel · Sin minero",
  "0ad7fe9eea": "Cualquier otro sistema con Rust",
  "7e42b55e8c": "Rust 1.89 o posterior: <0/>. No se necesita ninguna otra cadena de herramientas.",
- "73b6e48a1b": "Más adelante",
  "2d931db3cc": "Qué tan rápido crece la cadena",
  "aaf0d2379f": "Un nodo completo guarda todos los bloques. En el bloque 21,800 eso son unos 0.5 GB: de media, unos 25 KB por bloque, o unos 35 MB al día con el uso actual. Los bloques tienen un límite máximo de unos 4 MiB, así que si todos los bloques estuvieran llenos, la cadena podría crecer hasta 5.8 GB al día. Eso requeriría unas 40 transferencias por minuto, a todas horas; hoy hay unas pocas por hora.",
  "d0069820bb": "Nada de esto afecta a la billetera ligera. Su trabajo crece con el logaritmo de la longitud de la cadena, y solo lee los bloques desde que se creó la billetera.",

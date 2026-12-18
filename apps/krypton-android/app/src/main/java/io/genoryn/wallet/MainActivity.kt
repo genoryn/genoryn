@@ -15,17 +15,22 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
@@ -103,6 +108,8 @@ class MainActivity : FragmentActivity() {
                                 !vm.unlocked -> UnlockScreen(vm)
                                 else -> when (vm.route) {
                                     "send" -> SendScreen(vm, vm::startScan)
+                                    "offer" -> OfferScreen(vm)
+                                    "balance-view" -> BalanceScreen(vm)
                                     "receive" -> ReceiveScreen(vm, activity)
                                     "history" -> HistoryScreen(vm)
                                     "verify-proof" -> VerifyProofScreen(vm)
@@ -124,17 +131,18 @@ class MainActivity : FragmentActivity() {
         }
     }
     if (vm.error.isNotBlank()) AlertDialog(onDismissRequest = { vm.error = "" },
-        title = { Text(vm.t("Genoryn Krypton Wallet")) }, text = { Text(vm.translations.error(vm.error)) },
+        title = { Text(vm.t("Genoryn Krypton Wallet")) }, text = { Text(vm.translations.error(vm.error), Modifier.verticalScroll(rememberScrollState())) },
         confirmButton = { TextButton(onClick = { vm.error = "" }) { Text(vm.t("OK")) } })
     vm.scan?.let { request ->
-        if (vm.unlocked && vm.route == "send") key(request) { AddressScanner(vm, request, activity) }
+        if (vm.unlocked && vm.route == request.target.route) key(request) { AddressScanner(vm, request, activity) }
     }
     vm.review?.let { PaymentDialog(vm, it) }
     vm.transaction?.let { item -> key(vm.privacyEpoch, item) { TransactionDialog(vm, item) } }
 }
 
 @Composable private fun TopBar(vm: WalletModel) {
-    Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().statusBarsPadding().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+        .padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         if (vm.unlocked && vm.route !in setOf("home", "history", "security", "settings")) {
             IconAction(vm.t("Back"), "back") { if (!vm.busy) vm.goBack() }
         } else Image(painterResource(R.drawable.brand_mark), null, Modifier.padding(9.dp).size(29.dp))
@@ -157,17 +165,42 @@ class MainActivity : FragmentActivity() {
     Surface(modifier = Modifier.semantics { contentDescription = vm.t("Menu") }, color = MaterialTheme.colorScheme.background, shadowElevation = 0.dp) {
         Column {
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 8.dp, vertical = 4.dp), horizontalArrangement = Arrangement.Center) {
-                listOf(Triple("home", "Wallet", "wallet"), Triple("history", "History", "history"), Triple("security", "Security", "shield"), Triple("settings", "Settings", "settings")).forEach { (route, title, icon) ->
-                    NavigationBarItem(selected = vm.route == route, onClick = { vm.navigate(route) }, icon = { Symbol(icon) }, label = { Text(vm.t(title), style = MaterialTheme.typography.labelMedium) },
-                        colors = NavigationBarItemDefaults.colors(indicatorColor = MaterialTheme.colorScheme.surfaceVariant, selectedIconColor = MaterialTheme.colorScheme.onSurface, selectedTextColor = MaterialTheme.colorScheme.onSurface, unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant, unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant))
+            val items = listOf(Triple("home", vm.t("Wallet"), "wallet"), Triple("history", vm.t("History"), "history"),
+                Triple("security", vm.t("Security"), "shield"), Triple("settings", vm.t("Settings"), "settings"))
+            val style = MaterialTheme.typography.labelMedium
+            val measure = rememberTextMeasurer()
+            val widest = items.maxOf { measure.measure(it.second, style, softWrap = false).size.width }
+            BoxWithConstraints(Modifier.fillMaxWidth().navigationBarsPadding()
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                .padding(horizontal = 8.dp, vertical = 4.dp)) {
+                val columns = LayoutFit.navigationColumns(constraints.maxWidth, widest, with(LocalDensity.current) { 10.dp.roundToPx() })
+                Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    items.chunked(columns).forEach { row ->
+                        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max)) {
+                            row.forEach { (route, label, icon) ->
+                                val selected = vm.route == route
+                                val colors = MaterialTheme.colorScheme
+                                val tint = if (selected) colors.onSurface else colors.onSurfaceVariant
+                                Column(Modifier.weight(1f).fillMaxHeight().heightIn(min = 52.dp)
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .background(if (selected) colors.surfaceVariant else colors.background)
+                                    .selectable(selected, role = Role.Tab) { vm.navigate(route) }
+                                    .padding(horizontal = 4.dp, vertical = 6.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically)) {
+                                    Symbol(icon, color = tint)
+                                    Text(label, style = style, color = tint, textAlign = TextAlign.Center)
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
     }
 }
 @Composable private fun BootScreen(vm: WalletModel) {
-    Column(Modifier.fillMaxSize().padding(32.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
         Image(painterResource(R.drawable.brand_mark), "Genoryn", Modifier.size(56.dp))
         Spacer(Modifier.height(24.dp)); Text("Genoryn Krypton", style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(12.dp)); Text(vm.t("Private payments: amounts, sender and recipient stay hidden on chain."), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

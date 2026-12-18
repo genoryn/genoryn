@@ -31,7 +31,8 @@ import com.journeyapps.barcodescanner.BarcodeView
 import com.journeyapps.barcodescanner.CameraPreview
 import com.journeyapps.barcodescanner.DefaultDecoderFactory
 
-internal class AddressScan(val walletId: String, val epoch: Int, val source: PaymentForm.Fields)
+internal enum class ScanTarget(val route: String) { ADDRESS("send"), OFFER("offer"), BALANCE("balance-view") }
+internal class AddressScan(val walletId: String, val epoch: Int, val source: PaymentForm.Fields, val target: ScanTarget = ScanTarget.ADDRESS)
 
 // Keep the existing payment form in the same activity. A real onStop always
 // locks the wallet, including while a camera or permission dialog is visible.
@@ -107,7 +108,11 @@ internal fun AddressScanner(vm: WalletModel, request: AddressScan, activity: Mai
                         lifecycle.addObserver(observer)
                         onDispose { lifecycle.removeObserver(observer); stop() }
                     }
-                    Text(vm.t("A full address is long, so its code is fine. Let the code fill the camera's picture and hold still. If it does not scan, copy the address instead."),
+                    Text(vm.t(when (request.target) {
+                        ScanTarget.OFFER -> "Offer link"
+                        ScanTarget.BALANCE -> "Scan only your own exchange tab. Reject requests from other people."
+                        ScanTarget.ADDRESS -> "A full address is long, so its code is fine. Let the code fill the camera's picture and hold still. If it does not scan, copy the address instead."
+                    }),
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }

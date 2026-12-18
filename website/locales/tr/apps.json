@@ -5,7 +5,6 @@
  "d598026a9c": "Windows",
  "aed6b7aa2a": "macOS",
  "6d612a86be": "Android",
- "7c9350969f": "Tarayıcı eklentisi",
  "355f5e7484": "iOS",
  "d8f5365dd4": "Windows 10 / 11 · x64",
  "dc463e54df": "Masaüstü cüzdanında tam düğüm, takas ve CLI bulunur. Madencilik Windows ve Linux üzerinde kullanılabilir.",
@@ -14,6 +13,7 @@
  "120ee74510": "Yönetici hakları gerekmez",
  "31b85c1e5b": "İndirdiğinizi doğrulayın",
  "a9e6eeada6": "Kurulum ve doğrulama",
+ "88f22a854e": "Örnek verilerle arayüz önizlemeleri.",
  "724e62c0bc": "Yükleyiciyi indirin veya taşınabilir ZIP dosyasını çıkarın. Açmadan önce dosyanın özetini doğrulayın.",
  "4ce827a702": "Yükleyiciyi çalıştırın, ardından Başlat menüsünden Genoryn Krypton uygulamasını açın. Taşınabilir sürüm doğrudan klasöründen çalışır.",
  "bb989e288c": "Cüzdan oluşturun veya geri yükleyin. 24 kelimeyi kâğıda yazıp çevrimdışı saklayın.",
@@ -90,7 +90,6 @@
  "de7c340f64": "İşlem geçmişi",
  "79006c0fe9": "Ödeme kanıtı",
  "8c45a486e4": "Kullanım koşulları",
- "067348ce68": "Ekran görüntüleri",
  "3669a1b277": "Açık tema",
  "ae3fc87f85": "Uzantının açılır penceresi"
 }

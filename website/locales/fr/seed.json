@@ -143,5 +143,18 @@
  "c3c2585748": "Rôle",
  "6863067eb0": "Constat",
  "f5985de1fd": "Cause",
- "fc3c245d25": "Les paquets Windows et Linux incluent le nœud complet kryptond en version fixe 1.0.71. Sa version peut différer de celle du portefeuille."
+ "fc3c245d25": "Les paquets Windows et Linux incluent le nœud complet kryptond en version fixe 1.0.71. Sa version peut différer de celle du portefeuille.",
+ "8d525e5f15": "Copié",
+ "4073ede1e1": "Sélectionnez et copiez l’adresse",
+ "f1e81c1066": "Vérification du nœud",
+ "5701958c09": "À jour",
+ "5c8b9e1ce0": "Synchronisation",
+ "9a70f8b787": "Aucun pair",
+ "120e1aa27f": "État à vérifier",
+ "7eb5af92e4": "État indisponible",
+ "e11ca92137": "Blocs de retard",
+ "f2845b9227": "Mempool",
+ "eceefd3c56": "Temps de marche",
+ "ae2b823a01": "Copier l’adresse",
+ "0e91610117": "Actualiser"
 }

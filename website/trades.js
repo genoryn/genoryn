@@ -4,6 +4,18 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var e = function (s) { return gk.esc(s); };
+  // Keep the table jump and stacked row captions in the page's selected language.
+  var jump = document.querySelector(".th-jump span");
+  if (jump) jump.textContent = $("th-all-h").textContent.trim();
+  var captions = Array.from(document.querySelectorAll(".th-table th"), function (cell) {
+    return '<span class="th-caption" aria-hidden="true">' + e(cell.textContent.trim()) + '</span>';
+  });
+  var compact = window.matchMedia ? window.matchMedia("(max-width: 680px)") : { matches: false };
+  function fitCharts() {
+    document.querySelectorAll(".th-charts details").forEach(function (panel) { panel.open = !compact.matches; });
+  }
+  fitCharts();
+  if (compact.addEventListener) compact.addEventListener("change", fitCharts);
   var st = { range: 30, page: 0, btc: 0, sum: null, swaps: [], total: 0, charts: {}, mode: null, seq: 0 };
   var CHART_SWAPS = 1000;
   var sat = function (p) { return GKBook.unitBTC(Number(p)); };
@@ -58,6 +70,7 @@
       : m === "verified" ? T("Swaps whose bitcoin the board found on the Bitcoin chain. Nobody can make up such a payment, so a false report cannot move these figures.")
       : T("Every swap two wallets reported. Those whose bitcoin was not found are drawn in grey and do not set the scale of the charts.");
     var unv = Math.max(0, (Number(raw.swaps) || 0) - (Number(raw.verified) || 0));
+    $("thNU").classList.toggle("all-verified", !!(has && raw.swaps && !unv));
     $("thN").textContent = GKI18N.num(a.swaps || 0);
     $("thNN").textContent = a.swaps ? T("{n} in the last 24 hours", { n: GKI18N.num(d.swaps || 0) }) + (a.first ? " · " + T("since {date}", { date: new Date(a.first * 1000).toLocaleDateString(GKI18N.lang) }) : "") : raw.swaps ? T("none verified yet") : T("no swaps yet");
     $("thNU").textContent = !has || !raw.swaps ? "" : m === "verified" ? (unv ? Tn(unv, "and {n} more reported, its bitcoin not found", "and {n} more reported, their bitcoin not found", { n: GKI18N.num(unv) }) : T("every reported swap is verified"))
@@ -111,19 +124,20 @@
     var pts = sw.map(function (x) { var grey = told && !isV(x); return { t: at(x), v: Number(x.price) * k, h: x.claim ? x.claim.height : null, soft: grey, note: grey ? note : undefined }; });
     var t0 = since || (sw.length ? at(sw[0]) : now - D), few = sw.length <= 40;
     draw("thChPrice", pts, { kind: "area", straight: true, points: sw.length <= 200, zero: false, range: scaled(range), ordinal: few, span: few ? undefined : [t0 - (now - t0) * 0.03, now + (now - t0) * 0.03], fmt: satAxis,
-      label: st.btc > 0 ? T("Price per GNR of every completed swap, in dollars at today's BTC price") : T("Price per GNR of every completed swap"), height: 240, empty: (s.all || {}).swaps && m === "verified" ? T("No verified swap in this period") : undefined });
+      label: st.btc > 0 ? T("Price per GNR of every completed swap, in dollars at today's BTC price") : T("Price per GNR of every completed swap"), height: window.innerWidth >= 1180 ? 306 : 216, empty: (s.all || {}).swaps && m === "verified" ? T("No verified swap in this period") : undefined });
     $("thLegend").innerHTML = soft ? "<span><i></i>" + e(T("verified swap")) + "</span><span><i class=\"soft\"></i>" + e(T("reported, bitcoin not found")) + "</span>" + (far ? "<span><i class=\"far\"></i>" + e(T("off the scale: its price is in the tip")) + "</span>" : "") : "";
     // The medians of the days keep the scale of the verified ones too.
     var mrange = m === "all" && has ? scale((s.days || []).map(function (x) { return x.verified_figures ? x.verified_figures.median : null; })) : undefined;
-    draw("thChMed", days.filter(function (x) { return x.median != null; }).map(function (x) { return { t: x.day + mid, v: Number(x.median) * k }; }), { kind: "line", straight: true, points: true, zero: false, range: scaled(mrange), span: span, tipTime: dayLabel, fmt: satAxis, label: $("thMedH").textContent, height: 200 });
+    var mini = compact.matches ? 174 : 122;
+    draw("thChMed", days.filter(function (x) { return x.median != null; }).map(function (x) { return { t: x.day + mid, v: Number(x.median) * k }; }), { kind: "line", straight: true, points: true, zero: false, range: scaled(mrange), span: span, tipTime: dayLabel, fmt: satAxis, label: $("thMedH").textContent, height: mini });
     var bars = function (id, val, fmt, label, extra) {
-      var o = { kind: "bars", span: span, days: !weekly, tipTime: dayLabel, fmt: fmt, label: label, height: 200 };
+      var o = { kind: "bars", span: span, days: !weekly, tipTime: dayLabel, fmt: fmt, label: label, height: mini };
       for (var k in extra) o[k] = extra[k];
       draw(id, days.map(function (x) { return { t: x.day + mid, v: x.swaps ? val(x) : null, none: !x.swaps, note: x.swaps ? undefined : none }; }), o);
     };
     bars("thChVol", function (x) { return x.gnr / 1e8; }, function (v, axis) { return axis ? GKCharts.fmtNum(v) : gnr(v * 1e8) + " GNR"; }, $("thVolH").textContent);
     bars("thChBtc", function (x) { return x.sats; }, function (v, axis) { return axis ? GKCharts.fmtNum(v) + " sat" : btc(v) + " BTC" + (dollars(v) ? " · ≈ " + dollars(v) : ""); }, $("thBtcH").textContent);
-    bars("thChCnt", function (x) { return x.swaps; }, function (v, axis) { return axis ? String(Math.round(v)) : Tn(Math.round(v), "{n} swap", "{n} swaps"); }, $("thCntH").textContent, { integer: true, height: 180 });
+    bars("thChCnt", function (x) { return x.swaps; }, function (v, axis) { return axis ? String(Math.round(v)) : Tn(Math.round(v), "{n} swap", "{n} swaps"); }, $("thCntH").textContent, { integer: true });
     var add = function (k) { return daily.reduce(function (a, x) { return a + Number(x[k] || 0); }, 0); };
     var last = GKBook.lastSwap(sw), ps = solid.map(function (x) { return Number(x.price); }).sort(function (a, b) { return a - b; });
     var med = ps.length ? (ps.length % 2 ? ps[(ps.length - 1) / 2] : (ps[ps.length / 2 - 1] + ps[ps.length / 2]) / 2) : null;
@@ -229,9 +243,9 @@
     var n = Object.keys(shown).length;
     if (id) shown[n] = x;
     return "<tr><td>" + e(when(x.at)) + "</td>" +
-      "<td><b class=\"mono\">" + e(main(x.price)) + "</b>" + (usd(x.price) ? "<br><small class=\"muted\">" + e(sat(x.price)) + "</small>" : "") + "</td>" +
-      "<td class=\"num\">" + e(gnr(x.gnr)) + "</td>" +
-      "<td class=\"num\">" + e(btc(x.sats)) + " BTC" + (dollars(x.sats) ? "<br><small class=\"muted\">≈ " + e(dollars(x.sats)) + "</small>" : "") + "</td>" +
+      "<td>" + (captions[1] || "") + "<b class=\"mono\">" + e(main(x.price)) + "</b>" + (usd(x.price) ? "<small class=\"muted\">" + e(sat(x.price)) + "</small>" : "") + "</td>" +
+      "<td class=\"num\">" + (captions[2] || "") + e(gnr(x.gnr)) + "</td>" +
+      "<td class=\"num\">" + (captions[3] || "") + e(btc(x.sats)) + " BTC" + (dollars(x.sats) ? "<small class=\"muted\">≈ " + e(dollars(x.sats)) + "</small>" : "") + "</td>" +
       "<td class=\"num th-px\">" + (c && HEX.test(c.txid || "") ? "<a href=\"" + explorer + "#/tx/" + c.txid + "\">" + e(T("Block #{h}", { h: h })) + " ↗</a>" : e(T("waiting"))) +
       (isV(x) ? " <i class=\"mk-ok\" title=\"" + e(T("The board found this swap's bitcoin on the Bitcoin chain")) + "\">BTC ✓</i>" : "") +
       (id ? " <button type=\"button\" class=\"btn th-pb\" data-proof=\"" + id + "\" data-i=\"" + n + "\" aria-expanded=\"false\">" + e(T("Proof")) + "</button>" : "") + "</td></tr>";
@@ -246,9 +260,10 @@ function tradeDates(id, refresh){
     return d.getTime()/1000;
   };
   const read=()=>({since:from.value?midnight(from.value,0):0, before:to.value?midnight(to.value,1):Infinity});
-  function change(){
+  function change(selected){
     from.max=to.value||'9999-12-31'; to.min=from.value||'1970-01-01';
     reset.disabled=!(from.value||to.value);
+    for (const day of ['Today', 'Yesterday']) $(id+day).setAttribute('aria-pressed', String(day===selected));
     refresh();
   }
   for(const [suffix,offset] of [['Today',0],['Yesterday',1]]){
@@ -259,7 +274,7 @@ function tradeDates(id, refresh){
       d.setDate(d.getDate()-offset);
       const two=n=>String(n).padStart(2,'0');
       from.value=to.value=d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate());
-      change();
+      change(suffix);
     });
   }
   from.addEventListener('change',change); to.addEventListener('change',change);
@@ -327,8 +342,9 @@ async function tradeRangePage(request,p,per,verified,dates,current){
         st.total = (first && Number(first.total)) || st.swaps.length;
         // More of the period's swaps, page by page up to the cap.
         var more = function (off) {
-          if (!first || !first.more || st.swaps.length >= CHART_SWAPS) return Promise.resolve(true);
+          if (seq !== st.seq || !first || !first.more || st.swaps.length >= CHART_SWAPS) return Promise.resolve(true);
           return gk.api(q + "&offset=" + off).then(function (x) {
+            if (seq !== st.seq) return null;
             st.swaps = st.swaps.concat(x.swaps || []);
             first.more = x.more && (x.swaps || []).length > 0;
             return more(off + (x.swaps || []).length);

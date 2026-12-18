@@ -9,6 +9,17 @@ import java.util.Locale
 
 /** Never pass currency through a floating-point number. The engine uses 10^8 base units. */
 object WalletFormat {
+    /** Both amounts on Home must come from one visible, verified wallet snapshot. */
+    internal fun visibleTotal(raw: Any?, verified: Long?, active: Boolean, hidden: Boolean): Long? {
+        if (!active || hidden || verified == null || verified < 0) return null
+        val units = when (raw) {
+            is Int -> raw.toLong()
+            is Long -> raw
+            else -> return null
+        }
+        return units.takeIf { it in 0L..2_100_000_000_000_000L }
+    }
+
     fun amount(units: Long): String = BigDecimal.valueOf(units, 8).stripTrailingZeros().toPlainString()
 
     /** Display all eight places, including the last zero in e.g. 0.00002560 GNR. */

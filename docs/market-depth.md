@@ -1,14 +1,37 @@
 # Reading the GNR/BTC market
 
-[Live exchange](https://genoryn.io/exchange) · [Price specification](spec/market-price.md) · [Wallet screenshot](../website/assets/shots/market-v1.0.83.png)
+[Open the terminal](https://genoryn.io/exchange) · [Genoryn Trade](https://genoryn.trade/) · [Genoryn Exchange](https://genoryn.exchange/) · [Price specification](spec/market-price.md) · [Internal review](audit/2026-12-18-trading-terminal.md)
+
+## Preview a balance
+
+This optional feature requires a compatible wallet build newer than 1.0.83. Each tab at [Genoryn Exchange](https://genoryn.exchange/) or [Genoryn Trade](https://genoryn.trade/) has its own request.
+
+1. Start on your own device. Check the address bar and select **Balance** in the top bar. On small screens, use the wallet icon beside **+**.
+2. Choose **Copy request**. In the desktop Exchange choose **Balance preview**. In Chrome choose **Share balance**. On Android, open **Balance preview** on Home and paste the request or scan your own tab’s QR code.
+3. Check the wallet, exact domain, all ten verification characters and spendable amount. Reject any request from a message or another person. If everything matches, approve on the wallet and paste only its encrypted reply into the original tab.
+4. Review the amount and UTC time. Select **Disconnect** to clear it. Switching away from the page clears the displayed balance. A new request is needed to refresh it.
+
+Android and Chrome disclose spendable GNR. Desktop can include BTC. The browser tab can read the amount for up to three minutes. The display cannot sign, place an order or prove funds. A compromised page could disclose the number. A clipboard manager may keep a copy of the encrypted response.
 
 ## What can I trade now?
 
-**Sell now** shows the highest bid for one GNR. **Buy now** shows the lowest ask. The first row on each side gives the quantity available at that price. Larger orders may need several quotes at different prices. Each offer has its own settlement and fees.
+Choose **Buy GNR** to compare sell offers, starting with the lowest ask. Choose **Sell GNR** to compare buy offers, starting with the highest bid. The best price only applies to the quantity the maker offers. A larger trade can require multiple quotes, each with its own settlement and fees.
 
-![Bid and ask lists ordered from the best available price](../website/assets/shots/book-v1.0.83.png)
+![Trading terminal with a UTC price chart, ordered bids and asks, and the selected offer](../website/assets/shots/preview-terminal.png)
 
-The default view ranks the entire book before pagination. **Latest 30 per side** limits the selection to recent listings before ranking. Enabling **Show offline offers** puts unavailable makers last. Neither control changes the market totals.
+The web order book initially selects up to **30** recent listings per side and sorts those listings by price. Switch to **All** to compare the entire book. Search by offer code to locate a specific listing. **Quick** filters for automatic offers. **Offline** adds unavailable makers below online offers. A search or display filter does not change market-wide totals.
+
+### Reading a quote
+
+Suppose a seller asks **0.002 BTC for 500 GNR**. That works out to **400 satoshis per GNR**. At an example rate of $44,734 per bitcoin, the buyer would pay about **$89.47 before fees**. Compare this with a fresh reference and check the amount you would actually receive.
+
+The price chart groups verified swaps into 15-minute, hourly, four-hour or daily candles in UTC. Each candle shows the first, highest, lowest and last execution during that interval. Dollar charts convert historical executions at the available BTC/USD rate. Use satoshis to compare the original BTC prices. A gap can mean that no eligible trade was recorded.
+
+![Depth view showing cumulative GNR at online bid and ask prices](../website/assets/shots/preview-depth.png)
+
+**Depth** adds quantities across price levels. A point on the chart describes existing listings. Availability can change before a wallet submits an order.
+
+### Reading market totals
 
 | Measure | Calculation |
 | --- | --- |
@@ -24,7 +47,7 @@ BTC and GNR totals use integer base units. Dollar amounts are estimates at the d
 
 A bid specifies a price **and** a quantity. A buyer willing to purchase a large quantity below the best bid adds demand at that lower price. The best available price can stay the same. The reference calculation considers eligible swaps, the prices and depth of qualifying bids and asks, freshness and confidence. It can hold the previous price if evidence is thin. The recent median and the last swap each describe a different sample.
 
-For example, the public board on 16 December 2026 at approximately 20:53 UTC showed the following values. The screenshots replay this snapshot in a demo wallet and on the website.
+The following earlier snapshot illustrates how the reference responds to order size. It comes from the public board on 16 December 2026 at approximately 20:53 UTC. The screenshots above were taken two days later.
 
 | Snapshot | Value |
 | --- | ---: |
@@ -41,4 +64,13 @@ Three bids accounted for 0.11329998 BTC at about 133.29 satoshis per GNR. The la
 
 Funding checks at listing do not guarantee settlement. Offers can expire, be withdrawn or lose their backing. Check the exact amounts, availability and fees before confirming any swap.
 
-[Order totals and ranking](../design/assets/order-book.js) · [Tests](../tools/design/order-book.mjs) · [Reference engine](../crates/krypton-swap/src/price.rs) · [Mobile view](images/site-exchange-mobile-v1.0.83.png)
+## From the web to the wallet
+
+1. Select a public offer and check the side, full ID, expiry and both amounts. **Copy link** places the listing link on the clipboard. On desktop 1.0.83, paste it into **Exchange → Find**.
+2. For **Quick Swap**, enter the GNR amount again in your desktop wallet. The web planner can show up to three eligible fills. Its price filter is a search preference. Recheck the fresh wallet quote and each part before approving it.
+3. Review the active wallet, BTC and GNR amounts and network fees. Confirm only inside your wallet. Never provide credentials or recovery words to a website.
+4. Keep the wallet online through settlement. If interrupted, check **Your swaps** in that wallet before retrying. The public activity feed cannot tell you which account placed an order.
+
+**Development preview.** A compatible Windows installer adds one-use review requests with a two-minute lifetime. The wallet verifies the listing again before confirmation. The [desktop trading guide](../apps/krypton-wallet/TRADING.md) explains optional price matching and conditional sale permissions. These controls are absent from release 1.0.83.
+
+[How to trade](https://genoryn.exchange/#how) · [Desktop preview](../website/assets/shots/preview-wallet.png) · [Order totals and ranking](../design/assets/order-book.js) · [Tests](../tools/design/order-book.mjs) · [Reference engine](../crates/krypton-swap/src/price.rs) · [Mobile view](images/exchange-mobile-dec18.png)

@@ -37,6 +37,15 @@
 	}
 	# The BTC price in dollars for the GNR market price, fetched by this server so visitors'
 	# browsers never contact a third party (connect-src stays 'self').
+	@exchange_cache {
+		path /exchange-snapshot.json
+		method GET HEAD
+	}
+	handle @exchange_cache {
+		root * /var/lib/genoryn-board
+		header Cache-Control "public, max-age=5, must-revalidate"
+		file_server
+	}
 	handle /v1/btc-price {
 		header Content-Security-Policy "default-src 'none'; frame-ancestors 'none'"
 		header Cache-Control "public, max-age=120"
@@ -84,13 +93,26 @@
 			header_up X-Real-IP {client_ip}
 		}
 	}
+	@manual path_regexp manual ^/((?:de|es|fr|ja|ko|pt|ru|tr|zh-cn)/)?swap-guide$
+	handle @manual {
+		root * /var/www/genoryn-krypton
+		header Cache-Control "no-cache"
+		rewrite * /{re.manual.1}swap.html
+		file_server
+	}
 	handle {
 		# Clean addresses: /market, not /market.html (old links move permanently).
 		@retired path_regexp retired ^/((de|es|fr|ja|ko|pt|ru|tr|zh-cn)/)?(tokens|coins)$
 		redir @retired / 302
-		# The Market became the Exchange in 1.0.68, also in every language (/de/market...).
-		@market path_regexp market ^/((?:[a-z]{2}(?:-[a-z]{2})?/)?)market(?:\.html)?$
-		redir @market /{re.market.1}exchange{?query} 301
+		# URI fragments stay in the browser. Old handoff links retain the public offer ID.
+		@deskHome path /market /market.html /exchange /exchange.html /exchange/ /market/
+		redir @deskHome https://genoryn.exchange/{?query} 302
+		@swapHome path /swap /swap.html /swap/
+		redir @swapHome https://genoryn.trade/{?query} 302
+		@deskLocal path_regexp deskLocal ^/(de|es|fr|ja|ko|pt|ru|tr|zh-cn)/(market|exchange)(?:\.html|/)?$
+		redir @deskLocal https://genoryn.exchange/{re.deskLocal.1}/exchange{?query} 302
+		@swapLocal path_regexp swapLocal ^/(de|es|fr|ja|ko|pt|ru|tr|zh-cn)/swap(?:\.html|/)?$
+		redir @swapLocal https://genoryn.trade/{re.swapLocal.1}/swap{?query} 302
 		@index path /index.html
 		redir @index / 301
 		@html {

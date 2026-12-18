@@ -98,8 +98,9 @@ internal fun proofClip(label: String, code: String): ClipData = ClipData.newPlai
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
             enabled = !checking
         )
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ActionButton(vm.t(if (checking) "Checking…" else "Verify"), Modifier.weight(1f),
+        val verifyLabel = vm.t(if (checking) "Checking…" else "Verify")
+        ActionPair(verifyLabel, vm.t("Clear")) { verify, clear ->
+            ActionButton(verifyLabel, verify,
                 enabled = !checking && input.isNotBlank() && !vm.busy) {
                 if (!checking) {
                     checking = true
@@ -114,7 +115,7 @@ internal fun proofClip(label: String, code: String): ClipData = ClipData.newPlai
                     }
                 }
             }
-            TextButton(onClick = { edit("") }, enabled = !checking) { Text(vm.t("Clear")) }
+            TextButton(onClick = { edit("") }, modifier = clear, enabled = !checking) { Text(vm.t("Clear")) }
         }
         if (failure.isNotBlank()) StatusNote(failure, "info", warning = true)
     }

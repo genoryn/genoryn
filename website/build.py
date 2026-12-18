@@ -159,12 +159,18 @@ def translations(lang):
 
 def lang_menu(key, lang, langs, drawer=False):
     """Links to this page in every language, each named in its own language."""
-    path = seo.PAGES[key]["path"] if key else "/"
+    path = seo.metadata(key)["path"] if key else "/"
+
+    def destination(code):
+        if key in seo.TRADING or key == "swap":
+            return seo.local_url(path, code)
+        return i18n.local_path(code, path)
+
     def flag(code):
         return f'<img class="locale-flag" src="/assets/flags/{code}.svg" alt="" width="20" height="15" aria-hidden="true">'
 
     links = "".join(
-        f'<a href="{i18n.local_path(c, path)}" hreflang="{i18n.INFO[c]["lang"]}" lang="{i18n.INFO[c]["lang"]}" data-lang="{c}"'
+        f'<a href="{destination(c)}" hreflang="{i18n.INFO[c]["lang"]}" lang="{i18n.INFO[c]["lang"]}" data-lang="{c}"'
         + (' aria-current="true" class="on"' if c == lang else "") + f'>{flag(c)}{i18n.INFO[c]["name"]}</a>' for c in langs)
     if drawer:
         return f'<span class="drawer-h">Language</span><div class="drawer-langs" translate="no">{links}</div>'
@@ -202,9 +208,55 @@ def seed_guide():
     return "\n".join(blocks)
 
 
+# Each destination links to full-size first-party captures. Desktop and browser
+# builds are labelled separately from public network data and market history.
+PREVIEWS = {
+    "home": ("terminal", "live", "node"),
+    "hub": ("live", "terminal", "wallet"),
+    "live": ("node", "terminal", "depth"),
+    "seed": ("live", "mining", "terminal"),
+    "community": ("terminal", "live", "extension"),
+    "exchange": ("wallet", "depth", "extension"),
+    "apps": ("wallet", "mining", "extension"),
+    "download": ("wallet", "extension", "live"),
+    "interface": ("wallet", "depth", "extension"),
+    "mining": ("node", "live", "wallet"),
+    "audits": ("terminal", "wallet", "extension"),
+}
+PREVIEW_LABELS = {
+    "terminal": "Exchange", "wallet": "Desktop wallet", "depth": "Market depth",
+    "mining": "Mining", "extension": "Browser extension", "live": "Genoryn Live", "node": "Full node",
+}
+
+
+def preview_strip(key):
+    shots = PREVIEWS[key]
+    tiles = []
+    for name in shots:
+        path = f"/assets/shots/preview-{name}.png"
+        tiles.append(
+            f'<a class="capture-tile" href="{path}" target="_blank" rel="noopener">'
+            f'<span><img src="{path}" loading="lazy" decoding="async" alt=""></span>'
+            f'<strong>{PREVIEW_LABELS[name]}</strong></a>'
+        )
+    note = ""
+    if {"wallet", "mining", "extension"}.intersection(shots):
+        note = '<p class="capture-note">Wallet previews · Sample data · Not yet released</p>'
+    strip = (ROOT / "_preview_strip.html").read_text(encoding="utf-8")
+    return strip.replace("<!--PREVIEW_TILES-->", "\n    ".join(tiles)).replace("<!--PREVIEW_NOTE-->", note)
+
+
 def assemble(page, key, lang, langs, head, nav, foot):
     """The English page with its shared parts, its head written for `lang`."""
     html = page.read_text(encoding="utf-8")
+    if key == seo.QUICK:
+        # Share the terminal's exact markup and scripts. Reuse the guide's
+        # translated title and summary without adding another string catalog.
+        guide = (ROOT / "swap.html").read_text(encoding="utf-8")
+        summary = guide[guide.index("<title>"):guide.index("<!--SEO:swap-->")]
+        html = html[:html.index("<title>")] + summary + html[html.index("<!--SEO:exchange-->"):]
+        html = html.replace("<!--SEO:exchange-->", seo.head(key, lang, langs))
+        html = html.replace('<body data-page="exchange">', '<body data-page="exchange" class="tx-instant">', 1)
     if "<!--DESKTOP_GALLERY-->" in html:
         html = html.replace("<!--DESKTOP_GALLERY-->", (ROOT / "_desktop_gallery.html").read_text(encoding="utf-8"))
     if "<!--APP_INSTALLERS-->" in html:
@@ -218,6 +270,10 @@ def assemble(page, key, lang, langs, head, nav, foot):
         html = html.replace("<!--SEED_GUIDE-->", seed_guide())
         origin = "https://genoryn.io" + ("" if lang == "en" else "/" + lang)
         html = re.sub(r'(<a [^>]*?href=")(?:https://genoryn\.io)?(/(?!/|talks/))', lambda match: match[1] + origin + "/", html)
+    if "<!--PREVIEW_STRIP-->" in html:
+        # Insert after rewriting the seed guide. Image and report paths stay on this host.
+        html = html.replace("<!--PREVIEW_STRIP-->", preview_strip("exchange" if key == seo.QUICK else key))
+        html = html.replace("</head>", '<link rel="stylesheet" href="/assets/preview-strip.css">\n</head>')
     if key == "evolution":
         filename = "README.md" if lang == "en" else f"{lang}.md"
         html = html.replace("<!--EVOLUTION_GITHUB-->", f"https://github.com/genoryn/genoryn/blob/main/docs/protocol-evolution/{filename}")
@@ -306,6 +362,7 @@ def main():
         shutil.rmtree(DIST)
     DIST.mkdir()
     shutil.copytree(DESIGN / "assets", DIST / "assets")
+    shutil.copy(ROOT.parent / "apps/krypton-extension/src/ui/qr.js", DIST / "assets/gk-order-qr.js")
     if (ROOT / "assets").exists():
         shutil.copytree(ROOT / "assets", DIST / "assets", dirs_exist_ok=True)
     logos_zip()
@@ -321,23 +378,31 @@ def main():
     for f in sorted(list(DESIGN.rglob("*")) + list(ROOT.glob("*.*")) + list((ROOT / "assets").rglob("*"))):
         if f.is_file() and "dist" not in f.parts:
             h.update(f.read_bytes())
+    h.update((DIST / "assets/gk-order-qr.js").read_bytes())
     ver = h.hexdigest()[:10]
+    # Stamp local imports too. Mixed cached revisions must not interpret a new quote format.
+    terminal = DIST / "assets/terminal.js"
+    if terminal.exists():
+        source = terminal.read_text(encoding="utf-8")
+        source = re.sub(r'(from "\./[a-z0-9-]+\.js)"', rf'\1?v={ver}"', source)
+        terminal.write_text(source, encoding="utf-8")
     asset_ref = re.compile(r'((?:href|src)="|srcset="|, )(/(?:assets/[^"\s,?]+|site\.css|site\.js|explorer\.js|market\.js|trades\.js|miner-check\.js|network-map\.js))')
     langs = built_langs()
     by_file = {p["file"]: k for k, p in seo.PAGES.items()}
     en_js = i18n.js_strings(JS_FILES)
     report = []
-    for page in sorted(ROOT.glob("*.html")):
-        if page.name.startswith("_"):
-            continue
-        key = by_file.get(page.name)
+    pages = [(page, by_file.get(page.name)) for page in sorted(ROOT.glob("*.html")) if not page.name.startswith("_")]
+    pages.append((ROOT / "market.html", seo.QUICK))
+    for page, key in pages:
         for lang in langs if key else ["en"]:
             html = assemble(page, key, lang, langs, head, nav, foot)
             if lang != "en":
                 html = i18n.localize(html, lang, translations(lang), report, key, seo.PAGES)
             html = asset_ref.sub(lambda m: f"{m.group(1)}{m.group(2)}?v={ver}", html)
             html = html.replace('data-base="/assets/"', f'data-base="/assets/" data-v="{ver}"')
-            name = out_name(seo.PAGES[key]["path"]) if key else page.name
+            name = out_name(seo.PAGES[key]["path"]) if key in seo.PAGES else page.name
+            if key == seo.QUICK:
+                name = seo.QUICK + ".html"
             out = DIST / (name if lang == "en" else f"{lang}/{name}")
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_text(html, encoding="utf-8")
@@ -362,6 +427,8 @@ def main():
     shutil.copy(KEY, DIST / "release-key.pub")
     shutil.copy(MAC_KEY, DIST / "macos-release-key.pub")
     (DIST / "sitemap.xml").write_text(seo.sitemap(langs), encoding="utf-8")
+    for host in ("exchange", "trade"):
+        (DIST / f"sitemap-{host}.xml").write_text(seo.sitemap(langs, host), encoding="utf-8")
     (DIST / "robots.txt").write_text(seo.ROBOTS, encoding="utf-8")
     (DIST / "site.webmanifest").write_text(seo.MANIFEST, encoding="utf-8")
     # For language models: the summary, and the full README with absolute links.

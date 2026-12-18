@@ -6,7 +6,7 @@
 import { createEngine, engineStats, MOCK, NETWORK } from "./engine.js";
 import { allowedRoute } from "./distribution.js";
 import { createRequestGuard } from "./request-guard.js";
-import { host, activity } from "./host.js";
+import { host, activity, lastInfoAt } from "./host.js";
 
 const ID = chrome.runtime.id;
 const ORIGIN = `chrome-extension://${ID}`;
@@ -105,8 +105,15 @@ async function api(msg) {
   pending.set(id, { m: method, at: Date.now() });
   awake(true);
   try {
-    const out = await guardedRequest(await engine(), msg);
-    return { ok: true, data: JSON.parse(out), ms: Math.round(performance.now() - t) };
+    const generation = guardedRequest.generation(), started = Date.now();
+    const data = JSON.parse(await guardedRequest(await engine(), msg));
+    if (method === "GET" && /^\/api\/(state|wallets)(\?|$)/.test(path) && data &&
+        generation === guardedRequest.generation()) {
+      data.walletEpoch = STARTED + "-" + generation;
+      data.readAt = started;
+      data.infoAt = lastInfoAt;
+    }
+    return { ok: true, data, ms: Math.round(performance.now() - t) };
   } catch (e) {
     return { ok: false, error: text(e), ms: Math.round(performance.now() - t) };
   } finally {

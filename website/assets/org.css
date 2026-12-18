@@ -31,7 +31,11 @@ header::after {content:"";position:absolute;bottom:0;width:100%;height:1px;backg
 .brand {gap:10px;flex:none;font-size:24px;letter-spacing:-.05em}
 .brand img {border-radius:24%}
 .org-shortcuts {margin-inline:auto;gap:clamp(20px,2.5vw,44px);font-size:14px;color:var(--pearl)}
-.org-shortcuts a {padding-block:10px}
+.org-shortcuts a {display:flex;align-items:center;gap:8px;padding-block:10px}
+.org-shortcuts svg,.org-footer section a svg,.org-colophon a svg,.org-signature a svg {
+  width:16px;height:16px;color:var(--text-secondary)
+}
+.org-shortcuts a:hover svg,.org-footer section a:hover svg,.org-links a:hover svg {color:inherit}
 .org-shortcuts a:hover,.org-colophon a:hover,footer section a:hover,.org-links a:hover,.org-monitor-title a:hover {color:var(--text-primary)}
 .org-shortcuts a:hover {text-decoration:underline;text-underline-offset:6px}
 .back,.nav-lang-btn,#theme {
@@ -173,24 +177,27 @@ h1 {
 [data-theme="light"] .illustration {filter:invert(1)}
 .org-destination:hover img {transform:translateY(-4px) scale(1.03)}
 .org-host {gap:7px;letter-spacing:-.01em;font:12px var(--font-mono);color:var(--dust)}
-.org-host span {display:none}
+.org-host span {display:inline-flex}
+.org-host span svg {width:16px;height:16px}
 .org-host > svg {width:15px;height:15px}
 .org-destination h2 {margin-top:clamp(66px,6.2vw,104px);font-size:clamp(28px,2.45vw,40px);line-height:1.12;overflow-wrap:anywhere}
 .org-destination p {margin-top:10px;color:var(--text-secondary);font-size:14px;font-weight:400}
 .org-links {padding:0 26px 6px}
-.org-links a {justify-content:space-between;gap:12px;min-height:51px;border-top:1px solid var(--line);font-size:14px;color:var(--pearl);padding-block:10px}
+.org-links a {gap:9px;min-height:51px;border-top:1px solid var(--line);font-size:14px;color:var(--pearl);padding-block:10px}
 .org-links a svg {width:16px;height:16px;color:var(--dust)}
-.org-links a:hover svg {transform:translateX(3px);color:var(--text-primary)}
+.org-links a svg:last-child {margin-inline-start:auto}
+.org-links a:hover svg:last-child {transform:translateX(3px);color:var(--text-primary)}
+.org-links a span {min-width:0;overflow-wrap:anywhere}
 footer {position:relative;isolation:isolate;overflow:hidden;border-top:1px solid var(--line);background:linear-gradient(rgb(var(--ink) / .025),transparent)}
 .org-footer {display:grid;grid-template-columns:minmax(0,1.65fr) repeat(4,minmax(0,1fr));gap:clamp(22px,3.5vw,64px);padding:64px 0 48px}
 .org-footer .brand {font-size:22px}
 .org-signature p {color:var(--text-secondary);max-width:30ch;margin:15px 0}
-.org-signature a:last-child {font:500 13px var(--font-mono)}
+.org-signature a:last-child {display:inline-flex;align-items:center;gap:7px;flex:none;font:500 13px var(--font-sans)}
 .org-footer h2 {gap:9px;font:600 15px var(--font-sans);letter-spacing:-.015em;margin:6px 0 16px;overflow-wrap:anywhere}
 .org-footer h2 svg {width:17px;height:17px}
-.org-footer section a {display:block;font-size:14px;color:var(--dust);padding:6px 0;overflow-wrap:anywhere}
+.org-footer section a {display:flex;align-items:center;gap:8px;font-size:14px;color:var(--dust);padding:6px 0;overflow-wrap:anywhere}
 .org-colophon {gap:26px;border-top:1px solid var(--line);padding:24px 0;font-size:14px;flex-wrap:wrap;color:var(--dust)}
-.org-colophon a {gap:8px}
+.org-colophon a {gap:8px;overflow-wrap:anywhere}
 .org-colophon a:last-child {margin-left:auto}
 .wordmark {
   user-select:none;pointer-events:none;text-align:center;margin:2vw auto 0;
@@ -201,9 +208,31 @@ footer {position:relative;isolation:isolate;overflow:hidden;border-top:1px solid
 @media (prefers-reduced-motion:no-preference) {
   html {scroll-behavior:smooth}
   .actions a,.org-wheel > a,.org-destination img,.org-links svg,.org-portals > section,.org-wheel > a svg {transition:.32s var(--ease-out);transition-property:border-color,color,background-color,transform,box-shadow}
-  .halo {animation:turn 57s linear infinite}
+  .halo {animation:org-breathe 10s ease-in-out infinite alternate}
+  .org-axis img {animation:org-float 12s cubic-bezier(.45,0,.55,1) infinite}
+  .org-wheel::before {animation:org-breathe 7s ease-in-out infinite alternate}
+  .sky::before,.sky::after {
+    position:absolute;content:"";inset:14% 0 8%;
+    background:radial-gradient(ellipse 32% 25% at 28% 58%,rgb(var(--ink) / .105),transparent),
+               radial-gradient(ellipse 20% 32% at 82% 40%,rgb(var(--ink) / .08),transparent);
+    animation:org-light 17s ease-in-out infinite alternate
+  }
+  .sky::after {animation-delay:-12s;animation-duration:21s;animation-direction:alternate-reverse}
+  @keyframes org-float {
+    0%,100%{transform:translate3d(0,1%,0) scale(1)}
+    24%{transform:translate3d(-1.15%,-1.7%,0) scale(1.012)}
+    51%{transform:translate3d(.7%,-2.45%,0) scale(.997)}
+    76%{transform:translate3d(1.2%,.25%,0) scale(1.009)}
+  }
+  @keyframes org-breathe {from{transform:scale(.985);opacity:.74} to{transform:scale(1.024);opacity:1}}
+  @keyframes org-light {
+    from{transform:translate3d(-11%,7%,0) scaleY(.75);opacity:.38}
+    to{transform:translate3d(13%,-8%,0) scaleY(1.15);opacity:.91}
+  }
+  .paused .sky::before,.paused .sky::after,.paused .org-wheel::before {animation-play-state:paused}
   .signal {animation:transmit 18s linear infinite}
-  .sky canvas {animation:drift 21s ease-in-out infinite alternate}
+  @keyframes org-field {from{transform:scale(1.05) translate(-1%,.7%)}to{transform:scale(1.1) translate(1.6%,-1.2%)}}
+  .sky canvas {animation:org-field 16s ease-in-out infinite alternate}
   .paused * {animation-play-state:paused!important}
 }
 @keyframes turn {to{transform:rotate(360deg)}}
@@ -236,7 +265,7 @@ footer {position:relative;isolation:isolate;overflow:hidden;border-top:1px solid
     width:min(310px,100%);max-height:75svh;overflow:auto;overscroll-behavior:contain;
   }
   .org-menu[aria-expanded="true"] + .org-shortcuts {display:block}
-  .org-shortcuts a {display:block;font-size:16px;padding:13px 18px;border-radius:12px}
+  .org-shortcuts a {gap:12px;font-size:16px;padding:13px 18px;border-radius:12px}
   .org-shortcuts a:hover {background:var(--bg-raised);text-decoration:none}
   .org-shortcuts+.back {margin-left:0}
   .org-portals {grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -326,7 +355,7 @@ footer {position:relative;isolation:isolate;overflow:hidden;border-top:1px solid
   .org-colophon {display:grid;grid-template-columns:1fr 1fr;gap:16px 22px}
   .org-colophon a:last-child {margin-left:0}
   .back {border:0;padding-inline:4px}
-  .back svg {display:none}
+  .back span {white-space:normal;max-width:5em;line-height:1.15;text-align:left}
   .org-menu {width:33px}
   .nav-lang-btn::after {display:none}
 }
@@ -338,7 +367,7 @@ footer {position:relative;isolation:isolate;overflow:hidden;border-top:1px solid
   .back {font-size:11px}
   #theme {padding-inline:5px}
   .org-menu {width:30px}
-  .back svg {display:none}
+  .nav-lang-btn span {display:none}
   .nav-lang-btn {gap:5px;font-size:12px}
   .org-wheel {height:294px}
   .org-wheel {--disc:32vw}

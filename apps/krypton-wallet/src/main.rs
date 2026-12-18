@@ -38,6 +38,7 @@ mod contacts;
 mod handoff;
 mod i18n;
 mod locks;
+mod market_link;
 mod news;
 mod node;
 mod proxy;
@@ -222,6 +223,10 @@ struct Settings {
     /// (0: no limit); None: [`MINER_MAX_TEMP`]. Changed only with a start of the miner.
     #[serde(default)]
     miner_max_temp: Option<u32>,
+    /// Preference only. A matching encrypted run approval is also required at unlock.
+    #[cfg(not(target_os = "macos"))]
+    #[serde(default)]
+    miner_restart: Option<bool>,
     /// Preserve the old opt-out on downgrade. This version has no embedded chat.
     #[serde(default, rename = "talks_off")]
     legacy_chat_disabled: bool,
@@ -383,6 +388,8 @@ struct App {
     /// The way to the window thread, when this wallet has native windows: it opens a
     /// section in a window of its own, or shows the main window again.
     ui: Mutex<Option<UiHook>>,
+    /// A single, expiring website suggestion. Never written to disk.
+    market_inbox: Mutex<market_link::Inbox>,
 }
 
 /// What the window thread can be asked for. (Native windows exist on Windows and macOS;
@@ -964,11 +971,13 @@ async fn state(State(app): S, h: HeaderMap) -> Response {
     let v = blocking(move || {
         // While the active wallet is busy (syncing, a swap round), show its last snapshot
         // instead of stalling the page: a freshly picked wallet appears at once.
+        let mut fresh_wallet = false;
         let wv = match a.wallet.try_lock() {
             Some(w) => match w.as_ref() {
                 Some(w) => {
                     let v = wallet_view(w);
                     remember_view(w, &v);
+                    fresh_wallet = true;
                     v
                 }
                 None => {
@@ -1029,10 +1038,11 @@ async fn state(State(app): S, h: HeaderMap) -> Response {
             ms.wallet = name;
         }
         let reg = a.vault.reg.lock().clone();
+        let unlocked = address.is_some() && !vault::expired(&a, &reg.active);
         let state = json!({
             "network": a.network.as_str(),
             "exists": !reg.wallets.is_empty(),
-            "unlocked": address.is_some() && !vault::expired(&a, &reg.active),
+            "unlocked": unlocked,
             "active": {
                 "id": reg.active,
                 "name": reg.get(&reg.active).map(|e| e.name.clone()),
@@ -1047,11 +1057,20 @@ async fn state(State(app): S, h: HeaderMap) -> Response {
             "owner": wv["owner"],
             "incoming": wv["incoming"],
             "balance": wv["balance"],
+            // A cached view can populate the home page but cannot authorize a
+            // balance preview. The UI also rechecks the wallet and network.
+            "market_available": if fresh_wallet && unlocked && a.network == Network::Mainnet {
+                wv["market_available"].clone()
+            } else { Value::Null },
             "swaps_open": wv["swaps_open"],
             "swap_locked": wv["swap_locked"],
             "reserved": wv["reserved"],
             "cooling": wv["cooling"],
             "market": board::cached_market(),
+            "market_review": if cfg!(windows) && a.network==Network::Mainnet {
+                let owner = (address.is_some() && !vault::expired(&a, &reg.active)).then_some(reg.active.as_str());
+                a.market_inbox.lock().view(owner,std::time::Instant::now())
+            } else { Value::Null },
             "synced_height": wv["synced_height"],
             "history": wv["history"],
             "recent": wv["recent"],
@@ -1077,6 +1096,10 @@ async fn state(State(app): S, h: HeaderMap) -> Response {
             let mut state = state;
             state["miner"] = json!(ms);
             state["miner_resume"] = json!(resume::waiting());
+            // Stop must remain available while a node update or watchdog retry
+            // temporarily leaves no running miner on the lock screen.
+            state["miner_requested"] = json!(a.miner_want.lock().is_some());
+            state["miner_restart_active"] = json!(s.miner_restart == Some(true) && a.dir.join(resume::FILE).is_file());
             state
         };
         #[cfg(target_os = "macos")]
@@ -1092,13 +1115,15 @@ async fn state(State(app): S, h: HeaderMap) -> Response {
     })
     .await;
     match v {
-        Ok(v) => Json(v).into_response(),
+        Ok(v) => ([(header::CACHE_CONTROL, "no-store")], Json(v)).into_response(),
         Err(e) => err(e),
     }
 }
 
 /// The wallet-specific part of `/api/state`.
 fn wallet_view(w: &Wallet) -> Value {
+    let balance = w.balance();
+    let reserved = board::reserved(w);
     let history: Vec<Value> = w
         .history()
         .iter()
@@ -1117,11 +1142,13 @@ fn wallet_view(w: &Wallet) -> Value {
         "short": w.address().short(),
         "owner": hex::encode(krypton_crypto::field::digest_to_bytes(&w.address().owner)),
         "incoming": w.incoming(),
-        "balance": w.balance(),
+        // Held notes have already been excluded from spendable.
+        "market_available": balance.spendable.saturating_sub(reserved),
+        "balance": balance,
         "swaps_open": swaps::active_count(w),
         "swap_locked": w.locked_balance(),
         // Set aside for open sell offers, and what is being released after cancelled ones.
-        "reserved": board::reserved(w).saturating_add(board::held(w).0),
+        "reserved": reserved.saturating_add(board::held(w).0),
         "cooling": board::held(w).1.into_iter().map(|(value, until)| json!({"value": value, "until": until})).collect::<Vec<_>>(),
         "synced_height": w.synced_height(),
         "verified_hash": w.verified_anchor().map(|(_,hash)|hex::encode(hash)),
@@ -2253,6 +2280,11 @@ fn replace_settings(slot: &Mutex<Settings>, mut s: Settings) {
     let mut cur = slot.lock();
     s.lock_hours = cur.lock_hours;
     s.legacy_chat_disabled = cur.legacy_chat_disabled;
+    #[cfg(not(target_os = "macos"))]
+    {
+        s.miner_restart = cur.miner_restart;
+        s.miner_max_temp = cur.miner_max_temp;
+    }
     *cur = s;
 }
 
@@ -2356,10 +2388,6 @@ async fn save_settings(State(app): S, h: HeaderMap, Json(r): Json<SaveSettingsRe
         s.btc_network = cur.btc_network.clone();
         s.share_prices = cur.share_prices;
         s.language = cur.language.clone();
-        #[cfg(not(target_os = "macos"))]
-        {
-            s.miner_max_temp = cur.miner_max_temp;
-        }
         if s.accept_peers.is_none() {
             s.accept_peers = cur.accept_peers;
         }
@@ -2549,6 +2577,9 @@ struct MinerReq {
     max_cpu: Option<u32>,
     /// The temperature limit to keep (°C, 0: none); None: the one kept so far.
     max_temp: Option<u32>,
+    /// No recurring consent from callers that do not send the checkbox.
+    #[serde(default)]
+    restart: bool,
 }
 
 #[cfg(not(target_os = "macos"))]
@@ -2560,20 +2591,77 @@ async fn miner_start(State(app): S, h: HeaderMap, Json(r): Json<MinerReq>) -> Re
         Some(w) => w.address().encode(),
         None => return err("unlock the wallet first"),
     };
-    if let Some(t) = r.max_temp {
-        if t != 0 && !MINER_TEMPS.contains(&t) {
-            return err("choose a temperature limit between 50 and 100 °C, or none");
-        }
-        app.settings.lock().miner_max_temp = Some(t);
-        if let Err(e) = app.save_settings() {
-            return err(e);
-        }
+    if !matches!(r.backend.as_str(), "auto" | "cpu" | "cuda" | "opencl") {
+        return err("unknown backend");
     }
-    // Started by the user: a fresh count for the watchdog.
-    MINER_RUN.lock().1 = 0;
-    // Off the request's thread: a miner that is still running is stopped first.
-    let a = app.clone();
-    match blocking(move || spawn_miner(&a, &addr, &r.backend, r.max_cpu.unwrap_or(50))).await {
+    if let Some(t) = r.max_temp
+        && t != 0
+        && !MINER_TEMPS.contains(&t)
+    {
+        return err("choose a temperature limit between 50 and 100 °C, or none");
+    }
+    match blocking(move || {
+        let _gate = resume::CONTROL.lock();
+        anyhow::ensure!(
+            !PROGRAMS_UPDATING.load(std::sync::atomic::Ordering::Acquire),
+            "the miner is being updated"
+        );
+        let active = app.vault.active_id();
+        anyhow::ensure!(
+            !vault::expired(&app, &active)
+                && app
+                    .wallet
+                    .lock()
+                    .as_ref()
+                    .is_some_and(|w| w.address().encode() == addr),
+            "unlock the payout wallet first"
+        );
+        if let Some(t) = r.max_temp {
+            app.settings.lock().miner_max_temp = Some(t);
+            app.save_settings()?;
+        }
+        resume::cancel(&app.dir)?;
+        MINER_RUN.lock().1 = 0;
+        start_miner(
+            &app,
+            &addr,
+            &r.backend,
+            r.max_cpu.unwrap_or(50).clamp(1, 100),
+        )?;
+        let run = app.miner_want.lock().clone();
+        if let Err(e) = resume::configure(&app, r.restart, run.as_ref()) {
+            // A failed start must not leave a miner running behind an error dialog.
+            stop_requested_miner(&app)?;
+            return Err(e);
+        }
+        Ok(())
+    })
+    .await
+    {
+        Ok(()) => Json(json!({"ok": true})).into_response(),
+        Err(e) => err(e),
+    }
+}
+
+#[cfg(not(target_os = "macos"))]
+#[derive(Deserialize)]
+struct MinerRestart {
+    enabled: bool,
+}
+
+/// Toggle the preference without spawning or restarting the current miner.
+#[cfg(not(target_os = "macos"))]
+async fn miner_restart(State(app): S, h: HeaderMap, Json(r): Json<MinerRestart>) -> Response {
+    if let Err(x) = check_open(&app, &h) {
+        return x;
+    }
+    match blocking(move || {
+        let _gate = resume::CONTROL.lock();
+        let run = app.miner_want.lock().clone();
+        resume::configure(&app, r.enabled, run.as_ref())
+    })
+    .await
+    {
         Ok(()) => Json(json!({"ok": true})).into_response(),
         Err(e) => err(e),
     }
@@ -2640,13 +2728,6 @@ fn stdin_twin(i: &std::process::ChildStdin) -> Option<std::fs::File> {
 
 /// Starts krypton-miner paying `addr` and follows its JSON status lines.
 #[cfg(not(target_os = "macos"))]
-fn spawn_miner(app: &App, addr: &str, backend: &str, max_cpu: u32) -> Result<()> {
-    wait_programs();
-    start_miner(app, addr, backend, max_cpu)
-}
-
-/// [`spawn_miner`], also while the programs are being replaced (the update's own start).
-#[cfg(not(target_os = "macos"))]
 fn start_miner(app: &App, addr: &str, backend: &str, max_cpu: u32) -> Result<()> {
     if !["auto", "cpu", "cuda", "opencl"].contains(&backend) {
         anyhow::bail!("unknown backend");
@@ -2667,6 +2748,7 @@ fn start_miner(app: &App, addr: &str, backend: &str, max_cpu: u32) -> Result<()>
         app.node_label(&node)
     );
     *centers::MINER_NODE.lock() = node.clone();
+    *app.miner_want.lock() = None;
     let old = app.miner.lock().take();
     if let Some(c) = old {
         stop_miner_process(c, MINER_STOP_PATIENCE);
@@ -2815,6 +2897,9 @@ fn start_miner(app: &App, addr: &str, backend: &str, max_cpu: u32) -> Result<()>
 #[cfg(not(target_os = "macos"))]
 fn miner_watchdog(app: &App) {
     static LAST: Mutex<Option<std::time::Instant>> = Mutex::new(None);
+    let Some(_gate) = resume::CONTROL.try_lock() else {
+        return;
+    };
     // Stopped for an update of the programs: the update starts it again itself.
     if PROGRAMS_UPDATING.load(std::sync::atomic::Ordering::Acquire) {
         return;
@@ -2827,6 +2912,7 @@ fn miner_watchdog(app: &App) {
     let wrong = app.miner_stats.lock().wrong_payee.clone();
     if let Some(got) = wrong {
         *app.miner_want.lock() = None;
+        let _ = resume::cancel(&app.dir);
         let child = app.miner.lock().take();
         if let Some(c) = child {
             stop_miner_process(c, MINER_STOP_PATIENCE);
@@ -2855,6 +2941,7 @@ fn miner_watchdog(app: &App) {
             run.1 = 0;
             drop(run);
             *app.miner_want.lock() = None;
+            let _ = resume::cancel(&app.dir);
             let why = app.miner_stats.lock().error.clone();
             let msg = format!(
                 "the miner keeps stopping right after it starts ({}); check Mining → Detect devices, or choose another device",
@@ -2875,9 +2962,12 @@ fn miner_watchdog(app: &App) {
     }
     *last = Some(std::time::Instant::now());
     drop(last);
-    match spawn_miner(app, &addr, &backend, max_cpu) {
+    match start_miner(app, &addr, &backend, max_cpu) {
         Ok(()) => *app.last_error.lock() = "The miner stopped by itself; restarted it.".into(),
-        Err(e) => *app.last_error.lock() = format!("The miner stopped; restarting failed: {e}"),
+        Err(e) => {
+            *app.miner_want.lock() = Some((addr, backend, max_cpu));
+            *app.last_error.lock() = format!("The miner stopped; restarting failed: {e}");
+        }
     }
 }
 
@@ -2886,28 +2976,39 @@ async fn miner_stop(State(app): S, h: HeaderMap) -> Response {
     if let Err(x) = check(&app, &h) {
         return x;
     }
+    match blocking(move || {
+        let _gate = resume::CONTROL.lock();
+        stop_requested_miner(&app)
+    })
+    .await
+    {
+        Ok(clean) => Json(json!({"ok": true, "clean": clean})).into_response(),
+        Err(e) => err(e),
+    }
+}
+
+/// Always stop the process, even when the observer cannot remove the disk marker.
+#[cfg(not(target_os = "macos"))]
+fn stop_requested_miner(app: &App) -> Result<bool> {
+    let canceled = resume::cancel(&app.dir);
     *app.miner_want.lock() = None;
     let child = app.miner.lock().take();
     {
-        // Stopped by its owner: there is no reason to show for it.
         let mut s = app.miner_stats.lock();
         s.running = false;
         s.error.clear();
     }
-    // The answer comes when the miner has ended (a moment, four seconds at most), so the
-    // page can say "stopping" until then. The wait is off the request's thread.
-    let clean = match child {
-        Some(c) => tokio::task::spawn_blocking(move || stop_miner_process(c, MINER_STOP_PATIENCE))
-            .await
-            .unwrap_or(false),
-        None => true,
-    };
-    Json(json!({"ok": true, "clean": clean})).into_response()
+    let clean = child.is_none_or(|c| stop_miner_process(c, MINER_STOP_PATIENCE));
+    canceled?;
+    Ok(clean)
 }
 
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct WindowReq {
     tab: String,
+    review: Option<String>,
+    finish_review: Option<market_link::Decision>,
 }
 
 /// Opens a section in a window of its own ("main": shows the main window again). The
@@ -2916,6 +3017,35 @@ struct WindowReq {
 async fn window_open(State(app): S, h: HeaderMap, Json(r): Json<WindowReq>) -> Response {
     if let Err(x) = check(&app, &h) {
         return x;
+    }
+    // Only the existing authenticated local IPC channel may carry a draft. No site
+    // can open a socket to the wallet with an origin, callback URL or credentials.
+    if r.review.is_some() || r.finish_review.is_some() {
+        if !cfg!(windows) || app.network != Network::Mainnet || r.tab != "main" {
+            return StatusCode::BAD_REQUEST.into_response();
+        }
+        let now = std::time::Instant::now();
+        match (r.review, r.finish_review) {
+            (Some(text), None) => {
+                let Some(draft) = market_link::Draft::parse(&text) else {
+                    return StatusCode::BAD_REQUEST.into_response();
+                };
+                if !app.market_inbox.lock().offer(draft, now) {
+                    return StatusCode::CONFLICT.into_response();
+                }
+            }
+            (None, Some(decision)) => {
+                let id = app.vault.active_id();
+                if vault::expired(&app, &id) || !app.vault.unlocked.lock().contains_key(&id) {
+                    return StatusCode::CONFLICT.into_response();
+                }
+                let Some(draft) = app.market_inbox.lock().finish(decision, &id, now) else {
+                    return StatusCode::CONFLICT.into_response();
+                };
+                return Json(json!({"ok":true,"draft":draft})).into_response();
+            }
+            _ => return StatusCode::BAD_REQUEST.into_response(),
+        }
     }
     let cmd = if r.tab == "main" {
         UiCmd::ShowMain
@@ -2965,7 +3095,7 @@ fn hidden(cmd: &mut Command) -> &mut Command {
 }
 
 /// Downloads and verifies the newer release, then hands over to its installer, which
-/// replaces the programs and starts the wallet again. A running miner resumes.
+/// replaces the programs and starts the wallet again. Only an opted-in miner resumes.
 async fn install_update(State(app): S, h: HeaderMap) -> Response {
     if let Err(x) = check(&app, &h) {
         return x;
@@ -3204,9 +3334,12 @@ fn update_programs_with(a: &App, installer: &std::path::Path) -> Result<()> {
     let _done = Done;
     // The miner ends in order (see `start_install`). What its owner wants stays as it is:
     // whoever stops or starts mining meanwhile is heard.
-    let child = a.miner.lock().take();
-    if let Some(c) = child {
-        stop_miner_process(c, MINER_STOP_PATIENCE);
+    {
+        let _gate = resume::CONTROL.lock();
+        let child = a.miner.lock().take();
+        if let Some(c) = child {
+            stop_miner_process(c, MINER_STOP_PATIENCE);
+        }
     }
     {
         // No payment and no round of a swap is in the middle of using the node (they hold
@@ -3237,11 +3370,13 @@ fn update_programs_with(a: &App, installer: &std::path::Path) -> Result<()> {
     }
     // As its owner wants it now. If it does not start, the wish stays, and the miner's
     // watchdog tries again.
+    let _gate = resume::CONTROL.lock();
     let want = a.miner_want.lock().clone();
     if let Some((addr, backend, max_cpu)) = want
         && !a.miner_running()
+        && start_miner(a, &addr, &backend, max_cpu).is_err()
     {
-        let _ = start_miner(a, &addr, &backend, max_cpu);
+        *a.miner_want.lock() = Some((addr, backend, max_cpu));
     }
     done
 }
@@ -3294,7 +3429,7 @@ async fn debug_update_programs(State(app): S, h: HeaderMap) -> Response {
 }
 
 /// Downloads and verifies the found release, then hands over to its installer, which
-/// replaces the programs and starts the wallet again (a running miner resumes).
+/// replaces the programs and starts the wallet again (an opted-in miner resumes).
 #[cfg(not(target_os = "macos"))]
 async fn start_install(app: &Arc<App>) -> Result<()> {
     let av = app.update.lock().clone().context("no update available")?;
@@ -3307,15 +3442,8 @@ async fn start_install(app: &Arc<App>) -> Result<()> {
     let r = blocking(move || {
         let dir = std::env::temp_dir().join(format!("genoryn-update-{}", av.version));
         let (installer, _) = update::download_verified(&av, &dir, &a.dir)?;
-        let mining = a
-            .miner
-            .lock()
-            .as_mut()
-            .is_some_and(|c| c.try_wait().ok().flatten().is_none());
-        let resume = a.dir.join(resume::FILE);
-        if mining && let Ok(s) = std::fs::read(a.dir.join("miner-settings.json")) {
-            std::fs::write(&resume, s)?;
-        }
+        // Do not re-arm an opted-out miner. Its restart plan is recorded at Start.
+        let _gate = resume::CONTROL.lock();
         // The miner ends in order before the installer replaces it: the installer ends by
         // force whatever still runs, and a miner ended that way in the middle of its work
         // freezes the display for a moment. The new wallet starts it again.
@@ -3344,9 +3472,8 @@ async fn start_install(app: &Arc<App>) -> Result<()> {
             if let Some(folder) = installer.parent() {
                 let _ = std::fs::remove_dir_all(folder);
             }
-            let _ = std::fs::remove_file(&resume);
             if let Some((addr, backend, max_cpu)) = want {
-                let _ = spawn_miner(&a, &addr, &backend, max_cpu);
+                let _ = start_miner(&a, &addr, &backend, max_cpu);
             }
         }
         started
@@ -3526,6 +3653,7 @@ async fn quit(State(app): S, h: HeaderMap) -> Response {
     if let Err(x) = check(&app, &h) {
         return x;
     }
+    board::stop::clear();
     app.quit.notify_one();
     Json(json!({"ok": true})).into_response()
 }
@@ -3562,7 +3690,7 @@ fn running_instance(dir: &std::path::Path, patient: bool) -> Option<String> {
 /// Asks the wallet that is already running to show its main window (a second launch: the
 /// desktop icon clicked again). True when that wallet has native windows and did; false
 /// when it cannot (then this process shows a window on it, as before).
-fn ask_main_window(url: &str) -> bool {
+fn ask_main_window(url: &str, review: Option<&market_link::Draft>) -> bool {
     use std::io::{Read, Write};
     let Some((origin, token)) = url.trim().split_once("/#") else {
         return false;
@@ -3583,7 +3711,7 @@ fn ask_main_window(url: &str) -> bool {
         return false;
     };
     let _ = s.set_read_timeout(Some(std::time::Duration::from_millis(4_000)));
-    let body = r#"{"tab":"main"}"#;
+    let body = json!({"tab":"main","review":review.map(market_link::Draft::uri)}).to_string();
     let sent = write!(
         s,
         "POST /api/window HTTP/1.0\r\nHost: {host}\r\nx-token: {token}\r\ncontent-type: application/json\r\ncontent-length: {}\r\n\r\n{body}",
@@ -3594,6 +3722,15 @@ fn ask_main_window(url: &str) -> bool {
     }
     let mut buf = String::new();
     let _ = s.read_to_string(&mut buf);
+    if review.is_some()
+        && buf
+            .lines()
+            .next()
+            .is_some_and(|line| line.starts_with("HTTP/1.") && line.contains(" 409 "))
+    {
+        // A draft is already being reviewed. Leave that window and its focus alone.
+        return true;
+    }
     buf.starts_with("HTTP/1.") && buf.contains(" 200 ") && buf.contains("\"native\":true")
 }
 
@@ -3654,6 +3791,7 @@ async fn serve(
     port: u16,
     network: Network,
     dir: PathBuf,
+    inbox: market_link::Inbox,
     ready: std::sync::mpsc::Sender<Result<(String, Arc<App>)>>,
 ) -> Result<()> {
     let mut settings: Settings = std::fs::read(dir.join("wallet-settings.json"))
@@ -3675,6 +3813,8 @@ async fn serve(
             lock_hours: None,
             #[cfg(not(target_os = "macos"))]
             miner_max_temp: None,
+            #[cfg(not(target_os = "macos"))]
+            miner_restart: None,
             legacy_chat_disabled: false,
         });
     settings.language = settings.language.filter(|l| i18n::known(l));
@@ -3720,6 +3860,7 @@ async fn serve(
         published: Mutex::new(None),
         mempool: Mutex::new(std::collections::HashMap::new()),
         ui: Mutex::new(None),
+        market_inbox: Mutex::new(inbox),
     });
     vault::apply_lock_choice(&app, None);
 
@@ -3730,8 +3871,7 @@ async fn serve(
     }
     tokio::spawn(node::watch(app.clone()));
     proxy::start(&app.dir);
-    // After an in-app update, resume the miner that was running before it once its wallet
-    // is unlocked.
+    // A miner the user chose to resume waits for the matching payout wallet.
     #[cfg(not(target_os = "macos"))]
     resume::start(&app);
     // Look for a newer signed release shortly after start and then every ten minutes; with
@@ -3881,6 +4021,7 @@ async fn serve(
                     if vault::lock_pending() {
                         return;
                     }
+                    let synced = sync.is_ok();
                     match sync {
                         Ok(_) => a.last_error.lock().clear(),
                         Err(e) => {
@@ -3899,6 +4040,9 @@ async fn serve(
                     snapshot(w);
                     let txs = pool.as_ref().map(|p| p.0.as_slice()).unwrap_or(&[]);
                     swaps::tick(&a, w, &src, txs);
+                    if synced {
+                        board::stop::tick(&a, w, &src);
+                    }
                     snapshot(w);
                     // Name the wallet by what it is, not by what was active before we
                     // got it (a switch may have happened in between).
@@ -3999,6 +4143,7 @@ async fn serve(
     let router = router
         .route("/api/miner/start", post(miner_start))
         .route("/api/miner/stop", post(miner_stop))
+        .route("/api/miner/restart", post(miner_restart))
         .route("/api/devices", get(devices))
         .route("/api/update/auto", post(auto_update));
     #[cfg(not(target_os = "macos"))]
@@ -4037,6 +4182,7 @@ async fn serve(
         .route("/api/board/untake", post(board::untake))
         .route("/api/quick/quote", post(board::quick_quote))
         .route("/api/quick/start", post(board::quick_start))
+        .route("/api/quick/stop", post(board::stop::change))
         .route("/api/btc", get(board::btc_info))
         .route("/api/btc/send", post(board::btc_send))
         .route("/api/btc/speedup", post(board::btc_speedup))
@@ -4091,11 +4237,17 @@ async fn serve(
                 _ = tokio::signal::ctrl_c() => {},
                 _ = q.quit.notified() => {},
             }
+            board::stop::clear();
         })
         .await?;
     let _ = std::fs::remove_file(&instance_file);
     #[cfg(not(target_os = "macos"))]
-    let miner = app.miner.lock().take();
+    let miner = {
+        let _gate = resume::CONTROL.lock();
+        *app.miner_want.lock() = None;
+        resume::closing(&app);
+        app.miner.lock().take()
+    };
     #[cfg(not(target_os = "macos"))]
     if let Some(c) = miner {
         let _ =
@@ -4111,7 +4263,23 @@ async fn serve(
 }
 
 fn main() -> Result<()> {
-    let a = Args::parse();
+    // The registry command always prefixes its single untrusted argument with a
+    // fixed switch. Reject any extra arguments before command-line parsing or I/O.
+    let args: Vec<_> = std::env::args_os().skip(1).collect();
+    let review = match market_link::activation(&args) {
+        Ok(None) => None,
+        Ok(Some(draft)) if cfg!(windows) => Some(draft),
+        _ => return Ok(()),
+    };
+    let a = if review.is_some() {
+        Args {
+            network: "mainnet".into(),
+            port: 0,
+            no_browser: false,
+        }
+    } else {
+        Args::parse()
+    };
     let network = Network::parse(&a.network).context("unknown network")?;
     verified::set_network(network);
     let dir = data_dir(network);
@@ -4142,7 +4310,7 @@ fn main() -> Result<()> {
         if let Some(url) = running_instance(&dir, waited > 0) {
             // The running wallet shows its own main window; a wallet without windows (in
             // a browser, or started with --no-browser) gets one from this process.
-            if !a.no_browser && !ask_main_window(&url) {
+            if !a.no_browser && !ask_main_window(&url, review.as_ref()) {
                 window::show(&url, None, None);
             }
             return Ok(());
@@ -4157,9 +4325,13 @@ fn main() -> Result<()> {
     let _ = std::fs::remove_file(dir.join("wallet-instance.url"));
     let (tx, rx) = std::sync::mpsc::channel();
     let port = a.port;
+    let mut inbox = market_link::Inbox::default();
+    if let Some(draft) = review {
+        inbox.offer(draft, std::time::Instant::now());
+    }
     let server = std::thread::spawn(move || -> Result<()> {
         let rt = tokio::runtime::Runtime::new()?;
-        rt.block_on(serve(port, network, dir, tx))
+        rt.block_on(serve(port, network, dir, inbox, tx))
     });
     let (url, app) = rx.recv().context("wallet server stopped")??;
     if a.no_browser {

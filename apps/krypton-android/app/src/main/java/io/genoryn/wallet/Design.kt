@@ -20,12 +20,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -129,9 +132,37 @@ private val Light = lightColorScheme(primary = Color.Black, onPrimary = Color.Wh
     Column(modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(MaterialTheme.colorScheme.surface)
         .border(1.dp,MaterialTheme.colorScheme.outlineVariant,RoundedCornerShape(22.dp)).padding(20.dp), verticalArrangement=Arrangement.spacedBy(16.dp), content=content)
 }
+@OptIn(ExperimentalLayoutApi::class)
 @Composable fun SectionTitle(label: String, trailing: (@Composable () -> Unit)? = null) {
-    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-        Text(label,style=MaterialTheme.typography.titleMedium,modifier=Modifier.weight(1f).semantics { heading() }); trailing?.invoke()
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(label, style = MaterialTheme.typography.titleMedium, modifier = Modifier.align(Alignment.CenterVertically).semantics { heading() })
+        trailing?.invoke()
+    }
+}
+/** Two icon buttons, or a field next to a button. Only public labels are measured. */
+@Composable internal fun ActionPair(
+    firstLabel: String, secondLabel: String, fieldFirst: Boolean = false,
+    content: @Composable (Modifier, Modifier) -> Unit
+) {
+    val measure = rememberTextMeasurer()
+    val font = MaterialTheme.typography
+    val left = measure.measure(firstLabel, if (fieldFirst) font.bodyLarge else font.labelLarge, softWrap = false).size.width
+    val right = measure.measure(secondLabel, font.labelLarge, softWrap = false).size.width
+    val density = LocalDensity.current
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val fits = with(density) {
+            if (fieldFirst) LayoutFit.sideBySide(constraints.maxWidth, 12.dp.roundToPx(),
+                maxOf(152.dp.roundToPx(), left + 36.dp.roundToPx()), maxOf(60.dp.roundToPx(), right + 38.dp.roundToPx()))
+            else {
+                val buttonWidth = maxOf(left, right) + 70.dp.roundToPx()
+                LayoutFit.sideBySide(constraints.maxWidth, 12.dp.roundToPx(), buttonWidth, buttonWidth)
+            }
+        }
+        if (fits) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Bottom) {
+            content(Modifier.weight(1f), if (fieldFirst) Modifier else Modifier.weight(1f))
+        } else Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            content(Modifier.fillMaxWidth(), Modifier.fillMaxWidth())
+        }
     }
 }
 @Composable fun ActionButton(label: String, modifier: Modifier=Modifier, primary: Boolean=true, enabled: Boolean=true, icon: String?=null, onClick: () -> Unit) {
@@ -139,15 +170,26 @@ private val Light = lightColorScheme(primary = Color.Black, onPrimary = Color.Wh
     val colors = if(primary) ButtonDefaults.buttonColors() else ButtonDefaults.buttonColors(containerColor=MaterialTheme.colorScheme.surfaceVariant,contentColor=MaterialTheme.colorScheme.onSurface)
     Button(onClick, modifier.defaultMinSize(minHeight=54.dp), enabled=enabled,shape=shape,colors=colors,contentPadding=PaddingValues(horizontal=18.dp,vertical=14.dp)) {
         if(icon!=null) {Symbol(icon,color=if(enabled) (if(primary) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface) else MaterialTheme.colorScheme.onSurfaceVariant);Spacer(Modifier.width(10.dp))}
-        Text(label,style=MaterialTheme.typography.labelLarge)
+        Text(label,style=MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
     }
 }
 @Composable fun IconAction(label:String,icon:String,onClick:()->Unit) { IconButton(onClick,Modifier.size(48.dp).semantics { contentDescription=label }) { Symbol(icon) } }
 @Composable fun WalletField(label:String,value:String,onChange:(String)->Unit,modifier:Modifier=Modifier,secret:Boolean=false,multiline:Boolean=false,keyboard:KeyboardType=KeyboardType.Text,enabled:Boolean=true) {
-    OutlinedTextField(value,onChange,modifier.fillMaxWidth(),enabled=enabled,label={Text(label)},singleLine=!multiline,minLines=if(multiline)3 else 1,
-        visualTransformation=if(secret)PasswordVisualTransformation() else VisualTransformation.None,
-        keyboardOptions=KeyboardOptions(keyboardType=if(secret)KeyboardType.Password else keyboard,autoCorrectEnabled=!(secret||multiline)),
-        shape=RoundedCornerShape(14.dp),colors=OutlinedTextFieldDefaults.colors(focusedBorderColor=MaterialTheme.colorScheme.onSurface,unfocusedBorderColor=MaterialTheme.colorScheme.outline))
+    val labelWidth = rememberTextMeasurer().measure(label, MaterialTheme.typography.bodyLarge, softWrap = false).size.width
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        // An oversized floating label can overlap the first editable line.
+        val above = labelWidth + with(LocalDensity.current) { 36.dp.roundToPx() } > constraints.maxWidth
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (above) Text(label, Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            val field = if (above) Modifier.semantics { contentDescription = label } else Modifier
+            OutlinedTextField(value,onChange,field.fillMaxWidth(),enabled=enabled,
+                label=if (above) null else { { Text(label) } }, singleLine=!multiline,minLines=if(multiline)3 else 1,
+                visualTransformation=if(secret)PasswordVisualTransformation() else VisualTransformation.None,
+                keyboardOptions=KeyboardOptions(keyboardType=if(secret)KeyboardType.Password else keyboard,autoCorrectEnabled=!(secret||multiline)),
+                shape=RoundedCornerShape(14.dp),colors=OutlinedTextFieldDefaults.colors(focusedBorderColor=MaterialTheme.colorScheme.onSurface,unfocusedBorderColor=MaterialTheme.colorScheme.outline))
+        }
+    }
 }
 @Composable fun DetailRow(label:String,value:String,mono:Boolean=false) {
     Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(4.dp)) {

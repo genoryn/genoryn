@@ -5,7 +5,7 @@ export function createRequestGuard() {
   let tail = Promise.resolve(), generation = 0;
   const identityMutation = /^\/api\/(create|unlock|lock|wallets\/(add|import|remove|use|unlock|lock|lock-all))(\?|$)/;
   const changed = () => { throw new Error("The active wallet changed. Review this action again."); };
-  return (engine, message) => {
+  const runGuarded = (engine, message) => {
     const run = async () => {
       const started = generation, scopedRead = message.method === "GET" && message.walletId != null;
       const checkWallet = async () => {
@@ -32,4 +32,8 @@ export function createRequestGuard() {
     tail = result.then(() => {}, () => {});
     return result;
   };
+  // Also invalidate a balance review that spans separate local reads and a
+  // wallet switch in another extension tab, even when it switches back.
+  runGuarded.generation = () => generation;
+  return runGuarded;
 }

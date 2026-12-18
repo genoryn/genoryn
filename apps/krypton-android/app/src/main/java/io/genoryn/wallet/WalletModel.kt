@@ -1,6 +1,7 @@
 package io.genoryn.wallet
 
 import android.app.Application
+import android.app.KeyguardManager
 import android.net.Uri
 import android.os.SystemClock
 import androidx.compose.runtime.getValue
@@ -48,8 +49,12 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
     var masked by mutableStateOf(false); private set
     var balanceHidden by mutableStateOf(prefs.getBoolean("hide_balance", false)); private set
     var recoveryPending by mutableStateOf(false); private set
+    internal var biometricReminder by mutableStateOf<BiometricReminder?>(null); private set
     internal var paymentForm by mutableStateOf(PaymentForm()); private set
     internal var scan by mutableStateOf<AddressScan?>(null); private set
+    internal var offerId by mutableStateOf<String?>(null); private set
+    internal var balancePreview by mutableStateOf<BalancePreview?>(null); private set
+    private var verifiedAtMs = -1L
     val review get() = paymentForm.review
     var transaction by mutableStateOf<JSONObject?>(null)
     var backup by mutableStateOf<BackupDocument?>(null)
@@ -175,6 +180,8 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
         stateReady = state.optBoolean("unlocked") && !state.isNull("balance") && !state.isNull("address")
         recoveryPending = prefs.getBoolean("recovery_${activeId}", false)
         if (wasOpen && !state.optBoolean("unlocked")) clearSensitive()
+        verifiedAtMs = if (afterSync && stateReady && syncView.complete && state.optString("busy").isBlank())
+            SystemClock.elapsedRealtime() else -1L
         if (afterSync && stateReady && state.optString("busy").isBlank()) {
             val key = "checked_height_${BuildConfig.WALLET_NETWORK}_$requestedId"
             val receipt = if (state.isNull("receipt_height")) null else state.optLong("receipt_height")
@@ -317,7 +324,11 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
         paymentForm = PaymentForm()
     }
     private fun clearSensitive() {
+        balancePreview = null
+        verifiedAtMs = -1L
+        biometricReminder = null
         closePaymentForm()
+        offerId = null
         syncStatus = JSONObject()
         mnemonic = null; transaction = null; error = ""; notice = ""; privacyEpoch++
         historySequence++; history = JSONObject(); historyKind = "all"; historyOffset = 0; historyQuery = ""
@@ -346,10 +357,40 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
         }
     }
     fun unlock(password: String) = work("Unlocking…") {
+        val id = activeId
         val epoch = privacyEpoch
         api("/api/unlock", json("password" to password))
         readLocalState(); masked = false; sync()
-        if (epoch == privacyEpoch && unlocked) playSound(WalletTone.UNLOCK)
+        if (biometricContextMatches(id, epoch) && unlocked) {
+            playSound(WalletTone.UNLOCK)
+            suggestBiometrics(id, epoch)
+        }
+    }
+    private fun suggestBiometrics(id: String, epoch: Int) {
+        if (route != "home" || recoveryPending || review != null || scan != null || mnemonic != null) return
+        val now = System.currentTimeMillis()
+        val key = "biometric_reminder_$id"
+        if (!BiometricReminder.due(id, now, prefs.getLong(key, 0L), prefs.getLong("biometric_last_card", 0L))) return
+        val app = getApplication<Application>()
+        val vault = BiometricVault(app)
+        val secure = runCatching { app.getSystemService(KeyguardManager::class.java)?.isDeviceSecure == true }.getOrDefault(false)
+        if (!BiometricReminder.eligible(secure, vault.available(), vault.enabled(id))) return
+        prefs.edit { putLong(key, now); putLong("biometric_last_card", now) }
+        biometricReminder = BiometricReminder(id, epoch)
+    }
+    internal fun answerReminder(card: BiometricReminder, choice: BiometricReminder.Choice) {
+        if (biometricReminder !== card || !biometricContextMatches(card.walletId, card.epoch) ||
+            !unlocked || busy || route != "home" || recoveryPending || scan != null || review != null) return
+        biometricReminder = null
+        when (choice) {
+            BiometricReminder.Choice.SET_UP -> navigate("biometric")
+            BiometricReminder.Choice.LATER -> Unit
+            BiometricReminder.Choice.NEVER -> disableBiometricReminders()
+        }
+    }
+    internal fun disableBiometricReminders() {
+        biometricReminder = null
+        prefs.edit { putLong("biometric_reminder_$activeId", BiometricReminder.NEVER) }
     }
     fun biometricContextMatches(id: String, epoch: Int) = foreground && activeId == id && privacyEpoch == epoch
     fun takeUnlockEntry(id: String, epoch: Int): Boolean =
@@ -393,7 +434,9 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
             throw e
         }
         val id = result.getString("id")
-        check(prefs.edit().putBoolean("recovery_$id", words.isBlank()).putBoolean("biometric_setup_$id", setupBiometrics).remove("creation_pending").remove("creation_before").commit()) { "could not save recovery confirmation" }
+        check(prefs.edit().putBoolean("recovery_$id", words.isBlank()).putBoolean("biometric_setup_$id", setupBiometrics)
+            .putLong("biometric_reminder_$id", System.currentTimeMillis())
+            .remove("creation_pending").remove("creation_before").commit()) { "could not save recovery confirmation" }
         selectWallet(id)
         if (result.has("mnemonic")) { mnemonic = result.getString("mnemonic"); mnemonicNew = true }
         else if (setupBiometrics) route = "biometric"
@@ -404,7 +447,8 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
         work("Importing…") {
             val result = api("/api/wallets/import", json("name" to name, "password" to password, "backup_password" to backupPassword, "owner_password" to owner, "data" to encrypted))
             val id = result.getString("id")
-            prefs.edit().putBoolean("biometric_setup_$id", setupBiometrics).apply()
+            prefs.edit().putBoolean("biometric_setup_$id", setupBiometrics)
+                .putLong("biometric_reminder_$id", System.currentTimeMillis()).apply()
             importData = null; selectWallet(id); if (setupBiometrics) route = "biometric"; sync()
         }
     }
@@ -414,7 +458,14 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
         notice = "Your recovery phrase is written down correctly."
         if (prefs.getBoolean("biometric_setup_$activeId", false)) route = "biometric"
     }
-    fun finishBiometricSetup() { prefs.edit().remove("biometric_setup_$activeId").apply(); route = "home" }
+    fun finishBiometricSetup() {
+        val key = "biometric_reminder_$activeId"
+        prefs.edit {
+            remove("biometric_setup_$activeId")
+            if (prefs.getLong(key, 0L) != BiometricReminder.NEVER) putLong(key, System.currentTimeMillis())
+        }
+        route = "home"
+    }
     fun reveal(password: String) = work("Opening the wallet…") {
         val result = api("/api/wallets/reveal", json("id" to activeId, "password" to password))
         mnemonic = result.getString("mnemonic"); mnemonicNew = recoveryPending
@@ -449,6 +500,8 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
         if (busy) return
         if (scan != null) { scan = null; return }
         if (review != null) { cancelReview(); return }
+        balancePreview = null
+        if (route == "offer") offerId = null
         if (route == "send") closePaymentForm()
         when (route) {
             "biometric" -> finishBiometricSetup()
@@ -460,6 +513,9 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
     }
     fun navigate(screen: String) {
         if (busy) return
+        balancePreview = null
+        if (screen != "home") biometricReminder = null
+        if (route == "offer" || screen == "offer") offerId = null
         if (route == "send" || screen == "send") closePaymentForm()
         route = screen
         if (screen == "history") loadHistory()
@@ -468,14 +524,97 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
         if (!foreground || !unlocked || busy || route != "send" || review != null || scan != null) return
         scan = AddressScan(activeId, privacyEpoch, paymentForm.fields)
     }
-    /** Consume a camera result once, only in the original unlocked send form. */
+    private fun canReadOffer() = foreground && unlocked && !busy && route == "offer" &&
+        review == null && scan == null && mayReviewOffer()
+    internal fun startOfferScan() {
+        if (!canReadOffer()) return
+        offerId = null
+        scan = AddressScan(activeId, privacyEpoch, paymentForm.fields, ScanTarget.OFFER)
+    }
+    internal fun selectOffer(raw: String) {
+        if (!canReadOffer()) return
+        offerId = OfferReview.id(raw)
+        if (offerId == null) error = "Invalid offer link"
+    }
+    /** A scan belongs to a single screen and unlocked session. Never parse a link as a payment. */
     internal fun finishScan(request: AddressScan, raw: String? = null, unavailable: Boolean = false) {
         if (scan !== request) return
         scan = null
+        if (request.target == ScanTarget.BALANCE) {
+            if (route != request.target.route || !biometricContextMatches(request.walletId, request.epoch)) return
+            if (unavailable) error = "Camera unavailable. Paste the request."
+            else if (raw != null) reviewBalanceRequest(raw)
+            return
+        }
+        if (request.target == ScanTarget.OFFER) {
+            if (!canReadOffer() || activeId != request.walletId || privacyEpoch != request.epoch) return
+            if (unavailable) error = "Camera unavailable. Paste the offer link."
+            else if (raw != null) selectOffer(raw)
+            return
+        }
         if (!foreground || !unlocked || busy || route != "send" || review != null ||
             activeId != request.walletId || privacyEpoch != request.epoch || paymentForm.fields !== request.source) return
         if (unavailable) error = "Camera unavailable. Check camera permission or paste the address."
         else if (raw != null && !paymentForm.applyScan(request.source, raw)) error = "Not a valid address"
+    }
+    internal fun canPreviewBalance(): Boolean = BuildConfig.WALLET_NETWORK == "mainnet" &&
+        wallet.optString("network") == "mainnet" && activeId.isNotBlank() && unlocked &&
+        !recoveryPending && !balanceHidden && review == null && mnemonic == null
+
+    private fun balanceForPreview(): Long? {
+        if (!foreground || !canPreviewBalance() || route != "balance-view" || scan != null || verifiedAtMs < 0) return null
+        return BalancePreview.available(BuildConfig.WALLET_NETWORK, stateReady && syncView.complete,
+            balanceHidden, SystemClock.elapsedRealtime() - verifiedAtMs,
+            wallet.optJSONObject("balance")?.opt("spendable"), wallet.opt("reserved"))
+    }
+    internal fun startBalanceScan() {
+        if (!foreground || !canPreviewBalance() || busy || scan != null || route != "balance-view") return
+        balancePreview = null
+        scan = AddressScan(activeId, privacyEpoch, paymentForm.fields, ScanTarget.BALANCE)
+    }
+    internal fun reviewBalanceRequest(raw: String) {
+        if (busy || !foreground || !canPreviewBalance() || route != "balance-view" || scan != null) return
+        balancePreview = null
+        val request = BalanceRequest.parse(raw, System.currentTimeMillis() / 1000)
+        val atoms = balanceForPreview()
+        when {
+            request == null -> error = "Invalid or expired balance request."
+            atoms == null -> error = "Wait for a verified balance and try again."
+            else -> balancePreview = BalancePreview(request, activeId, privacyEpoch, atoms)
+        }
+    }
+    internal fun previewCurrent(card: BalancePreview): Boolean =
+        balancePreview === card && card.matches(activeId, privacyEpoch, balanceForPreview(), System.currentTimeMillis() / 1000)
+
+    internal fun dismissPreview(card: BalancePreview) {
+        if (balancePreview === card) balancePreview = null
+    }
+    internal fun approveBalance(card: BalancePreview, matched: Boolean) {
+        if (!matched || busy || balancePreview !== card) return
+        work("Checking…") {
+            try {
+                check(previewCurrent(card))
+                val reply = withContext(Dispatchers.Default) {
+                    card.request.encrypt(card.atoms, System.currentTimeMillis() / 1000)
+                }
+                if (balancePreview !== card) return@work
+                // Local registry only. No refresh, network submission, idle extension or clipboard reads.
+                val local = api("/api/wallets?_poll=1")
+                val row = local.objects("wallets").singleOrNull { it.optString("id") == card.owner }
+                check(row != null && local.optString("active") == card.owner && row.optBoolean("unlocked") &&
+                    row.optLong("locks_in") > 0 && !row.optBoolean("balance_is_last_known", true) &&
+                    row.optLong("synced", -1L) == syncView.verified &&
+                    row.optJSONObject("balance")?.opt("spendable") == wallet.optJSONObject("balance")?.opt("spendable") &&
+                    previewCurrent(card))
+                val clipboard = getApplication<Application>().getSystemService(android.content.ClipboardManager::class.java)
+                checkNotNull(clipboard).setPrimaryClip(proofClip("GNRB1", reply))
+                notice = "Encrypted reply copied. Paste it only into the same tab."
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                if (balancePreview === card) error = "No reply copied. Check the balance and scan a new request."
+            } finally { dismissPreview(card) }
+        }
     }
     private suspend fun readHistory() {
         val sequence = ++historySequence

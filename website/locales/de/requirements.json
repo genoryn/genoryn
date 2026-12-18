@@ -48,7 +48,6 @@
  "26f22c3502": "macOS 14+ · Apple silicon und Intel · Ohne Miner",
  "0ad7fe9eea": "Alles andere mit Rust",
  "7e42b55e8c": "Rust 1.89 oder neuer: <0/>. Keine weitere Toolchain nötig.",
- "73b6e48a1b": "Später",
  "2d931db3cc": "Wie schnell die Chain wächst",
  "aaf0d2379f": "Ein Full Node speichert jeden Block. Bei Block 21,800 sind das etwa 0.5 GB: im Schnitt etwa 25 KB pro Block oder rund 35 MB pro Tag bei heutiger Nutzung. Blöcke haben eine feste Obergrenze von etwa 4 MiB; wäre jeder Block voll, könnte die Chain also um bis zu 5.8 GB pro Tag wachsen. Dafür bräuchte es rund um die Uhr etwa 40 Überweisungen pro Minute; heute sind es eine Handvoll pro Stunde.",
  "d0069820bb": "Die Light-Wallet ist von alldem nicht betroffen. Ihr Aufwand wächst mit dem Logarithmus der Chain-Länge, und sie liest nur die Blöcke seit der Erstellung der Wallet.",

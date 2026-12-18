@@ -7,7 +7,6 @@
  "f06464c2de": "Die interne Prüfung verglich 61,851 historische Zustände und 256 Testfälle im Devnet. Eine bewusst inkompatible Änderung zeigte genau, ab wann die alten und die neuen Regeln zu unterschiedlichen Ergebnissen führten.",
  "38f569a757": "Bericht lesen",
  "a61fd5eba9": "Was dadurch möglich wird",
- "02d5d8dffc": "Interne Prüfung",
  "128135366a": "Die Änderungen liegen in einem Entwicklungszweig. Die Regeln des Mainnets und die zum Download angebotenen Versionen sind unverändert. Für die Aktivierung wurde keine Blockhöhe festgelegt.",
  "98baa61661": "Bei dieser internen Prüfung kam KI unterstützend zum Einsatz. Eine unabhängige Zertifizierung liegt damit nicht vor.",
  "90ac327ba2": "Krypto-Agilität und künftige Protokolländerungen – Sicherheitsprüfung",
@@ -106,5 +105,7 @@
  "2ee2089470": "So meldest du",
  "1cd7004100": "Sicherheitsaudits von Genoryn Krypton: was geprüft und was behoben wurde",
  "b57a5414fa": "Sicherheit von Wallets, Nachrichten und Netzwerk",
- "fdf2cf9b7d": "Geprüft wurden Quick Swap, Direktnachrichten, die Android-Entsperrung und der zweite Startknoten. Beide Knoten stimmten bei Block 63,831 überein. Der Bericht nennt verbleibende Risiken."
+ "fdf2cf9b7d": "Geprüft wurden Quick Swap, Direktnachrichten, die Android-Entsperrung und der zweite Startknoten. Beide Knoten stimmten bei Block 63,831 überein. Der Bericht nennt verbleibende Risiken.",
+ "c5a693ec99": "Sicherheit beim Handel und in der Wallet",
+ "909382b4d1": "Die Börse ist online. Der Bericht unterscheidet zwischen dem öffentlichen Handelsterminal und den geplanten Wallet-Funktionen und erklärt, welche Tests für automatische Verkäufe noch fehlen."
 }

@@ -678,3 +678,15 @@ input[type="checkbox"], input[type="radio"] { min-height: 0; }
 }
 @media (min-width: 900px) and (max-height: 800px) { html[data-surface="tab"] .rail-nav .rail { min-height: 32px; padding-block: 5px; } html[data-surface="tab"] .rail-gh { padding-top: 10px; } }
 @media (prefers-reduced-motion: reduce) { .boot-orbit::before { transform: none; } }
+
+.review-links { display: flex; gap: 6px; flex-wrap: wrap; }
+.review-link { align-self: start; max-width: 100%; white-space: normal; }
+.review-links .review-link { min-height: 36px; padding-inline: 10px; }
+.view-code { font-size: 18px; letter-spacing: .06em; font-variant-numeric: tabular-nums; }
+.modal-card:has(.view-confirm) .modal-acts .btn { white-space: normal; }
+.review-link b { font-weight: 500; }
+.offer-id { font-size: 12px; overflow-wrap: anywhere; user-select: all; }
+.offer-sum .sum-amt b { white-space: nowrap; overflow-x: auto; }
+.offer-sum .sum-amt b.offer-long { font-size: 18px; }
+.offer-sum .row { flex-wrap: wrap; }
+.offer-sum .row b { max-width: 100%; margin-inline-start: auto; white-space: nowrap; overflow-x: auto; }

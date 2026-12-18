@@ -1,0 +1,32 @@
+[Unit]
+Description=Genoryn public order book cache (read only)
+After=network.target
+
+[Service]
+User=genoryn-board
+Group=genoryn-board
+StateDirectory=genoryn-board
+ExecStart=/usr/bin/python3 -IB /usr/local/lib/genoryn-board/snapshot.py
+Restart=on-failure
+RestartSec=15
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_INET
+IPAddressDeny=any
+IPAddressAllow=127.0.0.1/32
+CapabilityBoundingSet=
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+UMask=0022
+MemoryMax=128M
+CPUQuota=10%
+
+[Install]
+WantedBy=multi-user.target

@@ -1,10 +1,40 @@
 # Genoryn in pictures
 
-[Desktop](#desktop-wallet) · [Android](#android-wallet) · [Browser](#browser-wallet) · [Websites](#websites) · [Messenger](#messenger)
+[Trading terminal](#trading-terminal) · [Desktop](#desktop-wallet) · [Android](#android-wallet) · [Browser](#browser-wallet) · [Websites](#websites) · [Messenger](#messenger)
 
 Select a screenshot for the original. Wallet screens use demonstration accounts. All prices and statistics are examples or snapshots. Check [Genoryn Live](https://genoryn.live/) for current data.
 
+## Trading terminal
+
+[Genoryn Trade](https://genoryn.trade/) and [Genoryn Exchange](https://genoryn.exchange/) show the same public GNR/BTC market as [genoryn.io/exchange](https://genoryn.io/exchange). These captures show the terminal on 18 December 2026. Wallet approval is separate from the public listing.
+
+### Price and offer selection
+
+<a href="../website/assets/shots/preview-terminal.png"><img src="../website/assets/shots/preview-terminal.png" width="100%" alt="Verified swaps in UTC, online orders and the selected offer before fees"></a>
+
+### Depth
+
+<a href="../website/assets/shots/preview-depth.png"><img src="../website/assets/shots/preview-depth.png" width="100%" alt="Cumulative GNR available across bid and ask prices"></a>
+
+### Exchange on mobile
+
+Use the mobile tabs to move between the chart, order book, trade, history and liquidity. Quick Swap opens directly on the amount form.
+
+<a href="images/exchange-mobile-dec18.png"><img src="images/exchange-mobile-dec18.png" width="390" alt="Mobile chart with the reference, last swap, market cap and volume"></a>
+
+<a href="images/trade-mobile-dec18.png"><img src="images/trade-mobile-dec18.png" width="390" alt="Quick Swap on a phone showing amount and optional price filter"></a>
+
+### Quick Swap and offer creation
+
+[![Quick Swap on Genoryn Trade](images/swap-terminal-dec18.png)](https://genoryn.trade/)
+
+[Indicators](images/indicators-dec18.png) · [Offer draft with sample values](images/offer-dec18.png) · [Trade history](images/trades-dec18.png) · [Mobile history](images/trades-mobile-dec18.png)
+
+[How to trade](https://genoryn.exchange/#how) · [Reading the numbers](market-depth.md) · [Internal review](audit/2026-12-18-trading-terminal.md)
+
 ## Desktop wallet
+
+The Exchange and mining screens below are **development previews with sample data**. The remaining desktop screens document the 1.0.83 release unless a different version appears in the heading. See [desktop trading controls](../apps/krypton-wallet/TRADING.md) for the proposed wallet workflow.
 
 ### Wallet
 
@@ -12,7 +42,11 @@ Select a screenshot for the original. Wallet screens use demonstration accounts.
 
 ### Exchange
 
-<a href="../website/assets/shots/market-v1.0.83.png"><img src="../website/assets/shots/market-v1.0.83.png" width="100%" alt="Exchange"></a>
+The preview brings the public chart, depth and order controls into the desktop wallet. With 1.0.83, copy the offer link on the web and paste it into **Exchange → Find**.
+
+<a href="../website/assets/shots/preview-wallet.png"><img src="../website/assets/shots/preview-wallet.png" width="100%" alt="Desktop Exchange preview with a selected offer and sample prices"></a>
+
+[Desktop indicators](images/wallet-studies-dec18.png) · [Recent orders](images/wallet-orders-dec18.png) · [Review an offer](images/wallet-publish-dec18.png)
 
 ### Swap
 
@@ -32,7 +66,9 @@ Select a screenshot for the original. Wallet screens use demonstration accounts.
 
 ### Mining
 
-<a href="../website/assets/shots/mining-v1.0.83.png"><img src="../website/assets/shots/mining-v1.0.83.png" width="100%" alt="Mining"></a>
+Start manually with automatic restart enabled. Unlock the same payout wallet after an update or restart to resume. Press **Stop** to cancel permission.
+
+<a href="../website/assets/shots/preview-mining.png"><img src="../website/assets/shots/preview-mining.png" width="100%" alt="Mining preview with automatic restart and hardware controls"></a>
 
 ### Guides
 
@@ -51,6 +87,8 @@ Select a screenshot for the original. Wallet screens use demonstration accounts.
 <a href="../website/assets/shots/updates-v1.0.83.png"><img src="../website/assets/shots/updates-v1.0.83.png" width="100%" alt="Updates"></a>
 
 ### Order book
+
+Historical desktop layout from the signed 1.0.83 release.
 
 <a href="../website/assets/shots/book-v1.0.83.png"><img src="../website/assets/shots/book-v1.0.83.png" width="100%" alt="Order book"></a>
 
@@ -71,6 +109,8 @@ Select a screenshot for the original. Wallet screens use demonstration accounts.
 <a href="../website/assets/shots/macos-market-v1.0.82.jpg"><img src="../website/assets/shots/macos-market-v1.0.82.jpg" width="100%" alt="macOS preview · 1.0.82"></a>
 
 ## Android wallet
+
+These captures show the 1.0.83 release. Development builds add a local USD estimate for the selected wallet and read-only offer review by QR code. Use the desktop wallet to confirm trades.
 
 ### Android Home
 
@@ -94,6 +134,12 @@ Select a screenshot for the original. Wallet screens use demonstration accounts.
 
 ## Browser wallet
 
+### Review offer
+
+**Development preview · sample data.** The Chrome extension can inspect a public offer and copy its ID for desktop review. The other screenshots show the 1.0.83 extension.
+
+<a href="../website/assets/shots/preview-extension.png"><img src="../website/assets/shots/preview-extension.png" width="100%" alt="Chrome offer preview with exact amounts, expiry and Copy offer ID"></a>
+
 ### Extension Tab
 
 <a href="../website/assets/shots/extension-tab-v1.0.83.png"><img src="../website/assets/shots/extension-tab-v1.0.83.png" width="100%" alt="Extension Tab"></a>
@@ -112,84 +158,92 @@ Select a screenshot for the original. Wallet screens use demonstration accounts.
 
 ## Websites
 
+The [service directory](https://genoryn.org/) connects the network dashboard, wallet installers, documentation and community. These are captures from 18 December 2026.
+
 ### Hub
 
-<a href="images/site-hub-v1.0.83.png"><img src="images/site-hub-v1.0.83.png" width="100%" alt="Genoryn directory with mainnet data and six destinations"></a>
+<a href="images/org-dec18.png"><img src="images/org-dec18.png" width="100%" alt="Genoryn directory with Mainnet data and service links"></a>
 
 ### Home
 
-<a href="images/site-home-v1.0.83.png"><img src="images/site-home-v1.0.83.png" width="100%" alt="Genoryn home with the network map and internal market data"></a>
+<a href="images/home-dec18.png"><img src="images/home-dec18.png" width="100%" alt="Genoryn home with the network map and internal market data"></a>
 
 ### Apps
 
-<a href="../docs/images/site-apps-v1.0.83.png"><img src="../docs/images/site-apps-v1.0.83.png" width="100%" alt="Apps"></a>
+<a href="images/app-dec18.png"><img src="images/app-dec18.png" width="100%" alt="Apps"></a>
 
 ### Download
 
-<a href="../docs/images/site-download-v1.0.83.png"><img src="../docs/images/site-download-v1.0.83.png" width="100%" alt="Download"></a>
+<a href="images/download-dec18.png"><img src="images/download-dec18.png" width="100%" alt="Download"></a>
 
 ### Network overview
 
-<a href="images/site-network-map-v1.0.83.png"><img src="images/site-network-map-v1.0.83.png" width="100%" alt="Network overview with a 3D view of miners and connected peers"></a>
+<a href="images/network-map-dec18.png"><img src="images/network-map-dec18.png" width="100%" alt="Network overview with a 3D view of miners and connected peers"></a>
 
 ### Live
 
-<a href="images/site-live-v1.0.83.png"><img src="images/site-live-v1.0.83.png" width="100%" alt="Genoryn Live with the public mainnet overview, network map and chart"></a>
+<a href="images/live-dec18.png"><img src="images/live-dec18.png" width="100%" alt="Genoryn Live with the public mainnet overview, network map and chart"></a>
 
 ### Seed node
 
 [Genoryn Network](https://genoryn.net/) shows the seed’s block height, connected peers and the steps to run your own node.
 
-<a href="images/site-seed-v1.0.83.png"><img src="images/site-seed-v1.0.83.png" width="100%" alt="Mainnet seed status and setup links"></a>
+<a href="images/net-dec18.png"><img src="images/net-dec18.png" width="100%" alt="Mainnet seed status and setup links"></a>
 
 ### Documentation
 
 [Open the guide](https://genoryn.io/docs) for wallet installation, network data, mining and the API. The wallet and the bundled full node have separate version numbers.
 
-<a href="images/site-docs-v1.0.83.png"><img src="images/site-docs-v1.0.83.png" width="100%" alt="Wallet and full node versions with a 24-hour chart and topic links"></a>
+<a href="images/docs-dec18.png"><img src="images/docs-dec18.png" width="100%" alt="Wallet and full node versions with a 24-hour chart and topic links"></a>
 
 ### Community
 
-<a href="../docs/images/site-community-v1.0.83.png"><img src="../docs/images/site-community-v1.0.83.png" width="100%" alt="Community"></a>
+<a href="images/community-dec18.png"><img src="images/community-dec18.png" width="100%" alt="Community"></a>
+
+### News
+
+[News](https://genoryn.io/news) collects project announcements and external coverage. [Updates](https://genoryn.io/updates) lists the changes in each release.
+
+<a href="images/news-dec18.png"><img src="images/news-dec18.png" width="100%" alt="Public news page with recent headlines and sources"></a>
 
 ### Articles
 
-<a href="../docs/images/site-articles-v1.0.83.png"><img src="../docs/images/site-articles-v1.0.83.png" width="100%" alt="Articles"></a>
+<a href="images/articles-dec18.png"><img src="images/articles-dec18.png" width="100%" alt="Articles"></a>
 
 ### Audits
 
-<a href="../docs/images/site-audits-v1.0.83.png"><img src="../docs/images/site-audits-v1.0.83.png" width="100%" alt="Audits"></a>
+[Trading and wallet review](https://genoryn.io/audits#exchange) · [Technical report](audit/2026-12-18-trading-terminal.md)
 
-### Mining
+<a href="images/audits-dec18.png"><img src="images/audits-dec18.png" width="100%" alt="Audits"></a>
 
-<a href="../docs/images/site-mining-v1.0.83.png"><img src="../docs/images/site-mining-v1.0.83.png" width="100%" alt="Mining"></a>
+### Mining guide
+
+<a href="images/mining-dec18.png"><img src="images/mining-dec18.png" width="100%" alt="Mining"></a>
 
 ### Explorer
 
-<a href="../docs/images/site-explorer-v1.0.83.png"><img src="../docs/images/site-explorer-v1.0.83.png" width="100%" alt="Explorer"></a>
+<a href="images/explorer-dec18.png"><img src="images/explorer-dec18.png" width="100%" alt="Explorer"></a>
 
-### Exchange
+## News in the forum
 
-<a href="../docs/images/site-exchange-v1.0.83.png"><img src="../docs/images/site-exchange-v1.0.83.png" width="100%" alt="Exchange"></a>
+Select **News** in [Talks](https://genoryn.community/talks) to see the video cover, date, source and description before opening a story. Third-party media belongs to its respective publisher.
 
-### Exchange Mobile
-
-<a href="../docs/images/site-exchange-mobile-v1.0.83.png"><img src="../docs/images/site-exchange-mobile-v1.0.83.png" width="425" alt="Exchange Mobile"></a>
+[![News in the public forum](images/forum-news-dec18.png)](https://genoryn.community/talks)
 
 ## Messenger
 
-These conversations use fictional members on a test server. Direct messages are stored on the server without end-to-end encryption. Never send money, files or secrets in chat.
+The archived 1.0.83 previews use fictional members on a test server. Direct messages are stored on the server without end-to-end encryption. Never send money, files or secrets in chat.
 
 ### Genoryn Talks
 
-[Genoryn Talks](https://genoryn.chat/) keeps completed swaps in a separate Exchange activity panel. This preview uses sample exchange activity.
+Open [Genoryn Talks](https://genoryn.chat/) to see current discussions and exchange activity. The screenshot shows a simulated conversation.
 
 <a href="images/site-talks-v1.0.83.png"><img src="images/site-talks-v1.0.83.png" width="100%" alt="Community chat and example completed swaps"></a>
 
 ### Direct Messages Web
 
-<a href="../docs/images/dm-web-v1.0.83.png"><img src="../docs/images/dm-web-v1.0.83.png" width="100%" alt="Direct Messages Web"></a>
+<a href="images/dm-web-v1.0.83.png"><img src="images/dm-web-v1.0.83.png" width="100%" alt="Direct Messages Web"></a>
 
 ### Direct Messages Mobile
 
-<a href="../docs/images/dm-mobile-v1.0.83.png"><img src="../docs/images/dm-mobile-v1.0.83.png" width="425" alt="Direct Messages Mobile"></a>
+<a href="images/dm-mobile-v1.0.83.png"><img src="images/dm-mobile-v1.0.83.png" width="425" alt="Direct Messages Mobile"></a>

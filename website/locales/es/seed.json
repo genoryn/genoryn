@@ -143,5 +143,18 @@
  "c3c2585748": "Función",
  "6863067eb0": "Síntoma",
  "f5985de1fd": "Causa",
- "fc3c245d25": "Los paquetes para Windows y Linux incluyen el nodo completo kryptond en la versión fijada 1.0.71. Su versión puede diferir de la de la cartera."
+ "fc3c245d25": "Los paquetes para Windows y Linux incluyen el nodo completo kryptond en la versión fijada 1.0.71. Su versión puede diferir de la de la cartera.",
+ "8d525e5f15": "Copiado",
+ "4073ede1e1": "Selecciona y copia la dirección",
+ "f1e81c1066": "Comprobando nodo",
+ "5701958c09": "Sincronizado",
+ "5c8b9e1ce0": "Sincronizando",
+ "9a70f8b787": "Sin pares",
+ "120e1aa27f": "Sincronía sin confirmar",
+ "7eb5af92e4": "Estado no disponible",
+ "e11ca92137": "Bloques de retraso",
+ "f2845b9227": "Mempool",
+ "eceefd3c56": "Tiempo activo",
+ "ae2b823a01": "Copiar dirección",
+ "0e91610117": "Actualizar"
 }

@@ -17,6 +17,8 @@ const FILES: &[(&str, &[u8])] = &[
     asset!("fx.js"),
     asset!("cmdk.js"),
     asset!("charts.js"),
+    asset!("market-studies.js"),
+    asset!("balance-view.js"),
     asset!("theme-init.js"),
     asset!("i18n.js"),
     asset!("value.js"),

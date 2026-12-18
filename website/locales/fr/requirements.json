@@ -48,7 +48,6 @@
  "26f22c3502": "macOS 14+ · Apple silicon et Intel · Sans mineur",
  "0ad7fe9eea": "Tout autre système avec Rust",
  "7e42b55e8c": "Rust 1.89 ou plus récent : <0/>. Aucune autre chaîne d'outils n'est nécessaire.",
- "73b6e48a1b": "Plus tard",
  "2d931db3cc": "À quelle vitesse la chaîne grandit",
  "aaf0d2379f": "Un nœud complet conserve tous les blocs. Au bloc 21,800, cela représente environ 0.5 GB : en moyenne environ 25 KB par bloc, soit quelque 35 MB par jour au niveau d'utilisation actuel. Les blocs ont un plafond strict d'environ 4 MiB : si chaque bloc était plein, la chaîne pourrait donc grandir jusqu'à 5.8 GB par jour. Il faudrait pour cela environ 40 transferts par minute, jour et nuit ; aujourd'hui, il y en a quelques-uns par heure.",
  "d0069820bb": "Rien de tout cela ne concerne le portefeuille léger. Son travail croît avec le logarithme de la longueur de la chaîne, et il ne lit que les blocs postérieurs à la création du portefeuille.",

@@ -62,6 +62,8 @@ function text(e) {
    URLs, storage keys and error messages can all contain wallet information. */
 export const activity = { http: [], running: new Map(), sleeps: 0, slept_ms: 0 };
 let httpSeq = 0;
+// Clock only, from the engine's normal polling. Sharing adds no node requests.
+export let lastInfoAt = 0;
 
 async function http(req) {
   const u = checkUrl(req && req.url), id = ++httpSeq, t0 = Date.now(), what = "http";
@@ -69,6 +71,7 @@ async function http(req) {
   try {
     const r = await httpOnce(req, u);
     const status = Number.isInteger(r.status) && r.status >= 100 && r.status <= 599 ? r.status : 0;
+    if (u.pathname.endsWith("/v1/info") && status >= 200 && status < 300) lastInfoAt = t0;
     activity.http.push({ what, ms: Date.now() - t0, status });
     return r;
   } catch (e) {

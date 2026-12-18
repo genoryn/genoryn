@@ -25,6 +25,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -91,6 +93,7 @@ import java.security.SecureRandom
     PublicPrivacyLink(vm)
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable fun UnlockScreen(vm: WalletModel) {
     val activity = LocalContext.current as MainActivity
     val id = vm.activeId
@@ -171,7 +174,7 @@ import java.security.SecureRandom
             vm.unlock(pass)
         }
     }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         LanguageChooser(vm)
         PublicPrivacyLink(vm)
     }
@@ -197,12 +200,28 @@ import java.security.SecureRandom
     StatusNote(vm.t("Write all 24 words with their numbers on paper, in order, and keep them offline. Anyone with them controls your funds."),warning=true)
     if(!checking) {
         Panel {
-            words.chunked(2).forEachIndexed { row, pair -> Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-                pair.forEachIndexed { col,word -> Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceVariant).padding(12.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                    Text((row*2+col+1).toString(),style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(word,fontFamily=FontFamily.Monospace,fontSize=14.sp)
-                } }
-            } }
+            // Use only the longest word length for sizing. Never cache phrase text in the measurer.
+            val style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace)
+            val width = rememberTextMeasurer().measure("0".repeat(words.maxOf { it.length }), style, softWrap = false).size.width
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val columns = with(LocalDensity.current) {
+                    val cell = width + 26.dp.roundToPx()
+                    if (LayoutFit.sideBySide(constraints.maxWidth, 10.dp.roundToPx(), cell, cell)) 2 else 1
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    words.chunked(columns).forEachIndexed { row, pair ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            pair.forEachIndexed { col, word ->
+                                Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceVariant).padding(12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                    Text((row * columns + col + 1).toString(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(word, style = style)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
         ActionButton(vm.t("I have written them down"),Modifier.fillMaxWidth()){checking=true}
         if(!vm.mnemonicNew)TextButton(onClick=vm::dismissWords){Text(vm.t("Close"))}
@@ -248,6 +267,7 @@ import java.security.SecureRandom
     ActionButton(vm.t(if (enabled) "Disable biometric unlock" else "Set up biometrics"),
         primary = false, enabled = !vm.busy && (enabled || available)) {
         if (enabled) {
+            vm.disableBiometricReminders()
             vault.remove(vm.activeId)
             enabled = vault.enabled(vm.activeId)
         } else vm.navigate("biometric")
@@ -366,6 +386,12 @@ import java.security.SecureRandom
 
 @Composable internal fun WalletGuide(vm: WalletModel, activity: MainActivity) {
     Headline(vm.t("Wallet guide"))
+    if (vm.canPreviewBalance()) Panel {
+        MenuItem(vm.t("Balance preview"), vm.t("Only spendable GNR is shared. No address, keys or payment permission."), "shield") {
+            vm.navigate("balance-view")
+        }
+        Text(vm.t("Scan only your own exchange tab. Reject requests from other people."), style = MaterialTheme.typography.bodyMedium)
+    }
     Panel {
         listOf(
             Triple("receive", vm.t("Receive"), vm.t("Share only your GNR address or QR code. Keep your 24 words offline.")),

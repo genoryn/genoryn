@@ -22,6 +22,7 @@ use std::time::{Duration, Instant};
 
 pub mod batch;
 mod quick;
+pub use quick::stop;
 mod refunds;
 use quick::{advance_quick, end_promises, list_rests, part_answers};
 pub use quick::{btc_info, btc_send, btc_speedup, quote as quick_quote, start as quick_start};
@@ -2363,12 +2364,54 @@ fn short_text(b: &quick::Balance, need: u64, paying: Paying) -> Option<String> {
     Some(text)
 }
 
+/// A website can supply a draft, never a payout destination or authorization.
+/// Bind the final local confirmation to the same wallet, side, whole amounts
+/// and a short expiry even when the list changes during a password prompt.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ReviewedTerms {
+    wallet: String,
+    side: Side,
+    gnr: u64,
+    sats: u64,
+    until: u64,
+}
+impl ReviewedTerms {
+    fn matches(&self, side: Side, gnr: u64, sats: u64, time: u64) -> bool {
+        self.side == side
+            && self.gnr == gnr
+            && self.sats == sats
+            && gnr > 0
+            && sats > 0
+            && self.until > time
+            && self.until <= time.saturating_add(135)
+    }
+}
+
+#[test]
+fn exact_wallet_order_rejects_substitution_and_timeout() {
+    let terms = ReviewedTerms {
+        wallet: "a".to_string(),
+        side: Side::SellGnr,
+        gnr: 900,
+        sats: 10000,
+        until: 300,
+    };
+    assert!(terms.matches(Side::SellGnr, 900, 10000, 181));
+    assert!(!terms.matches(Side::BuyGnr, 900, 10000, 181));
+    assert!(!terms.matches(Side::SellGnr, 900, 10001, 181));
+    assert!(!terms.matches(Side::SellGnr, 901, 10000, 181));
+    assert!(!terms.matches(Side::SellGnr, 900, 10000, 300));
+    assert!(!terms.matches(Side::SellGnr, 900, 10000, 1));
+}
+
 /// Takes offer `id`. Buying GNR pays from the wallet's Bitcoin balance and from nowhere
 /// else: the request names the balance, the seller's wallet finds the bitcoin there
 /// before it locks anything, and this wallet pays the contract from it by itself (what
 /// running purchases will still pay is kept aside). Selling GNR is paid to `payout`, or
 /// into the balance when that is empty.
 fn take_offer(
+    terms: &ReviewedTerms,
     e: &mut Engine<'_, Multi>,
     base: &str,
     id: &str,
@@ -2382,6 +2425,10 @@ fn take_offer(
         .find(|o| o["id"].as_str() == Some(id))
         .context("this offer is no longer on the board")?;
     let offer: Offer = serde_json::from_value(raw.clone())?;
+    ensure!(
+        raw["online"] == true && terms.matches(offer.side, offer.gnr, offer.sats, now()),
+        "Offer changed or expired"
+    );
     let own = e.deposit_address(deposit::BALANCE).to_string();
     if offer.side == Side::SellGnr || payout.trim().is_empty() {
         take_listed(e, base, &raw, &own, None, None)
@@ -3890,6 +3937,7 @@ pub async fn list(axum::extract::State(app): S, h: HeaderMap) -> Response {
                 }))
             }).take(20).collect::<Vec<_>>(),
             "quick": quick_list,
+            "stop": stop::view(),
             // What is on offer in all, as this board counts it (boards from 1.0.56).
             "for_sale_gnr": raw["for_sale_gnr"].as_u64(),
             "wanted_sats": raw["wanted_sats"].as_u64(),
@@ -4252,6 +4300,7 @@ pub async fn recover_btc(
 
 #[derive(Deserialize)]
 pub struct TakeReq {
+    terms: ReviewedTerms,
     id: String,
     address: String,
     #[serde(default)]
@@ -4312,9 +4361,23 @@ pub async fn take(axum::extract::State(app): S, h: HeaderMap, Json(r): Json<Take
     }
     let a = app.clone();
     match blocking(move || {
-        crate::confirm_password(&a, &r.password)?;
+        let pw = zeroize::Zeroizing::new(r.password);
+        let path = a
+            .vault
+            .path(&a.dir, &r.terms.wallet)
+            .context("Wallet changed")?;
+        ensure!(a.vault.active_id() == r.terms.wallet, "Wallet changed");
+        crate::confirm_password_for_path(&path, &pw)?;
+        drop(pw);
         with_engine(&a, true, |e, base| {
-            take_offer(e, base, &r.id, if r.balance { "" } else { &r.address })
+            ensure!(path == e.wallet.path(), "Wallet changed");
+            take_offer(
+                &r.terms,
+                e,
+                base,
+                &r.id,
+                if r.balance { "" } else { &r.address },
+            )
         })
     })
     .await
@@ -4530,6 +4593,71 @@ mod tests {
             block_txs: &blocks,
         };
         f(&mut e)
+    }
+
+    /// Exercise the actual second read at take time. This loopback board only
+    /// serves one GET. No node, Bitcoin service, or funded wallet is involved.
+    #[test]
+    fn reviewed_order_rechecks_the_board_before_any_payment() {
+        use std::io::{BufRead, BufReader, Write};
+        use std::net::TcpListener;
+
+        let (dir, mut w) = test_wallet();
+        let chain = FakeBtc::default();
+        let offer = my(now() + 3600).offer;
+        for (field, replacement, expired) in [
+            ("gnr", json!(offer.gnr + 1), false),
+            ("sats", json!(offer.sats + 1), false),
+            ("side", json!(Side::BuyGnr), false),
+            ("online", json!(false), false),
+            ("online", json!(true), true),
+        ] {
+            let terms = ReviewedTerms {
+                wallet: "test".into(),
+                side: offer.side,
+                gnr: offer.gnr,
+                sats: offer.sats,
+                until: if expired { now() - 1 } else { now() + 120 },
+            };
+            let mut row = json!(offer);
+            row["online"] = json!(true);
+            row[field] = replacement;
+            let body = json!({"offers": [row]}).to_string();
+            let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+            let base = format!("http://{}", listener.local_addr().unwrap());
+            let board = std::thread::spawn(move || {
+                let (mut socket, addr) = listener.accept().unwrap();
+                drop(listener);
+                assert!(addr.ip().is_loopback());
+                socket
+                    .set_read_timeout(Some(Duration::from_secs(5)))
+                    .unwrap();
+                let mut lines = BufReader::new(&socket).lines();
+                assert_eq!(
+                    lines.next().unwrap().unwrap(),
+                    "GET /v1/swap/offers HTTP/1.1"
+                );
+                while !lines.next().unwrap().unwrap().is_empty() {}
+                write!(
+                    socket,
+                    "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                    body.len()
+                )
+                .unwrap();
+            });
+            let result = engine_on(&mut w, &chain, |e| {
+                take_offer(&terms, e, &base, &offer.id, "")
+            });
+            assert_eq!(
+                result.err().unwrap().to_string(),
+                "Offer changed or expired"
+            );
+            board.join().unwrap();
+            assert!(load(&w).takes.is_empty());
+            assert!(chain.sent.borrow().is_empty() && chain.spent.borrow().is_empty());
+        }
+        drop(w);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     /// A buy offer published from the balance as Evo's was: its bitcoin confirmed at deposit

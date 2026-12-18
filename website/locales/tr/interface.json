@@ -42,5 +42,7 @@
  "d09acc770e": "Genoryn Krypton'u kullanmanın tüm yolları: madencisi, takas panosu ve salt okunur konsoluyla masaüstü cüzdan, komut satırı cüzdanı, tam düğüm, REST API'si, JSON-RPC ve WebSocket, ayrıca TypeScript, Rust ve C için SDK'lar.",
  "3534d50d42": "Kullanıcı arayüzü: Genoryn Krypton'un cüzdanı, konsolu, komut satırı ve API'si",
  "1feb2b60ae": "Madencisi, takas panosu ve salt okunur konsoluyla masaüstü cüzdan, komut satırı cüzdanı, tam düğüm, REST API'si, JSON-RPC ve WebSocket ile SDK'lar.",
- "b63828b140": "Cüzdanın konsolunda örnek bir oturum"
+ "b63828b140": "Cüzdanın konsolunda örnek bir oturum",
+ "90099c91e9": "Tümünü sat",
+ "2b3d6b8d96": "Tümünü al"
 }

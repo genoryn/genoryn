@@ -7,7 +7,6 @@
  "f06464c2de": "La revisión interna comparó 61 851 estados históricos y 256 casos en Devnet. Un cambio incompatible introducido a propósito permitió precisar dónde empezaban a diferir las reglas anteriores y las nuevas.",
  "38f569a757": "Leer el informe",
  "a61fd5eba9": "Qué permite este cambio",
- "02d5d8dffc": "Revisión interna",
  "128135366a": "Estos cambios están en una rama de desarrollo. Las reglas de la red principal y los archivos disponibles para descargar siguen intactos. No se ha fijado una altura de bloque para la activación.",
  "98baa61661": "La revisión interna contó con la ayuda de inteligencia artificial. No constituye una certificación independiente.",
  "90ac327ba2": "Agilidad criptográfica y futuras actualizaciones del protocolo — Revisión de seguridad",
@@ -106,5 +105,7 @@
  "2ee2089470": "Cómo informar",
  "1cd7004100": "Auditorías de seguridad de Genoryn Krypton: qué se revisó y qué se corrigió",
  "b57a5414fa": "Seguridad de carteras, mensajes y red",
- "fdf2cf9b7d": "Revisamos las reservas de Quick Swap, los mensajes privados, el desbloqueo en Android y el segundo nodo semilla. Ambos nodos coincidieron en el bloque 63,831. El informe detalla los riesgos pendientes."
+ "fdf2cf9b7d": "Revisamos las reservas de Quick Swap, los mensajes privados, el desbloqueo en Android y el segundo nodo semilla. Ambos nodos coincidieron en el bloque 63,831. El informe detalla los riesgos pendientes.",
+ "c5a693ec99": "Seguridad del mercado y de la cartera",
+ "909382b4d1": "El mercado está operativo. El informe distingue el terminal público de las funciones de la cartera aún en desarrollo y detalla las pruebas pendientes para las ventas automáticas."
 }

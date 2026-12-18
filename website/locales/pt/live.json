@@ -68,7 +68,6 @@
  "2db6f104bc": "Selecione um ponto para ver os detalhes.",
  "2419a5acbd": "Blocos recentes",
  "cb4fe9ef46": "Principais endereços de mineração",
- "7d9eb7acb1": "Fechar",
  "a57b08a480": "Anterior",
  "1ff57a29d7": "Seguinte",
  "d900ba1dee": "Não há amostras neste intervalo.",
@@ -80,5 +79,6 @@
  "383e2f8e1f": "Espaço usado nos blocos",
  "6ca5ae8661": "Os intervalos são calculados entre blocos consecutivos desta página. Cada bloco comporta até 4 MiB.",
  "cbe26ec40d": "Maior bloco",
- "0fb4eb8caf": "Altura ou hash do bloco"
+ "0fb4eb8caf": "Altura ou hash do bloco",
+ "0e76960093": "Histórico"
 }

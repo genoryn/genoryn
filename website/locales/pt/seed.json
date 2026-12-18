@@ -143,5 +143,18 @@
  "c3c2585748": "O que faz",
  "6863067eb0": "Sintoma",
  "f5985de1fd": "Causa",
- "fc3c245d25": "Os pacotes para Windows e Linux incluem o nó completo kryptond na versão fixa 1.0.71. A versão dele pode ser diferente da versão da carteira."
+ "fc3c245d25": "Os pacotes para Windows e Linux incluem o nó completo kryptond na versão fixa 1.0.71. A versão dele pode ser diferente da versão da carteira.",
+ "8d525e5f15": "Copiado",
+ "4073ede1e1": "Selecione e copie o endereço",
+ "f1e81c1066": "Verificando nó",
+ "5701958c09": "Sincronizado",
+ "5c8b9e1ce0": "Sincronizando",
+ "9a70f8b787": "Sem pares",
+ "120e1aa27f": "Sincronia não confirmada",
+ "7eb5af92e4": "Status indisponível",
+ "e11ca92137": "Blocos de atraso",
+ "f2845b9227": "Mempool",
+ "eceefd3c56": "Tempo ativo",
+ "ae2b823a01": "Copiar endereço",
+ "0e91610117": "Atualizar"
 }

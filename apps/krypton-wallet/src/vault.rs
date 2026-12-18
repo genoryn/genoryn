@@ -440,7 +440,9 @@ pub fn lock_wallet(app: &App, id: &str) {
     if app.vault.active_id() == id {
         // Clear the wallet before dropping its unlock record, so `expired` keeps
         // refusing it while we wait for a running sync to let go of it.
+        crate::board::stop::clear();
         *app.wallet.lock() = None;
+        crate::board::stop::clear();
         *app.account.lock() = None;
         app.vault.unlocked.lock().remove(id);
         app.vault.set_hold(id, false);
@@ -468,6 +470,7 @@ pub fn activate(app: &App, id: &str) -> Result<()> {
         .try_lock_for(std::time::Duration::from_secs(3))
         .context("the wallet is busy syncing; try again in a few seconds")?;
     let mut others = app.vault.others.lock();
+    crate::board::stop::clear();
     if let Some(w) = active.take() {
         others.insert(reg.active.clone(), w);
     }
@@ -868,6 +871,7 @@ pub async fn change_password(State(app): S, h: HeaderMap, Json(r): Json<Password
             if let Some(w) = g.as_mut()
                 && w.path() == path.as_path()
             {
+                crate::board::stop::clear();
                 return w.change_password(&r.new, Argon2Params::STRONG);
             }
         }
@@ -1119,6 +1123,7 @@ pub async fn remove(State(app): S, h: HeaderMap, Json(r): Json<RemoveReq>) -> Re
             let w = a.vault.others.lock().remove(&next);
             apply_lock_choice(&a, w.as_ref());
             *a.wallet.lock() = w;
+            crate::board::stop::clear();
             a.vault.reg.lock().save(&a.dir)?;
         } else {
             reg.save(&a.dir)?;

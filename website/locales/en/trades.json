@@ -1,9 +1,9 @@
 {
  "0a931ba70c": "GNR Trade History: Every Completed Swap with Bitcoin",
  "2b77b8f7be": "Exchange · history",
- "9d7f61f525": "Every completed GNR swap with bitcoin, newest first: the price its two wallets agreed on, the GNR and bitcoin that changed hands, and the proof on the GNR chain. Nothing is estimated: while swaps are few, so are the points.",
  "98895e1f5c": "Verified swaps",
  "8740c396ad": "All reported",
+ "95a00f7468": "Completed swaps",
  "9135577702": "GNR traded",
  "14600f8637": "Bitcoin traded",
  "caa1efc679": "Average price",
@@ -22,6 +22,7 @@
  "5b921f95fd": "Proof on chain",
  "51b6f2b2fd": "Prices in dollars are worked out at today's BTC price; in bitcoin they are what was paid. The charts show prices in dollars the same way.",
  "2fc39780ad": "Where these figures come from",
+ "9d7f61f525": "Every completed GNR swap with bitcoin, newest first: the price its two wallets agreed on, the GNR and bitcoin that changed hands, and the proof on the GNR chain. Nothing is estimated: while swaps are few, so are the points.",
  "0531012067": "<0>Every swap the offer board has recorded</0>, once its GNR claim is on the GNR chain. A swap is an atomic swap between two wallets: no exchange took part, and nobody held anyone's coins.",
  "834f9a1a7d": "<0>Amounts are private on chain.</0> The GNR and bitcoin shown were reported by the swap's own wallets. <1>BTC ✓</1> means the board also found the swap's bitcoin on the Bitcoin chain, paid into the swap's contract and taken out with its secret: such a swap is <2>verified</2>.",
  "b102ba04c6": "<0>Verified swaps come first.</0> Anyone can report a swap at any price, but nobody can make up a payment on the Bitcoin chain. So the figures and charts show the verified swaps; <1>All reported</1> adds the rest, drawn in grey, and they never set the scale of a chart.",

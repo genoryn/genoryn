@@ -31,3 +31,24 @@ node apps/krypton-extension/tools/store-shots.mjs
 
 The renderer checks the build mode, blocks external requests, uses in-memory fixtures and verifies the PNG
 dimensions and color format. It does not build or upload a release.
+
+## Reviewing a public offer
+
+With the default mainnet node and price lookup enabled, open the unlocked
+wallet from Chrome’s toolbar and choose **Review offer**. The extension can
+prefill the selected public link on genoryn.io using existing site access.
+Otherwise choose **Copy review link** on the site and paste it in the popup.
+Canonical HTTPS links on genoryn.io/exchange, genoryn.trade and genoryn.exchange
+must include the full 32-character offer ID.
+
+**Check offer** requests the public book from genoryn.io. The selected ID stays
+local. The popup checks the board's timestamp, network, online status, funding
+flags and expiry. It shows the taker's side, the order amounts and the price.
+Use **Copy offer ID** to continue in your desktop wallet, where you must
+check the order, fees and deadlines again before trading. Reviewing a listing
+does not authorize a payment or open a wallet session for the website.
+
+This feature adds no Chrome permissions, web-accessible files, content scripts
+or external messaging. The extension never reads the system clipboard for the
+offer input. The public book request includes no wallet information. Network
+providers can see connection metadata.

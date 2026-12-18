@@ -5,7 +5,6 @@
  "d598026a9c": "Windows",
  "aed6b7aa2a": "macOS",
  "6d612a86be": "Android",
- "7c9350969f": "Extensão de navegador",
  "355f5e7484": "iOS",
  "d8f5365dd4": "Windows 10 / 11 · x64",
  "dc463e54df": "A carteira para computador inclui nó completo, câmbio e CLI. A mineração está disponível no Windows e no Linux.",
@@ -14,6 +13,7 @@
  "120ee74510": "Não exige direitos de administrador",
  "31b85c1e5b": "Verifique o que você baixa",
  "a9e6eeada6": "Instalação e verificação",
+ "88f22a854e": "Prévia da interface com dados de exemplo.",
  "724e62c0bc": "Baixe o instalador ou extraia o ZIP portátil. Confira o hash do arquivo antes de abri-lo.",
  "4ce827a702": "Execute o instalador e abra o Genoryn Krypton pelo menu Iniciar. A versão portátil é executada diretamente da pasta.",
  "bb989e288c": "Crie ou restaure uma carteira. Anote as 24 palavras em papel e guarde-as offline.",
@@ -90,7 +90,6 @@
  "de7c340f64": "Histórico de transações",
  "79006c0fe9": "Prova de pagamento",
  "8c45a486e4": "Termos de uso",
- "067348ce68": "Capturas de tela",
  "3669a1b277": "Tema claro",
  "ae3fc87f85": "Janela pop-up da extensão"
 }

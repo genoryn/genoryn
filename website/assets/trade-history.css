@@ -1,0 +1,154 @@
+/* The ledger shares the terminal's colors. Keep numbers tabular and labels free to wrap. */
+main.trade-history.wrap {
+  --edge: 1px solid var(--line);
+  --ink: var(--text-primary);
+  --sub: var(--text-secondary);
+  --ok: var(--status-success);
+  width: calc(100% - clamp(24px, 5vw, 80px));
+  max-width: 1540px;
+  padding: clamp(22px, 3vw, 42px) 0 56px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+[data-theme=light] .trade-history { --ok: #007253 }
+.trade-history :is(section,div,details,summary,span,b,em,button,select,input,label) { min-width: 0 }
+.trade-history :is(h1,h2,h3,p) { margin: 0 }
+.trade-history :is(h1,h2,h3) { font: 700 20px/1.2 var(--font-display); letter-spacing: -.035em }
+.th-head,.trade-history .dash-head,.th-scope { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap }
+.th-head { margin-bottom: 22px }
+.th-head .eyebrow { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--sub); font-size: 11px; letter-spacing: .12em }
+.th-head .eyebrow::before { content:""; width: 6px; height: 6px; border: solid currentColor; border-width: 0 0 1.5px 1.5px; transform: rotate(45deg) }
+.th-head .eyebrow:hover { color: var(--ink) }
+.th-head h1 { margin-top: 6px; font-size: clamp(28px,3vw,42px); letter-spacing: -.055em }
+.th-head .th-bar { gap: 10px; margin: 0 }
+.trade-history :is(.seg,.gk-range) { overflow: visible; display: flex; padding: 3px; border-radius: 11px }
+.trade-history :is(.seg,.gk-range) button { white-space: normal; line-height: 1.3; flex: 1 1 auto; min-height: 36px; border-radius: 8px }
+.th-head .th-jump { min-height: 44px; font-size: 13px; border-radius: 11px; gap: 8px; padding: 0 16px; background: var(--ink); color: var(--bg-solid); text-decoration: none }
+.th-head .th-jump .ni { width: 17px; height: 17px; margin: 0 }
+.trade-history :is(a,button,summary,input,select):focus-visible { outline: 2px solid var(--ink); outline-offset: 2px }
+.trade-history .glass,.th-overview { border: var(--edge); border-radius: 16px; box-shadow: none; background: var(--bg-raised) }
+.th-overview { overflow: hidden }
+.th-overview .th-totals.glass { margin: 0; border: 0; border-radius: 0; background: none; grid-template-columns: repeat(5,minmax(0,1fr)) }
+.th-overview .th-totals .mkt { padding: 18px clamp(14px,1.45vw,24px); gap: 7px; border-bottom: 0 }
+.th-overview .mkt + .mkt { border-left: var(--edge) }
+.th-overview .mkt-k { font: 500 13px/1.35 var(--font-sans); letter-spacing: normal; text-transform: none; color: var(--sub) }
+.th-overview .mkt-k svg { width: 16px; height: 16px }
+.th-overview .mkt :is(b,em) .cm,.trade-history .th-table td .cm { display: none }
+.th-overview .th-totals .mkt b { font: 700 clamp(19px,1.75vw,29px)/1.2 var(--font-display); letter-spacing: -.045em; overflow-wrap: normal }
+.th-overview .mkt em,.th-scope :is(p,span) { font: 400 12px/1.45 var(--font-sans) !important; color: var(--sub) !important }
+.th-scope { padding: 10px clamp(14px,1.45vw,24px); border-top: var(--edge); background: var(--bg-inset); gap: 5px 20px }
+.th-scope p { min-width: min(100%,390px) }
+.th-scope span { display: inline-flex; align-items: center; gap: 8px }
+.th-scope span:empty { display: none }
+.th-scope span::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--sub); flex: none }
+.th-scope span.all-verified::before { background: var(--ok) }
+.trade-history .dash-head { margin: 23px 0 12px }
+.trade-history .dash-grid { grid-template-columns: minmax(0,1.95fr) repeat(2,minmax(0,1fr)); gap: 10px }
+.trade-history .chart-card { padding: 15px 16px 8px }
+.trade-history .chart-card.wide { grid-area: 1/1/3/2; padding: 20px 20px 12px; display: flex; flex-direction: column; justify-content: space-between; background: radial-gradient(ellipse at top left,color-mix(in srgb,var(--ink) 5%,transparent),transparent 75%),var(--bg-raised) }
+.trade-history .gk-card-head { font: 500 12px/1.3 var(--font-sans); color: var(--sub); flex-wrap: wrap; gap: 3px 8px }
+.trade-history .gk-card-head h3 { font: 600 15px/1.35 var(--font-display); letter-spacing: -.02em; color: var(--sub); flex: initial }
+.trade-history .gk-card-head b { font: 650 15px/1.35 var(--font-display); letter-spacing: -.025em; color: var(--ink) }
+.trade-history #thLast { font-size: 21px }
+.trade-history summary { cursor: pointer; position: relative; padding-right: 16px; list-style: none; align-items: baseline }
+.trade-history summary::-webkit-details-marker { display: none }
+.trade-history summary::after { content: ""; position: absolute; right: 1px; top: calc(50% - 5px); width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg) }
+.trade-history details[open] summary::after { transform: translateY(3px) rotate(225deg) }
+.trade-history .th-charts .gk-chart { margin-block: auto }
+.trade-history details .gk-axis { font-size: 10px }
+.trade-history #thNote,.trade-history .th-all .px-today { margin: 9px 2px 0; font-size: 12px; color: var(--sub) }
+.trade-history .th-all { scroll-margin-top: 96px; margin: 22px 0 16px; padding: clamp(14px,1.65vw,26px) }
+.trade-history .th-all .mk-head { margin: 0 }
+.trade-history .th-all .mk-head h3 { flex-direction: row; gap: 7px; align-items: baseline }
+.trade-history #thAllN { font: 500 15px var(--font-sans); color: var(--sub) }
+.trade-history .trade-dates { margin: 8px 0 20px; gap: 8px }
+.trade-history .trade-dates label { font-size: 12px }
+.trade-history .trade-dates :is(button,input),.trade-history .th-tools select { min-height: 40px; padding: 8px 14px; font-size: 13px; border-radius: 10px; white-space: normal }
+.trade-history .th-tools select { min-width: 80px }
+.trade-history .trade-dates [aria-pressed=true] { color: var(--bg-solid); background: var(--ink) }
+.trade-history .th-table { margin: 0 }
+.trade-history .th-table th { padding: 12px; font-size: 12px; background: var(--bg-inset); color: var(--sub) }
+.trade-history .th-table th:first-child { border-top-left-radius: 10px }
+.trade-history .th-table th:last-child { border-top-right-radius: 10px }
+.trade-history .th-table td { padding: 13px 12px; font: 550 14px/1.4 var(--font-sans); font-variant-numeric: tabular-nums }
+.trade-history .th-table td:first-child { font-size: 13px; color: var(--sub) }
+.trade-history .th-table :is(.num,th.num) { text-align: right }
+.trade-history .th-table small { display: block; margin-top: 2px; font-size: 12px; color: var(--sub); font-weight: 400 }
+.trade-history .th-table .mono { font: 650 15px/1.2 var(--font-display) }
+.trade-history .th-table .mk-ok { color: var(--ok); border: 0; background: color-mix(in srgb,var(--ok) 9%,transparent); margin-left: 6px; vertical-align: middle }
+.trade-history .th-px a { font-size: 12px; color: var(--sub); text-decoration: none }
+.trade-history .th-px a:hover { text-decoration: underline }
+.trade-history .th-pb { min-height: 36px; padding: 6px 13px; border-radius: 9px; font-size: 12px }
+.trade-history .th-pb[aria-expanded=true] { background: var(--ink); color: var(--bg-solid) }
+.trade-history .thp-row > td { color: var(--ink) }
+.trade-history .thp { width: 100% }
+.trade-history .thp-x { flex-wrap: wrap }
+.trade-history .thp-x .btn { min-height: 34px; white-space: normal }
+.trade-history .thp-r { grid-template-columns: minmax(0,1fr); gap: 5px }
+.trade-history .thp-n,.trade-history .thp-k { overflow-wrap: anywhere }
+.trade-history .th-table .thp-badge small { white-space: normal }
+.trade-history .mk-pager { justify-content: center; flex-wrap: wrap; gap: 7px; margin-top: 16px }
+.trade-history .mk-pager:empty { display: none }
+.trade-history .mk-pager button { min-width: 42px; padding: 6px; font-size: 19px }
+.trade-history .mk-pager span { text-align: center; min-width: 110px }
+.th-caption { display: none }
+.trade-history .mk-one .lead { font-size: 14px; margin: 12px 0 20px; max-width: 95ch }
+.trade-history .mk-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 30px; list-style: none; padding: 0; margin: 0; font-size: 13px }
+.trade-history .mk-steps li { margin: 0; padding-top: 12px; border-top: var(--edge) }
+@media (max-width:1179px) {
+  .trade-history .dash-grid { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .trade-history .chart-card.wide { grid-area: 1/1/2/-1 }
+  .th-overview .th-totals.glass { grid-template-columns: repeat(6,minmax(0,1fr)) }
+  .th-overview .th-totals .mkt { grid-column: span 2 }
+  .th-overview .th-totals .mkt:nth-child(n+4) { grid-column: span 3; border-top: var(--edge) }
+  .th-overview .mkt:nth-child(4) { border-left: 0 }
+}
+@media (max-width:1060px) {
+  .trade-history .th-wrap { overflow: visible }
+  .trade-history .th-table,.trade-history .th-table tbody { display: block }
+  .trade-history .th-table thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden }
+  .trade-history .th-table tr { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px 16px; padding: 15px 0; border-top: var(--edge) }
+  .trade-history .th-table tr.thp-row { grid-template-columns: minmax(0,1fr); border: 0; padding: 0 }
+  .trade-history .th-table tr td { padding: 0; border: 0; min-width: 0; white-space: normal; text-align: left; overflow-wrap: break-word }
+  .trade-history .th-table tr td:is(:first-child,.th-px) { grid-column: 1/-1 }
+  .trade-history .th-px { display: flex; align-items: center; gap: 6px; flex-wrap: wrap }
+  .trade-history .th-table .th-pb { margin-left: auto; min-height: 40px }
+  .th-caption { display: block; font-size: 11px; font-weight: 500; color: var(--sub); margin-bottom: 4px }
+  .trade-history .thp-top { flex-direction: column }
+  .trade-history .thp { grid-template-columns: 1fr }
+}
+@media (max-width:680px) {
+  .th-head { display: block; margin-bottom: 12px }
+  .th-head .th-bar { margin-top: 14px; gap: 8px }
+  .trade-history .seg { flex: 1 1 216px }
+  .trade-history .seg button { padding-inline: 7px; font-size: 12px }
+  .th-head .th-jump { flex: 1 0 auto; font-size: 12px; padding: 0 10px }
+  .th-overview .th-totals.glass { grid-template-columns: 1fr 1fr }
+  .th-overview .th-totals .mkt:nth-child(n) { grid-column: span 1; padding: 12px; gap: 4px; border-left: 0; border-top: var(--edge) }
+  .th-overview .th-totals .mkt:first-child { grid-column: 1/-1; border-top: 0; display: grid; grid-template-columns: 1fr auto; align-items: center }
+  .th-overview #thNN { grid-column: 1/-1 }
+  .th-overview .th-totals .mkt:nth-child(odd):not(:first-child) { border-left: var(--edge) }
+  .th-overview .mkt-k { font-size: 12px; gap: 5px }
+  .th-overview .th-totals .mkt b { font-size: clamp(16px,4.6vw,22px) }
+  .th-overview .mkt em,.th-scope :is(p,span) { font-size: 11.5px !important }
+  .trade-history .dash-head { margin: 15px 0 9px }
+  .trade-history .gk-range { width: auto; flex: 1 1 194px; max-width: 256px }
+  .trade-history .gk-range button { padding-inline: 6px; font-size: 12px }
+  .trade-history .dash-grid { grid-template-columns: minmax(0,1fr); gap: 7px }
+  .trade-history .chart-card.wide { grid-area: auto; padding: 15px 12px 8px }
+  .trade-history .chart-card { padding: 10px 12px }
+  .trade-history .gk-card-head { margin-bottom: 0 }
+  .trade-history summary { min-height: 30px; align-items: center }
+  .trade-history .trade-dates { display: grid; grid-template-columns: 1fr 1fr }
+  .trade-history .trade-dates input { width: 100%; max-width: 100%; min-width: 0; padding: 8px 4px; font-size: 12px }
+  .trade-history #thReset { grid-column: 1/-1 }
+  .trade-history .th-table tr { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .trade-history .th-table tr td:nth-child(2) { grid-column: 1/-1; display: flex; gap: 4px 8px; flex-wrap: wrap; align-items: baseline }
+  .trade-history .th-table tr td:nth-child(2) .th-caption { flex-basis: 100%; margin: 0 }
+  .trade-history .th-table tr td:nth-child(4) { display: block; text-align: right }
+  .trade-history .th-table tr td:nth-child(2) b { font-size: 19px }
+  .trade-history .th-table tr td:nth-child(2) small { display: inline }
+  .trade-history .thp { padding: 12px }
+  .trade-history .thp-facts,.trade-history .mk-steps { grid-template-columns: minmax(0,1fr) }
+  .trade-history .mk-pager span { order: -1; flex-basis: 100% }
+}

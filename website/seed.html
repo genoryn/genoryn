@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="/assets/tokens.css">
 <link rel="stylesheet" href="/assets/fx.css">
 <link rel="stylesheet" href="/assets/hub.css">
+<link rel="stylesheet" href="/assets/seed.css">
 </head>
 <body data-page="seed">
 <svg aria-hidden="true" width="0" height="0" class="symbols">
@@ -38,6 +39,9 @@
   <symbol id="n-audit" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6L12 3Z"/><circle cx="11.5" cy="11.5" r="2.8"/><path d="m13.6 13.6 2.4 2.4"/></symbol>
   <symbol id="n-explorer" viewBox="0 0 24 24"><path d="M12 2.8 20 7.3v9.4L12 21.2 4 16.7V7.3Z"/><path d="M4 7.3 12 12l8-4.7M12 12v9.2"/></symbol>
   <symbol id="n-news" viewBox="0 0 24 24"><path d="M5 5h11v13a2 2 0 0 0 2 2H7a2 2 0 0 1-2-2Z"/><path d="M16 9h3v9a2 2 0 0 1-2 2M8 9h5M8 12.5h5M8 16h3"/></symbol>
+  <symbol id="ns-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 5V4a1 1 0 0 0-1-1H6a3 3 0 0 0-3 3v9a1 1 0 0 0 1 1h1"/></symbol>
+  <symbol id="ns-refresh" viewBox="0 0 24 24"><path d="M4 11a8 8 0 0 1 13-5l3 3m0-6v6h-6M20 13a8 8 0 0 1-13 5l-3-3m0 6v-6h6"/></symbol>
+  <symbol id="ns-pool" viewBox="0 0 24 24"><path d="m3 7 9-4 9 4-9 4zm0 5 9 4 9-4M3 17l9 4 9-4"/></symbol>
 </svg>
 <header id="top"><a class="brand" href="https://genoryn.org/" translate="no"><img alt="" width="32" height="32" src="/assets/genoryn-mark-dark.svg">Genoryn Network</a>
 <nav class="seed-jumps"><a href="#mainnet">Seed node</a><a href="#setup">Run a full node</a><a href="#trouble">Troubleshooting</a></nav>
@@ -45,32 +49,65 @@
 <!--LANG-->
 <button type="button" id="theme" aria-label="Change theme"><span aria-hidden="true">◐</span></button></header>
 <main>
-<section class="hero">
-  <div class="orb" aria-hidden="true">
-    <svg viewBox="0 0 400 400" id="orbits"></svg>
-    <span><svg aria-hidden="true"><use href="#n-node"/></svg></span>
-  </div>
-  <div class="intro">
-    <p class="eyebrow" translate="no">GENORYN.NET &nbsp; / &nbsp; MAINNET</p>
+<section id="mainnet" class="ns-monitor">
+  <div class="ns-lead">
+    <p class="eyebrow" translate="no"><svg aria-hidden="true"><use href="#n-node"/></svg> GENORYN.NET <span>/</span> MAINNET</p>
     <h1>Seed node</h1>
     <p>A seed helps new nodes find peers. Each node verifies the blocks it receives.</p>
+    <div class="ns-address">
+      <span translate="no">P2P / TCP</span>
+      <code id="seedAddress" translate="no">seed.genoryn.net:30333</code>
+      <button id="copyAddress" type="button" aria-label="Copy endpoint"><svg aria-hidden="true"><use href="#ns-copy"/></svg></button>
+      <div class="ns-feedback" role="status"><span id="copyOk" hidden>Copied</span><span id="copyHint" hidden>Select and copy the address</span></div>
+    </div>
     <div class="actions"><a class="primary" href="#setup"><svg aria-hidden="true"><use href="#n-node"/></svg><span>Run a full node</span></a><a href="https://genoryn.live/" translate="no"><svg aria-hidden="true"><use href="#pulse"/></svg>Genoryn Live ↗</a></div>
-    <p class="endpoint" translate="no"><span>P2P / TCP</span><code>seed.genoryn.net:30333</code></p>
+  </div>
+  <div class="ns-telemetry">
+    <div class="ns-bar">
+      <div role="status" id="seedState">
+        <i></i>
+        <span id="seedCheck">Checking node</span>
+        <span id="seedSync" hidden>In sync</span>
+        <span id="seedBehind" hidden>Syncing</span>
+        <span id="seedAlone" hidden>No peers</span>
+        <span id="seedUncertain" hidden>Sync unconfirmed</span>
+        <span id="seedError" hidden>Status unavailable</span>
+      </div>
+      <time id="at" translate="no">—</time>
+      <button type="button" id="refreshSeed" aria-label="Refresh"><svg aria-hidden="true"><use href="#ns-refresh"/></svg></button>
+    </div>
+    <div class="ns-signal">
+      <div class="ns-peers">
+        <svg viewBox="-112 -112 224 224" aria-hidden="true">
+          <circle r="106"/><circle r="86"/><circle r="68"/>
+          <circle class="ns-core" r="51"/>
+          <g id="seedRays"></g>
+        </svg>
+        <div><span>Peers</span><strong data-stat="peers" translate="no">—</strong></div>
+      </div>
+      <dl class="ns-observation">
+        <div><dt><svg aria-hidden="true"><use href="#n-explorer"/></svg><span>Latest block</span></dt><dd data-stat="height" translate="no">—</dd></div>
+        <div><dt><svg aria-hidden="true"><use href="#n-globe"/></svg><span>Best peer height</span></dt><dd data-stat="best_peer_height" translate="no">—</dd></div>
+        <div><dt><svg aria-hidden="true"><use href="#n-check"/></svg><span>Blocks behind</span></dt><dd data-stat="lag" translate="no">—</dd></div>
+        <div><dt><svg aria-hidden="true"><use href="#n-history"/></svg><span>Block time</span></dt><dd data-stat="blockTime" translate="no">—</dd></div>
+      </dl>
+    </div>
   </div>
 </section>
-<section class="seed-card" id="mainnet">
-  <div class="live-strip"><strong translate="no"><i></i> seed.genoryn.net</strong><time id="at" translate="no">—</time></div>
+<dl class="ns-metrics">
+  <div><dt><svg aria-hidden="true"><use href="#pulse"/></svg><span>Hashrate</span></dt><dd data-stat="hashrate" translate="no">—</dd></div>
+  <div><dt><svg aria-hidden="true"><use href="#n-gauge"/></svg><span>Difficulty</span></dt><dd data-stat="difficulty" translate="no">—</dd></div>
+  <div><dt><svg aria-hidden="true"><use href="#ns-pool"/></svg><span>Mempool</span></dt><dd data-stat="mempool" translate="no">—</dd></div>
+  <div><dt><svg aria-hidden="true"><use href="#n-history"/></svg><span>Node uptime</span></dt><dd data-stat="uptime" translate="no">—</dd></div>
+  <div><dt><svg aria-hidden="true"><use href="#n-term"/></svg><span>Version</span></dt><dd data-stat="version" translate="no">—</dd></div>
+</dl>
+<details class="ns-hashes">
+  <summary><svg aria-hidden="true"><use href="#n-check"/></svg><span>Block hash</span><span translate="no">/</span><span>Genesis block</span></summary>
   <dl>
-    <div><dt><svg aria-hidden="true"><use href="#n-node"/></svg><span>Latest block</span></dt><dd data-stat="height" translate="no">—</dd></div>
-    <div><dt><svg aria-hidden="true"><use href="#n-globe"/></svg><span>Best peer height</span></dt><dd data-stat="best_peer_height" translate="no">—</dd></div>
-    <div><dt><svg aria-hidden="true"><use href="#n-people"/></svg><span>Peers</span></dt><dd data-stat="peers" translate="no">—</dd></div>
-    <div><dt><svg aria-hidden="true"><use href="#pulse"/></svg><span>Hashrate</span></dt><dd data-stat="hashrate" translate="no">—</dd></div>
-    <div><dt><svg aria-hidden="true"><use href="#n-gauge"/></svg><span>Difficulty</span></dt><dd data-stat="difficulty" translate="no">—</dd></div>
-    <div><dt><svg aria-hidden="true"><use href="#n-term"/></svg><span>Version</span></dt><dd data-stat="version" translate="no">—</dd></div>
-    <div><dt><svg aria-hidden="true"><use href="#n-explorer"/></svg><span>Block hash</span></dt><dd data-stat="tip" translate="no">—</dd></div>
-    <div><dt><svg aria-hidden="true"><use href="#n-history"/></svg><span>Genesis block</span></dt><dd data-stat="genesis" translate="no">—</dd></div>
+    <div><dt>Block hash</dt><dd data-stat="tip" translate="no">—</dd></div>
+    <div><dt>Genesis block</dt><dd data-stat="genesis" translate="no">—</dd></div>
   </dl>
-</section>
+</details>
 <nav class="seed-tools">
   <a href="https://genoryn.io/download"><svg aria-hidden="true"><use href="#n-download"/></svg><span>Download</span></a>
   <a href="https://genoryn.io/docs#install"><svg aria-hidden="true"><use href="#n-check"/></svg><span>Install &amp; verify</span></a>
@@ -101,6 +138,7 @@
     <!--SEED_GUIDE-->
   </div>
 </section>
+  <!--PREVIEW_STRIP-->
 </main>
 <footer>
   <a class="brand" href="#top" translate="no"><img alt="" width="32" height="32" src="/assets/genoryn-mark-dark.svg">Genoryn Network</a>
@@ -120,6 +158,6 @@
     <a href="https://github.com/genoryn/genoryn"><svg aria-hidden="true"><use href="#book"/></svg><span>GitHub ↗</span></a>
   </section>
 </footer>
-<script src="/assets/hub.js" defer></script>
+<script src="/assets/seed.js" defer></script>
 </body>
 </html>

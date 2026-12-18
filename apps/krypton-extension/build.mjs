@@ -317,7 +317,7 @@ function main() {
   }
   fs.writeFileSync(path.join(out, "manifest.json"), JSON.stringify(man, null, 2) + "\n");
 
-  for (const f of ["tokens.css", "fx.css", "fx.js", "theme-init.js", "noise.webp", "genoryn-mark-dark.svg", "genoryn-mark-light.svg"]) copy(path.join(ASSETS, f), path.join(out, "assets", f));
+  for (const f of ["tokens.css", "fx.css", "fx.js", "theme-init.js", "balance-view.js", "noise.webp", "genoryn-mark-dark.svg", "genoryn-mark-light.svg"]) copy(path.join(ASSETS, f), path.join(out, "assets", f));
   for (const f of fs.readdirSync(path.join(ASSETS, "fonts")).sort()) if (/\.(woff2|txt)$/.test(f)) copy(path.join(ASSETS, "fonts", f), path.join(out, "assets", "fonts", f));
   for (const s of [16, 32, 48, 128]) { fs.mkdirSync(path.join(out, "icons"), { recursive: true }); fs.writeFileSync(path.join(out, "icons", `icon-${s}.png`), icon(s)); }
   for (const f of ["LICENSE-APACHE", "LICENSE-MIT"]) copy(path.join(ROOT, f), path.join(out, f));

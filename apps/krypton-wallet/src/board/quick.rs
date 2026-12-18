@@ -10,6 +10,7 @@
 //! * **The Bitcoin balance**: one address of the wallet's own (`deposit::BALANCE`).
 
 use super::*;
+pub mod stop;
 use std::collections::{HashMap, HashSet};
 
 /// A Quick Swap offer on the board: as listed, as an offer, and its setting.
@@ -990,6 +991,9 @@ pub struct QuoteReq {
     /// `gnr`, `btc` or `usd`.
     #[serde(default)]
     unit: String,
+    /// The publication ticket needs one complete and price-guarded quote.
+    #[serde(default)]
+    whole: bool,
 }
 
 fn want_from(r: &QuoteReq) -> Result<(bool, board::Want)> {
@@ -1032,6 +1036,7 @@ fn quote_json(
     book: &[Listed],
     buying: bool,
     want: board::Want,
+    whole: bool,
 ) -> Value {
     let plan = plan_in(book, buying, want, &[], board::MAX_PARTS);
     let (gnr, sats) = plan.iter().fold((0u64, 0u64), |(g, s), p| {
@@ -1125,6 +1130,7 @@ fn quote_json(
     let short = gnr > 0 && less(gnr, sats);
     let options: Vec<Value> = options_in(book, buying, want)
         .into_iter()
+        .filter(|(p,far)|!whole || (!*far && matches!(want,board::Want::Gnr(g) if p.gnr==g)))
         .take(MAX_OPTIONS)
         .map(|(p, far)| {
             let px = price_of(p.gnr, p.sats);
@@ -1184,7 +1190,7 @@ pub async fn quote(
             let st = load(e.wallet);
             let b = book_from(e, &raw, &st);
             let _ = base;
-            Ok(quote_json(e, &st, &b, buying, want))
+            Ok(quote_json(e, &st, &b, buying, want, r.whole))
         })
     })
     .await
@@ -1276,6 +1282,42 @@ pub struct StartReq {
     sats: Option<u64>,
     #[serde(default)]
     password: String,
+    #[serde(default)]
+    matched: Option<Matched>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Matched {
+    wallet: String,
+    estimated_fee: u64,
+    quoted: u64,
+    limit_sats: u64,
+    tolerance_bps: u16,
+}
+impl Matched {
+    fn allows(&self, buy: bool, sats: u64, fee: u64, t: u64) -> bool {
+        if self.limit_sats == 0
+            || self.limit_sats > MAX_OFFER_SATS
+            || !matches!(self.tolerance_bps, 0 | 25 | 50 | 100)
+            || t < self.quoted
+            || t - self.quoted > 90
+            || fee == 0
+            || fee > self.estimated_fee
+            || sats <= fee
+            || sats > MAX_OFFER_SATS
+        {
+            return false;
+        }
+        let want = u128::from(self.limit_sats);
+        let bps = u128::from(self.tolerance_bps);
+        let actual = u128::from(sats) * 10000;
+        if buy {
+            actual <= want * (10000 + bps)
+        } else {
+            actual >= want * (10000 - bps)
+        }
+    }
 }
 
 pub async fn start(
@@ -1288,8 +1330,16 @@ pub async fn start(
     }
     let a = app.clone();
     match blocking(move || {
-        crate::confirm_password(&a, &r.password)?;
+        let password = zeroize::Zeroizing::new(r.password);
+        let path = a.vault.path(&a.dir, &a.vault.active_id()).context("Wallet changed")?;
+        crate::confirm_password_for_path(&path, &password)?;
+        drop(password);
         let (buying, want) = want_from(&r.q)?;
+        if let Some(m) = &r.matched {
+            ensure!(r.offer.is_some() && r.q.unit == "gnr"
+                && a.vault.path(&a.dir, &m.wallet).as_ref() == Some(&path),
+                "Wallet or order changed");
+        }
         if r.offer.is_none() {
             ensure!(r.limit.is_finite() && r.limit > 0.0, "no price to swap at");
             ensure!(
@@ -1299,6 +1349,7 @@ pub async fn start(
         }
         with_engine(&a, true, |e, base| {
             let st = load(e.wallet);
+            ensure!(e.wallet.path()==path, "Wallet changed");
             let b = book(e, base, &st)?;
             let (plan, limit, want) = match r.offer.as_deref() {
                 Some(id) => {
@@ -1322,7 +1373,11 @@ pub async fn start(
             let (gnr, sats) = plan.iter().fold((0u64, 0u64), |(g, s), p| {
             (g.saturating_add(p.gnr), s.saturating_add(p.sats))
         });
-            let fees = btc_fee(e) * plan.len() as u64;
+            let fees = if r.matched.is_some() {
+                e.btc.fee_rate()?.fee_vb(deposit::PAY_VSIZE).context("Fee unavailable")?.to_sat().max(500)
+            } else {
+                btc_fee(e) * plan.len() as u64
+            };
             if buying {
                 let bal = balance(e, &st)?;
                 ensure!(
@@ -1337,6 +1392,13 @@ pub async fn start(
                     "this wallet has {} GNR free",
                     format_amount(have)
                 );
+            }
+            if let Some(m) = &r.matched {
+                ensure!(m.allows(buying,sats,fees,now()) &&
+                    matches!(want_from(&r.q)?.1,board::Want::Gnr(g) if g==gnr)
+                    && plan.len()==1 && b.iter().any(|l|!l.far && l.offer.id == plan[0].id)
+                    && !paused(&cached_market()["market"]) && !crate::vault::expired(&a,&m.wallet),
+                    "Quote changed. Review the order again.");
             }
             let mut q = QuickOrder {
                 id: hex::encode(rand::random::<[u8; 8]>()),
@@ -1467,6 +1529,8 @@ pub async fn btc_info(axum::extract::State(app): S, h: HeaderMap) -> Response {
                 .unwrap_or(deposit::MIN_FEE_RESERVE);
             Ok(json!({
                 "address": address,
+                // Local UI guard against a wallet switch during balance lookup.
+                "owner": hex::encode(krypton_crypto::field::digest_to_bytes(&e.wallet.address().owner)),
                 "deposits": deposits,
                 "pay_fee": pay_fee, "offer_reserve": offer_reserve,
                 "confirmed": b.confirmed, "total": b.total, "committed": b.committed,
@@ -1937,6 +2001,32 @@ mod guard_tests {
         assert!(e.to_string().contains("no longer on the board"), "{e}");
         let moved = vec![listed("far2", 10 * G, 6_000_000)];
         assert!(pick(&moved, true, want, "far", 2 * G, 1_000_000).is_err());
+    }
+
+    #[test]
+    fn matched_price_and_quote_lifetime_have_exact_integer_bounds() {
+        let mut m = Matched {
+            wallet: "wallet".into(),
+            quoted: 100,
+            estimated_fee: 2000,
+            limit_sats: 1_000_001,
+            tolerance_bps: 0,
+        };
+        for buy in [true, false] {
+            assert!(m.allows(buy, 1_000_001, 2000, 190));
+            assert!(!m.allows(buy, 1_000_001, 2001, 190));
+            assert!(!m.allows(buy, 1_000_001, 2000, 191));
+            assert!(!m.allows(buy, 1_000_001, 2000, 99));
+        }
+        assert!(!m.allows(false, 1_000_000, 100, 100));
+        assert!(!m.allows(true, 1_000_002, 100, 100));
+        m.tolerance_bps = 25;
+        assert!(m.allows(true, 1_002_501, 2000, 101));
+        assert!(!m.allows(true, 1_002_502, 2000, 101));
+        assert!(m.allows(false, 997_501, 2000, 101));
+        assert!(!m.allows(false, 997_500, 2000, 101));
+        m.tolerance_bps = 101;
+        assert!(!m.allows(true, 1_000_001, 2000, 101));
     }
 
     fn order(want: board::Want, picked: bool) -> QuickOrder {
