@@ -475,5 +475,10 @@
  "9d76baafcc": "Ön madencilik yok: blok başına 5 GNR, her 2,100,000 blokta bir yarılanma, en fazla 21,000,000 GNR.",
  "fe67446ffc": "Ana ağın başlatılmasından bu yana Genoryn Krypton (GNR) için yapılan her güncelleme, en yenisi en üstte: cüzdan, düğüm ve madenci sürümleri ile genoryn.io&#x27;daki değişiklikler.",
  "115ba7fe91": "Genoryn Krypton güncellemeleri: lansmandan bu yana her sürüm ve değişiklik",
- "b959677865": "Genoryn Krypton güncellemeleri"
+ "b959677865": "Genoryn Krypton güncellemeleri",
+ "5585a93d53": "Alım satım ekranında GNR/BTC grafiği, son emirler ve tamamlanan takaslar görünür.",
+ "93ec0e9e48": "Web sitesindeki bir teklifi açın ve onaylamadan önce masaüstü cüzdanında tutarları ve ücretleri kontrol edin.",
+ "78a6fde8cd": "Masaüstünde, Android’de ve Chrome’da bakiye önizlemesi isteğe bağlıdır. Bakiyenizi paylaşmadan önce kendi tarayıcınızdaki kodun on karakterini de kontrol edin.",
+ "542cf6846c": "Windows’ta yeniden başlatma sonrasında ödülleri alan aynı cüzdanın kilidini açtığınızda madencilik devam edebilir. Bu seçeneği “Madencilik” bölümünden kapatabilirsiniz.",
+ "b0298a324d": "Quick Swap ve cüzdan kılavuzları"
 }

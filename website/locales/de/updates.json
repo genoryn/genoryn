@@ -475,5 +475,10 @@
  "9d76baafcc": "Kein Premine: 5 GNR pro Block, Halving alle 2,100,000 Blöcke, höchstens 21,000,000 GNR.",
  "fe67446ffc": "Jedes Update von Genoryn Krypton (GNR) seit dem Mainnet-Start, das Neueste zuerst: Releases der Wallet, des Nodes und des Miners sowie Änderungen an genoryn.io.",
  "115ba7fe91": "Genoryn Krypton Updates: jedes Release und jede Änderung seit dem Start",
- "b959677865": "Genoryn Krypton Updates"
+ "b959677865": "Genoryn Krypton Updates",
+ "5585a93d53": "Das Handelsterminal zeigt den GNR/BTC-Kursverlauf, die neuesten Aufträge und abgeschlossene Swaps.",
+ "93ec0e9e48": "Öffne ein Angebot von der Website und prüfe vor der Bestätigung die Beträge und Gebühren in der Desktop-Wallet.",
+ "78a6fde8cd": "Die Guthabenvorschau ist auf dem Desktop, unter Android und in Chrome optional. Vergleiche vor der Freigabe alle zehn Zeichen des Codes in deinem eigenen Browser.",
+ "542cf6846c": "Unter Windows kann das Mining nach einem Neustart fortgesetzt werden, sobald du dieselbe Wallet für die Auszahlungen entsperrst. Du kannst diese Option unter „Mining“ deaktivieren.",
+ "b0298a324d": "Quick Swap und Wallet-Anleitungen"
 }

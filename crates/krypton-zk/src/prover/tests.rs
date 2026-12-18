@@ -101,6 +101,11 @@ fn valid_spend_proves_and_verifies() {
     let (public, proof) = prove(&w).expect("prove");
     eprintln!("proof: {} bytes in {:?}", proof.len(), t.elapsed());
     let t = std::time::Instant::now();
+    let original = winterfell::Proof::from_bytes(&proof).unwrap();
+    assert_eq!(
+        crate::reader::decode(&proof).unwrap().to_bytes(),
+        original.to_bytes()
+    );
     verify(&public, &proof).expect("verify");
     eprintln!("verify: {:?}", t.elapsed());
     assert_eq!(

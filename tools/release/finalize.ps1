@@ -31,21 +31,33 @@ if ((Git-Text @('rev-parse', '--verify', 'refs/heads/main')) -ne $SourceCommit) 
 if (Git-Text @('status', '--porcelain=v1', '--untracked-files=normal')) { throw 'Commit all intended tracked/nonignored work through the project commit script before finalizing.' }
 $manifest = Get-Content -LiteralPath (Join-Path $repo 'Cargo.toml') -Raw
 $version = [regex]::Match($manifest, '(?m)^version = "(\d+\.\d+\.\d+)"').Groups[1].Value
-if ($version -ne '1.0.83') { throw 'This reviewed finalization script is scoped to release 1.0.83.' }
+if ($version -ne '1.0.84') { throw 'This reviewed finalization script is scoped to release 1.0.84.' }
 if ((Git-Text @('show', "${SourceCommit}:Cargo.toml")) -ne $manifest.Replace("`r`n", "`n").Trim()) { throw 'Workspace version manifest does not match the source commit.' }
 $base = Git-Text @('rev-parse', '--verify', '6e7598c^{commit}')
 $protected = @('crates/krypton-crypto', 'crates/krypton-zk', 'crates/krypton-pow', 'crates/krypton-core', 'crates/krypton-store',
     'crates/krypton-light', 'crates/krypton-wallet-core', 'crates/krypton-p2p', 'crates/krypton-swap', 'crates/krypton-assets',
     'crates/krypton-web', 'crates/krypton-sdk', 'apps/kryptond', 'apps/krypton-miner', 'apps/krypton-wallet-cli',
     'apps/krypton-release', 'docs/spec', 'docs/release-key.pub', 'deploy', 'integrations/hiveos', 'design/assets/tokens.css')
-# Only these exact blobs may differ in protected paths. The macOS integration
-# (c35a440) adds a separate signing interface, optional shared public reads and
-# bounded merge fees. The original engine, release public key and node stay pinned.
+# Only reviewed blobs may differ from the protected baseline. For 1.0.84
+# the web deployment files match 3521610. The incremental reader and its
+# compatibility tests match cc22bf8. Node, miner and public keys stay pinned.
 $reviewed = @{
-    'deploy/nginx/genoryn.net.conf' = '58f8adb44505baf46d4e132c884db8054edbb67d'
+    'deploy/caddy/exchange.caddy' = 'c46ab1edacff32997282ebf5838a98cfcc22498f'
+    'deploy/exchange/balance.test.mjs' = '1e50d4a8cbc7c27ec0cbf9ae398b6957a27123f8'
+    'deploy/exchange/genoryn-board.service' = 'dcd027f7fc8459274d5f8c4ea6f61019b41c5d35'
+    'deploy/exchange/snapshot.py' = 'dbcc6b777d6a935b21c520ada71ae38d1ac32d4b'
+    'deploy/exchange/studies.test.mjs' = '5df61a9a09d3d923ed795beea6495f05bfafcab7'
+    'deploy/exchange/terminal.test.mjs' = '12360fc58d657c97216a0baeecc33f2343a0bf20'
+    'deploy/exchange/test_snapshot.py' = '5325db40237e2c862c6d09d209041dcfae518ace'
+    'crates/krypton-zk/Cargo.toml' = '021da2bd67cb92da42a570d1605192aa83550604'
+    'crates/krypton-zk/src/lib.rs' = '2b46ead4b76a5d5331d84215d6bbd7931d9d964f'
+    'crates/krypton-zk/src/prover.rs' = '682b08b19b4812e438298bff715ad40665653e96'
+    'crates/krypton-zk/src/prover/tests.rs' = '65cfe89b745b44e58bda48d2d8a7c5b8da46a017'
+    'crates/krypton-zk/src/reader.rs' = 'e8dce3c10af0c54ab9873db64696bb3bba947869'
+    'deploy/nginx/genoryn.net.conf' = '4c593bb0cac576be64ab7472ac52059cb48a4e4d'
     'deploy/systemd/genoryn-seed.service' = 'f661da76b87301acbfa6ec39620b941acf1d680b'
-    'deploy/caddy/portals.caddy' = '1285d0030944c89896a4e1e255ca19bce653c66b'
-    'deploy/caddy/genoryn.io.caddy' = '36f7a9ee8893656e8e0bb30f1ffc29cf47d15373'
+    'deploy/caddy/portals.caddy' = 'c58cc09c3a1de7ccb21c7c7cab5583349a2b3411'
+    'deploy/caddy/genoryn.io.caddy' = 'd3f8f2a91d04b3cdf81a3f0a6a55fa13280f30d5'
     'crates/krypton-web/src/exchange/board/mod.rs' = '382e1224001784c6ca62eebb3e787eecc0fcfce5'
     'crates/krypton-wallet-core/src/tests.rs' = '8c73289ea84c3c4ae5b85a6ba6cd7cfca51026c0'
     'apps/krypton-release/src/lib.rs' = '3d5b7129a898589379094373fef01cebb303af09'

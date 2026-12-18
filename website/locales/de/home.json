@@ -106,7 +106,6 @@
  "3ccff86caf": "SDKs für Rust, C und TypeScript",
  "7295fd16e4": "Hashrate · Schwierigkeit · Blöcke",
  "abe032621b": "Neuestes Update · 18. Dezember 2026",
- "b0298a324d": "Quick Swap und Wallet-Anleitungen",
  "e4d3c04db0": "Alle Updates",
  "9215bab81a": "Swaps, live",
  "d8e3dc9c0a": "Bitcoin und GNR wechseln hier den Besitzer, von Wallet zu Wallet.",
@@ -269,5 +268,6 @@
  "d10b50be40": "Verifizierte Swaps aus den letzten 50 Meldungen",
  "21a277214d": "Tagesmedian der verifizierten Swaps · UTC",
  "3e5136fd4b": "Transaktionen",
- "4b112ccbb5": "Quick Swap"
+ "4b112ccbb5": "Quick Swap",
+ "c34480b49e": "Tauschplatz und Guthabenvorschau"
 }

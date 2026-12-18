@@ -753,5 +753,6 @@
  "0e9761dc6f": "Gebot nicht mehr verfügbar",
  "c7552b1fa5": "Wallet oder Auftrag geändert",
  "bf2f135026": "Kurs geändert. Prüfe den Auftrag erneut.",
- "481da12839": "Angebot geändert oder abgelaufen"
+ "481da12839": "Angebot geändert oder abgelaufen",
+ "07b44ce6ce": "Der Stop-Limit-Verkauf ist nur im Devnet verfügbar"
 }

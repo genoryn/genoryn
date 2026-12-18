@@ -4,6 +4,21 @@ Everything that changed in Genoryn Krypton, newest first. The same list, with a 
 [genoryn.io/updates](https://genoryn.io/updates). This file is written by `website/build.py` from
 `website/updates.py`; edit that file, not this one.
 
+## [1.0.84](https://github.com/genoryn/genoryn/releases/tag/v1.0.84) · 2026-12-18: Exchange and balance preview
+
+### Added
+
+- The Exchange terminal shows a GNR/BTC chart, recent orders and completed swaps.
+- Open an offer from the website and review the amounts and fees in the desktop wallet before confirming.
+
+### Changed
+
+- On Windows, mining can resume after a restart when you unlock the same payout wallet. You can turn this off in Mining.
+
+### Security
+
+- Balance preview is optional on desktop, Android and Chrome. Check all ten characters of the code in your own browser before sharing.
+
 ## [1.0.83](https://github.com/genoryn/genoryn/releases/tag/v1.0.83) · 2026-12-18: Quick Swap and wallet guides
 
 ### Added

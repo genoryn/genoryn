@@ -106,7 +106,6 @@
  "3ccff86caf": "SDK Rust, C et TypeScript",
  "7295fd16e4": "Taux de hachage · Difficulté · Blocs",
  "abe032621b": "Dernière mise à jour · 18 décembre 2026",
- "b0298a324d": "Quick Swap et guides du portefeuille",
  "e4d3c04db0": "Toutes les mises à jour",
  "9215bab81a": "Échanges, en direct",
  "d8e3dc9c0a": "Le bitcoin et les GNR changent de mains ici, de portefeuille à portefeuille.",
@@ -269,5 +268,6 @@
  "d10b50be40": "Échanges vérifiés parmi les 50 derniers signalés",
  "21a277214d": "Médiane journalière des échanges vérifiés · UTC",
  "3e5136fd4b": "Transactions",
- "4b112ccbb5": "Quick Swap"
+ "4b112ccbb5": "Quick Swap",
+ "c34480b49e": "Marché et aperçu du solde"
 }

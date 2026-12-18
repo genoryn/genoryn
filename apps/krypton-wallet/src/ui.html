@@ -2627,7 +2627,7 @@ html.map-wide .nmw .map-facts{padding-block:10px}
           <div class="qs-quote" id="qsQuote" aria-live="polite"><p class="muted">Type an amount: the wallet finds the best prices on the board, across up to three offers.</p></div>
           <button class="btn btn-primary qs-go" id="qsGo" type="button" disabled><span class="qs-spin" aria-hidden="true"></span><span id="qsGoT">Buy GNR</span></button>
           <p class="qs-note">Every part is an atomic swap: the seller's GNR is locked on chain before any bitcoin moves, and either both sides are paid or both keep their coins. A part takes about <b id="qsMin">10–20</b> minutes, mostly the bitcoin confirmation; keep the wallet running.</p>
-          <details class="mk-stop" id="stopBox">
+          <details class="mk-stop" id="stopBox" hidden>
             <summary><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg> Stop-limit sell <span id="stopTag"></span></summary>
             <div id="stopInput">
               <p class="muted">One sell attempt within one hour, at or above your floor before fees. Keep this wallet open and unlocked. A sale is not guaranteed.</p>
@@ -6908,6 +6908,7 @@ async function matchNow(buying,amount,btc){
   finally{matchBusy=false;$('bdPubBtn').disabled=false;}
 }
 function renderStop(v){
+  $('stopBox').hidden=S.network!=='devnet';
   const o=v&&v.wallet===S.active?.id?v:null;
   $('stopInput').classList.toggle('hidden',!!o);
   $('stopLive').classList.toggle('hidden',!o);
@@ -6916,6 +6917,7 @@ function renderStop(v){
   $('stopText').textContent=o?o.gnr+' GNR · '+o.trigger+' → '+o.floor+' sat/GNR · '+thWhen(o.until):'';
 }
 $('stopArm').onclick=async()=>{
+  if(S.network!=='devnet')return;
   const wallet=S.active?.id,gnr=$('stopAmount').value.trim();
   const trigger=Number($('stopTrigger').value),floor=Number($('stopFloor').value);
   if(!wallet||!S.unlocked||modalDone||!SW.active)return;

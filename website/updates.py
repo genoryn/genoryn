@@ -17,6 +17,14 @@ SITE = "https://genoryn.io"
 RELEASES = "https://github.com/genoryn/genoryn/releases/tag/v"
 
 UPDATES = [
+    {"v": "1.0.84", "date": "2026-12-18", "title": "Exchange and balance preview",
+     "tags": ["Wallet", "Exchange", "Android", "Extension", "Website"],
+     "items": [
+         ("Added", "The Exchange terminal shows a GNR/BTC chart, recent orders and completed swaps."),
+         ("Added", "Open an offer from the website and review the amounts and fees in the desktop wallet before confirming."),
+         ("Security", "Balance preview is optional on desktop, Android and Chrome. Check all ten characters of the code in your own browser before sharing."),
+         ("Changed", "On Windows, mining can resume after a restart when you unlock the same payout wallet. You can turn this off in Mining."),
+     ]},
     {"v": "1.0.83", "date": "2026-12-18", "title": "Quick Swap and wallet guides",
      "tags": ["Wallet", "Exchange", "Android", "Extension", "Website"],
      "items": [

@@ -753,5 +753,6 @@
  "0e9761dc6f": "Offre d’achat indisponible",
  "c7552b1fa5": "Portefeuille ou ordre modifié",
  "bf2f135026": "Cours modifié. Vérifiez à nouveau l’ordre.",
- "481da12839": "Offre modifiée ou expirée"
+ "481da12839": "Offre modifiée ou expirée",
+ "07b44ce6ce": "La vente à plage de déclenchement est disponible uniquement sur Devnet"
 }

@@ -26,6 +26,8 @@ an offer. Review any changed or expired quote again.
 
 ## Authorize a conditional sale
 
+**Devnet only in 1.0.84.** Mainnet and Testnet reject unattended stop-limit sales. Trades on the public network still require local review of the order.
+
 **Stop-limit sell** grants permission for one attempt to sell the whole amount
 against one eligible Quick bid. Set a trigger and minimum gross price in
 satoshis per GNR. The floor can be at most 5% below the trigger. The gross

@@ -92,15 +92,16 @@ commit can still fast-forward safely. API ref mutations cannot bypass this gate.
 The helper does not create commits, run arbitrary shell commands, sign releases,
 or read private signing material. Returned API data is deliberately condensed.
 
-## Final 1.0.82 assembly and offline signature
+## Final 1.0.84 assembly and offline signature
 
 Only after every check is green on the exact source SHA and main is fast-forwarded,
 use the reviewed `finalize.ps1`. It requires that SHA explicitly, matching HEAD and
-local main, a clean checkout, and unchanged protected engine/crypto/deployment
-sources compared with `6e7598c`. Only the pinned Hive OS guide and the seven
-reviewed macOS integration files from `c35a440` can differ inside the protected
-paths. The script checks the exact blob and file mode of each, plus the separate
-Mac key and manifest. Use the previously vetted Windows signer for this release.
+local main, a clean checkout, and protected sources matching the 6e7598c baseline or the exact
+reviewed blobs recorded in the script. The 1.0.84 additions cover deployment
+changes from 3521610 and the incremental proof reader from cc22bf8.
+The Windows and Linux packages retain the authenticated 1.0.71 engine
+binaries. The [Mac workflow](../../docs/macos-1.0.84.md) builds and signs its
+own universal binaries. Verify the five additional Mac assets separately.
 Linux input must be the artifact downloaded from
 the successful exact-commit Actions run; keep the authenticated artifact's download
 hash and workflow provenance. The final input check re-verifies the signed baseline
@@ -110,7 +111,7 @@ and final signed checksum, not re-extracted on Windows.
 
 ```powershell
 ./tools/release/finalize.ps1 -SourceCommit <full40hex> -LinuxOutDirectory C:/path/inside/checkout/target/linux-ci/out -AssembleOnly
-# Review final/out, assembly.json and notes-1.0.82.md before the existing local signer:
+# Review final/out, assembly.json and notes-1.0.84.md before the existing local signer:
 ./tools/release/finalize.ps1 -SourceCommit <samefull40hex> -SignOnly
 ```
 
@@ -119,7 +120,7 @@ an unchanged unsigned assembly; it never regenerates the manifest or overwrites 
 signature. Ten payload assets are collected: Windows Setup/portable/extension,
 Linux TAR/DEB, Android versioned/stable APK, Play AAB, explicit `git archive` source,
 and the public release key. The manifest and its signature bring the published set
-to twelve files. All writes stay in new `target/release-1.0.82/final/` paths; the
+to twelve files. All writes stay in new `target/release-1.0.84/final/` paths; the
 original staged artifacts and old releases are retained.
 
 The signing step uses only the previously authorized DPAPI file, decrypted for this
@@ -135,13 +136,13 @@ root-controlled steps; this script never stops or changes a running application.
 After upload/publication, run:
 
 ```powershell
-python tools/release/verify_published.py --version 1.0.82 --commit <full40hex>
+python tools/release/verify_published.py --version 1.0.84 --commit <full40hex>
 ```
 
 This uses public HTTPS only. It does not read a token from environment, prompt for
 credentials, use the authenticated GitHub session, or place credentials in OS
 arguments. It runs the user's fixed original
-`C:/Users/maxki/Downloads/genoryn-ref/work-1058/verify_release.py` in the same Python
+`%USERPROFILE%/Downloads/genoryn-ref/work-1058/verify_release.py` in the same Python
 process after checking that original script's reviewed SHA-256. Only a harmless
 placeholder is supplied to its in-memory `sys.argv`; the trusted HTTPS adapter
 discards its Authorization header and permits only the repository's API/download

@@ -168,6 +168,12 @@ fn valid(g: u64, trigger: u64, floor: u64) -> bool {
         && u128::from(g) * u128::from(floor) >= 10_000 * COIN
         && u128::from(g) * u128::from(trigger) <= u128::from(MAX_OFFER_SATS) * COIN
 }
+// Keep unattended sales isolated until end-to-end settlement has been
+// rehearsed with funded test wallets. Normal user-confirmed swaps are separate.
+fn allowed(network: Network) -> bool {
+    network == Network::Devnet
+}
+
 fn command(app: &App, c: Change) -> Result<Value> {
     let (wallet, gnr, trigger, floor, password) = match c {
         Change::Arm {
@@ -192,6 +198,10 @@ fn command(app: &App, c: Change) -> Result<Value> {
     };
     let generation = GENERATION.load(Ordering::SeqCst);
     let pw = Zeroizing::new(password);
+    ensure!(
+        allowed(app.network),
+        "Stop-limit sell is available only on Devnet"
+    );
     let g = parse_amount(&gnr).context("Invalid GNR amount")?;
     ensure!(
         valid(g, trigger, floor),
@@ -259,6 +269,9 @@ pub async fn change(axum::extract::State(app): S, h: HeaderMap, Json(r): Json<Ch
 // The sync loop owns the active wallet lock. Never acquire the registry here.
 // Cancellation can still win while the wallet fetches funding or price data.
 pub fn tick(a: &App, w: &mut Wallet, src: &Multi) {
+    if !allowed(a.network) || !allowed(w.network()) {
+        return;
+    }
     let (order, second) = {
         let mut lock = ORDER.lock();
         let Some(o) = lock.as_mut() else { return };
@@ -398,6 +411,13 @@ fn attempt(a: &App, w: &mut Wallet, src: &Multi, o: &Order, second: u64) -> Resu
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn unattended_sales_are_devnet_only() {
+        assert!(allowed(Network::Devnet));
+        assert!(!allowed(Network::Mainnet));
+        assert!(!allowed(Network::Testnet));
+    }
+
     fn signal_at(t: u64) -> Value {
         json!({"price_at":t,"price_scaled":"280000000","market":{"algorithm":"gnr-price-3.1","status":"verified","market_status":"moderate",
  "volatile":false,"quiet":false,"verified":10,"freshness_secs":5,"priced":10,"price":280.0,

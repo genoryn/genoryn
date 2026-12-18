@@ -753,5 +753,6 @@
  "0e9761dc6f": "Alış teklifi artık yok",
  "c7552b1fa5": "Cüzdan veya emir değişti",
  "bf2f135026": "Fiyat değişti. Emri tekrar inceleyin.",
- "481da12839": "Teklif değişti veya süresi doldu"
+ "481da12839": "Teklif değişti veya süresi doldu",
+ "07b44ce6ce": "Stop-limit satış yalnızca Devnet’te kullanılabilir"
 }

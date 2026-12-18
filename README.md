@@ -75,7 +75,7 @@ Enter the GNR amount you want to buy or sell. The preview can combine up to thre
 
 Screenshots show examples from 18 December 2026. Select any market screenshot for a full-size view.
 
-### Trade with the signed 1.0.83 desktop wallet
+### Trade with the existing 1.0.83 desktop wallet
 
 1. Select **Buy GNR** to review a seller’s ask or **Sell GNR** to review a buyer’s bid. Inspect the amount, price and expiry.
 2. Choose **Copy link**. Paste it into **Exchange → Find** in the desktop wallet. For **Quick Swap**, enter the GNR amount again. The wallet calculates a fresh quote. A web price filter applies only to your search.
@@ -87,7 +87,7 @@ A link or QR code identifies a public listing. It cannot authorize spending. Nev
 
 [Full-size screenshots](docs/gallery.md) · [Signed downloads](https://genoryn.app/) · [Desktop trading guide](apps/krypton-wallet/TRADING.md) · [Mobile wallets](#wallets-on-the-go) · [Mining](#start-mining-in-three-steps)
 
-**Development preview · sample data.** The wallet features below are under review and are absent from the signed 1.0.83 packages. The web terminal is available independently. No change to consensus, balances or mining rewards is required.
+**Desktop 1.0.84 · sample data.** Check the signed release assets for platform availability. The following additions are absent from 1.0.83. The web terminal is available independently. No change to consensus, balances or mining rewards is required.
 
 [![Desktop Exchange preview with a sample wallet, price chart and selected GNR offer](website/assets/shots/preview-wallet.png)](website/assets/shots/preview-wallet.png)
 
@@ -99,7 +99,7 @@ A link or QR code identifies a public listing. It cannot authorize spending. Nev
 | Draft an offer | Choose **Create offer** on either website, then review the side, GNR amount and BTC total in a compatible Windows wallet. Publishing needs a separate local confirmation. |
 | Balance preview | Show spendable balances in your own trading tab for up to three minutes. Compare all ten verification characters in your wallet. Never accept someone else’s request. |
 | Match a Quick Swap first | Choose a fixed price and tolerance. Inspect the proposed match and approve it locally. A failed search leaves the offer unpublished. |
-| Stop-limit sell | A password-approved instruction can attempt one sale within an hour while the wallet remains open, active and unlocked. The bid must meet the gross floor. A trigger never guarantees a fill. See [limits and cancellation](apps/krypton-wallet/TRADING.md#authorize-a-conditional-sale). |
+| Stop-limit sell · Devnet only | A password-approved instruction can attempt one sale within an hour while the wallet remains open, active and unlocked. The bid must meet the gross floor. A trigger never guarantees a fill. See [limits and cancellation](apps/krypton-wallet/TRADING.md#authorize-a-conditional-sale). |
 | Resume mining | The restart option starts checked. Start mining yourself once with it enabled. After an update or wallet restart, unlock the same payout wallet to resume with the approved device and limits. **Stop** or disabling the option cancels that permission. |
 | Android and Chrome | Review public offers by QR code on Android or by link in the extension. Complete trades on desktop. Android also estimates the selected wallet’s total USD value locally when current prices are available. |
 

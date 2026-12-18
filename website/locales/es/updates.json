@@ -475,5 +475,10 @@
  "9d76baafcc": "Sin preminado: 5 GNR por bloque, con un halving cada 2,100,000 bloques, 21,000,000 GNR como máximo.",
  "fe67446ffc": "Cada actualización de Genoryn Krypton (GNR) desde el lanzamiento de la mainnet, de la más reciente a la más antigua: versiones de la billetera, el nodo y el minero, y cambios en genoryn.io.",
  "115ba7fe91": "Actualizaciones de Genoryn Krypton: cada versión y cada cambio desde el lanzamiento",
- "b959677865": "Actualizaciones de Genoryn Krypton"
+ "b959677865": "Actualizaciones de Genoryn Krypton",
+ "5585a93d53": "El panel de mercado muestra el gráfico de GNR/BTC, las órdenes recientes y los intercambios completados.",
+ "93ec0e9e48": "Abre una oferta desde el sitio web y revisa los importes y las comisiones en la billetera de escritorio antes de confirmar.",
+ "78a6fde8cd": "La vista previa del saldo es opcional en el escritorio, Android y Chrome. Antes de compartir tu saldo, comprueba los diez caracteres del código en tu propio navegador.",
+ "542cf6846c": "En Windows, la minería puede reanudarse tras un reinicio cuando desbloqueas la misma billetera que recibe las recompensas. Puedes desactivar esta opción en «Minería».",
+ "b0298a324d": "Quick Swap y guías de la cartera"
 }

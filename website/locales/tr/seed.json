@@ -63,7 +63,6 @@
  "9d3ff6d06f": "Daha eski sistemlerde ya da tam olarak okuduğunuz kodu çalıştırmak için. Rust 1.89 veya daha yenisi dışında hiçbir şeye ihtiyacınız yoktur:",
  "d5aecbd8ab": "<0>İmzayı da kontrol edin.</0> <1/>, projenin hibrit kuantum sonrası sürüm anahtarıyla (ML-DSA-87 + SLH-DSA, parmak izi <2/>) imzalanmıştır. Kaynak kod elinizdeyse <3/> bu imzayı doğrular. Cüzdanın güncelleyicisi herhangi bir şey yüklemeden önce bunu kendiliğinden yapar.",
  "4b05a902f9": "Kolay yol: cüzdan",
- "da2ea6cf5d": "<1>İndir</1> sayfasından <0>GenorynKrypton-1.0.83-Windows-x64-Setup.exe</0> dosyasını indirin ve çalıştırın. Yalnızca sizin için kurulur ve yönetici hakları istemez. Düğüm de onunla birlikte gelir.",
  "d2ad01f336": "Bir cüzdan oluşturun veya açın",
  "0cac70b994": "Bir parola seçin, 24 kelimeyi kâğıda yazın.",
  "07ca14cd32": "Düğümünüz açık",
@@ -156,5 +155,6 @@
  "f2845b9227": "İşlem havuzu",
  "eceefd3c56": "Çalışma süresi",
  "ae2b823a01": "Adresi kopyala",
- "0e91610117": "Yenile"
+ "0e91610117": "Yenile",
+ "ed87d3c3eb": "<1>İndir</1> sayfasından <0>GenorynKrypton-1.0.84-Windows-x64-Setup.exe</0> dosyasını indirin ve çalıştırın. Yalnızca sizin için kurulur ve yönetici hakları istemez. Düğüm de onunla birlikte gelir."
 }

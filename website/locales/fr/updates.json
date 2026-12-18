@@ -475,5 +475,10 @@
  "9d76baafcc": "Pas de prémine : 5 GNR par bloc, halving tous les 2,100,000 blocs, 21,000,000 GNR au maximum.",
  "fe67446ffc": "Chaque mise à jour de Genoryn Krypton (GNR) depuis le lancement du mainnet, des plus récentes aux plus anciennes : versions du portefeuille, du nœud et du mineur, et modifications de genoryn.io.",
  "115ba7fe91": "Mises à jour de Genoryn Krypton : toutes les versions et tous les changements depuis le lancement",
- "b959677865": "Mises à jour de Genoryn Krypton"
+ "b959677865": "Mises à jour de Genoryn Krypton",
+ "5585a93d53": "Le terminal de marché affiche le graphique GNR/BTC, les ordres récents et les échanges terminés.",
+ "93ec0e9e48": "Ouvrez une offre depuis le site et vérifiez les montants et les frais dans le portefeuille de bureau avant de confirmer.",
+ "78a6fde8cd": "L’aperçu du solde est facultatif sur ordinateur, sur Android et dans Chrome. Avant de partager votre solde, vérifiez les dix caractères du code dans votre propre navigateur.",
+ "542cf6846c": "Sous Windows, le minage peut reprendre après un redémarrage dès que vous déverrouillez le même portefeuille de récompenses. Vous pouvez désactiver cette option dans « Minage ».",
+ "b0298a324d": "Quick Swap et guides du portefeuille"
 }

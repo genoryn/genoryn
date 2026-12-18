@@ -98,6 +98,6 @@ Android and Chrome share spendable GNR. Desktop can include available BTC. The b
 3. Review the active wallet, BTC and GNR amounts and network fees. Confirm only inside your wallet. Never provide credentials or recovery words to a website.
 4. Keep the wallet online through settlement. If interrupted, check **Your swaps** in that wallet before retrying. The public activity feed cannot tell you which account placed an order.
 
-**Development preview.** A compatible Windows installer adds one-use review requests with a two-minute lifetime. The wallet verifies the listing again before confirmation. The [desktop trading guide](../apps/krypton-wallet/TRADING.md) explains optional price matching and conditional sale permissions. These controls are absent from release 1.0.83.
+**Desktop 1.0.84.** A compatible Windows installer adds one-use review requests with a two-minute lifetime. The wallet verifies the listing again before confirmation. The [desktop trading guide](../apps/krypton-wallet/TRADING.md) explains optional price matching and the Devnet-only conditional sale test. These controls are absent from release 1.0.83.
 
 [How to trade](https://genoryn.exchange/#how) · [Desktop preview](../website/assets/shots/preview-wallet.png) · [Order totals and ranking](../design/assets/order-book.js) · [Tests](../tools/design/order-book.mjs) · [Reference engine](../crates/krypton-swap/src/price.rs) · [Mobile view](images/exchange-mobile-dec18.png)

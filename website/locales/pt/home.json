@@ -106,7 +106,6 @@
  "3ccff86caf": "SDKs em Rust, C e TypeScript",
  "7295fd16e4": "Taxa de hash · Dificuldade · Blocos",
  "abe032621b": "Última atualização · 18 de dezembro de 2026",
- "b0298a324d": "Quick Swap e guias da carteira",
  "e4d3c04db0": "Todas as atualizações",
  "9215bab81a": "Trocas, ao vivo",
  "d8e3dc9c0a": "Bitcoin e GNR trocam de mãos aqui, de carteira para carteira.",
@@ -269,5 +268,6 @@
  "d10b50be40": "Trocas verificadas entre os 50 últimos registros",
  "21a277214d": "Mediana diária das trocas verificadas · UTC",
  "3e5136fd4b": "Transações",
- "4b112ccbb5": "Quick Swap"
+ "4b112ccbb5": "Quick Swap",
+ "c34480b49e": "Mercado e prévia do saldo"
 }

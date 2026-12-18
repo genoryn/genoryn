@@ -753,5 +753,6 @@
  "0e9761dc6f": "Oferta de compra indisponível",
  "c7552b1fa5": "Carteira ou ordem alterada",
  "bf2f135026": "O preço mudou. Confira a ordem novamente.",
- "481da12839": "A oferta mudou ou expirou"
+ "481da12839": "A oferta mudou ou expirou",
+ "07b44ce6ce": "A venda stop-limit está disponível apenas na Devnet"
 }
