@@ -6,6 +6,7 @@
   const local = path => home + GKI18N.path(path);
   document.querySelectorAll('a[href^="https://genoryn.io/"]').forEach(link => {
     const url = new URL(link.href);
+    if (url.pathname.startsWith("/talks/")) return;
     link.href = local(url.pathname) + url.search + url.hash;
   });
   $("theme").addEventListener("click", () => window.fxToggleTheme());

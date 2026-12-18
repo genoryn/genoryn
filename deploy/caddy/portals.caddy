@@ -45,7 +45,7 @@
 	rewrite @portal_home /{args[0]}
 	@portal {
 		method GET HEAD
-		path_regexp public ^/((de|es|fr|ja|ko|pt|ru|zh-cn)/)?{args[0]}$
+		path_regexp public ^/((de|es|fr|ja|ko|pt|ru|tr|zh-cn)/)?{args[0]}$
 	}
 	handle @portal {
 		root * /var/www/genoryn-krypton

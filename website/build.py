@@ -217,7 +217,7 @@ def assemble(page, key, lang, langs, head, nav, foot):
     if key == "seed":
         html = html.replace("<!--SEED_GUIDE-->", seed_guide())
         origin = "https://genoryn.io" + ("" if lang == "en" else "/" + lang)
-        html = re.sub(r'(<a [^>]*?href=")(?:https://genoryn\.io)?(/(?!/))', lambda match: match[1] + origin + "/", html)
+        html = re.sub(r'(<a [^>]*?href=")(?:https://genoryn\.io)?(/(?!/|talks/))', lambda match: match[1] + origin + "/", html)
     if key == "evolution":
         filename = "README.md" if lang == "en" else f"{lang}.md"
         html = html.replace("<!--EVOLUTION_GITHUB-->", f"https://github.com/genoryn/genoryn/blob/main/docs/protocol-evolution/{filename}")
