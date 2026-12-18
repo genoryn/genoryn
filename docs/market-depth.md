@@ -1,35 +1,51 @@
 # Reading the GNR/BTC market
 
-[Open the terminal](https://genoryn.io/exchange) · [Genoryn Trade](https://genoryn.trade/) · [Genoryn Exchange](https://genoryn.exchange/) · [Price specification](spec/market-price.md) · [Internal review](audit/2026-12-18-trading-terminal.md)
-
-## Preview a balance
-
-This optional feature requires a compatible wallet build newer than 1.0.83. Each tab at [Genoryn Exchange](https://genoryn.exchange/) or [Genoryn Trade](https://genoryn.trade/) has its own request.
-
-1. Start on your own device. Check the address bar and select **Balance** in the top bar. On small screens, use the wallet icon beside **+**.
-2. Choose **Copy request**. In the desktop Exchange choose **Balance preview**. In Chrome choose **Share balance**. On Android, open **Balance preview** on Home and paste the request or scan your own tab’s QR code.
-3. Check the wallet, exact domain, all ten verification characters and spendable amount. Reject any request from a message or another person. If everything matches, approve on the wallet and paste only its encrypted reply into the original tab.
-4. Review the amount and UTC time. Select **Disconnect** to clear it. Switching away from the page clears the displayed balance. A new request is needed to refresh it.
-
-Android and Chrome disclose spendable GNR. Desktop can include BTC. The browser tab can read the amount for up to three minutes. The display cannot sign, place an order or prove funds. A compromised page could disclose the number. A clipboard manager may keep a copy of the encrypted response.
+[Exchange](https://genoryn.exchange/) · [Quick Swap](https://genoryn.trade/) · [How to trade](https://genoryn.exchange/#how) · [Price specification](spec/market-price.md) · [Internal review](audit/2026-12-18-trading-terminal.md)
 
 ## What can I trade now?
 
-Choose **Buy GNR** to compare sell offers, starting with the lowest ask. Choose **Sell GNR** to compare buy offers, starting with the highest bid. The best price only applies to the quantity the maker offers. A larger trade can require multiple quotes, each with its own settlement and fees.
+Both sites use the same GNR/BTC market. You can compare prices without a website account. Select a screenshot to open it at full size. Prices in the examples are historical.
 
-![Trading terminal with a UTC price chart, ordered bids and asks, and the selected offer](../website/assets/shots/preview-terminal.png)
+| Your goal | Where to start | What to check |
+| --- | --- | --- |
+| Buy GNR with BTC | **Buy GNR** on [Exchange](https://genoryn.exchange/) | Sellers’ asks start with the lowest price. Check how much BTC you pay. |
+| Sell GNR for BTC | **Sell GNR** on [Exchange](https://genoryn.exchange/) | Buyers’ bids start with the highest price. Check how much BTC you receive. |
+| Exchange a specific amount | [Quick Swap](https://genoryn.trade/) | Compare the parts of the quote, their prices and the fees for each. |
+| Set your own price | **Create offer** on either site | Check the GNR amount and total BTC, then review the draft locally. |
 
-The web order book initially selects up to **30** recent listings per side and sorts those listings by price. Switch to **All** to compare the entire book. Search by offer code to locate a specific listing. **Quick** filters for automatic offers. **Offline** adds unavailable makers below online offers. A search or display filter does not change market-wide totals.
+[![Order book with a UTC price chart, bids, asks and a selected offer](../website/assets/shots/preview-terminal.png)](../website/assets/shots/preview-terminal.png)
+
+The order book starts with up to **30** recent listings on each side, sorted by price. Select **All** to compare the full book. **Quick** filters for automatic offers. **Offline** reveals unavailable makers below online offers. You can also search by offer code. Filters leave the market totals unchanged.
 
 ### Reading a quote
 
-Suppose a seller asks **0.002 BTC for 500 GNR**. That works out to **400 satoshis per GNR**. At an example rate of $44,734 per bitcoin, the buyer would pay about **$89.47 before fees**. Compare this with a fresh reference and check the amount you would actually receive.
+Suppose a seller asks **0.002 BTC for 500 GNR**. One bitcoin contains 100 million satoshis, so the seller is asking for 200,000 satoshis in total. Divide by 500 to get **400 satoshis per GNR**. At an example rate of $44,734 per bitcoin, the buyer pays about **$89.47 before fees**.
 
-The price chart groups verified swaps into 15-minute, hourly, four-hour or daily candles in UTC. Each candle shows the first, highest, lowest and last execution during that interval. Dollar charts convert historical executions at the available BTC/USD rate. Use satoshis to compare the original BTC prices. A gap can mean that no eligible trade was recorded.
+**Reference** estimates a market price from eligible activity. **Last swap** gives the price of the latest completed trade. **Best price** depends on the offers available for your side and quantity. Compare the amounts in your wallet before approving.
 
-![Depth view showing cumulative GNR at online bid and ask prices](../website/assets/shots/preview-depth.png)
+### Reading the charts
 
-**Depth** adds quantities across price levels. A point on the chart describes existing listings. Availability can change before a wallet submits an order.
+- **Candles** group completed swaps into 15-minute, hourly, four-hour or daily intervals in UTC. The body connects the first and last prices. The thin line spans the lowest and highest prices. Gaps may indicate a period without eligible trades.
+- **Depth** adds up the GNR available across online price levels. A large step means a large quantity is listed around that price. Those listings can change before you confirm.
+- **Recent orders** lists new offers. **Recent trades** lists completed swaps. **In progress** tracks activity still awaiting settlement.
+
+[![Depth showing cumulative GNR at online bid and ask prices](../website/assets/shots/preview-depth.png)](../website/assets/shots/preview-depth.png)
+
+Dollar charts convert historical trades with the available BTC/USD rate. Use satoshis to compare the original prices. [View indicators](images/indicators-dec18.png) · [Open trade history](images/trades-dec18.png) · [Browse mobile screens](gallery.md#exchange-on-mobile)
+
+### Quick Swap
+
+Enter the GNR amount and choose a maximum purchase price or a minimum sale price if desired. The web preview looks for up to three eligible offers that can cover the full amount. Each part settles separately. A price limit here filters the preview. Recheck the fresh wallet quote before approving.
+
+[![Quick Swap with a buy or sell choice, GNR amount, price filter and total before fees](images/swap-terminal-dec18.png)](images/swap-terminal-dec18.png)
+
+### Create an offer
+
+Choose **Create offer** on either site. On a small screen, use **+**. Set **Buy GNR** or **Sell GNR**, the GNR amount and the total BTC. In this example a buyer proposes **0.0015 BTC for 500 GNR**, or **300 satoshis per GNR**.
+
+[![Draft to buy 500 GNR showing the BTC total, price per GNR and estimated dollar cost](images/offer-dec18.png)](images/offer-dec18.png)
+
+With the signed 1.0.83 desktop wallet, enter the values yourself in **Publish an offer**. The Windows development build can open an unsubmitted draft from **Review in wallet**. Confirm the wallet, side, price, fees and settlement terms locally before publishing. [See the desktop form](gallery.md#publish-an-offer).
 
 ### Reading market totals
 
@@ -63,6 +79,17 @@ The following earlier snapshot illustrates how the reference responds to order s
 Three bids accounted for 0.11329998 BTC at about 133.29 satoshis per GNR. The last swap traded at 222. With a confidence score of 26/100, the reference followed the qualifying two-sided book. Its calculated sides were 133.688650 and 234.500000 satoshis per GNR. Their geometric midpoint gave the published reference of **177.059279**. Replaying the board inputs with the existing price engine produced the same value. The display includes many more offers than qualify for pricing. Expensive outliers can inflate the sum requested by sellers.
 
 Funding checks at listing do not guarantee settlement. Offers can expire, be withdrawn or lose their backing. Check the exact amounts, availability and fees before confirming any swap.
+
+## Preview a balance
+
+This optional feature requires a compatible wallet build newer than 1.0.83. Each tab at [Genoryn Exchange](https://genoryn.exchange/) or [Genoryn Trade](https://genoryn.trade/) has its own request.
+
+1. Open the site yourself, check the address bar and select **Balance**. On small screens, use the wallet icon beside **+**.
+2. Choose **Copy request**. In the desktop Exchange choose **Balance preview**. In Chrome choose **Share balance**. On Android, open **Balance preview** on Home and paste the request or scan your own tab’s QR code.
+3. A site name in a request cannot prove who created it. Compare the domain, all ten verification characters and the spendable amount with your own browser and wallet. Reject requests sent by others. Approve only your own request and paste the encrypted reply into the original tab.
+4. Review the amount and UTC time. Select **Disconnect** to clear it. Switching away from the tab also clears the displayed balance. A new request is needed to refresh it.
+
+Android and Chrome share spendable GNR. Desktop can include available BTC. The browser tab can read this snapshot for up to three minutes. It cannot authorize payments or prove funds. A compromised page could disclose the amount. Clipboard managers may keep the encrypted response. [See the balance screens](gallery.md#a-balance-in-the-trading-tab).
 
 ## From the web to the wallet
 

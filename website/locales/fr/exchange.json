@@ -30,7 +30,6 @@
  "63587b51c8": "<0>Chaque prix indique jusqu'où lui faire confiance</0> : une confiance de 0 à 100, d'après les bitcoins qui le soutiennent, le nombre d'échanges qui comptent effectivement, leur degré d'accord et la fraîcheur du plus récent, et un statut (fiable, modéré, faible liquidité, faible confiance, périmé, insuffisant). N'importe qui peut recalculer le prix : la commande <1/> de la console du portefeuille le fait à partir de l'<2>historique des échanges</2> et des offres approvisionnées que le tableau a enregistrées.",
  "f63f28bacf": "<0>Quick Swap reste près de ce prix :</0> il ne prend jamais une offre à plus de 20 % du prix du marché (10 % tant que le prix se forme ou que le marché est mince). Une offre plus éloignée reste sur le tableau, marquée loin du marché, et peut toujours y être prise individuellement.",
  "9eee8d442e": "<0>Votre prix est libre :</0> publiez une offre au prix que vous voulez. Le tableau refuse uniquement les offres de plus de 1,000 BTC et les offres sans preuve de travail ; les offres dont le créateur est hors ligne restent affichées, grisées, et ne peuvent pas être prises. Les prix sont affichés en bitcoin et en dollars au cours actuel du BTC.",
- "7c9350969f": "Extension de navigateur",
  "c762f60d06": "Échangez bitcoin et GNR de portefeuille à portefeuille : offres d'achat et de vente en direct, le prix du GNR issu des échanges atomiques terminés, et les détails de chaque échange sur la chaîne. Ni intermédiaire, ni conservation par un tiers.",
  "bad2f089a6": "Change du GNR : offres en direct et prix de Genoryn Krypton",
  "cf5c21c07a": "Échangez bitcoin et GNR de portefeuille à portefeuille : le tableau des offres en direct et le prix du marché issu des échanges atomiques. Ni intermédiaire, ni conservation par un tiers : ce sont les utilisateurs qui fixent le prix.",
@@ -49,5 +48,6 @@
  "e10ae99074": "Précédent",
  "1c678421a2": "GNR-…",
  "7d9eb7acb1": "Fermer",
- "73b6e48a1b": "Plus tard"
+ "73b6e48a1b": "Plus tard",
+ "c78517a070": "Afficher le solde"
 }

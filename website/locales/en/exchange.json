@@ -39,7 +39,7 @@
  "63587b51c8": "<0>Every price says how far to trust it</0>: a confidence from 0 to 100 from the bitcoin behind it, how many swaps effectively count, how closely they agree and how fresh the newest is, and a status (reliable, moderate, low liquidity, low confidence, stale, insufficient). Anyone can recompute the price: the wallet console's <1/> does it from the <2>trade history</2> and the funded offers the board recorded.",
  "f63f28bacf": "<0>Quick Swap stays near this price:</0> it never takes an offer more than 20 % from the market price (10 % while the price is forming or the market is thin). An offer further away stays on the board, marked far from the market, and can still be taken there one at a time.",
  "9eee8d442e": "<0>Your price is free:</0> publish an offer at any price you like. The board only refuses offers for more than 1,000 BTC and offers without proof of work; offers whose maker is offline stay listed, greyed out, and cannot be taken. Prices are shown in bitcoin and in dollars at the current BTC price.",
- "7c9350969f": "Browser extension",
+ "c78517a070": "Show the balance",
  "c762f60d06": "Exchange bitcoin and GNR wallet to wallet: live buy and sell offers, the GNR price from completed atomic swaps, and every swap's on-chain details. No middleman, no custody.",
  "bad2f089a6": "GNR exchange: live offers and price of Genoryn Krypton",
  "cf5c21c07a": "Exchange bitcoin and GNR wallet to wallet: the live offer board and the market price from atomic swaps. No middleman, no custody: people set the price.",

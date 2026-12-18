@@ -424,7 +424,6 @@
  "be162936ee": "Create a wallet and show its 24-word recovery phrase once",
  "a3437c85d8": "Restore a wallet from a recovery phrase (asks for the words); <0/> skips history before that block",
  "85b92e060c": "Show the receiving address; <0/> makes its short form resolve on the node",
- "c78517a070": "Show the balance",
  "46a12178de": "Send GNR to a full or short address; the fee defaults to the node's estimate for the current backlog",
  "e73bce6b68": "Merge the two largest notes",
  "5b984e09aa": "Transactions / owned notes",

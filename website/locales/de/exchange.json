@@ -30,7 +30,6 @@
  "63587b51c8": "<0>Jeder Preis sagt, wie weit man ihm trauen kann</0>: eine Konfidenz von 0 bis 100 aus den Bitcoin dahinter, wie viele Swaps effektiv zählen, wie eng sie übereinstimmen und wie frisch der neueste ist, und ein Status (zuverlässig, mittel, geringe Liquidität, geringe Konfidenz, veraltet, unzureichend). Jeder kann den Preis nachrechnen: <1/> in der Konsole der Wallet tut es aus dem <2>Handelsverlauf</2> und den gedeckten Angeboten, die die Tafel erfasst hat.",
  "f63f28bacf": "<0>Quick Swap bleibt nahe an diesem Preis:</0> Quick Swap nimmt nie ein Angebot, das mehr als 20 % vom Marktpreis entfernt ist (10 %, solange sich der Preis bildet oder der Markt dünn ist). Ein Angebot weiter weg bleibt auf der Angebotstafel, markiert als weit vom Markt, und kann dort weiterhin einzeln angenommen werden.",
  "9eee8d442e": "<0>Dein Preis ist frei:</0> Veröffentliche ein Angebot zu jedem Preis, den du willst. Die Angebotstafel lehnt nur Angebote über mehr als 1,000 BTC und Angebote ohne Proof of Work ab; Angebote, deren Anbieter offline ist, bleiben ausgegraut gelistet und können nicht angenommen werden. Preise werden in Bitcoin und in Dollar zum aktuellen BTC-Preis angezeigt.",
- "7c9350969f": "Browser-Erweiterung",
  "c762f60d06": "Tausche Bitcoin und GNR von Wallet zu Wallet: Live-Kauf- und Verkaufsangebote, der GNR-Preis aus abgeschlossenen Atomic Swaps und die On-Chain-Details jedes Swaps. Kein Mittelsmann, keine Verwahrung.",
  "bad2f089a6": "GNR-Tauschplatz: Live-Angebote und Preis von Genoryn Krypton",
  "cf5c21c07a": "Tausche Bitcoin und GNR von Wallet zu Wallet: die Live-Angebotstafel und der Marktpreis aus Atomic Swaps. Kein Mittelsmann, keine Verwahrung: Die Menschen bestimmen den Preis.",
@@ -49,5 +48,6 @@
  "e10ae99074": "Früher",
  "1c678421a2": "GNR-…",
  "7d9eb7acb1": "Schließen",
- "73b6e48a1b": "Später"
+ "73b6e48a1b": "Später",
+ "c78517a070": "Das Guthaben anzeigen"
 }

@@ -417,7 +417,6 @@
  "be162936ee": "Cria uma carteira e mostra sua frase de recuperação de 24 palavras uma única vez",
  "a3437c85d8": "Restaura uma carteira a partir de uma frase de recuperação (pede as palavras); <0/> ignora o histórico anterior a esse bloco",
  "85b92e060c": "Mostra o endereço de recebimento; <0/> faz a forma curta dele ser resolvida no nó",
- "c78517a070": "Mostra o saldo",
  "46a12178de": "Envia GNR para um endereço completo ou curto; por padrão, a taxa é a estimativa do nó para o volume pendente atual",
  "e73bce6b68": "Mescla as duas maiores notas",
  "5b984e09aa": "Transações / notas próprias",

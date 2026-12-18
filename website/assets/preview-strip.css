@@ -67,6 +67,11 @@
   object-fit: cover;
   object-position: center top;
 }
+.capture-tile span img[src*="/preview-android.png"] {
+  object-fit: contain;
+  object-position: center;
+  background: radial-gradient(ellipse at center, #313135, #101010 80%);
+}
 .capture-tile strong {
   display: flex;
   align-items: center;

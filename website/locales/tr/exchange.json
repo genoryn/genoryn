@@ -30,7 +30,6 @@
  "63587b51c8": "<0>Her fiyat, ona ne kadar güvenileceğini söyler</0>: arkasındaki bitcoinden, kaç takasın etkin olarak sayıldığından, ne kadar uyumlu olduklarından ve en yenisinin ne kadar taze olduğundan hesaplanan 0 ile 100 arası bir güven ve bir durum (güvenilir, orta, düşük likidite, düşük güven, eski, yetersiz). Fiyatı herkes yeniden hesaplayabilir: cüzdan konsolundaki <1/> bunu <2>işlem geçmişinden</2> ve panonun kaydettiği fonlanmış tekliflerden yapar.",
  "f63f28bacf": "<0>Quick Swap bu fiyata yakın kalır:</0> piyasa fiyatından %20'den (fiyat oluşurken veya piyasa sığken %10) fazla uzak bir teklifi asla almaz. Daha uzak bir teklif panoda piyasadan uzak olarak işaretli kalır ve orada yine tek tek alınabilir.",
  "9eee8d442e": "<0>Fiyatınız serbesttir:</0> dilediğiniz herhangi bir fiyattan teklif yayımlayın. Pano yalnızca 1,000 BTC&#x27;den büyük teklifleri ve iş ispatı olmayan teklifleri reddeder; sahibi çevrimdışı olan teklifler gri renkte listede kalır ve alınamaz. Fiyatlar bitcoin cinsinden ve güncel BTC fiyatıyla dolar cinsinden gösterilir.",
- "7c9350969f": "Tarayıcı eklentisi",
  "c762f60d06": "Bitcoin ve GNR'yi cüzdandan cüzdana alıp satın: canlı alış ve satış teklifleri, tamamlanan atomik takaslardan gelen GNR fiyatı ve her takasın zincir üstü ayrıntıları. Aracı yok, emanet yok.",
  "bad2f089a6": "GNR alım satımı: Genoryn Krypton'un canlı teklifleri ve fiyatı",
  "cf5c21c07a": "Bitcoin ve GNR'yi cüzdandan cüzdana alıp satın: canlı teklif panosu ve atomik takaslardan gelen piyasa fiyatı. Aracı yok, emanet yok: fiyatı insanlar belirler.",
@@ -49,5 +48,6 @@
  "e10ae99074": "Önceki",
  "1c678421a2": "GNR-…",
  "7d9eb7acb1": "Kapat",
- "73b6e48a1b": "Daha sonra"
+ "73b6e48a1b": "Daha sonra",
+ "c78517a070": "Bakiyeyi gösterir"
 }

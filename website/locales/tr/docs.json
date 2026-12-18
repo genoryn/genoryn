@@ -417,7 +417,6 @@
  "be162936ee": "Bir cüzdan oluşturur ve 24 kelimelik kurtarma ifadesini bir kez gösterir",
  "a3437c85d8": "Bir cüzdanı kurtarma ifadesinden geri yükler (kelimeleri sorar); <0/> o bloktan önceki geçmişi atlar",
  "85b92e060c": "Ödeme alma adresini gösterir; <0/> kısa biçiminin düğümde çözümlenmesini sağlar",
- "c78517a070": "Bakiyeyi gösterir",
  "46a12178de": "Tam veya kısa bir adrese GNR gönderir; ücret varsayılan olarak düğümün mevcut birikime göre yaptığı tahmindir",
  "e73bce6b68": "En büyük iki notu birleştirir",
  "5b984e09aa": "İşlemler / sahip olunan notlar",

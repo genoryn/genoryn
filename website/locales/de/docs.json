@@ -417,7 +417,6 @@
  "be162936ee": "Eine Wallet erstellen und ihre Wiederherstellungsphrase aus 24 Wörtern einmal anzeigen",
  "a3437c85d8": "Eine Wallet aus einer Wiederherstellungsphrase wiederherstellen (fragt nach den Wörtern); <0/> überspringt den Verlauf vor diesem Block",
  "85b92e060c": "Die Empfangsadresse anzeigen; <0/> macht ihre Kurzform auf dem Node auflösbar",
- "c78517a070": "Das Guthaben anzeigen",
  "46a12178de": "GNR an eine vollständige oder kurze Adresse senden; die Gebühr ist standardmäßig die Schätzung des Nodes für den aktuellen Rückstau",
  "e73bce6b68": "Die zwei größten Notes zusammenführen",
  "5b984e09aa": "Transaktionen / eigene Notes",

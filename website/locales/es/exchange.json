@@ -30,7 +30,6 @@
  "63587b51c8": "<0>Cada precio dice cuánto fiarse de él</0>: una confianza de 0 a 100 a partir del bitcoin que lo respalda, cuántos intercambios cuentan de forma efectiva, cuánto coinciden entre sí y lo reciente que es el último, y un estado (fiable, moderado, baja liquidez, baja confianza, desactualizado, insuficiente). Cualquiera puede recalcular el precio: el comando <1/> de la consola de la billetera lo hace a partir del <2>historial de intercambios</2> y de las ofertas con fondos que registró el tablón.",
  "f63f28bacf": "<0>Quick Swap se mantiene cerca de este precio:</0> nunca toma una oferta a más del 20 % del precio de mercado (10 % mientras el precio se está formando o el mercado es escaso). Una oferta más lejana sigue en el tablón, marcada como lejos del mercado, y aún se puede tomar allí, de una en una.",
  "9eee8d442e": "<0>Tu precio es libre:</0> publica una oferta al precio que quieras. El tablón solo rechaza ofertas de más de 1,000 BTC y ofertas sin prueba de trabajo; las ofertas cuyo creador está desconectado siguen publicadas, en gris, y no se pueden tomar. Los precios se muestran en bitcoin y en dólares al precio actual de BTC.",
- "7c9350969f": "Extensión de navegador",
  "c762f60d06": "Cambia bitcoin y GNR de billetera a billetera: ofertas de compra y venta en directo, el precio de GNR a partir de intercambios atómicos completados y los detalles en la cadena de cada intercambio. Sin intermediario, sin custodia.",
  "bad2f089a6": "Cambio de GNR: ofertas en directo y precio de Genoryn Krypton",
  "cf5c21c07a": "Cambia bitcoin y GNR de billetera a billetera: el tablón de ofertas en directo y el precio de mercado a partir de intercambios atómicos. Sin intermediario, sin custodia: las personas fijan el precio.",
@@ -49,5 +48,6 @@
  "e10ae99074": "Anterior",
  "1c678421a2": "GNR-…",
  "7d9eb7acb1": "Cerrar",
- "73b6e48a1b": "Más adelante"
+ "73b6e48a1b": "Más adelante",
+ "c78517a070": "Muestra el saldo"
 }

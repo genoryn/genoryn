@@ -1,41 +1,59 @@
 # Genoryn in pictures
 
-[Trading terminal](#trading-terminal) · [Desktop](#desktop-wallet) · [Android](#android-wallet) · [Browser](#browser-wallet) · [Websites](#websites) · [Messenger](#messenger)
+[Trading terminal](#trading-terminal) · [Desktop](#desktop-wallet) · [Android](#android-wallet) · [Browser](#browser-wallet) · [Websites](#websites) · [Transactions](#transaction-activity) · [Messenger](#messenger)
 
 Select a screenshot for the original. Wallet screens use demonstration accounts. All prices and statistics are examples or snapshots. Check [Genoryn Live](https://genoryn.live/) for current data.
 
 ## Trading terminal
 
-[Genoryn Trade](https://genoryn.trade/) and [Genoryn Exchange](https://genoryn.exchange/) show the same public GNR/BTC market as [genoryn.io/exchange](https://genoryn.io/exchange). These captures show the terminal on 18 December 2026. Wallet approval is separate from the public listing.
+[Genoryn Exchange](https://genoryn.exchange/) opens the full order book. [Genoryn Trade](https://genoryn.trade/) opens Quick Swap. Both draw on the same public GNR/BTC market as [genoryn.io/exchange](https://genoryn.io/exchange). These screenshots were captured on 18 December 2026.
 
 ### Price and offer selection
 
-<a href="../website/assets/shots/preview-terminal.png"><img src="../website/assets/shots/preview-terminal.png" width="100%" alt="Verified swaps in UTC, online orders and the selected offer before fees"></a>
+**Buy GNR** shows what you would pay a seller. **Sell GNR** shows what you would receive from a buyer. Select a listing to inspect the quantity, BTC total and expiry.
+
+[![Verified swaps in UTC, online orders and the selected offer before fees](../website/assets/shots/preview-terminal.png)](../website/assets/shots/preview-terminal.png)
 
 ### Depth
 
-<a href="../website/assets/shots/preview-depth.png"><img src="../website/assets/shots/preview-depth.png" width="100%" alt="Cumulative GNR available across bid and ask prices"></a>
+See how much GNR is available across online bids and asks. Compare a selected listing with the total on its side of the book.
 
-### Exchange on mobile
-
-Use the mobile tabs to move between the chart, order book, trade, history and liquidity. Quick Swap opens directly on the amount form.
-
-<a href="images/exchange-mobile-dec18.png"><img src="images/exchange-mobile-dec18.png" width="390" alt="Mobile chart with the reference, last swap, market cap and volume"></a>
-
-<a href="images/trade-mobile-dec18.png"><img src="images/trade-mobile-dec18.png" width="390" alt="Quick Swap on a phone showing amount and optional price filter"></a>
-
-### A balance in the trading tab
-
-The following examples use synthetic desktop balances. Each browser tab needs a fresh request. Closing or hiding the tab clears the displayed amount. [Review the sharing steps](market-depth.md#preview-a-balance).
-
-<a href="images/balance-exchange-dec18.png"><img src="images/balance-exchange-dec18.png" width="71%" alt="Example of a desktop wallet balance on Exchange"></a>
-<a href="images/balance-trade-dec18.png"><img src="images/balance-trade-dec18.png" width="24%" alt="Quick Swap balance snapshot on mobile"></a>
+[![Cumulative GNR available across bid and ask prices](../website/assets/shots/preview-depth.png)](../website/assets/shots/preview-depth.png)
 
 ### Quick Swap and offer creation
 
-[![Quick Swap on Genoryn Trade](images/swap-terminal-dec18.png)](https://genoryn.trade/)
+Quick Swap searches eligible automatic offers for the amount you enter. Check the number of parts and the total before fees. The wallet recalculates the quote before you decide.
 
-[Indicators](images/indicators-dec18.png) · [Offer draft with sample values](images/offer-dec18.png) · [Trade history](images/trades-dec18.png) · [Mobile history](images/trades-mobile-dec18.png)
+[![Quick Swap showing the amount and maximum price for a GNR purchase](images/swap-terminal-dec18.png)](images/swap-terminal-dec18.png)
+
+To name your own price, select **Create offer**. This example proposes buying 500 GNR for 0.0015 BTC. A compatible desktop wallet must review and publish the offer.
+
+[![A sample buy offer for 500 GNR, showing a price of 300 satoshis per GNR](images/offer-dec18.png)](images/offer-dec18.png)
+
+### Trade history and indicators
+
+**Recent orders** shows listings. **Recent trades** shows completed swaps. Use the history page for a longer period and the chart indicators to inspect changes over time.
+
+[![Public GNR trade history with date controls and swap details](images/trades-dec18.png)](images/trades-dec18.png)
+
+[![Chart indicators applied to the GNR/BTC price history](images/indicators-dec18.png)](images/indicators-dec18.png)
+
+### Exchange on mobile
+
+Open the chart, preview a swap or inspect earlier trades. Select a screen to enlarge it.
+
+<p align="center">
+  <a href="images/exchange-mobile-dec18.png"><img src="images/exchange-mobile-dec18.png" width="31%" alt="Mobile price chart with market cap and 24-hour volume"></a>
+  <a href="images/trade-mobile-dec18.png"><img src="images/trade-mobile-dec18.png" width="31%" alt="Quick Swap with an optional price filter"></a>
+  <a href="images/trades-mobile-dec18.png"><img src="images/trades-mobile-dec18.png" width="31%" alt="Trade history on mobile"></a>
+</p>
+
+### A balance in the trading tab
+
+These synthetic balances illustrate a development feature for wallets newer than 1.0.83. Start in your own tab, compare all ten code characters and approve only a request you created. [Review the sharing steps](market-depth.md#preview-a-balance).
+
+<a href="images/balance-exchange-dec18.png"><img src="images/balance-exchange-dec18.png" width="71%" alt="Spendable GNR and BTC with estimated USD values, update time and Disconnect"></a>
+<a href="images/balance-trade-dec18.png"><img src="images/balance-trade-dec18.png" width="24%" alt="Quick Swap balance snapshot on mobile"></a>
 
 [How to trade](https://genoryn.exchange/#how) · [Reading the numbers](market-depth.md) · [Internal review](audit/2026-12-18-trading-terminal.md)
 
@@ -53,7 +71,15 @@ The preview brings the public chart, depth and order controls into the desktop w
 
 <a href="../website/assets/shots/preview-wallet.png"><img src="../website/assets/shots/preview-wallet.png" width="100%" alt="Desktop Exchange preview with a selected offer and sample prices"></a>
 
-[Desktop indicators](images/wallet-studies-dec18.png) · [Recent orders](images/wallet-orders-dec18.png) · [Review an offer](images/wallet-publish-dec18.png)
+Select **Recent orders** beneath the chart to see the newest eligible listings. Open a row to check its current terms. [View desktop chart indicators](images/wallet-studies-dec18.png).
+
+[![Desktop wallet with recent public orders and the order book](images/wallet-orders-dec18.png)](images/wallet-orders-dec18.png)
+
+### Publish an offer
+
+This separate example shows a desktop draft to buy 1,000 GNR. Always check the selected wallet, direction, GNR quantity and total BTC before publishing.
+
+[![Sample desktop order form for buying 1,000 GNR at the owner’s chosen price](images/wallet-publish-dec18.png)](images/wallet-publish-dec18.png)
 
 ### Swap
 
@@ -206,6 +232,17 @@ The [service directory](https://genoryn.org/) connects the network dashboard, wa
 
 <a href="images/live-dec18.png"><img src="images/live-dec18.png" width="100%" alt="Genoryn Live with the public mainnet overview, network map and chart"></a>
 
+### Transaction activity
+
+Open [Genoryn Live](https://genoryn.live/) and choose a period under **Transactions**. The 24-hour example below recorded 379 transactions across 24 hourly intervals. The busiest hour had 73. Switch **Activity by interval** to **Hashrate** to compare mining activity over the same period.
+
+<p align="center">
+  <a href="images/activity-dec18.png"><img src="images/activity-dec18.png" width="71%" alt="Desktop transaction totals, hourly activity, block intervals and block history"></a>
+  <a href="images/activity-mobile-dec18.png"><img src="images/activity-mobile-dec18.png" width="23%" alt="Mobile transaction chart with 24 hours selected"></a>
+</p>
+
+Times use UTC. Each sample counts toward the interval in which it ends. An interval with zero transactions still has data. The average excludes intervals without samples.
+
 ### Seed node
 
 [Genoryn Network](https://genoryn.net/) shows the seed’s block height, connected peers and the steps to run your own node.
@@ -254,11 +291,20 @@ Select **News** in [Talks](https://genoryn.community/talks) to see the video cov
 
 ## Messenger
 
-The archived 1.0.83 previews use fictional members on a test server. Direct messages are stored on the server without end-to-end encryption. Never send money, files or secrets in chat.
+The conversations below use fictional members and sample messages. Messages are stored on the server without end-to-end encryption. Never send money, files, passwords, recovery words or payment details in chat.
+
+### Group messages
+
+In [Genoryn Talks](https://genoryn.chat/), open **Messages → Groups**. Check invitations, choose an existing conversation or select **New group**. Open **Members** to see who is in the conversation.
+
+<p align="center">
+  <a href="images/talks-groups-dec18.png"><img src="images/talks-groups-dec18.png" width="71%" alt="Sample desktop group with invitations, a list of groups and a discussion about the wallet guide"></a>
+  <a href="images/talks-groups-mobile-dec18.png"><img src="images/talks-groups-mobile-dec18.png" width="22%" alt="Sample group conversation on a phone with the Members button and message composer"></a>
+</p>
 
 ### Genoryn Talks
 
-Open [Genoryn Talks](https://genoryn.chat/) to see current discussions and exchange activity. The screenshot shows a simulated conversation.
+The remaining images show the archived 1.0.83 interface with a public discussion and direct messages.
 
 <a href="images/site-talks-v1.0.83.png"><img src="images/site-talks-v1.0.83.png" width="100%" alt="Community chat and example completed swaps"></a>
 

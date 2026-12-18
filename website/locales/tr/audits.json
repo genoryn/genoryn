@@ -107,5 +107,7 @@
  "b57a5414fa": "Cüzdan, mesajlaşma ve ağ güvenliği",
  "fdf2cf9b7d": "Quick Swap rezervasyonlarını, özel mesajları, Android kilidini ve ikinci başlangıç düğümünü inceledik. İki düğüm de 63,831 numaralı blokta aynı sonucu verdi. Raporda kalan riskler listeleniyor.",
  "c5a693ec99": "İşlem ve cüzdan güvenliği",
- "909382b4d1": "Borsa kullanıma açıldı. Bu inceleme, herkese açık terminali ve geliştirme aşamasındaki cüzdan özelliklerini ayrı ayrı ele alıyor. Otomatik satış için gereken ek testleri açıklıyor."
+ "909382b4d1": "Borsa kullanıma açıldı. Bu inceleme, herkese açık terminali ve geliştirme aşamasındaki cüzdan özelliklerini ayrı ayrı ele alıyor. Otomatik satış için gereken ek testleri açıklıyor.",
+ "c88c81720f": "Kesinti sırasında ağın toparlanması",
+ "322161ba54": "Web siteleri ve başlangıç düğümleri devre dışıyken düğümlerin nasıl yeniden bağlandığını ve ilk bağlantının hangi durumlarda gerektiğini test ettik. Grup gizliliğini de inceledik."
 }

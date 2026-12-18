@@ -30,7 +30,6 @@
  "63587b51c8": "<0>Todo preço diz o quanto confiar nele</0>: uma confiança de 0 a 100, a partir do bitcoin por trás dele, de quantas trocas contam efetivamente, de quanto elas concordam entre si e de quão recente é a mais nova, e um status (confiável, moderado, baixa liquidez, baixa confiança, desatualizado, insuficiente). Qualquer pessoa pode recalcular o preço: o <1/> do console da carteira faz isso a partir do <2>histórico de trocas</2> e das ofertas financiadas que o quadro registrou.",
  "f63f28bacf": "<0>O Quick Swap fica perto desse preço:</0> ele nunca usa uma oferta a mais de 20 % do preço de mercado (10 % enquanto o preço se forma ou o mercado está raso). Uma oferta mais distante continua no quadro, marcada como longe do mercado, e ainda pode ser aceita lá, uma de cada vez.",
  "9eee8d442e": "<0>O seu preço é livre:</0> publique uma oferta ao preço que quiser. O quadro só recusa ofertas acima de 1,000 BTC e ofertas sem prova de trabalho; ofertas cujo criador está offline continuam listadas, em cinza, e não podem ser pegas. Os preços são mostrados em bitcoin e em dólares, ao preço atual do BTC.",
- "7c9350969f": "Extensão de navegador",
  "c762f60d06": "Troque bitcoin e GNR de carteira para carteira: ofertas de compra e venda ao vivo, o preço do GNR a partir de trocas atômicas concluídas e os detalhes de cada troca na blockchain. Sem intermediário, sem custódia.",
  "bad2f089a6": "Câmbio de GNR: ofertas ao vivo e preço do Genoryn Krypton",
  "cf5c21c07a": "Troque bitcoin e GNR de carteira para carteira: o quadro de ofertas ao vivo e o preço de mercado a partir de trocas atômicas. Sem intermediário, sem custódia: as pessoas definem o preço.",
@@ -49,5 +48,6 @@
  "e10ae99074": "Anterior",
  "1c678421a2": "GNR-…",
  "7d9eb7acb1": "Fechar",
- "73b6e48a1b": "Mais adiante"
+ "73b6e48a1b": "Mais adiante",
+ "c78517a070": "Mostra o saldo"
 }

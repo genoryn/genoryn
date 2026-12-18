@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" data-theme="dark"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Peer discovery and service resilience · 18 December 2026</title>
+<meta name="description" content="How full nodes recover after an outage. Devnet results, first-contact limits and guidance for independent operators.">
+<link rel="icon" href="/assets/genoryn-mark-dark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/tokens.css">
+<style>
+body{background:var(--bg-app);color:var(--text-primary);font:16px/1.7 var(--font-sans);margin:0}
+main{max-width:830px;margin:auto;padding:28px clamp(16px,5vw,50px) 90px}
+nav{display:flex;justify-content:space-between;padding-bottom:24px;border-bottom:1px solid var(--line-strong)}
+a{color:inherit;text-underline-offset:4px}h1,h2{font-family:var(--font-display);line-height:1.12;letter-spacing:-.038em}
+h1{font-size:clamp(34px,5vw,57px);margin:.35em 0}
+h2{font-size:27px;margin:1.5em 0 .6em}
+p,li{color:#c3c3c3}b,strong{color:#fff}li+li{margin-top:.7em}
+section{border-bottom:1px solid var(--line-strong);padding-bottom:14px}
+small{display:block;margin:32px 0 0;text-transform:uppercase;font-size:11px;letter-spacing:.12em;color:var(--text-secondary)}
+aside{padding:16px 20px;border:1px solid var(--line-strong);border-radius:14px;background:var(--bg-card)}
+code{font-size:.88em;overflow-wrap:anywhere}
+</style></head>
+<body><main>
+<nav><a href="https://genoryn.io/audits">← Security reviews</a><a href="https://genoryn.net/">Full node ↗</a></nav>
+<small>Internal engineering review · 18 December 2026</small>
+<h1>When websites and discovery nodes go offline</h1>
+<p>Genoryn full nodes can exchange blocks and transactions directly while they have routes to one another. A website outage alone does not stop an existing peer connection. The network still needs reachable peers, connectivity between regions and miners to produce new blocks. No software can make an isolated installation learn an unknown address without some initial contact.</p>
+<h2>What we found</h2>
+<p>The node packaged with a wallet can be older than the desktop interface. We tested source from the main branch at 04ea554 and an isolated recovery candidate. We did not replace an installed node or turn off any public service. This is a project review, with no independent certification.</p>
+<p>The earlier implementation could discard a saved peer after one failed connection. An address book containing only a numeric seed could later replace a more useful file. With a small outbound limit, unreachable seeds could consume every available opportunity to dial. A short interruption on startup could therefore leave a node isolated even after a known peer returned.</p>
+<h2>How the candidate recovers</h2>
+<ul><li>The node rotates connection attempts between configured seeds, recent peers and other addresses. The normal outbound limit still applies. Both inbound and outbound connections must introduce themselves within 30 seconds.</li><li>Up to 16 eligible addresses from the legacy peers.txt file get extra attempts in memory for 30 minutes. The pause starts at 16 seconds, doubles after failures and is capped at ten minutes. The scheduler and available connection slots affect the actual retry time.</li><li>A separate local file holds up to 64 recent public outbound endpoints for up to seven days from an accepted network introduction. There is one address per IP and at most four per IPv4 /16 or IPv6 /32. The node rechecks network identity, age and eligibility. Reading the file does not extend its lifetime.</li><li>The recovery list excludes configured seed targets and local addresses. It is separate from the list sent to other peers. The same public endpoint can also be learned through normal address exchange. Keep the files private because addresses and times reveal connection patterns.</li><li>A configured seed alone cannot replace the old peer book. The recovery file is checked for changes every minute and again on orderly shutdown. A sudden power loss can still lose recent contacts. With --no-seeds both disk books are disabled. Explicit --peer targets still work.</li></ul>
+<p>These changes affect how the node looks for peers. A successful introduction establishes only that the peer announced the expected network. It gives the peer no authority over chain selection. This change leaves the wire format, consensus, genesis, proof of work, transaction rules, chain history and wallet keys untouched.</p>
+<h2>Isolated rehearsal</h2>
+<p>We ran separate temporary Devnet processes on loopback. No public seed, DNS lookup for a remote peer, public website, wallet, transaction or mining job was required. The primary endpoint stayed unavailable. A second endpoint began listening after the first connection attempts. The procedure used the same Devnet genesis throughout.</p>
+<ul><li>Earlier source. An explicit peer reconnected. A cached address that failed at startup did not retry successfully in the 60-second observation window. Restarting after that peer came online worked.</li><li>Recovery candidate. The cached client recovered without restarting, including with one outbound slot. A fresh start with a cached address also worked while the primary remained unavailable. The manual peer control reconnected.</li><li>Negative controls. An empty address book with no reachable contact stayed isolated. A client with disk discovery disabled ignored the saved address. All test processes stopped. No public IP was contacted by the rehearsal.</li></ul>
+<p>The candidate passed 15 peer transport tests and 63 full-node tests. Two normally skipped checks cover router discovery and a million-swap stress run. Formatting and strict Clippy checks passed. The isolated rehearsal used a loopback fixture for the old peer book. Separate offline tests covered public address eligibility, age, exclusion, backoff and storage. The rehearsal did not prove internet-wide reachability, adversarial resilience, block production during a partition or settlement across a partition.</p>
+<h2>Recovery for operators</h2>
+<ol><li>Leave a connected full node running. Check the peer count, tip height and block hash against independent operators. An isolated local tip alone cannot establish network freshness.</li><li>Keep the data directory and peer files. If you need first contact, obtain at least two current public P2P addresses from independent operators using channels you already trust. A peer address is not a recovery phrase. Never send a wallet secret to an operator.</li><li>For a standalone daemon, supply each operator separately with --peer HOST:PORT using their actual P2P ports. Direct numeric addresses avoid DNS. Keep the local API bound to loopback. Avoid starting a second daemon on the same data directory.</li><li>Wait for the node to verify the chain before relying on an incoming payment. While isolated, avoid irreversible trades and wait for confirmation from independently connected sources. Nodes behind restrictive firewalls need at least one reachable route.</li></ol>
+<h2>What still depends on services</h2>
+<p>Android, Chrome and light wallet modes use compatible API endpoints. A mobile wallet needs a reachable trusted HTTPS source under Settings → Nodes. A browser extension can also use an explicitly allowed local node. Desktop full-node and proxy modes have different source requirements. Public order discovery, price feeds, community pages and update checks can go offline independently of the blockchain.</p>
+<p>The recovery changes are a candidate for review. An existing signed installation does not gain them by visiting a website. The next node distribution needs compatibility and packaging checks before activation. A separate release-mode proof test ended early on Linux. An isolated reader change is undergoing its own checks. This review does not authorize a mainnet binary release.</p>
+<h2>Web services and group privacy</h2>
+<p>Transaction summaries use existing public node samples. Activity by interval uses the sample end time in UTC. An empty sample interval is excluded. A measured zero counts toward the low. The latest interval wins a tie. This page cannot identify senders or read private amounts.</p>
+<p>Genoryn Talks groups use invitations between confirmed contacts. Accepting grants access to new messages. Leaving or declining blocks further invitations to that group until you lift the block. A new invitation requires fresh consent. Group text is stored on the service without end-to-end encryption. A member can copy text. Do not share passwords, wallet material, money or files.</p>
+<p>All 75 server tests passed, including eight dedicated group tests. We checked membership boundaries, expiry, block handling, message limits and session checks. Simulated conversations covered phone and desktop layouts. On the three public Talks origins an unauthenticated group request was refused and responses were marked private and non-cacheable. No real conversation was used for these tests.</p>
+<p><a href="https://genoryn.live/#transactions">Transaction activity</a> · <a href="https://genoryn.io/assets/exchange-review.html">Trading and wallet review</a> · <a href="https://genoryn.io/audits">Review archive</a></p>
+</main></body></html>

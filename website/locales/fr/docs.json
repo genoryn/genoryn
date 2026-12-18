@@ -417,7 +417,6 @@
  "be162936ee": "Créer un portefeuille et afficher une seule fois sa phrase de récupération de 24 mots",
  "a3437c85d8": "Restaurer un portefeuille à partir d’une phrase de récupération (demande les mots) ; <0/> ignore l’historique antérieur à ce bloc",
  "85b92e060c": "Afficher l’adresse de réception ; <0/> rend sa forme courte résoluble sur le nœud",
- "c78517a070": "Afficher le solde",
  "46a12178de": "Envoyer des GNR à une adresse complète ou courte ; les frais correspondent par défaut à l’estimation du nœud pour l’arriéré actuel",
  "e73bce6b68": "Fusionner les deux plus grosses notes",
  "5b984e09aa": "Transactions / notes détenues",

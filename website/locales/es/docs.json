@@ -417,7 +417,6 @@
  "be162936ee": "Crea una billetera y muestra una sola vez su frase de recuperación de 24 palabras",
  "a3437c85d8": "Restaura una billetera desde una frase de recuperación (pide las palabras); <0/> omite el historial anterior a ese bloque",
  "85b92e060c": "Muestra la dirección de recepción; <0/> hace que su forma corta se resuelva en el nodo",
- "c78517a070": "Muestra el saldo",
  "46a12178de": "Envía GNR a una dirección completa o corta; la comisión es, por defecto, la estimación del nodo para la cola actual",
  "e73bce6b68": "Fusiona las dos notas más grandes",
  "5b984e09aa": "Transacciones / notas propias",

@@ -1,4 +1,17 @@
 <div id="insights" class="ins-grid">
+  <section id="transactions" class="panel tx-volume" aria-labelledby="ins-txHeading">
+    <div class="row section-head">
+      <h2 id="ins-txHeading"><svg aria-hidden="true"><use href="#lv-history"/></svg>Transactions</h2>
+      <div class="seg" id="ins-txRange" role="group" aria-label="Time range"></div>
+    </div>
+    <div class="tx-records">
+      <div><span id="ins-txTotalLabel"></span><b id="ins-txTotal">—</b><small id="ins-txPeriod"></small></div>
+      <button type="button" disabled id="ins-txHigh"><span>High</span><b>—</b><small></small></button>
+      <button type="button" disabled id="ins-txLow"><span>Low</span><b>—</b><small></small></button>
+      <div><span id="ins-txMeanLabel"></span><b id="ins-txMean">—</b><small id="ins-txCount"></small></div>
+    </div>
+    <p class="note" id="ins-txMethod"></p>
+  </section>
   <section class="panel ins-activity" aria-labelledby="ins-title">
     <div class="row section-head">
       <h2 id="ins-title"><svg aria-hidden="true"><use href="#lv-rate"/></svg>Activity by interval</h2>

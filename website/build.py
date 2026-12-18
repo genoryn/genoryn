@@ -211,21 +211,23 @@ def seed_guide():
 # Each destination links to full-size first-party captures. Desktop and browser
 # builds are labelled separately from public network data and market history.
 PREVIEWS = {
-    "home": ("terminal", "live", "node"),
-    "hub": ("live", "terminal", "wallet"),
-    "live": ("node", "terminal", "depth"),
-    "seed": ("live", "mining", "terminal"),
-    "community": ("terminal", "live", "extension"),
-    "exchange": ("wallet", "depth", "extension"),
-    "apps": ("wallet", "mining", "extension"),
-    "download": ("wallet", "extension", "live"),
-    "interface": ("wallet", "depth", "extension"),
-    "mining": ("node", "live", "wallet"),
-    "audits": ("terminal", "wallet", "extension"),
+    "home": ("terminal", "quick", "activity"),
+    "hub": ("groups", "quick", "activity"),
+    "live": ("activity", "node", "depth"),
+    "seed": ("live", "activity", "mining"),
+    "community": ("groups", "activity", "quick"),
+    "exchange": ("wallet", "funds", "quick"),
+    "apps": ("wallet", "android", "browser"),
+    "download": ("wallet", "android", "browser"),
+    "interface": ("funds", "android", "browser"),
+    "mining": ("node", "activity", "wallet"),
+    "audits": ("terminal", "funds", "extension"),
 }
 PREVIEW_LABELS = {
     "terminal": "Exchange", "wallet": "Desktop wallet", "depth": "Market depth",
     "mining": "Mining", "extension": "Browser extension", "live": "Genoryn Live", "node": "Full node",
+    "groups": "Genoryn Talks", "activity": "Transactions", "quick": "Quick Swap",
+    "android": "Android wallet", "browser": "Browser extension", "funds": "Show the balance",
 }
 
 
@@ -240,8 +242,10 @@ def preview_strip(key):
             f'<strong>{PREVIEW_LABELS[name]}</strong></a>'
         )
     note = ""
-    if {"wallet", "mining", "extension"}.intersection(shots):
+    if {"wallet", "mining", "extension", "android", "browser", "funds"}.intersection(shots):
         note = '<p class="capture-note">Wallet previews · Sample data · Not yet released</p>'
+    elif "groups" in shots:
+        note = '<p class="capture-note">Interface previews with sample data.</p>'
     strip = (ROOT / "_preview_strip.html").read_text(encoding="utf-8")
     return strip.replace("<!--PREVIEW_TILES-->", "\n    ".join(tiles)).replace("<!--PREVIEW_NOTE-->", note)
 

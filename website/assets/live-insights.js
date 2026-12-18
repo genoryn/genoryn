@@ -27,12 +27,70 @@
     if (range === "24h") return date.slice(5, 16).replace("T", " ");
     return ["1h", "6h"].includes(range) ? date.slice(11, 16) : date.slice(5, 10);
   }
+  // Interval figures use the same samples as the plot. Never turn absent
+  // data into a zero, compare unequal time buckets, or add estimates for gaps.
+  const txCopy = {
+    en:["Total transactions","Average per interval","Intervals with data","Approximate by sample end time (UTC). Empty intervals are excluded. Ties show the latest interval."],
+    de:["Transaktionen insgesamt","Mittelwert je Intervall","Intervalle mit Daten","Näherung anhand des Messendes (UTC). Leere Intervalle sind ausgenommen. Bei Gleichstand zählt das jüngste Intervall."],
+    es:["Total de transacciones","Media por intervalo","Intervalos con datos","Estimación según el final de la muestra (UTC). Se omiten intervalos sin datos. En caso de empate se muestra el más reciente."],
+    fr:["Total des transactions","Moyenne par intervalle","Intervalles renseignés","Estimation par fin d’échantillon (UTC). Les intervalles sans données sont exclus. En cas d’égalité, le plus récent est affiché."],
+    pt:["Total de transações","Média por intervalo","Intervalos com dados","Estimativa pelo fim da amostra (UTC). Intervalos sem dados ficam de fora. Em caso de empate aparece o mais recente."],
+    tr:["Toplam işlem","Aralık başına ortalama","Veri içeren aralıklar","Örnek bitişine göre yaklaşık değerler (UTC). Verisiz aralıklar hariçtir. Eşitlikte son aralık gösterilir."],
+    ru:["Всего транзакций","В среднем за интервал","Интервалы с данными","Оценка по времени конца выборки (UTC). Интервалы без данных исключены. При равенстве показан последний интервал."],
+    ko:["총 거래 수","구간별 평균","데이터가 있는 구간","표본 종료 시각(UTC) 기준 추정치입니다. 데이터가 없는 구간은 제외하며 동률이면 최신 구간을 표시합니다."],
+    ja:["総取引数","区間平均","データのある区間","サンプル終了時刻（UTC）に基づく概算です。欠測区間を除き、同数の場合は直近の区間を表示します。"],
+    zh:["交易总数","每时段平均值","有数据的时段","按样本结束时间（UTC）估算。排除无数据时段，数值相同时显示最近的时段。"]
+  };
+  const txLabels = txCopy[document.documentElement.lang.toLowerCase().split("-")[0]] || txCopy.en;
+  text("txTotalLabel", txLabels[0]);
+  text("txMeanLabel", txLabels[1]);
+  text("txMethod", txLabels[3]);
+  const txButtons = [...document.querySelectorAll("#ranges [data-range]")].map(original => {
+    const copy = document.createElement("button");
+    copy.type = "button";
+    copy.textContent = original.textContent;
+    copy.dataset.span = original.dataset.range;
+    copy.onclick = () => original.click();
+    el("txRange").append(copy);
+    return copy;
+  });
+  function intervalLabel(g) {
+    const a = stamp(g.start), b = stamp(g.end);
+    return a + " – " + (a.slice(0,10) === b.slice(0,10) ? b.slice(11) : b) + " UTC";
+  }
+  function summarizeTx() {
+    for (const button of txButtons) button.setAttribute("aria-pressed", String(button.dataset.span === range));
+    const counts = groups.map(g => {
+      if (!g.points.length || !g.points.every(p => Number.isSafeInteger(p.txs) && p.txs >= 0)) return null;
+      const total = g.points.reduce((sum, p) => sum + p.txs, 0);
+      return Number.isSafeInteger(total) ? total : null;
+    });
+    const available = counts.filter(valid), total = available.reduce((a,b) => a+b,0);
+    const ok = available.length && Number.isSafeInteger(total) &&
+      !counts.some((v,i) => v === null && groups[i].points.length);
+    text("txTotal", ok ? num(total) : dash);
+    text("txMean", ok ? num(total / available.length, 2) : dash);
+    text("txPeriod", ok ? intervalLabel({start:groups[0].start,end:groups.at(-1).end}) : "");
+    text("txCount", ok ? txLabels[2] + " · " + num(available.length) + "/" + num(groups.length) : "");
+    for (const [id,extreme] of [["txHigh",Math.max],["txLow",Math.min]]) {
+      const index = ok ? counts.lastIndexOf(extreme(...available)) : -1;
+      const button = el(id);
+      button.disabled = index < 0;
+      button.querySelector("b").textContent = index < 0 ? dash : num(counts[index]);
+      button.querySelector("small").textContent = index < 0 ? "" : intervalLabel(groups[index]);
+      button.onclick = index < 0 ? null : () => {
+        controls.find(b => b.dataset.ins === "txs").click();
+        inspect(index);
+        slider.focus({preventScroll:true});
+        el("title").scrollIntoView({block:"center"});
+      };
+    }
+  }
   function inspect(i) {
     const group = groups[i];
     if (!group) return;
     slider.value = String(i);
-    const a = stamp(group.start), b = stamp(group.end);
-    const when = a + " – " + (a.slice(0, 10) === b.slice(0, 10) ? b.slice(11) : b) + " UTC";
+    const when = intervalLabel(group);
     const current = fmt(values[i]), previous = values[i - 1];
     const label = controls.find(button => button.dataset.ins === key).textContent;
     slider.setAttribute("aria-valuetext", when + " · " + label + " " + current);
@@ -104,6 +162,7 @@
         if (bucket) bucket.points.push(p);
       }
     }
+    summarizeTx();
     render(selected);
   });
   slider.addEventListener("input", () => inspect(slider.valueAsNumber));
