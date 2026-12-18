@@ -1993,6 +1993,8 @@ footer .net-bar a:hover { background: var(--bg-raised); color: var(--text-primar
 .gallery-shot img { display: block; width: 100%; height: auto; margin: 0; }
 .gallery-shot span { position: absolute; bottom: 14px; right: 14px; display: grid; place-items: center; width: 40px; height: 40px; font-size: 23px; background: #141414ee; color: white; border: 1px solid #ffffff38; border-radius: 13px; }
 @media(min-width:1180px) {
+ /* The large preview can extend past the text column, inside the viewport. */
+ main.wrap:has(> .desktop-gallery) { overflow-x: visible; }
  .desktop-gallery { width: min(93vw,1450px); left: 50%; transform: translateX(-50%); margin-inline: 0; }
 }
 @media(max-width:550px) {
