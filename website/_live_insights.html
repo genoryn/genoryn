@@ -1,0 +1,55 @@
+<div id="insights" class="ins-grid">
+  <section class="panel ins-activity" aria-labelledby="ins-title">
+    <div class="row section-head">
+      <h2 id="ins-title"><svg aria-hidden="true"><use href="#lv-rate"/></svg>Activity by interval</h2>
+      <div class="seg" role="group" aria-labelledby="ins-title">
+        <button type="button" data-ins="txs" aria-pressed="true">Transactions</button>
+        <button type="button" data-ins="hashrate" aria-pressed="false">Hashrate</button>
+      </div>
+    </div>
+    <div class="ins-plot">
+      <div class="row ins-reading">
+        <div><strong id="ins-value">—</strong> <span id="ins-change"></span></div>
+        <time id="ins-time">—</time>
+      </div>
+      <div class="ins-track">
+        <div class="ins-bars" id="ins-bars" aria-hidden="true"></div>
+        <input id="ins-index" type="range" aria-labelledby="ins-title" min="0" max="1" disabled>
+        <span id="ins-wait" class="note">No samples in this range.</span>
+      </div>
+      <div class="ins-axis" aria-hidden="true"><span id="ins-start">—</span><a href="#history" id="ins-range"></a><span id="ins-end">—</span></div>
+      <p class="note">Samples are grouped by end time. Bars show total transactions or average hashrate.</p>
+    </div>
+    <dl class="trio">
+      <div><dt>Previous interval</dt><dd id="ins-prev">—</dd></div>
+      <div><dt>Median</dt><dd id="ins-median">—</dd></div>
+      <div><dt>High</dt><dd id="ins-peak">—</dd></div>
+    </dl>
+  </section>
+  <section class="panel ins-blocks" aria-labelledby="ins-block-title">
+    <div class="row section-head">
+      <h2 id="ins-block-title"><svg aria-hidden="true"><use href="#lv-block"/></svg>Block intervals</h2>
+      <a class="ins-height" href="#blocks" id="ins-height">—</a>
+    </div>
+    <div class="ins-dist">
+      <ol id="ins-gaps" aria-labelledby="ins-block-title">
+        <li><span>0–29 s</span><span class="ins-rail"></span><b>—</b></li>
+        <li><span>30–59 s</span><span class="ins-rail"></span><b>—</b></li>
+        <li><span>60–89 s</span><span class="ins-rail"></span><b>—</b></li>
+        <li><span>90–119 s</span><span class="ins-rail"></span><b>—</b></li>
+        <li><span>≥120 s</span><span class="ins-rail"></span><b>—</b></li>
+      </ol>
+      <div class="ins-cap">
+        <span>Block space used</span>
+        <strong id="ins-capacity">—</strong>
+        <span class="ins-rail" id="ins-fill"></span>
+      </div>
+      <p class="note">Intervals use consecutive blocks on this page. Capacity is 4 MiB per block.</p>
+    </div>
+    <dl class="trio">
+      <div><dt>Median</dt><dd id="ins-mid-time">—</dd></div>
+      <div><dt>With transactions</dt><dd id="ins-active">—</dd></div>
+      <div><dt>Largest block</dt><dd><a id="ins-largest">—</a></dd></div>
+    </dl>
+  </section>
+</div>

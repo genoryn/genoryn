@@ -53,7 +53,6 @@
  "aaf0d2379f": "Um nó completo guarda todos os blocos. No bloco 21,800, isso dá cerca de 0.5 GB: em média, cerca de 25 KB por bloco, ou uns 35 MB por dia com o uso atual. Os blocos têm um teto rígido de cerca de 4 MiB, então, se todos os blocos estivessem cheios, a cadeia poderia crescer até 5.8 GB por dia. Isso exigiria cerca de 40 transferências por minuto, dia e noite; hoje há algumas por hora.",
  "d0069820bb": "A carteira leve não é afetada por nada disso. O trabalho dela cresce com o logaritmo do comprimento da cadeia, e ela lê apenas os blocos desde que a carteira foi criada.",
  "d58f613046": "<0>Ainda não:</0> um nó não pode descartar blocos antigos (pruning) nem pode começar a partir de um snapshot. Ambos encurtariam a primeira sincronização e o disco necessário, e nenhum dos dois existe hoje. Um nó baixa e verifica tudo.",
- "74e492d5d0": "Antes de começar",
  "82cd8a1b36": "O que você precisa saber",
  "de435d3efa": "<0>Limites de dados.</0> Um nó completo que aceita conexões de entrada envia blocos para outros nós que estão sincronizando. Se a sua conexão é tarifada por uso, mantenha o nó apenas com conexões de saída (o nó da carteira já é assim por padrão) ou limite os pares dele. Veja <1>ajuste fino</1>.",
  "bacf6db0a1": "<0>Antivírus.</0> Um minerador usa sua placa de vídeo na potência máxima, e alguns antivírus não gostam disso. Os arquivos das versões são assinados; <1>verifique o que você baixou</1> em vez de desligar a proteção.",

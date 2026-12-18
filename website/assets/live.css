@@ -298,3 +298,59 @@ footer { gap:18px }
 .nav-lang .locale-flag { display:inline-block; flex:none; width:20px; height:15px; object-fit:cover; vertical-align:middle; border-radius:3px; border:1px solid #8885; }
 .nav-lang-menu .locale-flag { margin-inline-end:8px; }
 .nav-lang .nav-lang-btn { gap:5px; }
+
+/* Search and inspect a single block without leaving the network monitor. */
+#blockSearch { flex:1 1 290px; max-width:570px; display:flex; align-items:center; gap:5px; padding:4px; border:1px solid var(--line-strong); border-radius:14px; background:var(--surface); }
+#blockSearch:focus-within { border-color:var(--text-secondary); }
+#blockQuery { flex:1; min-width:0; border:0; padding:6px 10px; font-weight:500; background:transparent; }
+#blockQuery::placeholder { color:var(--sub); }
+#blockQuery:focus-visible { outline:none; }
+#blockSearch button { background:var(--text-primary); color:var(--bg-app); border:0; border-radius:10px; }
+#blockSearch button:hover { opacity:.83; }
+.lookup { margin-top:var(--gap); overflow:hidden; }
+.lookup .section-head { padding:var(--pad); }
+.lookup h2 { font-size:clamp(22px,2vw,30px); }
+#lookupTitle:focus { outline:none; }
+#lookupTime { display:block; margin-top:4px; font-family:var(--font-mono); }
+#lookupTime:empty { display:none; }
+#lookupStatus { padding:0 var(--pad) var(--pad); }
+.lookup-tools { gap:6px; }
+#latestHeight { font-family:var(--font-mono); font-size:12px; color:var(--sub); }
+.lookup dl { display:grid; gap:16px; padding:var(--pad); border-top:1px solid var(--line); }
+.lookup dl > div { min-width:0; }
+.lookup dd { padding-top:4px; font-weight:600; overflow-wrap:anywhere; }
+.lookup .block-stats { grid-template-columns:repeat(6,minmax(0,1fr)); background:var(--bg-inset); }
+.block-stats dd { font:600 clamp(16px,1.45vw,24px)/1.3 var(--font-display); letter-spacing:-.025em; }
+.block-stats button { min-height:24px; margin-top:3px; padding:0; background:transparent; color:var(--sub); border:none; font:11px var(--font-mono); }
+.block-stats button:hover:not(:disabled) { color:var(--text-primary); background:transparent; }
+.lookup .block-ids,.lookup details dl { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.lookup .block-ids > :first-child,.lookup dl > div:has(.hash-field) { grid-column:1/-1; }
+.lookup .block-ids > div,.lookup dl > div:has(.hash-field) { display:grid; grid-template-columns:clamp(134px,17%,210px) minmax(0,1fr); gap:10px; align-items:center; }
+.lookup .block-ids dd,.lookup dd:has(.hash-field) { padding:0; }
+.hash-field { display:flex; align-items:center; gap:10px; min-width:0; }
+.hash-field a,.hash-field code { font:500 13px/1.5 var(--font-mono); overflow-wrap:anywhere; word-break:break-all; user-select:all; }
+.hash-field a,.lookup details a,.open-explorer { text-decoration:underline; text-decoration-color:var(--line-strong); text-underline-offset:4px; }
+.hash-field a:hover,.open-explorer:hover { text-decoration-color:currentColor; }
+.hash-field button { flex:none; color:var(--sub); min-height:28px; font-size:11px; padding:5px 8px; }
+.lookup details { border-top:1px solid var(--line); }
+.lookup summary { padding:14px var(--pad); font-size:14px; font-weight:600; cursor:pointer; }
+.lookup summary:hover { background:var(--bg-hover); }
+.lookup summary span { border-radius:12px; margin-inline-start:9px; padding:2px 8px; font-size:12px; color:var(--sub); background:var(--bg-raised); }
+.lookup details > button { margin:0 var(--pad) var(--pad); }
+.lookup details dl { grid-template-columns:repeat(5,minmax(0,1fr)); }
+.open-explorer { display:block; width:fit-content; padding:15px var(--pad); font-size:13px; font-weight:600; }
+@media (max-width:1050px) {
+  #blockSearch { order:3; flex-basis:100%; max-width:none; }
+  .lookup .block-stats,.lookup details dl { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media (max-width:780px) {
+  #blockQuery { font-size:16px; }
+  .lookup .block-ids,.lookup .block-stats,.lookup details dl { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .lookup .block-ids > div,.lookup dl > div:has(.hash-field) { display:block; grid-column:1/-1; }
+  .hash-field { margin-top:5px; }
+  .hash-field code,.hash-field a { font-size:12px; }
+  .lookup-tools { width:100%; }
+  .lookup-tools button { font-size:12px; padding-inline:8px; }
+  #closeLookup { margin-inline-start:auto; }
+  #latestHeight { display:none; }
+}

@@ -439,3 +439,38 @@ body[data-page="hub"].org-paused :is(#orbits,.orb span,.org-band,.org-photon) {a
   .org-band:nth-child(2),.org-band>path:nth-child(even):not(.org-photon),.org-portals .org-waves,footer .org-waves {display:none}
   .org-band,.org-photon,body[data-page="hub"] .orb span {animation:none}
 }
+
+/* Keep every destination stationary while the background moves. */
+body[data-page="hub"] .hero {display:flex;flex-direction:column;gap:0;padding-block:clamp(18px,2vw,42px) 32px}
+body[data-page="hub"] .hero::before {mask-image:radial-gradient(ellipse 45% 58% at 50% 46%,black,transparent)}
+body[data-page="hub"] .hero .org-waves {inset:8% 0 auto;width:100%;height:74%;opacity:.22}
+body[data-page="hub"] .hero .intro {display:contents}
+body[data-page="hub"] .hero h1 {order:-2;font-size:clamp(35px,4.5vw,90px);line-height:1.08;max-width:none;text-align:center}
+body[data-page="hub"] .hero .eyebrow {order:-3;margin-bottom:8px}
+body[data-page="hub"] .intro h1+p {order:-1;margin:.6em auto;text-align:center;max-width:60ch;font-size:clamp(14px,1.12vw,24px)}
+body[data-page="hub"] .hero .actions {margin:16px auto 0;justify-content:center}
+.org-wheel {width:min(100%,clamp(520px,62vh,860px));position:relative;isolation:isolate;aspect-ratio:1.12;margin-inline:auto;display:grid;place-items:center}
+body[data-page="hub"] .org-wheel .orb {position:absolute;grid-area:auto;top:3%;right:auto;left:8%;width:84%;max-width:none;pointer-events:none;opacity:.78}
+.org-axis {display:grid;justify-items:center;gap:.32em;font:700 clamp(19px,1.9vw,36px)/1.1 var(--font-display);letter-spacing:-.05em}
+.org-axis img {width:clamp(50px,6.4vw,112px);height:auto;box-shadow:0 0 0 .19em var(--bg-inset),0 0 2em var(--line-strong);border:1px solid var(--line-strong);border-radius:30%}
+.org-wheel a {--x:50%;--y:10%;position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;gap:.7em;padding:.86em 1.16em;border-radius:100px;background:var(--bg-pop);border:1px solid var(--line-strong);font-size:clamp(14px,1.05vw,22px);line-height:1.15;box-shadow:0 9px 24px #0002;max-width:37%;text-align:center;overflow-wrap:anywhere}
+.org-wheel a b {font-weight:580}
+.org-wheel a svg {width:1.35em;height:1.35em;flex:none}
+.org-wheel a:nth-of-type(2) {--x:82%;--y:30%}
+.org-wheel a:nth-of-type(3) {--x:82%;--y:70%}
+.org-wheel a:nth-of-type(4) {--y:90%}
+.org-wheel a:nth-of-type(5) {--x:18%;--y:70%}
+.org-wheel a:nth-of-type(6) {--x:18%;--y:30%}
+.org-wheel a:is(:hover,:focus-visible) {background:var(--text-primary);color:var(--bg-app);box-shadow:0 0 26px var(--line-strong)}
+@media(prefers-reduced-motion:no-preference) { .org-wheel a {transition:background .18s,color .18s,box-shadow .18s} }
+@media(max-width:580px) {
+  .org-wheel {aspect-ratio:1; margin-top:10px}
+  body[data-page="hub"] .org-wheel .orb {width:94%;left:3%}
+  .org-wheel a {font-size:clamp(11px,3vw,14px);flex-direction:column;gap:.35em;border-radius:16px;padding:.68em .55em;min-width:24%;max-width:32%}
+  .org-wheel a svg {width:1.7em;height:1.7em}
+  .org-wheel a:nth-of-type(2),.org-wheel a:nth-of-type(3) {--x:84%}
+  .org-wheel a:nth-of-type(5),.org-wheel a:nth-of-type(6) {--x:16%}
+  .org-axis {font-size:clamp(15px,4.8vw,20px)}
+  .org-axis img {width:clamp(40px,12vw,65px)}
+  body[data-page="hub"] .hero .actions {width:100%}
+}

@@ -70,5 +70,17 @@
  "2db6f104bc": "Sélectionnez un point pour afficher ses détails.",
  "2419a5acbd": "Blocs récents",
  "cb4fe9ef46": "Principales adresses de minage",
- "7d9eb7acb1": "Fermer"
+ "7d9eb7acb1": "Fermer",
+ "a57b08a480": "Précédent",
+ "1ff57a29d7": "Suivant",
+ "d900ba1dee": "Aucun relevé sur cette période.",
+ "343babc56b": "Activité par intervalle",
+ "0c3a81a6c2": "Les échantillons sont regroupés par heure de fin. Les barres indiquent le nombre total de transactions ou le hashrate moyen.",
+ "ae0ccc0a58": "Intervalle précédent",
+ "daab7c4351": "Médiane",
+ "9260c336b1": "Intervalles entre les blocs",
+ "383e2f8e1f": "Espace occupé dans les blocs",
+ "6ca5ae8661": "Les intervalles sont calculés entre les blocs consécutifs de cette page. Chaque bloc peut contenir jusqu’à 4 Mio.",
+ "cbe26ec40d": "Plus grand bloc",
+ "0fb4eb8caf": "Hauteur ou empreinte du bloc"
 }

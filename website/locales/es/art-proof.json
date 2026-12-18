@@ -1,9 +1,7 @@
 {
  "_review": "machine",
- "b9eb25870f": "Abre el pago enviado en la cartera que lo realizó. Comprueba el identificador de la transacción y elige Prueba si está disponible. Quien tenga la prueba podrá ver el importe, el destinatario y la nota de ese pago.",
  "ad39e69e82": "El identificador de la transacción permite consultar el bloque y la comisión en el explorador. El importe y las direcciones siguen siendo privados. Si el destinatario solo necesita comprobar que la transferencia está en un bloque, empieza por el identificador.",
  "d029f87e3d": "Ejemplo",
- "56efea5c9e": "Si enviaste dos veces el mismo importe, compara los identificadores de las transacciones. Envía solo la prueba correspondiente directamente al destinatario.",
  "f293f00917": "Pide al destinatario que verifique el texto gnrpay1… completo en su cartera. El resultado muestra el bloque, las confirmaciones y si esa cartera recibió el pago. Una prueba válida para otro destinatario explicaría la ausencia del ingreso.",
  "21523d93c8": "¿Qué significa que la prueba esté pendiente?",
  "6245764d7b": "La transferencia aún no figura en ningún bloque. Vuelve a comprobar su estado antes de plantearte otro pago."

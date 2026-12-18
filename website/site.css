@@ -2087,3 +2087,52 @@ html.network-expanded .nm-page,html.network-expanded .nm-stage { overflow:visibl
 .nav-links .caret {flex:none}
 .nav-lang-menu .locale-flag,.drawer-langs .locale-flag {margin-inline-end:9px}
 .locale-flag {display:inline-block;vertical-align:middle;border-radius:3px;object-fit:cover;flex:none;border:1px solid #80808055}
+
+/* Match the first paint to the final header, even while translations, fonts
+   and keyboard hints are still loading. Drawer remains the narrow fallback. */
+#nav .wrap { gap: 10px; }
+#nav .logo, #nav .nav-links, #nav .nav-dd-btn, #nav .nav-cta .btn,
+#nav .nav-lang-btn, #nav .nav-search { font-family: system-ui, sans-serif; }
+#nav .logo { position: relative; }
+#nav .nav-search > span { display: none; }
+#nav .nav-search { padding: 0; width: 38px; justify-content: center; }
+#nav .nav-links { margin-left: 0; gap: 0; }
+#nav .nav-links > a, #nav .nav-dd-btn { font-size: 13px; padding: 7px 5px; }
+#nav .nav-dd-btn .caret { width: 12px; height: 12px; margin-left: 2px; }
+#nav .nav-cta { gap: 6px; }
+#nav .nav-links > a.nav-talks { margin: 0 2px; }
+@media (min-width: 1670px) {
+  #nav .nav-links > a, #nav .nav-dd-btn { font-size: 14px; padding-inline: 8px; }
+}
+@media (min-width: 1241px) and (max-width: 1519px) {
+  #nav .nav-cta .btn-primary .ni { display: none; }
+  #nav .nav-lang-btn { padding-inline: 6px !important; }
+}
+@media (min-width: 1420px) and (max-width: 1439px) { #nav .logo-k { display:none; } }
+@media (max-width: 1419px) {
+  #nav .nav-links, #nav .nav-cta .hide-sm { display: none; }
+  #nav .menu-btn, #nav .nav-talks-sm { display: inline-flex; align-items: center; }
+}
+@media (max-width: 1669px) {
+  html:not(:lang(en)) #nav .nav-links, html:not(:lang(en)) #nav .nav-cta .hide-sm { display: none; }
+  html:not(:lang(en)) #nav .menu-btn, html:not(:lang(en)) #nav .nav-talks-sm { display: inline-flex; align-items: center; }
+}
+@media (max-width: 360px) {
+  #nav .wrap { gap: 5px; padding-inline: 10px; }
+  #nav .nav-cta { gap: 4px; }
+  #nav .nav-talks-sm { padding-inline: 8px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #nav::after, #nav .logo::after { content:""; pointer-events:none; position:absolute; opacity:0; }
+  #nav::after { inset:auto 0 -1px; height:2px; transform-origin:left;
+    background:linear-gradient(90deg,transparent 0%,var(--line-strong) 60%,var(--text-primary) 98%,transparent);
+    animation:arrival-line .94s cubic-bezier(.16,.7,.18,1) 1;
+  }
+  #nav .logo::after { width:36px; height:36px; left:-3px; top:calc(50% - 18px); border-radius:50%;
+    background:conic-gradient(transparent 14%,var(--text-primary) 99%,transparent);
+    mask-image:radial-gradient(circle,transparent 60%,#000 62% 68%,transparent 70%);
+    animation:arrival-ring .94s ease-out 1;
+  }
+  @keyframes arrival-line { 0% {transform:scaleX(.02);opacity:.25} 62% {opacity:.95} 100% {transform:scaleX(1);opacity:0} }
+  @keyframes arrival-ring { 0% {transform:rotate(-200deg);opacity:.6} 55% {opacity:1} 100% {transform:rotate(190deg);opacity:0} }
+}

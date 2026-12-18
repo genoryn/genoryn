@@ -78,5 +78,19 @@
  "33423c46e9": "Portefeuille Android : historique des transactions.",
  "400f468251": "Extension de navigateur : vue du portefeuille (aperçu de l’interface).",
  "4ecc60b789": "Coffres",
- "b450645deb": "Contacts"
+ "b450645deb": "Contacts",
+ "eea2745e28": "Vérifier",
+ "74e492d5d0": "Avant de commencer",
+ "b40fdf7384": "Avant de communiquer une adresse, vérifiez le nom du portefeuille actif et le réseau. Donnez à l’expéditeur l’adresse affichée sous Recevoir. Le code QR facilite la copie de cette adresse d’un appareil à l’autre.",
+ "9be10bfd6b": "Choisissez le portefeuille à débiter. Ouvrez Envoyer et scannez le code QR du destinataire. Comparez l’adresse complète avec celle qu’il vous a fournie.",
+ "5582d6b3f3": "Saisissez le montant ou touchez Max. Choisissez le tarif économique, normal, rapide ou personnalisé. Vérifiez le total avant de confirmer.",
+ "34b052cda0": "Partager une preuve de paiement en GNR",
+ "b9eb25870f": "Dans le portefeuille utilisé pour l’envoi, ouvrez le paiement sortant. Comparez l’identifiant de transaction et sélectionnez Preuve si cette option existe. La preuve révèle le montant, le destinataire et la note du paiement.",
+ "56efea5c9e": "Si vous avez envoyé deux fois le même montant, comparez les identifiants de transaction. Transmettez uniquement la preuve correspondante directement au destinataire.",
+ "de7c340f64": "Historique des transactions",
+ "79006c0fe9": "Preuve de paiement",
+ "8c45a486e4": "Conditions d’utilisation",
+ "067348ce68": "Captures d’écran",
+ "3669a1b277": "Thème clair",
+ "ae3fc87f85": "Fenêtre de l’extension"
 }

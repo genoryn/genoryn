@@ -24,7 +24,7 @@ DESIGN = ROOT.parent / "design"
 DIST = ROOT / "dist"
 JS_FILES = [ROOT / "site.js", ROOT / "explorer.js", ROOT / "market.js", ROOT / "trades.js", ROOT / "miner-check.js", ROOT / "network-map.js",
             DESIGN / "assets" / "value.js", DESIGN / "assets" / "charts.js", ROOT / "assets" / "news.js"]
-JS_FILES += [ROOT / "assets" / f"{k}.js" for k in ("community", "apps", "live", "hub", "seed") if (ROOT / "assets" / f"{k}.js").exists()]
+JS_FILES += [ROOT / "assets" / f"{k}.js" for k in ("community", "apps", "live", "live-insights", "hub", "seed") if (ROOT / "assets" / f"{k}.js").exists()]
 _TR = {}
 RELEASE = "https://github.com/genoryn/genoryn/releases/download/v{v}/{f}"
 # Hive OS ships independently. Only advance this pin when that signed release contains the package.
@@ -209,6 +209,11 @@ def assemble(page, key, lang, langs, head, nav, foot):
         html = html.replace("<!--DESKTOP_GALLERY-->", (ROOT / "_desktop_gallery.html").read_text(encoding="utf-8"))
     if "<!--APP_INSTALLERS-->" in html:
         html = html.replace("<!--APP_INSTALLERS-->", (ROOT / "_app_installers.html").read_text(encoding="utf-8"))
+    if key == "live" and "<!--LIVE_INSIGHTS-->" in html:
+        html = html.replace("<!--LIVE_INSIGHTS-->", (ROOT / "_live_insights.html").read_text(encoding="utf-8"))
+        html = html.replace("</head>", '<link rel="stylesheet" href="/assets/live-insights.css">\n</head>')
+        player = '<script src="/assets/live.js" defer></script>'
+        html = html.replace(player, '<script src="/assets/live-insights.js" defer></script>\n' + player)
     if key == "seed":
         html = html.replace("<!--SEED_GUIDE-->", seed_guide())
         origin = "https://genoryn.io" + ("" if lang == "en" else "/" + lang)
@@ -216,6 +221,12 @@ def assemble(page, key, lang, langs, head, nav, foot):
     if key == "evolution":
         filename = "README.md" if lang == "en" else f"{lang}.md"
         html = html.replace("<!--EVOLUTION_GITHUB-->", f"https://github.com/genoryn/genoryn/blob/main/docs/protocol-evolution/{filename}")
+    if "<!--NAV-->" in html:
+        # Start the common header styles and interaction script in parallel.
+        hints = ['<link rel="preload" as="style" href="/site.css">',
+                 '<link rel="preload" as="style" href="/assets/tokens.css">',
+                 '<link rel="preload" as="script" href="/site.js">']
+        html = html.replace("<!--FX_HEAD-->", "\n".join(hints) + "\n<!--FX_HEAD-->")
     scripts = "" if lang == "en" else f'\n<script src="/assets/i18n/{lang}.js"></script>'
     html = html.replace("<!--FX_HEAD-->", head + scripts).replace("<!--NAV-->", nav).replace("<!--FOOTER-->", foot)
     html = html.replace("<!--LANG-->", lang_menu(key, lang, langs)).replace("<!--LANG_DRAWER-->", lang_menu(key, lang, langs, True))

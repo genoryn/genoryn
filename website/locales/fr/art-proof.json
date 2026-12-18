@@ -1,9 +1,7 @@
 {
  "_review": "machine",
- "b9eb25870f": "Dans le portefeuille utilisé pour l’envoi, ouvrez le paiement sortant. Comparez l’identifiant de transaction et sélectionnez Preuve si cette option existe. La preuve révèle le montant, le destinataire et la note du paiement.",
  "ad39e69e82": "L’identifiant de transaction permet de retrouver le bloc et les frais dans l’explorateur. Le montant et les adresses y restent privés. Si le destinataire souhaite seulement vérifier l’inclusion dans un bloc, commencez par l’identifiant.",
  "d029f87e3d": "Exemple",
- "56efea5c9e": "Si vous avez envoyé deux fois le même montant, comparez les identifiants de transaction. Transmettez uniquement la preuve correspondante directement au destinataire.",
  "f293f00917": "Demandez au destinataire de vérifier le texte gnrpay1… complet dans son portefeuille. Le résultat indique le bloc, les confirmations et si ce portefeuille a reçu le paiement. Une preuve valide destinée à un autre bénéficiaire expliquerait l’absence de dépôt.",
  "21523d93c8": "Que signifie une preuve en attente ?",
  "6245764d7b": "Le virement n’apparaît encore dans aucun bloc. Vérifiez à nouveau son état avant d’envisager un autre paiement."

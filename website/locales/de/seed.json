@@ -1,7 +1,6 @@
 {
  "_review": "machine",
  "522ed3ecd0": "Genoryn-Netzwerk | Mainnet-Seed",
- "583172e234": "Seed-Knoten",
  "d436e2ddcc": "Ein Seed hilft neuen Knoten, andere Knoten zu finden. Jeder Knoten prüft die Blöcke, die er empfängt.",
  "64b769bcaf": "Peers",
  "dd167905de": "Version",

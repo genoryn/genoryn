@@ -15,16 +15,15 @@
     ? new Date(timestamp * 1000).toISOString().slice(0, 19).replace("T", " ") : dash;
   const now = () => Math.floor(Date.now() / 1000);
   const text = (id, value) => { $(id).textContent = value; };
-  const url = height => "https://genoryn.io" + GKI18N.path("/explorer") + "#/block/" + height;
   const decimal = s => typeof s === "string" && /^\d{1,40}$/.test(s);
   const blockSize = 25;
   let tip = null, history = [], blocks = [], range = "24h", from = null;
   let map, chart, mapAt = 0, refreshing = false, lastPoll = 0;
   const requests = new Map();
 
-  // Only the four constant public paths below are used. Superseded responses
-  // cannot repaint a newer time range or a different page of the block list.
-  async function load(key, path, show, failed) {
+  // Only public snapshots and a validated block ID are requested. Ignore
+  // superseded responses, including closely spaced block searches.
+  async function load(key, path, show, failed, read = r => r.json()) {
     requests.get(key)?.abort();
     const controller = new AbortController();
     requests.set(key, controller);
@@ -34,11 +33,11 @@
         method: "GET", mode: "same-origin", credentials: "omit", redirect: "error",
         headers: { accept: "application/json" }, signal: controller.signal
       });
-      if (!r.ok) throw new Error();
-      const data = await r.json();
+      if (!r.ok) throw Object.assign(new Error(), { status: r.status });
+      const data = await read(r);
       if (requests.get(key) === controller) show(data);
-    } catch {
-      if (requests.get(key) === controller) failed();
+    } catch (error) {
+      if (requests.get(key) === controller) failed(error);
     } finally {
       clearTimeout(timeout);
       if (requests.get(key) === controller) requests.delete(key);
@@ -61,7 +60,7 @@
 
   function renderInfo(i) {
     for (const id of ["height", "tipHash"]) {
-      if (i) $(id).href = url(i.height);
+      if (i) $(id).href = localBlock(id === "tipHash" ? i.tip : i.height);
       else $(id).removeAttribute("href");
     }
     text("height", i ? "#" + num(i.height) : dash);
@@ -166,7 +165,7 @@
     recent.replaceChildren();
     for (const b of list) {
       const link = item("a", "");
-      link.href = url(b.height);
+      link.href = localBlock(b.height);
       link.append(item("strong", "#" + num(b.height)), item("time", utc(b.time).slice(11) + " UTC"));
       recent.append(link);
     }
@@ -234,6 +233,233 @@
     drawMap(d);
   }, () => drawMap(null));
 
+  // A lookup is user-initiated (including a shared #block/<id> link).
+  // Live polls update the Latest shortcut, never refetch the selected block.
+  const localBlock = id => "#block/" + id;
+  const explorer = path => "https://genoryn.io" + GKI18N.path("/explorer") + "#/" + path;
+  const lookupLabel = $("lookupName").textContent;
+  let selected = null, pending = "";
+  function blockId(raw) {
+    const value = raw.trim();
+    if (hash(value)) return value.toLowerCase();
+    if (!/^#?\d{1,16}$/.test(value)) return "";
+    const h = Number(value.replace(/^#/, ""));
+    return integer(h) ? String(h) : "";
+  }
+  function cancelLookup() {
+    requests.get("lookup")?.abort();
+    requests.delete("lookup");
+    pending = "";
+  }
+  function lookupControls() {
+    const h = selected?.header.height;
+    $("previousBlock").disabled = !h;
+    $("nextBlock").disabled = !tip || !selected?.confirmations || h >= tip.height;
+    $("latestBlock").disabled = !tip || tip.tip === selected?.hash;
+    text("latestHeight", tip ? "#" + num(tip.height) : "");
+  }
+  function lookupStatus(message) {
+    selected = null;
+    $("lookupBody").replaceChildren();
+    text("lookupName", lookupLabel);
+    text("lookupTime", "");
+    text("lookupStatus", message);
+    $("lookupStatus").hidden = !message;
+    lookupControls();
+  }
+  function hashField(value, href) {
+    if (!hash(value)) return item("span", dash);
+    const row = item("div", "");
+    row.className = "hash-field";
+    const data = item(href ? "a" : "code", value);
+    if (href) data.href = href;
+    row.append(data);
+    if (navigator.clipboard?.writeText) {
+      const copy = item("button", T("Copy"));
+      copy.type = "button";
+      copy.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(value);
+          copy.textContent = T("Copied");
+          setTimeout(() => { copy.textContent = T("Copy"); }, 1500);
+        } catch {
+          const selection = window.getSelection();
+          selection?.selectAllChildren(data);
+        }
+      };
+      row.append(copy);
+    }
+    return row;
+  }
+  function fact(dl, name, value) {
+    const box = item("div", ""), dd = item("dd", "");
+    dd.append(value);
+    box.append(item("dt", name), dd);
+    dl.append(box);
+  }
+  function collection(parent, title, list, render, expanded = false) {
+    const details = item("details", ""), summary = item("summary", title);
+    summary.append(item("span", num(list.length)));
+    details.open = expanded;
+    details.append(summary);
+    const more = item("button", T("Show more"));
+    more.type = "button";
+    let cursor = 0;
+    function page() {
+      const chunk = document.createDocumentFragment();
+      const end = Math.min(cursor + 8, list.length);
+      for (; cursor < end; cursor++) {
+        const group = item("dl", "");
+        render(group, list[cursor]);
+        chunk.append(group);
+      }
+      more.before(chunk);
+      more.hidden = cursor >= list.length;
+    }
+    more.onclick = page;
+    details.append(more);
+    page();
+    parent.append(details);
+  }
+  async function readBlock(response) {
+    // Preserve the node's uint64 nonce exactly, even above Number.MAX_SAFE_INTEGER.
+    const raw = await response.text();
+    return JSON.parse(raw.replace(/([,{]\s*"nonce"\s*:\s*)(0|[1-9]\d{0,19})(?=\s*[,}])/g, '$1"$2"'));
+  }
+  function renderBlock(b, id) {
+    const h = b?.header;
+    if (!integer(h?.height) || utc(h.timestamp) === dash || !hash(b.hash) ||
+        (hash(id) ? b.hash.toLowerCase() !== id : String(h.height) !== id) ||
+        !integer(b.confirmations) || !integer(b.size) || !integer(b.subsidy) || !integer(b.fees) ||
+        !Array.isArray(b.txs) || !Array.isArray(b.payouts) || !Array.isArray(b.shares) ||
+        !b.txs.every(t => hash(t?.txid) && integer(t.fee)) ||
+        !b.payouts.every(p => hash(p?.owner) && integer(p.value)) ||
+        !b.shares.every(s => hash(s?.hash) && integer(s.height) && hash(s.miner))) throw new Error();
+    const fragment = document.createDocumentFragment();
+    const stats = item("dl", "");
+    stats.className = "block-stats";
+    const headings = document.querySelectorAll(".ledger th");
+    fact(stats, T("Confirmations"), b.confirmations ? num(b.confirmations) : T("Not in the main chain"));
+    // Confirmations are a point-in-time result. Recheck on demand, never
+    // extrapolate them from height alone (a competing block can have zero).
+    const checked = item("button", "↻ " + utc(now()).slice(11) + " UTC");
+    checked.type = "button";
+    checked.title = $("reload").title;
+    checked.setAttribute("aria-label", checked.title + " · " + checked.textContent);
+    checked.onclick = () => lookup(id);
+    stats.lastElementChild.append(checked);
+    fact(stats, T("Transactions"), num(b.txs.length));
+    fact(stats, headings[5].textContent, num(b.size));
+    fact(stats, T("Shares"), num(b.shares.length));
+    fact(stats, headings[6].textContent, amount(b.subsidy));
+    fact(stats, headings[7].textContent, amount(b.fees));
+    const links = item("dl", "");
+    links.className = "block-ids";
+    fact(links, headings[2].textContent, hashField(b.hash, explorer("block/" + b.hash)));
+    fact(links, T("Previous"), hashField(h.prev, h.height ? localBlock(h.prev) : ""));
+    fact(links, T("Miner"), hashField(b.miner));
+    fragment.append(stats, links);
+    const header = item("details", ""), fields = item("dl", "");
+    header.append(item("summary", T("Block header")), fields);
+    fact(fields, T("Version"), num(h.version));
+    fact(fields, T("Difficulty"), decimal(h.difficulty) ? BigInt(h.difficulty).toLocaleString(GKI18N.lang) : dash);
+    fact(fields, T("Nonce"), decimal(h.nonce) && BigInt(h.nonce) <= 18446744073709551615n ? h.nonce : dash);
+    fact(fields, T("MMR root (light clients)"), hashField(h.mmr_root));
+    fact(fields, T("Transaction root"), hashField(h.tx_root));
+    fact(fields, T("Share root"), hashField(h.share_root));
+    fact(fields, T("Note tree root"), hashField(h.note_root));
+    fact(fields, T("Nullifier digest"), hashField(h.nullifier_digest));
+    fact(fields, T("Output digest"), hashField(h.output_digest));
+    fact(fields, T("Payout digest"), hashField(h.payout_digest));
+    fragment.append(header);
+    if (b.txs.length) collection(fragment, T("Transactions"), b.txs, (dl, t) => {
+      fact(dl, T("Transaction"), hashField(t.txid, explorer("tx/" + t.txid)));
+      fact(dl, T("Fee"), gnr(t.fee));
+      fact(dl, headings[5].textContent, num(t.size));
+      fact(dl, T("Proof") + " · " + headings[5].textContent, num(t.proof_bytes));
+      fact(dl, T("Nullifiers"), Array.isArray(t.nullifiers) ? num(t.nullifiers.length) : dash);
+      fact(dl, T("Commitments"), Array.isArray(t.commitments) ? num(t.commitments.length) : dash);
+    }, true);
+    if (b.payouts.length) collection(fragment, T("Payouts"), b.payouts, (dl, p) => {
+      fact(dl, T("Miner"), hashField(p.owner));
+      fact(dl, T("Paid"), gnr(p.value));
+    });
+    if (b.shares.length) collection(fragment, T("Shares"), b.shares, (dl, s) => {
+      fact(dl, T("Share"), hashField(s.hash));
+      fact(dl, T("Miner"), hashField(s.miner));
+      const a = item("a", "#" + num(s.height));
+      a.href = localBlock(s.height);
+      fact(dl, T("Mined on block"), a);
+    });
+    const link = item("a", lookupLabel + " ↗");
+    link.href = explorer("block/" + b.hash);
+    link.className = "open-explorer";
+    fragment.append(link);
+    selected = b;
+    text("lookupName", T("Block #{h}", { h: num(h.height) }));
+    text("lookupTime", utc(h.timestamp) + " UTC");
+    $("lookupBody").replaceChildren(fragment);
+    $("lookupStatus").hidden = true;
+    lookupControls();
+  }
+  function lookup(id) {
+    cancelLookup();
+    $("blockResult").hidden = false;
+    $("blockQuery").value = id;
+    $("blockQuery").setCustomValidity("");
+    $("lookupTitle").focus({ preventScroll: true });
+    window.scrollTo({ top: 0 });
+    if (!tip) {
+      pending = id;
+      lookupStatus(T("Waiting for Mainnet data."));
+      return;
+    }
+    lookupStatus(T("Loading blocks…"));
+    load("lookup", "/v1/block/" + id, b => renderBlock(b, id), error => {
+      lookupStatus(error.status === 404 ? T("Block not found.") : T("The node API is not reachable right now."));
+    }, readBlock);
+  }
+  function goBlock(id) {
+    const route = localBlock(id);
+    if (location.hash === route) lookup(id);
+    else location.hash = route;
+  }
+  function blockRoute() {
+    const id = location.hash.startsWith("#block/") ? blockId(location.hash.slice(7)) : "";
+    if (id) lookup(id);
+    else if (!$("blockResult").hidden) {
+      cancelLookup();
+      $("blockResult").hidden = true;
+      lookupStatus("");
+    }
+  }
+  $("blockSearch").onsubmit = event => {
+    event.preventDefault();
+    const id = blockId($("blockQuery").value);
+    if (id) goBlock(id);
+    else {
+      $("blockQuery").setCustomValidity(T("Enter a block height or a 64-character block hash."));
+      $("blockQuery").reportValidity();
+    }
+  };
+  $("blockQuery").oninput = () => $("blockQuery").setCustomValidity("");
+  $("closeLookup").onclick = () => {
+    window.history.replaceState(null, "", "#overview");
+    blockRoute();
+    $("blockSearch").reset();
+    $("blockQuery").setCustomValidity("");
+    $("blockQuery").focus({ preventScroll: true });
+  };
+  $("previousBlock").onclick = () => {
+    if (selected?.header.height) goBlock(hash(selected.header.prev) ? selected.header.prev.toLowerCase() : String(selected.header.height - 1));
+  };
+  $("nextBlock").onclick = () => {
+    if (selected?.confirmations && selected.header.height < tip?.height) goBlock(String(selected.header.height + 1));
+  };
+  $("latestBlock").onclick = () => { if (tip) goBlock(String(tip.height)); };
+  window.addEventListener("hashchange", blockRoute);
+  blockRoute();
+
   const metrics = {
     hashrate: [GKCharts.fmtRate, T("Estimated from work across at least ten blocks when available.")],
     difficulty: [GKCharts.fmtNum, T("Mean mining difficulty in each sample.")],
@@ -261,19 +487,24 @@
     if (chart) chart.update(data, opts);
     else chart = GKCharts.chart($("chart"), data, opts);
   }
+  function setHistory(points) {
+    history = points;
+    document.dispatchEvent(new CustomEvent("genoryn:history", { detail: { range, points: history } }));
+  }
   function getHistory() {
     return load("history", "/v1/stats?range=" + range, d => {
       if (d?.range !== range || !Array.isArray(d.points) ||
           !d.points.every(p => integer(p?.h) && utc(p.t) !== dash)) throw new Error();
-      history = d.points;
+      setHistory(d.points);
       plot();
     }, () => {
-      history = [];
+      setHistory([]);
       plot(T("History unavailable. Retrying automatically."));
     });
   }
 
   function renderBlocks(message) {
+    document.dispatchEvent(new CustomEvent("genoryn:blocks", { detail: { blocks, tip } }));
     const visible = blocks.filter(b => !$("txOnly").checked || b.txs > 0);
     const headers = [...document.querySelectorAll(".ledger th")];
     const fragment = document.createDocumentFragment();
@@ -285,7 +516,7 @@
         cell.dataset.label = headers[k].textContent;
         if (k === 0 || k === 2) {
           const a = document.createElement("a");
-          a.href = url(b.height);
+          a.href = localBlock(k === 2 ? b.hash : b.height);
           a.textContent = value;
           a.title = b.hash;
           cell.append(a);
@@ -335,12 +566,19 @@
       changed = i.tip !== tip?.tip;
       tip = i;
       renderInfo(i);
+      lookupControls();
+      if (pending) lookup(pending);
+      else if (force && !$("blockResult").hidden && !requests.has("lookup")) blockRoute();
     }, () => {
       for (const r of requests.values()) r.abort();
       requests.clear();
       tip = null;
+      if (!$("blockResult").hidden) {
+        pending = "";
+        lookupStatus(T("The node API is not reachable right now."));
+      }
       blocks = [];
-      history = [];
+      setHistory([]);
       renderInfo(null);
       renderBlocks(T("Waiting for Mainnet data."));
       plot(T("Waiting for Mainnet data."));
@@ -366,7 +604,7 @@
     if (!btn || range === btn.dataset.range) return;
     select("ranges", btn);
     range = btn.dataset.range;
-    history = [];
+    setHistory([]);
     plot(tip ? T("Loading history…") : T("Waiting for Mainnet data."));
     if (tip) getHistory();
   };

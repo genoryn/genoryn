@@ -52,7 +52,6 @@
  "aaf0d2379f": "A full node keeps every block. At block 21,800 that is about 0.5 GB: on average about 25 KB a block, or some 35 MB a day at today's use. Blocks have a hard ceiling of about 4 MiB, so if every block were full the chain could grow by up to 5.8 GB a day. That would take about 40 transfers every minute, around the clock; today there are a handful an hour.",
  "d0069820bb": "The light wallet is not affected by any of this. Its work grows with the logarithm of the chain's length, and it reads only the blocks since the wallet was created.",
  "d58f613046": "<0>Not yet:</0> a node cannot discard old blocks (pruning), and it cannot start from a snapshot. Both would shorten the first sync and the disk needed, and neither exists today. A node downloads and checks everything.",
- "74e492d5d0": "Before you start",
  "82cd8a1b36": "Things to know",
  "de435d3efa": "<0>Data caps.</0> A full node that accepts incoming connections sends blocks to other nodes that are syncing. If your connection is metered, keep the node outbound-only (the wallet's node is, by default) or limit its peers. See <1>tuning</1>.",
  "bacf6db0a1": "<0>Antivirus.</0> A miner uses your graphics card at full power, and some antivirus programs do not like the look of that. The release files are signed; <1>verify what you downloaded</1> rather than switching protection off.",

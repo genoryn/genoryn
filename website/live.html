@@ -28,6 +28,7 @@
   <symbol id="lv-expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
   <symbol id="lv-close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
   <symbol id="lv-refresh" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7"/></symbol>
+  <symbol id="lv-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
 </svg>
 <header class="mast">
   <div class="shell bar">
@@ -43,6 +44,10 @@
 <main class="shell" id="overview">
   <div class="intro row">
     <h1>Mainnet overview</h1>
+    <form id="blockSearch" role="search">
+      <input id="blockQuery" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Block height or hash" aria-label="Block height or hash" aria-controls="blockResult" required>
+      <button type="submit" aria-label="Search"><svg aria-hidden="true"><use href="#lv-search"/></svg></button>
+    </form>
     <div class="row update">
       <span class="status" id="status" role="status">Connecting…</span>
       <time id="updated"></time>
@@ -73,6 +78,22 @@
       <small id="fraction">—</small>
     </article>
   </div>
+  <section class="panel lookup" id="blockResult" aria-labelledby="lookupTitle" hidden>
+    <div class="row section-head">
+      <div>
+        <h2 id="lookupTitle" tabindex="-1"><svg aria-hidden="true"><use href="#lv-block"/></svg><span id="lookupName">Block explorer</span></h2>
+        <small id="lookupTime"></small>
+      </div>
+      <div class="row lookup-tools">
+        <button type="button" id="previousBlock"><svg aria-hidden="true"><use href="#lv-back"/></svg>Previous</button>
+        <button type="button" id="nextBlock">Next<svg aria-hidden="true"><use href="#lv-next"/></svg></button>
+        <button type="button" id="latestBlock">Latest<span id="latestHeight"></span></button>
+        <button type="button" id="closeLookup" aria-label="Close"><svg aria-hidden="true"><use href="#lv-close"/></svg></button>
+      </div>
+    </div>
+    <p id="lookupStatus" class="note" role="status"></p>
+    <div id="lookupBody"></div>
+  </section>
   <div class="stage">
     <section class="panel world" id="world" aria-labelledby="mapTitle">
       <div class="row section-head">
@@ -153,6 +174,7 @@
       </div>
       <div class="ranking"><p><strong>Mining addresses</strong><span>Blocks</span><span>Shares</span></p><ol id="topMiners"></ol></div>
     </section>
+    <!--LIVE_INSIGHTS-->
   </div>
   <section class="panel ledger" id="blocks" aria-labelledby="blockTitle">
     <div class="row section-head">

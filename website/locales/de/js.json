@@ -758,5 +758,17 @@
  "a960c435c7": "Verlauf wird geladen…",
  "897e0cf78b": "Vollbild verlassen",
  "674fe2acd0": "Vollbild",
- "bbdc4a4df8": "Letzte {n} Blöcke"
+ "bbdc4a4df8": "Letzte {n} Blöcke",
+ "dd167905de": "Version",
+ "f5c9bd1314": "Mehr anzeigen",
+ "3ba91d47fb": "Nicht in der Hauptkette",
+ "476ef4a536": "Blockheader",
+ "61e6df88af": "Wurzel des Transaktionsbaums",
+ "b5d43c17ce": "Wurzel-Hash der Shares",
+ "43a702c58e": "Hash der Nullifier",
+ "82a93919c7": "Hash der Ausgänge",
+ "c22ed6dc32": "Hash der Auszahlungen",
+ "8dd038024a": "Nullifier",
+ "35ebc1056b": "Commitments",
+ "a8f66ec310": "Gib eine Blockhöhe oder einen Block-Hash mit 64 Zeichen ein."
 }

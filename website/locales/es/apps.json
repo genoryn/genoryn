@@ -78,5 +78,19 @@
  "33423c46e9": "Cartera Android: historial de transacciones.",
  "400f468251": "Extensión del navegador: resumen de la cartera (vista previa de la interfaz).",
  "4ecc60b789": "Bóvedas",
- "b450645deb": "Contactos"
+ "b450645deb": "Contactos",
+ "eea2745e28": "Verificar",
+ "74e492d5d0": "Antes de empezar",
+ "b40fdf7384": "Antes de compartir una dirección, comprueba el nombre de la cartera activa y la red. Dale al remitente la dirección de Recibir. El código QR permite copiarla fácilmente de un dispositivo a otro.",
+ "9be10bfd6b": "Elige la cartera desde la que quieres pagar. Abre Enviar y escanea el código QR del destinatario. Compara la dirección completa con la que te proporcionó.",
+ "5582d6b3f3": "Introduce el importe o toca Máx. Elige una comisión económica, normal, rápida o personalizada. Revisa el total antes de confirmar.",
+ "34b052cda0": "Cómo compartir una prueba de pago en GNR",
+ "b9eb25870f": "Abre el pago enviado en la cartera que lo realizó. Comprueba el identificador de la transacción y elige Prueba si está disponible. Quien tenga la prueba podrá ver el importe, el destinatario y la nota de ese pago.",
+ "56efea5c9e": "Si enviaste dos veces el mismo importe, compara los identificadores de las transacciones. Envía solo la prueba correspondiente directamente al destinatario.",
+ "de7c340f64": "Historial de transacciones",
+ "79006c0fe9": "Prueba de pago",
+ "8c45a486e4": "Condiciones de uso",
+ "067348ce68": "Capturas de pantalla",
+ "3669a1b277": "Tema claro",
+ "ae3fc87f85": "Ventana emergente de la extensión"
 }

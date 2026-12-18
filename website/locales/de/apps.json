@@ -78,5 +78,19 @@
  "33423c46e9": "Android-Wallet: Transaktionsverlauf.",
  "400f468251": "Browser-Erweiterung: Wallet-Übersicht (Oberflächenvorschau).",
  "4ecc60b789": "Tresore",
- "b450645deb": "Kontakte"
+ "b450645deb": "Kontakte",
+ "eea2745e28": "Prüfen",
+ "74e492d5d0": "Bevor du anfängst",
+ "b40fdf7384": "Prüfe vor dem Teilen einer Adresse den Namen der aktiven Wallet und das Netzwerk. Gib dem Absender die Adresse unter Empfangen. Mit dem QR-Code lässt sie sich bequem auf ein anderes Gerät übertragen.",
+ "9be10bfd6b": "Wähle die Wallet, von der du zahlen möchtest. Öffne Senden und scanne den QR-Code des Empfängers. Vergleiche die vollständige Adresse mit der Adresse, die du von ihm erhalten hast.",
+ "5582d6b3f3": "Gib den Betrag ein oder tippe auf Max. Wähle eine günstige, normale, schnelle oder eigene Gebühr. Prüfe vor der Bestätigung den Gesamtbetrag.",
+ "34b052cda0": "Einen GNR-Zahlungsnachweis teilen",
+ "b9eb25870f": "Öffne die ausgehende Zahlung in der Wallet, die sie gesendet hat. Vergleiche die Transaktions-ID und wähle Nachweis, falls verfügbar. Wer diesen Nachweis hat, sieht Betrag, Empfänger und Notiz dieser Zahlung.",
+ "56efea5c9e": "Hast du denselben Betrag zweimal gesendet, vergleiche die Transaktions-IDs. Teile nur den passenden Nachweis direkt mit dem Empfänger.",
+ "de7c340f64": "Transaktionsverlauf",
+ "79006c0fe9": "Zahlungsnachweis",
+ "8c45a486e4": "Nutzungsbedingungen",
+ "067348ce68": "Screenshots",
+ "3669a1b277": "Helles Design",
+ "ae3fc87f85": "Popup der Erweiterung"
 }

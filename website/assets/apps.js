@@ -25,6 +25,8 @@
     const panels = Array.from(document.querySelectorAll("[data-app]"));
     const preferred = links.find(link => link.dataset.choose === device);
     if (preferred) list.prepend(preferred);
+    const dedicated = document.body.dataset.page === "apps";
+    const galleries = dedicated ? installAppsNav() : null;
 
     function display(key) {
       const selected = panels.find(panel => panel.dataset.app === key) || panels[0];
@@ -34,13 +36,21 @@
         if (link.dataset.choose === selected.dataset.app) link.setAttribute("aria-current", "true");
         else link.removeAttribute("aria-current");
       }
+      galleries?.show(selected.dataset.app + "-gallery");
     }
     function navigate() {
       const target = document.getElementById(location.hash.slice(1));
       const explicit = fromHash();
       if (explicit || !location.hash) display(explicit || device);
       if (target?.matches(".installer-resources > details")) target.open = true;
-      if (explicit && target) target.scrollIntoView({ block: "start", behavior: "instant" });
+      if (explicit && target) {
+        const anchor = dedicated ? target.querySelector(".installer-copy") : target;
+        anchor?.scrollIntoView({ block: "start", behavior: "instant" });
+      }
+      if (galleries?.has(target)) {
+        galleries.show(target.id);
+        galleries.top.scrollIntoView({ block: "start", behavior: "instant" });
+      }
     }
     list.addEventListener("click", event => {
       const link = event.target.closest("a[data-choose]");
@@ -55,5 +65,96 @@
     display(fromHash() || device);
     navigate();
     window.addEventListener("hashchange", navigate);
+
+    // Only genoryn.app has its own masthead and the expanded set of guides.
+    // The download page continues to use the common website controls.
+    function installAppsNav() {
+      const language = document.querySelector(".apps-header .nav-lang");
+      const button = language?.querySelector(".nav-lang-btn");
+      const open = state => button?.setAttribute("aria-expanded", String(state));
+      button?.addEventListener("click", () => open(button.getAttribute("aria-expanded") !== "true"));
+      button?.addEventListener("keydown", e => {
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          open(true);
+          language.querySelector("a[data-lang]")?.focus();
+        }
+      });
+      language?.addEventListener("focusout", e => {
+        if (!language.contains(e.relatedTarget)) open(false);
+      });
+      document.addEventListener("click", e => {
+        if (!language?.contains(e.target)) open(false);
+        const choice = e.target.closest(".apps-header a[data-lang]");
+        if (choice) {
+          try { localStorage.setItem("gk-lang", choice.dataset.lang); } catch {}
+          choice.hash = location.hash;
+        }
+      });
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape" && button?.getAttribute("aria-expanded") === "true") {
+          open(false);
+          button.focus();
+        }
+      });
+      document.getElementById("apps-theme").addEventListener("click", () => window.fxToggleTheme());
+      document.querySelector('.apps-menu a[href="#verify"]').addEventListener("click", () => {
+        document.getElementById("verify").open = true;
+      });
+
+      // Reuse the real installation instructions and platform artwork. Never
+      // clone or rewrite release URLs, package names or checksums.
+      for (const shortcut of document.querySelectorAll(".apps-choices [data-install]")) {
+        const key = shortcut.dataset.install;
+        const icon = links.find(link => link.dataset.choose === key)?.querySelector("svg");
+        const panel = panels.find(item => item.dataset.app === key);
+        const guide = panel?.querySelector(".installer-how");
+        if (!guide) continue;
+        if (icon) shortcut.prepend(icon.cloneNode(true));
+        const heading = guide.querySelector("h3");
+        const label = document.createElement("span");
+        label.className = "eyebrow";
+        label.textContent = panel.querySelector("h2").textContent;
+        heading.before(label);
+        heading.tabIndex = -1;
+        shortcut.addEventListener("click", e => {
+          if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+          e.preventDefault();
+          display(key);
+          history.replaceState(history.state, "", shortcut.hash);
+          heading.focus({preventScroll: true});
+          guide.scrollIntoView({block:"start"});
+        });
+      }
+      // Match the desktop gallery's full-resolution links in the installer
+      // panels. Leave the existing macOS link and default fallback intact.
+      for (const image of document.querySelectorAll(".platform-deck .installer-media > div > img")) {
+        const full = document.createElement("a");
+        full.href = image.src;
+        full.target = "_blank";
+        full.rel = "noopener";
+        image.replaceWith(full);
+        full.append(image);
+      }
+
+      const top = document.getElementById("screenshots");
+      const groups = Array.from(top.querySelectorAll(":scope > section"));
+      const tabs = Array.from(top.querySelectorAll(".apps-platforms a"));
+      function show(id) {
+        const active = groups.find(group => group.id === id) || groups[0];
+        for (const group of groups) group.hidden = group !== active;
+        for (const tab of tabs) {
+          if (tab.hash === "#" + active.id) tab.setAttribute("aria-current", "true");
+          else tab.removeAttribute("aria-current");
+        }
+      }
+      for (const tab of tabs) tab.addEventListener("click", e => {
+        if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        show(tab.hash.slice(1));
+        history.replaceState(history.state, "", tab.hash);
+      });
+      return {show, top, has: target => groups.includes(target)};
+    }
   });
 })();

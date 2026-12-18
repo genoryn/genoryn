@@ -792,5 +792,17 @@
  "a960c435c7": "Carregando histórico…",
  "897e0cf78b": "Sair da tela cheia",
  "674fe2acd0": "Tela cheia",
- "bbdc4a4df8": "Últimos {n} blocos"
+ "bbdc4a4df8": "Últimos {n} blocos",
+ "dd167905de": "Versão",
+ "f5c9bd1314": "Mostrar mais",
+ "3ba91d47fb": "Fora da cadeia principal",
+ "476ef4a536": "Cabeçalho do bloco",
+ "61e6df88af": "Raiz da árvore de transações",
+ "b5d43c17ce": "Raiz das participações",
+ "43a702c58e": "Hash dos nullifiers",
+ "82a93919c7": "Hash das saídas",
+ "c22ed6dc32": "Hash dos pagamentos",
+ "8dd038024a": "Nullifiers",
+ "35ebc1056b": "Compromissos",
+ "a8f66ec310": "Informe a altura do bloco ou um hash de bloco com 64 caracteres."
 }

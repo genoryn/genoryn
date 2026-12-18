@@ -1,7 +1,6 @@
 {
  "_review": "machine",
  "8279c63427": "Android et l’extension permettent d’envoyer, de recevoir et de consulter les paiements en GNR. Pour accéder au marché, utilisez le portefeuille de bureau. Son lien Communauté ouvre Talks dans le navigateur.",
- "b40fdf7384": "Avant de communiquer une adresse, vérifiez le nom du portefeuille actif et le réseau. Donnez à l’expéditeur l’adresse affichée sous Recevoir. Le code QR facilite la copie de cette adresse d’un appareil à l’autre.",
  "7ca3aa0247": "Sur votre téléphone, ouvrez le bon portefeuille, choisissez Recevoir et montrez son code QR. Confirmez la réception dans ce même portefeuille.",
  "f5df46021f": "Si un virement semble manquer, comparez l’adresse communiquée à celle affichée. Revenez au portefeuille qui a présenté le code d’origine et consultez son historique et son état de synchronisation.",
  "015aa4fb0a": "Changer de portefeuille déplace-t-il les fonds ?",

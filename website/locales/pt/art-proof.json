@@ -1,9 +1,7 @@
 {
  "_review": "machine",
- "b9eb25870f": "Abra o pagamento enviado na carteira que fez o envio. Confira o ID da transação e escolha Comprovante, se disponível. Quem receber o comprovante verá o valor, o destinatário e a mensagem desse pagamento.",
  "ad39e69e82": "O ID da transação permite consultar o bloco e a taxa no explorador. O valor e os endereços permanecem privados. Se o destinatário só precisa confirmar que a transação entrou em um bloco, comece pelo ID.",
  "d029f87e3d": "Exemplo",
- "56efea5c9e": "Se você enviou o mesmo valor duas vezes, compare os IDs das transações. Envie apenas o comprovante correspondente diretamente ao destinatário.",
  "f293f00917": "Peça ao destinatário que verifique o texto gnrpay1… completo na carteira dele. O resultado mostra o bloco, as confirmações e se essa carteira recebeu o pagamento. Um comprovante válido para outro destinatário explicaria a ausência do depósito.",
  "21523d93c8": "O que significa um comprovante pendente?",
  "6245764d7b": "A transferência ainda não entrou em um bloco. Confira o status novamente antes de considerar outro pagamento."

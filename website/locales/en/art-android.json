@@ -1,8 +1,6 @@
 {
  "83e0868e60": "Article · <0>15 December 2026</0>",
  "5d4b90accf": "What to check",
- "9be10bfd6b": "Choose the wallet to pay from. Open Send and scan the recipient's QR code. Compare the full address with the one the recipient gave you.",
- "5582d6b3f3": "Enter the amount or tap Max. Choose Economy, Normal, Fast or a custom fee. Review the total before you confirm.",
  "089e9a89d5": "Exchange deposits",
  "d943af2652": "Check that the exchange accepts GNR on the Genoryn network. Follow its deposit minimum and copy the memo exactly if required. Keep any leading zeros.",
  "b63f0ad962": "After sending, open History to find the transaction ID. Wait for the exchange to confirm the deposit before sending again.",

@@ -758,5 +758,17 @@
  "a960c435c7": "Geçmiş yükleniyor…",
  "897e0cf78b": "Tam ekrandan çık",
  "674fe2acd0": "Tam ekran",
- "bbdc4a4df8": "Son {n} blok"
+ "bbdc4a4df8": "Son {n} blok",
+ "dd167905de": "Sürüm",
+ "f5c9bd1314": "Daha fazla göster",
+ "3ba91d47fb": "Ana zincirde değil",
+ "476ef4a536": "Blok başlığı",
+ "61e6df88af": "İşlem ağacının kökü",
+ "b5d43c17ce": "Payların kök özeti",
+ "43a702c58e": "Nullifier özeti",
+ "82a93919c7": "Çıktı özeti",
+ "c22ed6dc32": "Ödeme özeti",
+ "8dd038024a": "Nullifier’lar",
+ "35ebc1056b": "Taahhütler",
+ "a8f66ec310": "Blok yüksekliğini veya 64 karakterli blok özetini girin."
 }

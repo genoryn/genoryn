@@ -53,7 +53,6 @@
  "aaf0d2379f": "Bir tam düğüm her bloğu tutar. Blok yüksekliği 21,800 iken bu yaklaşık 0.5 GB eder: blok başına ortalama yaklaşık 25 KB ya da bugünkü kullanımla günde 35 MB kadar. Blokların yaklaşık 4 MiB'lik kesin bir üst sınırı vardır; yani her blok dolu olsaydı zincir günde 5.8 GB'a kadar büyüyebilirdi. Bunun için gece gündüz her dakika yaklaşık 40 transfer gerekirdi; bugün saatte yalnızca birkaç transfer var.",
  "d0069820bb": "Hafif cüzdan bunların hiçbirinden etkilenmez. Yaptığı iş zincir uzunluğunun logaritmasıyla büyür ve yalnızca cüzdan oluşturulduğundan bu yana gelen blokları okur.",
  "d58f613046": "<0>Henüz yok:</0> bir düğüm eski blokları silemez (budama) ve bir anlık görüntüden başlayamaz. Her ikisi de ilk senkronizasyonu ve gereken disk alanını azaltırdı, ancak bugün ikisi de mevcut değil. Bir düğüm her şeyi indirir ve kontrol eder.",
- "74e492d5d0": "Başlamadan önce",
  "82cd8a1b36": "Bilinmesi gerekenler",
  "de435d3efa": "<0>Veri kotaları.</0> Gelen bağlantıları kabul eden bir tam düğüm, senkronize olan diğer düğümlere blok gönderir. Bağlantınız kotalıysa, düğümü yalnızca giden bağlantılarla sınırlı tutun (cüzdanın düğümü varsayılan olarak böyledir) veya eş sayısını sınırlayın. <1>İnce ayar</1> sayfasına bakın.",
  "bacf6db0a1": "<0>Antivirüs.</0> Bir madenci ekran kartınızı tam güçte kullanır ve bazı antivirüs programları bundan hoşlanmaz. Sürüm dosyaları imzalıdır; korumayı kapatmak yerine <1>indirdiğiniz dosyayı doğrulayın</1>.",

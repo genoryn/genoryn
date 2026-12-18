@@ -1,7 +1,6 @@
 {
  "_review": "machine",
  "522ed3ecd0": "Red Genoryn | Nodo semilla de la red principal",
- "583172e234": "Nodo semilla",
  "d436e2ddcc": "Un nodo semilla ayuda a los nodos nuevos a encontrar pares. Cada nodo verifica los bloques que recibe.",
  "64b769bcaf": "Pares",
  "dd167905de": "Versión",

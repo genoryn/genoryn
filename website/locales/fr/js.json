@@ -792,5 +792,17 @@
  "a960c435c7": "Chargement de l’historique…",
  "897e0cf78b": "Quitter le plein écran",
  "674fe2acd0": "Plein écran",
- "bbdc4a4df8": "{n} derniers blocs"
+ "bbdc4a4df8": "{n} derniers blocs",
+ "dd167905de": "Version",
+ "f5c9bd1314": "Afficher plus",
+ "3ba91d47fb": "Hors de la chaîne principale",
+ "476ef4a536": "En-tête du bloc",
+ "61e6df88af": "Racine de l’arbre des transactions",
+ "b5d43c17ce": "Racine des parts",
+ "43a702c58e": "Empreinte des nullifiers",
+ "82a93919c7": "Empreinte des sorties",
+ "c22ed6dc32": "Empreinte des paiements",
+ "8dd038024a": "Nullifiers",
+ "35ebc1056b": "Engagements",
+ "a8f66ec310": "Saisissez une hauteur de bloc ou une empreinte de bloc de 64 caractères."
 }

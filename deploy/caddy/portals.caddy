@@ -105,7 +105,7 @@ https://genoryn.live {
 	import portal_base
 	@public_node {
 		method GET HEAD
-		path /v1/info /v1/netmap /v1/stats /v1/blocks
+		path_regexp publicstats ^/v1/(info|netmap|stats|blocks|block/([0-9]{1,16}|[0-9a-f]{64}))$
 	}
 	import portal_read
 	import portal_page live

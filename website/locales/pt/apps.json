@@ -78,5 +78,19 @@
  "33423c46e9": "Carteira Android: histórico de transações.",
  "400f468251": "Extensão do navegador: visão geral da carteira (prévia da interface).",
  "4ecc60b789": "Cofres",
- "b450645deb": "Contatos"
+ "b450645deb": "Contatos",
+ "eea2745e28": "Verificar",
+ "74e492d5d0": "Antes de começar",
+ "b40fdf7384": "Antes de compartilhar um endereço, confira o nome da carteira ativa e a rede. Passe ao remetente o endereço exibido em Receber. O código QR facilita a cópia do endereço entre dispositivos.",
+ "9be10bfd6b": "Escolha a carteira de origem. Abra Enviar e leia o código QR do destinatário. Compare o endereço completo com o que ele forneceu.",
+ "5582d6b3f3": "Digite o valor ou toque em Máx. Escolha a taxa econômica, normal, rápida ou personalizada. Confira o total antes de confirmar.",
+ "34b052cda0": "Como compartilhar um comprovante de pagamento em GNR",
+ "b9eb25870f": "Abra o pagamento enviado na carteira que fez o envio. Confira o ID da transação e escolha Comprovante, se disponível. Quem receber o comprovante verá o valor, o destinatário e a mensagem desse pagamento.",
+ "56efea5c9e": "Se você enviou o mesmo valor duas vezes, compare os IDs das transações. Envie apenas o comprovante correspondente diretamente ao destinatário.",
+ "de7c340f64": "Histórico de transações",
+ "79006c0fe9": "Prova de pagamento",
+ "8c45a486e4": "Termos de uso",
+ "067348ce68": "Capturas de tela",
+ "3669a1b277": "Tema claro",
+ "ae3fc87f85": "Janela pop-up da extensão"
 }

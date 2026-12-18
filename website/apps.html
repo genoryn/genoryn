@@ -15,16 +15,83 @@
 <script src="/assets/apps.js"></script>
 </head>
 <body data-page="apps">
-<!--NAV-->
+<svg class="apps-sprite" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true">
+  <symbol id="ai-back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+  <symbol id="ai-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18Z"/></symbol>
+  <symbol id="ai-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+  <symbol id="ai-guide" viewBox="0 0 24 24"><path d="M12 6Q6 3 2 5v14q4-2 10 1 6-3 10-1V5q-5-2-10 1v14"/></symbol>
+  <symbol id="ai-verify" viewBox="0 0 24 24"><path d="M12 2 3 5v6q0 7 9 11 9-4 9-11V5zM8 12l3 3 5-6"/></symbol>
+  <symbol id="ai-photos" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m3 16 6-6 6 6 3-3 3 3"/><circle cx="16" cy="8" r="1.5"/></symbol>
+  <symbol id="ai-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.3Q12 13 12 14m0 3h.01"/></symbol>
+  <symbol id="ai-privacy" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+  <symbol id="ai-code" viewBox="0 0 24 24"><path d="m7 6-5 6 5 6m10-12 5 6-5 6M14 3l-4 18"/></symbol>
+  <symbol id="ai-updates" viewBox="0 0 24 24"><path d="M3 5v5h5M4 10a8.5 8.5 0 1 1 .8 6M12 7v5l3 2"/></symbol>
+  <symbol id="ai-plus" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></symbol>
+  <symbol id="ai-send" viewBox="0 0 24 24"><path d="m3 10 18-7-7 18-3-8-8-3Zm8 3L21 3"/></symbol>
+  <symbol id="ai-desktop" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></symbol>
+  <symbol id="ai-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></symbol>
+  <symbol id="ai-browser" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 9h20M6 6.5h.01m3 0h.01"/></symbol>
+  <symbol id="ai-open" viewBox="0 0 24 24"><path d="M5 19 19 5M7 5h12v12"/></symbol>
+</svg>
+<header class="apps-header">
+  <div class="wrap apps-bar">
+    <a class="apps-brand" href="#top" translate="no"><img alt="" width="32" height="32" src="/assets/genoryn-mark-dark.svg">Genoryn <b>Apps</b></a>
+    <nav class="apps-menu" aria-label="Genoryn Apps">
+      <a href="#top"><svg aria-hidden="true"><use href="#ai-download"/></svg><span>Download</span></a>
+      <a href="#guides"><svg aria-hidden="true"><use href="#ai-guide"/></svg><span>Guides</span></a>
+      <a href="#screenshots"><svg aria-hidden="true"><use href="#ai-photos"/></svg><span>Screenshots</span></a>
+      <a href="#verify"><svg aria-hidden="true"><use href="#ai-verify"/></svg><span>Verify</span></a>
+    </nav>
+    <a class="apps-back" href="https://genoryn.io/" aria-label="genoryn.io" translate="no"><svg aria-hidden="true"><use href="#ai-back"/></svg><span>genoryn.io</span></a>
+    <!--LANG-->
+    <button type="button" id="apps-theme" aria-label="Change theme"><svg aria-hidden="true"><use href="#ai-theme"/></svg></button>
+  </div>
+</header>
 <main id="top" class="wrap app-center">
   <div class="app-heading">
-    <a href="https://genoryn.io/" translate="no"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg>genoryn.io</a>
-    <h1 translate="no">Genoryn Apps</h1>
-    <p>Choose a wallet for your device.</p>
+    <h1>Choose a wallet for your device.</h1>
   </div>
   <div class="platform-deck">
     <!--APP_INSTALLERS-->
   </div>
+  <section class="apps-section apps-guidance" id="guides" aria-labelledby="guides-title">
+    <h2 id="guides-title">Guides</h2>
+    <div class="apps-install">
+      <h3>Installation and verification</h3>
+      <div class="apps-choices">
+        <a data-install="windows" href="#windows"><span>Windows</span></a>
+        <a data-install="macos" href="#macos"><span>macOS</span></a>
+        <a data-install="linux" href="#linux"><span>Linux</span></a>
+        <!--ANDROID--><a data-install="android" href="#android"><span>Android</span></a><!--/ANDROID-->
+        <!--EXT--><a data-install="extension" href="#extension"><span>Browser extension</span></a><!--/EXT-->
+      </div>
+    </div>
+    <div class="installer-resources apps-lessons">
+      <details>
+        <summary><svg aria-hidden="true"><use href="#ai-privacy"/></svg><span>Before you start</span><svg aria-hidden="true"><use href="#ai-plus"/></svg></summary>
+        <div>
+          <p>Create or restore a wallet. Save your 24 words on paper and keep them offline.</p>
+          <p>Before sharing an address, check the active wallet name and network. Give the sender the address from Receive. A QR code is a convenient way to copy that address between devices.</p>
+        </div>
+      </details>
+      <details>
+        <summary><svg aria-hidden="true"><use href="#ai-send"/></svg><span>How to send GNR on Android</span><svg aria-hidden="true"><use href="#ai-plus"/></svg></summary>
+        <div>
+          <p>Choose the wallet to pay from. Open Send and scan the recipient's QR code. Compare the full address with the one the recipient gave you.</p>
+          <p>Enter the amount or tap Max. Choose Economy, Normal, Fast or a custom fee. Review the total before you confirm.</p>
+          <a href="https://genoryn.io/articles/send-gnr-on-android">How to send GNR on Android</a>
+        </div>
+      </details>
+      <details>
+        <summary><svg aria-hidden="true"><use href="#ai-verify"/></svg><span>How to share a GNR payment proof</span><svg aria-hidden="true"><use href="#ai-plus"/></svg></summary>
+        <div>
+          <p>Open the sent payment in the wallet that made it. Match the transaction ID and choose Proof if available. Anyone with this proof can see the amount, recipient and memo for that payment.</p>
+          <p>If you sent the same amount twice, compare the transaction IDs. Share only the matching proof directly with the recipient.</p>
+          <a href="https://genoryn.io/articles/share-a-payment-proof">How to share a GNR payment proof</a>
+        </div>
+      </details>
+    </div>
+  </section>
   <div class="app-guides">
     <a href="https://genoryn.io/articles/choose-a-gnr-wallet"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4M4 14h16"/></svg><span>Choose a GNR wallet</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M7 5h12v12"/></svg></a>
     <a href="https://genoryn.io/mining"><svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2c-2.2 0-3.6 1.9-3.6 4.4 0 1.3.3 2.2-.4 3.6C6.7 12.3 5 14.4 5 17c0 1 .3 1.8.8 2.4-.6.4-1.3 1-1.3 1.6 0 .8 1.4 1 3 1h9c1.6 0 3-.2 3-1 0-.6-.7-1.2-1.3-1.6.5-.6.8-1.4.8-2.4 0-2.6-1.7-4.7-3-7-.7-1.4-.4-2.3-.4-3.6C15.6 3.9 14.2 2 12 2Zm0 8.6c-2 0-3.4 2.4-3.4 5.1S10 20 12 20s3.4-1.6 3.4-4.3-1.4-5.1-3.4-5.1ZM10.5 5.2a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6Zm3 0a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6Z"/></svg><span>Mining</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M7 5h12v12"/></svg></a>
@@ -54,12 +121,49 @@ krypton-release verify release-key.pub SHA256SUMS SHA256SUMS.sig             # p
     <p><a href="https://github.com/genoryn/genoryn">Source code</a> · <a href="https://github.com/genoryn/genoryn/releases">All releases</a></p></div>
   </details>
 </div>
-  <!--DESKTOP_GALLERY-->
+  <section id="screenshots" class="apps-section apps-previews" aria-labelledby="shots-title">
+    <h2 id="shots-title">Screenshots</h2>
+    <div class="apps-choices apps-platforms">
+      <a href="#desktop-gallery"><svg aria-hidden="true"><use href="#ai-desktop"/></svg><span>Desktop wallet</span></a>
+      <!--ANDROID--><a href="#android-gallery"><svg aria-hidden="true"><use href="#ai-phone"/></svg><span>Android wallet</span></a><!--/ANDROID-->
+      <!--EXT--><a href="#extension-gallery"><svg aria-hidden="true"><use href="#ai-browser"/></svg><span>Browser extension</span></a><!--/EXT-->
+    </div>
+    <!--DESKTOP_GALLERY-->
+    <!--ANDROID--><section id="android-gallery" class="apps-gallery" aria-labelledby="android-preview">
+      <p class="eyebrow" translate="no">GENORYN KRYPTON · ANDROID</p>
+      <h3 id="android-preview">Interface previews with sample data.</h3>
+      <div class="apps-phones">
+        <a href="/assets/shots/android-home-v1.0.83.png" target="_blank" rel="noopener"><img src="/assets/shots/android-home-v1.0.83.png" alt="" width="1080" height="2400" loading="lazy" decoding="async"><span>Wallet</span><svg aria-hidden="true"><use href="#ai-open"/></svg></a>
+        <a href="/assets/shots/android-send-v1.0.83.png" target="_blank" rel="noopener"><img src="/assets/shots/android-send-v1.0.83.png" alt="" width="1080" height="2400" loading="lazy" decoding="async"><span>How to send GNR on Android</span><svg aria-hidden="true"><use href="#ai-open"/></svg></a>
+        <a href="/assets/shots/android-history-v1.0.83.png" target="_blank" rel="noopener"><img src="/assets/shots/android-history-v1.0.83.png" alt="" width="1080" height="2400" loading="lazy" decoding="async"><span>Transaction history</span><svg aria-hidden="true"><use href="#ai-open"/></svg></a>
+        <a href="/assets/shots/android-guide-v1.0.83.png" target="_blank" rel="noopener"><img src="/assets/shots/android-guide-v1.0.83.png" alt="" width="1080" height="2400" loading="lazy" decoding="async"><span>Guides</span><svg aria-hidden="true"><use href="#ai-open"/></svg></a>
+        <a href="/assets/shots/android-home-light-v1.0.83.png" target="_blank" rel="noopener"><img src="/assets/shots/android-home-light-v1.0.83.png" alt="" width="1080" height="2400" loading="lazy" decoding="async"><span>Light theme</span><svg aria-hidden="true"><use href="#ai-open"/></svg></a>
+      </div>
+    </section><!--/ANDROID-->
+    <!--EXT--><section id="extension-gallery" class="apps-gallery" aria-labelledby="extension-preview">
+      <p class="eyebrow" translate="no">GENORYN KRYPTON · CHROME / BRAVE / EDGE</p>
+      <h3 id="extension-preview">Interface previews with sample data.</h3>
+      <div class="apps-browser">
+        <a href="/assets/shots/extension-tab-v1.0.83.png" target="_blank" rel="noopener"><img src="/assets/shots/extension-tab-v1.0.83.png" alt="" width="1600" height="1125" loading="lazy" decoding="async"><span>Wallet</span><svg aria-hidden="true"><use href="#ai-open"/></svg></a>
+        <a href="/assets/shots/extension-proof-v1.0.83.png" target="_blank" rel="noopener"><img src="/assets/shots/extension-proof-v1.0.83.png" alt="" width="1600" height="1125" loading="lazy" decoding="async"><span>Payment proof</span><svg aria-hidden="true"><use href="#ai-open"/></svg></a>
+        <a href="/assets/shots/extension-guide-v1.0.83.png" target="_blank" rel="noopener"><img src="/assets/shots/extension-guide-v1.0.83.png" alt="" width="1600" height="1125" loading="lazy" decoding="async"><span>Guides</span><svg aria-hidden="true"><use href="#ai-open"/></svg></a>
+        <a href="/assets/shots/extension-popup-v1.0.83.png" target="_blank" rel="noopener"><img src="/assets/shots/extension-popup-v1.0.83.png" alt="" width="360" height="600" loading="lazy" decoding="async"><span>Extension popup</span><svg aria-hidden="true"><use href="#ai-open"/></svg></a>
+      </div>
+    </section><!--/EXT-->
+  </section>
 </main>
-<!--FOOTER-->
+<footer class="apps-foot">
+  <div class="wrap apps-bottom">
+    <a class="apps-brand" href="#top" translate="no"><img src="/assets/genoryn-mark-dark.svg" width="28" height="28" alt="">Genoryn <b>Apps</b></a>
+    <a href="https://genoryn.io/updates"><svg aria-hidden="true"><use href="#ai-updates"/></svg><span>Updates</span></a>
+    <a href="https://genoryn.io/help"><svg aria-hidden="true"><use href="#ai-help"/></svg><span>Help</span></a>
+    <a href="https://genoryn.io/privacy"><svg aria-hidden="true"><use href="#ai-privacy"/></svg><span>Privacy</span></a>
+    <a href="https://genoryn.io/legal#terms"><svg aria-hidden="true"><use href="#ai-guide"/></svg><span>Terms of use</span></a>
+    <a href="https://github.com/genoryn/genoryn"><svg aria-hidden="true"><use href="#ai-code"/></svg><span>Source code</span></a>
+    <a href="https://genoryn.io/" translate="no"><svg aria-hidden="true"><use href="#ai-back"/></svg>genoryn.io</a>
+  </div>
+</footer>
 <script src="/assets/fx.js" data-base="/assets/" defer></script>
-<script src="/assets/charts.js" defer></script>
 <script src="/assets/gallery.js" defer></script>
-<script src="/site.js" defer></script>
 </body>
 </html>

@@ -78,5 +78,19 @@
  "33423c46e9": "Android cüzdanı: işlem geçmişi.",
  "400f468251": "Tarayıcı uzantısı: cüzdana genel bakış (arayüz önizlemesi).",
  "4ecc60b789": "Kasalar",
- "b450645deb": "Kişiler"
+ "b450645deb": "Kişiler",
+ "eea2745e28": "Doğrula",
+ "74e492d5d0": "Başlamadan önce",
+ "b40fdf7384": "Adres paylaşmadan önce etkin cüzdanın adını ve ağı kontrol edin. Gönderene Al ekranındaki adresi verin. QR kodu, adresin cihazlar arasında kopyalanmasını kolaylaştırır.",
+ "9be10bfd6b": "Ödeme yapacağınız cüzdanı seçin. Gönder bölümünü açıp alıcının QR kodunu tarayın. Adresin tamamını alıcının verdiği adresle karşılaştırın.",
+ "5582d6b3f3": "Tutarı girin veya Maks. düğmesine dokunun. Ekonomik, normal, hızlı ya da özel ücret seçin. Onaylamadan önce toplamı kontrol edin.",
+ "34b052cda0": "GNR ödeme kanıtı nasıl paylaşılır?",
+ "b9eb25870f": "Ödemeyi gönderen cüzdanda ilgili işlemi açın. İşlem kimliğini karşılaştırın ve varsa Kanıt seçeneğini kullanın. Bu kanıtı alan herkes ödemenin tutarını, alıcısını ve notunu görebilir.",
+ "56efea5c9e": "Aynı tutarı iki kez gönderdiyseniz işlem kimliklerini karşılaştırın. Yalnızca eşleşen kanıtı doğrudan alıcıyla paylaşın.",
+ "de7c340f64": "İşlem geçmişi",
+ "79006c0fe9": "Ödeme kanıtı",
+ "8c45a486e4": "Kullanım koşulları",
+ "067348ce68": "Ekran görüntüleri",
+ "3669a1b277": "Açık tema",
+ "ae3fc87f85": "Uzantının açılır penceresi"
 }
