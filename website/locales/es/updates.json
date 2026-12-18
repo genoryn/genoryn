@@ -480,5 +480,8 @@
  "93ec0e9e48": "Abre una oferta desde el sitio web y revisa los importes y las comisiones en la billetera de escritorio antes de confirmar.",
  "78a6fde8cd": "La vista previa del saldo es opcional en el escritorio, Android y Chrome. Antes de compartir tu saldo, comprueba los diez caracteres del código en tu propio navegador.",
  "542cf6846c": "En Windows, la minería puede reanudarse tras un reinicio cuando desbloqueas la misma billetera que recibe las recompensas. Puedes desactivar esta opción en «Minería».",
- "b0298a324d": "Quick Swap y guías de la cartera"
+ "b0298a324d": "Quick Swap y guías de la cartera",
+ "c34480b49e": "Mercado y vista previa del saldo",
+ "dc0ec6bef6": "La cartera de escritorio vuelve a mostrar la pantalla de desbloqueo. En la versión 1.0.84, la ventana podía quedar en blanco bajo la barra de herramientas.",
+ "c3f246187a": "Cierra la cartera e instala la versión 1.0.85 sobre la actual. Conserva los datos de la cartera. Esta actualización no requiere tu frase de recuperación."
 }

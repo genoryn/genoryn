@@ -4,7 +4,17 @@ Everything that changed in Genoryn Krypton, newest first. The same list, with a 
 [genoryn.io/updates](https://genoryn.io/updates). This file is written by `website/build.py` from
 `website/updates.py`; edit that file, not this one.
 
-## [1.0.84](https://github.com/genoryn/genoryn/releases/tag/v1.0.84) · 2026-12-18: Exchange and balance preview
+## [1.0.85](https://github.com/genoryn/genoryn/releases/tag/v1.0.85) · 2026-12-18: Desktop wallet unlock fix
+
+### Fixed
+
+- The desktop wallet now shows the unlock screen when version 1.0.84 would leave a blank window below the toolbar.
+
+### Documentation
+
+- Close the wallet and install 1.0.85 over the existing version. Keep your wallet data. This update does not require your recovery phrase.
+
+## 1.0.84 (superseded) · 2026-12-18: Exchange and balance preview
 
 ### Added
 

@@ -2372,7 +2372,7 @@ html.map-wide .nmw .map-facts{padding-block:10px}
       <div id="uPick" class="hidden"><label for="uSel">Wallet</label><select id="uSel" onchange="useWallet(this.value)"></select></div>
       <label for="unlockPass" class="sr-only">Wallet password</label><input id="unlockPass" type="password" placeholder="Password of this wallet" autocomplete="current-password" onkeydown="if(event.key==='Enter')unlock()">
       <div class="row-flex"><button class="btn btn-primary" onclick="unlock()">Unlock</button><button class="btn" onclick="startAdding()">Add another wallet</button></div>
-      <p class="hero-note">Every wallet has its own password. Once unlocked, a wallet stays open for 24 hours, then locks itself and asks for its password again. The miner keeps running either way.</p>
+      <p id="unlockPolicy" class="hero-note">Every wallet has its own password. Once unlocked, a wallet stays open for 24 hours, then locks itself and asks for its password again. The miner keeps running either way.</p>
     </div>
   </section>
 
@@ -4811,7 +4811,7 @@ function renderLock(){ const h=S.lock_hours==null?24:Number(S.lock_hours);
   document.querySelectorAll('#lockSeg button').forEach(x=>{ const on=Number(x.dataset.h)===h; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on?'true':'false'); });
   $('lockNow').textContent=h===0?T("Wallets stay unlocked until you lock them or close the wallet."):T("Unlocked wallets lock themselves after {time}.", {time: lockLabel(h)})+(h===24?' '+T("(the default)"):'');
   $('lockOff').classList.toggle('hidden', h!==0);
-  const note=document.querySelector('#unlockBox .hero-note'); if(note) note.textContent=h===0?T("Every wallet has its own password. The automatic lock is off: once unlocked, a wallet stays open until you lock it or close the wallet. The miner keeps running either way."):h===24?T("Every wallet has its own password. Once unlocked, a wallet stays open for 24 hours, then locks itself and asks for its password again. The miner keeps running either way."):T("Every wallet has its own password. Once unlocked, a wallet stays open for {time}, then locks itself and asks for its password again. The miner keeps running either way.", {time: lockLabel(h)}); }
+  const note=$('unlockPolicy'); if(note) note.textContent=h===0?T("Every wallet has its own password. The automatic lock is off: once unlocked, a wallet stays open until you lock it or close the wallet. The miner keeps running either way."):h===24?T("Every wallet has its own password. Once unlocked, a wallet stays open for 24 hours, then locks itself and asks for its password again. The miner keeps running either way."):T("Every wallet has its own password. Once unlocked, a wallet stays open for {time}, then locks itself and asks for its password again. The miner keeps running either way.", {time: lockLabel(h)}); }
 async function setLock(h){ const cur=S.lock_hours==null?24:Number(S.lock_hours); if(h===cur) return;
   const longer=h===0||h===168||(cur!==0&&h>cur); let password='';
   if(longer){ const ok=await ask({pass:true, danger:h===0, icon:h===0?'security':'lock', title:h===0?T("Turn the automatic lock off?"):T("Keep wallets open for {time}?", {time: lockLabel(h)}), ok:h===0?T("Turn it off"):T("Confirm"),
@@ -7522,8 +7522,12 @@ async function refresh(){
   renderWork();
   if(!S.unlocked){ $('uName').textContent=act.name?'“'+act.name+'”':''; const ws=S.wallet_names||[];
     if(ws.length>1){ if(document.activeElement!==$('uSel')) $('uSel').innerHTML=ws.map(w=>`<option value="${esc(w.id)}"${w.id===act.id?' selected':''}>${esc(w.name)}${w.unlocked?' ('+TE("unlocked")+')':''}</option>`).join(''); show('uPick'); } else hide('uPick');
-    $('uMine').textContent=S.miner_resume?T("Mining resumes when you unlock the wallet it pays."):T("Mining")+' · '+(S.miner?.running?T("running"):T("Waiting")); $('uMineBox').classList.toggle('hidden', !(S.miner_resume || S.miner?.running || S.miner_requested));
-    show('unlockBox'); return; }
+    // Always display the locked screen before updating optional mining controls.
+    show('unlockBox');
+    const miningNote=$('uMine'), miningBox=$('uMineBox');
+    if(miningNote) miningNote.textContent=S.miner_resume?T("Mining resumes when you unlock the wallet it pays."):T("Mining")+' · '+(S.miner?.running?T("running"):T("Waiting"));
+    if(miningBox) miningBox.classList.toggle('hidden', !(S.miner_resume || S.miner?.running || S.miner_requested));
+    return; }
   show('app'); loadWallets();
   if(!ND.last) ndLoad(false);
   // The page was loaded anew (a new language, a reload): back on the tab it was on.

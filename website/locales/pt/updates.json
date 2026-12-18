@@ -480,5 +480,8 @@
  "93ec0e9e48": "Abra uma oferta pelo site e confira os valores e as taxas na carteira para computador antes de confirmar.",
  "78a6fde8cd": "A prévia do saldo é opcional no computador, no Android e no Chrome. Antes de compartilhar o saldo, confira os dez caracteres do código no seu próprio navegador.",
  "542cf6846c": "No Windows, a mineração pode ser retomada após uma reinicialização quando você desbloquear a mesma carteira que recebe as recompensas. Você pode desativar essa opção em “Mineração”.",
- "b0298a324d": "Quick Swap e guias da carteira"
+ "b0298a324d": "Quick Swap e guias da carteira",
+ "c34480b49e": "Mercado e prévia do saldo",
+ "dc0ec6bef6": "A carteira para computador volta a exibir a tela de desbloqueio. Na versão 1.0.84, a janela podia ficar em branco abaixo da barra de ferramentas.",
+ "c3f246187a": "Feche a carteira e instale a versão 1.0.85 sobre a atual. Mantenha os dados da carteira. Esta atualização não exige sua frase de recuperação."
 }

@@ -7,7 +7,7 @@ import { runInNewContext } from "node:vm";
 const page = readFileSync(new URL("../src/ui.html", import.meta.url), "utf8");
 const handlers = page.slice(page.indexOf("async function minerStop("), page.indexOf("async function devices()"));
 const render = page.slice(page.indexOf("$('mnRestartLabel').textContent"), page.indexOf("$('wlMine').dataset.state="));
-const locked = page.slice(page.indexOf("$('uMine').textContent"), page.indexOf("show('unlockBox'); return;"));
+const locked = "{"+page.slice(page.indexOf("const miningNote=$('uMine')"), page.indexOf("return; }", page.indexOf("const miningNote=$('uMine')")))+"}";
 
 function rig() {
   const calls = [];

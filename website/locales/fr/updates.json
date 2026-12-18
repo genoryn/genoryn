@@ -480,5 +480,8 @@
  "93ec0e9e48": "Ouvrez une offre depuis le site et vérifiez les montants et les frais dans le portefeuille de bureau avant de confirmer.",
  "78a6fde8cd": "L’aperçu du solde est facultatif sur ordinateur, sur Android et dans Chrome. Avant de partager votre solde, vérifiez les dix caractères du code dans votre propre navigateur.",
  "542cf6846c": "Sous Windows, le minage peut reprendre après un redémarrage dès que vous déverrouillez le même portefeuille de récompenses. Vous pouvez désactiver cette option dans « Minage ».",
- "b0298a324d": "Quick Swap et guides du portefeuille"
+ "b0298a324d": "Quick Swap et guides du portefeuille",
+ "c34480b49e": "Marché et aperçu du solde",
+ "dc0ec6bef6": "Le portefeuille de bureau affiche de nouveau l’écran de déverrouillage. Dans la version 1.0.84, la fenêtre pouvait rester vide sous la barre d’outils.",
+ "c3f246187a": "Fermez le portefeuille et installez la version 1.0.85 par-dessus la version actuelle. Conservez les données du portefeuille. Cette mise à jour ne nécessite pas votre phrase de récupération."
 }

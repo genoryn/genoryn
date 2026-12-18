@@ -1,6 +1,24 @@
 {
  "releases": [
   {
+   "version": "1.0.85",
+   "date": "2026-12-18",
+   "title": "Desktop unlock fix",
+   "tags": [
+    "Wallet"
+   ],
+   "items": [
+    {
+     "tag": "Fixed",
+     "text": "The password form is visible again when a locked wallet opens. The automatic lock notice no longer replaces the mining controls."
+    },
+    {
+     "tag": "Fixed",
+     "text": "The unlock screen now opens even if an optional mining label is missing."
+    }
+   ]
+  },
+  {
    "version": "1.0.84",
    "date": "2026-12-18",
    "title": "Exchange and balance preview",

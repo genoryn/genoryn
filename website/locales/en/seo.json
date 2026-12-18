@@ -28,6 +28,7 @@
  "e96d3dfd9a": "Payment proofs",
  "7c6fb635e5": "Genoryn Krypton browser extension",
  "51c61f2b23": "Light wallet in the browser",
+ "5e37bedb17": "Genoryn Krypton 1.0.85: Desktop wallet unlock fix",
  "da7691d798": "Genoryn Krypton 1.0.84: Exchange and balance preview",
  "3638160bfc": "Genoryn Krypton 1.0.83: Quick Swap and wallet guides",
  "9c1b885616": "Genoryn Krypton 1.0.82: Cryptographic agility and extension privacy",
@@ -47,7 +48,6 @@
  "0528a57839": "Genoryn Krypton 1.0.67: Vaults, a market price that follows the funded offers, and every graphics card at once",
  "da628f2676": "Genoryn Krypton 1.0.66: A swap no longer stops to say that the Bitcoin server missed an answer",
  "1b833ffc5e": "Genoryn Krypton 1.0.65: Every wallet is a node, and every node joins the one network",
- "c236f52029": "Genoryn Krypton 1.0.64: The network map glows in black and white, and Talks is one big chat",
  "6d3134bd7c": "Post-quantum cryptography vs today's crypto",
  "93e3dc4fac": "How to buy GNR without an exchange"
 }

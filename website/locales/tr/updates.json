@@ -480,5 +480,8 @@
  "93ec0e9e48": "Web sitesindeki bir teklifi açın ve onaylamadan önce masaüstü cüzdanında tutarları ve ücretleri kontrol edin.",
  "78a6fde8cd": "Masaüstünde, Android’de ve Chrome’da bakiye önizlemesi isteğe bağlıdır. Bakiyenizi paylaşmadan önce kendi tarayıcınızdaki kodun on karakterini de kontrol edin.",
  "542cf6846c": "Windows’ta yeniden başlatma sonrasında ödülleri alan aynı cüzdanın kilidini açtığınızda madencilik devam edebilir. Bu seçeneği “Madencilik” bölümünden kapatabilirsiniz.",
- "b0298a324d": "Quick Swap ve cüzdan kılavuzları"
+ "b0298a324d": "Quick Swap ve cüzdan kılavuzları",
+ "c34480b49e": "Alım satım ve bakiye önizlemesi",
+ "dc0ec6bef6": "Masaüstü cüzdanında kilit açma ekranı yeniden görünüyor. 1.0.84 sürümünde araç çubuğunun altı boş kalabiliyordu.",
+ "c3f246187a": "Cüzdanı kapatıp mevcut sürümün üzerine 1.0.85 sürümünü kurun. Cüzdan verilerinizi silmeyin. Bu güncelleme için kurtarma ifadeniz gerekmez."
 }

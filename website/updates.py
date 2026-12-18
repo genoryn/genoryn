@@ -17,7 +17,13 @@ SITE = "https://genoryn.io"
 RELEASES = "https://github.com/genoryn/genoryn/releases/tag/v"
 
 UPDATES = [
-    {"v": "1.0.84", "date": "2026-12-18", "title": "Exchange and balance preview",
+    {"v": "1.0.85", "date": "2026-12-18", "title": "Desktop wallet unlock fix",
+     "tags": ["Wallet"],
+     "items": [
+         ("Fixed", "The desktop wallet now shows the unlock screen when version 1.0.84 would leave a blank window below the toolbar."),
+         ("Documentation", "Close the wallet and install 1.0.85 over the existing version. Keep your wallet data. This update does not require your recovery phrase."),
+     ]},
+    {"v": "1.0.84", "superseded": True, "date": "2026-12-18", "title": "Exchange and balance preview",
      "tags": ["Wallet", "Exchange", "Android", "Extension", "Website"],
      "items": [
          ("Added", "The Exchange terminal shows a GNR/BTC chart, recent orders and completed swaps."),
@@ -740,7 +746,7 @@ def page_html():
         badge = f'<span class="up-v">{u["v"]}</span>' if "v" in u else '<span class="up-v up-site">Site</span>'
         items = "".join(f"<li>{_inline(_text(i))}</li>" for i in u["items"])
         link = (f'<a class="up-link" href="{RELEASES}{u["v"]}" rel="noopener">Release notes and downloads'
-                '<svg class="ic" aria-hidden="true"><use href="#u-arrow"/></svg></a>') if "v" in u else ""
+                '<svg class="ic" aria-hidden="true"><use href="#u-arrow"/></svg></a>') if "v" in u and not u.get("superseded") else ""
         out.append(f'      <article class="glass up" id="{_anchor(u)}"><header>{badge}<h3>{_inline(u["title"])}</h3>'
                    f'<span class="up-tags">{tags}</span></header><ul>{items}</ul>{link}</article>')
     out.append("    </section>")
@@ -763,6 +769,8 @@ def markdown():
            "`website/updates.py`; edit that file, not this one.", ""]
     for u in UPDATES:
         head = f"[{u['v']}]({RELEASES}{u['v']})" if "v" in u else "Site"
+        if u.get("superseded"):
+            head = u["v"] + " (superseded)"
         out.append(f"## {head} · {u['date']}: {u['title']}")
         out.append("")
         plain = [f"- {i}" for i in u["items"] if not isinstance(i, tuple)]
@@ -785,7 +793,7 @@ def atom():
         url = f"{SITE}/updates#{_anchor(u)}"
         title = (f"Genoryn Krypton {u['v']}: " if "v" in u else "") + u["title"]
         links = f'<a href="{url}">Read on genoryn.io</a>' + (
-            f' · <a href="{RELEASES}{u["v"]}">Release notes and downloads</a>' if "v" in u else "")
+            f' · <a href="{RELEASES}{u["v"]}">Release notes and downloads</a>' if "v" in u and not u.get("superseded") else "")
         body = ("<ul>" + "".join(f"<li>{_inline(_text(i))}</li>" for i in u["items"]) + "</ul>"
                 f'<p class="links">{links}</p>')
         return (f"<entry><title>{_html.escape(title)}</title><link href=\"{url}\"/><id>{url}</id>"
