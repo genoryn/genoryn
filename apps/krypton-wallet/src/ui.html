@@ -1591,14 +1591,7 @@ table.bd-table.bd-half{display:table;width:100%;table-layout:auto;border-spacing
 .mk-of-x{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .mk-of-x .btn{height:28px;padding:0 10px;font-size:12px}.mk-of-x .bd-code{margin:0;font-size:10.5px}
 .mk-of-none{font-size:12.5px;margin:6px 0 0}
-.mk-pub{margin-top:10px}
-.mk-pub>summary{cursor:pointer;list-style:none;font-weight:600;font-size:13.5px;padding:10px 12px;border:1px dashed var(--line-strong);border-radius:var(--radius-sm);text-align:center;color:var(--text-primary);transition:background .15s,border-color .15s}
-.mk-pub>summary::-webkit-details-marker{display:none}
-.mk-pub>summary:hover{background:var(--bg-inset);border-color:var(--text-secondary)}
-.mk-pub[open]>summary{margin-bottom:6px;border-style:solid}
-.mk-pub .bd-trade{padding:0!important;margin:0;border:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-.mk-pub .bd-trade::before,.mk-pub .bd-trade::after{display:none}
-.mk-pub .bd-trade>h2{display:none}
+.mk-pub{margin-top:10px;width:100%;height:auto;white-space:normal;border-style:dashed}
 .mk-more{margin-top:12px;padding:12px 16px}
 .mk-more>summary{cursor:pointer;list-style:none;font-weight:600;font-size:13.5px;display:flex;align-items:center;gap:8px}
 .mk-more>summary::-webkit-details-marker{display:none}
@@ -2073,7 +2066,7 @@ html.map-wide .nmw .map-facts{padding-block:10px}
 #tab-market .mk-tape .mk-tools h2{font:700 17px var(--font-display);color:var(--text-primary)}
 #tab-market .mk-tape .mk-tools h2 .ic{width:17px;height:17px}
 #tab-market .mk-tape .mk-tools .linkbtn{font-size:12px}
-@container terminal (min-width:811px){
+@container terminal (min-width:760px){
   #tab-market .mk-tape #mkPlot{min-height:clamp(230px,18vw,300px)}
   #tab-market .mk-venue.wide #mkPlot{min-height:clamp(320px,48vh,610px)}
   #tab-market .tbar .tb-acts{flex-direction:row;flex-wrap:wrap}
@@ -2105,9 +2098,7 @@ html.map-wide .nmw .map-facts{padding-block:10px}
 #mkPlot .flat{color:var(--text-secondary)}
 .mk-venue.wide{grid-template-columns:minmax(0,1fr)}
 .mk-venue.wide #mkPlot{min-height:clamp(320px,50vh,620px)}
-.mk-venue.wide .mk-ticket{grid-template-columns:repeat(auto-fit,minmax(min(350px,100%),1fr));align-items:start}
-.mk-venue.wide .mk-ticket .qs{max-width:540px}
-.mk-venue.wide .mk-ticket #qsOrdersBox.hidden{display:none}
+.mk-venue.wide .mk-ticket{width:min(100%,740px);justify-self:center}
 .mk-stop,.mk-match{border:1px solid var(--line);border-radius:var(--radius);background:var(--bg-inset);padding:12px;margin-top:14px;font-size:12px}
 .mk-stop summary,.mk-match>label{cursor:pointer;display:flex;align-items:center;gap:9px;color:var(--text-primary);font-weight:600;font-size:13px;list-style:none;margin:0}
 .mk-stop summary::-webkit-details-marker{display:none}
@@ -2130,9 +2121,8 @@ html.map-wide .nmw .map-facts{padding-block:10px}
 #tab-market .mk-main{grid-template-columns:minmax(0,1fr)}
 #tab-market .mk-side{grid-template-columns:minmax(0,1fr)}
 #tab-market .mk-mine{margin:0}
-#tab-market .mk-mine .mk-pub[open]{max-width:620px}
 #tab-market .bd-half .bd-meta .linkbtn{white-space:nowrap}
-@container terminal (max-width:810px){
+@container terminal (max-width:759px){
  .mk-venue{grid-template-columns:minmax(0,1fr)}
  .mk-tape.card{padding:12px}
  .mk-tools .seg{order:3;width:100%;display:flex}
@@ -2220,24 +2210,55 @@ html.map-wide .nmw .map-facts{padding-block:10px}
 #mkPrints td,#mkPrints th{padding:6px 3px;text-align:end;white-space:nowrap}
 #mkPrints th{color:var(--text-secondary);font-weight:500}
 #mkPrints td:first-child,#mkPrints th:first-child{text-align:start}
+/* One offer form, inside the trading ticket or on the standalone Publish page.
+   The chart and book set the row height. Scrolling a draft never grows that row. */
+#mkTicket{display:flex;flex-direction:column;height:clamp(400px,68vh,650px);min-height:0;gap:0;padding:0;overflow:hidden;margin:0}
+@container terminal (min-width:760px){
+  #tab-market .mk-venue:not(.wide) #mkTicket{contain:size;align-self:stretch;height:auto}
+}
+#mkTicket .mk-modes{display:grid;grid-template-columns:1fr 1fr;flex:none;margin:11px 12px 5px}
+#mkTicket .mk-scroll{min-width:0;min-height:0;flex:1;overflow:auto;scrollbar-width:thin;scroll-padding:8px 0 60px}
+#mkTicket .mk-scroll[hidden]{display:none}
+#mkTicket .mk-scroll>.card{padding:9px 14px 13px;margin:0;border:0;background:none;box-shadow:none;backdrop-filter:none;overflow-wrap:anywhere}
+#mkTicket .mk-scroll>.card::before,#mkTicket .mk-scroll>.card::after{display:none}
+#mkTicket .seg:not(.qs-unit){grid-template-columns:repeat(2,minmax(0,1fr))}
+#mkTicket .seg button{min-width:0;white-space:normal;overflow-wrap:anywhere;font-size:12.5px;line-height:1.25;padding:7px 5px;min-height:32px}
+#mkTicket .seg button:focus-visible{outline-offset:-2px}
+#mkTicket .bd-trade>h2{font-size:14px;margin:0 0 9px}
+#mkTicket .bd-trade>.pub-step:first-of-type{display:none}
+#mkTicket .pub-step{margin:12px 0 6px;padding-top:10px;gap:7px}
+#mkTicket .pub-step b{font-size:13px}
+#mkTicket .pub-n{display:none}
+#mkTicket .bd-trade label:not(.bd-bal){font-size:12px;margin:9px 0 5px}
+#mkTicket .bd-trade .unit-in input{font-size:15px;padding:8px;min-height:36px}
+#mkTicket .unit-in span,#mkTicket .unit-max{padding-inline:6px;font-size:12px}
+#mkTicket .bd-preview,#mkTicket .bd-bal,#mkTicket .bd-fol,#mkTicket .pub-sum,#mkTicket .mk-match{padding:10px;margin:10px 0 0}
+#mkTicket .bd-preview b{font-size:15px}
+#mkTicket .bd-preview em,#mkTicket .pub-hint{font-size:12px;line-height:1.4}
+#mkTicket .bd-trade .btn{white-space:normal;min-height:38px;height:auto;line-height:1.25;padding:9px}
+#mkTicket .bdpub{position:sticky;bottom:0;z-index:1;box-shadow:0 0 0 6px var(--bg-card);margin-top:12px}
+#mkTicket #bdSide button.on[data-s="buy_gnr"]{background:color-mix(in srgb,var(--status-success) 13%,transparent);color:var(--status-success)}
+#mkTicket #bdSide button.on[data-s="sell_gnr"]{background:color-mix(in srgb,var(--status-error) 13%,transparent);color:var(--status-error)}
+[data-theme="light"] #mkTicket #bdSide button.on[data-s="buy_gnr"]{color:var(--status-success-line)}
+[data-theme="light"] #mkTicket #bdSide button.on[data-s="sell_gnr"]{color:var(--danger-bg)}
 @container terminal (min-width:1100px){
   #tab-market .mk-top .mk-facts{grid-template-columns:1fr 1.14fr 1.27fr .7fr 1fr 1.08fr;align-items:center}
   #tab-market .mk-facts>.mk-fact{padding-inline:12px}
   #tab-market .mk-venue:not(.wide){grid-template-columns:minmax(0,1fr) clamp(302px,26%,395px) clamp(295px,25%,360px);align-items:stretch}
   #tab-market .mk-venue:not(.wide) #mkPlot{min-height:clamp(298px,23vw,380px)}
 }
-@container terminal (min-width:820px) and (max-width:1099px){
+@container terminal (min-width:760px) and (max-width:1099px){
   #tab-market .mk-top .mk-facts{grid-template-columns:repeat(3,minmax(0,1fr))}
   #tab-market .mk-venue:not(.wide) #mkPlot{min-height:clamp(305px,30vw,380px)}
   #tab-market .mk-fast{grid-column:1/-1;grid-row:2}
   #tab-market .mk-fast .mk-ladder{display:grid;grid-template-columns:1fr 1fr}
   #tab-market .mk-fast .mk-midline{order:3;grid-column:1/-1}
 }
-@container terminal (max-width:819px){
+@container terminal (max-width:759px){
   #tab-market .mk-lower,#tab-market .mk-venue{grid-template-columns:minmax(0,1fr)}
   #tab-market .mk-venue .mk-fast{order:3}
 }
-@container terminal (min-width:476px) and (max-width:819px){
+@container terminal (min-width:476px) and (max-width:759px){
   #tab-market .mk-top .mk-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @container terminal (max-width:475px){
@@ -2709,7 +2730,7 @@ html.map-wide .nmw .map-facts{padding-block:10px}
       <div class="mk-run hidden" id="mkRun"><span class="bd-live"></span><span id="mkRunT"></span><button type="button" class="btn" onclick="goTab('swaps')">Follow them</button></div>
       <section class="glass card mk-top" aria-label="GNR price">
         <div class="mk-facts">
-          <div class="mk-fact mk-pair"><b id="mkSymbol">GNR / BTC</b><button type="button" class="btn btn-primary mk-publish" onclick="goTab('publish')">Publish an offer</button>
+          <div class="mk-fact mk-pair"><b id="mkSymbol">GNR / BTC</b><button type="button" class="btn btn-primary mk-publish" onclick="mkOpenPublish()" aria-controls="mkOffer">Publish an offer</button>
             <button type="button" class="linkbtn hidden" id="mkView" onclick="marketPreview()">Balance preview</button>
           </div>
           <div class="mk-fact"><span><i class="mk-dot" aria-hidden="true" hidden></i><span id="bdPriceL">GNR price</span></span><b id="bdUsd">—</b><small id="bdPrice"></small></div>
@@ -2744,7 +2765,14 @@ html.map-wide .nmw .map-facts{padding-block:10px}
             <form class="bd-find" onsubmit="bdFind($('bdFindIn').value);return false"><label for="bdFindIn" class="sr-only">Find an offer by its code</label><input id="bdFindIn" class="mono" placeholder="GNR-7F3A-92D0-11BC" spellcheck="false" autocomplete="off" maxlength="120"><button class="btn" type="submit">Find</button></form>
           <div class="mk-ladder" id="mkLadder"></div>
         </section>
-        <aside class="mk-ticket" id="mkTicket"></aside>
+        <aside class="glass card mk-ticket" id="mkTicket" aria-labelledby="mkSymbol">
+          <div class="seg mk-modes" role="group" aria-labelledby="mkSymbol">
+            <button type="button" class="on" id="mkOfferMode" aria-controls="mkOffer" aria-pressed="true" onclick="mkTicketMode(false)">Trade</button>
+            <button type="button" id="mkQuickMode" aria-controls="mkQuick" aria-pressed="false" onclick="mkTicketMode(true)">Quick Swap</button>
+          </div>
+          <div class="mk-scroll" id="mkOffer" role="region" aria-labelledby="mkOfferMode" tabindex="0"></div>
+          <div class="mk-scroll" id="mkQuick" role="region" aria-labelledby="mkQuickMode" tabindex="0" hidden></div>
+        </aside>
       </div>
       <div class="mk-lower">
       <section class="glass card mk-recent">
@@ -2819,7 +2847,7 @@ html.map-wide .nmw .map-facts{padding-block:10px}
           <section class="glass card mk-mine" aria-label="Your offers">
             <div class="bd-head"><h2><svg class="ic" aria-hidden="true"><use href="#i-wallet"/></svg>Your offers</h2><button type="button" class="linkbtn" onclick="goTab('publish')">All your offers</button></div>
             <div id="bdMineMini" class="bd-minelist"></div>
-            <details class="mk-pub" id="mkPub"><summary><span aria-hidden="true">+</span> Publish an offer at your own price</summary><div id="mkPubBody"></div></details>
+            <button type="button" class="btn mk-pub" onclick="mkOpenPublish()" aria-controls="mkOffer"><span aria-hidden="true">+</span> Publish an offer at your own price</button>
           </section>
         </aside>
       </div>
@@ -2843,7 +2871,7 @@ html.map-wide .nmw .map-facts{padding-block:10px}
           <section class="glass card bd-trade" id="bdForm">
             <h2><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg>Publish an offer</h2>
             <div class="pub-step"><span class="pub-n">1</span><b>What you trade</b></div>
-            <div class="seg bd-sideseg" id="bdSide" role="group" aria-label="Side"><button type="button" data-s="buy_gnr" class="on">Buy GNR</button><button type="button" data-s="sell_gnr">Sell GNR</button></div>
+            <div class="seg bd-sideseg" id="bdSide" role="group" aria-label="Side"><button type="button" data-s="buy_gnr" aria-pressed="true" class="on">Buy GNR</button><button type="button" data-s="sell_gnr" aria-pressed="false">Sell GNR</button></div>
             <label for="bdGnr" id="bdGnrL">Amount</label>
             <div class="unit-in" id="bdGnrBox"><input id="bdGnr" inputmode="decimal" placeholder="0.00" autocomplete="off"><button type="button" class="linkbtn unit-max hidden" id="bdGnrMax" onclick="bdMaxFill()" title="All the GNR this wallet can put up for sale now">Max</button><span><svg class="coin coin-gnr coin-sm" aria-hidden="true"><use href="#c-gnr"/></svg>GNR</span></div>
             <label for="bdBtc" id="bdBtcL">For</label>
@@ -4016,7 +4044,7 @@ async function useWallet(id){
   $('matchEnable').checked=false;$('matchBps').value='0';matchControls();renderStop(null);
   for(const id of ['stopAmount','stopTrigger','stopFloor','bdGnr','bdBtc','bdAddr','qsAmt','bdFindIn']) $(id).value='';
   clearTimeout(QS.t); $('qsGo').disabled=true;
-  QS.bal=null; QS.balAt=0; QS.q=null; ++QS.seq; $('btcBal').textContent='-'; $('btcBalSub').textContent=T("Loading this wallet's Bitcoin balance…");
+  QS.balRequest=null; QS.bal=null; QS.balAt=0; QS.q=null; ++QS.seq; $('btcBal').textContent='-'; $('btcBalSub').textContent=T("Loading this wallet's Bitcoin balance…");
   await refresh(); loadWallets();
   const vis=t=>!$('tab-'+t).classList.contains('hidden');
   if(vis('history')) loadHistory(); if(TRADE.some(vis)){ loadSwaps(); btcLoad(true); } if(vis('swap')) qsAsk(); if(vis('network')) loadNetExtras(); if(vis('trades')) loadTrades();
@@ -5668,7 +5696,7 @@ $('bdDur').onchange=e=>{ $('bdPubBtn').textContent=T("Publish for {time}", {time
 $('bdMin').oninput=e=>{ BDV.min=e.target.value; BDV.page=0; renderBook(); };
 $('bdMax').oninput=e=>{ BDV.max=e.target.value; BDV.page=0; renderBook(); };
 $('bdMaxBtc').oninput=e=>{ BDV.maxBtc=String(e.target.value).replace(',','.'); BDV.page=0; renderBook(); };
-document.querySelectorAll('#bdSide button').forEach(b=>b.onclick=()=>{ bdSide=b.dataset.s; document.querySelectorAll('#bdSide button').forEach(x=>x.classList.toggle('on',x===b)); bdFolSet(true); bdAutoSet(); bdBalSet(); bdPer(); });
+document.querySelectorAll('#bdSide button').forEach(b=>b.onclick=()=>{ bdSide=b.dataset.s; document.querySelectorAll('#bdSide button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b));}); bdFolSet(true); bdAutoSet(); bdBalSet(); bdPer(); });
 /* The Bitcoin balance on the offer form. A sell offer is paid into it, or at another address
    of the seller's. A buy offer is always paid from it (1.0.56): the offer exists only with
    its bitcoin, so the form says what the balance has free and offers to add more. */
@@ -5677,13 +5705,41 @@ const bdBal=()=>$('bdBal').checked;
    bitcoin in the balance that is free (the offer's deposit and its fees come out of it). */
 let bdMaxPending=false;
 async function bdMaxFill(){
-  if(bdMaxPending)return;
+  const id=S.active?.id,owner=S.owner,epoch=SEND_EPOCH,side=bdSide,tab=CUR;
+  if(bdMaxPending||!id||!owner||!S.unlocked||S.working)return;
+  const box=$('bdForm'), gnr=$('bdGnr').value, btc=$('bdBtc').value, follow=bdFol();
+  let edited=false;
+  const invalidate=()=>{edited=true;};
+  const same=s=>s?.unlocked&&!s.working&&s.active?.id===id&&s.owner===owner;
+  const current=()=>!edited&&epoch===SEND_EPOCH&&same(S)&&side===bdSide&&tab===CUR&&
+    (tab==='publish'||(tab==='market'&&!$('mkOffer').hidden))&&
+    $('bdGnr').value===gnr&&$('bdBtc').value===btc&&bdFol()===follow;
+  // A second click (even a round trip between sides) supersedes a pending amount.
+  const changes=['click','input','change'];
   bdMaxPending=true;
-  try{await bdFillAvailable();}finally{bdMaxPending=false;}
+  try{
+    for(const event of changes)box.addEventListener(event,invalidate,true);
+    await bdFillAvailable(current,same);
+  }finally{
+    for(const event of changes)box.removeEventListener(event,invalidate,true);
+    bdMaxPending=false;
+  }
 }
-async function bdFillAvailable(){ const sell=bdSide==='sell_gnr';
-  if(sell){ const g=await gnrMax(); if(!(g>0)) return toast(T("There is no GNR to sell: what is spendable does not cover the network fees"), true); $('bdGnr').value=btcIn(g/1e8); }
-  else { if(!QS.bal) await btcLoad(true); const f=btcMax(1, true, true); if(!(f>0)) return toast(T("There is no free bitcoin in your balance: add bitcoin first"), true);
+async function bdFillAvailable(current,same){ const sell=bdSide==='sell_gnr';
+  if(sell){
+    const plan=await gnrMax(); if(!current())return;
+    const state=await api('/api/state').catch(()=>null);
+    if(!current())return;
+    // Older open orders can reserve spendable notes outside the send plan.
+    if(!same(state)||state.network!==S.network)return;
+    const demo=state.network==='devnet'||state.network==='testnet';
+    const available=Number.isSafeInteger(state.market_available)?state.market_available:0;
+    const g=demo?plan:Math.min(plan,available-4*2560);
+    if(!(g>0)) return toast(T("There is no GNR to sell: what is spendable does not cover the network fees"), true); $('bdGnr').value=btcIn(g/1e8); }
+  else {
+    const balance=await btcLoad(true);
+    if(!current()||!balance||balance!==QS.bal||balance.owner!==S.owner)return;
+    const f=btcMax(1, true, true); if(!(f>0)) return toast(T("There is no free bitcoin in your balance: add bitcoin first"), true);
     $('bdBtc').value=btcIn(f/1e8); const mp=bdMkt().price; if(mp&&!bdFol()&&!(Number($('bdGnr').value)>0)) $('bdGnr').value=btcIn(Math.floor(f/mp*1e8)/1e8); }
   bdFolFill(); bdPer(); }
 function bdBalSet(quiet){ const sell=bdSide==='sell_gnr', b=QS.bal, chg=btcChg(b), free=b?Math.max(0,(b.confirmed||0)+chg-(b.committed||0)):null;
@@ -6474,11 +6530,29 @@ function qsBoard(){ const k=(BD.market&&BD.market.quick)||null, u=btcUsd();
 /* The Quick Swap ticket and the offer form exist once each, so their fields and what the
    wallet has typed into them stay one: the Market tab shows them in its side column, the
    Swap and Publish tabs in their own places. */
+function mkTicketMode(quick){
+  for(const [button,pane,on] of [['mkOfferMode','mkOffer',!quick],['mkQuickMode','mkQuick',quick]]){
+    $(button).classList.toggle('on',on);
+    $(button).setAttribute('aria-pressed',String(on));
+    $(pane).hidden=!on;
+  }
+  if(!quick){ bdBalSet(true); bdPer(); }
+}
+function mkOpenPublish(){
+  mkTicketMode(false);
+  $('mkOffer').scrollTop=0;
+  $('mkTicket').scrollIntoView({block:'nearest'});
+  ($('bdGnr').disabled?$('bdBtc'):$('bdGnr')).focus({preventScroll:true});
+}
 function mkDock(t){ const q=$('qsCard'), o=$('qsOrdersBox'), f=$('bdForm');
-  if(t==='market'){ mkHistory(); $('mkTicket').append(q, o); if($('mkPub').open) $('mkPubBody').append(f); return; }
+  if(t==='market'){
+    mkHistory();
+    if(q.parentElement!==$('mkQuick')) $('mkQuick').append(q, o);
+    if(f.parentElement!==$('mkOffer')){ $('mkOffer').append(f); mkTicketMode(false); }
+    return;
+  }
   if(t==='swap'&&q.parentElement.id!=='qsHome'){ $('qsHome').prepend(q); $('qsHome').after(o); }
   if(t==='publish'&&f.parentElement.id!=='bdFormHome') $('bdFormHome').prepend(f); }
-$('mkPub').addEventListener('toggle', ()=>{ if(!$('mkPub').open) return; $('mkPubBody').append($('bdForm')); bdBalSet(); bdPer(); });
 $('mkMore').addEventListener('toggle', ()=>{ if($('mkMore').open) depthChart($('bdDepthChart'), BD.offers||[], bdMkt().price); });
 /* GNR/BTC candlesticks from settled swaps. Never fill empty buckets or
    infer a trade from the book. Input arrives newest first, even for ties. */
@@ -6837,7 +6911,6 @@ function prefillPublishDraft(d){
   if(!publishDraftValid(d)||publishDraftOccupied())return;
   const side=d.side+'_gnr', button=document.querySelector('#bdSide [data-s="'+side+'"]');
   if(!button)return;
-  $('mkPub').open=false;
   goTab('publish');
   if($('bdForm').parentElement!==$('bdFormHome')||$('tab-publish').classList.contains('hidden'))return;
   // The URI cannot select a payout address, funding source, auto-match,
@@ -6967,13 +7040,22 @@ const btcChg=b=>b?Math.min(Number(b.change)||0, Number(b.pending)||0):0, btcDep=
 const btcPendText=b=>{ const d=btcDep(b), c=btcChg(b); return [d?T("{amount} BTC confirming", {amount: btcFmt(d/1e8)}):'', c?T("{amount} BTC is your change, on its way into a block", {amount: btcFmt(c/1e8)}):''].filter(Boolean).join(' · '); };
 /* "ready to buy" only when bitcoin in a block is free: a seller's wallet counts nothing else. */
 const btcReady=b=>Number(b.confirmed||0)-Number(b.committed||0)>0;
-async function btcLoad(force){ if(!force&&Date.now()-QS.balAt<15000) return; QS.balAt=Date.now();
-  let b; try{ b=await api('/api/btc'); }catch(e){ $('btcBal').textContent='-'; $('btcBalSub').textContent=T("The Bitcoin server did not answer; trying again."); return; }
+async function btcLoad(force){
+  const owner=S.owner,id=S.active?.id,epoch=SEND_EPOCH;
+  if(!owner||!id||!S.unlocked||(!force&&Date.now()-QS.balAt<15000))return;
+  const request={}; QS.balRequest=request; QS.balAt=Date.now();
+  const current=()=>request===QS.balRequest&&S.unlocked&&epoch===SEND_EPOCH&&owner===S.owner&&id===S.active?.id;
+  const b=await api('/api/btc').catch(()=>null);
+  if(!current())return;
+  if(!b||b.owner!==owner){
+    QS.bal=null; renderTradeBars();
+    if(tabOn('publish')||tabOn('market'))bdBalSet(true);
+    $('btcBal').textContent='-'; $('btcBalSub').textContent=T("The Bitcoin server did not answer; trying again."); return; }
   QS.bal=b; const u=Number(b.btc_usd)||btcUsd();
   $('btcNet').textContent=b.network==='main'?'Bitcoin':b.network;
   $('btcBal').textContent=btcFmt(b.total/1e8)+' BTC';
   $('btcBalSub').textContent=[u?'≈ '+GKValue.usd(b.total/1e8*u):'', b.pending?btcPendText(b):'', b.committed?T("{amount} BTC promised to running swaps", {amount: btcFmt(b.committed/1e8)}):b.total?(btcReady(b)?T("ready to buy"):''):T("add bitcoin to buy in one click")].filter(Boolean).join(' · ');
-  if(QS.q&&!$('qsOutBox').classList.contains('wait')) qsPick(); renderTradeBars(); btcProgress(); btcAddrs(); btcSum(); if(tabOn('publish')||(tabOn('market')&&$('mkPub').open)) bdBalSet(); }
+  if(QS.q&&!$('qsOutBox').classList.contains('wait')) qsPick(); renderTradeBars(); btcProgress(); btcAddrs(); btcSum(); if(tabOn('publish')||tabOn('market')) bdBalSet(true); return b; }
 /* The wallet's own Bitcoin addresses: the balance's, and one for each buy offer that holds
    bitcoin. All of them come from the 24 words. The cards keep only the balance's address, so
    they stay the same size however many offers there are; the offers' addresses are listed

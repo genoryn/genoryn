@@ -31,6 +31,12 @@ Exchange shows the order book, chart, recent orders and trades. Quick Swap opens
 
 The web and desktop charts share calculations for moving averages, volatility bands, volume-weighted prices, RSI, MACD and ATR. A short history can leave a study unavailable. No indicator grants trading authority. Create offer prepares a buy or sell draft containing the GNR amount and BTC total. A compatible desktop wallet requires local review before publishing.
 
+### Inline order entry in 1.0.84
+
+The web editor derives BTC totals and GNR quantities with integer arithmetic. It rounds a fractional amount in the direction that preserves the entered limit. The reference and best price are optional shortcuts. Refreshing the book does not replace the entered price. Max uses only a shared snapshot of the paying currency and subtracts an editable estimate for fees. It cannot know the final network fee or which notes the wallet will select.
+
+Local checks covered buy and sell rounding, input bounds, budget limits, minimum offers and user-interface changes during a price refresh. Review identified a narrow interval between snapshot expiry and the cleanup timer. The editor now checks freshness when the user opens a draft and again before sending it to the installed wallet. No web input grants authority to publish. The installation still validates the exact terms and requires a local decision.
+
 ## What Balance discloses
 
 Each trading site can display a separate snapshot of spendable GNR. Desktop users can also include BTC when available. The Android and browser wallets share only GNR. The receiving page can read the amounts, wallet type and observation time. No wallet address, private key, account password, spending permission or signed transaction is part of this exchange.
@@ -45,7 +51,7 @@ Tests rejected changed, expired and reused responses. We exercised synthetic dis
 
 - **Windows.** The proposed handler accepts a public identifier or a narrowly defined draft. A whole offer includes direction, ID, both atomic amounts and an expiry of at most two minutes from creation. A Quick Swap draft carries only a side and a GNR amount. The handler does not take an RPC URL, callback, payout destination or password. The user must review the request in the wallet. The local whole-order handler binds the wallet and exact terms again before starting.
 
-- **Matching and stop-limit.** Matching is optional. The conditional sale is a single attempt with a user-approved gross floor, active unlocked wallet and maximum one-hour lifetime. Weak or stale evidence, missing volume, lack of a full bid and excessive estimated costs can block it. The market service still supplies private trade amounts. Network fees may change and execution is never guaranteed. Lock the wallet or cancel a pending instruction to disarm it. A started swap follows its settlement and refund rules.
+- **Matching and stop-limit.** Matching is optional. The conditional sale is available only on Devnet in 1.0.84. It is a single attempt with a user-approved gross floor, active unlocked wallet and maximum one-hour lifetime. Weak or stale evidence, missing volume, lack of a full bid and excessive estimated costs can block it. The market service still supplies private trade amounts. Network fees may change and execution is never guaranteed. Lock the wallet or cancel a pending instruction to disarm it. A started swap follows its settlement and refund rules.
 
 - **Android and Chrome.** The new review screens check public offers. Neither is authorized to start a mainnet swap from the web. On supported devices, a reminder after a password unlock can offer to set up biometrics. It can be dismissed permanently. It does not enroll the user automatically. Android estimates the active wallet's USD total locally and hides it with the balance. A stale rate suppresses the estimate.
 

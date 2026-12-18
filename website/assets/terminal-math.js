@@ -72,3 +72,42 @@ export function candles(rows, interval) {
   }
   return [...groups.values()];
 }
+
+// Offer drafts contain two integer amounts, never a floating point payment.
+// Only derive the other amount when the user has explicitly set a unit price.
+// At a fractional satoshi a bid rounds down, an ask rounds up. With a fixed
+// BTC total a buyer must receive at least the requested value (and vice versa).
+const SCALE=100000000000000n; // 8 GNR decimals × 6 sat/GNR decimals
+export function makerPair(side,anchor,gnr,sats,price) {
+  if(!["buy","sell"].includes(side)||!["gnr","btc"].includes(anchor))return null;
+  if(price!==null){
+    const base=anchor==="gnr"?gnr:sats;
+    // A book shortcut retains the listed ratio, including repeating decimals.
+    const exact=valid(price?.gnr)&&valid(price?.sats);
+    if(!valid(base)||(!exact&&!valid(price)))return null;
+    const byQty=anchor==="gnr";
+    const a=exact?BigInt(price.sats):BigInt(price);
+    const b=exact?BigInt(price.gnr):SCALE;
+    const numerator=BigInt(base)*(byQty?a:b);
+    const denominator=byQty?b:a;
+    const up=byQty?side==="sell":side==="buy";
+    const other=Number((numerator+(up?denominator-1n:0n))/denominator);
+    if(byQty)sats=other;else gnr=other;
+  }
+  return valid(gnr)&&valid(sats)?{gnr,sats}:null;
+}
+export function makerAllowed(q,side,cap=null) {
+  return !!q && ["buy","sell"].includes(side) && valid(q.gnr) && valid(q.sats) &&
+    q.gnr>=5121 && q.gnr<=2100000000000000 && q.sats>=10000 && q.sats<=100000000000 &&
+    (cap===null || (valid(cap) && (side==="buy"?q.sats:q.gnr)<=cap));
+}
+export function makerCap(balance,reserve,percent=100) {
+  if(!valid(balance)||!Number.isSafeInteger(reserve)||reserve<0||reserve>=balance||
+    ![25,50,75,100].includes(percent))return 0;
+  return Number(BigInt(balance-reserve)*BigInt(percent)/100n);
+}
+export function amountString(n,digits=8){
+  if(!valid(n))return "";
+  const s=String(n).padStart(digits+1,"0"),f=s.slice(-digits).replace(/0+$/,"");
+  return s.slice(0,-digits)+(f?"."+f:"");
+}

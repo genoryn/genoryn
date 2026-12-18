@@ -1,6 +1,5 @@
 /* The trading domains share controls. Only the single-ticket view uses this layout. */
-body.tx-instant .tx-grid :is(.tx-graph, .tx-book, .tx-list, .tx-info),
-body.tx-instant #ticket #dxMode { display: none; }
+body.tx-instant .tx-grid :is(.tx-graph, .tx-book, .tx-list, .tx-info) { display: none; }
 
 /* Keep the two currencies, current reference and the review/help actions in view. */
 body.tx-instant .tx-head {

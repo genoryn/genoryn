@@ -44,7 +44,7 @@ body[data-page=exchange] [hidden]{display:none!important}
 #dxBody .tx-note{white-space:pre-line}
 #dxBody input{font-size:16px;margin-top:4px}
 body:not(.tx-instant) #desk .tx-head{flex:none;gap:15px;padding:10px 16px;flex-wrap:nowrap}
-body:not(.tx-instant) .tx-head .tx-stats{order:initial;flex-basis:auto;border:0;margin:0;padding:0;flex-wrap:nowrap}
+body:not(.tx-instant) .tx-head .tx-stats{min-width:0;order:initial;flex-basis:auto;border:0;margin:0;padding:0;flex-wrap:nowrap}
 body:not(.tx-instant) .tx-head .tx-price{margin:0}
 body:not(.tx-instant) .tx-grid{flex:1;min-height:0;grid-template-columns:minmax(0,1.75fr) minmax(305px,1fr) minmax(295px,0.92fr);grid-template-rows:minmax(0,1fr) clamp(150px,24vh,290px);grid-template-areas:"graph book order" "tape tape info"}
 .tx-panel,.tx-orders{min-height:0}
@@ -217,4 +217,45 @@ body:not(.tx-instant) .tx-grid{flex:1;min-height:0;grid-template-columns:minmax(
  .tx-switcher{gap:3px}
  .tx-places{padding-inline:2px;margin-left:0}
  .tx-places a{font-size:10px;padding-inline:4px}
+}
+
+/* Inline offer editor. Amounts stay in one column even on narrow displays. */
+#ticket #dxMode{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin:9px 0}
+#ticket #dxMode button{font-size:11.5px;line-height:1.22;min-width:0;padding:6px 3px;white-space:normal;overflow-wrap:anywhere;height:100%}
+body.tx-instant #ticket #dxMode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0}
+body.tx-instant #ticket #dxMode [data-mode=offer]{display:none}
+#dxMaker{font-variant-numeric:tabular-nums;--mk-accent:var(--up)}
+#ticket:has([data-side=sell][aria-pressed=true]) #dxMaker{--mk-accent:var(--down)}
+#dxMaker [hidden],#ticket [hidden]{display:none!important}
+#dxMaker .mk-funds{font-size:12px;color:var(--dim);gap:5px;flex-wrap:wrap}
+#dxMaker .mk-funds button{font-size:12px;color:var(--text-primary);min-height:26px;padding:3px 0}
+#dxMaker .mk-steps,#dxMaker .mk-prices{display:grid;gap:5px;margin:5px 0 8px;grid-template-columns:repeat(4,minmax(0,1fr))}
+#dxMaker .mk-prices{grid-template-columns:repeat(2,minmax(0,1fr))}
+#dxMaker .mk-steps button,#dxMaker .mk-prices button{font-size:11px;border:1px solid var(--line);border-radius:7px;font-weight:600;line-height:1.27;min-height:27px;padding:4px;white-space:normal;overflow-wrap:anywhere}
+#dxMaker .mk-steps button:last-child:enabled{color:var(--mk-accent);border-color:color-mix(in srgb,var(--mk-accent) 38%,transparent)}
+#dxMaker .mk-field{display:grid;grid-template-columns:minmax(0,auto) minmax(85px,1fr) auto;align-items:center;gap:7px;padding:5px 10px;margin-bottom:6px;cursor:text;background:var(--bg-inset);border:1px solid var(--line);border-radius:9px;min-height:41px}
+#dxMaker .mk-field:focus-within{border-color:var(--mk-accent)}
+#dxMaker .mk-field span{overflow-wrap:anywhere;max-width:9em}
+#dxMaker .mk-field input{font:600 14px/1.45 var(--font-mono);min-width:0;width:100%;min-height:0;height:auto;color:var(--text-primary);padding:3px 0;margin:0;background:none;border:0;outline:none;box-shadow:none;text-align:right;letter-spacing:-.03em}
+#dxMaker .mk-field b{color:var(--text-primary);font-size:11px;font-weight:550;min-width:4.6em;text-align:right}
+#dxMaker .mk-slip{border-top:1px dashed var(--line);padding:6px 0 4px}
+#dxMaker .tx-line{padding-block:2px;flex-wrap:wrap;gap:2px 7px}
+#dxMaker .tx-line b{margin-left:auto;font-weight:550}
+#dxMakerNote{padding:4px 0 9px;line-height:1.37}
+#dxMakerReview{width:100%;white-space:normal;overflow-wrap:anywhere}
+#dxMaker details{color:var(--dim);font-size:12px;line-height:1.45;padding-top:8px}
+#dxMaker summary{cursor:pointer;padding:5px 0}
+#dxMaker details p{font-size:12px;margin:7px 0}
+@media(min-width:1025px) and (max-height:900px){
+  #ticket:has(#dxMaker:not([hidden])) .tx-pad{padding:8px 12px}
+  #ticket #dxMode{margin:6px 0 4px}
+  #dxMaker .mk-field{padding-block:2px;min-height:34px;margin-bottom:4px}
+  #dxMaker .mk-prices,#dxMaker .mk-steps{margin:4px 0}
+  #dxMaker .mk-slip{padding:3px 0}
+}
+@media(max-width:1024px){
+  #dxMaker .mk-steps button,#dxMaker .mk-prices button,#ticket #dxMode button{min-height:36px}
+  #dxMaker .mk-field input{font-size:16px}
+  #dxMaker .mk-field:focus-within{grid-template-columns:minmax(0,1fr) auto}
+  #dxMaker .mk-field:focus-within span{position:absolute;clip-path:inset(50%)}
 }

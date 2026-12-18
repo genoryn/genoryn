@@ -1,4 +1,4 @@
-import {valid,rate,book,decimal,preview,candles} from "./terminal-math.js";
+import {valid,rate,book,decimal,preview,candles,makerPair,makerAllowed,makerCap,amountString} from "./terminal-math.js";
 import {plot} from "./terminal-plot.js";
 import {en} from "./terminal-en.js";
 import {translations} from "./terminal-locale.js";
@@ -109,76 +109,165 @@ function initWorkspace(){
     studyWindow=window.GKStudies.open({rows:bars(),interval:period,unit,lang:locale,volumeUnit:"GNR"});
     refreshStudies=()=>studyWindow?.update?.(bars());
   }};
-  post.onclick=()=>composeOffer(postTitle);
+  initMaker(postTitle);
+  post.onclick=composeOffer;
   const inline=node("button","+ "+postTitle,"tx-publish");
   inline.onclick=post.onclick;
   document.querySelector(".tx-book .tx-filter").after(inline);
 }
-function composeOffer(title){
+const makerWords={
+ en:["Keep for fees","Max uses a balance snapshot less the estimated reserve. Your wallet checks fees, available funds and expiry before you publish.","Not enough available after reserve","Choose a price or enter both amounts."],
+ de:["Gebührenreserve","Max zieht die geschätzte Reserve vom letzten Kontostand ab. Vor Veröffentlichung prüft die Wallet Gebühren, Guthaben und Laufzeit.","Nach Abzug der Reserve reicht das Guthaben nicht.","Preis wählen oder beide Beträge eingeben."],
+ fr:["Réserve de frais","Max déduit la réserve estimée du dernier solde. Le portefeuille vérifie les frais, le solde disponible et la durée avant publication.","Solde insuffisant après réserve","Choisissez un prix ou saisissez les deux montants."],
+ es:["Reserva de comisión","Max descuenta la reserva estimada del último saldo. La cartera verifica comisiones, fondos y vencimiento antes de publicar.","Saldo insuficiente tras la reserva","Elige un precio o introduce ambos importes."],
+ pt:["Reserva de taxas","Max desconta a reserva estimada do último saldo. A carteira verifica as taxas, os fundos disponíveis e a validade antes da publicação.","Saldo insuficiente após a reserva","Escolha um preço ou indique os dois valores."],
+ ru:["На комиссию","Max вычитает примерный резерв из последнего баланса. Кошелёк проверит комиссии, доступные средства и срок до публикации.","Недостаточно средств с учётом резерва","Выберите цену или введите обе суммы."],
+ tr:["Ücret payı","Max son bakiyeden tahmini ücret payını düşer. Cüzdan yayımdan önce ücretleri, bakiyeyi ve süreyi kontrol eder.","Ücret payı sonrası bakiye yetersiz","Fiyat seçin veya iki tutarı da girin."],
+ ja:["手数料の予備額","Max は直近の残高から予備額の目安を引きます。公開前にウォレットで手数料、利用可能額と期限を確認します。","予備額を引くと残高が不足します","価格を選択するか両方の数量を入力してください。"],
+ ko:["수수료 예비금","Max는 최근 잔액에서 예상 예비금을 뺍니다. 등록 전에 지갑에서 수수료, 사용 가능한 잔액과 만료 시간을 확인합니다.","예비금을 뺀 잔액이 부족합니다","가격을 선택하거나 두 금액을 입력하세요."],
+ "zh-cn":["预留手续费","Max 从最近一次余额中减去估算的预留金额。发布前，钱包会核对手续费、可用资金和有效期。","扣除预留额后余额不足","选择价格或输入两种金额。"]
+};
+const [reserveLabel,howMax,notEnough,priceHint]=makerWords[locale]||makerWords.en;
+const spendUnit=()=>side==="buy"?"BTC":"GNR";
+const freshBalance=()=>localBalance&&localBalance.at>=now()-180&&localBalance.at<=now()+15;
+const makerFunds=()=>freshBalance()?localBalance[side==="buy"?"btc":"gnr"]??null:null;
+// Snapshot replies exclude commitments but contain no fee quote or note plan.
+// Defaults model the desktop single-offer fallback, never a network fee promise.
+const defaultReserve=()=>side==="buy"?2200:4*2560;
+let makerAnchor="gnr",pinnedLevel=null;
+function clearMaker(){
+  for(const id of ["MakerAmount","MakerBTC","MakerPrice","MakerReserve"])$(id).value="";
+  makerAnchor="gnr";pinnedLevel=null;
+  updateMaker();
+}
+function makerState(){
+  const value=id=>$(id).value.trim();
+  const gnr=decimal(value("MakerAmount"),8),sats=decimal(value("MakerBTC"),8);
+  const funds=makerFunds(), reserve=value("MakerReserve")?decimal(value("MakerReserve"),8):defaultReserve();
+  const cap=funds===null?null:makerCap(funds,reserve);
+  const price=pinnedLevel&&pinnedLevel.text===value("MakerPrice")?pinnedLevel:
+    value("MakerPrice")?decimal(value("MakerPrice"),6):null;
+  const q=value("MakerPrice")&&!price?null:makerPair(side,makerAnchor,gnr,sats,price);
+  const over=cap!==null&&(!cap||(side==="buy"?sats:gnr)>cap);
+  const ok=(!localBalance||freshBalance())&&makerAllowed(q,side,cap)&&q.gnr===gnr&&q.sats===sats;
+  return {q,funds,cap,over,ok};
+}
+function deriveMaker(){
+  if($("MakerPrice").value.trim()){
+    const {q}=makerState();
+    const byAmount=makerAnchor==="gnr";
+    $(byAmount?"MakerBTC":"MakerAmount").value=amountString(byAmount?q?.sats:q?.gnr);
+  }
+  updateMaker();
+}
+function marketRate(kind){
+  if(!active())return null;
+  if(kind==="MakerRef")return ref?.price||null;
+  const offer=best(side);
+  return offer?rate(offer):null;
+}
+function updateMaker(){
+  const {q,funds,cap,over,ok}=makerState();
+  const unit=spendUnit(), paired=funds!==null;
+  const src=pinnedLevel;
+  $("MakerPrice").title=src?qty(src.gnr)+" GNR ↔ "+qty(src.sats)+" BTC":"";
+  $("MakerPrice").nextElementSibling.textContent=src?"≈ sat/GNR":"sat/GNR";
+  text("MakerFunds",paired?viewFunds+" · "+qty(funds)+" "+unit:unit+" · "+(freshBalance()?t("stale"):dash));
+  text("MakerBalance",freshBalance()?viewEnd:viewTitle+" ↗");
+  $("MakerBalance").title=freshBalance()?viewEnd:viewHelp;
+  $("ReserveBox").hidden=!paired;
+  $("MakerReserve").placeholder=amountString(defaultReserve());
+  text("ReserveUnit",unit);
+  for(const b of $("MakerSteps").children){
+    b.disabled=!cap;
+    b.title=paired?qty(makerCap(cap,0,Number(b.dataset.pct)))+" "+unit:viewHelp;
+  }
+  for(const id of ["MakerRef","MakerTop"]){
+    const p=marketRate(id), key=id==="MakerRef"?"reference":side==="buy"?"ask":"bid";
+    const usable=p&&decimal(p.toFixed(6),6);
+    $(id).disabled=!usable;
+    text(id,t(key)+" · "+(usable?number(p,6)+" sat":dash));
+  }
+  $("MakerLeftBox").hidden=!paired;
+  text("MakerLeft",paired&&q&&!over?qty(funds-(side==="buy"?q.sats:q.gnr))+" "+unit:dash);
+  text("MakerRate",q?number(rate(q),8)+" sat"+(active()&&fx?" · ≈ "+unitUSD(rate(q)):""):dash);
+  text("MakerUSD",q&&active()&&fx?"≈ "+dollars(q.sats*fx/1e8):dash);
+  const d=q&&active()&&ref?(delta(q)-1)*100:null, far=d!==null&&Math.abs(d)>25;
+  text("MakerDiff",d===null?dash:(d>0?"+":"")+number(d,2)+"%");
+  $("MakerDiff").classList.toggle("loss",far);
+  const bad=!ok&&($("MakerAmount").value&&$("MakerBTC").value||
+    $("MakerPrice").value&&!decimal($("MakerPrice").value.trim(),6));
+  const notice=over?notEnough:bad?t("invalid"):!ok?priceHint:far?t(d>=100?"higher":"away"):t("fees");
+  if($("MakerNote").textContent!==notice)text("MakerNote",notice);
+  $("MakerNote").classList.toggle("loss",!!(over||bad||far));
+  $("MakerReview").disabled=!ok;
+  text("MakerReview",t(side)+" · "+t("review"));
+}
+const unitUSD=p=>"$"+number(p*fx/1e8,8,2);
+function reviewMaker(){
+  if(localBalance&&!freshBalance()){disconnect();return}
+  const {q,ok}=makerState();
+  if(!ok)return;
+  const direction=side,until=now()+105;
   opened="";
-  let direction=side;
-  const choose=node("div",null,"tx-pick"),options=["buy","sell"];
-  const makeField=(name,label)=>{
-    const box=node("label",label),field=node("input");
-    field.id="dx"+name;field.inputMode="decimal";field.autocomplete="off";field.maxLength=19;field.placeholder="0.00";
-    box.append(field);return [box,field];
-  };
-  const [amountBox,amount]=makeField("MakerAmount",t("amount")+" · GNR");
-  const [paymentBox,payment]=makeField("MakerBTC",t("total")+" · BTC");
-  const details=node("div"),next=action("review",confirmDraft);
-  next.classList.add("tx-cta");
-  const limits=node("small","0.00005121 – 21,000,000 GNR  ·  0.0001 – 1,000 BTC");
-  function values(){
-    const gnr=decimal(amount.value.trim(),8),sats=decimal(payment.value.trim(),8);
-    return gnr>=5121&&gnr<=2100000000000000&&sats>=10000&&sats<=100000000000?{gnr,sats}:null;
-  }
-  function summarize(target,q){
-    pushLine(target,t(direction),qty(q.gnr)+" GNR");
-    pushLine(target,t("total"),qty(q.sats)+" BTC");
-    pushLine(target,t("price"),number(rate(q),8)+" sat/GNR");
-    if(active()&&fx)pushLine(target,"USD",dollars(q.sats*fx/1e8));
-    if(active()&&ref){
-      const d=(delta(q)-1)*100;
-      pushLine(target,"GNR / BTC",(d>0?"+":"")+number(d,2)+"%");
-      if(Math.abs(d)>25)target.append(node("b",t(d>=100?"higher":"away"),"loss"));
+  const preview=node("div");
+  if(localBalance)preview.dataset.funds="yes";
+  pushLine(preview,t(direction),qty(q.gnr)+" GNR");
+  pushLine(preview,t("total"),qty(q.sats)+" BTC");
+  pushLine(preview,t("price"),number(rate(q),8)+" sat/GNR");
+  if(active()&&fx)pushLine(preview,"USD ≈",dollars(q.sats*fx/1e8));
+  if(active()&&ref){
+    const d=(delta(q)-1)*100;
+    pushLine(preview,t("reference"),(d>0?"+":"")+number(d,2)+"%");
+    if(Math.abs(d)>25)preview.append(node("b",t(d>=100?"higher":"away"),"loss"));
+  }else preview.append(node("small",t("reference")+" · "+t("stale")));
+  const launch=action("desktop",e=>{
+    if(localBalance&&!freshBalance()){disconnect();return}
+    const fresh=makerState();
+    if(!e.isTrusted||!$("Dialog").open||!launch.isConnected||document.hidden||now()>=until||
+       !fresh.ok||direction!==side||q.gnr!==fresh.q.gnr||q.sats!==fresh.q.sats){
+      launch.replaceWith(node("p",t("lost")));return;
     }
-  }
-  function update(){
-    const q=values();
-    for(const b of choose.children)b.setAttribute("aria-pressed",String(b.dataset.side===direction));
-    details.replaceChildren();
-    next.disabled=!q;
-    if(q)summarize(details,q);
-    else if(amount.value&&payment.value)details.append(node("p",t("invalid"),"loss"));
-  }
-  function confirmDraft(){
-    const q=values();if(!q)return;
-    const until=now()+105;
-    const preview=node("div");
-    summarize(preview,q);
-    const launch=href(title+" · "+t("desktop")+" (β)","genoryn-market:publish/"+[direction,q.gnr,q.sats,until].join("/"),"tx-cta");
-    launch.rel="noreferrer";
-    launch.onclick=e=>{
-      if(!e.isTrusted||now()>=until){e.preventDefault();launch.replaceWith(node("p",t("lost")));return}
-      launch.replaceWith(node("p",t("fees")));
+    launch.replaceWith(node("p",t("fees")));
+    location.href="genoryn-market:publish/"+[direction,q.gnr,q.sats,until].join("/");
+  });
+  launch.className="tx-cta";
+  const guide=action("rules",()=>{$("Dialog").close();explain("rules")});
+  dialog($("MakeTab").textContent,preview,node("small",howMax),node("p",t("reviewOnly")),launch,guide);
+}
+function initMaker(title){
+  text("MakeTab",title);text("ReserveLabel",reserveLabel+" ≈");text("MakerHow",howMax);
+  $("MakerBalance").onclick=()=>localBalance?disconnect():connectBalance();
+  for(const id of ["MakerAmount","MakerBTC","MakerPrice"]){
+    $(id).oninput=()=>{
+      if(id==="MakerPrice")pinnedLevel=null;
+      else makerAnchor=id==="MakerAmount"?"gnr":"btc";
+      deriveMaker();
     };
-    const edit=action("close",form);
-    edit.textContent="← "+title;
-    const guide=action("rules",()=>{$("Dialog").close();explain("rules")});
-    const manual=node("div");
-    manual.append(node("small","v1.0.83 · Exchange → Publish an offer"),
-      node("code",t(direction)+" · "+(q.gnr/1e8).toFixed(8)+" GNR · "+(q.sats/1e8).toFixed(8)+" BTC"));
-    dialog(title,preview,node("p",t("reviewOnly")),manual,launch,guide,edit);
   }
-  for(const k of options){
-    const b=action(k,()=>{direction=k;update()});b.dataset.side=k;choose.append(b);
-  }
-  function form(){
-    dialog(title,choose,amountBox,paymentBox,limits,details,node("p",t("reviewOnly")),next);
-    amount.focus();update();
-  }
-  amount.oninput=payment.oninput=update;
-  form();
+  $("MakerReserve").oninput=updateMaker;
+  group("MakerSteps","pct",pct=>{
+    const value=makerCap(makerState().cap,0,Number(pct));
+    if(!value)return;
+    makerAnchor=side==="buy"?"btc":"gnr";
+    $(side==="buy"?"MakerBTC":"MakerAmount").value=amountString(value);
+    deriveMaker();
+  });
+  for(const id of ["MakerRef","MakerTop"])$(id).onclick=()=>{
+    const p=marketRate(id);
+    const price=p&&decimal(p.toFixed(6),6);
+    if(!price)return;
+    const value=amountString(price,6),level=id==="MakerTop"?best(side):null;
+    pinnedLevel=level?{gnr:level.gnr,sats:level.sats,text:value}:null;
+    $("MakerPrice").value=value;
+    deriveMaker();
+  };
+  $("MakerReview").onclick=reviewMaker;
+}
+function composeOffer(){
+  clearSelection();mode="maker";choosePanel("order");renderTicket();renderBook();
+  document.getElementById("ticket").scrollTop=0;
+  $("MakerPrice").focus({preventScroll:true});
 }
 
 const now=()=>Math.floor(Date.now()/1000);
@@ -190,7 +279,7 @@ const timestamp=at=>new Date(at*1000).toISOString().slice(5,16).replace("T"," ")
 const timeLeft=n=>n<60?"<1m":n<3600?Math.floor(n/60)+"m":n<86400?Math.floor(n/3600)+"h "+Math.floor(n%3600/60)+"m":Math.floor(n/86400)+"d";
 const dollars=n=>n<.005&&n>0?"<$0.01":"$"+number(n,2,2);
 const link=id=>"https://genoryn.io/exchange#offer="+id;
-let data=null, orders=null, ref=null, fx=0, usd=true, side="buy", mode="offer", chosen="", maxRows=30;
+let data=null, orders=null, ref=null, fx=0, usd=true, side="buy", mode="maker", chosen="", maxRows=30;
 let offline=false, quickOnly=false, listView="trades", chart="candles", interval=86400, cursor=0, hover=null;
 let quote=null, opened="",refreshing=false;
 const active=()=>!!data&&data.now>=now()-45&&data.now<=now()+15;
@@ -301,7 +390,9 @@ function renderBook(){
   text("Spread",t("spread")+" "+(a&&b?number((rate(a)/rate(b)-1)*100,2)+"%":dash));
 }
 function select(o,scroll){
-  chosen=o.id;side=o.side==="sell_gnr"?"buy":"sell";mode="offer";
+  const direction=o.side==="sell_gnr"?"buy":"sell";
+  if(side!==direction)clearMaker();
+  chosen=o.id;side=direction;mode="offer";
   history.replaceState(null,"","#offer="+chosen);
   renderTicket();renderBook();
   if(scroll)choosePanel("order");
@@ -309,7 +400,18 @@ function select(o,scroll){
 function renderTicket(){
   setGroup("Side","side",side);setGroup("Mode","mode",mode);
   const single=mode==="offer", buying=side==="buy";
-  $("Quick").hidden=single;$("Single").hidden=!single;
+  const creating=mode==="maker";
+  $("Maker").hidden=!creating;
+  $("Quick").hidden=mode!=="quick";$("Single").hidden=!single;
+  $("Open").hidden=$("Warn").hidden=creating;
+  document.querySelector("#ticket .tx-summary").hidden=creating;
+  document.querySelector("#ticket .tx-tools").hidden=creating;
+  if(instant)document.querySelector("#ticket h2").textContent=creating?$("MakeTab").textContent:"Quick Swap";
+  if(creating){
+    quote=null;
+    for(const k of ["Open","Copy","QR"])$(k).disabled=true;
+    updateMaker();return;
+  }
   $("Copy").hidden=!single;$("QR").hidden=!single;
   text("BoundText",t(buying?"ceiling":"floor")+" · "+t("limitOnly"));
   const o=chosen?orders?.[side].find(x=>x.id===chosen&&x.expires>now()):best(side);
@@ -543,7 +645,7 @@ function group(id,key,fn){
 }
 group("Charts","chart",v=>{chart=v;hover=null;draw()});
 group("Intervals","i",v=>{interval=Number(v);cursor=0;hover=null;draw()});
-group("Side","side",v=>{side=v;clearSelection();$("Limit").value="";renderTicket();renderBook()});
+group("Side","side",v=>{if(side!==v)clearMaker();side=v;clearSelection();$("Limit").value="";renderTicket();renderBook()});
 group("Mode","mode",v=>{mode=v;clearSelection();renderTicket();renderBook()});
 group("TradeTabs","list",v=>{listView=v;$("Trades").scrollTop=0;tape()});
 // One read-only, local snapshot. There is no account access or browser signing.
@@ -568,7 +670,7 @@ function cancelPair(){
 }
 function disconnect(){
   cancelPair();
-  localBalance=null;
+  if(localBalance){localBalance=null;clearMaker()}
   $("Balance").removeAttribute("aria-pressed");
   $("Balance").querySelector("span").textContent=viewTitle;
   if($("Body").querySelector("[data-funds]")){$("Body").replaceChildren();$("Dialog").close()}
@@ -621,7 +723,7 @@ async function connectBalance(){
       try{
         const value=await pair.read(reply);
         if(viewGeneration!==epoch||!$("Dialog").open||document.hidden)return;
-        cancelPair();localBalance=value;drawBalance();
+        cancelPair();localBalance=value;updateMaker();drawBalance();
       }catch{error.textContent=viewError}
     };
     const qr=qrImg(pair.text,"GNR · QR");qr.id="dxPairQR";
@@ -636,7 +738,7 @@ $("Balance").querySelector("span").textContent=viewTitle;
 $("Dialog").addEventListener("close",()=>{
   if(!$("Dialog").open){cancelPair();$("Body").replaceChildren()}
 });
-window.addEventListener("pagehide",disconnect);
+window.addEventListener("pagehide",()=>{disconnect();clearMaker()});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&localBalance)disconnect()});
 setInterval(()=>{if(localBalance&&(now()-localBalance.at>180||localBalance.at>now()+15))disconnect()},1000);
 
@@ -656,7 +758,10 @@ $("Search").onkeydown=e=>{
 };
 $("QR").onclick=()=>review("qr");
 $("Copy").onclick=copy;
-$("Open").onclick=$("Connect").onclick=()=>review("wallet");
+$("Open").onclick=$("Connect").onclick=()=>{
+  if(mode!=="maker"){review("wallet");return}
+  if(makerState().ok)reviewMaker();else composeOffer();
+};
 $("Close").onclick=()=>$("Dialog").close();
 $("Dialog").onclose=()=>opened="";
 $("Now").onclick=()=>{cursor=0;draw()};

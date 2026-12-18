@@ -5,6 +5,7 @@
 ### Compare offers and check a swap
 
 - Open **Exchange** to compare GNR offers against BTC. Buyers see the lowest asks first. Sellers see the highest bids first. The reference price estimates the market. **Last swap** shows the most recent completed trade.
+- Create your own offer in **Trade** next to the order book. On the web, choose a price or enter both totals. After you share a balance, **Max** uses the last available amount less an estimated reserve. The wallet checks funds and fees before you publish.
 - **Recent orders** lists offers that may still be available. **Recent trades** shows completed swaps. Candles summarize trades over time. **Depth** shows the amounts offered at different prices.
 - Enter a GNR amount in **Quick Swap** to preview up to three eligible offers. The web price filter applies to the preview. The wallet recalculates each quote. Check the exact GNR and BTC amounts, fees and expiry before approval. Each part settles separately.
 - If a connection drops, check **Your swaps** in the wallet before trying again. A website status or balance display cannot confirm that your trade settled.

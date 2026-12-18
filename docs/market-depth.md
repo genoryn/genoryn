@@ -13,7 +13,7 @@ Both sites use the same GNR/BTC market. You can compare prices without a website
 | Exchange a specific amount | [Quick Swap](https://genoryn.trade/) | Compare the parts of the quote, their prices and the fees for each. |
 | Set your own price | **Create offer** on either site | Check the GNR amount and total BTC, then review the draft locally. |
 
-[![Order book with a UTC price chart, bids, asks and a selected offer](../website/assets/shots/preview-terminal.png)](../website/assets/shots/preview-terminal.png)
+[![Order book with a UTC price chart, bids, asks and a sample buy order](../website/assets/shots/preview-terminal.png)](../website/assets/shots/preview-terminal.png)
 
 The order book starts with up to **30** recent listings on each side, sorted by price. Select **All** to compare the full book. **Quick** filters for automatic offers. **Offline** reveals unavailable makers below online offers. You can also search by offer code. Filters leave the market totals unchanged.
 
@@ -41,11 +41,15 @@ Enter the GNR amount and choose a maximum purchase price or a minimum sale price
 
 ### Create an offer
 
-Choose **Create offer** on either site. On a small screen, use **+**. Set **Buy GNR** or **Sell GNR**, the GNR amount and the total BTC. In this example a buyer proposes **0.0015 BTC for 500 GNR**, or **300 satoshis per GNR**.
+Open **Trade → Create offer** on Exchange or select **Create offer** on Quick Swap. On a small screen, **+** opens the editor. Choose **Buy GNR** or **Sell GNR**. Enter both amounts, or set a price in satoshis per GNR and edit either amount. The other amount follows. Reference and best price copy the current value once. A new quote will not change your draft.
 
-[![Draft to buy 500 GNR showing the BTC total, price per GNR and estimated dollar cost](images/offer-dec18.png)](images/offer-dec18.png)
+**Max and percentages** use the paying currency. After an optional balance preview, buys use available BTC and sells use GNR. Subtract the estimated reserve first, then apply the percentage. You can change the reserve. Remaining includes that reserve until you pay fees. If the snapshot has no BTC balance, you can still type a buy order. Disconnecting or hiding the tab clears a shared draft. The wallet checks the funds and actual fees.
 
-With the signed 1.0.83 desktop wallet, enter the values yourself in **Publish an offer**. The Windows development build can open an unsubmitted draft from **Review in wallet**. Confirm the wallet, side, price, fees and settlement terms locally before publishing. [See the desktop form](gallery.md#publish-an-offer).
+The pictured offers and balances are examples. In this example a buyer proposes **0.0015 BTC for 500 GNR**, or **300 satoshis per GNR**.
+
+<a href="images/offer-dec18.png"><img src="images/offer-dec18.png" width="390" alt="Buy 500 GNR, estimated dollar cost, price and BTC total"></a>
+
+Use **Exchange → Trade** in the desktop wallet to enter the terms. **Publish an offer** opens the same form. On Windows, a compatible 1.0.84 installation can also open an unsubmitted draft from **Review in wallet**. Confirm the wallet, side, price, fees and settlement terms locally before publishing. [See the desktop form](gallery.md#publish-an-offer).
 
 ### Reading market totals
 
@@ -82,7 +86,7 @@ Funding checks at listing do not guarantee settlement. Offers can expire, be wit
 
 ## Preview a balance
 
-This optional feature requires a compatible wallet build newer than 1.0.83. Each tab at [Genoryn Exchange](https://genoryn.exchange/) or [Genoryn Trade](https://genoryn.trade/) has its own request.
+This optional feature requires a compatible 1.0.84 wallet. Each tab at [Genoryn Exchange](https://genoryn.exchange/) or [Genoryn Trade](https://genoryn.trade/) has its own request.
 
 1. Open the site yourself, check the address bar and select **Balance**. On small screens, use the wallet icon beside **+**.
 2. Choose **Copy request**. In the desktop Exchange choose **Balance preview**. In Chrome choose **Share balance**. On Android, open **Balance preview** on Home and paste the request or scan your own tab’s QR code.
@@ -93,11 +97,11 @@ Android and Chrome share spendable GNR. Desktop can include available BTC. The b
 
 ## From the web to the wallet
 
-1. Select a public offer and check the side, full ID, expiry and both amounts. **Copy link** places the listing link on the clipboard. On desktop 1.0.83, paste it into **Exchange → Find**.
+1. Select a public offer and check the side, full ID, expiry and both amounts. **Copy link** places the listing link on the clipboard. Paste it into **Exchange → Find** on desktop.
 2. For **Quick Swap**, enter the GNR amount again in your desktop wallet. The web planner can show up to three eligible fills. Its price filter is a search preference. Recheck the fresh wallet quote and each part before approving it.
 3. Review the active wallet, BTC and GNR amounts and network fees. Confirm only inside your wallet. Never provide credentials or recovery words to a website.
 4. Keep the wallet online through settlement. If interrupted, check **Your swaps** in that wallet before retrying. The public activity feed cannot tell you which account placed an order.
 
-**Desktop 1.0.84.** A compatible Windows installer adds one-use review requests with a two-minute lifetime. The wallet verifies the listing again before confirmation. The [desktop trading guide](../apps/krypton-wallet/TRADING.md) explains optional price matching and the Devnet-only conditional sale test. These controls are absent from release 1.0.83.
+**Desktop 1.0.84.** A compatible Windows installer adds one-use review requests with a two-minute lifetime. The wallet verifies the listing again before confirmation. The [desktop trading guide](../apps/krypton-wallet/TRADING.md) explains optional price matching and the Devnet-only conditional sale test.
 
-[How to trade](https://genoryn.exchange/#how) · [Desktop preview](../website/assets/shots/preview-wallet.png) · [Order totals and ranking](../design/assets/order-book.js) · [Tests](../tools/design/order-book.mjs) · [Reference engine](../crates/krypton-swap/src/price.rs) · [Mobile view](images/exchange-mobile-dec18.png)
+[How to trade](https://genoryn.exchange/#how) · [Desktop Exchange](../website/assets/shots/market-v1.0.84.png) · [Order totals and ranking](../design/assets/order-book.js) · [Tests](../tools/design/order-book.mjs) · [Reference engine](../crates/krypton-swap/src/price.rs) · [Mobile view](images/exchange-mobile-dec18.png)

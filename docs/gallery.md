@@ -6,13 +6,13 @@ Select a screenshot for the original. Wallet screens use demonstration accounts.
 
 ## Trading terminal
 
-[Genoryn Exchange](https://genoryn.exchange/) opens the full order book. [Genoryn Trade](https://genoryn.trade/) opens Quick Swap. Both draw on the same public GNR/BTC market as [genoryn.io/exchange](https://genoryn.io/exchange). These screenshots were captured on 18 December 2026.
+[Genoryn Exchange](https://genoryn.exchange/) opens the full order book. [Genoryn Trade](https://genoryn.trade/) opens Quick Swap. Both draw on the same public GNR/BTC market as [genoryn.io/exchange](https://genoryn.io/exchange). The Trade and Quick Swap examples use sample balances, prices and orders captured on 18 December 2026.
 
 ### Price and offer selection
 
 **Buy GNR** shows what you would pay a seller. **Sell GNR** shows what you would receive from a buyer. Select a listing to inspect the quantity, BTC total and expiry.
 
-[![Verified swaps in UTC, online orders and the selected offer before fees](../website/assets/shots/preview-terminal.png)](../website/assets/shots/preview-terminal.png)
+[![Verified swaps in UTC, online orders and a sample buy order](../website/assets/shots/preview-terminal.png)](../website/assets/shots/preview-terminal.png)
 
 ### Depth
 
@@ -26,9 +26,9 @@ Quick Swap searches eligible automatic offers for the amount you enter. Check th
 
 [![Quick Swap showing the amount and maximum price for a GNR purchase](images/swap-terminal-dec18.png)](images/swap-terminal-dec18.png)
 
-To name your own price, select **Create offer**. This example proposes buying 500 GNR for 0.0015 BTC. A compatible desktop wallet must review and publish the offer.
+To name your own price, choose **Trade → Create offer**. Choose Buy GNR or Sell GNR, then enter your price or set both amounts. This example proposes buying 500 GNR for 0.0015 BTC. A compatible desktop wallet must review and publish the offer.
 
-[![A sample buy offer for 500 GNR, showing a price of 300 satoshis per GNR](images/offer-dec18.png)](images/offer-dec18.png)
+<a href="images/offer-dec18.png"><img src="images/offer-dec18.png" width="390" alt="A sample buy offer for 500 GNR at 300 satoshis per GNR"></a>
 
 ### Trade history and indicators
 
@@ -50,7 +50,7 @@ Open the chart, preview a swap or inspect earlier trades. Select a screen to enl
 
 ### A balance in the trading tab
 
-These synthetic balances illustrate a development feature for wallets newer than 1.0.83. Start in your own tab, compare all ten code characters and approve only a request you created. [Review the sharing steps](market-depth.md#preview-a-balance).
+These sample balances illustrate the optional 1.0.84 balance preview. Start in your own tab, compare all ten code characters and approve only a request you created. [Review the sharing steps](market-depth.md#preview-a-balance).
 
 <a href="images/balance-exchange-dec18.png"><img src="images/balance-exchange-dec18.png" width="71%" alt="Spendable GNR and BTC with estimated USD values, update time and Disconnect"></a>
 <a href="images/balance-trade-dec18.png"><img src="images/balance-trade-dec18.png" width="24%" alt="Quick Swap balance snapshot on mobile"></a>
@@ -59,17 +59,17 @@ These synthetic balances illustrate a development feature for wallets newer than
 
 ## Desktop wallet
 
-The Exchange and mining screens below are **development previews with sample data**. The remaining desktop screens document the 1.0.83 release unless a different version appears in the heading. See [desktop trading controls](../apps/krypton-wallet/TRADING.md) for the proposed wallet workflow.
+**Desktop 1.0.84 · sample data.** See the [desktop trading guide](../apps/krypton-wallet/TRADING.md) for order review and the Devnet-only stop-limit test. The separate macOS preview appears below.
 
 ### Wallet
 
-<a href="../website/assets/shots/wallet-v1.0.83.png"><img src="../website/assets/shots/wallet-v1.0.83.png" width="100%" alt="Wallet"></a>
+<a href="../website/assets/shots/wallet-v1.0.84.png"><img src="../website/assets/shots/wallet-v1.0.84.png" width="100%" alt="Wallet"></a>
 
 ### Exchange
 
-The preview brings the public chart, depth and order controls into the desktop wallet. With 1.0.83, copy the offer link on the web and paste it into **Exchange → Find**.
+Use **Trade** beside the chart to draft an offer or switch to **Quick Swap**. The desktop wallet checks the selected wallet and available balance before filling Max. Paste an offer link into **Exchange → Find** to review the latest terms.
 
-<a href="../website/assets/shots/preview-wallet.png"><img src="../website/assets/shots/preview-wallet.png" width="100%" alt="Desktop Exchange preview with a selected offer and sample prices"></a>
+<a href="../website/assets/shots/market-v1.0.84.png"><img src="../website/assets/shots/market-v1.0.84.png" width="100%" alt="Desktop Exchange with sample prices and the order book"></a>
 
 Select **Recent orders** beneath the chart to see the newest eligible listings. Open a row to check its current terms. [View desktop chart indicators](images/wallet-studies-dec18.png).
 
@@ -83,59 +83,59 @@ This separate example shows a desktop draft to buy 1,000 GNR. Always check the s
 
 ### Swap
 
-<a href="../website/assets/shots/swap-v1.0.83.png"><img src="../website/assets/shots/swap-v1.0.83.png" width="100%" alt="Swap"></a>
+<a href="../website/assets/shots/swap-v1.0.84.png"><img src="../website/assets/shots/swap-v1.0.84.png" width="100%" alt="Swap"></a>
 
 ### Vaults
 
-<a href="../website/assets/shots/vaults-v1.0.83.png"><img src="../website/assets/shots/vaults-v1.0.83.png" width="100%" alt="Vaults"></a>
+<a href="../website/assets/shots/vaults-v1.0.84.png"><img src="../website/assets/shots/vaults-v1.0.84.png" width="100%" alt="Vaults"></a>
 
 ### Contacts
 
-<a href="../website/assets/shots/contacts-v1.0.83.png"><img src="../website/assets/shots/contacts-v1.0.83.png" width="100%" alt="Contacts"></a>
+<a href="../website/assets/shots/contacts-v1.0.84.png"><img src="../website/assets/shots/contacts-v1.0.84.png" width="100%" alt="Contacts"></a>
 
 ### Network activity
 
-<a href="../website/assets/shots/network-v1.0.83.png"><img src="../website/assets/shots/network-v1.0.83.png" width="100%" alt="Network activity"></a>
+<a href="../website/assets/shots/network-v1.0.84.png"><img src="../website/assets/shots/network-v1.0.84.png" width="100%" alt="Network activity"></a>
 
 ### Mining
 
 Start manually with automatic restart enabled. Unlock the same payout wallet after an update or restart to resume. Press **Stop** to cancel permission.
 
-<a href="../website/assets/shots/preview-mining.png"><img src="../website/assets/shots/preview-mining.png" width="100%" alt="Mining preview with automatic restart and hardware controls"></a>
+<a href="../website/assets/shots/mining-v1.0.84.png"><img src="../website/assets/shots/mining-v1.0.84.png" width="100%" alt="Mining preview with automatic restart and hardware controls"></a>
 
 ### Guides
 
-<a href="../website/assets/shots/guide-v1.0.83.png"><img src="../website/assets/shots/guide-v1.0.83.png" width="100%" alt="Guides"></a>
+<a href="../website/assets/shots/guide-v1.0.84.png"><img src="../website/assets/shots/guide-v1.0.84.png" width="100%" alt="Guides"></a>
 
 ### Trade history
 
-<a href="../website/assets/shots/trades-v1.0.83.png"><img src="../website/assets/shots/trades-v1.0.83.png" width="100%" alt="Trade history"></a>
+<a href="../website/assets/shots/trades-v1.0.84.png"><img src="../website/assets/shots/trades-v1.0.84.png" width="100%" alt="Trade history"></a>
 
 ### Privacy
 
-<a href="../website/assets/shots/privacy-v1.0.83.png"><img src="../website/assets/shots/privacy-v1.0.83.png" width="100%" alt="Privacy"></a>
+<a href="../website/assets/shots/privacy-v1.0.84.png"><img src="../website/assets/shots/privacy-v1.0.84.png" width="100%" alt="Privacy"></a>
 
 ### Updates
 
-<a href="../website/assets/shots/updates-v1.0.83.png"><img src="../website/assets/shots/updates-v1.0.83.png" width="100%" alt="Updates"></a>
+<a href="../website/assets/shots/updates-v1.0.84.png"><img src="../website/assets/shots/updates-v1.0.84.png" width="100%" alt="Updates"></a>
 
 ### Order book
 
-Historical desktop layout from the signed 1.0.83 release.
+Check the side, GNR quantity and BTC total before choosing an offer.
 
-<a href="../website/assets/shots/book-v1.0.83.png"><img src="../website/assets/shots/book-v1.0.83.png" width="100%" alt="Order book"></a>
+<a href="../website/assets/shots/book-v1.0.84.png"><img src="../website/assets/shots/book-v1.0.84.png" width="100%" alt="Order book"></a>
 
 ### Buy all
 
-<a href="../website/assets/shots/buy-all-v1.0.83.png"><img src="../website/assets/shots/buy-all-v1.0.83.png" width="100%" alt="Buy all"></a>
+<a href="../website/assets/shots/buy-all-v1.0.84.png"><img src="../website/assets/shots/buy-all-v1.0.84.png" width="100%" alt="Buy all"></a>
 
 ### Sell all
 
-<a href="../website/assets/shots/sell-all-v1.0.83.png"><img src="../website/assets/shots/sell-all-v1.0.83.png" width="100%" alt="Sell all"></a>
+<a href="../website/assets/shots/sell-all-v1.0.84.png"><img src="../website/assets/shots/sell-all-v1.0.84.png" width="100%" alt="Sell all"></a>
 
 ### Payment proof
 
-<a href="../website/assets/shots/payment-proof-v1.0.83.png"><img src="../website/assets/shots/payment-proof-v1.0.83.png" width="100%" alt="Payment proof"></a>
+<a href="../website/assets/shots/payment-proof-v1.0.84.png"><img src="../website/assets/shots/payment-proof-v1.0.84.png" width="100%" alt="Payment proof"></a>
 
 ### macOS preview · 1.0.82
 
@@ -151,58 +151,58 @@ The three development screens below use a simulated account in an offline Androi
 <a href="images/android-share-dec18.png"><img src="images/android-share-dec18.png" width="30%" alt="Scan a balance request or paste one on Android"></a>
 <a href="images/android-confirm-dec18.png"><img src="images/android-confirm-dec18.png" width="30%" alt="Check a sample balance request before sharing"></a>
 
-The remaining Android captures show release 1.0.83.
+The remaining Android captures show 1.0.84 with sample data.
 
 ### Android Home
 
-<a href="../website/assets/shots/android-home-v1.0.83.png"><img src="../website/assets/shots/android-home-v1.0.83.png" width="425" alt="Android Home"></a>
+<a href="../website/assets/shots/android-home-v1.0.84.png"><img src="../website/assets/shots/android-home-v1.0.84.png" width="425" alt="Android Home"></a>
 
 ### Android Send
 
-<a href="../website/assets/shots/android-send-v1.0.83.png"><img src="../website/assets/shots/android-send-v1.0.83.png" width="425" alt="Android Send"></a>
+<a href="../website/assets/shots/android-send-v1.0.84.png"><img src="../website/assets/shots/android-send-v1.0.84.png" width="425" alt="Android Send"></a>
 
 ### Android History
 
-<a href="../website/assets/shots/android-history-v1.0.83.png"><img src="../website/assets/shots/android-history-v1.0.83.png" width="425" alt="Android History"></a>
+<a href="../website/assets/shots/android-history-v1.0.84.png"><img src="../website/assets/shots/android-history-v1.0.84.png" width="425" alt="Android History"></a>
 
 ### Android Guide
 
-<a href="../website/assets/shots/android-guide-v1.0.83.png"><img src="../website/assets/shots/android-guide-v1.0.83.png" width="425" alt="Android Guide"></a>
+<a href="../website/assets/shots/android-guide-v1.0.84.png"><img src="../website/assets/shots/android-guide-v1.0.84.png" width="425" alt="Android Guide"></a>
 
 ### Android Home Light
 
-<a href="../website/assets/shots/android-home-light-v1.0.83.png"><img src="../website/assets/shots/android-home-light-v1.0.83.png" width="425" alt="Android Home Light"></a>
+<a href="../website/assets/shots/android-home-light-v1.0.84.png"><img src="../website/assets/shots/android-home-light-v1.0.84.png" width="425" alt="Android Home Light"></a>
 
 ## Browser wallet
 
 ### Review offer
 
-**Development preview · sample data.** The Chrome extension can inspect a public offer and copy its ID for desktop review. The Tab, Popup and Proof sections document release 1.0.83.
+**Development preview · sample data.** The Chrome extension can inspect a public offer and copy its ID for desktop review. The Tab, Popup, Guide and Proof sections below show 1.0.84.
 
 <a href="../website/assets/shots/preview-extension.png"><img src="../website/assets/shots/preview-extension.png" width="100%" alt="Chrome offer preview with exact amounts, expiry and Copy offer ID"></a>
 
 ### Share a balance
 
-The development build requires explicit consent for a single snapshot. [See the walkthrough](market-depth.md#preview-a-balance). These screenshots use a simulated wallet.
+The extension requires explicit consent for a single snapshot. [See the walkthrough](market-depth.md#preview-a-balance). These screenshots use a simulated wallet.
 
 <a href="images/extension-home-dec18.png"><img src="images/extension-home-dec18.png" width="70%" alt="Demo wallet in a Chrome tab"></a>
 <a href="images/extension-balance-dec18.png"><img src="images/extension-balance-dec18.png" width="25%" alt="Verify the domain, amount, code and expiration before sharing"></a>
 
 ### Extension Tab
 
-<a href="../website/assets/shots/extension-tab-v1.0.83.png"><img src="../website/assets/shots/extension-tab-v1.0.83.png" width="100%" alt="Extension Tab"></a>
+<a href="../website/assets/shots/extension-tab-v1.0.84.png"><img src="../website/assets/shots/extension-tab-v1.0.84.png" width="100%" alt="Extension Tab"></a>
 
 ### Extension Popup
 
-<a href="../website/assets/shots/extension-popup-v1.0.83.png"><img src="../website/assets/shots/extension-popup-v1.0.83.png" width="425" alt="Extension Popup"></a>
+<a href="../website/assets/shots/extension-popup-v1.0.84.png"><img src="../website/assets/shots/extension-popup-v1.0.84.png" width="425" alt="Extension Popup"></a>
 
 ### Extension Guide
 
-<a href="../website/assets/shots/extension-guide-v1.0.83.png"><img src="../website/assets/shots/extension-guide-v1.0.83.png" width="100%" alt="Extension Guide"></a>
+<a href="../website/assets/shots/extension-guide-v1.0.84.png"><img src="../website/assets/shots/extension-guide-v1.0.84.png" width="100%" alt="Extension Guide"></a>
 
 ### Extension Proof
 
-<a href="../website/assets/shots/extension-proof-v1.0.83.png"><img src="../website/assets/shots/extension-proof-v1.0.83.png" width="100%" alt="Extension Proof"></a>
+<a href="../website/assets/shots/extension-proof-v1.0.84.png"><img src="../website/assets/shots/extension-proof-v1.0.84.png" width="100%" alt="Extension Proof"></a>
 
 ## Websites
 

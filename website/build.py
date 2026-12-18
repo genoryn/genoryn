@@ -208,6 +208,14 @@ def seed_guide():
     return "\n".join(blocks)
 
 
+# Keep the wallet captures pinned until the next set has been checked in.
+WALLET_SHOTS = {
+    "wallet": "market-v1.0.84.png", "mining": "mining-v1.0.84.png",
+    "android": "android-home-v1.0.84.png", "browser": "extension-tab-v1.0.84.png",
+    "extension": "extension-proof-v1.0.84.png",
+}
+
+
 # Each destination links to full-size first-party captures. Desktop and browser
 # builds are labelled separately from public network data and market history.
 PREVIEWS = {
@@ -235,16 +243,14 @@ def preview_strip(key):
     shots = PREVIEWS[key]
     tiles = []
     for name in shots:
-        path = f"/assets/shots/preview-{name}.png"
+        path = "/assets/shots/" + WALLET_SHOTS.get(name, f"preview-{name}.png")
         tiles.append(
             f'<a class="capture-tile" href="{path}" target="_blank" rel="noopener">'
             f'<span><img src="{path}" loading="lazy" decoding="async" alt=""></span>'
             f'<strong>{PREVIEW_LABELS[name]}</strong></a>'
         )
     note = ""
-    if {"wallet", "mining", "extension", "android", "browser", "funds"}.intersection(shots):
-        note = '<p class="capture-note">Wallet previews · Sample data · Not yet released</p>'
-    elif "groups" in shots:
+    if WALLET_SHOTS.keys() & set(shots) or "groups" in shots or "funds" in shots:
         note = '<p class="capture-note">Interface previews with sample data.</p>'
     strip = (ROOT / "_preview_strip.html").read_text(encoding="utf-8")
     return strip.replace("<!--PREVIEW_TILES-->", "\n    ".join(tiles)).replace("<!--PREVIEW_NOTE-->", note)

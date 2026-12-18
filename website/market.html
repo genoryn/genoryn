@@ -64,7 +64,28 @@
       <div class="tx-row tx-top"><h2 data-t="trade"></h2><span class="tx-small" id="dxQuality"></span></div>
       <div class="tx-pad">
       <div class="tx-pick" id="dxSide"><button data-side="buy" data-t="buy"></button><button data-side="sell" data-t="sell"></button></div>
-      <div class="tx-tabs" id="dxMode"><button data-mode="offer" data-t="best"></button><button data-mode="quick">Quick Swap</button></div>
+      <div class="tx-tabs" id="dxMode"><button data-mode="maker" id="dxMakeTab"></button><button data-mode="offer" data-t="best"></button><button data-mode="quick">Quick Swap</button></div>
+      <div id="dxMaker" hidden>
+        <div class="tx-row mk-funds"><span id="dxMakerFunds"></span><button id="dxMakerBalance"></button></div>
+        <div class="mk-prices"><button id="dxMakerRef"></button><button id="dxMakerTop"></button></div>
+        <label class="mk-field"><span data-t="price"></span><input id="dxMakerPrice" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="—" maxlength="20"><b>sat/GNR</b></label>
+        <label class="mk-field"><span data-t="amount"></span><input id="dxMakerAmount" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0.00" maxlength="19"><b>GNR</b></label>
+        <label class="mk-field"><span data-t="total"></span><input id="dxMakerBTC" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0.00" maxlength="19"><b>BTC</b></label>
+        <div class="mk-steps" id="dxMakerSteps"><button data-pct="25">25%</button><button data-pct="50">50%</button><button data-pct="75">75%</button><button data-pct="100">Max</button></div>
+        <label class="mk-field" id="dxReserveBox" hidden><span id="dxReserveLabel"></span><input id="dxMakerReserve" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0.00" maxlength="19"><b id="dxReserveUnit"></b></label>
+        <div class="mk-slip">
+          <div class="tx-line"><span data-t="price"></span><b id="dxMakerRate">—</b></div>
+          <div class="tx-line"><span data-t="reference"></span><b id="dxMakerDiff">—</b></div>
+          <div class="tx-line"><span data-t="total"></span><b id="dxMakerUSD">—</b></div>
+          <div class="tx-line" id="dxMakerLeftBox" hidden><span data-t="remaining"></span><b id="dxMakerLeft"></b></div>
+        </div>
+        <div class="tx-note" id="dxMakerNote" role="status"></div>
+        <button class="tx-cta" id="dxMakerReview" disabled></button>
+        <details><summary data-t="details"></summary>
+          <p id="dxMakerHow"></p><p>0.00005121 – 21,000,000 GNR<br>0.0001 – 1,000 BTC</p>
+          <p data-t="reviewOnly"></p><a href="#rules" data-t="rules"></a>
+        </details>
+      </div>
       <div id="dxSingle">
         <label data-t="selected"></label><div class="tx-row tx-select"><strong id="dxName">—</strong><button id="dxBest" data-t="best"></button></div>
         <div class="tx-line"><span data-t="price"></span><b id="dxUnitPrice">—</b></div>

@@ -131,7 +131,7 @@ function publishRig(draft=publish()){
     return {dataset:{s},classList:{
       toggle(name,on){if(on)classes.add(name);else classes.delete(name);},
       contains:name=>classes.has(name)
-    },click(){this.onclick();}};
+    },setAttribute(key,value){this[key]=value;},click(){this.onclick();}};
   });
   x.ctx.document.querySelectorAll=selector=>selector==="#bdSide button"?sideButtons:[];
   x.ctx.document.querySelector=selector=>sideButtons.find(b=>selector==='#bdSide [data-s="'+b.dataset.s+'"]');
@@ -161,6 +161,9 @@ test("publish offers prefill exact amounts and explicit side only after review, 
     assert.deepEqual(x.events,["publish"]);
     assert.deepEqual(x.calls.map(([p])=>p),["/api/window"]);
     assert.equal(x.ctx.bdSide,side+"_gnr");
+    for(const button of x.ctx.document.querySelectorAll("#bdSide button")){
+      assert.equal(button["aria-pressed"],String(button.dataset.s===side+"_gnr"));
+    }
     assert.equal($("bdGnr").value,"123.45678901");
     assert.equal($("bdBtc").value,"0.00010055");
     for(const id of ["matchEnable","bdAuto","bdFol"])assert.equal($(id).checked,false);

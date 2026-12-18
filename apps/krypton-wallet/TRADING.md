@@ -18,6 +18,11 @@ filters. Verify the full offer ID with the sender when using a shared link.
 
 ## Review a match
 
+Use **Trade** next to the chart to create an offer. **Buy GNR** uses BTC.
+**Sell GNR** uses GNR. **Max** checks the active wallet and reserves room for
+fees. Review the quantity, BTC total, price, expiry and funding terms. You can
+switch to **Quick Swap** to look for a match instead.
+
 In **Publish an offer**, enable **Match a Quick Swap first** for a fixed price.
 Choose the maximum price tolerance. At zero, a buy can cost no more than the
 specified BTC total and a sale must pay at least that total, before fees.

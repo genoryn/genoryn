@@ -78,5 +78,5 @@ test('single visible Exchange timer interleaves board-only refreshes with normal
   ctx.document.hidden=false;ctx.S.unlocked=false;ctx.tradeTick();
   ctx.S.unlocked=true;ctx.boardFlight=null;ctx.CUR='swap';ctx.tradeTick();
   assert.equal(requests.length,3);
-  assert.match(part('id="tab-market"', 'class="mk-venue"'),/mk-publish" onclick="goTab\('publish'\)"/);
+  assert.match(part('id="tab-market"', 'class="mk-venue"'),/mk-publish" onclick="mkOpenPublish\(\)" aria-controls="mkOffer"/);
 });
