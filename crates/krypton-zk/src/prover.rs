@@ -11,7 +11,7 @@ use winterfell::matrix::ColMatrix;
 use winterfell::{
     AcceptableOptions, AuxRandElements, BatchingMethod, CompositionPoly, CompositionPolyTrace,
     ConstraintCompositionCoefficients, DefaultConstraintCommitment, DefaultConstraintEvaluator,
-    DefaultTraceLde, FieldExtension, PartitionOptions, Proof, ProofOptions, Prover, StarkDomain,
+    DefaultTraceLde, FieldExtension, PartitionOptions, ProofOptions, Prover, StarkDomain,
     TraceInfo, TracePolyTable, TraceTable,
 };
 
@@ -487,7 +487,7 @@ pub fn verify(public: &SpendPublic, proof: &[u8]) -> Result<(), ZkError> {
     } else {
         WIDTH
     };
-    let proof = Proof::from_bytes(proof).map_err(|e| ZkError::Verify(e.to_string()))?;
+    let proof = crate::reader::decode(proof).map_err(|e| ZkError::Verify(e.to_string()))?;
     let ti = proof.trace_info();
     if ti.length() != TRACE_LEN || ti.main_trace_width() != width || ti.is_multi_segment() {
         return Err(ZkError::Verify("unexpected trace shape".into()));

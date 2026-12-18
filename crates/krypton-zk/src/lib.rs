@@ -17,6 +17,7 @@
 pub mod air;
 pub mod layout;
 mod prover;
+mod reader;
 
 pub use air::{AssetStatement, SpendAir, SpendPublic};
 pub use prover::{
