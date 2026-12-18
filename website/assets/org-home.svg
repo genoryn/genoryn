@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 140" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="edge" x1="24%" y1="0" x2="80%" y2="100%">
+      <stop stop-color="#fff"/>
+      <stop offset=".4" stop-color="#c1c1c1"/>
+      <stop offset=".72" stop-color="#606060"/>
+      <stop offset="1" stop-color="#c3c3c3"/>
+    </linearGradient>
+    <linearGradient id="graphite" x1=".18" y1="0" x2=".8" y2="1">
+      <stop stop-color="#999"/>
+      <stop offset=".16" stop-color="#656565"/>
+      <stop offset=".46" stop-color="#363636"/>
+      <stop offset=".8" stop-color="#181818"/>
+      <stop offset="1" stop-color="#2e2e2e"/>
+    </linearGradient>
+    <radialGradient id="shine">
+      <stop stop-color="#fff"/>
+      <stop offset=".15" stop-color="#fff" stop-opacity=".55"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="pool">
+      <stop stop-opacity=".34"/>
+      <stop offset="1" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="leaf" x1="0" y1=".45" x2=".97" y2=".62">
+      <stop stop-color="#636363"/>
+      <stop offset=".03" stop-color="#adadad"/>
+      <stop offset=".3" stop-color="#909090"/>
+      <stop offset=".7" stop-color="#565656"/>
+      <stop offset=".89" stop-color="#313131"/>
+      <stop offset="1" stop-color="#1d1d1d"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1=".45" x2=".97" y2=".6">
+      <stop stop-color="#303030"/>
+      <stop offset=".25" stop-color="#5b5b5b"/>
+      <stop offset=".62" stop-color="#787878"/>
+      <stop offset=".93" stop-color="#444"/>
+      <stop offset="1" stop-color="#292929"/>
+    </linearGradient>
+    <linearGradient id="binding">
+      <stop stop-color="#282828"/>
+      <stop offset=".2" stop-color="#646464"/>
+      <stop offset=".49" stop-color="#222"/>
+      <stop offset=".53" stop-color="#111"/>
+      <stop offset=".82" stop-color="#4a4a4a"/>
+      <stop offset="1" stop-color="#252525"/>
+    </linearGradient>
+    <linearGradient id="ribbon" x2="0" y2="1">
+      <stop stop-color="#2a2a2a"/>
+      <stop offset=".23" stop-color="#f6f6f6"/>
+      <stop offset=".43" stop-color="#afafaf"/>
+      <stop offset="1" stop-color="#6c6c6c"/>
+    </linearGradient>
+    <path id="cover" d="M-71 4Q-37-5 0 14Q37-5 71 4V77Q38 68 4 86Q0 90-4 86Q-38 68-71 77Z"/>
+    <path id="stack" d="M-66 2Q-33-7 0 13Q33-7 66 2V71Q30 63 0 82Q-30 63-66 71Z"/>
+    <path id="line" d="M-54 0Q-33-4-11 7"/>
+    <path id="header" d="M-54 0Q-39-3-25 1.5"/>
+  </defs>
+  <ellipse cx="86" cy="112" rx="76" ry="20" fill="url(#pool)"/>
+  <g transform="matrix(1 0 -.19 1 99 16)">
+    <use href="#cover" y="26" fill="#161616" stroke="#737373" stroke-width="1.3"/>
+    <path d="M-71 99Q-38 90-4 108Q0 112 4 108Q38 90 71 99V103Q38 94 4 112Q0 116-4 112Q-38 94-71 103Z" fill="url(#binding)"/>
+    <use href="#cover" y="22" fill="url(#graphite)" stroke="url(#edge)" stroke-width="1.1"/>
+    <g fill="url(#binding)" stroke="#aaa" stroke-width=".84">
+      <use href="#stack" y="23"/>
+      <use href="#stack" y="19"/>
+      <use href="#stack" y="15"/>
+      <use href="#stack" y="11"/>
+    </g>
+    <path d="M18 83q7-3 13-4l-1 29-5-4-6 8Z" fill="#111"/>
+    <path d="M21 82q7-3 13-4l-1 29-6-4-6 8Z" fill="url(#ribbon)" stroke="#eee" stroke-width=".85"/>
+    <use href="#stack" y="7" fill="url(#binding)" stroke="#bbb" stroke-width="1.1"/>
+    <path d="M-65 74Q-32 62 0 88Q-32 69-65 78Z" fill="#222" stroke="#bbb" stroke-width=".7"/>
+    <path d="M65 74Q32 62 0 88Q32 69 65 78Z" fill="#191919" stroke="#888" stroke-width=".7"/>
+    <path d="M0 20Q-29-7-64 3L-65 73Q-33 62 0 88Z" fill="url(#leaf)" stroke="url(#edge)" stroke-width="1.4"/>
+    <path d="M0 20Q29-7 64 3L65 73Q33 62 0 88Z" fill="url(#paper)" stroke="url(#edge)" stroke-width="1.4"/>
+    <g stroke="#fff">
+      <use href="#header" y="16" stroke-width="3"/>
+      <g stroke-width="1.35" stroke-opacity=".82">
+        <use href="#line" y="27"/>
+        <use href="#line" y="34"/>
+        <use href="#line" y="41"/>
+        <use href="#header" y="48"/>
+      </g>
+      <g transform="scale(-1 1)" stroke-width="1.35" stroke-opacity=".86">
+        <use href="#line" y="17"/>
+        <use href="#line" y="24"/>
+        <use href="#line" y="31"/>
+        <path d="M-37 37Q-24 38-11 44"/>
+        <use href="#line" y="51"/>
+        <use href="#line" y="58"/>
+      </g>
+    </g>
+    <path d="M-64 3Q-29-7 0 20Q29-7 64 3" stroke="#fff" stroke-width="1.4"/>
+    <ellipse cx="-50" cy="1" rx="22" ry="7" fill="url(#shine)" opacity=".75"/>
+    <ellipse cx="44" cy="1" rx="18" ry="6" fill="url(#shine)" opacity=".65"/>
+  </g>
+</svg>

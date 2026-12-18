@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 140" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="edge" x1="24%" y1="0" x2="80%" y2="100%">
+      <stop stop-color="#fff"/>
+      <stop offset=".4" stop-color="#c1c1c1"/>
+      <stop offset=".72" stop-color="#606060"/>
+      <stop offset="1" stop-color="#c3c3c3"/>
+    </linearGradient>
+    <linearGradient id="pearl" x1="15%" y1="0" x2="90%" y2="95%">
+      <stop stop-color="#fff"/>
+      <stop offset=".35" stop-color="#dadada"/>
+      <stop offset=".61" stop-color="#999"/>
+      <stop offset=".88" stop-color="#efefef"/>
+      <stop offset="1" stop-color="#bbb"/>
+    </linearGradient>
+    <linearGradient id="graphite" x1=".18" y1="0" x2=".8" y2="1">
+      <stop stop-color="#999"/>
+      <stop offset=".16" stop-color="#656565"/>
+      <stop offset=".46" stop-color="#363636"/>
+      <stop offset=".8" stop-color="#181818"/>
+      <stop offset="1" stop-color="#2e2e2e"/>
+    </linearGradient>
+    <radialGradient id="shine">
+      <stop stop-color="#fff"/>
+      <stop offset=".15" stop-color="#fff" stop-opacity=".55"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="pool">
+      <stop stop-opacity=".34"/>
+      <stop offset="1" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="back" x1="0" y1=".25" x2=".72" y2=".5">
+      <stop stop-color="#606060"/>
+      <stop offset=".27" stop-color="#232323"/>
+      <stop offset=".71" stop-color="#111"/>
+      <stop offset="1" stop-color="#484848"/>
+    </linearGradient>
+    <linearGradient id="casing" x2="0" y2="1">
+      <stop stop-color="#898989"/>
+      <stop offset=".13" stop-color="#d9d9d9"/>
+      <stop offset=".45" stop-color="#4c4c4c"/>
+      <stop offset=".9" stop-color="#171717"/>
+      <stop offset="1" stop-color="#6d6d6d"/>
+    </linearGradient>
+    <rect id="card" width="118" height="71" rx="9"/>
+    <clipPath id="face">
+      <use href="#card"/>
+    </clipPath>
+    <g id="slab">
+      <use href="#card" x="-3" y="-2" fill="url(#casing)" stroke="url(#edge)" stroke-width=".7"/>
+      <use href="#card" x="-1.6" y="-.9" fill="url(#casing)"/>
+    </g>
+    <g id="mark">
+      <path d="M186 128A58 58 0 1 1 171.1 89.19" stroke="currentColor" stroke-width="30" stroke-linecap="butt"/>
+      <path d="M134 113h67v30h-67zM106 31h14v54h-14zM106 171h14v54h-14zM136 31h14v54h-14zM136 171h14v54h-14z" fill="currentColor"/>
+    </g>
+  </defs>
+  <ellipse cx="98" cy="110" rx="72" ry="15" fill="url(#pool)" transform="rotate(-15 98 110)"/>
+  <g transform="matrix(.955 -.3 .025 .98 23 43)">
+    <use href="#slab"/>
+    <use href="#card" fill="url(#back)" stroke="url(#edge)" stroke-width=".8"/>
+  </g>
+  <g transform="matrix(.955 -.3 .025 .98 34 51)">
+    <use href="#slab"/>
+    <use href="#card" fill="url(#back)" stroke="url(#edge)" stroke-width=".8"/>
+  </g>
+  <g transform="matrix(.955 -.3 .025 .98 45 59)">
+    <use href="#slab"/>
+    <use href="#card" stroke="url(#edge)" stroke-width="1.2" fill="url(#graphite)"/>
+    <g clip-path="url(#face)">
+      <g transform="rotate(20 83 35)" stroke="#fff" stroke-opacity=".24" stroke-width=".7">
+        <ellipse cx="83" cy="35" rx="29" ry="40"/>
+        <ellipse cx="83" cy="35" rx="33" ry="45"/>
+        <ellipse cx="83" cy="35" rx="37" ry="50"/>
+        <ellipse cx="83" cy="35" rx="41" ry="55"/>
+        <ellipse cx="83" cy="35" rx="45" ry="60"/>
+        <ellipse cx="83" cy="35" rx="49" ry="65"/>
+      </g>
+      <ellipse cx="82" cy="33" rx="51" ry="58" fill="url(#shine)" opacity=".24"/>
+    </g>
+    <g transform="translate(12 17)">
+      <rect width="20" height="15" rx="3" fill="url(#pearl)" stroke="#eee" stroke-width=".9"/>
+      <path d="M7 0v4l-1 1v5l1 1v4m6-15v4l1 1v5l-1 1v4M0 5h6m-6 5h6m8-5h6m-6 5h6" stroke="#333" stroke-width=".8"/>
+    </g>
+    <path d="M13 53h8m5 0h8m5 0h8" stroke="#ddd" stroke-width="2.8" stroke-linecap="butt"/>
+    <g transform="translate(54 7) scale(.225)">
+      <use href="#mark" y="8" color="#0c0c0c"/>
+      <use href="#mark" color="#f6f6f6"/>
+    </g>
+    <path d="M0 25V9a9 9 0 0 1 9-9h28" stroke="#fff" stroke-width="1.4"/>
+    <ellipse cx="20" rx="24" ry="5" fill="url(#shine)" opacity=".8"/>
+  </g>
+</svg>

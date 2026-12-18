@@ -12,7 +12,7 @@
 <link rel="preload" href="/assets/fonts/inter-400.woff2" as="font" crossorigin>
 <link rel="stylesheet" href="/assets/tokens.css">
 <link rel="stylesheet" href="/assets/fx.css">
-<link rel="stylesheet" href="/assets/hub.css">
+<link rel="stylesheet" href="/assets/org.css">
 </head>
 <body data-page="hub">
 <svg aria-hidden="true" width="0" height="0" class="symbols">
@@ -31,22 +31,26 @@
   <symbol id="code" viewBox="0 0 24 24"><path d="m7 6-5 6 5 6m10-12 5 6-5 6M14 3l-4 18"/></symbol>
 </svg>
 <header id="top"><a class="brand" href="https://genoryn.org/" translate="no"><img alt="" width="32" height="32" src="/assets/genoryn-mark-dark.svg">Genoryn</a>
-<nav class="org-shortcuts"><a href="#wallets">Wallets</a><a href="#network">Network</a><a href="#community">Community</a><a href="https://genoryn.io/docs">Documentation</a></nav>
-<a class="back" href="https://genoryn.io/" translate="no">← genoryn.io</a>
+<button type="button" class="org-menu" aria-controls="org-navigation" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+<nav id="org-navigation" class="org-shortcuts"><a href="#wallets">Wallets</a><a href="#network">Network</a><a href="#community">Community</a><a href="https://genoryn.io/docs">Documentation</a></nav>
+<a class="back" href="https://genoryn.io/" translate="no">genoryn.io<svg aria-hidden="true"><use href="#go"/></svg></a>
 <!--LANG-->
-<button type="button" id="theme" aria-label="Change theme"><span aria-hidden="true">◐</span></button></header>
+<button type="button" id="theme" aria-label="Change theme"><svg aria-hidden="true" viewBox="0 0 24 24"><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.4 1.4m12.8 12.8 1.4 1.4m0-15.6-1.4 1.4M5.6 18.4l-1.4 1.4"/></g><path class="moon" d="M20.8 14.1A9 9 0 0 1 9.9 3.2a9 9 0 1 0 10.9 10.9Z"/></svg></button></header>
 <main>
 <section class="hero">
+  <div class="sky" aria-hidden="true"><canvas></canvas></div>
   <nav class="org-wheel" aria-label="Genoryn">
-    <svg class="service-paths" viewBox="0 0 600 400" preserveAspectRatio="none" aria-hidden="true">
-      <ellipse cx="300" cy="200" rx="212" ry="150" pathLength="1000"/>
-      <path d="M300 50V350 M100 150L500 250 M100 250L500 150"/>
-      <ellipse class="service-beam" cx="300" cy="200" rx="212" ry="150" pathLength="1000"/>
+    <svg class="service-paths" viewBox="-500 -200 1000 400" preserveAspectRatio="none" aria-hidden="true">
+      <ellipse rx="478" ry="192"/>
+      <ellipse rx="431" ry="161" pathLength="1200"/>
+      <ellipse rx="335" ry="124"/>
+      <ellipse class="signal" rx="431" ry="161" pathLength="1200"/>
+      <path d="M-431 0H431 M-216 -139L216 139 M216 -139L-216 139"/>
     </svg>
-    <div class="orb" aria-hidden="true">
-      <svg viewBox="0 0 400 400" id="orbits"></svg><span></span><span></span><span></span><span></span>
+    <div class="halo" aria-hidden="true"></div>
+    <div class="org-axis" aria-hidden="true">
+      <img width="260" height="260" src="/assets/org-medallion.svg" fetchpriority="high" alt="">
     </div>
-    <div class="org-axis" translate="no"><img alt="" width="96" height="96" src="/assets/genoryn-mark-dark.svg"><strong>Genoryn</strong></div>
     <a href="https://genoryn.app/"><svg aria-hidden="true"><use href="#wallet"/></svg><b>Wallets</b></a>
     <a href="https://genoryn.live/"><svg aria-hidden="true"><use href="#pulse"/></svg><b>Live</b></a>
     <a href="https://genoryn.net/"><svg aria-hidden="true"><use href="#nodes"/></svg><b>Seed node</b></a>
@@ -81,6 +85,7 @@
 <nav class="org-portals" aria-label="Genoryn">
   <section id="wallets">
     <a href="https://genoryn.app/" class="org-destination">
+      <img class="illustration" loading="lazy" aria-hidden="true" alt="" width="180" height="140" src="/assets/org-wallet.svg">
       <div class="org-host" translate="no"><span><svg aria-hidden="true"><use href="#wallet"/></svg></span>genoryn.app<svg aria-hidden="true"><use href="#go"/></svg></div>
       <h2>Wallets</h2>
       <p translate="no">Windows · Linux · macOS · Android · Chrome</p>
@@ -92,6 +97,7 @@
   </section>
   <section id="explore">
     <a href="https://genoryn.live/" class="org-destination">
+      <img class="illustration" loading="lazy" aria-hidden="true" alt="" width="180" height="140" src="/assets/org-live.svg">
       <div class="org-host" translate="no"><span><svg aria-hidden="true"><use href="#pulse"/></svg></span>genoryn.live<svg aria-hidden="true"><use href="#go"/></svg></div>
       <h2>Genoryn Live</h2>
       <p>The network, live in 3D.</p>
@@ -103,6 +109,7 @@
   </section>
   <section id="main">
     <a href="https://genoryn.io/" class="org-destination">
+      <img class="illustration" loading="lazy" aria-hidden="true" alt="" width="180" height="140" src="/assets/org-home.svg">
       <div class="org-host" translate="no"><span><svg aria-hidden="true"><use href="#book"/></svg></span>genoryn.io<svg aria-hidden="true"><use href="#go"/></svg></div>
       <h2 translate="no">Genoryn Krypton</h2>
       <p>Guides · API · SDK</p>
@@ -114,6 +121,7 @@
   </section>
   <section id="community">
     <a href="https://genoryn.community/" class="org-destination">
+      <img class="illustration" loading="lazy" aria-hidden="true" alt="" width="180" height="140" src="/assets/org-community.svg">
       <div class="org-host" translate="no"><span><svg aria-hidden="true"><use href="#people"/></svg></span>genoryn.community<svg aria-hidden="true"><use href="#go"/></svg></div>
       <h2>Community</h2>
       <p>News · Articles · Forum</p>
@@ -125,6 +133,7 @@
   </section>
   <section id="talks">
     <a href="https://genoryn.io/talks/open" class="org-destination">
+      <img class="illustration" loading="lazy" aria-hidden="true" alt="" width="180" height="140" src="/assets/org-talks.svg">
       <div class="org-host" translate="no"><span><svg aria-hidden="true"><use href="#chat"/></svg></span>genoryn.chat<svg aria-hidden="true"><use href="#go"/></svg></div>
       <h2>Genoryn Talks</h2>
       <p>Live chat · Direct messages</p>
@@ -136,6 +145,7 @@
   </section>
   <section id="seed">
     <a href="https://genoryn.net/" class="org-destination">
+      <img class="illustration" loading="lazy" aria-hidden="true" alt="" width="180" height="140" src="/assets/org-node.svg">
       <div class="org-host" translate="no"><span><svg aria-hidden="true"><use href="#nodes"/></svg></span>genoryn.net<svg aria-hidden="true"><use href="#go"/></svg></div>
       <h2>Network</h2>
       <p>Full node · Peers</p>
@@ -189,7 +199,9 @@
     <a href="https://genoryn.io/faq">FAQ</a>
     <a href="https://github.com/genoryn/genoryn"><svg aria-hidden="true"><use href="#code"/></svg><span>GitHub ↗</span></a>
   </div>
+  <div class="wordmark" aria-hidden="true" translate="no">Genoryn</div>
 </footer>
 <script src="/assets/hub.js" defer></script>
+<script src="/assets/org-sky.js" defer></script>
 </body>
 </html>

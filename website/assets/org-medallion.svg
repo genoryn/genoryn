@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" fill="none">
+  <defs>
+    <linearGradient id="edge" x1=".15" x2=".87" y2="1">
+      <stop stop-color="white"/><stop offset=".12" stop-color="#777"/><stop offset=".23" stop-color="#ededed"/>
+      <stop offset=".36" stop-color="#383838"/><stop offset=".55" stop-color="#151515"/>
+      <stop offset=".71" stop-color="#e7e7e7"/><stop offset=".8" stop-color="#696969"/><stop offset=".91" stop-color="#323232"/><stop offset="1" stop-color="#fff"/>
+    </linearGradient>
+    <linearGradient id="rim" x1=".05" y1="1" x2=".76" y2=".02">
+      <stop stop-color="#151515"/><stop offset=".17" stop-color="#777"/><stop offset=".32" stop-color="white"/>
+      <stop offset=".46" stop-color="#434343"/><stop offset=".74" stop-color="#333"/><stop offset=".91" stop-color="#efefef"/><stop offset="1" stop-color="#393939"/>
+    </linearGradient>
+    <linearGradient id="silver" x1=".1" y1=".1" x2=".7" y2=".97">
+      <stop stop-color="#989898"/><stop offset=".18" stop-color="#fff"/><stop offset=".39" stop-color="#e4e4e4"/>
+      <stop offset=".48" stop-color="white"/><stop offset=".68" stop-color="#b0b0b0"/><stop offset=".87" stop-color="#f6f6f6"/><stop offset="1" stop-color="#bbb"/>
+    </linearGradient>
+    <radialGradient id="surface" cx=".22" cy=".12" r=".94">
+      <stop stop-color="#515151"/><stop offset=".32" stop-color="#292929"/><stop offset=".75" stop-color="#070707"/><stop offset="1" stop-color="#202020"/>
+    </radialGradient>
+    <pattern id="grain" width="2.5" height="2.5" patternUnits="userSpaceOnUse" patternTransform="rotate(-26)">
+      <path stroke="white" stroke-width=".55" d="M0 0h3"/>
+    </pattern>
+    <pattern id="ridge" width="4" height="2" patternUnits="userSpaceOnUse">
+      <path stroke="#090909" stroke-width="1.85" d="M0 0v2"/>
+    </pattern>
+    <g id="mark">
+      <path d="M201 128A73 73 0 1 1 182.24 79.15L159.95 99.21A43 43 0 1 0 168.3 143H134V113H201Z"/>
+      <rect x="106" y="31" width="14" height="42" rx="2"/><rect x="136" y="31" width="14" height="42" rx="2"/>
+      <rect x="106" y="181" width="14" height="44" rx="2"/><rect x="136" y="181" width="14" height="44" rx="2"/>
+    </g>
+    <g id="notch" stroke-width="1.2" stroke="white">
+      <path d="M150 21v7m0 244v7M21 150h7m244 0h7"/>
+    </g>
+    <g id="quadrants">
+      <use href="#notch"/><use href="#notch" transform="rotate(15 150 150)"/><use href="#notch" transform="rotate(30 150 150)"/>
+    </g>
+  </defs>
+  <circle cx="150" cy="153" r="145" fill="url(#edge)" stroke="#151515"/>
+  <circle cx="150" cy="153" r="144" fill="url(#ridge)"/>
+  <circle cx="150" cy="147" r="145" fill="#030303" stroke="url(#rim)" stroke-width="2"/>
+  <g transform="translate(0 -3)">
+    <circle cx="150" cy="150" r="141.5" stroke="url(#edge)" stroke-width="5"/>
+    <circle cx="150" cy="150" r="137" stroke="url(#rim)" stroke-width="1.4"/>
+    <circle cx="150" cy="150" r="134" fill="url(#surface)"/>
+    <circle cx="150" cy="150" r="127" stroke="url(#edge)" stroke-dasharray="1 4" stroke-width="5" opacity=".86"/>
+    <g opacity=".8"><use href="#quadrants"/><use href="#quadrants" transform="rotate(45 150 150)"/></g>
+    <circle cx="150" cy="150" r="118" stroke="url(#rim)" stroke-width="1.3"/>
+    <circle cx="150" cy="150" r="115" stroke="#000" stroke-width="2"/>
+    <circle cx="150" cy="150" r="113" stroke="url(#edge)" opacity=".45"/>
+    <circle cx="150" cy="150" r="111" fill="url(#grain)" opacity=".12"/>
+    <g transform="translate(22 22)">
+      <use href="#mark" transform="translate(-1 8)" fill="#040404" stroke="#000" stroke-width="3"/>
+      <use href="#mark" transform="translate(0 5)" fill="url(#edge)" stroke="#222" stroke-width="2"/>
+      <use href="#mark" transform="translate(0 2)" fill="#888" stroke="url(#rim)" stroke-width="3"/>
+      <use href="#mark" fill="url(#silver)" stroke="url(#silver)" stroke-width="1.7"/>
+      <use href="#mark" fill="url(#grain)" opacity=".12"/>
+    </g>
+  </g>
+</svg>

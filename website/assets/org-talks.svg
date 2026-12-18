@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 140" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="edge" x1="24%" y1="0" x2="80%" y2="100%">
+      <stop stop-color="#fff"/>
+      <stop offset=".4" stop-color="#c1c1c1"/>
+      <stop offset=".72" stop-color="#606060"/>
+      <stop offset="1" stop-color="#c3c3c3"/>
+    </linearGradient>
+    <linearGradient id="graphite" x1=".18" y1="0" x2=".8" y2="1">
+      <stop stop-color="#999"/>
+      <stop offset=".16" stop-color="#656565"/>
+      <stop offset=".46" stop-color="#363636"/>
+      <stop offset=".8" stop-color="#181818"/>
+      <stop offset="1" stop-color="#2e2e2e"/>
+    </linearGradient>
+    <radialGradient id="shine">
+      <stop stop-color="#fff"/>
+      <stop offset=".15" stop-color="#fff" stop-opacity=".55"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="pool">
+      <stop stop-opacity=".34"/>
+      <stop offset="1" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#ddd"/>
+      <stop offset=".15" stop-color="#a5a5a5"/>
+      <stop offset=".32" stop-color="#444"/>
+      <stop offset=".7" stop-color="#1c1c1c"/>
+      <stop offset=".81" stop-color="#555"/>
+      <stop offset="1" stop-color="#202020"/>
+    </linearGradient>
+    <linearGradient id="rear" x1=".9" y1="0" x2=".65" y2=".99">
+      <stop stop-color="#a2a2a2"/>
+      <stop offset=".32" stop-color="#5b5b5b"/>
+      <stop offset=".75" stop-color="#282828"/>
+      <stop offset="1" stop-color="#1d1d1d"/>
+    </linearGradient>
+    <radialGradient id="dot" cx=".31" cy=".23" r=".82">
+      <stop stop-color="#fff"/>
+      <stop offset=".35" stop-color="#e4e4e4"/>
+      <stop offset=".76" stop-color="#858585"/>
+      <stop offset="1" stop-color="#535353"/>
+    </radialGradient>
+    <g id="key">
+      <circle r="7.5" cy="1.8" fill="#151515" stroke="#777" stroke-width=".6"/>
+      <circle r="7" fill="url(#dot)" stroke="url(#edge)" stroke-width="1.1"/>
+      <ellipse cy="-3.9" cx="-3.4" rx="5.6" ry="3.6" fill="url(#shine)"/>
+    </g>
+    <g id="rim">
+      <use href="#speech" x="-6" y="-5" fill="url(#wall)" stroke="url(#edge)" stroke-width="1.05"/>
+      <use href="#speech" x="-4" y="-3.3" fill="url(#wall)"/>
+      <use href="#speech" x="-2" y="-1.6" fill="url(#wall)"/>
+      <path d="M12 51V68Q12 70 14 71.5L19 75.5V52" fill="#353535"/>
+      <path d="M12 62V68Q12 70 14 71.5L19 75.5" stroke="#888" stroke-width="1.1"/>
+    </g>
+    <path id="speech" d="M16 0H80Q96 0 96 16V44Q96 60 80 60H40L21 75Q18 77 18 73V60H16Q0 60 0 44V16Q0 0 16 0Z"/>
+  </defs>
+  <ellipse cx="92" cy="113" rx="66" ry="15" opacity=".7" fill="url(#pool)"/>
+  <g transform="matrix(-.9 -.25 0 .91 154 36)">
+    <use href="#rim"/>
+    <use href="#speech" fill="url(#rear)" stroke="url(#edge)" stroke-width="1.4"/>
+    <path d="M14 24h52M14 35h37" stroke="#ddd" stroke-width="2.8"/>
+  </g>
+  <g transform="matrix(.966 -.287 0 1 27 55)">
+    <use href="#rim"/>
+    <use href="#speech" fill="url(#graphite)" stroke="url(#edge)" stroke-width="1.35"/>
+    <path d="M0 33V16Q0 0 16 0H63" stroke="#fff" stroke-width="1.4"/>
+    <ellipse cx="27" rx="28" ry="6.5" fill="url(#shine)" opacity=".8"/>
+    <use href="#key" x="26" y="30"/>
+    <use href="#key" x="48" y="30"/>
+    <use href="#key" x="70" y="30"/>
+  </g>
+</svg>

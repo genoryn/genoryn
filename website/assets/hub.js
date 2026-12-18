@@ -10,7 +10,7 @@
     try { localStorage.setItem("gk-theme",d.theme); } catch {}
   };
   const rings = document.getElementById("orbits");
-  for (let i = 0; i < 64; ++i) {
+  for (let i = 0; rings && i < 64; ++i) {
     const angle = i * Math.PI / 32;
     const el = document.createElementNS(rings.namespaceURI,"ellipse");
     el.setAttribute("cx", 200); el.setAttribute("cy", 200);
@@ -19,42 +19,6 @@
     el.setAttribute("transform", "rotate(" + i * 360 / 64 + " 200 200)");
     el.setAttribute("opacity", .38 + Math.sin(angle * 2) * .27);
     rings.append(el);
-  }
-  // Decorative wave lines stay independent of the reported network samples.
-  if (document.body.dataset.page === "hub") {
-    const svg = (tag, attrs) => {
-      const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
-      for (const [name, value] of Object.entries(attrs)) el.setAttribute(name, value);
-      return el;
-    };
-    const sections = [...document.querySelectorAll(".hero, .org-portals, footer")];
-    for (const section of sections) {
-      const field = svg("svg", {class:"org-waves", viewBox:"0 0 1200 340",
-        preserveAspectRatio:"none", "aria-hidden":"true", focusable:"false"});
-      for (let layer=0; layer<2; layer++) {
-        const band = svg("g", {class:"org-band"});
-        for (let i=0; i<10; i++) {
-          const offset = 5 * i, y = 225 + 30 * layer;
-          const path = "M-80 " + (y - offset) +
-            " C170 " + (90 + offset) + " 340 " + (425 - offset * 2) + " 600 " + (196 + offset) +
-            " S935 " + (4 - offset) + " 1280 " + (228 + offset * 2);
-          band.append(svg("path",{d:path, opacity: (i + 3) / 14}));
-          if (i === 6) band.append(svg("path", {d:path, class:"org-photon", pathLength:1000}));
-        }
-        field.append(band);
-      }
-      section.prepend(field);
-    }
-    // CSS handles motion. No frame loop, browser fingerprinting or pointer tracking.
-    const hidden = () => document.body.classList.toggle("org-paused", document.hidden);
-    hidden();
-    document.addEventListener("visibilitychange", hidden);
-    if ("IntersectionObserver" in window) {
-      const observer = new IntersectionObserver(entries => {
-        entries.forEach(entry => entry.target.classList.toggle("org-paused", !entry.isIntersecting));
-      });
-      sections.forEach(el => observer.observe(el));
-    }
   }
   const fields = [...document.querySelectorAll("[data-stat]")];
   const at = document.getElementById("at");

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 140" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="edge" x1="24%" y1="0" x2="80%" y2="100%">
+      <stop stop-color="#fff"/>
+      <stop offset=".4" stop-color="#c1c1c1"/>
+      <stop offset=".72" stop-color="#606060"/>
+      <stop offset="1" stop-color="#c3c3c3"/>
+    </linearGradient>
+    <radialGradient id="shine">
+      <stop stop-color="#fff"/>
+      <stop offset=".15" stop-color="#fff" stop-opacity=".55"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="pool">
+      <stop stop-opacity=".34"/>
+      <stop offset="1" stop-opacity="0"/>
+    </radialGradient>
+    <g id="bead">
+      <circle r="10" fill="url(#shine)"/>
+      <circle r="2.2" fill="#fff"/>
+    </g>
+    <radialGradient id="head" cx=".25" cy=".22" r=".82">
+      <stop stop-color="#f4f4f4"/>
+      <stop offset=".23" stop-color="#acacac"/>
+      <stop offset=".55" stop-color="#676767"/>
+      <stop offset=".84" stop-color="#222"/>
+      <stop offset="1" stop-color="#383838"/>
+    </radialGradient>
+    <radialGradient id="shoulders" cx=".26" cy=".15" r=".82">
+      <stop stop-color="#b4b4b4"/>
+      <stop offset=".25" stop-color="#737373"/>
+      <stop offset=".58" stop-color="#454545"/>
+      <stop offset=".89" stop-color="#242424"/>
+      <stop offset="1" stop-color="#323232"/>
+    </radialGradient>
+    <g id="person">
+      <ellipse cy="51" rx="39" ry="14" fill="url(#pool)"/>
+      <path d="M-31 45C-31 13 31 13 31 45C31 60-31 60-31 45Z" fill="url(#shoulders)" stroke="url(#edge)" stroke-width="1.4"/>
+      <path d="M-31 45C-31 59 31 59 31 45" stroke="#d4d4d4" stroke-width="1.15"/>
+      <path d="M-30 39Q-27 26-12 23" stroke="#f8f8f8" stroke-width="1.15"/>
+      <ellipse cx="-19" cy="26" rx="11" ry="4" transform="rotate(-26 -19 26)" fill="url(#shine)" opacity=".7"/>
+      <ellipse cy="24" rx="18" ry="5.5" fill="url(#pool)" opacity=".8"/>
+      <circle r="16.8" fill="url(#head)" stroke="url(#edge)" stroke-width="1.5"/>
+      <path d="M-16.8 0A16.8 16.8 0 0 1 0-16.8" stroke="#fff" stroke-width="1.4"/>
+      <ellipse cx="-9" cy="-12" rx="12" ry="5" transform="rotate(-37 -9 -12)" fill="url(#shine)" opacity=".8"/>
+    </g>
+  </defs>
+  <ellipse cx="90" cy="64" rx="80" ry="41" stroke="#6d6d6d" stroke-width=".85" stroke-dasharray="1.5 5"/>
+  <ellipse cx="90" cy="66" rx="75" ry="34" stroke="#b9b9b9" stroke-width="1.2"/>
+  <use href="#bead" x="90" y="32"/>
+  <use href="#bead" x="26.8" y="84.3"/>
+  <use href="#bead" x="153.2" y="84.3"/>
+  <use href="#person" transform="translate(44 36) scale(.77)"/>
+  <use href="#person" transform="translate(136 36) scale(.77)"/>
+  <use href="#person" transform="translate(90 61)"/>
+  <path d="M53 106a37 14 0 0 0 74 0" stroke="#a2a2a2" stroke-width="1.1"/>
+  <path d="M48 106a42 19 0 0 0 84 0" stroke="#737373" stroke-dasharray="1.5 5" stroke-width=".8"/>
+</svg>
