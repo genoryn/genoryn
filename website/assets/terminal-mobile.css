@@ -121,6 +121,10 @@
   .tx .tx-list .tx-tape>*{overflow-wrap:normal;word-break:normal}
   .tx .tx-list .tx-tape a{display:block;padding-block:7px}
 }
+/* At landscape widths the full six-column tape still includes BTC. */
+@media(min-width:811px) and (max-width:1024px) and (max-height:520px){
+  .tx .tx-list .tx-tape,.tx .tx-list .tx-recent-order{grid-template-columns:1.25fr repeat(4,1fr) 22px}
+}
 @media(max-width:370px){
   #desk .tx-switcher #dxHome{padding-inline:4px}
   #desk .tx-switcher #dxHome img{display:none}
