@@ -12,7 +12,6 @@
  "3eb93af4fa": "Miner",
  "7c8befec78": "Karte wird geladen…",
  "f8178c9343": "Zum Drehen ziehen",
- "5b06650178": "Mining-Adressen · 1 Std.",
  "eaed3eb0a1": "Verbundene Peers",
  "77b439f08c": "Auszahlungen im letzten Block",
  "56fe0d0bb2": "Blockchain-Verlauf",
@@ -66,5 +65,10 @@
  "0a62bdb0f2": "Diagrammkennzahl",
  "e7a70ad21d": "Zum Block",
  "fff6c85c06": "Öffentliche Blöcke",
- "1744b96470": "Netzwerk"
+ "1744b96470": "Netzwerk",
+ "0971448d82": "Kartendetails",
+ "2db6f104bc": "Wählen Sie einen Punkt für Details aus.",
+ "2419a5acbd": "Neueste Blöcke",
+ "cb4fe9ef46": "Führende Mining-Adressen",
+ "7d9eb7acb1": "Schließen"
 }

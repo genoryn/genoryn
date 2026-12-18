@@ -1,0 +1,114 @@
+/* Reading layout and navigation local to /docs. */
+body[data-page="docs"] .docs {
+  max-width:clamp(1280px,94vw,1890px);
+  --dv-space:clamp(16px,1.7vw,34px);
+  --dv-small:clamp(13px,.94vw,17px);
+  --dv-gap:clamp(10px,1vw,20px);
+}
+.docs .dv-crumbs {padding:clamp(18px,2.2vw,48px) 0 0}
+.docs .dv-crumbs .crumbs {margin-bottom:0}
+.dv-hero {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.92fr);gap:3.6vw;align-items:center;margin:1.65em 0 var(--dv-space)}
+.dv-intro,.dv-history,.dv-guides a,.dv-platform a,.dv-callout {min-width:0;overflow-wrap:anywhere}
+.dv-badges,.dv-actions,.dv-platform,.dv-controls,.dv-between,.dv-stats,.dv-history figcaption,
+.dv-badges a,.dv-actions a,.dv-platform a,.dv-guides a,.docs .toc a,.docs-body h2 {display:flex;align-items:center;gap:.65em}
+.dv-badges,.dv-actions,.dv-platform,.dv-between,.dv-stats,.dv-history figcaption {flex-wrap:wrap}
+.dv-ic {width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.dv-badges a,.dv-platform a,.dv-actions a,.dv-guides a,.dv-controls button,.dv-history,.dv-callout,.dv-eras,.dv-release {
+  border:1px solid var(--line-strong);border-radius:13px;background:var(--bg-inset);color:var(--text-primary);text-decoration:none;
+}
+.dv-badges a {gap:.5em;padding:.4em .75em;color:var(--text-secondary);font-size:var(--dv-small);border-radius:60px}
+.dv-badges strong {font:600 1em var(--font-mono);color:var(--text-primary)}
+.docs .dv-intro h1 {font-size:clamp(37px,4.3vw,88px);line-height:1.04;letter-spacing:-.055em;text-wrap:balance;margin:.42em 0 .36em}
+.docs .dv-intro .lead {max-width:61ch;line-height:1.55;font-size:clamp(16px,1.19vw,22px);margin:0 0 1.35em}
+.dv-actions a,.dv-platform a {font-weight:600;font-size:var(--dv-small);min-height:44px;padding:.66em 1em}
+.dv-actions a:first-child,.dv-controls button[aria-pressed="true"] {background:var(--text-primary);color:var(--bg-app)}
+.dv-actions a:first-child:hover {opacity:.85}
+.dv-history,.dv-callout,.dv-eras {background:var(--surface);border-radius:clamp(17px,1.6vw,26px);padding:var(--dv-space);margin:0}
+.dv-between,.dv-stats,.dv-history figcaption {justify-content:space-between}
+.dv-history h2 {font:700 clamp(19px,1.6vw,30px)/1.2 var(--font-display);letter-spacing:-.035em;margin:0}
+.dv-between a {font-size:var(--dv-small);color:var(--text-secondary);text-decoration:none}
+.dv-between a:hover {text-decoration:underline}
+.dv-stats {margin-top:1em;color:var(--text-secondary);font-size:var(--dv-small)}
+.dv-stats strong {font:700 clamp(24px,2.2vw,41px)/1.1 var(--font-display);color:var(--text-primary);letter-spacing:-.04em}
+.dv-history [hidden] {display:none!important}
+#dv-plot,#dv-fallback {margin:.5em 0;min-height:196px}
+.dv-history[aria-busy="true"] #dv-fallback {visibility:hidden}
+#dv-fallback {align-content:center;text-align:center;color:var(--text-secondary)}
+.dv-controls {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.dv-controls button {cursor:pointer;font:600 var(--dv-small)/1.3 var(--font-sans);padding:.56em;min-height:38px;overflow-wrap:anywhere;border-radius:10px}
+.dv-history figcaption {margin:1em 0 0;font-size:var(--dv-small);line-height:1.4;color:var(--text-secondary);align-items:baseline}
+.dv-history time {font:500 .9em var(--font-mono)}
+.dv-guides {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--dv-gap);margin:var(--dv-space) 0 calc(1.4 * var(--dv-space))}
+.dv-guides a {flex-direction:column;align-items:flex-start;justify-content:space-between;min-height:6.6em;padding:1.1em;gap:1.1em;background:var(--surface);font:600 clamp(15px,1.14vw,21px)/1.25 var(--font-display);letter-spacing:-.02em}
+.dv-guides svg {width:1.7em;height:1.7em;stroke-width:1.45}
+.dv-guides a:hover,.dv-actions a:hover,.dv-platform a:hover,.dv-badges a:hover,.dv-controls button:hover {border-color:var(--text-secondary)}
+.dv-guides a:hover {background:var(--bg-raised)}
+.docs .toc {border:1px solid var(--line-strong);border-radius:20px;padding:18px 10px;background:var(--bg-card);overscroll-behavior:contain;scrollbar-width:thin}
+.docs .toc-title,.docs .toc-group {padding:0 10px;letter-spacing:.06em;line-height:1.4}
+.docs .toc-group {font:600 .79em/1.4 var(--font-sans);border-top:1px solid var(--line);padding-top:1.2em;color:var(--text-secondary)}
+.docs .toc a {gap:.75em;min-height:38px;line-height:1.35;font-size:clamp(14px,.99vw,18px);overflow-wrap:anywhere;border-radius:10px}
+.docs .toc a.on {border-color:transparent;background:var(--bg-raised)}
+.docs .toc a svg {stroke-width:1.6}
+.docs .docs-body {line-height:1.7;font-size:clamp(16px,1.12vw,21px);min-width:0;overflow-wrap:anywhere}
+.docs .docs-body section {padding:0 0 1.95em;scroll-margin-top:106px}
+.docs .docs-body :is(h3, h4)[id] {scroll-margin-top:105px}
+.docs .docs-body h2 {font-size:clamp(25px,2.3vw,43px);margin:1.23em 0 .65em;line-height:1.13;letter-spacing:-.035em}
+.docs .docs-body section:first-child h2 {margin-top:0}
+.docs .docs-body h2 svg {width:1.52em;height:1.52em;padding:.31em;background:var(--bg-raised);border-radius:.45em;stroke-width:1.5}
+.docs .docs-body h3 {font-size:1.29em;letter-spacing:-.022em;line-height:1.26;margin:1.5em 0 .55em}
+.docs-body :is(p,li)>a {text-decoration-color:var(--text-tertiary);text-underline-offset:.2em}
+.docs .docs-body :not(pre)>code {white-space:normal;overflow-wrap:anywhere}
+.docs .docs-body pre.code {max-width:100%;font-size:clamp(13px,.93vw,17px);line-height:1.65;padding:1.15em;border-radius:14px}
+.docs .docs-body .table-wrap {overflow-x:auto;border-radius:15px;margin-block:1.2em}
+.docs .docs-body table.data :is(td,th) {font-size:clamp(14px,1vw,18px);line-height:1.5}
+.dv-callout,.dv-eras,.dv-release,.dv-platform {margin:1.15em 0}
+.dv-callout .dv-platform {margin:0}
+.dv-callout p {font-size:.98em}
+.dv-release {padding:.9em 1.1em}
+.dv-eras ol {list-style:none;padding:0;margin:.75em 0 0}
+.dv-eras li {display:grid;grid-template-columns:2ch minmax(0,1fr) 11ch;align-items:center;gap:1em;font:500 var(--dv-small)/1.7 var(--font-mono);padding:.38em 0}
+.dv-eras li b {color:var(--text-primary);text-align:end}
+.dv-eras meter {display:block;appearance:none;border:none;border-radius:8px;background:var(--bg-raised);height:.85em;width:100%;overflow:hidden}
+.dv-eras meter::-webkit-meter-bar {background:transparent;border:none;height:.85em}
+.dv-eras meter::-webkit-meter-optimum-value {background:var(--text-primary);border-radius:8px}
+.dv-eras meter::-moz-meter-bar {background:var(--text-primary);border-radius:8px}
+.docs :focus-visible {outline-offset:3px}
+@media(min-width:981px) {
+  .docs .docs-layout {grid-template-columns:clamp(266px,22vw,385px) minmax(0,1fr);gap:clamp(26px,3vw,74px)}
+  .docs .toc {top:94px;max-height:calc(100vh - 115px)}
+}
+@media(max-width:1100px) {
+  .dv-guides {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .dv-guides a {min-height:4.5em;align-items:center;flex-direction:row;justify-content:flex-start;gap:.75em}
+}
+@media(max-width:980px) {
+  .dv-hero {grid-template-columns:minmax(0,1fr);gap:20px}
+  .docs .dv-intro .lead {max-width:none}
+  .docs .toc a {min-height:44px}
+  .docs .toc-toggle {gap:.7em;position:sticky;top:72px;z-index:25;justify-content:start;min-width:0;width:100%;min-height:46px;background:var(--bg-pop);border:1px solid var(--line-strong);border-radius:0 0 12px 12px}
+  .docs .toc {top:119px;max-height:calc(100dvh - 138px)}
+  .dv-current {margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.89em;color:var(--text-secondary);pointer-events:none}
+  .docs .docs-layout {grid-template-columns:minmax(0,1fr)}
+  .docs .docs-body :is(section,h3[id]) {scroll-margin-top:135px}
+  .docs .docs-body section:first-child h2 {margin-top:.35em}
+  .docs .glossary {grid-template-columns:minmax(0,1fr)}
+  .docs .glossary dt {margin-top:1em}
+}
+@media(max-width:720px) {
+  .docs .toc-toggle {top:62px}
+  .docs .toc {top:109px;max-height:calc(100dvh - 126px)}
+}
+@media(max-width:620px) {
+  .dv-hero {margin-top:1.1em}
+  .docs .dv-intro h1 {font-size:clamp(31px,8vw,45px)}
+  .dv-guides {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dv-guides a {padding:.8em;gap:.65em}
+  .dv-history {padding:14px}
+  .dv-controls button {min-height:44px}
+  .dv-actions a,.dv-platform a {padding:.75em}
+  .dv-actions,.dv-platform,.dv-badges {gap:7px}
+  .dv-badges a {font-size:12px}
+  .docs .docs-body h2 {font-size:24px}
+  .docs .docs-body h2 svg {width:1.3em;height:1.3em;padding:.23em}
+  .dv-eras li {gap:.6em}
+}

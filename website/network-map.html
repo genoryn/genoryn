@@ -35,10 +35,13 @@
         <div><em>Paid by the latest block</em><b id="nmPaid">—</b><small id="nmPaidT"></small></div>
         <div><em>Network hashrate</em><b id="nmRate">—</b><small>&nbsp;</small></div>
       </div>
-    <div class="glass nm-view">
+    <div class="glass nm-view" id="networkViewport">
       <div class="nm-map" id="nmView"></div>
       <a class="nm-chip" id="nmChip" href="#nh" data-s="wait"><i aria-hidden="true"></i><span id="nmChipT">Network health</span></a>
       <div class="nm-ctl" role="group" aria-label="Map view">
+        <button type="button" id="nmExpand" aria-label="Full screen" title="Full screen" aria-pressed="false">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4"/></svg>
+        </button>
         <button type="button" data-z="in" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></button>
         <button type="button" data-z="out" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10"/></svg></button>
         <button type="button" data-z="reset" aria-label="Back to the first view" title="Back to the first view"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8a4.5 4.5 0 1 0 1.4-3.3M3.5 2.5v2.6h2.6"/></svg></button>

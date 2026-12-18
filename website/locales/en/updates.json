@@ -12,7 +12,6 @@
  "a2be23c1a6": "After a payment is accepted, the wallet clears the recipient address. Saved contacts and payment history stay available.",
  "1c9c465f02": "Exchange and Swap show the GNR market price. Android and Chrome show the price without enabling trading.",
  "eb96b77d10": "Android can prompt for biometrics on opening. Desktop puts mining controls first and adds wallet guides.",
- "4e23b5c1a8": "Release notes and downloads",
  "0383f7aa9c": "17 December 2026",
  "374f509605": "Cryptographic agility and extension privacy",
  "bbcf5ee0b6": "An offline tool lists 19 uses of cryptography. Mainnet rules, mining and access to existing wallets stay the same.",

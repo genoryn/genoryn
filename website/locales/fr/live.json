@@ -12,7 +12,6 @@
  "3eb93af4fa": "Mineurs",
  "7c8befec78": "Chargement de la carte…",
  "f8178c9343": "Glissez pour tourner",
- "5b06650178": "Adresses de minage · 1 h",
  "eaed3eb0a1": "Pairs connectés",
  "77b439f08c": "Paiements du dernier bloc",
  "56fe0d0bb2": "Historique de la chaîne",
@@ -66,5 +65,10 @@
  "0a62bdb0f2": "Indicateur du graphique",
  "e7a70ad21d": "Accéder au bloc",
  "fff6c85c06": "Blocs publics",
- "1744b96470": "Réseau"
+ "1744b96470": "Réseau",
+ "0971448d82": "Détails de la carte",
+ "2db6f104bc": "Sélectionnez un point pour afficher ses détails.",
+ "2419a5acbd": "Blocs récents",
+ "cb4fe9ef46": "Principales adresses de minage",
+ "7d9eb7acb1": "Fermer"
 }

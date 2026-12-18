@@ -19,14 +19,15 @@
     miner: [0.80, 0.80, 0.80], top: [0.97, 0.97, 0.97], payee: [0.55, 0.55, 0.55], me: [0.24, 1.0, 0.52]
   };
   var GREEN = COL.me, WHITE = [1, 1, 1];
-  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var motion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
 
   function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
-  // A stable point on a sphere for an id: the same id always lands in the same place.
+  // Keep the identity angle stable between snapshots. Distinct radial tracks
+  // separate mining weight, payouts and peer direction without inventing links.
   function spot(id, r, cx, cy, cz) {
-    var h = hash(id), u = (h & 0xffff) / 65535, v = (h >>> 16) / 65535;
-    var th = 2 * Math.PI * u, ph = Math.acos(2 * v - 1);
-    return [cx + r * Math.sin(ph) * Math.cos(th), cy + r * Math.cos(ph) * 0.8, cz + r * Math.sin(ph) * Math.sin(th)];
+    var h = hash(id), th = 2 * Math.PI * (h & 65535) / 65536;
+    var depth = ((h >>> 16) / 65535 - 0.5) * 0.19;
+    return [cx + r * Math.cos(th), cy + r * Math.sin(th), cz + depth + 0.14 * r * Math.sin(th * 2)];
   }
   function verNum(a) { var m = /(\d+)\.(\d+)\.(\d+)/.exec(a || ""); return m ? (+m[1]) * 1e6 + (+m[2]) * 1e3 + (+m[3]) : 0; }
 
@@ -63,7 +64,7 @@
     var miners = (d.miners || []).slice(0, mode === "miners" ? 300 : 160), most = 1;
     miners.forEach(function (m) { most = Math.max(most, m.shares + 32 * m.blocks); });
     miners.forEach(function (m, i) {
-      var w = (m.shares + 32 * m.blocks) / most, r = (mode === "miners" ? 0.32 : 0.42) + (1 - Math.sqrt(w)) * (mode === "miners" ? 0.9 : 0.55);
+      var w = (m.shares + 32 * m.blocks) / most, r = (mode === "miners" ? 1.32 : 1) * (i < 5 ? 0.31 : w >= 0.12 ? 0.50 : 0.71);
       var n = add({ id: "o:" + m.id, kind: mine(m.id) ? "me" : i < 5 ? "top" : "miner", label: mine(m.id) ? (me.youMining || "You, mining") : i < 5 ? m.id.slice(0, 8) : "", size: 5 + 11 * Math.sqrt(w), pos: spot(m.id, r, 0, 0, 0), info: { what: "miner", id: m.id, shares: m.shares, blocks: m.blocks, last: m.last } });
       n.rank = i;
       edges.push({ a: "tip", b: n.id, w: 0.15 + 0.5 * w, pulse: false });
@@ -71,7 +72,7 @@
     if (mode !== "miners") {
       (tip.payouts || []).forEach(function (p) {
         var id = "o:" + p.to, n = by[id];
-        if (!n) n = add({ id: id, kind: mine(p.to) ? "me" : "payee", label: mine(p.to) ? (me.youPaid || "You, paid") : "", size: 4.5, pos: spot(p.to, 0.95, 0, 0, 0), info: { what: "paid", id: p.to } });
+        if (!n) n = add({ id: id, kind: mine(p.to) ? "me" : "payee", label: mine(p.to) ? (me.youPaid || "You, paid") : "", size: 4.5, pos: spot(p.to, 0.94, 0, 0, 0), info: { what: "paid", id: p.to } });
         n.info.value = (n.info.value || 0) + p.value;
         edges.push({ a: "tip", b: id, w: 0.35, pulse: true });
       });
@@ -80,7 +81,7 @@
       edges.push({ a: "hub", b: "tip", w: 0.7, pulse: false });
       (d.peers || []).forEach(function (p) {
         var old = hubV && verNum(p.agent) && verNum(p.agent) < hubV;
-        add({ id: "p:" + p.id, kind: old ? "old" : "peer", label: "", size: 5.5, pos: spot(p.id, 0.42 + (hash(p.id) % 100) / 400, hc[0], hc[1], hc[2]), info: { what: "peer", id: p.id, agent: p.agent, height: p.height, inbound: p.inbound, since: p.since } });
+        add({ id: "p:" + p.id, kind: old ? "old" : "peer", label: "", size: 5.5, pos: spot(p.id, (p.inbound ? 0.53 : 0.36) + ((hash(p.id) >>> 14) % 3 - 1) * 0.042, hc[0], hc[1], hc[2]), info: { what: "peer", id: p.id, agent: p.agent, height: p.height, inbound: p.inbound, since: p.since } });
         edges.push({ a: "hub", b: "p:" + p.id, w: 0.25, pulse: false });
       });
       if (me && me.node) {
@@ -199,6 +200,7 @@
   function mount(el, opts) {
     opts = opts || {};
     style();
+    var disposed = false, reduced = !!(motion && motion.matches);
     var mini = !!opts.mini, mode = opts.mode || "network", me = opts.me || null;
     var canvas = document.createElement("canvas");
     canvas.className = "nm-canvas";
@@ -224,17 +226,17 @@
     }
     var state = { nodes: [], edges: [], byId: {}, sparks: [], rings: [] };
     var sky = stars(mini ? 70 : 170);
-    var pivot = opts.center && mode !== "miners" ? [-0.62, 0.05, 0.12] : null;
+    var pivot = mode !== "miners" ? [-0.46, 0.04, 0.10] : [0, 0, 0];
     var dist0 = opts.dist > 0 ? opts.dist : mini ? 3.6 : 3.3;
-    var yaw = 0.6, pitch = 0.32, dist = dist0, t0 = performance.now(), last = t0, drawn = 0, raf = 0, visible = true, hover = null;
+    var yaw = 0.12, pitch = 0.26, dist = dist0, t0 = performance.now(), last = t0, drawn = 0, raf = 0, visible = true, hover = null;
     var drag = null, W = 0, H = 0, dpr = 1, lastData = null, hl = null, touches = {}, pinch = null, spin = 0, touched = -1e9, lastM = null;
     var lines = new Batch(), pts = new Batch(), glow = new Batch(), A3 = [0, 0, 0], B3 = [0, 0, 0], C3 = [0, 0, 0];
     // The block and the node stay half lit, so the map keeps its bearings.
     var lit = function (n) { if (!hl) return 1; try { return hl(n.info || {}, n.kind) ? 1 : n.kind === "tip" || n.kind === "hub" ? 0.45 : 0.1; } catch (x) { return 1; } };
 
     function resize() {
-      dpr = Math.min(2, window.devicePixelRatio || 1);
       W = Math.max(1, el.clientWidth); H = Math.max(1, el.clientHeight);
+      dpr = Math.min(2, window.devicePixelRatio || 1, Math.sqrt((mini ? 650000 : 3400000) / (W * H)));
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
       canvas.style.width = W + "px"; canvas.style.height = H + "px";
     }
@@ -245,7 +247,7 @@
     if (io) io.observe(el);
 
     function update(data) {
-      if (!data) return;
+      if (disposed || !data) return;
       lastData = data;
       var g = graph(data, mode, me), now = performance.now(), seen = {};
       var old = state.byId, events = [], had = Object.keys(old).length > 0;
@@ -271,7 +273,7 @@
         events.push({ kind: "block", height: data.tip.height, miner: data.tip.miner, payouts: data.tip.payouts_total, shares: (data.tip.shares || []).length });
         state.burst = now;
         // A new block: a ring and a burst of signals out of the middle.
-        if (had) { state.rings.push({ t0: now }); state.rings.push({ t0: now + 260 }); }
+        if (had && !reduced) { state.rings = []; state.rings.push({ t0: now }); state.rings.push({ t0: now + 260 }); }
         state.edges.forEach(function (e) { if (e.a === "tip" && Math.random() < 0.6) spark(e, now, Math.random() * 600); });
       }
       if (opts.onEvent) events.forEach(function (e) { try { opts.onEvent(e, data); } catch (x) {} });
@@ -281,7 +283,7 @@
     function colorOf(n) { return COL[n.kind] || COL.payee; }
     // A signal running along a line, from one end to the other, like between two neurons.
     function spark(e, now, delay) {
-      if (state.sparks.length >= (mini ? 40 : 140)) return;
+      if (reduced || state.sparks.length >= (mini ? 14 : 44)) return;
       var a = state.byId[e.a], b = state.byId[e.b];
       var green = (a && a.kind === "me") || (b && b.kind === "me");
       state.sparks.push({ e: e, t0: now + (delay || 0), dur: 1100 + Math.random() * 1500, back: Math.random() < 0.35, green: green });
@@ -289,7 +291,7 @@
     function sparks(now, dt) {
       if (reduced || !state.edges.length) return;
       // Lines carry signals now and then; payouts and you more often.
-      var rate = (mini ? 1.4 : 4) * dt, n = 0;
+      var rate = (mini ? 2.5 : 6) * dt, n = 0;
       while (Math.random() < rate - n && n < 6) {
         var e = state.edges[Math.floor(Math.random() * state.edges.length)];
         if (e && (Math.random() < 0.45 || e.pulse)) spark(e, now, 0);
@@ -311,19 +313,20 @@
 
     function frame(now) {
       raf = 0;
-      // The small maps draw at most 30 times a second: they are scenery.
-      if (mini && now - drawn < 31) { if (visible && !document.hidden) raf = requestAnimationFrame(frame); return; }
+      if (disposed || document.hidden || !visible) return;
+      // Cap idle work, but follow an active drag at the display refresh rate.
+      if (!drag && !reduced && now - drawn < (mini || !gl ? 40 : 31)) { if (visible && !document.hidden) raf = requestAnimationFrame(frame); return; }
       drawn = now;
       var dt = Math.min(0.05, (now - last) / 1000); last = now;
-      var t = (now - t0) / 1000, k = 1 - Math.pow(0.02, dt), idle = Math.min(1, Math.max(0, (now - touched - 1500) / 2500));
+      var t = (now - t0) / 1000, k = reduced ? 1 : 1 - Math.pow(0.02, dt), idle = Math.min(1, Math.max(0, (now - touched - 1500) / 2500));
       // A slow turn that comes back by itself after a drag, and keeps the drag's swing a moment.
-      if (!drag && !reduced) { yaw += dt * ((mini ? 0.07 : 0.045) * idle + spin); spin *= Math.pow(0.05, dt); }
+      if (!drag && !reduced) { yaw += dt * spin; spin *= Math.pow(0.05, dt); }
       var live = [];
       state.nodes.forEach(function (n) {
-        var gone = n.dying ? Math.min(1, (now - n.dying) / 1200) : 0;
+        var gone = n.dying ? (reduced ? 1 : Math.min(1, (now - n.dying) / 1200)) : 0;
         if (gone >= 1) { delete state.byId[n.id]; return; }
         for (var i = 0; i < 3; i++) n.cur[i] += (n.target[i] - n.cur[i]) * k;
-        var a = Math.min(1, (now - n.born) / 900) * (1 - gone);
+        var a = reduced ? 1 : Math.min(1, (now - n.born) / 900) * (1 - gone);
         // Every point breathes a little, each at its own pace.
         if (!reduced && n.kind !== "me") a *= 0.82 + 0.18 * Math.sin(t * (0.9 + (n.phase % 1) * 0.8) + n.phase * 3);
         var want = lit(n);
@@ -337,15 +340,19 @@
       });
       state.nodes = live;
       var sway = reduced ? 0 : 0.05 * Math.sin(t * 0.12) * idle;
-      var M = lastM = mul(persp(0.9, W / H, 0.1, 50), view(yaw, pitch + sway, dist, pivot));
-      var fog = [Math.max(0.5, dist - 1.2), dist + 2.8];
+      var turn = reduced ? 0 : Math.sin(t * 0.16) * 0.23 * idle;
+      var aspect = W / H;
+      var fit = Math.max(1, (mode === "miners" ? 0.70 : 0.94) / aspect);
+      var camera = dist * fit;
+      var M = lastM = mul(persp(0.9, aspect, 0.1, 50), view(yaw + turn, pitch + sway, camera, pivot));
+      var fog = [Math.max(0.5, camera - 1.2), camera + 2.8];
       build(now, t, dt);
       if (gl) drawGL(M, fog); else draw2D(M, fog);
       placeLabels(M, fog);
-      var moving = !reduced || state.rings.length > 0 || state.nodes.some(function (n) { return (n.alpha < 1 && n.lit === 1) || Math.abs(n.cur[0] - n.target[0]) > 1e-3; });
+      var moving = !reduced && state.nodes.length > 0;
       if (visible && !document.hidden && moving) raf = requestAnimationFrame(frame);
     }
-    function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+    function kick() { if (!disposed && visible && !document.hidden && !raf) raf = requestAnimationFrame(frame); }
 
     // Everything of one frame, in three batches: lines, glows and points.
     function build(now, t, dt) {
@@ -353,17 +360,27 @@
       // Stars first: far behind everything, twinkling slowly.
       sky.forEach(function (s) { pts.vert(s.p[0], s.p[1], s.p[2], 1, 1, 1, s.a * (reduced ? 1 : 0.75 + 0.25 * Math.sin(t * 0.8 + s.ph)), s.s); });
       var starsN = pts.count();
-      // Faint orbits under the points, so the depth reads while the map turns.
+      // Subtle moving rim lights give the two centers a visible hierarchy.
       var ring = function (cx, cy, cz, r, al) {
-        for (var i = 0; i < 96; i++) {
-          var a0 = i / 96 * 2 * Math.PI, a1 = (i + 1) / 96 * 2 * Math.PI;
-          lines.vert(cx + r * Math.cos(a0), cy, cz + r * Math.sin(a0), 1, 1, 1, al);
-          lines.vert(cx + r * Math.cos(a1), cy, cz + r * Math.sin(a1), 1, 1, 1, al);
+        var count = mini || !gl ? 48 : 84;
+        var head = (t * 0.072 + r * 0.48) % 1;
+        for (var i = 0; i < count; i++) {
+          var a0 = i / count * 2 * Math.PI, a1 = (i + 1) / count * 2 * Math.PI;
+          var trail = (head - i / count + 1) % 1;
+          var level = al * (reduced || trail > 0.13 ? 1 : 1 + 2.7 * (1 - trail / 0.13));
+          lines.vert(cx + r * Math.cos(a0), cy + r * Math.sin(a0), cz + 0.14 * r * Math.sin(a0 * 2), 1, 1, 1, level);
+          lines.vert(cx + r * Math.cos(a1), cy + r * Math.sin(a1), cz + 0.14 * r * Math.sin(a1 * 2), 1, 1, 1, level);
         }
       };
-      if (opts.rings) {
-        ring(0, 0, 0, 0.5, 0.05); ring(0, 0, 0, 0.75, 0.04); ring(0, 0, 0, 1.0, 0.035);
-        if (mode !== "miners") ring(-1.25, 0.1, 0.25, 0.55, 0.045);
+      if (state.nodes.length) {
+        var scale = mode === "miners" ? 1.32 : 1;
+        ring(0, 0, 0, 0.31 * scale, 0.17);
+        if (!mini) ring(0, 0, 0, 0.50 * scale, 0.105);
+        ring(0, 0, 0, 0.71 * scale, 0.13);
+        if (mode !== "miners") {
+          if (!mini) ring(-1.25, 0.1, 0.25, 0.36, 0.105);
+          ring(-1.25, 0.1, 0.25, 0.53, 0.14);
+        }
       }
       // A new block's rings, spreading out of the middle and fading.
       state.rings = state.rings.filter(function (r) {
@@ -373,7 +390,7 @@
         return true;
       });
       // Lines: a gentle curve, brightest at the block or the node, fading toward the far end.
-      var segs = mini ? 6 : 10;
+      var segs = mini || !gl || state.edges.length > 400 ? 4 : 8;
       state.edges.forEach(function (e) {
         var a = state.byId[e.a], b = state.byId[e.b]; if (!a || !b || !a.draw || !b.draw) return;
         var al = Math.min(a.alpha, b.alpha) * (mini ? 0.16 : 0.22) * (0.5 + e.w), hot = hover && (hover === a || hover === b);
@@ -390,7 +407,7 @@
         }
       });
       // A wide glow under the latest block, the node and you; the block's flares when it is new.
-      var flare = state.burst ? Math.max(0, 1 - (now - state.burst) / 1600) : 0;
+      var flare = !reduced && state.burst ? Math.max(0, 1 - (now - state.burst) / 1600) : 0;
       state.nodes.forEach(function (n) {
         if (n.kind !== "tip" && n.kind !== "hub" && n.kind !== "me") return;
         var c = colorOf(n), breath = reduced ? 1 : 1 + 0.1 * Math.sin(t * 1.1 + n.phase);
@@ -563,18 +580,30 @@
       touched = performance.now();
     });
     if (zooms) canvas.addEventListener("wheel", function (e) { e.preventDefault(); dist = Math.max(1.6, Math.min(7, dist * (e.deltaY > 0 ? 1.08 : 0.93))); touched = performance.now(); kick(); }, { passive: false });
-    document.addEventListener("visibilitychange", function () { if (!document.hidden) kick(); });
+    function wake() { if (!document.hidden) kick(); }
+    function adaptMotion() {
+      reduced = motion.matches;
+      if (reduced) { spin = 0; state.sparks = []; state.rings = []; }
+      kick();
+    }
+    document.addEventListener("visibilitychange", wake);
+    if (motion && motion.addEventListener) motion.addEventListener("change", adaptMotion);
     canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); });
     canvas.addEventListener("webglcontextrestored", function () { el.innerHTML = ""; var m = mount(el, opts); if (lastData) m.update(lastData); });
 
     return {
       update: update,
-      setMode: function (m) { if (m === mode) return; mode = m; state = { nodes: [], edges: [], byId: {}, sparks: [], rings: [] }; Object.keys(pool).forEach(function (id) { pool[id].el.remove(); delete pool[id]; }); if (lastData) update(lastData); },
+      setMode: function (m) { if (m === mode) return; mode = m; pivot = mode !== "miners" ? [-0.46, 0.04, 0.10] : [0, 0, 0]; state = { nodes: [], edges: [], byId: {}, sparks: [], rings: [] }; Object.keys(pool).forEach(function (id) { pool[id].el.remove(); delete pool[id]; }); if (lastData) update(lastData); },
       setMe: function (m) { me = m; },
       highlight: function (fn) { hl = typeof fn === "function" ? fn : null; kick(); },
       zoomBy: function (f) { dist = Math.max(1.6, Math.min(7, dist * (Number(f) || 1))); touched = performance.now(); kick(); },
-      reset: function () { yaw = 0.6; pitch = 0.32; dist = dist0; spin = 0; kick(); },
-      destroy: function () { if (raf) cancelAnimationFrame(raf); if (ro) ro.disconnect(); if (io) io.disconnect(); el.innerHTML = ""; },
+      reset: function () { yaw = 0.12; pitch = 0.26; dist = dist0; spin = 0; kick(); },
+      destroy: function () {
+        disposed = true;
+        document.removeEventListener("visibilitychange", wake);
+        if (motion && motion.removeEventListener) motion.removeEventListener("change", adaptMotion);
+        if (!ro) window.removeEventListener("resize", resize);
+        if (raf) cancelAnimationFrame(raf); if (ro) ro.disconnect(); if (io) io.disconnect(); el.innerHTML = ""; },
       size: function () { return state.nodes.length; }
     };
   }

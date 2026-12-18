@@ -4,7 +4,7 @@
 
 ## What changed
 
-This review covers the wallet changes relative to d11a49a8bfb47319d075ce0e46ac368bf6948da7, the six web destinations, the separate Talks service and the second public node. It records the state before publication of the combined release. See GitHub Releases for the signed version currently available. Installation does not require moving funds or entering recovery words on a website.
+This review covers the wallet changes relative to d11a49a8bfb47319d075ce0e46ac368bf6948da7, the seven web domains, the separate Talks service and the second public node. It records the state before publication of the combined release. See GitHub Releases for the signed version currently available. Installation does not require moving funds or entering recovery words on a website.
 
 ## Wallet funds and Quick Swap
 
@@ -40,9 +40,21 @@ This is a comparison point. No activation occurred at that height. The wallet ad
 
 The public sites use strict origin certificate checks. The deployment used a verified backup of the Talks database and a separate copy of the previous website for rollback. Only the Talks process was restarted on the primary host. Desktop and mobile browser checks covered the main site, the new domains, the download selector and public feeds. The initial checks caught missing chat history and news routing and a missing network manifest. The routes were corrected. Anonymous inbox and notification-stream requests returned 401 and 403 with private, no-store responses.
 
+## Deployment checks and incident prevention
+
+Both servers deny unsolicited inbound traffic by default. Both nodes run as unprivileged service accounts with strict filesystem protection and local-only RPC listeners. A peer connection is a network discovery route. Operating the second seed does not create a wallet or require recovery words.
+
+We applied eight package upgrades on the primary server and 39 on the secondary. Neither node nor the miner restarted. The secondary host retains an existing provider hold on cloud-init. Its security updates require separate coordination with the hosting provider. We disabled password-based root login on that server and verified a fresh key-based connection. Caddy and nginx passed configuration validation.
+
+The desktop now checks that the active wallet, unlock session, recipient, amount and fee still match the payment under review. A change before submission cancels the old attempt. A late result cannot clear an edited draft or show a receipt in a different wallet.
+
+The Talks service passed 52 tests on the deployment host. Its database backup passed SQLite quick_check before the update. Public chat no longer requests market history on a timer. Exchange activity loads separately and shows completed swaps with on-chain evidence. Browser tests checked that a duplicate delivery did not add a second message and that loading earlier messages preserved the draft and scroll position. News thumbnails allow only approved sources. Loading a third-party thumbnail can disclose the visitor’s IP address to the image host.
+
+The web review included 30 navigation layout checks for visitors and signed-in test accounts. The Apps selector switched across all six platform views in Chromium and WebKit. All six current Community story covers loaded in the test browsers. No production account was needed for the browser tests.
+
 ## Evidence and open items
 
-The review included 69 wallet-core tests, 35 desktop board tests, 18 web board tests, 68 Android unit tests, 52 Talks tests and 28 packaging tests. Local browser tests covered consent, third-account isolation, forged request rejection, bidirectional messages, blocking, draft preservation and mobile layout. These results cover separate suites and should not be added to workspace totals. The Windows, Linux and macOS download manifests for the previous release were checked against their respective public keys.
+The review included 69 wallet-core tests, 35 desktop board tests, 18 web board tests, 86 Android unit tests across two build variants, 52 Talks tests and 28 packaging tests. Local browser tests covered consent, third-account isolation, forged request rejection, bidirectional messages, blocking, draft preservation and mobile layout. These results cover separate suites and should not be added to workspace totals. The Windows, Linux and macOS download manifests for the previous release were checked against their respective public keys.
 
 An additional local Android native test used a temporary Devnet and the pinned 1.0.71 binaries. It covered a confirmed payment, restart, recovery, encrypted backup import and Max. The test rejected a stale wallet selection and an incorrect password. This exercises the native engine. It does not test a physical Android screen or biometric reader.
 

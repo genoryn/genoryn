@@ -114,11 +114,11 @@ Select a screenshot for the original. Wallet screens use demonstration accounts.
 
 ### Hub
 
-<a href="../docs/images/site-hub-v1.0.83.png"><img src="../docs/images/site-hub-v1.0.83.png" width="100%" alt="Hub"></a>
+<a href="images/site-hub-v1.0.83.png"><img src="images/site-hub-v1.0.83.png" width="100%" alt="Genoryn directory with mainnet data and six destinations"></a>
 
 ### Home
 
-<a href="../docs/images/site-home-v1.0.83.png"><img src="../docs/images/site-home-v1.0.83.png" width="100%" alt="Home"></a>
+<a href="images/site-home-v1.0.83.png"><img src="images/site-home-v1.0.83.png" width="100%" alt="Genoryn home with the network map and internal market data"></a>
 
 ### Apps
 
@@ -130,11 +130,23 @@ Select a screenshot for the original. Wallet screens use demonstration accounts.
 
 ### Network overview
 
-<a href="../docs/images/site-network-map-v1.0.83.png"><img src="../docs/images/site-network-map-v1.0.83.png" width="100%" alt="Network overview"></a>
+<a href="images/site-network-map-v1.0.83.png"><img src="images/site-network-map-v1.0.83.png" width="100%" alt="Network overview with a 3D view of miners and connected peers"></a>
 
 ### Live
 
-<a href="../docs/images/site-live-v1.0.83.png"><img src="../docs/images/site-live-v1.0.83.png" width="100%" alt="Live"></a>
+<a href="images/site-live-v1.0.83.png"><img src="images/site-live-v1.0.83.png" width="100%" alt="Genoryn Live with the public mainnet overview, network map and chart"></a>
+
+### Seed node
+
+[Genoryn Network](https://genoryn.net/) shows the seed’s block height, connected peers and the steps to run your own node.
+
+<a href="images/site-seed-v1.0.83.png"><img src="images/site-seed-v1.0.83.png" width="100%" alt="Mainnet seed status and setup links"></a>
+
+### Documentation
+
+[Open the guide](https://genoryn.io/docs) for wallet installation, network data, mining and the API. The wallet and the bundled full node have separate version numbers.
+
+<a href="images/site-docs-v1.0.83.png"><img src="images/site-docs-v1.0.83.png" width="100%" alt="Wallet and full node versions with a 24-hour chart and topic links"></a>
 
 ### Community
 
@@ -167,6 +179,12 @@ Select a screenshot for the original. Wallet screens use demonstration accounts.
 ## Messenger
 
 These conversations use fictional members on a test server. Direct messages are stored on the server without end-to-end encryption. Never send money, files or secrets in chat.
+
+### Genoryn Talks
+
+[Genoryn Talks](https://genoryn.chat/) shows completed swaps alongside community messages. This preview uses sample exchange activity.
+
+<a href="images/site-talks-v1.0.83.png"><img src="images/site-talks-v1.0.83.png" width="100%" alt="Community chat and example completed swaps"></a>
 
 ### Direct Messages Web
 

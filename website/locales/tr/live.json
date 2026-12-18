@@ -12,7 +12,6 @@
  "3eb93af4fa": "Madenciler",
  "7c8befec78": "Harita yükleniyor…",
  "f8178c9343": "Döndürmek için sürükleyin",
- "5b06650178": "Madenci adresleri · 1 sa.",
  "eaed3eb0a1": "Bağlı eşler",
  "77b439f08c": "Son blok ödemeleri",
  "56fe0d0bb2": "Zincir geçmişi",
@@ -66,5 +65,10 @@
  "0a62bdb0f2": "Grafik ölçütü",
  "e7a70ad21d": "Bloğa git",
  "fff6c85c06": "Herkese açık bloklar",
- "1744b96470": "Ağ"
+ "1744b96470": "Ağ",
+ "0971448d82": "Harita ayrıntıları",
+ "2db6f104bc": "Ayrıntılar için bir nokta seçin.",
+ "2419a5acbd": "Son bloklar",
+ "cb4fe9ef46": "Önde gelen madencilik adresleri",
+ "7d9eb7acb1": "Kapat"
 }

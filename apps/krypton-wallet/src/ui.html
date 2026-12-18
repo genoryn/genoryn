@@ -1915,6 +1915,29 @@ th { font-weight: 600; }
 .wl-map .wl-node{display:flex;align-items:center;gap:9px;text-align:start;background:var(--bg-inset);border:0;border-radius:0;border-top:1px solid var(--line);padding:13px 17px;font:500 12px/1.45 var(--font-sans);overflow-wrap:anywhere}
 .wl-map .wl-node:hover,.nmw button.nmw-h:hover{background:var(--surface-hover,var(--bg-inset));color:var(--text-primary)}
 .nmw .nmw-bar{padding:12px 16px;min-height:56px;border:0;border-bottom:1px solid var(--line)}
+#nmWide{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;min-height:34px;font-size:12px}
+#nmWide .ic{width:16px;height:16px;flex:none}
+#nmWide[aria-pressed="false"] .nm-exit,#nmWide[aria-pressed="true"] .nm-enter{display:none}
+/* Stay inside the unlocked wallet. Its lock and dialog layers remain accessible. */
+html.map-wide,html.map-wide body{overflow:hidden}
+html.map-wide #app:not(.hidden){animation:none;transform:none}
+html.map-wide #app>nav.tabs,html.map-wide #app>.pg-head,html.map-wide #tab-netmap>.hero-note,html.map-wide .nmw-con{display:none}
+html.map-wide #app>#tab-netmap:not(.hidden){position:fixed;inset:var(--head-h,56px) 0 0;z-index:4;justify-self:stretch;max-width:none;width:auto;box-sizing:border-box;background:var(--bg-app);padding:8px;animation:none;transform:none}
+html.map-wide .nmw{height:100%;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+html.map-wide .nmw-map{min-height:0}
+html.map-wide .nmw .map-stage,html.map-wide .nmw .map-stage .nmw-v{min-height:0;height:auto;flex:1}
+html.map-wide .nmw .map-facts{padding-block:10px}
+@media(max-width:640px){
+  #nmWide{margin-inline-start:auto}
+  html.map-wide #nmUpd{flex-basis:100%}
+  html.map-wide .nmw .nmw-bar{gap:6px;padding:7px}
+}
+@media(max-height:560px){
+  html.map-wide .nmw .map-facts,html.map-wide #nmUpd{display:none}
+  html.map-wide .nmw .nmw-bar{padding:5px 10px;min-height:44px}
+  html.map-wide .nmw .nmw-mode{margin:0}
+  html.map-wide #nmWide{margin-inline-start:auto}
+}
 .nmw .map-stage,.nmw .map-stage .nmw-v{flex:1 0 auto}
 .nmw .nmw-v{height:clamp(380px,55vh,680px);min-height:350px}
 .nmw .map-facts{padding:18px 14px}
@@ -2757,7 +2780,12 @@ th { font-weight: 600; }
       <div class="nmw">
         <div class="glass nmw-map">
           <div class="nmw-bar"><span id="nmUpd" class="map-stamp">loading…</span>
-            <span class="seg nmw-mode" id="nmMode" role="group" aria-label="Map"><button type="button" data-m="network" aria-pressed="true" class="on">Network</button><button type="button" data-m="miners" aria-pressed="false">Miners</button></span></div>
+            <span class="seg nmw-mode" id="nmMode" role="group" aria-label="Map"><button type="button" data-m="network" aria-pressed="true" class="on">Network</button><button type="button" data-m="miners" aria-pressed="false">Miners</button></span>
+            <button type="button" id="nmWide" class="btn" aria-pressed="false" aria-controls="nmMain" onclick="nmWide(!NM.wide)">
+              <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path class="nm-enter" d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/><path class="nm-exit" d="M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6"/></svg>
+              <span class="nm-enter">Full screen</span><span class="nm-exit">Exit full screen</span>
+            </button>
+          </div>
           <div class="map-stage"><div class="nmw-v" id="nmMain"></div>
             <div class="map-tools">
               <button type="button" aria-label="Zoom in" title="Zoom in" onclick="NM.maps.main?.zoomBy(.8)">+</button>
@@ -3781,20 +3809,28 @@ async function sendMax(){ const fee=feeNow(); if(fee==null) return toast(FEE.spe
 $('amount').addEventListener('input', ()=>{ clearTimeout(maxT); maxRequest++; SEND_MAX=false; });
 $('feeCustom').addEventListener('input', ()=>{ if(!SEND_MAX) return; clearTimeout(maxT); maxT=setTimeout(()=>{ if(SEND_MAX&&feeNow()!=null) sendMax(); }, 500); });
 setInterval(()=>{ if(!document.hidden && !$('app').classList.contains('hidden') && Date.now()-FEE.t>60000) loadFees(); }, 10000);
-let GNR_SENDING=false;
+let GNR_SENDING=false, SEND_EPOCH=0;
 async function send(){ if(GNR_SENDING) return; GNR_SENDING=true; try{ await sendOnce(); } finally { GNR_SENDING=false; } }
 async function sendOnce(){
-  const edits={...SEND_EDITS}, walletId=S.active?.id;
+  const edits={...SEND_EDITS}, walletId=S.active?.id, epoch=SEND_EPOCH;
+  const sameWallet=()=>!!walletId&&S.unlocked&&S.active?.id===walletId&&SEND_EPOCH===epoch;
+  if(!sameWallet()) return;
   const body={to:$('to').value, amount:$('amount').value, memo:$('memo').value};
   if(FEE.speed==='custom'){ const f=$('feeCustom').value.trim(); if(!f) return toast(T("Enter the fee in GNR"), true); body.fee=f; } else body.speed=FEE.speed;
   if(!body.to.trim()) return toast(T("Enter the recipient's address"), true);
   const amt=Number(String(body.amount).replace(',','.')); if(!(amt>0)) return toast(T("Enter the amount to send"), true);
+  // Resolve and fee planning can outlive a draft or even a wallet session.
+  const feeMode=FEE.speed, quote=feeNow();
+  const current=()=>sameWallet()&&FEE.speed===feeMode&&feeNow()===quote&&
+    Object.keys(edits).every(id=>SEND_EDITS[id]===edits[id]&&$(id).value===body[id]);
   let who;
-  try{ who=await api('/api/resolve?to='+encodeURIComponent(body.to.trim())); }catch(e){ return ask({title:T("Recipient not found"), icon:'about', body:`<p class="mtext">${esc(e.message)}</p>`, ok:T("OK"), hideCancel:true}); }
+  try{ who=await api('/api/resolve?to='+encodeURIComponent(body.to.trim())); }catch(e){ if(!current()) return; return ask({title:T("Recipient not found"), icon:'about', body:`<p class="mtext">${esc(e.message)}</p>`, ok:T("OK"), hideCancel:true}); }
+  if(!current()) return;
   const feeG=FEE.speed==='custom'?Math.round(Number(String(body.fee).replace(',','.'))*1e8):(FEE.opts?FEE.opts[FEE.speed]:0);
   if(FEE.speed==='custom' && !(feeG>0)) return toast(T("Enter a valid fee"), true);
   const speed={economy:TE("Economy"),normal:TE("Normal"),fast:TE("Fast"),custom:TE("Custom")}[FEE.speed];
   let plan={}; try{ plan=await api('/api/send-plan?amount='+encodeURIComponent(String(amt))+'&fee='+(feeG||0)); }catch(e){}
+  if(!current()) return;
   const ok=await ask({title:T("Confirm payment"), icon:'wallet', ok:T("Send now"),
     body:`<div class="sum"><div class="sum-amt"><b>${esc(gnrShort(Math.round(amt*1e8)))} GNR</b><span>${who.own?TE("to your wallet “{name}”", {name: who.own}):TE("to {address}").replace('{address}', ()=>'<span class="mono">'+esc(midAddr(who.short,16,8))+'</span>')}</span></div>
       <div class="row">${TE("Network fee")}<b>${esc(gnrShort(feeG))} GNR · ${speed}</b></div>
@@ -3804,16 +3840,18 @@ async function sendOnce(){
       ${plan.merge?'<div class="sum-note"><b>'+TE("This payment takes a few minutes.")+'</b>'+TE("Your coins are in many small notes (every mining payout is its own note), and one transfer can spend two of them. The wallet first merges them, which takes a few blocks, and then sends the payment by itself. Keep the wallet open until it says “Sent”.")+'</div>':''}
       <p class="mtext">${TE("Transfers are final. Amount, sender and recipient stay hidden on chain; proving takes a few seconds.")}</p>`, pass:true});
   body.password=takePass();
-  if(!ok) return;
+  if(!ok||!current()) return;
   const b=$('sendBtn'); b.disabled=true; window.fxBusy=true;
   SP.on=true; SP.own=true; spPoll();
   let sent=null;
   try{
     sent = await api('/api/send',body);
-    sent=finishPayment(sent,body,edits,walletId);
+    if(sameWallet()) sent=finishPayment(sent,body,edits,walletId);
+    else sent=null;
   }catch(e){ toast(e.message,true) }
   SP.on=false; SP.own=false; sendProgress(null, '');
   window.fxBusy=false; b.disabled=false; await refresh();
+  if(!sameWallet()) return;
   if(sent) sentDialog({txid: sent.txid, amount: Math.round(amt*1e8), fee: feeG, who, memo: body.memo, unconfirmed: !!sent.unconfirmed}); }
 /* The line under the balance: what the wallet is doing, calmly; a payment on its way as a
    small bar that leads to its full progress under Send; a real problem, kept in sight. */
@@ -4519,6 +4557,7 @@ function winButtons(){ const solo=document.documentElement.classList.contains('s
 function winNav(on){ document.documentElement.classList.toggle('solo', !on); try{ sessionStorage.setItem('gk-nav', on?'1':'0'); }catch(e){} winButtons(); }
 function goTab(t){ t=TAB_ALIAS[t]||t; if(!TABS.includes(t)) t='wallet'; CUR=t; closeNavMenu(); closeSwitcher(); railCur(t); try{ sessionStorage.setItem('gk-tab', t); }catch(e){} document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.toggle('on', x.dataset.tab===t)); TABS.forEach(x=>hide('tab-'+x)); show('tab-'+t); const pg=PG[t]||[t,'']; $('pgTitle').textContent=pg[0]; $('pgSub').textContent=pg[1]; winTitle(pg[0]);
   renderWork();
+  if(t!=='netmap') nmWide(false,false);
   const el=$('tab-'+t); el.classList.remove('tab-in'); void el.offsetWidth; el.classList.add('tab-in');
   if(t==='network'){ initNetDash(); loadNetExtras(); } if(t==='history') loadHistory(); if(t==='contacts'||(t==='history'&&ctStale())) ctLoad(); if(TRADE.includes(t)){ mkDock(t); loadSwaps(true); btcLoad(true); renderTradeBars(); } if(t==='publish') bdBalSet(); if(t==='trades') loadTrades(); if(t==='wallet'){ fitBig($('bal')); if(S.unlocked) btcLoad(); renderTradeBars(); } if(t==='mining') loadMining(); if(t==='console') loadConsole(); nmTab(t); if(t==='node') ndLoad(true); if(t==='refunds') rfLoad(); }
 /* Atomic swaps (BTC ⇄ GNR). The wallet advances swaps in the background; this tab shows them. */
@@ -5651,7 +5690,23 @@ function swapSummary(buy, gnrK, sats, price, feeSats){
 /* The network map (1.0.63): one snapshot a minute from the node this wallet reads from,
    drawn small on the Wallet page, whole on its own page with a console, and as the miners on
    Mining. "You" is marked here only: the node is asked for the same map as everyone. */
-const NM={data:null, me:null, maps:{}, at:0, pending:false, failed:false, log:[], sel:null};
+const NM={data:null, me:null, maps:{}, at:0, pending:false, failed:false, wide:false, log:[], sel:null};
+function nmWide(on,restore=true){
+  if(on===NM.wide) return;
+  if(on&&(CUR!=='netmap'||!S.unlocked||$('app').classList.contains('hidden')||modalDone)) return;
+  if(on) NM.scroll=window.scrollY;
+  NM.wide=on;
+  document.documentElement.classList.toggle('map-wide',on);
+  $('nmWide').setAttribute('aria-pressed',String(on));
+  if(!on&&restore) window.scrollTo(0,NM.scroll||0);
+  if(restore) $('nmWide').focus({preventScroll:true});
+}
+function nmEscape(e){
+  if(!NM.wide||e.key!=='Escape'||e.defaultPrevented||e.isComposing||modalDone) return;
+  if(document.querySelector('.modal:not(.hidden), .pop-menu:not(.hidden), [role="dialog"]:not(.hidden)')) return;
+  e.preventDefault(); nmWide(false);
+}
+document.addEventListener('keydown',nmEscape,true);
 function nmStatus(now=Date.now()){
   const stamp=NM.data?.at, age=now/1000-stamp;
   const valid=Number.isSafeInteger(stamp)&&stamp>0&&age>=-60&&stamp<8640000000000;
@@ -6475,6 +6530,7 @@ function lockFx(kind){ const el=$('lockFx'); if(!el) return Promise.resolve();
 async function lockNow(){ if(!await stakeLockOk(S.active&&S.active.held)) return; await lockFx('close'); try{ await api('/api/lock',{}); }catch(e){ toast(e.message,true) } refresh(); }
 async function refresh(){
   try{ S = await api('/api/state'); }catch(e){ $('sync').textContent=T("offline"); splashDone(); return; }
+  if(!S.unlocked||!S.exists||adding) nmWide(false,false);
   splashDone();
   if(S.miner) mmRender();
   $('net').textContent = S.network;
@@ -6487,7 +6543,7 @@ async function refresh(){
   renderLock(); if(S.settings&&!ND.last) modeRender(S.settings.mode==='full');
   const act=S.active||{}; const nw=S.wallet_count||0;
   const owner=S.unlocked?(act.id||S.short):null;
-  if(H.owner!=null&&H.owner!==owner) resetHistory();
+  if(H.owner!=null&&H.owner!==owner){ SEND_EPOCH++; resetHistory(); }
   H.owner=owner;
   if(S.exists && !adding){ $('wChipName').textContent=act.name||T("Wallet"); $('wChipCount').textContent=nw>1?'· '+nw:''; $('wChip').title=(S.unlocked&&act.held?T("Unlocked · stays open until its swap is done"):S.unlocked&&act.locks_in>1e15?T("Unlocked · automatic lock off"):S.unlocked&&act.locks_in!=null?T("Unlocked · locks itself in {time}", {time: dur(act.locks_in)}):T("Locked"))+' · '+T("click to manage your wallets"); show('wChip'); } else hide('wChip');
   // A wallet that is unlocked but was syncing when it was picked comes back within moments:

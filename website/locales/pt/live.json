@@ -12,7 +12,6 @@
  "3eb93af4fa": "Mineradores",
  "7c8befec78": "Carregando mapa…",
  "f8178c9343": "Arraste para girar",
- "5b06650178": "Endereços de mineração · 1 h",
  "eaed3eb0a1": "Pares conectados",
  "77b439f08c": "Pagamentos do último bloco",
  "56fe0d0bb2": "Histórico da cadeia",
@@ -66,5 +65,10 @@
  "0a62bdb0f2": "Métrica do gráfico",
  "e7a70ad21d": "Ir para o bloco",
  "fff6c85c06": "Blocos públicos",
- "1744b96470": "Rede"
+ "1744b96470": "Rede",
+ "0971448d82": "Detalhes do mapa",
+ "2db6f104bc": "Selecione um ponto para ver os detalhes.",
+ "2419a5acbd": "Blocos recentes",
+ "cb4fe9ef46": "Principais endereços de mineração",
+ "7d9eb7acb1": "Fechar"
 }

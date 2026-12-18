@@ -490,6 +490,8 @@
  "d6f0bd24ae": "genoryn.io connected to it",
  "3dae2584f1": "was at the tip when it connected",
  "40991db23d": "was behind when it connected",
+ "897e0cf78b": "Exit full screen",
+ "674fe2acd0": "Full screen",
  "8e6df4a0a8": "{n} s",
  "1969026707": "Other software",
  "804f51f712": "newer",
@@ -737,6 +739,7 @@
  "9c05584b74": "Payout {n}",
  "eeaababe1d": "Public node · {n} peers",
  "2e83e44a31": "Peer · block {n}",
+ "bbdc4a4df8": "Last {n} blocks",
  "92f4b25dd4": "Nodes seen · {n}h",
  "029f146671": "Nodes seen",
  "d4f35038b6": "Map unavailable. Retrying automatically.",
@@ -754,7 +757,5 @@
  "84bd72483a": "Loading blocks…",
  "98a4bdc6de": "Blocks unavailable. Retrying automatically.",
  "b076e3ee62": "Waiting for Mainnet data.",
- "a960c435c7": "Loading history…",
- "897e0cf78b": "Exit full screen",
- "674fe2acd0": "Full screen"
+ "a960c435c7": "Loading history…"
 }

@@ -17,11 +17,25 @@ function panels() {
   const data = { at: now - 30, tip: { height: 253 }, peers: [], miners: [], peers_total: 0, miners_total: 14 };
   function $(id) {
     assert.ok(html.includes('id="' + id + '"'), id);
-    if (!fields.has(id)) fields.set(id, { dataset: {}, textContent: "" });
+    if (!fields.has(id)) fields.set(id, {
+      dataset: {}, textContent: "", classList: { contains: () => false },
+      focus() { this.focused = true; }, setAttribute(k, v) { this[k] = v; }
+    });
     return fields.get(id);
   }
   const ctx = {
     $, Date: { now: () => now * 1000 }, GKI18N: { num: String },
+    CUR: "netmap", S: { unlocked: true }, modalDone: null,
+    document: {
+      documentElement: { classList: { toggle(name, on) { ctx.wide = on; } } },
+      querySelector: () => null,
+      addEventListener(type, fn, capture) {
+        assert.equal(type, "keydown");
+        assert.equal(capture, true);
+        ctx.escape = fn;
+      }
+    },
+    window: { scrollY: 24, scrollTo(x, y) { this.scrollY = y; } },
     nmClock: String, T: String, nmLine: cls => events.push(cls),
     api: async () => data, nmRender: d => ctx.nmFacts(d)
   };
@@ -74,4 +88,36 @@ test("switching map views does not double-count the current block", () => {
   ctx.nmEvent(block);
   ctx.nmEvent({ ...block, height: 254 });
   assert.deepEqual(events, ["nm-block", "nm-block"]);
+});
+
+test("map expansion is wallet-only, yields Escape to dialogs and restores button focus", () => {
+  const { ctx, $ } = panels();
+  const escape = { key: "Escape", preventDefault() { this.handled = true; } };
+  ctx.S.unlocked = false;
+  ctx.nmWide(true);
+  assert.ok(!ctx.wide);
+  ctx.S.unlocked = true;
+  ctx.CUR = "wallet";
+  ctx.nmWide(true);
+  assert.ok(!ctx.wide);
+  ctx.CUR = "netmap";
+  ctx.nmWide(true);
+  assert.equal($("nmWide")["aria-pressed"], "true");
+  ctx.window.scrollY = 0;
+  ctx.modalDone = () => {};
+  ctx.escape(escape);
+  assert.equal(ctx.wide, true);
+  assert.ok(!escape.handled);
+  ctx.modalDone = null;
+  $("nmWide").focused = false;
+  ctx.escape(escape);
+  assert.equal(ctx.wide, false);
+  assert.equal(escape.handled, true);
+  assert.equal($("nmWide")["aria-pressed"], "false");
+  assert.equal($("nmWide").focused, true);
+  assert.equal(ctx.window.scrollY, 24);
+  ctx.nmWide(true);
+  $("nmWide").focused = false;
+  ctx.nmWide(false, false);
+  assert.equal($("nmWide").focused, false);
 });

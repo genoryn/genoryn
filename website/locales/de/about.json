@@ -1,7 +1,6 @@
 {
  "_review": "machine",
  "5e3b848dcc": "Was ist Genoryn Krypton (GNR)? Quantenresistentes, privates Geld",
- "4efca0d10c": "Über",
  "ef4538be66": "<0>Genoryn Krypton (GNR)</0> ist eine quantenresistente, standardmäßig private Proof-of-Work-Kryptowährung. Sie übernimmt das Geldsystem von Bitcoin (21,000,000 Coins, Halvings etwa alle vier Jahre, Mining, kein Premine) und baut die Kryptografie für das Quantenzeitalter neu: Coins werden durch hash-basierte zk-STARK-Beweise statt durch elliptische Kurven geschützt, jede Überweisung ist abgeschirmt, und Zahlungsdaten werden mit ML-KEM verschlüsselt, dem Post-Quanten-Standard von NIST.",
  "86674cdf16": "Name / Ticker",
  "84a7f1deff": "Genoryn Krypton · GNR · kleinste Einheit: das krypton (1 GNR = 100,000,000 krypton, wie ein Satoshi zu einem Bitcoin)",

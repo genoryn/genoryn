@@ -19,6 +19,43 @@
     return "";
   };
   var map = GKNetMap.mount(host, { me: { nodeLabel: "genoryn.io" }, describe: describe, rings: true, aria: T("Live map of the Genoryn network") });
+  // Use the native viewport when available, with an in-page alternative on mobile.
+  var stage = $("networkViewport"), expand = $("nmExpand"), modal = false, saved = [];
+  function expanded(on, fallback) {
+    modal = on && fallback;
+    stage.classList.toggle("expanded", on);
+    document.documentElement.classList.toggle("network-expanded", on);
+    expand.setAttribute("aria-pressed", String(on));
+    expand.title = on ? T("Exit full screen") : T("Full screen");
+    expand.setAttribute("aria-label", expand.title);
+    expand.querySelector("path").setAttribute("d", on ? "M6 2v4H2m8-4v4h4m0 4h-4v4m-8-4h4v4" : "M2 6V2h4m4 0h4v4m0 4v4h-4m-4 0H2v-4");
+    saved.forEach(function (el) { el.inert = false; });
+    saved = [];
+    if (modal) {
+      for (var p = stage; p && p !== document.body; p = p.parentElement) {
+        Array.from(p.parentElement.children).forEach(function (el) {
+          if (el !== p && !el.inert) { saved.push(el); el.inert = true; }
+        });
+      }
+    }
+    expand.focus({preventScroll:true});
+    if (!on) stage.scrollIntoView({block:"nearest"});
+  }
+  expand.addEventListener("click", async function () {
+    if (document.fullscreenElement === stage) {
+      try { await document.exitFullscreen(); } catch (_) { /* Esc is still available. */ }
+      return;
+    }
+    if (modal) { expanded(false, false); return; }
+    if (document.fullscreenEnabled && stage.requestFullscreen) {
+      try { await stage.requestFullscreen(); return; } catch (_) { /* Use the in-page view. */ }
+    }
+    expanded(true, true);
+  });
+  document.addEventListener("fullscreenchange", function () { expanded(document.fullscreenElement === stage, false); });
+  document.addEventListener("keydown", function (event) {
+    if (modal && event.key === "Escape") { event.preventDefault(); expanded(false, false); }
+  });
   var at = 0, miners = 0, lag = {};
   // The strong miners of the network, estimated from its hashrate, kept live.
   gk.liveComputers("nmComp", function () { return miners; });

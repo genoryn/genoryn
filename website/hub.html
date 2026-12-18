@@ -8,6 +8,8 @@
 <!--SEO:hub-->
 <link rel="icon" href="/assets/genoryn-mark-dark.svg" type="image/svg+xml">
 <!--FX_HEAD-->
+<link rel="preload" href="/assets/fonts/space-grotesk-700.woff2" as="font" crossorigin>
+<link rel="preload" href="/assets/fonts/inter-400.woff2" as="font" crossorigin>
 <link rel="stylesheet" href="/assets/tokens.css">
 <link rel="stylesheet" href="/assets/fx.css">
 <link rel="stylesheet" href="/assets/hub.css">
@@ -21,28 +23,160 @@
   <symbol id="people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 20v-1a7 5 0 0 1 14 0v1m0-16a4 4 0 0 1 0 8m2 2q4 1 4 6"/></symbol>
   <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q6 3 2 5v14q4-2 10 1 6-3 10-1V5q-5-2-10 1v14"/></symbol>
   <symbol id="go" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+  <symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/></symbol>
+  <symbol id="meter" viewBox="0 0 24 24"><path d="M4 19a10 10 0 1 1 16 0zM12 5v2M5 9l2 1M19 9l-2 1M12 16l3-7"/><circle cx="12" cy="16" r="1.5"/></symbol>
+  <symbol id="nodes" viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="m7 16 5-5 5 5M12 8v3M8 18h8"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+  <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 3 5v6q0 7 9 11 9-4 9-11V5zM8 12l3 3 5-6"/></symbol>
+  <symbol id="code" viewBox="0 0 24 24"><path d="m7 6-5 6 5 6m10-12 5 6-5 6M14 3l-4 18"/></symbol>
 </svg>
-<header><a class="brand" href="https://genoryn.org/" translate="no"><img alt="" width="32" height="32" src="/assets/genoryn-mark-dark.svg">Genoryn</a>
+<header id="top"><a class="brand" href="https://genoryn.org/" translate="no"><img alt="" width="32" height="32" src="/assets/genoryn-mark-dark.svg">Genoryn</a>
+<nav class="org-shortcuts"><a href="#wallets">Wallets</a><a href="#network">Network</a><a href="#community">Community</a><a href="https://genoryn.io/docs">Documentation</a></nav>
 <a class="back" href="https://genoryn.io/" translate="no">← genoryn.io</a>
 <!--LANG-->
-<button type="button" id="theme" aria-label="Change theme"><svg aria-hidden="true"><use href="#n-lang"/></svg><span aria-hidden="true">◐</span></button></header>
+<button type="button" id="theme" aria-label="Change theme"><span aria-hidden="true">◐</span></button></header>
 <main>
-<section class="hero"><div class="orb" aria-hidden="true"><svg viewBox="0 0 400 400" id="orbits"></svg><img alt="" src="/assets/genoryn-mark-dark.svg"></div>
-<div class="intro"><p class="eyebrow" translate="no">GENORYN KRYPTON &nbsp; / &nbsp; GNR</p>
-<h1>Explore Genoryn</h1>
-<p>Get a wallet, follow the network and meet the community.</p>
-<div class="actions"><a class="primary" href="https://genoryn.app/">Get the wallet <span aria-hidden="true">↗</span></a><a href="https://genoryn.io/">Genoryn.io <span aria-hidden="true">↗</span></a></div></div>
+<section class="hero">
+  <div class="orb" aria-hidden="true">
+    <svg viewBox="0 0 400 400" id="orbits"></svg><img alt="" width="96" height="96" src="/assets/genoryn-mark-dark.svg">
+    <span></span><span></span><span></span><span></span>
+  </div>
+  <div class="intro">
+    <p class="eyebrow" translate="no">GENORYN KRYPTON &nbsp; / &nbsp; GNR</p>
+    <h1>Explore Genoryn</h1>
+    <p>Get a wallet, follow the network and meet the community.</p>
+    <div class="actions">
+      <a class="primary" href="https://genoryn.app/"><svg aria-hidden="true"><use href="#wallet"/></svg><span>Get the wallet</span></a>
+      <a href="https://genoryn.live/"><svg aria-hidden="true"><use href="#pulse"/></svg><span>Genoryn Live</span></a>
+    </div>
+  </div>
 </section>
-<div class="live-strip"><a href="https://genoryn.live/" translate="no"><i></i> Mainnet <b data-stat="height">—</b></a><span>Hashrate <b data-stat="hashrate" translate="no">—</b></span><span>Difficulty <b data-stat="difficulty" translate="no">—</b></span><time id="at" translate="no"></time></div>
-<nav class="directory" aria-label="Genoryn">
-<a href="https://genoryn.app/"><div translate="no"><svg aria-hidden="true"><use href="#wallet"/></svg>genoryn.app<svg class="go" aria-hidden="true"><use href="#go"/></svg></div><h2>Wallets</h2><p translate="no">Windows · Linux · macOS · Android · Chrome</p></a>
-<a href="https://genoryn.live/"><div translate="no"><svg aria-hidden="true"><use href="#pulse"/></svg>genoryn.live<svg class="go" aria-hidden="true"><use href="#go"/></svg></div><h2>Genoryn Live</h2><p>Hashrate · Difficulty · Blocks</p></a>
-<a href="https://genoryn.community/"><div translate="no"><svg aria-hidden="true"><use href="#people"/></svg>genoryn.community<svg class="go" aria-hidden="true"><use href="#go"/></svg></div><h2>Community</h2><p>News · Articles · Forum</p></a>
-<a href="https://genoryn.chat/"><div translate="no"><svg aria-hidden="true"><use href="#chat"/></svg>genoryn.chat<svg class="go" aria-hidden="true"><use href="#go"/></svg></div><h2>Genoryn Talks</h2><p>Live chat · Direct messages</p></a>
-<a href="https://genoryn.net/"><div translate="no"><svg aria-hidden="true"><use href="#n-lang"/></svg>genoryn.net<svg class="go" aria-hidden="true"><use href="#go"/></svg></div><h2>Network</h2><p>Full node · Peers</p></a>
-<a href="https://genoryn.io/docs"><div translate="no"><svg aria-hidden="true"><use href="#book"/></svg>genoryn.io/docs<svg class="go" aria-hidden="true"><use href="#go"/></svg></div><h2>Documentation</h2><p>Guides · API · SDK</p></a>
-</nav></main>
-<footer><a href="https://genoryn.io/legal">Legal and terms</a><a href="https://genoryn.io/audits">Security audits</a><a href="https://github.com/genoryn/genoryn">GitHub ↗</a></footer>
+<section class="org-monitor" id="network" aria-labelledby="chain-title">
+  <div class="org-monitor-title">
+    <h2 id="chain-title"><i aria-hidden="true"></i><span translate="no">Mainnet</span></h2>
+    <time id="at" translate="no">—</time>
+    <a href="https://genoryn.io/explorer"><span>Block explorer</span><svg aria-hidden="true"><use href="#go"/></svg></a>
+  </div>
+  <div class="org-metrics">
+    <div><span><svg aria-hidden="true"><use href="#cube"/></svg><span>Block height</span></span><b data-stat="height" translate="no">—</b></div>
+    <div><span><svg aria-hidden="true"><use href="#pulse"/></svg><span>Hashrate</span></span><b data-stat="hashrate" translate="no">—</b></div>
+    <div><span><svg aria-hidden="true"><use href="#meter"/></svg><span>Difficulty</span></span><b data-stat="difficulty" translate="no">—</b></div>
+    <div><span><svg aria-hidden="true"><use href="#nodes"/></svg><span>Connected peers</span></span><b data-stat="peers" translate="no">—</b></div>
+  </div>
+  <div class="org-tip"><span>Block hash</span><code data-stat="tip" translate="no">—</code></div>
+</section>
+<nav class="org-portals" aria-label="Genoryn">
+  <section id="wallets">
+    <a href="https://genoryn.app/" class="org-destination">
+      <div class="org-host" translate="no"><span><svg aria-hidden="true"><use href="#wallet"/></svg></span>genoryn.app<svg aria-hidden="true"><use href="#go"/></svg></div>
+      <h2>Wallets</h2>
+      <p translate="no">Windows · Linux · macOS · Android · Chrome</p>
+    </a>
+    <div class="org-links">
+      <a href="https://genoryn.io/articles/choose-a-gnr-wallet"><span>Choose a GNR wallet</span><svg aria-hidden="true"><use href="#next"/></svg></a>
+      <a href="https://genoryn.app/#android"><span>Android wallet</span><svg aria-hidden="true"><use href="#next"/></svg></a>
+    </div>
+  </section>
+  <section id="explore">
+    <a href="https://genoryn.live/" class="org-destination">
+      <div class="org-host" translate="no"><span><svg aria-hidden="true"><use href="#pulse"/></svg></span>genoryn.live<svg aria-hidden="true"><use href="#go"/></svg></div>
+      <h2>Genoryn Live</h2>
+      <p>The network, live in 3D.</p>
+    </a>
+    <div class="org-links">
+      <a href="https://genoryn.live/#world"><span>Network map</span><svg aria-hidden="true"><use href="#next"/></svg></a>
+      <a href="https://genoryn.live/#history"><span>Chain history</span><svg aria-hidden="true"><use href="#next"/></svg></a>
+    </div>
+  </section>
+  <section id="main">
+    <a href="https://genoryn.io/" class="org-destination">
+      <div class="org-host" translate="no"><span><svg aria-hidden="true"><use href="#book"/></svg></span>genoryn.io<svg aria-hidden="true"><use href="#go"/></svg></div>
+      <h2 translate="no">Genoryn Krypton</h2>
+      <p>Guides · API · SDK</p>
+    </a>
+    <div class="org-links">
+      <a href="https://genoryn.io/docs"><span>Documentation</span><svg aria-hidden="true"><use href="#next"/></svg></a>
+      <a href="https://genoryn.io/exchange"><span>Exchange</span><svg aria-hidden="true"><use href="#next"/></svg></a>
+    </div>
+  </section>
+  <section id="community">
+    <a href="https://genoryn.community/" class="org-destination">
+      <div class="org-host" translate="no"><span><svg aria-hidden="true"><use href="#people"/></svg></span>genoryn.community<svg aria-hidden="true"><use href="#go"/></svg></div>
+      <h2>Community</h2>
+      <p>News · Articles · Forum</p>
+    </a>
+    <div class="org-links">
+      <a href="https://genoryn.community/#news"><span>Community news</span><svg aria-hidden="true"><use href="#next"/></svg></a>
+      <a href="https://genoryn.community/talks"><span>Forum</span><svg aria-hidden="true"><use href="#next"/></svg></a>
+    </div>
+  </section>
+  <section id="talks">
+    <a href="https://genoryn.chat/" class="org-destination">
+      <div class="org-host" translate="no"><span><svg aria-hidden="true"><use href="#chat"/></svg></span>genoryn.chat<svg aria-hidden="true"><use href="#go"/></svg></div>
+      <h2>Genoryn Talks</h2>
+      <p>Live chat · Direct messages</p>
+    </a>
+    <div class="org-links">
+      <a href="https://genoryn.chat/talks/chat"><span>Chat</span><svg aria-hidden="true"><use href="#next"/></svg></a>
+      <a href="https://genoryn.chat/talks/messages"><span>Messages</span><svg aria-hidden="true"><use href="#next"/></svg></a>
+    </div>
+  </section>
+  <section id="seed">
+    <a href="https://genoryn.net/" class="org-destination">
+      <div class="org-host" translate="no"><span><svg aria-hidden="true"><use href="#nodes"/></svg></span>genoryn.net<svg aria-hidden="true"><use href="#go"/></svg></div>
+      <h2>Network</h2>
+      <p>Full node · Peers</p>
+    </a>
+    <div class="org-links">
+      <a href="https://genoryn.io/full-node"><span>Run a full node</span><svg aria-hidden="true"><use href="#next"/></svg></a>
+      <a href="https://genoryn.io/mining"><span>Mining</span><svg aria-hidden="true"><use href="#next"/></svg></a>
+    </div>
+  </section>
+</nav>
+</main>
+<footer>
+  <div class="org-footer">
+    <div class="org-signature">
+      <a class="brand" translate="no" href="#top"><img alt="" width="38" height="38" src="/assets/genoryn-mark-dark.svg">Genoryn Krypton</a>
+      <p>Find wallets, network data, guides and discussions in one place.</p>
+      <a href="https://genoryn.io/" translate="no">← genoryn.io</a>
+    </div>
+    <section><h2><svg aria-hidden="true"><use href="#wallet"/></svg><span>Wallets</span></h2>
+      <a href="https://genoryn.app/#windows" translate="no">Windows</a>
+      <a href="https://genoryn.app/#macos" translate="no">macOS</a>
+      <a href="https://genoryn.app/#linux" translate="no">Linux</a>
+      <a href="https://genoryn.app/#android" translate="no">Android</a>
+      <a href="https://genoryn.app/#extension" translate="no">Chrome</a>
+    </section>
+    <section><h2><svg aria-hidden="true"><use href="#n-lang"/></svg><span>Network</span></h2>
+      <a href="https://genoryn.live/">Genoryn Live</a>
+      <a href="https://genoryn.io/explorer">Explorer</a>
+      <a href="https://genoryn.net/">Full node</a>
+      <a href="https://genoryn.io/mining">Mining</a>
+      <a href="https://genoryn.io/exchange">Exchange</a>
+    </section>
+    <section><h2><svg aria-hidden="true"><use href="#people"/></svg><span>Community</span></h2>
+      <a href="https://genoryn.community/#news">News</a>
+      <a href="https://genoryn.io/articles">Articles</a>
+      <a href="https://genoryn.community/talks">Forum</a>
+      <a href="https://genoryn.chat/">Genoryn Talks</a>
+      <a href="https://genoryn.io/updates">Updates</a>
+    </section>
+    <section><h2><svg aria-hidden="true"><use href="#shield"/></svg><span>Security</span></h2>
+      <a href="https://genoryn.io/audits">Security audits</a>
+      <a href="https://genoryn.io/cryptographic-agility">Cryptographic agility</a>
+      <a href="https://genoryn.io/privacy">Privacy</a>
+      <a href="https://genoryn.io/legal">Legal and terms</a>
+      <a href="https://genoryn.io/help">Get help</a>
+    </section>
+  </div>
+  <div class="org-colophon">
+    <a href="https://genoryn.io/about">About</a>
+    <a href="https://genoryn.io/docs">Documentation</a>
+    <a href="https://genoryn.io/faq">FAQ</a>
+    <a href="https://github.com/genoryn/genoryn"><svg aria-hidden="true"><use href="#code"/></svg><span>GitHub ↗</span></a>
+  </div>
+</footer>
 <script src="/assets/hub.js" defer></script>
 </body>
 </html>

@@ -15,6 +15,12 @@
 <body data-page="live">
 <svg class="symbols" aria-hidden="true" width="0" height="0">
   <symbol id="n-lang" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+  <symbol id="lv-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+  <symbol id="lv-network" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M10.7 7 6.3 16M13.3 7l4.4 9M8 18h8"/></symbol>
+  <symbol id="lv-history" viewBox="0 0 24 24"><path d="M3 5v5h5M3.5 10a9 9 0 1 1 2 8M12 7v5l3 2"/></symbol>
+  <symbol id="lv-miner" viewBox="0 0 24 24"><path d="M3 21 15 9m-4 2L3 3c9-1 19 9 18 18l-8-8M17 4l3 3"/></symbol>
+  <symbol id="lv-supply" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9a4 4 0 1 0 0 6v-3h-3"/></symbol>
+  <symbol id="lv-chain" viewBox="0 0 24 24"><path d="m10 14 4-4m-5.5 1L6 13.5a4 4 0 0 0 5.5 5.8l3-3M15.5 13 18 10.5A4 4 0 0 0 12.5 5l-3 3"/></symbol>
   <symbol id="lv-block" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></symbol>
   <symbol id="lv-rate" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></symbol>
   <symbol id="lv-back" viewBox="0 0 24 24"><path d="m10 5-7 7 7 7M3 12h18"/></symbol>
@@ -26,7 +32,7 @@
 <header class="mast">
   <div class="shell bar">
     <a class="wordmark" href="#overview" translate="no"><img src="/assets/genoryn-mark-dark.svg" width="33" height="33" alt="">Genoryn <span>Live</span></a>
-    <nav aria-label="Sections"><a href="#overview">Overview</a><a href="#history">History</a><a href="#blocks">Blocks</a><a href="#network">Network</a></nav>
+    <nav aria-label="Sections"><a href="#overview"><svg aria-hidden="true"><use href="#lv-rate"/></svg>Overview</a><a href="#world"><svg aria-hidden="true"><use href="#lv-globe"/></svg>Network map</a><a href="#history"><svg aria-hidden="true"><use href="#lv-history"/></svg>History</a><a href="#blocks"><svg aria-hidden="true"><use href="#lv-block"/></svg>Blocks</a><a href="#network"><svg aria-hidden="true"><use href="#lv-network"/></svg>Network</a></nav>
     <div class="tools">
       <!--LANG-->
       <button id="theme" type="button" aria-label="Change theme" title="Change theme"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18Z"/></svg></button>
@@ -53,6 +59,7 @@
     <article>
       <h2><svg aria-hidden="true"><use href="#lv-rate"/></svg>Network hashrate</h2>
       <strong id="rate">—</strong>
+      <small id="rateFull" dir="ltr"></small>
       <small>Estimated from recent work</small>
     </article>
     <article>
@@ -69,18 +76,27 @@
   <div class="stage">
     <section class="panel world" id="world" aria-labelledby="mapTitle">
       <div class="row section-head">
-        <h2 id="mapTitle">Network map</h2>
+        <h2 id="mapTitle"><svg aria-hidden="true"><use href="#lv-globe"/></svg>Network map</h2>
         <div class="row">
           <div class="seg" id="modes" role="group" aria-label="Map layers">
             <button type="button" data-mode="network" aria-pressed="true">All</button>
             <button type="button" data-mode="miners" aria-pressed="false">Miners</button>
+            <button type="button" data-mode="peers" aria-pressed="false">Connected peers</button>
+            <button type="button" data-mode="paid" aria-pressed="false">Tip payouts</button>
           </div>
+          <button type="button" id="inspect" aria-label="Map details" title="Map details" aria-expanded="true" aria-controls="mapDetails"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 4v16"/></svg></button>
           <button id="expand" type="button" aria-label="Full screen" title="Full screen" aria-pressed="false"><svg aria-hidden="true"><use href="#lv-expand"/></svg></button>
         </div>
       </div>
       <div class="scene">
         <div id="map"></div>
         <div id="mapWait" class="wait">Loading map…</div>
+        <aside id="mapDetails" hidden>
+          <div class="row"><h3>Map details</h3><button type="button" id="hideDetails" aria-label="Close"><svg aria-hidden="true"><use href="#lv-close"/></svg></button></div>
+          <strong id="selectedPoint">—</strong>
+          <dl id="selectedStats"></dl>
+          <p>Select a point to inspect it.</p>
+        </aside>
         <div class="zoom">
           <button type="button" id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button>
           <button type="button" id="zoomOut" aria-label="Zoom out" title="Zoom out">−</button>
@@ -89,14 +105,18 @@
         <div class="stamp"><time id="snapshot"></time><span>Drag to rotate</span></div>
       </div>
       <dl class="trio">
-        <div><dt>Mining addresses · 1h</dt><dd id="miners">—</dd></div>
+        <div><dt>Mining addresses</dt><dd id="miners">—</dd><small id="window"></small></div>
         <div><dt>Connected peers</dt><dd id="peers">—</dd></div>
         <div><dt>Tip payouts</dt><dd id="payouts">—</dd></div>
       </dl>
     </section>
+    <section class="panel recent" aria-labelledby="recentTitle">
+      <h2 id="recentTitle"><svg aria-hidden="true"><use href="#lv-block"/></svg>Recent blocks</h2>
+      <div id="recentBlocks"></div>
+    </section>
     <section class="panel history" id="history" aria-labelledby="historyTitle">
       <div class="row section-head">
-        <h2 id="historyTitle">Chain history</h2>
+        <h2 id="historyTitle"><svg aria-hidden="true"><use href="#lv-history"/></svg>Chain history</h2>
         <select id="metric" aria-label="Chart metric">
           <option value="hashrate">Hashrate</option>
           <option value="difficulty">Difficulty</option>
@@ -126,10 +146,17 @@
         <div><dt>High</dt><dd id="high">—</dd></div>
       </dl>
     </section>
+    <section class="panel leaders" aria-labelledby="leaderTitle">
+      <div class="row section-head">
+        <h2 id="leaderTitle"><svg aria-hidden="true"><use href="#lv-miner"/></svg>Top mining addresses</h2>
+        <small id="leaderWindow"></small>
+      </div>
+      <div class="ranking"><p><strong>Mining addresses</strong><span>Blocks</span><span>Shares</span></p><ol id="topMiners"></ol></div>
+    </section>
   </div>
   <section class="panel ledger" id="blocks" aria-labelledby="blockTitle">
     <div class="row section-head">
-      <h2 id="blockTitle">Block history</h2>
+      <h2 id="blockTitle"><svg aria-hidden="true"><use href="#lv-block"/></svg>Block history</h2>
       <form id="find" class="row">
         <label class="check"><input id="txOnly" type="checkbox">With transactions</label>
         <div class="search">
@@ -156,7 +183,7 @@
   </section>
   <div id="network" class="details">
     <section class="panel">
-      <h2>Node activity</h2>
+      <h2><svg aria-hidden="true"><use href="#lv-network"/></svg>Node activity</h2>
       <dl>
         <div><dt>Pending transactions</dt><dd id="mempool">—</dd></div>
         <div><dt>Pending shares</dt><dd id="pending">—</dd></div>
@@ -166,7 +193,7 @@
       </dl>
     </section>
     <section class="panel">
-      <h2>Supply and rewards</h2>
+      <h2><svg aria-hidden="true"><use href="#lv-supply"/></svg>Supply and rewards</h2>
       <dl>
         <div><dt>Maximum supply</dt><dd id="max">—</dd></div>
         <div><dt>Remaining</dt><dd id="remaining">—</dd></div>
@@ -176,7 +203,7 @@
       </dl>
     </section>
     <section class="panel">
-      <h2>Chain identifiers</h2>
+      <h2><svg aria-hidden="true"><use href="#lv-chain"/></svg>Chain identifiers</h2>
       <dl>
         <div><dt>Block hash</dt><dd><a id="tipHash">—</a></dd></div>
         <div><dt>Note root</dt><dd id="rootHash">—</dd></div>
@@ -190,6 +217,8 @@
 </main>
 <footer class="shell row">
   <a href="https://genoryn.io/"><svg aria-hidden="true"><use href="#lv-back"/></svg>Back to Genoryn</a>
+  <a href="#world"><svg aria-hidden="true"><use href="#lv-globe"/></svg>Network map</a>
+  <a href="#history"><svg aria-hidden="true"><use href="#lv-history"/></svg>Chain history</a>
   <a href="https://genoryn.io/explorer">Block explorer<svg aria-hidden="true"><use href="#lv-next"/></svg></a>
 </footer>
 <script src="/assets/charts.js" defer></script>

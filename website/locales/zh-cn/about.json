@@ -1,7 +1,6 @@
 {
  "_review": "machine",
  "5e3b848dcc": "什么是 Genoryn Krypton (GNR)？抗量子的隐私货币",
- "4efca0d10c": "关于",
  "ef4538be66": "<0>Genoryn Krypton (GNR)</0> 是一种抗量子、默认隐私的工作量证明加密货币。它保留了比特币的货币设计（21,000,000 枚币、约每四年减半一次、挖矿、无预挖），并为量子时代重建了密码学：币由基于哈希的 zk-STARK 证明而非椭圆曲线保护，每笔转账都是屏蔽的，支付数据使用 NIST 的后量子算法 ML-KEM 加密。",
  "86674cdf16": "名称 / 代码",
  "84a7f1deff": "Genoryn Krypton · GNR · 最小单位：krypton（1 GNR = 100,000,000 krypton，如同聪之于比特币）",

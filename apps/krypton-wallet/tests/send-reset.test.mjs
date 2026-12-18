@@ -13,8 +13,8 @@ function part(start, end) {
 
 const txid = "e".repeat(64);
 const contact = Object.freeze({ address: "gnr1" + "a".repeat(40), name: "Sample" });
-function form({ confirm = true, submit = () => ({ txid }), check, maximum } = {}) {
-  const calls = [], receipts = [], notices = [];
+function form({ confirm = true, submit = () => ({ txid }), check, maximum, resolve, plan, review, refresh } = {}) {
+  const calls = [], receipts = [], notices = [], events = [];
   const fields = new Map();
   function $(id) {
     if (!fields.has(id)) {
@@ -32,16 +32,17 @@ function form({ confirm = true, submit = () => ({ txid }), check, maximum } = {}
     $(id).dispatchEvent(new Event("input"));
   }
   const ctx = {
-    $, Event, S: {}, FEE: { speed: "normal", opts: { normal: 2560 } }, SP: {}, window: {},
+    $, Event, S: { unlocked: true, active: { id: "original" } }, FEE: { speed: "normal", opts: { normal: 2560 } }, SP: {}, window: {},
     CT: { list: [contact], sel: 0 }, ctStale: () => false,
     T: String, TE: String, esc: String, midAddr: String, gnrShort: String,
-    setTimeout() {}, clearTimeout() {}, spPoll() {}, sendProgress() {}, refresh() {},
-    toast: text => notices.push(text), ask: () => confirm, takePass: () => "",
+    setTimeout() {}, clearTimeout() {}, spPoll() {}, sendProgress() {}, refresh() { refresh?.(); },
+    toast: text => notices.push(text), ask() { events.push("review"); review?.(); return confirm; },
+    takePass() { events.push("drain"); return ""; },
     sentDialog: receipt => receipts.push(receipt), acLine: String,
     async api(url, body) {
-      if (url.startsWith("/api/resolve?")) return { short: contact.address };
+      if (url.startsWith("/api/resolve?")) { resolve?.(); return { short: contact.address }; }
       if (url.startsWith("/api/send-plan?max=")) return maximum();
-      if (url.startsWith("/api/send-plan?")) return {};
+      if (url.startsWith("/api/send-plan?")) { plan?.(); return {}; }
       if (url === "/api/address/check") return check();
       assert.equal(url, "/api/send");
       calls.push(body);
@@ -59,7 +60,7 @@ function form({ confirm = true, submit = () => ({ txid }), check, maximum } = {}
   ctx.ctFill(contact);
   edit("amount", "1.25");
   edit("memo", "Example");
-  return { ...ctx, edit, calls, receipts, notices, draft: () => ["to", "amount", "memo"].map(id => $(id).value) };
+  return { ...ctx, edit, calls, receipts, notices, events, draft: () => ["to", "amount", "memo"].map(id => $(id).value) };
 }
 
 test("an accepted or queued payment clears the form and recipient UI, retaining the receipt", async () => {
@@ -113,6 +114,34 @@ test("a previous wallet's response cannot clear another wallet's identical form"
   await f.send();
   assert.deepEqual(f.draft(), before);
   assert.equal(f.calls.length, 1);
+  assert.equal(f.receipts.length, 0);
+});
+
+test("a changed wallet, recipient, amount, memo or fee invalidates a pending review", async () => {
+  for (const phase of ["resolve", "plan", "review"]) {
+    for (const change of [
+      f => { f.S.active.id = "another"; }, f => { f.S.unlocked = false; },
+      f => f.edit("to", contact.address), f => f.edit("amount", "2"),
+      f => { f.$("memo").value = "Changed"; },
+      f => { f.FEE.speed = "fast"; }, f => { f.FEE.opts.normal++; }
+    ]) {
+      const f = form({ [phase]: () => change(f) });
+      await f.send();
+      assert.equal(f.calls.length, 0);
+      assert.equal(f.receipts.length, 0);
+      assert.deepEqual(f.events, phase === "review" ? ["review", "drain"] : []);
+    }
+  }
+});
+
+test("a lock or wallet switch during refresh hides the previous payment receipt", async () => {
+  for (const change of [f => { f.S.active.id = "another"; }, f => { f.S.unlocked = false; }]) {
+    const f = form({ refresh: () => change(f) });
+    await f.send();
+    assert.equal(f.calls.length, 1);
+    assert.equal(f.receipts.length, 0);
+    assert.deepEqual(f.draft(), ["", "", ""]);
+  }
 });
 
 test("late validation and Max replies cannot refill a submitted draft", async () => {

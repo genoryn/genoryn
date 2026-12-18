@@ -160,15 +160,18 @@ def translations(lang):
 def lang_menu(key, lang, langs, drawer=False):
     """Links to this page in every language, each named in its own language."""
     path = seo.PAGES[key]["path"] if key else "/"
+    def flag(code):
+        return f'<img class="locale-flag" src="/assets/flags/{code}.svg" alt="" width="20" height="15" aria-hidden="true">'
+
     links = "".join(
         f'<a href="{i18n.local_path(c, path)}" hreflang="{i18n.INFO[c]["lang"]}" lang="{i18n.INFO[c]["lang"]}" data-lang="{c}"'
-        + (' aria-current="true" class="on"' if c == lang else "") + f'>{i18n.INFO[c]["name"]}</a>' for c in langs)
+        + (' aria-current="true" class="on"' if c == lang else "") + f'>{flag(c)}{i18n.INFO[c]["name"]}</a>' for c in langs)
     if drawer:
         return f'<span class="drawer-h">Language</span><div class="drawer-langs" translate="no">{links}</div>'
     code = "中" if lang == "zh-cn" else lang.upper()
     return ('<div class="nav-dd nav-lang">'
             '<button type="button" class="btn icon-btn nav-dd-btn nav-lang-btn" aria-expanded="false" aria-haspopup="true" '
-            f'aria-controls="menu-lang" aria-label="Language" title="Language"><svg class="ni" aria-hidden="true"><use href="#n-lang"/></svg><span translate="no">{code}</span></button>'
+            f'aria-controls="menu-lang" aria-label="Language" title="Language">{flag(lang)}<span translate="no">{code}</span></button>'
             f'<div class="nav-menu nav-lang-menu" id="menu-lang" translate="no">{links}</div></div>')
 
 
@@ -178,6 +181,27 @@ def i18n_note(lang):
     return f'<p class="i18n-note">{i18n.NOTE} <a href="/contribute#translations">{i18n.NOTE_LINK}</a>.</p>'
 
 
+def seed_guide():
+    """Keep genoryn.net setup instructions in sync with the reviewed full-node guide."""
+    source = (ROOT / "full-node.html").read_text(encoding="utf-8")
+    sections = dict(re.findall(r'<section class="pg-sec" id="([\w-]+)">(.*?)</section>', source, re.S))
+    icons = {
+        "requirements": "n-gauge", "what": "n-node", "why": "n-check", "costs": "n-eye",
+        "linux": "n-term", "windows": "n-window", "macos": "n-window", "first": "pulse",
+        "use": "n-wallet", "network": "n-globe", "tuning": "n-mining", "trouble": "n-help",
+    }
+    blocks = []
+    for key, icon in icons.items():
+        _, heading, body = re.split(r"<h2>([^<]+)</h2>", sections[key], maxsplit=1)
+        expanded = " open" if key == "requirements" else ""
+        blocks.append(
+            f'<details class="seed-step" id="{key}"{expanded}>'
+            f'<summary><svg aria-hidden="true"><use href="#{icon}"/></svg><span>{heading}</span></summary>'
+            f'<div class="seed-content">{body}</div></details>'
+        )
+    return "\n".join(blocks)
+
+
 def assemble(page, key, lang, langs, head, nav, foot):
     """The English page with its shared parts, its head written for `lang`."""
     html = page.read_text(encoding="utf-8")
@@ -185,6 +209,10 @@ def assemble(page, key, lang, langs, head, nav, foot):
         html = html.replace("<!--DESKTOP_GALLERY-->", (ROOT / "_desktop_gallery.html").read_text(encoding="utf-8"))
     if "<!--APP_INSTALLERS-->" in html:
         html = html.replace("<!--APP_INSTALLERS-->", (ROOT / "_app_installers.html").read_text(encoding="utf-8"))
+    if key == "seed":
+        html = html.replace("<!--SEED_GUIDE-->", seed_guide())
+        origin = "https://genoryn.io" + ("" if lang == "en" else "/" + lang)
+        html = re.sub(r'(<a [^>]*?href=")(?:https://genoryn\.io)?(/(?!/))', lambda match: match[1] + origin + "/", html)
     if key == "evolution":
         filename = "README.md" if lang == "en" else f"{lang}.md"
         html = html.replace("<!--EVOLUTION_GITHUB-->", f"https://github.com/genoryn/genoryn/blob/main/docs/protocol-evolution/{filename}")

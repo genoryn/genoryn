@@ -1329,7 +1329,6 @@ a.pg-card:hover .pg-go svg { transform: translateX(4px); }
 .nm-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .nm-kpis div { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); min-width: 0; }
 /* An odd number of figures: the last one takes the whole row. */
-.nm-kpis div:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .nm-kpis em { font-style: normal; font-size: 11.5px; color: var(--text-tertiary); }
 .nm-kpis b { font: 600 17px var(--font-mono); color: var(--text-primary); overflow-wrap: anywhere; }
 .nm-kpis small { font-size: 11.5px; color: var(--text-tertiary); }
@@ -2072,3 +2071,19 @@ footer .net-bar a:hover { background: var(--bg-raised); color: var(--text-primar
   .nm-page .nm-stage { display:flex; flex-direction:column; }
   .nm-page .nm-view { height: min(52svh, 430px); min-height:325px; }
 }
+
+/* The interactive surface occupies the viewport on devices without native fullscreen. */
+html.network-expanded,html.network-expanded body {overflow:hidden}
+html.network-expanded .nm-page,html.network-expanded .nm-stage { overflow:visible; transform:none; contain:none; }
+.nm-page .nm-stage .nm-view.expanded,.nm-page .nm-view:fullscreen {
+  position:fixed; inset:0; z-index:10000; width:100%; height:100%; height:100dvh;
+  max-width:none; min-height:0; margin:0; border:0; border-radius:0; background:#070707;
+}
+.nm-view.expanded .nm-ctl {top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right))}
+.nm-view.expanded .nm-chip {top:max(16px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left))}
+.nm-view.expanded .nm-hint {bottom:max(16px,env(safe-area-inset-bottom))}
+.nm-view.expanded .nm-ctl button {width:46px;height:46px}
+.nav-links > a > .ni,.nav-links .nav-dd-btn > .ni {display:inline-block;margin-right:5px;width:16px;height:16px;vertical-align:middle}
+.nav-links .caret {flex:none}
+.nav-lang-menu .locale-flag,.drawer-langs .locale-flag {margin-inline-end:9px}
+.locale-flag {display:inline-block;vertical-align:middle;border-radius:3px;object-fit:cover;flex:none;border:1px solid #80808055}

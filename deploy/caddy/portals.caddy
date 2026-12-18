@@ -121,7 +121,7 @@ https://genoryn.community {
 	import portal_read
 	@public_news {
 		method GET HEAD
-		path /api/news/v1/chat /api/news/v1/posts /api/news/v1/images/*
+		path_regexp publicnews ^/api/news/v1/(chat|posts(/[1-9][0-9]{0,15})?|images/[a-f0-9]{64}\.jpg)$
 	}
 	handle @public_news {
 		reverse_proxy unix//run/genoryn-news.sock {
@@ -144,7 +144,7 @@ https://genoryn.chat {
 	import portal_read
 	@public_news {
 		method GET HEAD
-		path /api/news/v1/chat /api/news/v1/posts /api/news/v1/images/*
+		path_regexp publicnews ^/api/news/v1/(chat|posts(/[1-9][0-9]{0,15})?|images/[a-f0-9]{64}\.jpg)$
 	}
 	handle @public_news {
 		reverse_proxy unix//run/genoryn-news.sock {

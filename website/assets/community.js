@@ -46,6 +46,19 @@
       Number.isSafeInteger(p.published_at) && p.published_at > 0 && p.published_at <= 8640000000000 &&
       ["url", "title", "source", "summary"].every(k => typeof p[k] === "string") && p.title.trim();
   }
+  function videoCover(link) {
+    try {
+      const u = new URL(link);
+      if (u.protocol !== "https:" || u.username || u.password || u.port) return "";
+      const path = /^\/(?:shorts|embed|live)\/([\w-]{11})\/?$/.exec(u.pathname);
+      let id;
+      if (u.host === "youtu.be") id = u.pathname.slice(1);
+      if (["youtube.com", "m.youtube.com", "www.youtube.com", "www.youtube-nocookie.com"].includes(u.host)) {
+        id = u.pathname === "/watch" ? u.searchParams.get("v") : path && path[1];
+      }
+      return id && /^[\w-]{11}$/.test(id) ? "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg" : "";
+    } catch (_) { return ""; }
+  }
   function cover(p) {
     const video = group(p) === "video";
     const media = node("span", "cover");
@@ -57,22 +70,30 @@
     media.append(icon);
     // Only approved image paths, never an arbitrary third-party tracking URL.
     const raw = typeof p.image_url === "string" ? p.image_url : "";
-    let src;
+    let src = video ? videoCover(p.url) : "";
     if (/^https:\/\/genoryn\.io\/api\/news\/v1\/images\/[a-f0-9]{64}\.jpg$/.test(raw)) {
       src = new URL(raw).pathname;
     } else if (/^https:\/\/genoryn\.io\/assets\/[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp)$/.test(raw)) {
       src = new URL(raw).pathname;
     } else if (/^https:\/\/i\.ytimg\.com\/vi\/[a-zA-Z0-9_-]{11}\/(hqdefault|maxresdefault|mqdefault|default)\.jpg$/.test(raw)) {
       src = raw;
+    } else if (/^https:\/\/pub-6c7bc4b7453240baa9859169ffb3a6b1\.r2\.dev\/uploads\/[a-f0-9]{40}\.(png|jpe?g|webp)$/.test(raw)) {
+      src = raw;
     }
-    if (src) {
+    if (!src) src = "/assets/agility-cover.webp";
+    {
       const img = node("img");
       img.alt = "";
       img.loading = "lazy";
       img.referrerPolicy = "no-referrer";
-      if (src.startsWith("https:")) img.crossOrigin = "anonymous";
+      img.decoding = "async";
       img.addEventListener("load", () => media.classList.add("illustrated"));
-      img.addEventListener("error", () => img.remove());
+      img.addEventListener("error", () => {
+        const backup = video && videoCover(p.url);
+        if (img.src.endsWith("/assets/agility-cover.webp")) { img.remove(); return; }
+        if (backup && img.src !== backup) img.src = backup;
+        else img.src = "/assets/agility-cover.webp";
+      });
       img.src = src;
       media.prepend(img);
     }

@@ -1,6 +1,5 @@
 {
  "5e3b848dcc": "What Is Genoryn Krypton (GNR)? Quantum-Resistant Private Money",
- "4efca0d10c": "About",
  "ef4538be66": "<0>Genoryn Krypton (GNR)</0> is a quantum-resistant, private-by-default proof-of-work cryptocurrency. It keeps Bitcoin's monetary design (21,000,000 coins, halvings about every four years, mining, no premine) and rebuilds the cryptography for the quantum era: coins are protected by hash-based zk-STARK proofs instead of elliptic curves, every transfer is shielded, and payment data is encrypted with NIST's post-quantum ML-KEM.",
  "86674cdf16": "Name / ticker",
  "84a7f1deff": "Genoryn Krypton · GNR · smallest unit: the krypton (1 GNR = 100,000,000 krypton, as a satoshi is to a bitcoin)",

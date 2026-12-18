@@ -1,7 +1,6 @@
 {
  "_review": "machine",
  "5e3b848dcc": "¿Qué es Genoryn Krypton (GNR)? Dinero privado resistente a la computación cuántica",
- "4efca0d10c": "Acerca de",
  "ef4538be66": "<0>Genoryn Krypton (GNR)</0> es una criptomoneda de prueba de trabajo resistente a la computación cuántica y privada por defecto. Conserva el diseño monetario de Bitcoin (21,000,000 de monedas, halvings aproximadamente cada cuatro años, minería, sin preminado) y reconstruye la criptografía para la era cuántica: las monedas están protegidas por pruebas zk-STARK basadas en hashes en lugar de curvas elípticas, cada transferencia está protegida y los datos de pago se cifran con ML-KEM, el estándar poscuántico del NIST.",
  "86674cdf16": "Nombre / ticker",
  "84a7f1deff": "Genoryn Krypton · GNR · unidad más pequeña: el krypton (1 GNR = 100,000,000 krypton, como el satoshi respecto al bitcoin)",

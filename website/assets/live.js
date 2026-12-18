@@ -67,6 +67,9 @@
     text("height", i ? "#" + num(i.height) : dash);
     text("blockTime", i && utc(i.timestamp) !== dash ? utc(i.timestamp) + " UTC" : dash);
     text("rate", numeric(i?.hashrate) ? GKCharts.fmtRate(i.hashrate) : dash);
+    // Preserve the node's full estimate, including decimals, next to the scaled rate.
+    text("rateFull", numeric(i?.hashrate)
+      ? GKI18N.num(i.hashrate, { maximumSignificantDigits: 17 }) + " H/s" : "");
     fitDifficulty();
     text("shareDifficulty", decimal(i?.share_difficulty)
       ? T("Share difficulty {n}", { n: BigInt(i.share_difficulty).toLocaleString(GKI18N.lang) }) : dash);
@@ -102,7 +105,96 @@
     if (p.what === "node") return TE("Public node · {n} peers", { n: num(p.peers) });
     return TE("Peer · block {n}", { n: num(p.height) });
   }
+  // Point selections, filters and rankings rely exclusively on the existing snapshot.
+  let snapshot, picked;
+  let detailsOpen = !window.matchMedia("(max-width: 860px)").matches;
+  const layer = () => $("modes").querySelector('[aria-pressed="true"]').dataset.mode;
+  const label = id => $(id).previousElementSibling.textContent;
+  function item(tag, value) {
+    const el = document.createElement(tag);
+    el.textContent = value;
+    return el;
+  }
+  function details(on) {
+    detailsOpen = on;
+    $("mapDetails").hidden = !snapshot || !on;
+    $("inspect").setAttribute("aria-expanded", String(!$("mapDetails").hidden));
+  }
+  function showPoint(point, explicit = false) {
+    if (!snapshot) return;
+    picked = point;
+    const d = snapshot, p = point?.info || d.tip, kind = point?.kind || "tip";
+    const headings = document.querySelectorAll(".ledger th");
+    const stats = $("selectedStats");
+    stats.replaceChildren();
+    const row = (key, value) => stats.append(item("dt", key), item("dd", value));
+    const column = i => headings[i].textContent;
+    text("selectedPoint", kind === "tip" ? "#" + num(p.height) : p.what === "node" ? "genoryn.io" : String(p.id || dash).slice(0, 32));
+    if (kind === "tip") {
+      row(column(1), integer(p.time) ? utc(p.time).slice(11) : dash);
+      row(column(3), num(p.txs));
+      row(label("payouts"), num(p.payouts_total));
+      row(column(2), short(p.hash));
+    } else if (p.what === "miner" || p.what === "paid") {
+      if (p.what === "miner") {
+        row(document.querySelector(".ranking p span").textContent, num(p.blocks));
+        row(column(4), num(p.shares));
+        row(column(0), num(p.last));
+      }
+      if (integer(p.value)) row(label("payouts"), gnr(p.value));
+    } else {
+      row(column(0), num(p.height));
+      row(label("version"), typeof p.agent === "string" ? p.agent.slice(0, 45) : dash);
+      if (p.what === "node") {
+        row(label("peers"), num(p.peers));
+        row(label("inbound"), num(d.node?.inbound));
+      }
+    }
+    if (explicit) details(true);
+    const mode = layer();
+    map?.highlight?.(point && p.id ? info => info.id === p.id :
+      mode === "peers" ? info => info.what === "peer" || info.what === "node" :
+      mode === "paid" ? info => integer(info.value) : null);
+  }
+  function mapContext(d) {
+    const span = integer(d?.window) ? T("Last {n} blocks", { n: num(d.window) }) : "";
+    text("window", span);
+    text("leaderWindow", span);
+    const recent = $("recentBlocks"), leaders = $("topMiners");
+    // Keep displayed records within the same bounded snapshot as netmap3d.
+    const list = Array.isArray(d?.blocks) ? d.blocks.slice(0, 12).filter(b => integer(b?.height) && integer(b.time)) : [];
+    recent.replaceChildren();
+    for (const b of list) {
+      const link = item("a", "");
+      link.href = url(b.height);
+      link.append(item("strong", "#" + num(b.height)), item("time", utc(b.time).slice(11) + " UTC"));
+      recent.append(link);
+    }
+    if (!list.length) recent.textContent = dash;
+    const miners = (Array.isArray(d?.miners) ? d.miners.slice(0, 300) : [])
+      .filter(m => typeof m?.id === "string" && integer(m.blocks) && integer(m.shares))
+      .sort((a, b) => b.blocks - a.blocks || b.shares - a.shares).slice(0, 8);
+    leaders.replaceChildren();
+    for (const m of miners) {
+      const entry = item("li", ""), button = item("button", "");
+      button.type = "button";
+      button.append(item("strong", m.id.slice(0, 24)), item("span", num(m.blocks)), item("span", num(m.shares)));
+      button.onclick = () => {
+        $("modes").querySelector('[data-mode="miners"]').click();
+        showPoint({ kind: "miner", info: { ...m, what: "miner" } }, true);
+        world.scrollIntoView({ block: "start" });
+        $("hideDetails").focus({ preventScroll: true });
+      };
+      entry.append(button);
+      leaders.append(entry);
+    }
+    if (!miners.length) leaders.append(item("li", dash));
+  }
+
   function drawMap(d) {
+    snapshot = d;
+    details(detailsOpen);
+    mapContext(d);
     mapAt = d?.at || 0;
     text("snapshot", d ? utc(d.at).slice(11) + " UTC" : "");
     text("miners", num(d?.miners_total));
@@ -115,17 +207,26 @@
     $("mapWait").hidden = !!d;
     for (const button of world.querySelectorAll("button:not(#expand)")) button.disabled = !d;
     if (!d) {
+      picked = null;
+      $("selectedStats").replaceChildren();
+      text("selectedPoint", dash);
       text("mapWait", T("Map unavailable. Retrying automatically."));
       return;
     }
     if (!map) {
       map = GKNetMap.mount($("map"), {
         me: { nodeLabel: "genoryn.io" }, rings: true, describe: mapLabel,
-        mode: $("modes").querySelector('[aria-pressed="true"]').dataset.mode,
+        center: true, dist: window.matchMedia("(min-width: 1100px)").matches ? 2.55 : 3.1, mode: layer() === "miners" ? "miners" : "network",
+        onSelect: point => showPoint(point, !!point),
         aria: T("Live map of the Genoryn network")
       });
     }
     map.update(d);
+    // Refresh the selected details from this snapshot, dropping departed peers or payouts.
+    const id = picked?.info?.id;
+    const fresh = id && GKNetMap.graph?.(d, layer() === "miners" ? "miners" : "network")
+      .nodes.find(n => n.info?.id === id && n.info.what === picked.info.what);
+    showPoint(fresh || null);
   }
   const getMap = () => load("map", "/v1/netmap", d => {
     if (d?.network !== "mainnet" || !integer(d.at) || d.at < now() - 180 || d.at > now() + 120 ||
@@ -273,11 +374,14 @@
     const btn = e.target.closest("[data-mode]");
     if (!btn) return;
     select("modes", btn);
-    map?.setMode(btn.dataset.mode);
+    map?.setMode(btn.dataset.mode === "miners" ? "miners" : "network");
+    showPoint(null);
   };
   $("zoomIn").onclick = () => map?.zoomBy(0.82);
   $("zoomOut").onclick = () => map?.zoomBy(1.22);
-  $("reset").onclick = () => map?.reset();
+  $("reset").onclick = () => { map?.reset(); showPoint(null); };
+  $("inspect").onclick = () => details(!detailsOpen);
+  $("hideDetails").onclick = () => { details(false); $("inspect").focus({ preventScroll: true }); };
   $("txOnly").onchange = () => renderBlocks();
   $("find").onsubmit = e => {
     e.preventDefault();
@@ -300,7 +404,7 @@
     $("expand").title = on ? T("Exit full screen") : T("Full screen");
     $("expand").setAttribute("aria-label", $("expand").title);
     $("expand").querySelector("use").setAttribute("href", on ? "#lv-close" : "#lv-expand");
-    for (const el of document.querySelectorAll("body > header, body > footer, main > :not(.stage), .history")) el.inert = on;
+    for (const el of document.querySelectorAll("body > header, body > footer, main > :not(.stage), .stage > :not(.world)")) el.inert = on;
     $("expand").focus({ preventScroll: true });
   }
   $("expand").onclick = async () => {

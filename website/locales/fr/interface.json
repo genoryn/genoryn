@@ -20,7 +20,6 @@
  "22f7dc7879": "Thèmes sombre et clair, et des mises à jour vérifiées avec la signature post-quantique du projet avant leur installation.",
  "79006c0fe9": "Preuve de paiement",
  "96edea39fb": "Redessinée dans la 1.0.52",
- "a6edf2e71a": "La console",
  "4c22a9b4a4": "Le portefeuille dispose d'une console, comme celui de Bitcoin : une ligne où taper des commandes, avec leurs réponses au-dessus. Commencez à taper et elle propose les commandes correspondantes ; <0>Tab</0> en complète une, les flèches rappellent les lignes précédentes, et <1/> les liste toutes.",
  "469828716f": "Depuis la 1.0.52, elle ressemble à un terminal : sa barre du haut nomme le nœud qu'elle interroge et indique qu'elle ne fait que lire, les commandes les plus utilisées sont à un clic au-dessus de l'invite, et chaque commande et chaque réponse sont séparées pour qu'une longue session reste facile à lire.",
  "35708b7b94": "Console Genoryn · lecture seule · genoryn.io",

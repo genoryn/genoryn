@@ -391,6 +391,8 @@
  "945bbc9260": "Found by",
  "ca483bbc66": "Every block's reward is shared by all miners in proportion to their shares, so you earn from blocks others find too. Blocks marked <0>yours</0> were found by this wallet.",
  "1744b96470": "Network",
+ "674fe2acd0": "Full screen",
+ "897e0cf78b": "Exit full screen",
  "0971448d82": "Map details",
  "08c1c18d0e": "Point at the map or click a point to read it here.",
  "957ddeaccb": "The latest block sits in the middle, the miners of the last hour around it (bigger the more they mined), the addresses the block paid further out, and the node this wallet reads from with the nodes connected to it. <0>You</0> are bright green: this wallet, and your mining address when it mined lately. Nodes are shown without their address. The node is asked for the same map as everyone, never for anything about this wallet.",
