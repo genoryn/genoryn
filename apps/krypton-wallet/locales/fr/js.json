@@ -2031,7 +2031,6 @@
  "e2c72ff349": "Écart de prix maximal",
  "38257853d8": "Achats (trait plein) · ventes (pointillés)",
  "b10fb966d7": "Volume",
- "72131f362b": "200 derniers swaps",
  "6d90c4f640": "Historique indisponible",
  "be6eb1fc3b": "Réduire",
  "b2473c983e": "Vérifier la meilleure offre",
@@ -2054,5 +2053,6 @@
  "ceff959db9": "Le nom du site n’est pas vérifié. Comparez les 10 caractères avec ceux de votre navigateur. Seul un aperçu ponctuel des soldes disponibles est partagé. Il ne permet pas d’autoriser des paiements.",
  "e0ab70ab71": "J’ai ouvert ce site moi-même et le code correspond.",
  "3bd31369ab": "Collez la réponse chiffrée dans le même onglet du navigateur.",
- "344d0bb136": "Aperçu indisponible. Vérifiez votre portefeuille et créez une nouvelle demande."
+ "344d0bb136": "Aperçu indisponible. Vérifiez votre portefeuille et créez une nouvelle demande.",
+ "2181976934": "Depuis"
 }

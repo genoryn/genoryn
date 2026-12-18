@@ -483,5 +483,9 @@
  "b0298a324d": "Quick Swap und Wallet-Anleitungen",
  "c34480b49e": "Tauschplatz und Guthabenvorschau",
  "dc0ec6bef6": "Die Desktop-Wallet zeigt wieder den Entsperrbildschirm an. In Version 1.0.84 blieb das Fenster unter der Symbolleiste manchmal leer.",
- "c3f246187a": "Schließe die Wallet und installiere 1.0.85 über die vorhandene Version. Behalte deine Wallet-Daten. Für dieses Update brauchst du deine Wiederherstellungsphrase nicht."
+ "c3f246187a": "Schließe die Wallet und installiere 1.0.85 über die vorhandene Version. Behalte deine Wallet-Daten. Für dieses Update brauchst du deine Wiederherstellungsphrase nicht.",
+ "8739ea9ce8": "Beide Guthaben und ein Orderbuch sind sichtbar. Die Handelstöne lassen sich in den Einstellungen ausschalten.",
+ "c2f2f85606": "Quick Swap zeigt Angebote an. Mit „Wallet öffnen“ geht es unter Windows weiter.",
+ "77af560e8c": "Unter Android finden Sie die Angebotsprüfung und die Guthabenvorschau in den Einstellungen.",
+ "b1732cf16f": "Fehler beim Entsperren der Desktop-Wallet behoben"
 }

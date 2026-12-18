@@ -1973,7 +1973,6 @@
  "e2c72ff349": "Maximale Preisabweichung",
  "38257853d8": "Kaufangebote (durchgezogen) · Verkaufsangebote (gestrichelt)",
  "b10fb966d7": "Volumen",
- "72131f362b": "Letzte 200 Swaps",
  "6d90c4f640": "Handelsverlauf nicht verfügbar",
  "be6eb1fc3b": "Verkleinern",
  "b2473c983e": "Bestes Angebot prüfen",
@@ -1996,5 +1995,6 @@
  "ceff959db9": "Der Seitenname ist nicht verifiziert. Vergleiche alle 10 Zeichen mit deinem eigenen Browser. Nur der aktuelle verfügbare Betrag wird einmalig geteilt. Zahlungen können damit nicht freigegeben werden.",
  "e0ab70ab71": "Ich habe die Seite selbst geöffnet und der Code stimmt überein.",
  "3bd31369ab": "Füge die verschlüsselte Antwort in denselben Browser-Tab ein.",
- "344d0bb136": "Vorschau nicht verfügbar. Prüfe deine Wallet und erstelle eine neue Anfrage."
+ "344d0bb136": "Vorschau nicht verfügbar. Prüfe deine Wallet und erstelle eine neue Anfrage.",
+ "2181976934": "Ab"
 }

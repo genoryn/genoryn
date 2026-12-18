@@ -2265,6 +2265,199 @@ html.map-wide .nmw .map-facts{padding-block:10px}
   #tab-market .mk-top .mk-facts .mk-fact{padding-block:8px}
   #tab-market .mk-top .mk-facts .mk-pair{justify-content:space-between}
 }
+/* Exchange workspace. The order lists and ticket own their scroll areas.
+   Keep the outer wallet, including its update and safety notices, on screen. */
+main:has(>#app:not(.hidden)>#tab-market:not(.hidden)){
+  display:flex;flex-direction:column;height:calc(100vh - var(--head-h,56px));height:calc(100dvh - var(--head-h,56px));
+}
+main:has(>#app:not(.hidden)>#tab-market:not(.hidden))>.update-bar:not(.hidden){
+  margin:4px 12px;padding:8px 12px;max-height:22vh;overflow:auto;flex:none;
+}
+#app:has(>#tab-market:not(.hidden)){flex:1;min-height:0;grid-template-rows:auto minmax(0,1fr)}
+#app:has(>#tab-market:not(.hidden))>nav.tabs{height:100%;min-height:0}
+#app:has(>#tab-market:not(.hidden))>.pg-head{padding:6px 14px 5px;margin:0;max-width:none;align-items:center}
+#app:has(>#tab-market:not(.hidden))>.pg-head h2{font-size:19px}
+#app:has(>#tab-market:not(.hidden))>.pg-head p{display:none}
+#app:has(>#tab-market:not(.hidden))>.pg-head .btn{width:29px;min-height:29px;height:29px}
+#app>#tab-market:not(.hidden){
+  --pane-gap:clamp(6px,1vh,12px);
+  display:flex;flex-direction:column;min-height:0;align-self:stretch;gap:var(--pane-gap);
+  max-width:none;padding:0 14px 12px;overflow:hidden;animation:none;
+}
+#tab-market :is(#mkDeck,#mkDetail,#mkOverview,#mkSmall,#mkBack,#mkInfo)[hidden]{display:none!important}
+#tab-market #mkBar .mk-trust{display:flex;align-items:center;gap:5px 14px;padding:3px 12px;background:var(--bg-inset);border-top:1px solid var(--line)}
+#tab-market #mkBar #mkRun{display:flex;gap:6px;align-items:center;min-width:0;font-size:11px;line-height:1.3;text-align:start;margin-inline-start:auto}
+#tab-market #mkBar #mkRun:not(.hidden)+#mkInfo{margin-inline-start:0}
+#tab-market #mkBar #mkRun.hidden{display:none}
+#tab-market #mkBar #bdConfBox{min-width:0;padding:0;border:0;background:none}
+#tab-market #mkBar .mk-trust:has(>#bdConfBox.hidden):has(>#mkRun.hidden):has(>#mkInfo[hidden]){display:none}
+#tab-market>.tbar{
+  margin:0;flex:none;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr) auto;max-height:22vh;overflow:auto;
+}
+#tab-market .tbar .tb-c{padding:8px 14px;gap:10px}
+#tab-market .tbar .tb-c>div{flex:1;display:flex;align-items:baseline;gap:1px 10px;flex-wrap:wrap}
+#tab-market .tbar .tb-c span{flex:1 0 100%;font-size:12px!important}
+#tab-market .tbar .tb-c b{font:650 clamp(15px,1.25vw,21px)/1.25 var(--font-display);letter-spacing:-.025em;font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:anywhere}
+#tab-market .tbar .tb-c em{font-size:11px;overflow-wrap:anywhere;text-align:start}
+#tab-market .tbar .tb-c>.coin{width:26px;height:26px}
+#tab-market .tbar .tb-acts{padding:6px 12px;gap:6px;flex-direction:row;align-items:center;flex-wrap:nowrap}
+#tab-market .tbar .btn{font-size:12px;height:auto;min-height:32px;padding:6px 9px;white-space:normal;line-height:1.25}
+#tab-market .tbar .tb-gnr .btn{margin-inline-start:auto}
+#tab-market #mkBar{flex:none;margin:0;max-height:24vh;overflow:auto}
+#tab-market #mkBar .mk-facts{display:grid;grid-template-columns:1fr 1.17fr 1.1fr .65fr 1fr 1fr;align-items:center}
+#tab-market #mkBar .mk-facts>.mk-fact{gap:2px;padding:7px 12px}
+#tab-market #mkBar .mk-fact>b{font-size:15px}
+#tab-market #mkBar #bdUsd{font-size:18px}
+#tab-market #mkBar .mk-fact small{font-size:10.5px;overflow-wrap:normal}
+#tab-market #mkBar .mk-pair>b{font-size:15px;gap:5px}
+#tab-market #mkBar .mk-pair .coin-pair{width:18px;height:18px}
+#tab-market #mkBar .mk-publish{margin-top:2px;min-height:24px;background:none;border:none;box-shadow:none;padding:0;font:600 12px/1.3 var(--font-sans);color:var(--text-secondary);text-align:start}
+#tab-market #mkBar .mk-publish:hover{color:var(--text-primary);text-decoration:underline}
+#tab-market #mkBar .mk-conf{gap:2px 10px;font-size:11px}
+#tab-market #mkBar #bdIdx{min-width:0;font-size:11px;overflow-wrap:anywhere}
+#tab-market #mkInfo,#tab-market #mkAll{font-size:12px;padding:3px 0;color:var(--text-primary)}
+#tab-market #mkInfo{margin-inline-start:auto}
+#tab-market #mkAll::after,#tab-market #mkInfo::after{content:'  ↗';font-weight:400}
+#tab-market #mkBack{align-self:flex-start;min-height:30px;height:auto;font-size:12px;padding:4px 12px;flex:none}
+#tab-market .mk-panel{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#tab-market .mk-panel .mk-main{margin:0}
+#tab-market .mk-panel .mk-more{margin-bottom:0}
+#tab-market .mk-panel .mk-top{margin-bottom:var(--pane-gap)}
+#tab-market #mkSmall{display:none}
+#tab-market #mkDeck,#tab-market #mkDeck:not(.wide){
+  display:grid;grid-template-columns:minmax(0,1fr) clamp(270px,26%,430px) clamp(295px,26%,400px);
+  grid-template-rows:minmax(210px,1fr) max(116px,27%);grid-template-areas:'plot book trade' 'recent book trade';
+  gap:var(--pane-gap);align-items:stretch;min-height:0;flex:1;margin:0;overflow:auto;scrollbar-width:thin;
+}
+#tab-market #mkDeck>*{min-width:0;min-height:0;align-self:stretch;margin:0}
+#tab-market #mkTicket{grid-area:trade;contain:size;height:auto;min-height:0}
+#tab-market #mkTape{grid-area:plot;grid-template-rows:auto auto auto minmax(120px,1fr) auto;overflow:auto;scrollbar-width:thin;padding:10px 12px;gap:5px}
+#tab-market #mkTape .mk-tools{gap:4px 8px}
+#tab-market #mkTape .mk-tools:first-child{padding-bottom:5px}
+#tab-market #mkTape .mk-tools h2{margin:0}
+#tab-market #mkTape .mk-tools .seg{flex-wrap:wrap}
+#tab-market #mkTape .mk-tools:has(#mkSpan){justify-content:flex-start;flex-wrap:wrap}
+#tab-market #mkTape #mkSpan{appearance:auto;cursor:pointer;min-height:30px;border:1px solid var(--line-strong);border-radius:8px;font-size:12px;font-weight:600;padding:3px 7px;width:auto;max-width:85px;background:var(--bg-raised);color:var(--text-primary)}
+#tab-market #mkTape #mkSpan option{background:var(--bg-card);color:var(--text-primary)}
+@container terminal (max-width:420px){
+  #tab-market #mkTape .mk-tools .seg#mkIntervals button{padding-inline:5px}
+}
+#tab-market #mkTape .mk-tools .seg button{padding:4px 8px;min-height:22px}
+#tab-market #mkDeck #mkTape #mkPlot{min-height:120px;contain:size;grid-template-rows:minmax(0,1fr)}
+#tab-market #mkDeck #mkPlot svg{max-height:100%;height:100%}
+#tab-market #mkDeck #mkPlot svg[width]:not([height]){height:auto}
+#mkTicket #bdForm .bdpub{bottom:10px;box-shadow:0 0 0 11px var(--bg-card)}
+#tab-market #mkBook .bd-find input,#tab-market #mkBook .bd-find button{min-height:30px;height:30px;font-size:12px}
+#tab-market #mkBook .bd-find input{margin:0}
+#tab-market #mkBook .bd-find{align-items:center}
+#tab-market #mkTape .mk-readout{min-height:min-content;gap:1px 8px;font-size:10.5px;line-height:1.25}
+#tab-market #mkTape .mk-readout b{font-size:10.5px}
+#tab-market #mkTape .mk-source{padding-top:5px;font-size:10.5px;line-height:1.3}
+#tab-market #mkTape .mk-source .linkbtn{padding:2px}
+#tab-market #mkDeck.wide{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);grid-template-areas:'plot'}
+#tab-market #mkDeck.wide>:not(#mkTape){display:none!important}
+#tab-market #mkRecent{grid-area:recent;display:flex;flex-direction:column;gap:5px;overflow:auto;scrollbar-width:thin;padding:8px 12px}
+#tab-market #mkRecent .mk-tools{gap:4px}
+#tab-market #mkRecent .seg button{font-size:11.5px;padding:4px 7px;white-space:normal;min-height:24px}
+#tab-market #mkRecent .mk-tools>.linkbtn{font-size:11px}
+#tab-market #mkRecent :is(#mkOrders,#mkPrints){max-height:none;min-height:35px;flex:1;overflow:auto;scrollbar-width:thin}
+#tab-market #mkRecent [hidden]{display:none}
+#tab-market #mkRecent th{position:sticky;top:0;background:var(--bg-card);padding-block:3px}
+#tab-market #mkDeck #mkBook{grid-area:book;display:flex;flex-direction:column;gap:8px;padding:11px;overflow:auto;scrollbar-width:thin}
+#tab-market #mkBook>.mk-tools{gap:4px 9px}
+#tab-market #mkBook #mkAll{margin-inline-start:auto}
+#tab-market #mkBook .bd-find{flex:none}
+#tab-market #mkBook #mkLadder{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(102px,1fr) auto minmax(102px,1fr);gap:5px;min-height:240px;flex:1}
+#tab-market #mkBook .mk-midline{order:initial;grid-column:auto;padding-block:6px}
+#tab-market #mkBook :is(.asks,.bids){display:flex;flex-direction:column;min-height:0}
+#tab-market #mkBook .mk-rows{max-height:none;min-height:0;flex:1;scrollbar-gutter:stable}
+#tab-market #mkBook .mk-labels{padding-inline-end:13px}
+#tab-market #mkBook .mk-rows button{padding-block:5px;min-height:25px}
+#tab-market #mkBook .mk-rows button.mk-stack{display:flex;flex-wrap:wrap;gap:1px 8px}
+#tab-market #mkBook .mk-rows button.mk-stack b{margin-inline-end:auto}
+@media(max-width:1079px){
+  #app:has(>#tab-market:not(.hidden)){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:0}
+  #app:has(>#tab-market:not(.hidden))>nav.tabs{margin:4px 8px;height:auto;min-width:0;padding:0}
+  #app:has(>#tab-market:not(.hidden))>nav.tabs .rail-menu{min-height:32px;padding:4px 12px}
+  #app:has(>#tab-market:not(.hidden))>nav.tabs .rail-menu-t em{display:none}
+  #app:has(>#tab-market:not(.hidden))>nav.tabs.open .rail-list{max-height:55vh;overflow:auto}
+  #app:has(>#tab-market:not(.hidden))>.pg-head{padding:6px 8px 6px 0;justify-content:end;grid-column:2}
+  html:not(.solo) #app:has(>#tab-market:not(.hidden))>.pg-head .pg-head-t{display:none}
+  html.solo #app:has(>#tab-market:not(.hidden))>.pg-head{grid-column:1/-1}
+  #app>#tab-market:not(.hidden){grid-column:1/-1;grid-row:2;padding:0 8px 8px}
+}
+@container terminal (max-width:1099px){
+  #tab-market #mkDeck:not(.wide){grid-template-columns:minmax(0,1fr) 264px 290px}
+  #tab-market #mkBar .mk-facts>.mk-fact{padding-inline:8px}
+  #tab-market #mkBar .mk-fact>b{font-size:14px}
+  #tab-market #mkBar #bdUsd{font-size:16px}
+  #tab-market #mkBar .mk-pair .coin-pair{display:none}
+  #tab-market #mkRecent .mk-tools>.linkbtn{display:none}
+}
+@container terminal (max-width:959px){
+  #tab-market #mkBook>.mk-tools h2{display:none}
+  #tab-market #mkSmall:not([hidden]){display:flex;align-self:stretch;flex:none}
+  #tab-market #mkSmall button{flex:1;white-space:normal;font-size:12px;line-height:1.25;padding:6px 4px}
+  #tab-market #mkDeck:not(.wide){grid-template-columns:minmax(0,1fr);grid-template-areas:'plot' 'recent'}
+  #tab-market[data-pane="plot"] #mkDeck>:is(#mkBook,#mkTicket),
+  #tab-market[data-pane="book"] #mkDeck>:not(#mkBook),
+  #tab-market[data-pane="trade"] #mkDeck>:not(#mkTicket){display:none!important}
+  #tab-market[data-pane="book"] #mkDeck:not(.wide){grid-template-rows:minmax(0,1fr);grid-template-areas:'book'}
+  #tab-market[data-pane="trade"] #mkDeck:not(.wide){grid-template-rows:minmax(0,1fr);grid-template-areas:'trade'}
+  #tab-market #mkBar .mk-facts{grid-template-columns:repeat(6,minmax(112px,1fr));overflow-x:auto;scrollbar-width:thin}
+  #tab-market #mkBar .mk-fact small{font-size:10px}
+  #tab-market #mkBar .mk-fact b{font-size:13px}
+  #tab-market .tbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+  #tab-market .tbar .tb-c{padding:6px 8px}
+  #tab-market .tbar .tb-c>.coin{display:none}
+  #tab-market .tbar .tb-acts{grid-column:auto;padding:6px 8px}
+}
+@container terminal (max-width:739px){
+  #tab-market .tbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-height:24vh}
+  #tab-market .tbar .tb-c{align-items:flex-start;flex-direction:column;gap:3px}
+  #tab-market .tbar .tb-c>div{display:block;flex:none;max-width:100%;text-align:start}
+  #tab-market .tbar .tb-c b{font-size:14px}
+  #tab-market .tbar .tb-c em{font-size:10.5px;text-align:start}
+  #tab-market .tbar .tb-acts{grid-column:2;grid-row:2;border:0}
+  #tab-market .tbar .tb-c+.tb-c{border-left:1px solid var(--line);border-top:none}
+  #tab-market .tbar .tb-gnr{display:contents}
+  #tab-market .tbar .tb-gnr>div{padding:6px 8px}
+  #tab-market .tbar .tb-gnr .btn{grid-column:1;grid-row:2;width:auto;margin:6px 8px}
+  #tab-market .tbar .btn{font-size:11px;padding:4px;min-height:29px;flex:1}
+  #tab-market .tbar .btn svg{display:none}
+  #tab-market #mkBar .mk-conf i{display:none}
+  #tab-market #mkBar .mk-trust{padding:4px 8px;gap:4px 9px}
+  #tab-market #mkBar #mkRun{max-width:38%;font-size:10px}
+  #tab-market #mkBar #bdConfBox{font-size:10px}
+  #tab-market #mkBar .mk-trust:has(#mkRun:not(.hidden)) #bdConfBox{max-width:50%}
+  #tab-market #mkBar #bdIdx:empty{display:none}
+  #tab-market #mkBar .mk-pair{order:1}
+  #tab-market #mkBar .mk-facts{grid-template-columns:repeat(6,max(145px,50%));scroll-snap-type:x proximity}
+  #tab-market #mkBar .mk-facts>.mk-fact{scroll-snap-align:start;flex-direction:column;align-items:start}
+  #tab-market #mkBar .mk-facts>.mk-fact small{text-align:start}
+}
+@media(max-width:739px) and (max-height:760px){
+  #app>#tab-market:not(.hidden){overflow:auto}
+  #tab-market #mkDeck,#tab-market #mkDeck:not(.wide){flex:0 0 410px}
+  #tab-market .mk-panel{flex:none;overflow:visible}
+  #tab-market #mkBar,#tab-market>.tbar{max-height:none}
+}
+@media(max-height:790px){
+  #tab-market #mkTicket .mk-modes{margin:8px 10px 4px}
+  #tab-market #mkTicket .mk-scroll>.card{padding-top:4px}
+  #tab-market #mkTicket .bd-trade>h2{margin-bottom:5px;font-size:12px}
+  #tab-market #mkTicket .bd-trade label:not(.bd-bal){margin:5px 0 2px}
+  #tab-market #mkTicket .bd-trade .unit-in input{min-height:32px;font-size:14px}
+  #tab-market #mkBook .mk-rows button{min-height:22px;padding-block:3px}
+  #tab-market #mkBook #mkLadder{gap:3px}
+  #tab-market #mkRecent th,#tab-market #mkRecent td{font-size:11px;padding-block:3px}
+}
+@media(max-height:700px){
+  #app>#tab-market .tbar .tb-c{padding-block:4px}
+  #app>#tab-market #mkBar .mk-facts>.mk-fact{padding-block:4px}
+  #tab-market #mkTape .mk-source{display:none}
+  #tab-market #mkTape .mk-readout{max-height:32px;overflow:auto}
+}
 </style>
 </head>
 <body>
@@ -2726,33 +2919,46 @@ html.map-wide .nmw .map-facts{padding-block:10px}
         </div>
       </details>
     </div>
-    <div id="tab-market" class="hidden">
-      <div class="mk-run hidden" id="mkRun"><span class="bd-live"></span><span id="mkRunT"></span><button type="button" class="btn" onclick="goTab('swaps')">Follow them</button></div>
-      <section class="glass card mk-top" aria-label="GNR price">
+    <div id="tab-market" class="hidden" data-pane="plot">
+      <section class="glass tbar coin-free" aria-label="Your balances for trading"><div class="tb-c tb-gnr"><svg class="coin coin-gnr" aria-hidden="true"><use href="#c-gnr"/></svg><div><span>GNR to trade</span><b data-tb="gnr">-</b><em data-tb="gnru">&nbsp;</em></div><button class="btn" type="button" onclick="goTab('wallet');homeGo('receive')"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>Receive</button></div><div class="tb-c tb-btc"><svg class="coin coin-btc" aria-hidden="true"><use href="#c-btc"/></svg><div><span>Bitcoin balance</span><b data-tb="btc">-</b><em data-tb="btcu">&nbsp;</em><div class="btcp btcp-s hidden" data-btcp="bar" aria-hidden="true"></div></div></div><div class="tb-acts"><button class="btn btn-primary" type="button" onclick="btcAdd()"><svg class="coin coin-btc" aria-hidden="true"><use href="#c-btc"/></svg>Add bitcoin</button><button class="btn" type="button" onclick="btcSend()">Send out</button></div></section>
+      <section class="glass card mk-top" id="mkBar" aria-label="GNR price">
         <div class="mk-facts">
           <div class="mk-fact mk-pair"><b id="mkSymbol">GNR / BTC</b><button type="button" class="btn btn-primary mk-publish" onclick="mkOpenPublish()" aria-controls="mkOffer">Publish an offer</button>
             <button type="button" class="linkbtn hidden" id="mkView" onclick="marketPreview()">Balance preview</button>
           </div>
           <div class="mk-fact"><span><i class="mk-dot" aria-hidden="true" hidden></i><span id="bdPriceL">GNR price</span></span><b id="bdUsd">—</b><small id="bdPrice"></small></div>
-          <div class="mk-fact"><span>Last swap</span><b id="bdLast">—</b><small id="bdLastU"></small><em id="bdLastPair"></em></div>
+          <div class="mk-fact"><span>Last swap</span><b id="bdLast">—</b><small id="bdLastU"></small></div>
           <div class="mk-fact"><span>24h</span><b id="mkShift">—</b></div>
           <div class="mk-fact"><span id="mkVolumeLabel">GNR · 24h</span><b id="mkVol">—</b></div>
-          <div class="mk-fact"><span>Market cap</span><b id="bdCap">—</b><small id="bdCapBTC"></small><em>Issued supply × reference price</em></div>
+          <div class="mk-fact"><span>Market cap</span><b id="bdCap">—</b><small id="bdCapBTC"></small></div>
         </div>
+        <div class="mk-trust">
         <div class="mk-conf" id="bdConfBox" title="How far the market price can be trusted: the bitcoin, the number of swaps and their agreement behind it, and how fresh they are (0 to 100)."><span>Price confidence <b id="bdDepth">—</b></span><i><s id="bdConf" style="width:0"></s></i><span class="muted" id="bdIdx"></span><span id="bdFresh" class="sr-only"></span></div>
+          <button class="linkbtn hidden" type="button" id="mkRun" onclick="goTab('swaps')" title="Follow them"><span class="bd-live"></span><span id="mkRunT"></span></button>
+          <button type="button" id="mkInfo" class="linkbtn" aria-controls="mkOverview" onclick="mkScreen('info')">Details</button>
+        </div>
       </section>
-      <div class="mk-venue">
+      <div id="mkSmall" class="seg" role="group" aria-label="Exchange">
+        <button id="mkPlotTab" type="button" class="on" aria-pressed="true" aria-controls="mkTape mkRecent" onclick="mkScreen('plot')">Chart</button>
+        <button id="mkBookTab" type="button" aria-pressed="false" aria-controls="mkBook" onclick="mkScreen('book')">Order book</button>
+        <button id="mkTradeTab" type="button" aria-pressed="false" aria-controls="mkTicket" onclick="mkScreen('trade')">Trade</button>
+      </div>
+      <button id="mkBack" class="btn" type="button" onclick="mkReturn()" hidden><svg class="ic" aria-hidden="true"><path d="m10 5-7 7 7 7M3 12h18"/></svg>Back</button>
+      <div class="mk-venue" id="mkDeck">
         <section class="glass card mk-tape" id="mkTape" aria-label="GNR / BTC">
           <div class="mk-tools">
             <h2>Price per GNR</h2>
             <div class="mk-units"><button type="button" class="linkbtn" id="mkStudies" aria-haspopup="dialog" translate="no">ƒx</button><button type="button" class="linkbtn" id="mkCurrency">USD ⇄</button><button type="button" class="linkbtn" id="mkWide" aria-pressed="false">Expand</button></div>
           </div>
           <div class="mk-tools">
+            <select id="mkSpan" aria-label="Time range">
+              <option value="1">1D</option><option value="7">7D</option><option value="31" selected>1M</option><option value="93">3M</option><option value="0">All</option>
+            </select>
             <div class="seg" role="group" id="mkIntervals" aria-label="Candle interval">
               <button type="button" data-sec="900">15m</button>
-              <button type="button" data-sec="3600" class="on">1h</button>
+              <button type="button" data-sec="3600">1h</button>
               <button type="button" data-sec="14400">4h</button>
-              <button type="button" data-sec="86400">1D</button>
+              <button type="button" data-sec="86400" class="on">1D</button>
               <button type="button" data-sec="0">Depth</button>
             </div>
           </div>
@@ -2760,8 +2966,8 @@ html.map-wide .nmw .map-facts{padding-block:10px}
           <div id="mkPlot" tabindex="0" role="group" aria-label="GNR price and volume"></div>
           <div class="mk-tools mk-source"><span id="mkSource"></span><button type="button" class="linkbtn" onclick="goTab('trades')">Trade history ↗</button></div>
         </section>
-        <section class="glass card mk-fast">
-          <div class="mk-tools"><h2>Order book</h2><button type="button" class="linkbtn" onclick="$('bdTab').scrollIntoView({block:'center'})">All offers ↓</button></div>
+        <section class="glass card mk-fast" id="mkBook">
+          <div class="mk-tools"><h2>Order book</h2><button type="button" class="linkbtn" id="mkAll" aria-controls="mkDetail" onclick="mkScreen('all')">All offers</button></div>
             <form class="bd-find" onsubmit="bdFind($('bdFindIn').value);return false"><label for="bdFindIn" class="sr-only">Find an offer by its code</label><input id="bdFindIn" class="mono" placeholder="GNR-7F3A-92D0-11BC" spellcheck="false" autocomplete="off" maxlength="120"><button class="btn" type="submit">Find</button></form>
           <div class="mk-ladder" id="mkLadder"></div>
         </section>
@@ -2773,9 +2979,7 @@ html.map-wide .nmw .map-facts{padding-block:10px}
           <div class="mk-scroll" id="mkOffer" role="region" aria-labelledby="mkOfferMode" tabindex="0"></div>
           <div class="mk-scroll" id="mkQuick" role="region" aria-labelledby="mkQuickMode" tabindex="0" hidden></div>
         </aside>
-      </div>
-      <div class="mk-lower">
-      <section class="glass card mk-recent">
+      <section class="glass card mk-recent" id="mkRecent">
         <div class="mk-tools">
           <div class="seg">
             <button type="button" class="on" id="mkTradesTab" aria-pressed="true" aria-controls="mkPrints" onclick="mkActivity(false)">Recent trades</button>
@@ -2786,36 +2990,16 @@ html.map-wide .nmw .map-facts{padding-block:10px}
         <div id="mkPrints"></div>
         <div id="mkOrders" hidden></div>
       </section>
-      <section class="glass card mk-top">
-        <div class="mk-levels">
-          <div class="mk-level">
-            <div class="mk-quote"><span>Sell now <em id="bdBidN"></em></span><b id="bdBid">—</b><small id="bdBidU"></small><i class="bd-premium" id="bdBidPremium"></i></div>
-            <div class="mk-depth">
-              <div><span>Wanted</span><b id="bdBidGnr">—</b></div>
-              <div><span>Total bids</span><b id="bdBidTotal">—</b><small id="bdBidTotalUsd"></small></div>
-            </div>
-          </div>
-          <div class="mk-level">
-            <div class="mk-quote"><span>Buy now <em id="bdAskN"></em></span><b id="bdAsk">—</b><small id="bdAskU"></small><i class="bd-premium" id="bdAskPremium"></i></div>
-            <div class="mk-depth">
-              <div><span>At reference price</span><b id="bdAskGnr">—</b><small id="bdAskMarketUsd"></small></div>
-              <div><span>Total asks</span><b id="bdAskTotal">—</b><small id="bdAskTotalUsd"></small></div>
-            </div>
-          </div>
-        </div>
-        <div class="mk-foot"><span>Online offers · before fees</span><strong id="bdSpread"></strong><span><span>Swaps, 24 h</span> · <strong id="bdVol">—</strong></span></div>
-        <div class="mk-foot" id="bdMid"><span>Recent median</span><b id="bdRecent">—</b><small id="bdRecentU"></small></div>
-      </section>
       </div>
-      <section class="glass tbar coin-free" aria-label="Your balances for trading"><div class="tb-c tb-gnr"><svg class="coin coin-gnr" aria-hidden="true"><use href="#c-gnr"/></svg><div><span>GNR to trade</span><b data-tb="gnr">-</b><em data-tb="gnru">&nbsp;</em></div></div><div class="tb-c tb-btc"><svg class="coin coin-btc" aria-hidden="true"><use href="#c-btc"/></svg><div><span>Bitcoin balance</span><b data-tb="btc">-</b><em data-tb="btcu">&nbsp;</em><div class="btcp btcp-s hidden" data-btcp="bar" aria-hidden="true"></div></div></div><div class="tb-acts"><button class="btn btn-primary" type="button" onclick="btcAdd()"><svg class="coin coin-btc" aria-hidden="true"><use href="#c-btc"/></svg>Add bitcoin</button><button class="btn" type="button" onclick="btcSend()">Send out</button></div></section>
+      <div id="mkDetail" class="mk-panel" hidden>
       <div class="mk-main">
         <section class="glass card bd-book" aria-label="Order book">
           <div class="bd-head">
-            <h2><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg>Order book</h2>
+            <h2><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg>All offers</h2>
             <div class="seg" id="bdTab" role="group" aria-label="Offers"><button type="button" data-t="book" class="on">Offers</button><button type="button" data-t="pending">In progress <em id="bdTabP">0</em></button><button type="button" data-t="mine">Mine <em id="bdTabM">0</em></button></div>
           </div>
           <div class="mk-findbar">
-            <button class="btn" type="button" onclick="goTab('publish')">Publish an offer</button>
+            <button class="btn" type="button" onclick="mkOpenPublish()">Publish an offer</button>
           </div>
           <div class="bd-scope" id="bdScope" role="group" hidden>
             <button type="button" data-scope="latest"></button>
@@ -2851,6 +3035,29 @@ html.map-wide .nmw .map-facts{padding-block:10px}
           </section>
         </aside>
       </div>
+      </div>
+      <div id="mkOverview" class="mk-panel" hidden>
+      <section class="glass card mk-top">
+        <div class="mk-foot"><span>Last swap</span><b id="bdLastPair"></b><span>Market cap</span><em>Issued supply × reference price</em></div>
+        <div class="mk-levels">
+          <div class="mk-level">
+            <div class="mk-quote"><span>Sell now <em id="bdBidN"></em></span><b id="bdBid">—</b><small id="bdBidU"></small><i class="bd-premium" id="bdBidPremium"></i></div>
+            <div class="mk-depth">
+              <div><span>Wanted</span><b id="bdBidGnr">—</b></div>
+              <div><span>Total bids</span><b id="bdBidTotal">—</b><small id="bdBidTotalUsd"></small></div>
+            </div>
+          </div>
+          <div class="mk-level">
+            <div class="mk-quote"><span>Buy now <em id="bdAskN"></em></span><b id="bdAsk">—</b><small id="bdAskU"></small><i class="bd-premium" id="bdAskPremium"></i></div>
+            <div class="mk-depth">
+              <div><span>At reference price</span><b id="bdAskGnr">—</b><small id="bdAskMarketUsd"></small></div>
+              <div><span>Total asks</span><b id="bdAskTotal">—</b><small id="bdAskTotalUsd"></small></div>
+            </div>
+          </div>
+        </div>
+        <div class="mk-foot"><span>Online offers · before fees</span><strong id="bdSpread"></strong><span><span>Swaps, 24 h</span> · <strong id="bdVol">—</strong></span></div>
+        <div class="mk-foot" id="bdMid"><span>Recent median</span><b id="bdRecent">—</b><small id="bdRecentU"></small></div>
+      </section>
       <details class="glass card mk-more" id="mkMore"><summary>Exchange details: totals, depth and how the board works</summary>
         <section class="sw-totals" aria-label="The bitcoin price and the totals on the board">
           <div class="swt"><span class="swt-k"><svg class="coin coin-btc" aria-hidden="true"><use href="#c-btc"/></svg>Bitcoin price</span><b id="swtBtc">-</b><em id="swtBtcN">per bitcoin</em></div>
@@ -2863,6 +3070,7 @@ html.map-wide .nmw .map-facts{padding-block:10px}
         <div class="mk-depthc"><div class="gk-card-head"><h3>Market depth · offers online</h3><span class="muted">buy offers (solid) · sell offers (dashed) · the line is the market price</span></div><div id="bdDepthChart"></div></div>
         <details class="mk-how"><summary>How the offer board works</summary><p class="hero-note"><b>Every sell offer is proven</b> (✓): its GNR sits in a note of its own, the board has checked a zero-knowledge proof of that, and it takes the offer down the moment that GNR moves. <b>Every buy offer has its bitcoin deposited</b> (✓): the board found it on the Bitcoin chain, takes the offer down if it leaves, and the buyer's wallet pays the swap by itself. <b>Buying is paid from your Bitcoin balance</b>, and from nowhere else: a seller's wallet locks its GNR only for bitcoin it can see, so nobody takes an offer on a promise to pay later. Offers are anonymous: each has its own one-time post-quantum key, never your address. Taking an <b>online</b> offer (green dot) starts the swap within seconds, with no approval: the maker's wallet answers by itself. The two wallets pass the codes through the board, sealed so the board cannot read them. <b>Market price</b>: from completed swaps whose bitcoin the board found on the Bitcoin chain (the last 24 hours when the market is busy, otherwise up to 30 days). It is their weighted median: half of that bitcoin changed hands below it, half above, no single swap counts for more than a fifth, and it moves at most 10 % an hour. Its confidence (0 to 100) says how much bitcoin and how many swaps are behind it. From 1.0.67 it also stays within the funded offers (their coins proven, standing for an hour), and when no swap has counted for two days it heads for their middle, by at most 3 % an hour. One offer alone never moves it, so offer at any price you like.</p></details>
       </details>
+      </div>
     </div>
     <div id="tab-publish" class="hidden">
       <section class="glass tbar coin-free" aria-label="Your balances for trading"><div class="tb-c tb-gnr"><svg class="coin coin-gnr" aria-hidden="true"><use href="#c-gnr"/></svg><div><span>GNR to trade</span><b data-tb="gnr">-</b><em data-tb="gnru">&nbsp;</em></div></div><div class="tb-c tb-btc"><svg class="coin coin-btc" aria-hidden="true"><use href="#c-btc"/></svg><div><span>Bitcoin balance</span><b data-tb="btc">-</b><em data-tb="btcu">&nbsp;</em><div class="btcp btcp-s hidden" data-btcp="bar" aria-hidden="true"></div></div></div><div class="tb-acts"><button class="btn btn-primary" type="button" onclick="btcAdd()"><svg class="coin coin-btc" aria-hidden="true"><use href="#c-btc"/></svg>Add bitcoin</button><button class="btn" type="button" onclick="btcSend()">Send out</button></div></section>
@@ -2891,8 +3099,8 @@ html.map-wide .nmw .map-facts{padding-block:10px}
               <p id="bdFolNote"></p>
             </div>
             <div class="bd-preview" id="bdPreview"><span>Price per GNR</span><b id="bdPerP">-</b><em id="bdPer">Set any price you like: your offer can set the first market price.</em></div>
-            <div class="pub-step"><span class="pub-n">3</span><b>How it sells</b></div>
-            <div class="seg pub-mode" id="bdSellMode" role="group" aria-label="How it sells"><button type="button" data-m="whole" class="on">To one buyer, all at once</button><button type="button" data-m="quick">Quick Swap, in parts</button></div>
+            <div class="pub-step"><span class="pub-n">3</span><b>Type</b></div>
+            <div class="seg pub-mode" id="bdSellMode" role="group" aria-label="Type"><button type="button" data-m="whole" class="on">Whole offer</button><button type="button" data-m="quick">Quick Swap, in parts</button></div>
             <input type="checkbox" id="bdAuto" class="hidden" tabindex="-1" aria-hidden="true">
             <p class="pub-hint" id="bdSellHint">One person takes the whole offer.</p>
             <div class="bd-fol hidden" id="bdAutoBox">
@@ -3215,6 +3423,7 @@ html.map-wide .nmw .map-facts{padding-block:10px}
           <div class="snd-row"><label class="mcheck"><input type="checkbox" data-snd="tap"> Button sounds</label><button class="btn sm snd-play" type="button" data-play="tap" aria-label="Button sounds" title="Play"><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg></button></div>
           <div class="snd-row"><label class="mcheck"><input type="checkbox" data-snd="recv"> Payment received</label><button class="btn sm snd-play" type="button" data-play="recv" aria-label="Play: Payment received" title="Play"><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg></button></div>
           <div class="snd-row"><label class="mcheck"><input type="checkbox" data-snd="sent"> Payment sent (in a block)</label><button class="btn sm snd-play" type="button" data-play="sent" aria-label="Play: Payment sent (in a block)" title="Play"><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg></button></div>
+          <div class="snd-row"><label class="mcheck"><input type="checkbox" data-snd="exchange"> Exchange</label><button class="btn sm snd-play" type="button" data-play="offer" aria-label="Exchange" title="Play"><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg></button></div>
           <div class="snd-row"><label class="mcheck"><input type="checkbox" data-snd="swap"> Swap or purchase completed</label><button class="btn sm snd-play" type="button" data-play="swap" aria-label="Play: Swap or purchase completed" title="Play"><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg></button></div>
           <div class="snd-row"><label class="mcheck"><input type="checkbox" data-snd="block"> Block found or mining payout</label><button class="btn sm snd-play" type="button" data-play="block" aria-label="Play: Block found or mining payout" title="Play"><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg></button></div>
           <div class="snd-row"><label class="mcheck"><input type="checkbox" data-snd="vault"> Vault opened or paid</label><button class="btn sm snd-play" type="button" data-play="vault" aria-label="Play: Vault opened or paid" title="Play"><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg></button></div>
@@ -3826,10 +4035,11 @@ function renderBalance(el, krypton){
 function toast(m, bad){ const t=$('toast'); t.textContent=m; t.className='toast float '+(bad?'bad':''); setTimeout(()=>t.classList.add('hidden'), 6000); if(bad) sndPlay('error'); }
 /* Sounds: short tones made in the page with WebAudio (no sound files, nothing downloaded),
    one tune per kind of event. The choices are kept in this browser profile. */
-const SND=(()=>{ const d={on:true, vol:0.6, bg:false, cats:{tap:true, recv:true, sent:true, swap:true, block:true, vault:true, error:true, start:true, stop:true}};
+const SND=(()=>{ const d={on:true, vol:0.6, bg:false, cats:{tap:true, recv:true, sent:true, exchange:true, swap:true, block:true, vault:true, error:true, start:true, stop:true}};
   try{ const s=JSON.parse(localStorage.getItem('gk-sound')||'null');
     if(s&&typeof s==='object'){ if(typeof s.on==='boolean') d.on=s.on; if(typeof s.bg==='boolean') d.bg=s.bg; if(Number.isFinite(s.vol)) d.vol=Math.min(1, Math.max(0.05, s.vol));
-      if(s.cats&&typeof s.cats==='object') for(const k in d.cats) if(typeof s.cats[k]==='boolean') d.cats[k]=s.cats[k]; } }catch(e){}
+      if(s.cats&&typeof s.cats==='object'){ for(const k in d.cats) if(typeof s.cats[k]==='boolean') d.cats[k]=s.cats[k];
+        if(s.cats.swap===false && s.cats.exchange===undefined) d.cats.exchange=false; } } }catch(e){}
   return d; })();
 /* [frequency in Hz, start and length in seconds, wave, attack in seconds, level]; the first
    frequency of each tune is its own. The wallet's opening rises through C major and its
@@ -3837,7 +4047,10 @@ const SND=(()=>{ const d={on:true, vol:0.6, bg:false, cats:{tap:true, recv:true,
 const SND_TUNE={tap:[[740,0,.068,'sine',.003,.46],[1108.73,.008,.044,'sine',.003,.18]],
   recv:[[659.25,0,.26,'sine',.012,.88],[987.77,.085,.34,'sine',.012,.76],[1318.51,.185,.54,'sine',.016,.62],[659.25,.185,.5,'sine',.02,.38]],
   sent:[[783.99,0,.24,'sine',.008,.84],[587.33,.085,.28,'sine',.01,.76],[392,.17,.44,'sine',.012,.82],[783.99,.17,.4,'sine',.015,.36]],
-  swap:[[523.25,0,.14],[659.25,.08,.14],[783.99,.16,.16],[1046.5,.24,.46]], block:[[880,0,.12,'triangle'],[1318.51,.07,.18,'triangle'],[1760,.15,.52]],
+  offer:[[554.37,0,.16,'sine',.009,.41],[830.61,.073,.26,'sine',.015,.35]],
+  listed:[[698.46,0,.17,'sine',.009,.47],[1046.5,.068,.31,'sine',.012,.45]],
+  sale:[[587.33,0,.21,'sine',.012,.64],[880,.082,.26,'sine',.015,.55],[1174.66,.16,.48,'sine',.017,.47],[739.99,.16,.38,'sine',.021,.3]],
+  swap:[[523.25,0,.21,'sine',.008,.59],[659.25,.075,.25,'sine',.01,.58],[783.99,.15,.28,'sine',.012,.49],[1318.51,.23,.5,'sine',.016,.41],[1046.5,.23,.44,'sine',.018,.42]], block:[[880,0,.12,'triangle'],[1318.51,.07,.18,'triangle'],[1760,.15,.52]],
   vault:[[440,0,.24,'triangle'],[659.25,.12,.44]], error:[[311.13,0,.16,'triangle'],[233.08,.12,.32,'triangle']],
   start:[[261.63,0,1.25,'triangle',.06,.42],[392,.09,1.12,'sine',.05,.5],[523.25,.2,1,'sine',.04,.55],[659.25,.32,.9,'sine',.03,.5],[783.99,.44,.8,'sine',.025,.45],[1046.5,.56,.7,'sine',.02,.32]],
   stop:[[1046.5,0,.42,'sine',.015,.42],[783.99,.09,.42,'sine',.015,.45],[659.25,.18,.4,'sine',.02,.45],[523.25,.27,.38,'triangle',.02,.4]]};
@@ -3859,9 +4072,11 @@ function sndTones(kind){ const tune=SND_TUNE[kind], x=tune&&sndCtx(); if(!x) ret
 /* An event's sound: only when sounds and its kind are on, and while the window is seen unless
    sounds in the background are allowed. Every window of the wallet sees the same events, so
    one tune of a kind plays at most once in five seconds across them. */
-function sndPlay(kind){ if(!SND.on||!SND.cats[kind]||(document.hidden&&!SND.bg)) return false;
+function sndPlay(kind){
+  const listing=kind==='offer'||kind==='listed', fill=kind==='swap'||kind==='sale';
+  if(!SND.on || ((listing||fill)&&!SND.cats.exchange) || (!listing&&!SND.cats[fill?'swap':kind]) || (document.hidden&&!SND.bg)) return false;
   const now=Date.now(), key='gk-snd-at-'+kind; let last=0; try{ last=Number(localStorage.getItem(key))||0; }catch(e){}
-  if(now-last<5000&&now>=last) return false;
+  if(now-last<(kind==='offer'?12000:5000)&&now>=last) return false;
   try{ localStorage.setItem(key, String(now)); }catch(e){}
   try{ sndTones(kind); }catch(e){} return true; }
 /* The opening sound, in the main window: once per start of the wallet (a reload, a new
@@ -3888,7 +4103,7 @@ function sndSet(k, v){ if(k==='on'||k==='bg') SND[k]=!!v; else if(k==='vol') SND
   sndSave(); sndForm(); if(k==='on'&&v) sndCtx(); }
 function sndForm(){ if(!$('sndOn')) return; $('sndOn').checked=SND.on; $('sndBg').checked=SND.bg; $('sndBg').disabled=!SND.on;
   const v=Math.round(SND.vol*100); if(document.activeElement!==$('sndVol')) $('sndVol').value=v; $('sndVolV').textContent=GKI18N.num(v); $('sndVol').disabled=!SND.on;
-  document.querySelectorAll('input[data-snd]').forEach(i=>{ i.checked=!!SND.cats[i.dataset.snd]; i.disabled=!SND.on; });
+  document.querySelectorAll('input[data-snd]').forEach(i=>{ i.checked=!!SND.cats[i.dataset.snd]; i.disabled=!SND.on||(i.dataset.snd==='swap'&&!SND.cats.exchange); });
   $('sndCats').classList.toggle('off', !SND.on); }
 document.querySelectorAll('input[data-snd]').forEach(i=>i.addEventListener('change', ()=>sndSet(i.dataset.snd, i.checked)));
 document.querySelectorAll('button[data-play]').forEach(b=>b.addEventListener('click', ()=>{ try{ sndTones(b.dataset.play); }catch(e){} }));
@@ -4958,7 +5173,7 @@ function swReceipt(s){
 function swapDone(s){ const row=(k,v)=>v==null||v===''?'':`<div class="row">${k}<b class="mono">${esc(v)}</b></div>`;
   const at=((s.log||[]).slice(-1)[0]||[])[0]||s.created;
   return `<div class="swc swc-done">${swReceipt(s)}<div class="swc-acts"><button type="button" class="btn" onclick="swProof(${jsq(s.hash)},${Number(at)||0})"><svg class="ic" aria-hidden="true"><use href="#i-security"/></svg>${TE("Proof on both chains")}</button></div><details><summary>${TE("Details")}</summary>${row(TE("Your Bitcoin address"),s.btc_address)}${row(TE("Contract address"),s.htlc_address)}${row(TE("Our bitcoin transaction"),s.btc_spend)}${row(TE("Swap id"),s.id)}</details></div>`; }
-function swapCelebrate(s){ if(s.role==='gnr_seller') sndPlay('swap'); ask({title:T("Your swap is complete"), icon:'swap', ok:T("Done"), hideCancel:true, body:swReceipt(s)+'<p class="mtext" style="margin-top:12px">'+TE("Both sides were paid in full. Your balance updates with the next block.")+'</p>'}); }
+function swapCelebrate(s){ if(s.role==='gnr_seller') sndPlay('sale'); ask({title:T("Your swap is complete"), icon:'swap', ok:T("Done"), hideCancel:true, body:swReceipt(s)+'<p class="mtext" style="margin-top:12px">'+TE("Both sides were paid in full. Your balance updates with the next block.")+'</p>'}); }
 function swapCard(s){
   if(s.gnr_first) return swapCard2(s);
   const at=SW_AT[s.stage]||0, buy=s.role==='btc_seller';
@@ -5489,15 +5704,38 @@ async function loadBoard(fast=false){
   ticket.done=refreshBoard(ticket,fast).finally(()=>{if(boardFlight===ticket)boardFlight=null;});
   return ticket.done;
 }
+// Observe only successful refreshes. Never interpret a disappearing offer as a completed sale.
+const exchangeAlerts={owner:null,board:null,seen:new Set(),at:0};
+function observeListings(owner,book,now=Date.now()){
+  const state=exchangeAlerts;
+  if(!owner || !book || !book.offers_loaded || !Array.isArray(book.offers)){
+    state.owner=null; state.seen.clear(); return;
+  }
+  const live=state.owner===owner&&state.board===book.board&&now>=state.at&&now-state.at<30000;
+  if(!live)state.seen.clear();
+  state.owner=owner;state.board=book.board;state.at=now;
+  let local=false, other=false;
+  for(const o of book.offers){
+    if(!o||typeof o.id!=='string'||!o.id||state.seen.has(o.id))continue;
+    state.seen.add(o.id);
+    if(!live||o.online!==true||o.board_online===false||o.pending||o.expires_in<=0)continue;
+    if(o.mine)local=true;
+    else if(CUR==='market'||CUR==='swap')other=true;
+  }
+  if(state.seen.size>4096)state.seen=new Set(book.offers.map(o=>o?.id).filter(Boolean));
+  if(local)sndPlay('listed');else if(other)sndPlay('offer');
+}
 async function refreshBoard(ticket,fast){
   const current=()=>boardFlight===ticket&&S.active?.id===ticket.owner&&S.unlocked;
   try{
     const next=await api('/api/board');
     if(!current())return;
     BD=next;boardReadAt=Date.now();
+    try{ observeListings(ticket.owner,BD,boardReadAt); }catch(_){}
   }catch(e){
     if(!current())return;
     boardReadAt=0;
+    exchangeAlerts.owner=null;
     BD.offers_loaded=false; BD.market_live=false;
     if(CUR==='market')mkTape();
     renderBoardSummary(); swTotals();
@@ -6538,7 +6776,37 @@ function mkTicketMode(quick){
   }
   if(!quick){ bdBalSet(true); bdPer(); }
 }
+// The compact and detailed order book share a single viewport.
+// Switching panes keeps the live order form, inputs and scroll positions mounted.
+function mkScreen(pane){
+  const all=pane==='all',info=pane==='info',full=all||info;
+  $('mkDeck').hidden=full;
+  $('mkSmall').hidden=full;
+  $('mkBack').hidden=!full;
+  $('mkDetail').hidden=!all;
+  $('mkOverview').hidden=!info;
+  $('mkInfo').hidden=info;
+  if(info) $('mkMore').open=true;
+  if(full){
+    $('mkBack').focus({preventScroll:true});
+    return;
+  }
+  $('tab-market').setAttribute('data-pane',pane);
+  for(const [id,value] of [['mkPlotTab','plot'],['mkBookTab','book'],['mkTradeTab','trade']]){
+    $(id).setAttribute('aria-pressed',String(pane===value));
+    $(id).classList.toggle('on',pane===value);
+  }
+  $('mkDeck').classList.toggle('wide',false);
+  $('mkWide').setAttribute('aria-pressed','false');
+  if(typeof T==='function') $('mkWide').textContent=T("Expand");
+}
+function mkReturn(){
+  const all=!$('mkDetail').hidden;
+  mkScreen(all?'book':$('tab-market').getAttribute('data-pane'));
+  $(all?'mkAll':'mkInfo').focus({preventScroll:true});
+}
 function mkOpenPublish(){
+  mkScreen('trade');
   mkTicketMode(false);
   $('mkOffer').scrollTop=0;
   $('mkTicket').scrollIntoView({block:'nearest'});
@@ -6571,16 +6839,25 @@ function mkCandles(trades,seconds,now){
   }
   return Array.from(grouped.values());
 }
-const TAPE={period:3600,at:0,rows:[],busy:false,status:'',selected:null};
+// Show UTC buckets through the current one, even when the newest trade is old.
+// "All" is limited to the verified data available from the board.
+function mkChartWindow(days,sec,now,first){
+  const end=Math.floor(now/sec)*sec;
+  const count=days?days*86400/sec:Math.max(1,1+Math.floor((end-(first??end))/sec));
+  return {end,count,begin:end-(count-1)*sec};
+}
+const TAPE={period:86400,days:31,at:0,rows:[],busy:false,status:'',selected:null};
 function mkLadder(){
   const root=$('mkLadder');
   const prevPos=Array.from(root.querySelectorAll('.mk-rows'),e=>e.scrollTop);
+  const focused=root.contains(document.activeElement)?document.activeElement.dataset.offer:null;
   const u=displayRate(BD.market,S.market),m=bdMkt(), ref=bdReference(),live=ref&&displayFresh(BD.market?.now,180);
   const change=live&&Number.isFinite(m.change_24h)?m.change_24h:null;
   $('mkShift').textContent=change==null?'—':(change>0?'+':'')+GKI18N.num(change,{maximumFractionDigits:2})+'%';
   $('mkShift').className=change>0?'good':change<0?'bad':'';
   $('mkVol').textContent=live&&Number.isSafeInteger(m.volume_gnr)?gnrShort(m.volume_gnr)+' GNR':'—';
   $('mkSymbol').innerHTML=coin('gnr','coin-pair')+coin('btc','coin-pair')+' GNR / BTC';
+  if(!root.clientWidth)return;
   root.replaceChildren();
   if(!BD.offers_loaded){root.textContent=T("Order book unavailable");return;}
   const valid=(BD.offers||[]).filter(o=>o.online&&o.board_online&&!o.mine&&o.expires_in>900&&
@@ -6607,6 +6884,7 @@ function mkLadder(){
       btn.innerHTML='<b>'+esc(u?GKBook.unitUSD(r.price,u):btcFmt(r.price/1e8))+'</b><span>'+esc(gnrShort(r.gnr))+'</span><span>'+esc(amount(r.sats))+'</span>';
       btn.title=offerCode(r.id)+' · '+r.btc_text+' BTC';
       if(GKBook.premium(r,ref))btn.className='warn';
+      btn.dataset.offer=r.id;
       btn.onclick=()=>bdFind(r.id);
       list.appendChild(btn);
     }
@@ -6621,6 +6899,7 @@ function mkLadder(){
   root.querySelectorAll('.mk-rows').forEach((box,i)=>{
     for(const b of box.children)if(Array.from(b.children).some(e=>e.scrollWidth>e.clientWidth+1))b.classList.add('mk-stack');
     box.scrollTop=prevPos[i]||0;
+    if(focused)for(const row of box.children)if(row.dataset.offer===focused)row.focus({preventScroll:true});
   });
 }
 // A listing is a maker's offer, never evidence of a trade. Only use the current
@@ -6706,13 +6985,15 @@ function mkTape(){
   mkDrawOrders();
   mkRedraw?.();
   const host=$('mkPlot'), w=host.clientWidth;
-  if(w<100)return;
+  if(CUR!=='market')return;
   mkLadder();mkPrints();
+  if(w<100)return;
   $('mkVolumeLabel').textContent=T("Volume")+' · 24h';
   const fx=displayRate(BD.market,S.market),usd=TAPE.usd!==false&&!!fx&&TAPE.period>0;
   $('mkCurrency').textContent=usd?'USD ⇄':'sat ⇄';
   $('mkCurrency').disabled=!fx||!TAPE.period;
   const head=$('mkOHLC'),note=$('mkSource'),sec=TAPE.period;
+  const plotHeight=host.clientHeight;
   host.onpointermove=host.onpointerleave=host.onkeydown=null;
   head.textContent='';note.textContent='';
   if(!sec){
@@ -6722,12 +7003,13 @@ function mkTape(){
     else host.textContent=T("Order book unavailable");
     return;
   }
-  const full=mkCandles(TAPE.rows,sec,Math.floor(Date.now()/1000));
-  if(!full.length){host.textContent=TAPE.busy?T("Loading…"):TAPE.status||T("No matching swaps."); return;}
-  const h=Math.max(180,parseFloat(getComputedStyle(host).minHeight)||245), start=8,
+  const clock=Math.floor(Date.now()/1000), full=mkCandles(TAPE.rows,sec,clock);
+  const {end,count,begin}=mkChartWindow(TAPE.days,sec,clock,full[0]?.t);
+  const bars=full.filter(r=>r.t>=begin&&r.t<=end);
+  if(!bars.length){host.textContent=TAPE.busy?T("Loading…"):TAPE.status||T("No matching swaps."); return;}
+  const h=Math.max(120,plotHeight), start=8,
     right=w-(w<380?60:82),bottom=h-22,vh=h*.15,baseY=bottom-vh-12;
-  const end=full.at(-1).t,count=Math.max(5,Math.min(Math.floor((right-start)/11),1+(end-full[0].t)/sec)),begin=end-(count-1)*sec;
-  const bars=full.filter(r=>r.t>=begin),step=(right-start)/count,body=Math.max(3,Math.min(11,step*.68));
+  const step=(right-start)/count,body=Math.max(1,Math.min(11,step*.68));
   const low=Math.min(...bars.map(b=>b.l)),high=Math.max(...bars.map(b=>b.h)),pad=Math.max((high-low)*.12,high*.001);
   const floor=Math.max(0,low-pad),ceil=high+pad, peak=Math.max(...bars.map(b=>b.volume));
   const X=t=>start+((t-begin)/sec+.5)*step,Y=v=>10+(ceil-v)/(ceil-floor)*(baseY-10);
@@ -6739,9 +7021,9 @@ function mkTape(){
     const p=ceil-i*(ceil-floor)/4,y=Y(p);
     markup.push(`<path class="grid" d="M${start} ${y}H${right}"/><text x="${w-1}" y="${y+3}" text-anchor="end">${f(p)}</text>`);
   }
-  const ticks=w>720?5:w>435?3:2;
+  const ticks=Math.min(count,w>720?5:w>435?3:2);
   for(let i=0;i<ticks;i++){
-    const t=begin+Math.round((count-1)*i/(ticks-1))*sec,x=X(t);
+    const t=begin+Math.round((count-1)*i/Math.max(1,ticks-1))*sec,x=X(t);
     markup.push(`<path class="grid" d="M${x} 10V${bottom}"/><text x="${x}" y="${h-3}" text-anchor="${i===0?'start':i===ticks-1?'end':'middle'}">${date(t,true)}</text>`);
   }
   for(const b of bars){
@@ -6750,7 +7032,7 @@ function mkTape(){
   }
   markup.push('<path id="mkCursor" fill="none" stroke="currentColor" stroke-opacity=".38" stroke-dasharray="3 4"/></svg>');
   host.innerHTML=markup.join('');
-  note.textContent=T("Verified swaps")+' · '+bars.reduce((n,b)=>n+b.n,0)+' · '+T("Volume")+' GNR · UTC'+(usd?' · '+T("USD at today's rate"):'')+(TAPE.capped?' · '+T("Latest 200 swaps"):'')+(TAPE.status?' · '+TAPE.status:'');
+  note.textContent=T("Verified swaps")+' · '+bars.reduce((n,b)=>n+b.n,0)+' · '+T("Volume")+' GNR · UTC'+(usd?' · '+T("USD at today's rate"):'')+(TAPE.capped||full[0].t>begin||!TAPE.days?' · '+T("From")+' '+date(bars[0].t,false).slice(0,10):'')+(TAPE.status?' · '+TAPE.status:'');
   const inspect=i=>{
     const b=bars[i]; TAPE.selected=i;
     head.innerHTML='<span>'+date(b.t,false)+' UTC</span>'+['o','h','l','c'].map(k=>'<span>'+k.toUpperCase()+' <b>'+esc(label(b[k]))+'</b></span>').join('')+'<span>'+(usd?'USD':'sat')+'/GNR</span><span>Σ <b>'+esc(GKI18N.num(b.volume,{maximumFractionDigits:8}))+' GNR</b></span>';
@@ -6765,22 +7047,68 @@ function mkTape(){
   host.onpointerleave=()=>inspect(bars.length-1);
   host.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();inspect(Math.max(0,Math.min(bars.length-1,TAPE.selected+(e.key==='ArrowLeft'?-1:1))));}};
 }
+// Match the public snapshot's limit. Reuse older pages only when the new
+// first page overlaps the same verified history on this network.
+async function mkTradePages(read,prior,total){
+  const page=await read(0);
+  if(!Array.isArray(page.swaps)||page.fallback)throw new Error();
+  const rows=page.swaps.slice(0,200), expected=Number(page.total);
+  let more=page.more||expected>rows.length;
+  if(more&&rows.length===200&&prior.length>=200){
+    const delta=expected-total, pos=199-delta;
+    if(delta>=0&&pos>=0&&rows[199].hash&&rows[199].hash===prior[pos]?.hash&&rows[delta]?.hash===prior[0].hash){
+      rows.push(...prior.slice(pos+1,2000-delta));
+      return {rows,total:expected,capped:expected>rows.length};
+    }
+  }
+  for(let off=200;more&&off<2000;off+=200){
+    let next;
+    try{next=await read(off);}catch{break;}
+    if(next?.fallback||next?.offset!==off||next.total!==page.total||!Array.isArray(next.swaps)||!next.swaps.length)break;
+    rows.push(...next.swaps.slice(0,200));
+    more=next.more||expected>off+200;
+  }
+  return {rows,total:expected,capped:!!more||expected>rows.length};
+}
 async function mkHistory(){
   if(CUR!=='market')return;
+  const network=S?.network;
+  if(TAPE.network!==network){
+    TAPE.rows=[];TAPE.status='';TAPE.network=network;TAPE.at=0;TAPE.walk=0;
+  }
   if(TAPE.busy||Date.now()-TAPE.at<20000){mkTape();return;}
   TAPE.at=Date.now();TAPE.busy=true;mkTape();
   try{
-    const r=await api('/api/trades?limit=200&verified=true');
-    if(!Array.isArray(r.swaps)||r.fallback)throw new Error();
-    TAPE.rows=r.swaps;TAPE.capped=Number(r.total)>r.swaps.length;TAPE.status='';
+    const prior=!TAPE.status&&Date.now()-TAPE.walk<300000?TAPE.rows:[];
+    const snapshot=await mkTradePages(off=>{
+      if(network!==S?.network||CUR!=='market')throw new Error();
+      return api('/api/trades?limit=200&verified=true'+(off?'&offset='+off:''));
+    },prior,TAPE.total);
+    if(network!==S?.network)return;
+    if(!prior.length)TAPE.walk=Date.now();
+    TAPE.network=network;
+    TAPE.rows=snapshot.rows;TAPE.capped=snapshot.capped;TAPE.total=snapshot.total;
+    TAPE.status=snapshot.capped&&snapshot.rows.length<2000?T("Trade history unavailable"):'';
   }catch{TAPE.rows=[];TAPE.status=T("Trade history unavailable");}
-  finally{TAPE.busy=false;mkTape();}
+  finally{TAPE.busy=false;if(network!==S?.network)mkHistory();else mkTape();}
 }
+function mkSetTime(days,sec){
+  TAPE.period=sec;TAPE.days=days;
+  $('mkSpan').value=String(days);
+  for(const c of $('mkIntervals').children){
+    const selected=Number(c.dataset.sec)===sec;
+    c.classList.toggle('on',selected);c.setAttribute('aria-pressed',String(selected));
+  }
+  mkTape();
+}
+$('mkSpan').onchange=()=>{
+  const days=Number($('mkSpan').value);
+  mkSetTime(days,days===1?3600:days===7?14400:86400);
+};
 $('mkIntervals').addEventListener('click',e=>{
   const b=e.target.closest('[data-sec]');if(!b)return;
-  TAPE.period=Number(b.dataset.sec);
-  for(const c of $('mkIntervals').children){c.classList.toggle('on',b===c);c.setAttribute('aria-pressed',String(b===c));}
-  mkTape();
+  const sec=Number(b.dataset.sec);
+  mkSetTime(!sec?TAPE.days:sec<14400?1:sec===14400?7:31,sec);
 });
 $('mkCurrency').onclick=()=>{TAPE.usd=TAPE.usd===false;mkTape();};
 $('mkWide').onclick=()=>{
@@ -6788,7 +7116,11 @@ $('mkWide').onclick=()=>{
   $('mkWide').setAttribute('aria-pressed',String(wide));
   $('mkWide').textContent=wide?T("Collapse"):T("Expand"); mkTape();
 };
-if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>mkTape()).observe($('mkPlot'));
+if(typeof ResizeObserver!=='undefined'){
+  const marketSize=new ResizeObserver(()=>mkTape());
+  marketSize.observe($('mkPlot'));
+  marketSize.observe($('mkLadder'));
+}
 
 // Pair only by explicit local consent. No request, code or response goes to
 // an API, a saved setting, or another window. A site name alone proves nothing.

@@ -22,6 +22,35 @@ code{font-size:.88em;overflow-wrap:anywhere}
 <nav><a href="https://genoryn.io/audits">← Security reviews</a><a href="https://genoryn.io/exchange">Exchange ↗</a></nav>
 <small>Internal engineering review · 18 December 2026</small>
 <h1>Trading and wallet safety</h1>
+<section id="release-1-0-86">
+<small>Internal review · 1.0.86</small>
+<h2>One order book, two balances</h2>
+<p>The desktop view keeps GNR and BTC funding controls above the chart, trading ticket and recent activity. All offers opens the detailed book in the same space. New listings, purchases and sales have separate cues. The Exchange switch under Settings → Sounds mutes these events.</p>
+<p>Quick Swap shows available offers next to the quote. If the requested amount cannot be filled, review available sizes and prices. Your wallet checks the offer and final payment details again. A quote cannot guarantee execution.</p>
+<p>The price chart opens on a month of UTC dates. The wallet and browser display up to 2,000 verified swaps. An empty interval does not imply a zero price. The chart does not change the market price calculation.</p>
+<h2>What the browser can open</h2>
+<p>The Windows launcher accepts the exact open command without an attached order. Opening the app cannot unlock it or approve a transaction. If the browser blocks the launch or the protocol is unregistered, open the installed wallet from the Start menu. The normal password and transaction approval steps still apply.</p>
+<p>On Android, open Settings and find GNR / BTC. Offer review is read only. Balance preview is optional. Share it only with your own exchange tab. The Android wallet cannot place exchange orders.</p>
+<p>Review scope includes locked startup, wallet selection, order book layout, quote selection, launch validation and notification controls. These internal checks use test accounts and simulated offers. They do not measure real trade execution, guarantee an available counterparty or certify a production installation on every device.</p>
+<p><a href="https://github.com/genoryn/genoryn/releases/tag/v1.0.86">Release and verification files</a> · <a href="/assets/shots/market-v1.0.86.png">Desktop example</a> · <a href="/assets/shots/quick-v1.0.86.png">Quick Swap example</a></p>
+</section>
+<section id="release-1-0-85">
+<small>Internal release review · 1.0.85</small>
+<h2>Desktop wallet unlock screen restored</h2>
+<p>We withdrew 1.0.84 after reproducing a blank window below the toolbar. The password hint replaced the mining controls. A later refresh tried to update a missing element and stopped before showing the unlock form.</p>
+<aside><strong>If you still see a blank screen</strong><br>Windows can check for updates in the background. Active offers, swaps or payments may delay automatic installation. Once it is safe to close the wallet, choose Quit, confirm and run the <a href="https://github.com/genoryn/genoryn/releases/download/v1.0.85/GenorynKrypton-1.0.85-Windows-x64-Setup.exe">Windows 1.0.85 installer</a> in the existing installation folder. Keep your wallet data. This update does not require recovery words.</aside>
+<h2>Regression test</h2>
+<p>We reproduced the failure with six disposable Devnet wallets created by 1.0.84. After replacing the executable in an isolated installation, we checked all six wallet names and addresses. The new unlock form appeared, switching wallets worked, and we unlocked and relocked a test wallet in Chromium. A separate Microsoft WebView2 host confirmed that the password field and wallet selector remained visible after a refresh with no script errors.</p>
+<p>The fix gives the hint its own element and displays the unlock form before updating optional mining controls. Wallet storage, consensus rules and settlement logic are unchanged. The Windows installer payload matched the portable archive. Windows and Linux retain the signed 1.0.71 node, miner and command-line wallet.</p>
+<p>A release-feed test caught an extra entry during preparation. We regenerated the 30-entry list from the website, reran all three feed tests and checked the list returned by the packaged wallet. We repeated both startup tests on the final installer payload.</p>
+<p>We also ran the unchanged 1.0.84 Windows update module in an isolated test program. It found 1.0.85 on GitHub, verified the hybrid signature, downloaded the public installer and matched its SHA-256 digest. This test stops before launching Setup.</p>
+<p>All nine pre-release CI checks passed for this commit, along with 98 local JavaScript tests and 28 release tool tests. We verified the release signature and primary downloads. We did not test with real funds or run the installer on a user profile. macOS is signed separately. This internal review covers the release regression and does not establish that all software is free of defects.</p>
+<p><a href="https://github.com/genoryn/genoryn/releases/tag/v1.0.85">Release files</a> · <a href="/assets/shots/book-v1.0.84.png">Windows order book example</a></p>
+<p>Source commit<br><code>628c77150745f3face76753c3e554a26b975a3b7</code></p>
+<p>SHA-256 of the signed manifest<br><code>19232c22ef28f27c223ef5eb2879187fd7e28d86b0d8536a1c5e896339e5bdf3</code></p>
+</section>
+<small>Earlier review · GNR/BTC</small>
+
 <p>This review covers the public exchange and the associated wallet changes in development. It records checks performed by the project. It does not certify the software or guarantee a trade.</p>
 <aside><strong>Release boundary</strong><br>The public terminal is live. Version 1.0.83 users can paste an offer link into the desktop Exchange. The balance preview requires a compatible wallet build. Native order handoff, conditional orders, miner restart preferences and new phone and extension features are candidate code. This review does not approve automatic trading for mainnet.</aside>
 <section>

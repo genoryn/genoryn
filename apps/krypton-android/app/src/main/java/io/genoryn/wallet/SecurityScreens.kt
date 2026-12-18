@@ -360,6 +360,18 @@ import java.security.SecureRandom
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         PaymentNotificationSetting(vm, activity)
     }
+    val offerTools = vm.mayReviewOffer()
+    val balanceTools = vm.canPreviewBalance()
+    if (offerTools || balanceTools) Panel {
+        SectionTitle("GNR / BTC")
+        if (offerTools) MenuItem(vm.t("Review offer"), vm.t("Paste offer link"), "pulse") {
+            if (!vm.busy && vm.mayReviewOffer()) vm.navigate("offer")
+        }
+        if (offerTools && balanceTools) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        if (balanceTools) MenuItem(vm.t("Balance preview"), vm.t("Only spendable GNR is shared. No address, keys or payment permission."), "shield") {
+            if (!vm.busy && vm.canPreviewBalance()) vm.navigate("balance-view")
+        }
+    }
     Panel {
         SectionTitle(vm.t("Wallets"))
         vm.wallet.objects("wallet_names").forEach {wallet->MenuItem(wallet.optString("name"),if(wallet.optString("id")==vm.activeId)vm.t("active") else "","wallet"){if(!vm.busy)vm.switchWallet(wallet.optString("id"))}}

@@ -35,6 +35,21 @@ export function book(data,now) {
   return {buy:side("sell_gnr",1), sell:side("buy_gnr",-1), trades};
 }
 
+// A whole order is an explicit alternative, never a partial fill or an
+// automatic substitution. Respect the entered amount and exact price limit.
+// The source book is sorted by best price first for the taker.
+export function wholeAlternative(source,buying,want,limit,now) {
+  if (!valid(now) || !valid(want) || want>2100000000000000 || (limit!==null && !valid(limit))) return null;
+  return source.find(o=>{
+    if (!o.online || !offerId(o.id) || !valid(o.expires) || o.expires<=now ||
+        o.side!==(buying?"sell_gnr":"buy_gnr") || !valid(o.gnr) || o.gnr>want ||
+        !valid(o.sats) || o.sats<10000 || o.sats>100000000000) return false;
+    if (limit===null) return true;
+    const quoted=BigInt(o.sats)*100000000000000n, bound=BigInt(limit)*BigInt(o.gnr);
+    return buying ? quoted<=bound : quoted>=bound;
+  })||null;
+}
+
 // Mirrors the wallet's Quick Swap part rounding. The wallet re-plans on fresh data.
 export function preview(source,buying,want,scaled,band,limit) {
   if (!valid(want) || want>2100000000000000 || typeof scaled!=="bigint" || scaled<=0n ||
@@ -60,6 +75,14 @@ export function preview(source,buying,want,scaled,band,limit) {
     if (!left || parts.length===3) break;
   }
   return left ? null : {gnr:want,sats:sum,parts};
+}
+
+// Presets are UTC buckets, including the current bucket. "All" means the
+// available verified history in this snapshot (at most 2,000 trades).
+export function chartWindow(days, interval, end, first) {
+  if (![1,7,31,93,0].includes(days) || ![900,3600,14400,86400].includes(interval)) throw Error("range");
+  const count=days?days*86400/interval:Math.max(1,1+Math.floor((end-(first??end))/interval));
+  return {count, start:end-(count-1)*interval};
 }
 
 export function candles(rows, interval) {

@@ -1973,7 +1973,6 @@
  "e2c72ff349": "En yüksek fiyat farkı",
  "38257853d8": "Alış (düz çizgi) · satış (kesikli çizgi)",
  "b10fb966d7": "Hacim",
- "72131f362b": "Son 200 takas",
  "6d90c4f640": "İşlem geçmişi kullanılamıyor",
  "be6eb1fc3b": "Daralt",
  "b2473c983e": "En iyi eşleşmeyi incele",
@@ -1996,5 +1995,6 @@
  "ceff959db9": "Site adı doğrulanmadı. 10 karakterin tamamını kendi tarayıcınızla karşılaştırın. Yalnızca o andaki kullanılabilir bakiyeler paylaşılır. Bu işlemle ödeme onaylanamaz.",
  "e0ab70ab71": "Siteyi kendim açtım ve kod eşleşiyor.",
  "3bd31369ab": "Şifreli yanıtı aynı tarayıcı sekmesine yapıştırın.",
- "344d0bb136": "Önizleme kullanılamıyor. Cüzdanınızı kontrol edip yeni bir istek oluşturun."
+ "344d0bb136": "Önizleme kullanılamıyor. Cüzdanınızı kontrol edip yeni bir istek oluşturun.",
+ "2181976934": "Başlangıç"
 }

@@ -210,8 +210,8 @@ def seed_guide():
 
 # Keep the wallet captures pinned until the next set has been checked in.
 WALLET_SHOTS = {
-    "wallet": "market-v1.0.84.png", "mining": "mining-v1.0.84.png",
-    "android": "android-home-v1.0.84.png", "browser": "extension-tab-v1.0.84.png",
+    "wallet": "market-v1.0.86.png", "mining": "mining-v1.0.84.png",
+    "android": "android-home-v1.0.86.png", "browser": "extension-tab-v1.0.84.png",
     "extension": "extension-proof-v1.0.84.png",
 }
 

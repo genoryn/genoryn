@@ -1,5 +1,5 @@
 // Sparse markets have empty intervals. Do not interpolate close, volume or execution time.
-export function plot({canvas, bars, depth, prices, end, interval, scale, hover, setReadout, label, t, timestamp, qty}) {
+export function plot({canvas, bars, depth, prices, end, interval, count, scale, hover, setReadout, label, t, timestamp, qty}) {
   const ctx=canvas.getContext("2d"), w=canvas.clientWidth,h=canvas.clientHeight;
   if(!ctx || w<110 || h<110) return;
   const dpr=Math.min(2,window.devicePixelRatio||1);
@@ -53,7 +53,6 @@ export function plot({canvas, bars, depth, prices, end, interval, scale, hover, 
     setReadout(t("depthInfo"),active?label(active.p)+" · "+qty(active.qty)+" GNR":"");
     return;
   }
-  const count=Math.max(12,Math.floor(right/Math.max(7,interval===86400?right/31:8)));
   const start=end-(count-1)*interval;
   const rows=bars.filter(r=>r.at>=start&&r.at<=end);
   if (!rows.length) return empty();
@@ -76,7 +75,7 @@ export function plot({canvas, bars, depth, prices, end, interval, scale, hover, 
   line(0,bottom,right,bottom);
   for(const r of rows){
     const pos=x(r), color=r.c>r.o?up:r.c<r.o?down:ink;
-    const bw=Math.max(2,Math.min(step*.68,16));
+    const bw=Math.max(1,Math.min(step*.68,16));
     line(pos,y(r.h),pos,y(r.l),color,1.25);
     ctx.fillStyle=color;
     ctx.fillRect(pos-bw/2,Math.min(y(r.o),y(r.c))-1,bw,Math.max(2,Math.abs(y(r.o)-y(r.c))));

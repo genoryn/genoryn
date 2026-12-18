@@ -154,6 +154,12 @@ impl Draft {
     }
 }
 
+/// A launch without an order is the same as clicking the desktop shortcut.
+/// Never forward the URL into the wallet's request inbox or CLI parser.
+pub fn open_only(args: &[OsString]) -> bool {
+    matches!(args, [flag, uri] if flag == FLAG && uri == "genoryn-market:open")
+}
+
 /// Called before clap. A Windows activation always has the fixed sentinel
 /// *before* the variable argument. Stray tokens never become CLI options.
 pub fn activation(args: &[OsString]) -> Result<Option<Draft>, ()> {
@@ -264,6 +270,29 @@ impl Inbox {
 mod tests {
     use super::*;
     const OFFER: &str = "genoryn-market:offer/0123456789abcdef0123456789abcdef";
+
+    #[test]
+    fn open_only_requires_the_exact_launch_pair_and_creates_no_draft() {
+        let uri = "genoryn-market:open";
+        let accepts = |a: &[&str]| open_only(&a.iter().map(OsString::from).collect::<Vec<_>>());
+        assert!(accepts(&[FLAG, uri]));
+        assert!(Draft::parse(uri).is_none());
+        assert!(activation(&[FLAG.into(), uri.into()]).is_err());
+        for args in [
+            vec![uri],
+            vec![FLAG],
+            vec![FLAG, OFFER],
+            vec![FLAG, uri, "--no-browser"],
+            vec!["--network", FLAG, uri],
+            vec![FLAG, "genoryn-market:OPEN"],
+            vec![FLAG, "genoryn-market:open?review=1"],
+            vec![FLAG, "genoryn-market:open/"],
+            vec![FLAG, "genoryn-market://open"],
+            vec![FLAG, "genoryn-market:open%20--network"],
+        ] {
+            assert!(!accepts(&args));
+        }
+    }
     const BUY: &str = "genoryn-market:quick/buy/1";
     const SELL: &str = "genoryn-market:quick/sell/2100000000000000";
 

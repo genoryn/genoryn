@@ -17,6 +17,13 @@ SITE = "https://genoryn.io"
 RELEASES = "https://github.com/genoryn/genoryn/releases/tag/v"
 
 UPDATES = [
+    {"v": "1.0.86", "date": "2026-12-18", "title": "Exchange in one window",
+     "tags": ["Wallet", "Android"],
+     "items": [
+         ("Changed", "Exchange shows both balances and one order book. Use Settings to mute exchange sounds."),
+         ("Added", "Quick Swap shows offers. Open wallet lets you continue on Windows."),
+         ("Changed", "On Android, find offer review and balance preview in Settings."),
+     ]},
     {"v": "1.0.85", "date": "2026-12-18", "title": "Desktop wallet unlock fix",
      "tags": ["Wallet"],
      "items": [

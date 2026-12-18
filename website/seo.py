@@ -7,7 +7,7 @@ import re
 
 SITE = "https://genoryn.io"
 NAME = "Genoryn Krypton"
-VERSION = "1.0.85"
+VERSION = "1.0.86"
 # The first release with the browser extension: older builds neither link nor describe its zip.
 EXTENSION_SINCE = (1, 0, 69)
 ANDROID_SINCE = (1, 0, 72)
@@ -233,7 +233,7 @@ ANDROID = {"@type": "MobileApplication", "@id": SITE + "/#android-wallet", "name
            "operatingSystem": "Android 9+", "softwareVersion": VERSION,
            "downloadUrl": f"https://github.com/genoryn/genoryn/releases/download/v{VERSION}/genoryn-krypton-{VERSION}-android.apk",
            "url": SITE + "/download#android", "image": OG, "license": "MIT OR Apache-2.0",
-           "screenshot": [SITE + f"/assets/shots/android-{view}-v1.0.84.png" for view in ("home", "send", "history")],
+           "screenshot": [SITE + f"/assets/shots/android-{view}-v1.0.86.png" for view in ("home", "send", "history")],
            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
            "featureList": ["Multiple wallets", "Send privately", "Receive payments", "Transaction history", "Payment proofs"],
            "publisher": {"@id": SITE + "/#org"}}

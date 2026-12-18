@@ -483,5 +483,9 @@
  "b0298a324d": "Quick Swap et guides du portefeuille",
  "c34480b49e": "Marché et aperçu du solde",
  "dc0ec6bef6": "Le portefeuille de bureau affiche de nouveau l’écran de déverrouillage. Dans la version 1.0.84, la fenêtre pouvait rester vide sous la barre d’outils.",
- "c3f246187a": "Fermez le portefeuille et installez la version 1.0.85 par-dessus la version actuelle. Conservez les données du portefeuille. Cette mise à jour ne nécessite pas votre phrase de récupération."
+ "c3f246187a": "Fermez le portefeuille et installez la version 1.0.85 par-dessus la version actuelle. Conservez les données du portefeuille. Cette mise à jour ne nécessite pas votre phrase de récupération.",
+ "8739ea9ce8": "Le marché affiche les deux soldes et un carnet d’ordres unique. Désactivez les sons du marché dans les paramètres.",
+ "c2f2f85606": "Quick Swap affiche les offres. Choisissez « Ouvrir le portefeuille » pour continuer sous Windows.",
+ "77af560e8c": "Sur Android, consultez les offres et l’aperçu du solde dans les paramètres.",
+ "b1732cf16f": "Correction du déverrouillage du portefeuille de bureau"
 }

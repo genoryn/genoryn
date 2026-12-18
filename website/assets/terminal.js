@@ -1,4 +1,4 @@
-import {valid,rate,book,decimal,preview,candles,makerPair,makerAllowed,makerCap,amountString} from "./terminal-math.js";
+import {valid,rate,book,decimal,preview,wholeAlternative,candles,chartWindow,makerPair,makerAllowed,makerCap,amountString} from "./terminal-math.js";
 import {plot} from "./terminal-plot.js";
 import {en} from "./terminal-en.js";
 import {translations} from "./terminal-locale.js";
@@ -30,6 +30,7 @@ function choosePanel(id){
   if(id==="order"&&desk.dataset.panel!==id)document.getElementById("ticket").scrollTop=0;
   desk.dataset.panel=id;
   setGroup("Panels","panel",id);
+  if(instant)setGroup("InstantNav","panel",id);
   if(id==="graph")requestAnimationFrame(draw);
 }
 function explain(id="how"){
@@ -52,6 +53,8 @@ function initWorkspace(){
   if(instant){
     mode="quick";
     document.querySelector("#ticket h2").textContent="Quick Swap";
+    $("InstantNav").hidden=false;
+    group("InstantNav","panel",choosePanel);
   }
   const themeButton=document.querySelector(".nav-theme");
   const themeName=themeButton?.getAttribute("aria-label")||"◐";
@@ -124,9 +127,8 @@ function initWorkspace(){
     if(["price","rules","how"].includes(id))a.onclick=e=>{e.preventDefault();explain(id)};
   }
   group("Panels","panel",choosePanel);
-  choosePanel("graph");
+  choosePanel(instant?"order":"graph");
   if(/^#(how|rules|price)$/.test(location.hash))explain(location.hash.slice(1));
-  if(instant&&/^#offer=[0-9a-f-]{12,32}$/i.test(location.hash))location.replace($("Exchange").href+location.hash);
   const postTitle=({de:"Angebot erstellen",fr:"Créer une offre",es:"Crear oferta",pt:"Criar oferta",ru:"Создать заявку",tr:"Teklif oluştur",ko:"주문 만들기",ja:"注文を作成","zh-cn":"创建挂单"})[locale]||"Create offer";
   const post=node("button");post.id="dxPost";post.append(node("span","+"),node("span",postTitle));post.title=postTitle;post.setAttribute("aria-label",postTitle);
   $("History").after(post);
@@ -263,12 +265,11 @@ function reviewMaker(){
        !fresh.ok||direction!==side||q.gnr!==fresh.q.gnr||q.sats!==fresh.q.sats){
       launch.replaceWith(node("p",t("lost")));return;
     }
-    launch.replaceWith(node("p",t("fees")));
-    location.href="genoryn-market:publish/"+[direction,q.gnr,q.sats,until].join("/");
+    requestLaunch("genoryn-market:publish/"+[direction,q.gnr,q.sats,until].join("/"),launch);
   });
   launch.className="tx-cta";
   const guide=action("rules",()=>{$("Dialog").close();explain("rules")});
-  dialog($("MakeTab").textContent,preview,node("small",howMax),node("p",t("reviewOnly")),launch,guide);
+  dialog($("MakeTab").textContent,preview,node("small",howMax),node("p",t("reviewOnly")),launch,guide,installLink());
 }
 function initMaker(title){
   text("MakeTab",title);text("ReserveLabel",reserveLabel+" ≈");text("MakerHow",howMax);
@@ -315,7 +316,7 @@ const timeLeft=n=>n<60?"<1m":n<3600?Math.floor(n/60)+"m":n<86400?Math.floor(n/36
 const dollars=n=>n<.005&&n>0?"<$0.01":"$"+number(n,2,2);
 const link=id=>"https://genoryn.io/exchange#offer="+id;
 let data=null, orders=null, ref=null, fx=0, usd=true, side="buy", mode="maker", chosen="", maxRows=30;
-let offline=false, quickOnly=false, listView="trades", chart="candles", interval=86400, cursor=0, hover=null;
+let offline=false, quickOnly=false, listView="trades", chart="candles", interval=86400, days=31, cursor=0, hover=null;
 let quote=null, opened="",refreshing=false;
 const active=()=>!!data&&data.now>=now()-45&&data.now<=now()+15;
 const fiat=()=>usd&&!!fx;
@@ -391,6 +392,7 @@ function filtered(key) {
   return rows;
 }
 function renderBook(){
+  if(instant)text("OnlineCount",active()?orders.buy.filter(eligible).length+orders.sell.filter(eligible).length:dash);
   text("Scope",maxRows?"30":t("allRows"));
   $("Offline").setAttribute("aria-pressed",String(offline));
   $("QuickFilter").setAttribute("aria-pressed",String(quickOnly));
@@ -413,7 +415,7 @@ function renderBook(){
       if(!o.online)b.prepend(node("i","○"));
       else if(o.min&&x<2)b.append(node("i","ϟ"));
       row.append(b,node("span",compact(o.gnr/1e8,4)),node("span",total(o.sats)));
-      row.addEventListener("click",()=>select(o,true));
+      row.addEventListener("click",()=>pickVisible(o));
       fragment.append(row);
     }
     const top=target.scrollTop, focused=target.contains(document.activeElement)?document.activeElement.dataset.id:null;
@@ -435,6 +437,14 @@ function renderBook(){
   text("Mark",ref?price(ref.price):dash);
   text("Spread",t("spread")+" "+(a&&b?number((rate(a)/rate(b)-1)*100,2)+"%":dash));
 }
+function pickVisible(o){
+  const key=o.side==="sell_gnr"?"buy":"sell";
+  const current=orders?.[key].find(x=>x.id===o.id);
+  if(!active()||!current||current.expires<=now()||current.gnr!==o.gnr||current.sats!==o.sats){
+    dialog(t("refresh"),node("p",t("lost")));return;
+  }
+  select(current,true);
+}
 function select(o,scroll){
   const direction=o.side==="sell_gnr"?"buy":"sell";
   if(side!==direction)clearMaker();
@@ -452,7 +462,10 @@ function renderTicket(){
   $("Open").hidden=$("Warn").hidden=creating;
   document.querySelector("#ticket .tx-summary").hidden=creating;
   document.querySelector("#ticket .tx-tools").hidden=creating;
-  if(instant)document.querySelector("#ticket h2").textContent=creating?$("MakeTab").textContent:"Quick Swap";
+  if(instant){
+    document.querySelector("#ticket h2").textContent=creating?$("MakeTab").textContent:single?t("details"):"Quick Swap";
+    $("Mode").querySelector("[data-mode=offer]").textContent=chosen?t("selected"):t("best");
+  }
   if(creating){
     quote=null;
     for(const k of ["Open","Copy","QR"])$(k).disabled=true;
@@ -477,14 +490,38 @@ function renderTicket(){
   }else{
     const want=decimal($("Amount").value.trim(),8), limit=$("Limit").value.trim();
     const max=limit?decimal(limit,6):null;
-    const band=data?.market?.depth==="thin"?10:20;
+    const band=data?.market?.status==="verified"&&data.market.depth!=="thin"?20:10;
+    const alternative=$("Alternative"),fills=$("Fills");
+    fills.hidden=true;fills.replaceChildren();
+    alternative.hidden=true;
+    alternative.onclick=null;
     if(!want||(limit&&!max))warn=$("Amount").value?t("invalid"):t("quickNote");
-    else if(!ref)warn=t("stale");
+    else if(!ref||!active()||data.market?.volatile===true)warn=t("stale");
     else{
       quote=preview(orders[side].filter(eligible),buying,want,ref.scaled,band,max);
       warn=quote?t("quickNote"):t("noMatch");
     }
     text("Parts",quote?t("parts")+" · "+quote.parts.length+"   /   "+price(rate(quote))+" / GNR":t("parts")+" · —");
+    // Offer the exact terms of a real, whole listing. Only a new click
+    // changes modes. Never convert a failed quick request automatically.
+    if(instant&&quote){
+      fills.hidden=false;
+      for(const part of quote.parts){
+        const row=node("div");
+        row.append(node("span",qty(part.gnr)+" GNR"),node("b",qty(part.sats)+" BTC"));
+        row.title=code(part.id);
+        fills.append(row);
+      }
+    }
+    if(!quote&&(want||instant&&!$("Amount").value.trim())&&active()&&(!limit||max)){
+      const other=wholeAlternative(orders[side],buying,want||2100000000000000,max,now());
+      if(other){
+        alternative.hidden=false;
+        alternative.replaceChildren(node("span",t(want?"details":buying?"ask":"bid")+" ↗"),node("b",qty(other.gnr)+" GNR · "+price(rate(other))));
+        alternative.title=code(other.id)+" · "+qty(other.sats)+" BTC";
+        alternative.onclick=()=>pickVisible(other);
+      }
+    }
   }
   text("Total",quote&&fx?dollars(quote.sats*fx/1e8):dash);
   text("BTC",quote?qty(quote.sats)+" BTC":dash);
@@ -553,12 +590,16 @@ function draw(){
   $("Range").hidden=depth;
   const bars=candles(orders?.trades||[],interval);
   const end=cursor||Math.floor(now()/interval)*interval;
-  const available=$("Canvas").clientWidth-(fiat()?84:69);
-  const count=Math.max(12,Math.floor(available/Math.max(7,interval===86400?available/31:8)));
-  $("Back").disabled=!bars.length||end-(count-1)*interval<=bars[0].at;
+  const {count,start}=chartWindow(days,interval,end,bars[0]?.at);
+  $("Span").value=String(days);
+  $("Span").title=days?new Intl.NumberFormat(locale,{style:"unit",unit:"day",unitDisplay:"long"}).format(days):t("allRows");
+  $("Back").disabled=!bars.length||start<=bars[0].at;
   $("Next").disabled=$("Now").disabled=!cursor;
-  text("ChartInfo",(depth?t("depthInfo"):fiat()?t("converted"):t("verified"))+" · UTC");
-  plot({canvas:$("Canvas"),bars,depth,prices:[orders?.sell||[],orders?.buy||[]],end,interval,
+  const oldest=orders?.trades[0]?.at;
+  const coverage=!depth&&oldest&&(!days||oldest>start||orders.trades.length>=2000)
+    ?" · "+t("from")+" "+new Date(Math.max(start,oldest)*1000).toISOString().slice(0,10):"";
+  text("ChartInfo",(depth?t("depthInfo"):fiat()?t("converted"):t("verified"))+" · UTC"+coverage);
+  plot({canvas:$("Canvas"),bars,depth,prices:[orders?.sell||[],orders?.buy||[]],end,interval,count,
     scale:fiat(),hover,t,qty:short,timestamp,label:p=>fiat()?unit(p):number(p,3),
     setReadout:(title,value)=>{
       text("OHLC",title);const tip=$("Tip");tip.hidden=!value;
@@ -578,12 +619,49 @@ function changed(){
 function dialog(title,...children){
   text("Title",title);$("Body").replaceChildren(...children);
   if(!$("Dialog").open)$("Dialog").showModal();
+  $("Dialog").scrollTop=0;
 }
 function action(key,fn){
   const b=node("button",t(key));b.onclick=fn;return b;
 }
 function href(value,url,cls){
   const a=node("a",value,cls);a.href=url;return a;
+}
+const launchLabels={
+  en:["If the wallet stays closed, open Genoryn Krypton from Start or install the latest Windows version. Portable copies may need a manual launch.","Open the wallet without sending a trade request. Confirm trades only in the desktop wallet."],
+  de:["Öffnet sich die Wallet nicht, starte Genoryn Krypton über das Startmenü oder installiere die neueste Windows-Version. Portable Versionen bei Bedarf manuell starten.","Die Wallet öffnet sich ohne Handelsanfrage. Bestätige Transaktionen nur in der Desktop-Wallet."],
+  fr:["Si le portefeuille reste fermé, lancez Genoryn Krypton depuis le menu Démarrer ou installez la dernière version Windows. Lancez la version portable manuellement si nécessaire.","Ouvrir le portefeuille sans demande d’échange. Confirmez les échanges uniquement dans le portefeuille de bureau."],
+  es:["Si no se abre la cartera, inicia Genoryn Krypton desde Inicio o instala la última versión de Windows. La versión portátil puede requerir inicio manual.","Abre la cartera sin enviar una orden. Confirma los intercambios solo en la cartera de escritorio."],
+  pt:["Se a carteira não abrir, inicie o Genoryn Krypton pelo menu Iniciar ou instale a versão mais recente para Windows. Abra a versão portátil manualmente se necessário.","Abrir a carteira sem enviar uma ordem. Confirme as trocas apenas na carteira para computador."],
+  ru:["Если кошелёк не открывается, запустите Genoryn Krypton из меню «Пуск» или установите новую версию для Windows. Переносную версию можно запустить вручную.","Открыть кошелёк без заявки. Подтверждайте обмен только в кошельке на компьютере."],
+  tr:["Cüzdan açılmazsa Başlat menüsünden Genoryn Krypton’u çalıştırın veya Windows için en son sürümü yükleyin. Taşınabilir sürümü elle başlatmanız gerekebilir.","Cüzdanı emir göndermeden açın. İşlemleri yalnızca masaüstü cüzdanında onaylayın."],
+  ja:["ウォレットが開かない場合は、スタートメニューから Genoryn Krypton を起動するか、Windows 最新版をインストールしてください。ポータブル版は手動で起動できます。","注文を送らずにウォレットを開きます。取引はデスクトップ版ウォレットでのみ承認してください。"],
+  ko:["지갑이 열리지 않으면 시작 메뉴에서 Genoryn Krypton을 실행하거나 최신 Windows 버전을 설치하세요. 포터블 버전은 직접 실행해야 할 수 있습니다.","주문을 보내지 않고 지갑을 엽니다. 거래는 데스크톱 지갑에서만 승인하세요."],
+  "zh-cn":["如果钱包未打开，请从开始菜单启动 Genoryn Krypton 或安装最新 Windows 版。便携版可能需要手动启动。","打开钱包，无需发送交易请求。仅在桌面钱包中确认交易。"]
+};
+const [manualLaunch,openOnly]=launchLabels[locale]||launchLabels.en;
+function installLink(){
+  return href(t("download")+" ↗","https://genoryn.io"+(viewCopy&&locale!=="en"?"/"+locale:"")+"/download","tx-install");
+}
+// Never infer a successful launch from focus changes or an elapsed timer.
+// Show manual recovery on the same screen, and leave the retry button in place.
+function requestLaunch(uri,button){
+  if(document.hidden||!$("Dialog").open||!$("Body").contains(button))return;
+  if(!$("Body").querySelector(".tx-launch-help")){
+    const status=node("p",manualLaunch,"tx-launch-help");
+    status.setAttribute("role","status");
+    button.after(status);
+  }
+  try{location.href=uri}catch{/* A blocked custom scheme still leaves the manual instructions. */}
+}
+function openWallet(event){
+  if(!event.isTrusted||document.hidden)return;
+  opened="";
+  const launch=action("desktop",e=>{if(e.isTrusted)requestLaunch("genoryn-market:open",launch)});
+  launch.className="tx-cta";
+  const manual=node("p",manualLaunch,"tx-launch-help");
+  dialog(t("wallet"),node("p",openOnly),launch,manual,installLink(),node("small",t("reviewOnly")));
+  if(/Windows NT/i.test(navigator.userAgent))requestLaunch("genoryn-market:open",launch);
 }
 function dialogReady(){
   if(!opened||opened!==fingerprint()||quote?.expires<=now()){changed();return false}
@@ -592,7 +670,7 @@ function dialogReady(){
 function copy(){
   if(!quote?.id||!active())return;
   const url=link(quote.id);
-  navigator.clipboard.writeText(url).then(()=>{
+  Promise.resolve().then(()=>navigator.clipboard.writeText(url)).then(()=>{
     text("Copy",t("copied"));
     setTimeout(()=>text("Copy",t("copy")),1800);
   }).catch(()=>dialog(t("copy"),node("code",url)));
@@ -608,14 +686,12 @@ function review(kind){
   // Exact direction and both atomic amounts for a whole order. Quick is an
   // amount-only RFQ. No arbitrary URL, payout, address, return path or secret.
   const protocol="genoryn-market:"+(id?["order",side,id,quote.gnr,quote.sats,until].join("/"):"quick/"+side+"/"+quote.gnr);
-  const launch=href((id?t(side):"Quick Swap")+" · "+t("desktop")+" (β)",protocol,"tx-cta");
-  launch.rel="noreferrer";
+  const launch=node("button",(id?t(side):"Quick Swap")+" · "+t("desktop"),"tx-cta");
   launch.onclick=e=>{
     if(!e.isTrusted||!dialogReady()||now()>=until){e.preventDefault();changed();return}
     // A browser cannot attest that a protocol handler started or a trade settled.
     // Never issue a success receipt just because an external link was opened.
-    const note=node("p",t("fees"));
-    launch.replaceWith(note);
+    requestLaunch(protocol,launch);
     if(id){watched=id;watch()}
   };
   if(id)pushLine(body,t("selected"),code(id));
@@ -631,21 +707,21 @@ function review(kind){
     chosen=id;
     if(kind==="qr") pieces.push(qrImg(url,"GNR · "+code(id)),node("p",t("androidHelp")),node("code",url));
     else if(kind==="extension")pieces.push(node("p",t("chromeHelp")),href(t("open"),url,"tx-cta"),node("code",url));
-    else pieces.push(node("b","v1.0.83 · "+t("copy")+" → Exchange"),node("p",t("desktopHelp")),launch,action("android",()=>review("qr")),action("chrome",()=>review("extension")));
+    else pieces.push(node("p",t("desktopHelp")),launch,action("android",()=>review("qr")),action("chrome",()=>review("extension")));
     pieces.push(action("copy",event=>{
       if(!dialogReady())return;
-      navigator.clipboard.writeText(url).then(()=>event.target.textContent=t("copied")).catch(()=>event.target.textContent=url);
+      Promise.resolve().then(()=>navigator.clipboard.writeText(url)).then(()=>event.target.textContent=t("copied")).catch(()=>dialog(t("copy"),node("code",url)));
     }));
   }else{
     pieces.push(node("p",t("quickHelp")),launch);
     for(const x of quote.parts)pieces.push(node("code",code(x.id)+" · "+qty(x.gnr)+" GNR · "+qty(x.sats)+" BTC"));
   }
-  pieces.push(href(t("download")+" ↗","https://genoryn.io/download"));
+  pieces.push(installLink());
   dialog(t("review"),...pieces);
 }
 function parseHash(){
   const m=/^#offer=([a-f0-9]{32}|[a-f0-9]{12}|GNR-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4})$/i.exec(location.hash);
-  if(!m||!orders||instant)return;
+  if(!m||!orders)return;
   const token=m[1].toLowerCase().replace(/^gnr-/,"").replaceAll("-","");
   const matches=[...orders.buy,...orders.sell].filter(o=>o.id.startsWith(token));
   if(matches.length===1){select(matches[0],true);return}
@@ -690,7 +766,17 @@ function group(id,key,fn){
   };
 }
 group("Charts","chart",v=>{chart=v;hover=null;draw()});
-group("Intervals","i",v=>{interval=Number(v);cursor=0;hover=null;draw()});
+$("Span").setAttribute("aria-label",t("chart")+" · "+t("from")+" / "+t("to"));
+$("Span").onchange=()=>{
+  days=Number($("Span").value);
+  interval=days===1?3600:days===7?14400:86400;
+  cursor=0;hover=null;draw();
+};
+group("Intervals","i",v=>{
+  interval=Number(v);
+  days=interval<14400?1:interval===14400?7:31;
+  cursor=0;hover=null;draw();
+});
 group("Side","side",v=>{if(side!==v)clearMaker();side=v;clearSelection();$("Limit").value="";renderTicket();renderBook()});
 group("Mode","mode",v=>{mode=v;clearSelection();renderTicket();renderBook()});
 group("TradeTabs","list",v=>{listView=v;$("Trades").scrollTop=0;tape()});
@@ -790,6 +876,10 @@ setInterval(()=>{if(localBalance&&(now()-localBalance.at>180||localBalance.at>no
 
 
 initWorkspace();
+for(const id of ["Connect","InstantWallet","MobileWallet"]){
+  $(id).setAttribute("aria-haspopup","dialog");
+  $(id).onclick=openWallet;
+}
 $("Unit").onclick=()=>{usd=!usd;render()};
 $("Offline").onclick=()=>{offline=!offline;renderBook()};
 $("QuickFilter").onclick=()=>{quickOnly=!quickOnly;renderBook()};
@@ -804,7 +894,7 @@ $("Search").onkeydown=e=>{
 };
 $("QR").onclick=()=>review("qr");
 $("Copy").onclick=copy;
-$("Open").onclick=$("Connect").onclick=()=>{
+$("Open").onclick=()=>{
   if(mode!=="maker"){review("wallet");return}
   if(makerState().ok)reviewMaker();else composeOffer();
 };
@@ -813,7 +903,7 @@ $("Dialog").onclose=()=>opened="";
 $("Now").onclick=()=>{cursor=0;draw()};
 function move(sign){
   const end=Math.floor(now()/interval)*interval;
-  cursor=(cursor||end)+sign*interval*Math.max(6,Math.floor(($("Canvas").clientWidth-84)/20));
+  cursor=(cursor||end)+sign*days*86400;hover=null;
   if(cursor>=end)cursor=0;
   draw();
 }

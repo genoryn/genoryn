@@ -67,6 +67,8 @@ async function fixture(page, lang) {
   await page.goto(origin, {waitUntil: 'domcontentloaded'});
   await page.waitForFunction(() => typeof window.goTab === 'function' && !document.querySelector('#tab-wallet').classList.contains('hidden'), null, {timeout: 5000});
   await page.evaluate(() => window.goTab('market'));
+  if (await page.locator('#mkSmall').isVisible()) await page.locator('#mkBookTab').click();
+  await page.locator('#mkAll').click();
   await page.waitForSelector('#bdBidRows tr td button.btn', {timeout: 5000});
   await page.evaluate(() => document.fonts.ready);
   assert.equal(await page.evaluate(() => document.documentElement.lang.toLowerCase()), lang);

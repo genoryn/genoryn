@@ -19,8 +19,8 @@ Select a screenshot for the original. Wallet screens use demonstration accounts.
 Switch between live bids, asks, recent orders and completed swaps. Select an offer to inspect the total and expiry before continuing to the wallet. These captures show sample data.
 
 <p>
-<a href="images/exchange-book-84.png"><img src="images/exchange-book-84.png" width="32%" alt="Two sides of the order book on a phone"></a>
-<a href="images/offer-dec18.png"><img src="images/offer-dec18.png" width="32%" alt="Draft a GNR buy offer"></a>
+<a href="../website/assets/shots/book-mobile-v1.0.86.png"><img src="../website/assets/shots/book-mobile-v1.0.86.png" width="32%" alt="Two sides of the order book on a phone"></a>
+<a href="../website/assets/shots/offer-mobile-v1.0.86.png"><img src="../website/assets/shots/offer-mobile-v1.0.86.png" width="32%" alt="Draft a GNR buy offer"></a>
 <a href="images/exchange-activity-84.png"><img src="images/exchange-activity-84.png" width="32%" alt="Market activity on a phone"></a>
 </p>
 
@@ -36,11 +36,11 @@ See how much GNR is available across online bids and asks. Compare a selected li
 
 Quick Swap searches eligible automatic offers for the amount you enter. Check the number of parts and the total before fees. The wallet recalculates the quote before you decide.
 
-[![Quick Swap showing the amount and maximum price for a GNR purchase](images/swap-terminal-dec18.png)](images/swap-terminal-dec18.png)
+[![Quick Swap showing the amount and maximum price for a GNR purchase](../website/assets/shots/quick-v1.0.86.png)](../website/assets/shots/quick-v1.0.86.png)
 
 To name your own price, choose **Trade → Create offer**. Choose Buy GNR or Sell GNR, then enter your price or set both amounts. This example proposes buying 500 GNR for 0.0015 BTC. A compatible desktop wallet must review and publish the offer.
 
-<a href="images/offer-dec18.png"><img src="images/offer-dec18.png" width="390" alt="A sample buy offer for 500 GNR at 300 satoshis per GNR"></a>
+<a href="../website/assets/shots/offer-mobile-v1.0.86.png"><img src="../website/assets/shots/offer-mobile-v1.0.86.png" width="390" alt="A sample buy offer for 500 GNR at 300 satoshis per GNR"></a>
 
 ### Trade history and indicators
 
@@ -55,8 +55,8 @@ To name your own price, choose **Trade → Create offer**. Choose Buy GNR or Sel
 Open the chart, preview a swap or inspect earlier trades. Select a screen to enlarge it.
 
 <p align="center">
-  <a href="images/exchange-mobile-dec18.png"><img src="images/exchange-mobile-dec18.png" width="31%" alt="Mobile price chart with market cap and 24-hour volume"></a>
-  <a href="images/trade-mobile-dec18.png"><img src="images/trade-mobile-dec18.png" width="31%" alt="Quick Swap with an optional price filter"></a>
+  <a href="../website/assets/shots/market-mobile-v1.0.86.png"><img src="../website/assets/shots/market-mobile-v1.0.86.png" width="31%" alt="Mobile price chart with market cap and 24-hour volume"></a>
+  <a href="../website/assets/shots/quick-mobile-v1.0.86.png"><img src="../website/assets/shots/quick-mobile-v1.0.86.png" width="31%" alt="Quick Swap with an optional price filter"></a>
   <a href="images/trades-mobile-dec18.png"><img src="images/trades-mobile-dec18.png" width="31%" alt="Trade history on mobile"></a>
 </p>
 
@@ -71,7 +71,7 @@ These sample balances illustrate the optional 1.0.84 balance preview. Start in y
 
 ## Desktop wallet
 
-**Desktop 1.0.84 · sample data.** See the [desktop trading guide](../apps/krypton-wallet/TRADING.md) for order review and the Devnet-only stop-limit test. The separate macOS preview appears below.
+**Exchange 1.0.86 · sample data.** Other wallet previews include earlier versions. See the [desktop trading guide](../apps/krypton-wallet/TRADING.md) for order review and the Devnet-only stop-limit test. The separate macOS preview appears below.
 
 ### Wallet
 
@@ -81,7 +81,7 @@ These sample balances illustrate the optional 1.0.84 balance preview. Start in y
 
 Use **Trade** beside the chart to draft an offer or switch to **Quick Swap**. The desktop wallet checks the selected wallet and available balance before filling Max. Paste an offer link into **Exchange → Find** to review the latest terms.
 
-<a href="../website/assets/shots/market-v1.0.84.png"><img src="../website/assets/shots/market-v1.0.84.png" width="100%" alt="Desktop Exchange with sample prices and the order book"></a>
+<a href="../website/assets/shots/market-v1.0.86.png"><img src="../website/assets/shots/market-v1.0.86.png" width="100%" alt="Desktop Exchange with sample prices and the order book"></a>
 
 Select **Recent orders** beneath the chart to see the newest eligible listings. Open a row to check its current terms. [View desktop chart indicators](images/wallet-studies-dec18.png).
 
@@ -135,7 +135,7 @@ Start manually with automatic restart enabled. Unlock the same payout wallet aft
 
 Check the side, GNR quantity and BTC total before choosing an offer.
 
-<a href="../website/assets/shots/book-v1.0.84.png"><img src="../website/assets/shots/book-v1.0.84.png" width="100%" alt="Order book"></a>
+<a href="../website/assets/shots/book-v1.0.86.png"><img src="../website/assets/shots/book-v1.0.86.png" width="100%" alt="Order book"></a>
 
 ### Buy all
 
@@ -157,25 +157,25 @@ Check the side, GNR quantity and BTC total before choosing an offer.
 
 ### Balance preview on Android
 
-The three development screens below use a simulated account in an offline Android emulator. The first shows a reference rate and the approximate value of the active wallet. Select **Balance preview** to scan or paste a request from your own trading tab. Check the site, amount, code and expiration before approving. Use the desktop wallet to confirm trades.
+In 1.0.86 open **Settings → GNR / BTC**. Select **Balance preview** to scan or paste a request from your own trading tab. Check the site, amount, code and expiration before approving. Use the desktop wallet to confirm trades.
 
-<a href="images/android-value-dec18.png"><img src="images/android-value-dec18.png" width="30%" alt="Android dollar estimate for a sample wallet"></a>
+<a href="../website/assets/shots/android-settings-v1.0.86.png"><img src="../website/assets/shots/android-settings-v1.0.86.png" width="30%" alt="Android Settings. Scroll to GNR / BTC to review offers and balance requests."></a>
 <a href="images/android-share-dec18.png"><img src="images/android-share-dec18.png" width="30%" alt="Scan a balance request or paste one on Android"></a>
 <a href="images/android-confirm-dec18.png"><img src="images/android-confirm-dec18.png" width="30%" alt="Check a sample balance request before sharing"></a>
 
-The remaining Android captures show 1.0.84 with sample data.
+Android home, send, history and settings show a 1.0.86 test wallet. The guide and sharing examples show the earlier flow.
 
 ### Android Home
 
-<a href="../website/assets/shots/android-home-v1.0.84.png"><img src="../website/assets/shots/android-home-v1.0.84.png" width="425" alt="Android Home"></a>
+<a href="../website/assets/shots/android-home-v1.0.86.png"><img src="../website/assets/shots/android-home-v1.0.86.png" width="425" alt="Android Home"></a>
 
 ### Android Send
 
-<a href="../website/assets/shots/android-send-v1.0.84.png"><img src="../website/assets/shots/android-send-v1.0.84.png" width="425" alt="Android Send"></a>
+<a href="../website/assets/shots/android-send-v1.0.86.png"><img src="../website/assets/shots/android-send-v1.0.86.png" width="425" alt="Android Send"></a>
 
 ### Android History
 
-<a href="../website/assets/shots/android-history-v1.0.84.png"><img src="../website/assets/shots/android-history-v1.0.84.png" width="425" alt="Android History"></a>
+<a href="../website/assets/shots/android-history-v1.0.86.png"><img src="../website/assets/shots/android-history-v1.0.86.png" width="425" alt="Android History"></a>
 
 ### Android Guide
 
@@ -183,7 +183,7 @@ The remaining Android captures show 1.0.84 with sample data.
 
 ### Android Home Light
 
-<a href="../website/assets/shots/android-home-light-v1.0.84.png"><img src="../website/assets/shots/android-home-light-v1.0.84.png" width="425" alt="Android Home Light"></a>
+<a href="../website/assets/shots/android-home-light-v1.0.86.png"><img src="../website/assets/shots/android-home-light-v1.0.86.png" width="425" alt="Android Home Light"></a>
 
 ## Browser wallet
 
@@ -327,3 +327,9 @@ The remaining images show the archived 1.0.83 interface with a public discussion
 ### Direct Messages Mobile
 
 <a href="images/dm-mobile-v1.0.83.png"><img src="images/dm-mobile-v1.0.83.png" width="425" alt="Direct Messages Mobile"></a>
+
+## Genoryn hub
+
+[Explore the ecosystem](https://genoryn.org/). This preview uses sample figures.
+
+[![Genoryn hub with links to the network, wallets and community](../website/assets/shots/hub-v1.0.86.png)](https://genoryn.org/)

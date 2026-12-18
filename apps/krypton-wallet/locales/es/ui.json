@@ -182,8 +182,6 @@
  "51ce9a8a96": "Por encima del precio de mercado en (negativo: por debajo)",
  "52ce8c2c92": "Retirarla si el precio de mercado baja a (opcional)",
  "849affa4de": "Fija el precio que quieras: tu oferta puede establecer el primer precio de mercado.",
- "ed9fb122fb": "Cómo se vende",
- "67621d7f7f": "A un solo comprador, todo de una vez",
  "44a45b16d6": "Quick Swap, por partes",
  "0d568a030a": "Una sola persona toma toda la oferta.",
  "2aac1de92f": "Parte mínima",
@@ -692,8 +690,9 @@
  "9423359f47": "Precio y volumen de GNR",
  "108e17563d": "GNR · 24 h",
  "c9199be1c1": "USD ⇄",
- "3b81957262": "Todas las ofertas ↓",
  "63d3fe2b59": "Últimas operaciones",
  "e3b5c105c8": "Órdenes recientes",
- "fccd07e581": "Vista de saldos"
+ "fccd07e581": "Vista de saldos",
+ "3e5b90ae05": "Gráfico",
+ "3fdbed294d": "Oferta completa"
 }

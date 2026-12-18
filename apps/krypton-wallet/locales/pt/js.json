@@ -2031,7 +2031,6 @@
  "e2c72ff349": "Diferença máxima de preço",
  "38257853d8": "Compras (linha contínua) · vendas (linha tracejada)",
  "b10fb966d7": "Volume",
- "72131f362b": "Últimos 200 swaps",
  "6d90c4f640": "Histórico indisponível",
  "be6eb1fc3b": "Recolher",
  "b2473c983e": "Conferir melhor oferta",
@@ -2054,5 +2053,6 @@
  "ceff959db9": "O nome do site não foi verificado. Compare os 10 caracteres com os do seu navegador. Apenas os saldos disponíveis neste momento serão compartilhados. Isso não permite autorizar pagamentos.",
  "e0ab70ab71": "Eu abri o site e o código confere.",
  "3bd31369ab": "Cole a resposta criptografada na mesma aba do navegador.",
- "344d0bb136": "Prévia indisponível. Confira a carteira e crie uma nova solicitação."
+ "344d0bb136": "Prévia indisponível. Confira a carteira e crie uma nova solicitação.",
+ "2181976934": "Desde"
 }

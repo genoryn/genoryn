@@ -4266,12 +4266,17 @@ fn main() -> Result<()> {
     // The registry command always prefixes its single untrusted argument with a
     // fixed switch. Reject any extra arguments before command-line parsing or I/O.
     let args: Vec<_> = std::env::args_os().skip(1).collect();
-    let review = match market_link::activation(&args) {
-        Ok(None) => None,
-        Ok(Some(draft)) if cfg!(windows) => Some(draft),
-        _ => return Ok(()),
+    let open_only = cfg!(windows) && market_link::open_only(&args);
+    let review = if open_only {
+        None
+    } else {
+        match market_link::activation(&args) {
+            Ok(None) => None,
+            Ok(Some(draft)) if cfg!(windows) => Some(draft),
+            _ => return Ok(()),
+        }
     };
-    let a = if review.is_some() {
+    let a = if open_only || review.is_some() {
         Args {
             network: "mainnet".into(),
             port: 0,

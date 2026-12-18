@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GNR/BTC price limits · Genoryn Krypton internal review</title>
-<meta name="description" content="How the 1.0.84 wallet candidate rounds GNR/BTC offers, which tests passed and why the Litecoin and TRC-20 USDT experiments remain excluded.">
+<meta name="description" content="How the 1.0.84 wallet rounds GNR/BTC offers, which tests passed and why the Litecoin and TRC-20 USDT experiments remain excluded.">
 <link rel="icon" href="/assets/genoryn-mark-dark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/tokens.css">
 <style>
@@ -54,7 +54,7 @@ dd{margin:0}
 <header>
   <div class="meta">INTERNAL REVIEW · <time datetime="2026-12-18">18 DEC 2026</time></div>
   <h1>GNR/BTC price limits</h1>
-  <p>The 1.0.84 wallet candidate corrects the way market-following offers handle fractions of a satoshi. The Litecoin and TRC-20 USDT experiments are excluded.</p>
+  <p>The 1.0.84 wallet corrects the way market-following offers handle fractions of a satoshi. The Litecoin and TRC-20 USDT experiments are excluded.</p>
 </header>
 <section>
   <h2>When one satoshi matters</h2>
@@ -82,7 +82,7 @@ dd{margin:0}
   <h2>Review an offer on mobile</h2>
   <p>These screens use sample amounts only. Open either image at full size to compare the order book with the offer form.</p>
   <div class="screens">
-    <a href="/assets/shots/exchange-phone-84.png"><img loading="lazy" decoding="async" src="/assets/shots/exchange-phone-84.png" alt="Sample GNR/BTC market on a phone">View the order book</a>
+    <a href="/assets/shots/book-mobile-84.png"><img loading="lazy" decoding="async" src="/assets/shots/book-mobile-84.png" alt="GNR/BTC mobile order book with sample bids and asks">View the order book</a>
     <a href="/assets/shots/offer-phone-84.png"><img loading="lazy" decoding="async" src="/assets/shots/offer-phone-84.png" alt="Sample GNR and BTC amounts in the mobile offer form">View the offer form</a>
   </div>
 </section>
@@ -96,7 +96,7 @@ dd{margin:0}
   <p>This was an internal engineering review. No independent auditor assessed the candidate. The test counts refer to a development bundle. Final release checks and signed package verification are separate steps.</p>
   <p>The price correction leaves network consensus and the swap message format unchanged. Existing inputs still use floating-point prices before the final calculation. The correction cannot recover digits lost at that earlier step.</p>
 </section>
-<footer><a href="/assets/exchange-review.html">Trading and wallet review</a><a href="/bug-reports">Report an issue</a></footer>
+<section><h2>Published build</h2><p><a href="https://github.com/genoryn/genoryn/releases/tag/v1.0.85">Genoryn Krypton 1.0.85</a> replaces 1.0.84, withdrawn after a desktop startup regression. Primary downloads verified against the signed manifest. <a href="/assets/exchange-review.html#release-1-0-85">Read the regression test</a></p><p>Commit <code>628c77150745f3face76753c3e554a26b975a3b7</code></p></section><footer><a href="/assets/exchange-review.html">Trading and wallet review</a><a href="/bug-reports">Report an issue</a></footer>
 </main>
 </body>
 </html>

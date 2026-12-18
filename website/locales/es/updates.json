@@ -483,5 +483,9 @@
  "b0298a324d": "Quick Swap y guías de la cartera",
  "c34480b49e": "Mercado y vista previa del saldo",
  "dc0ec6bef6": "La cartera de escritorio vuelve a mostrar la pantalla de desbloqueo. En la versión 1.0.84, la ventana podía quedar en blanco bajo la barra de herramientas.",
- "c3f246187a": "Cierra la cartera e instala la versión 1.0.85 sobre la actual. Conserva los datos de la cartera. Esta actualización no requiere tu frase de recuperación."
+ "c3f246187a": "Cierra la cartera e instala la versión 1.0.85 sobre la actual. Conserva los datos de la cartera. Esta actualización no requiere tu frase de recuperación.",
+ "8739ea9ce8": "El mercado muestra ambos saldos y un solo libro de órdenes. Puedes silenciar el mercado en Ajustes.",
+ "c2f2f85606": "Quick Swap muestra ofertas. Elige «Abrir cartera» para continuar en Windows.",
+ "77af560e8c": "En Android, busca la revisión de ofertas y la vista previa del saldo en Ajustes.",
+ "b1732cf16f": "Corrección del desbloqueo de la cartera de escritorio"
 }

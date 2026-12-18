@@ -182,8 +182,6 @@
  "51ce9a8a96": "Piyasa fiyatının üstünde (negatif: altında)",
  "52ce8c2c92": "Piyasa fiyatı şuna düşerse kaldır (isteğe bağlı)",
  "849affa4de": "İstediğiniz fiyatı belirleyin: ilk piyasa fiyatını teklifiniz belirleyebilir.",
- "ed9fb122fb": "Nasıl satılır",
- "67621d7f7f": "Tek bir alıcıya, tamamı bir kerede",
  "44a45b16d6": "Quick Swap, parça parça",
  "0d568a030a": "Teklifin tamamını tek bir kişi alır.",
  "2aac1de92f": "En küçük parça",
@@ -692,8 +690,9 @@
  "9423359f47": "GNR fiyatı ve hacmi",
  "108e17563d": "GNR · 24 sa.",
  "c9199be1c1": "USD ⇄",
- "3b81957262": "Tüm teklifler ↓",
  "63d3fe2b59": "Son işlemler",
  "e3b5c105c8": "Son emirler",
- "fccd07e581": "Bakiye önizlemesi"
+ "fccd07e581": "Bakiye önizlemesi",
+ "3e5b90ae05": "Grafik",
+ "3fdbed294d": "Teklifin tamamı"
 }

@@ -182,8 +182,6 @@
  "51ce9a8a96": "Über dem Marktpreis um (negativ: darunter)",
  "52ce8c2c92": "Herunternehmen, wenn der Marktpreis fällt auf (optional)",
  "849affa4de": "Leg einen beliebigen Preis fest: Dein Angebot kann den ersten Marktpreis setzen.",
- "ed9fb122fb": "Wie es verkauft wird",
- "67621d7f7f": "An einen Käufer, alles auf einmal",
  "44a45b16d6": "Quick Swap, in Teilen",
  "0d568a030a": "Eine Person nimmt das ganze Angebot.",
  "2aac1de92f": "Kleinster Teil",
@@ -692,8 +690,9 @@
  "9423359f47": "GNR-Preis und Volumen",
  "108e17563d": "GNR · 24 h",
  "c9199be1c1": "USD ⇄",
- "3b81957262": "Alle Angebote ↓",
  "63d3fe2b59": "Letzte Abschlüsse",
  "e3b5c105c8": "Neue Aufträge",
- "fccd07e581": "Kontostand anzeigen"
+ "fccd07e581": "Kontostand anzeigen",
+ "3e5b90ae05": "Diagramm",
+ "3fdbed294d": "Gesamtes Angebot"
 }

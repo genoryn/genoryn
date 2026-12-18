@@ -4,6 +4,17 @@ Everything that changed in Genoryn Krypton, newest first. The same list, with a 
 [genoryn.io/updates](https://genoryn.io/updates). This file is written by `website/build.py` from
 `website/updates.py`; edit that file, not this one.
 
+## [1.0.86](https://github.com/genoryn/genoryn/releases/tag/v1.0.86) · 2026-12-18: Exchange in one window
+
+### Added
+
+- Quick Swap shows offers. Open wallet lets you continue on Windows.
+
+### Changed
+
+- Exchange shows both balances and one order book. Use Settings to mute exchange sounds.
+- On Android, find offer review and balance preview in Settings.
+
 ## [1.0.85](https://github.com/genoryn/genoryn/releases/tag/v1.0.85) · 2026-12-18: Desktop wallet unlock fix
 
 ### Fixed

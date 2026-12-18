@@ -224,10 +224,6 @@ import kotlin.math.abs
         ActionButton(vm.t("Receive"), receive, primary = false, icon = "receive",
             enabled = !vm.busy && !vm.wallet.isNull("address") && !vm.wallet.isNull("short")) { vm.navigate("receive") }
     }
-    if (vm.mayReviewOffer()) ActionButton(vm.t("Review offer"), primary = false, icon = "pulse",
-        enabled = !vm.busy) { vm.navigate("offer") }
-    if (vm.canPreviewBalance()) ActionButton(vm.t("Balance preview"), primary = false, icon = "shield",
-        enabled = !vm.busy) { vm.navigate("balance-view") }
     if (vm.recoveryPending) Panel {
         SectionTitle(vm.t("Your recovery phrase"))
         Text(vm.t("Write all 24 words with their numbers on paper, in order, and keep them offline. Anyone with them controls your funds."), style = MaterialTheme.typography.bodyMedium)

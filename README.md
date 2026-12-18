@@ -57,6 +57,8 @@
 
 [Exchange](https://genoryn.exchange/) and [Quick Swap](https://genoryn.trade/) show the same GNR/BTC market. Browse without an account. You can choose an offer or preview a swap on the web. Your desktop wallet checks the terms and asks you to approve any trade.
 
+**New in 1.0.86** · The desktop wallet keeps funding controls above one order book. Select **All offers** for the detailed view. On the web, Quick Swap lists available orders even when there is no exact match. [See the changes](https://genoryn.io/audits#exchange-86) · [Explore the new hub](https://genoryn.org/)
+
 ### Compare offers on Exchange
 
 Choose **Buy GNR** to see what sellers ask, lowest price first. Choose **Sell GNR** to see what buyers offer, highest price first. Select a row to check its quantity, BTC total and expiry. The **Reference** estimates the market price. **Last swap** is the price someone actually paid. Your selected offer can differ from both.
@@ -65,16 +67,16 @@ Choose **Buy GNR** to see what sellers ask, lowest price first. Choose **Sell GN
 
 **Create an offer in Trade.** Choose Buy GNR or Sell GNR, then enter your price and amount. Select a reference or the best opposing price to fill the price field. With a shared balance, the percentage buttons and Max use the available currency after an estimated reserve. The wallet checks the final terms locally. The Exchange and Quick Swap examples use sample data.
 
-**Candles** summarize completed swaps over time. **Depth** shows how much GNR is currently offered at each price. **Recent orders** shows new listings that may still be available. [Read the charts](docs/market-depth.md#reading-the-charts) · [Open Exchange](https://genoryn.exchange/) · [Mobile view](docs/images/exchange-mobile-dec18.png)
+**Price per GNR** opens on one month. Choose 1D, 7D, 1M, 3M or All. The chart uses up to 2,000 verified swaps. Gaps mean no data was available for those intervals. **Candles** summarize completed swaps over time. **Depth** shows how much GNR is currently offered at each price. **Recent orders** shows new listings that may still be available. [Read the charts](docs/market-depth.md#reading-the-charts) · [Open Exchange](https://genoryn.exchange/) · [Mobile view](website/assets/shots/market-mobile-v1.0.86.png)
 
 ### Exchange on a phone
 
 Open **Chart** to see the last swap beside the reference. Tap the best ask to buy GNR or the best bid to sell. Use **Book** to compare offers, **Trade** to check the amounts and **Activity** for recent orders and completed swaps. The wallet asks you to confirm the exact trade.
 
 <p>
-<a href="docs/images/exchange-mobile-dec18.png"><img src="docs/images/exchange-mobile-dec18.png" width="31%" alt="Mobile GNR and BTC chart and best prices"></a>
-<a href="docs/images/exchange-book-84.png"><img src="docs/images/exchange-book-84.png" width="31%" alt="Prices on both sides of the mobile order book"></a>
-<a href="docs/images/offer-dec18.png"><img src="docs/images/offer-dec18.png" width="31%" alt="Mobile order form with a price and BTC total"></a>
+<a href="website/assets/shots/market-mobile-v1.0.86.png"><img src="website/assets/shots/market-mobile-v1.0.86.png" width="31%" alt="Mobile GNR and BTC chart and best prices"></a>
+<a href="website/assets/shots/book-mobile-v1.0.86.png"><img src="website/assets/shots/book-mobile-v1.0.86.png" width="31%" alt="Prices on both sides of the mobile order book"></a>
+<a href="website/assets/shots/offer-mobile-v1.0.86.png"><img src="website/assets/shots/offer-mobile-v1.0.86.png" width="31%" alt="Mobile order form with a price and BTC total"></a>
 </p>
 
 These examples use sample data. The public market is GNR/BTC. Litecoin and USDT on TRON remain offline experiments. [Price checks and internal review](docs/audit/2026-12-18-price-review.md) · [All screens](docs/gallery.md)
@@ -83,13 +85,13 @@ These examples use sample data. The public market is GNR/BTC. Litecoin and USDT 
 
 Enter the GNR amount you want to buy or sell. The preview can combine up to three eligible automatic offers. Each part settles separately. A web price limit filters the preview. Check the fresh quote in your wallet before confirming.
 
-[![Quick Swap showing the buy and sell controls, GNR amount, optional price limit and total before fees](docs/images/swap-terminal-dec18.png)](docs/images/swap-terminal-dec18.png)
+[![Quick Swap showing the buy and sell controls, GNR amount, optional price limit and total before fees](website/assets/shots/quick-v1.0.86.png)](website/assets/shots/quick-v1.0.86.png)
 
 [Open Quick Swap](https://genoryn.trade/) · [Create an offer](docs/market-depth.md#create-an-offer) · [View trade history](docs/images/trades-dec18.png) · [Internal review](docs/audit/2026-12-18-trading-terminal.md)
 
-Screenshots show examples from 18 December 2026. Select any market screenshot for a full-size view.
+Screenshots use sample orders and balances. Select any market screenshot for a full-size view.
 
-### Trade with the 1.0.84 desktop wallet
+### Trade with the 1.0.86 desktop wallet
 
 1. Select **Buy GNR** to review a seller’s ask or **Sell GNR** to review a buyer’s bid. Inspect the amount, price and expiry.
 2. On a compatible Windows installation, choose **Review in wallet → Open on Windows**. You can also paste the offer link into **Exchange → Find**. For **Quick Swap**, check the GNR amount again. The wallet calculates a fresh quote. A web price filter applies only to your search.
@@ -101,9 +103,9 @@ A link or QR code identifies a public listing. It cannot authorize spending. Nev
 
 [Full-size screenshots](docs/gallery.md) · [Signed downloads](https://genoryn.app/) · [Desktop trading guide](apps/krypton-wallet/TRADING.md) · [Mobile wallets](#wallets-on-the-go) · [Mining](#start-mining-in-three-steps)
 
-**Desktop 1.0.84 · sample data.** Check the signed release assets for platform availability. The web terminal is available independently. No change to consensus, balances or mining rewards is required.
+**Exchange 1.0.86 · sample data.** Other wallet previews include earlier versions. Check the signed release assets for platform availability. The web terminal is available independently. No change to consensus, balances or mining rewards is required.
 
-[![Desktop Exchange with a sample wallet, price chart and GNR offers](website/assets/shots/market-v1.0.84.png)](website/assets/shots/market-v1.0.84.png)
+[![Desktop Exchange with a sample wallet, price chart and GNR offers](website/assets/shots/market-v1.0.86.png)](website/assets/shots/market-v1.0.86.png)
 
 [Review a new order](docs/gallery.md#exchange) · [Compare indicators](docs/images/wallet-studies-dec18.png) · [Publish an offer](docs/images/wallet-publish-dec18.png) · [Preview a balance](docs/market-depth.md#preview-a-balance)
 
@@ -160,7 +162,7 @@ The market cap uses issued GNR and the reference price. **Online liquidity** rep
 
 [![Depth chart with the available quantity across the GNR/BTC order book](website/assets/shots/preview-depth.png)](website/assets/shots/preview-depth.png)
 
-[Worked pricing example](docs/market-depth.md#why-can-bids-grow-while-the-price-holds) · [Pricing rules](docs/spec/market-price.md) · [Order totals](design/assets/order-book.js) · [Layout checks](tools/design/wallet-order-layout.mjs) · [Mobile terminal](docs/images/exchange-mobile-dec18.png)
+[Worked pricing example](docs/market-depth.md#why-can-bids-grow-while-the-price-holds) · [Pricing rules](docs/spec/market-price.md) · [Order totals](design/assets/order-book.js) · [Layout checks](tools/design/wallet-order-layout.mjs) · [Mobile terminal](website/assets/shots/market-mobile-v1.0.86.png)
 
 ### Earlier release checks
 
@@ -177,9 +179,9 @@ Choose a wallet, open **Send** and scan a QR code without leaving the app. **Max
 If an exchange accepts deposits on the Genoryn network, follow its minimum and copy its memo exactly, including any leading zeros. Check the transaction ID in History. The market is available on desktop.
 
 <p align="center">
-  <a href="website/assets/shots/android-home-v1.0.84.png"><img src="website/assets/shots/android-home-v1.0.84.png" width="28%" alt="Genoryn Android wallet with a compact connection indicator"></a>
-  <a href="website/assets/shots/android-send-v1.0.84.png"><img src="website/assets/shots/android-send-v1.0.84.png" width="28%" alt="Send GNR with a QR code, Max, network fee and private memo"></a>
-  <a href="website/assets/shots/android-history-v1.0.84.png"><img src="website/assets/shots/android-history-v1.0.84.png" width="28%" alt="Android payment history, filters and proof verification"></a>
+  <a href="website/assets/shots/android-home-v1.0.86.png"><img src="website/assets/shots/android-home-v1.0.86.png" width="28%" alt="Genoryn Android wallet with a compact connection indicator"></a>
+  <a href="website/assets/shots/android-send-v1.0.86.png"><img src="website/assets/shots/android-send-v1.0.86.png" width="28%" alt="Send GNR with a QR code, Max, network fee and private memo"></a>
+  <a href="website/assets/shots/android-history-v1.0.86.png"><img src="website/assets/shots/android-history-v1.0.86.png" width="28%" alt="Android payment history, filters and proof verification"></a>
 </p>
 
 The browser extension now checks the complete words when you confirm a new backup. Locking or switching wallets clears the displayed recovery words. [View the extension screenshots](apps/krypton-extension/store/README.md).
@@ -217,7 +219,7 @@ their previous restrictions.
 
 ## Payment proofs and trading · release history from 1.0.77
 
-**History → Proof** opens a sent payment's proof when the wallet still has the required data. Send it privately to the recipient. [See how to check a proof](https://genoryn.io/articles/share-a-payment-proof) · [Android payment history with example data](website/assets/shots/android-history-v1.0.84.png).
+**History → Proof** opens a sent payment's proof when the wallet still has the required data. Send it privately to the recipient. [See how to check a proof](https://genoryn.io/articles/share-a-payment-proof) · [Android payment history with example data](website/assets/shots/android-history-v1.0.86.png).
 
 | [Desktop payment proof](website/assets/shots/payment-proof-v1.0.84.png) | [Extension payment proof](website/assets/shots/extension-proof-v1.0.84.png) |
 | --- | --- |
@@ -253,7 +255,7 @@ In the browser extension, open **About → Wallet guide**.
 ## Wallets on the go
 
 The **Android wallet** runs on 64-bit devices with Android 9 or later. Switch between wallets, scan a QR code,
-send GNR and check [payment history](website/assets/shots/android-history-v1.0.84.png).
+send GNR and check [payment history](website/assets/shots/android-history-v1.0.86.png).
 When enabled for the selected wallet, Android prompts for biometrics on launch. Cancel to use your
 wallet password. Payment authorization still requires a separate check.
 The app verifies compact chain data locally without storing the full blockchain.

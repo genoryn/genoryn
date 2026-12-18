@@ -4,7 +4,7 @@ const {chromium,webkit}=require("playwright");
 const {readFileSync,existsSync,mkdirSync}=require("node:fs");
 const {resolve,join}=require("node:path");
 const assert=require("node:assert/strict");
-const root=resolve(__dirname,"../.."),out=join(root,"target","terminal-review");
+const root=resolve(__dirname,"../.."),out=join(root,"target",process.argv.includes("--v86")?"qa86/web":"terminal-review");
 mkdirSync(out,{recursive:true});
 const read=f=>readFileSync(join(root,f),"utf8");
 const languages=["en","de","es","fr","pt","ru","ja","ko","tr","zh-cn"];
@@ -54,6 +54,13 @@ async function run(engine,width,height,locale="en",instant=false,fast=false){
       if(req.method()==="GET"&&url.origin===origin){
         if(p==="/")return route.fulfill({contentType:"text/html; charset=utf-8",body:shell(locale,instant)});
         if(p==="/exchange-snapshot.json")return route.fulfill({json:{...snapshot(),now:stale?ts-46:ts}});
+        if(p==="/assets/terminal.js"){
+          // Capture the final custom-scheme navigation in memory only. Never
+          // send a draft or a launch request to a real desktop installation.
+          const source=read("website/assets/terminal.js");
+          assert.equal(source.split("location.href=uri").length,2);
+          return route.fulfill({contentType:"text/javascript",body:source.replace("location.href=uri","window.lastHandoff=uri")});
+        }
         if(p==="/assets/gk-order-qr.js")return route.fulfill({path:join(root,"apps/krypton-extension/src/ui/qr.js")});
         if(/^\/(?:site\.css|assets\/[a-z0-9_./-]+\.(?:css|js|woff2|svg|png))$/i.test(p)&&!p.includes("..")){
           for(const dir of ["website","design"]){
@@ -114,7 +121,7 @@ async function run(engine,width,height,locale="en",instant=false,fast=false){
       return minimum;
     }
     async function capture(name){
-      if(locale!=="en"||fast||instant&&name!=="quick")return;
+      if(locale!=="en"||fast||instant&&!name.startsWith("quick"))return;
       await page.mouse.move(1,1);
       await page.evaluate(()=>{
         document.activeElement?.blur();
@@ -130,6 +137,62 @@ async function run(engine,width,height,locale="en",instant=false,fast=false){
     assert.equal(await loc("#dxSwap").getAttribute("href"),"https://genoryn.trade"+(prefix?prefix+"/swap":"/"));
     assert.equal(await loc(".tx-places [aria-current]").getAttribute("id"),instant?"dxSwap":"dxExchange");
     const phone=width<=810||(width<=1024&&height<=520);
+    if(instant){
+      assert.equal(await loc("#book").count(),1);
+      assert.equal(await loc("#book").isVisible(),!phone);
+      assert.equal(await loc("#dxAlternative").isVisible(),true);
+      await page.fill("#dxAmount","500");
+      await page.fill("#dxLimit","305");
+      assert.equal(await loc("#dxBTC").textContent(),"0.00151 BTC");
+      assert.equal(await loc("#dxFills>div").count(),1);
+      await fit("quick matched");
+      await capture("quick");
+      if(!phone&&height>=720&&locale==="en"){
+        const overflow=await loc("#ticket").evaluate(el=>el.scrollHeight-el.clientHeight);
+        assert(overflow<=1,"ticket exceeds desktop viewport by "+overflow);
+      }
+      if(locale==="en"&&!fast){
+        await click("#dxOpen");await click("#dxBody .tx-cta");
+        assert.equal(await page.evaluate(()=>window.lastHandoff),"genoryn-market:quick/buy/50000000000");
+        await click("#dxClose");
+        await page.fill("#dxAmount","1000");
+        assert(await loc("#dxOpen").isDisabled());
+        assert(await loc("#dxAlternative").isVisible());
+        await page.fill("#dxLimit","301.999999");
+        assert(await loc("#dxAlternative").isHidden());
+        await page.fill("#dxLimit","305");
+        await click("#dxAlternative");
+        assert.equal(await loc("#dxSize").textContent(),"500 GNR");
+        await click("#dxOpen");await click("#dxBody .tx-cta");
+        assert.equal(await page.evaluate(()=>window.lastHandoff),
+          "genoryn-market:order/buy/"+snapshot().offers[0].id+"/50000000000/151000/"+(ts+120));
+        await click("#dxClose");
+      }
+      if(phone)await click("#dxInstantNav [data-panel=book]");
+      await fit("instant book");await capture("quick-book");
+      assert(await loc("#dxAskRows button").count()>0&&await loc("#dxBidRows button").count()>0);
+      await loc("#dxBidRows button").first().click();
+      assert.equal(await loc("#desk").getAttribute("data-panel"),"order");
+      assert.equal(await loc("#dxSide [aria-pressed=true]").getAttribute("data-side"),"sell");
+      assert.equal(await loc("#dxSize").textContent(),"1,200 GNR");
+      await fit("instant sell order");
+      await click("#dxMode [data-mode=quick]");
+      await click("#dxSide [data-side=buy]");
+    }
+    if((instant||width>1024)&&locale==="en"&&!fast){
+      const opener=phone?"#dxInstantWallet":"#dxConnect";
+      await page.evaluate(()=>{window.lastHandoff=null});
+      await loc(opener).evaluate(e=>e.click());
+      assert(await loc("#dxDialog").isHidden());
+      assert.equal(await page.evaluate(()=>window.lastHandoff),null);
+      await click(opener);
+      assert(await loc("#dxDialog").isVisible());
+      assert.equal(await loc("#dxBody .tx-install").getAttribute("href"),"https://genoryn.io/download");
+      await click("#dxBody .tx-cta");
+      assert.equal(await page.evaluate(()=>window.lastHandoff),"genoryn-market:open");
+      assert(await loc("#dxBody .tx-launch-help").isVisible());
+      await click("#dxClose");
+    }
     if(phone){
       assert.equal(await loc(".tx-switcher button:visible").count(),0);
       assert.equal(await loc(".tx-switcher a:visible").count(),3);
@@ -222,6 +285,11 @@ async function run(engine,width,height,locale="en",instant=false,fast=false){
 }
 (async()=>{
   await run(chromium,390,844,"en",true);
+  if(process.argv.includes("--v86")){
+    await run(chromium,1440,900,"en",true);
+    await run(chromium,1280,720,"en",true);
+    await run(chromium,1440,900);
+  }
   if(process.argv.includes("--quick"))return;
   await run(chromium,390,844);
   await run(webkit,320,568);

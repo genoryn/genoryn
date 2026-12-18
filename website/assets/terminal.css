@@ -53,7 +53,9 @@
 .tx-tabs{gap:1px;justify-content:flex-start}
 .tx-tabs button{padding-inline:9px;font-size:13px}
 .tx-tabs button[aria-pressed=true]{background:var(--bg-raised);box-shadow:inset 0 0 0 1px var(--line)}
-#dxRange{padding:8px 12px 1px;gap:1px}
+#dxRange{padding:8px 12px 1px;gap:1px;flex-wrap:wrap}
+.tx #dxSpan{appearance:auto;border:var(--edge);border-radius:7px;min-height:30px;padding:4px 6px;width:auto;max-width:85px;font:600 12px var(--font-sans);background:var(--bg-raised);color:var(--text-primary);cursor:pointer}
+.tx #dxSpan option{color:var(--text-primary);background:var(--bg-card)}
 #dxRange>.tx-row{gap:0}
 #dxOHLC{padding:7px 17px;min-height:35px;font-size:11px;font-weight:500}
 #dxPlot{position:relative;flex:1;min-height:325px;margin:0 7px 0 11px}
