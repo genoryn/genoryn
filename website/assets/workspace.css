@@ -192,7 +192,10 @@ body:not(.tx-instant) .tx-grid{flex:1;min-height:0;grid-template-columns:minmax(
 @media(prefers-reduced-motion:reduce){.tx-switcher #dxHome .ni{transition:none}}
 #dxBalance{border:var(--edge);height:32px}
 #dxBalance[aria-pressed=true]{background:color-mix(in srgb,var(--up) 10%,transparent);color:var(--up)}
-#dxBody #dxPairQR{width:min(258px,75vw);background:#fff;image-rendering:pixelated}
+/* A 615-byte GNRV1 request occupies 93 modules including the quiet zone.
+   Give each module an integer number of pixels, including on small displays. */
+#dxBody #dxPairQR{width:279px;max-width:100%;height:auto;aspect-ratio:1;border-radius:0;background:#fff;image-rendering:pixelated}
+@media(max-width:354px){#dxBody #dxPairQR{width:186px}}
 .tx-pair-code{text-align:center;font:700 17px var(--font-mono)!important;letter-spacing:.1em}
 #dxAnswer{font:13px var(--font-mono);text-overflow:ellipsis}
 #dxBody textarea{width:100%;resize:vertical}

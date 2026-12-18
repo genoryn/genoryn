@@ -548,18 +548,18 @@ group("Mode","mode",v=>{mode=v;clearSelection();renderTicket();renderBook()});
 group("TradeTabs","list",v=>{listView=v;$("Trades").scrollTop=0;tape()});
 // One read-only, local snapshot. There is no account access or browser signing.
 const viewCopy={
- en:["Balance","Scan or copy this request into a compatible wallet. Confirm the code on this page. Paste only the encrypted reply.","Display only · Unverified snapshot · No spending access","Disconnect","Invalid or expired reply.","Copy request","Encrypted reply","Spendable"],
- de:["Guthaben","In der kompatiblen Wallet scannen oder einfügen. Den Code hier abgleichen. Nur die verschlüsselte Antwort einfügen.","Nur Anzeige · Unbestätigte Momentaufnahme · Keine Zahlungen","Trennen","Ungültige oder abgelaufene Antwort.","Anfrage kopieren","Verschlüsselte Antwort","Verfügbar"],
- fr:["Solde","Scannez ou copiez la demande dans un portefeuille compatible. Vérifiez le code affiché ici. Collez uniquement la réponse chiffrée.","Lecture seule · Aperçu non vérifié · Aucun paiement","Déconnecter","Réponse invalide ou expirée.","Copier la demande","Réponse chiffrée","Disponible"],
- es:["Saldo","Escanea o copia la solicitud en una cartera compatible. Compara el código aquí. Pega solo la respuesta cifrada.","Solo lectura · Datos sin verificar · Sin pagos","Desconectar","Respuesta no válida o caducada.","Copiar solicitud","Respuesta cifrada","Disponible"],
- pt:["Saldo","Leia ou copie o pedido na carteira compatível. Confira o código aqui. Cole apenas a resposta criptografada.","Só para consulta · Dados não verificados · Sem pagamentos","Desconectar","Resposta inválida ou expirada.","Copiar pedido","Resposta criptografada","Disponível"],
- ru:["Баланс","Отсканируйте или вставьте запрос в совместимый кошелёк. Сверьте код на этой странице. Вставьте только зашифрованный ответ.","Только просмотр · Снимок не проверен · Платежи недоступны","Отключить","Ответ неверен или устарел.","Скопировать запрос","Зашифрованный ответ","Доступно"],
- tr:["Bakiye","İsteği uyumlu cüzdana taratın veya kopyalayın. Buradaki kodu karşılaştırın. Yalnızca şifreli yanıtı yapıştırın.","Salt okunur · Doğrulanmamış anlık değer · Ödeme yapılamaz","Bağlantıyı kes","Yanıt geçersiz veya süresi doldu.","İsteği kopyala","Şifreli yanıt","Kullanılabilir"],
- ja:["残高","対応するウォレットで読み取るかリクエストをコピーし、ここでコードを照合してください。暗号化された応答だけを貼り付けてください。","表示専用 · 未検証の時点残高 · 送金不可","切断","応答が無効か期限切れです。","リクエストをコピー","暗号化された応答","利用可能"],
- ko:["잔액","호환 지갑에서 요청을 스캔하거나 붙여 넣고 여기 표시된 코드와 대조하세요. 암호화된 응답만 붙여 넣으세요.","조회 전용 · 미검증 잔액 · 송금 불가","연결 해제","응답이 잘못되었거나 만료되었습니다.","요청 복사","암호화된 응답","사용 가능"],
- "zh-cn":["余额","在兼容钱包中扫描或粘贴请求，核对此页面上的代码。仅粘贴加密回复。","仅供查看 · 未验证的余额快照 · 无支付权限","断开连接","回复无效或已过期。","复制请求","加密回复","可用"]
+ en:["Balance","Scan or copy this request into a compatible wallet. Confirm the code on this page. Paste only the encrypted reply.","Display only · Unverified snapshot · No spending access","Disconnect","Invalid or expired reply.","Copy request","Encrypted reply","Spendable","Wallet","Desktop"],
+ de:["Guthaben","In der kompatiblen Wallet scannen oder einfügen. Den Code hier abgleichen. Nur die verschlüsselte Antwort einfügen.","Nur Anzeige · Unbestätigte Momentaufnahme · Keine Zahlungen","Trennen","Ungültige oder abgelaufene Antwort.","Anfrage kopieren","Verschlüsselte Antwort","Verfügbar","Wallet","Desktop"],
+ fr:["Solde","Scannez ou copiez la demande dans un portefeuille compatible. Vérifiez le code affiché ici. Collez uniquement la réponse chiffrée.","Lecture seule · Aperçu non vérifié · Aucun paiement","Déconnecter","Réponse invalide ou expirée.","Copier la demande","Réponse chiffrée","Disponible","Portefeuille","Ordinateur"],
+ es:["Saldo","Escanea o copia la solicitud en una cartera compatible. Compara el código aquí. Pega solo la respuesta cifrada.","Solo lectura · Datos sin verificar · Sin pagos","Desconectar","Respuesta no válida o caducada.","Copiar solicitud","Respuesta cifrada","Disponible","Cartera","Escritorio"],
+ pt:["Saldo","Leia ou copie o pedido na carteira compatível. Confira o código aqui. Cole apenas a resposta criptografada.","Só para consulta · Dados não verificados · Sem pagamentos","Desconectar","Resposta inválida ou expirada.","Copiar pedido","Resposta criptografada","Disponível","Carteira","Computador"],
+ ru:["Баланс","Отсканируйте или вставьте запрос в совместимый кошелёк. Сверьте код на этой странице. Вставьте только зашифрованный ответ.","Только просмотр · Снимок не проверен · Платежи недоступны","Отключить","Ответ неверен или устарел.","Скопировать запрос","Зашифрованный ответ","Доступно","Кошелёк","Компьютер"],
+ tr:["Bakiye","İsteği uyumlu cüzdana taratın veya kopyalayın. Buradaki kodu karşılaştırın. Yalnızca şifreli yanıtı yapıştırın.","Salt okunur · Doğrulanmamış anlık değer · Ödeme yapılamaz","Bağlantıyı kes","Yanıt geçersiz veya süresi doldu.","İsteği kopyala","Şifreli yanıt","Kullanılabilir","Cüzdan","Masaüstü"],
+ ja:["残高","対応するウォレットで読み取るかリクエストをコピーし、ここでコードを照合してください。暗号化された応答だけを貼り付けてください。","表示専用 · 未検証の時点残高 · 送金不可","切断","応答が無効か期限切れです。","リクエストをコピー","暗号化された応答","利用可能","ウォレット","デスクトップ"],
+ ko:["잔액","호환 지갑에서 요청을 스캔하거나 붙여 넣고 여기 표시된 코드와 대조하세요. 암호화된 응답만 붙여 넣으세요.","조회 전용 · 미검증 잔액 · 송금 불가","연결 해제","응답이 잘못되었거나 만료되었습니다.","요청 복사","암호화된 응답","사용 가능","지갑","데스크톱"],
+ "zh-cn":["余额","在兼容钱包中扫描或粘贴请求，核对此页面上的代码。仅粘贴加密回复。","仅供查看 · 未验证的余额快照 · 无支付权限","断开连接","回复无效或已过期。","复制请求","加密回复","可用","钱包","桌面端"],
 }[locale]||null;
-const [viewTitle,viewHelp,viewRisk,viewEnd,viewError,viewCopyText,viewReply,viewFunds]=viewCopy||["GNR","QR","β","×","—","Copy","GNRB1","GNR"];
+const [viewTitle,viewHelp,viewRisk,viewEnd,viewError,viewCopyText,viewReply,viewFunds,viewWallet,viewDesktop]=viewCopy||["GNR","QR","β","×","—","Copy","GNRB1","GNR","Wallet","Desktop"];
 let localBalance=null,viewSession=null,viewGeneration=0,viewTimer=0;
 function cancelPair(){
   viewGeneration++;
@@ -579,9 +579,12 @@ function drawBalance(){
   box.dataset.funds="yes";
   pushLine(box,viewFunds,qty(x.gnr)+" GNR");
   if(x.btc!==null)pushLine(box,viewFunds,qty(x.btc)+" BTC");
-  if(fiat()&&active()&&ref)pushLine(box,"GNR ≈",dollars(x.gnr/1e8*ref.price*fx/1e8));
+  if(fiat()&&active()){
+    if(ref)pushLine(box,"GNR ≈",dollars(x.gnr/1e8*ref.price*fx/1e8));
+    if(x.btc!==null)pushLine(box,"BTC ≈",dollars(x.btc/1e8*fx));
+  }
   pushLine(box,t("time"),new Date(x.at*1000).toISOString().slice(11,19)+" UTC");
-  pushLine(box,viewTitle,{desktop:t("desktop"),extension:t("chrome"),android:"Android"}[x.source]);
+  pushLine(box,viewWallet,{desktop:viewDesktop,extension:t("chrome"),android:"Android"}[x.source]);
   const end=node("button",viewEnd);end.onclick=disconnect;
   $("Balance").setAttribute("aria-pressed","true");
   $("Balance").querySelector("span").textContent=short(x.gnr)+" GNR";

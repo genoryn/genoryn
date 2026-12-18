@@ -1,4 +1,5 @@
 import {test} from "node:test";
+import {qrSvg} from "../../apps/krypton-extension/src/ui/qr.js";
 import assert from "node:assert/strict";
 import {webcrypto} from "node:crypto";
 import {readFileSync} from "node:fs";
@@ -21,6 +22,13 @@ test("local desktop and browser previews use exact spendable atoms and one-use c
   const {api}=client("https://genoryn.exchange");
   for(const source of ["desktop","extension","android"]){
     const pair=await api.begin();
+    // Keep the Android parser and the web QR rendered at whole-module widths in sync.
+    assert.equal(pair.text.length,615);
+    const svg=qrSvg(pair.text);
+    assert.match(svg,/viewBox="0 0 93 93"/);
+    const css=readFileSync(new URL("../../website/assets/workspace.css",import.meta.url),"utf8");
+    const widths=Array.from(css.matchAll(/#dxPairQR\s*\{\s*width:\s*(\d+)px/g),m=>Number(m[1]));
+    assert.ok(widths.length>=2&&widths.every(w=>w>=186&&w%93===0));
     const details=await api.request(pair.text);
     assert.equal(details.host,"genoryn.exchange");
     assert.match(details.code,/^[0-9A-F]{5}-[0-9A-F]{5}$/);

@@ -24,6 +24,13 @@ Use the mobile tabs to move between the chart, order book, trade, history and li
 
 <a href="images/trade-mobile-dec18.png"><img src="images/trade-mobile-dec18.png" width="390" alt="Quick Swap on a phone showing amount and optional price filter"></a>
 
+### A balance in the trading tab
+
+The following examples use synthetic desktop balances. Each browser tab needs a fresh request. Closing or hiding the tab clears the displayed amount. [Review the sharing steps](market-depth.md#preview-a-balance).
+
+<a href="images/balance-exchange-dec18.png"><img src="images/balance-exchange-dec18.png" width="71%" alt="Example of a desktop wallet balance on Exchange"></a>
+<a href="images/balance-trade-dec18.png"><img src="images/balance-trade-dec18.png" width="24%" alt="Quick Swap balance snapshot on mobile"></a>
+
 ### Quick Swap and offer creation
 
 [![Quick Swap on Genoryn Trade](images/swap-terminal-dec18.png)](https://genoryn.trade/)
@@ -110,7 +117,15 @@ Historical desktop layout from the signed 1.0.83 release.
 
 ## Android wallet
 
-These captures show the 1.0.83 release. Development builds add a local USD estimate for the selected wallet and read-only offer review by QR code. Use the desktop wallet to confirm trades.
+### Balance preview on Android
+
+The three development screens below use a simulated account in an offline Android emulator. The first shows a reference rate and the approximate value of the active wallet. Select **Balance preview** to scan or paste a request from your own trading tab. Check the site, amount, code and expiration before approving. Use the desktop wallet to confirm trades.
+
+<a href="images/android-value-dec18.png"><img src="images/android-value-dec18.png" width="30%" alt="Android dollar estimate for a sample wallet"></a>
+<a href="images/android-share-dec18.png"><img src="images/android-share-dec18.png" width="30%" alt="Scan a balance request or paste one on Android"></a>
+<a href="images/android-confirm-dec18.png"><img src="images/android-confirm-dec18.png" width="30%" alt="Check a sample balance request before sharing"></a>
+
+The remaining Android captures show release 1.0.83.
 
 ### Android Home
 
@@ -136,9 +151,16 @@ These captures show the 1.0.83 release. Development builds add a local USD estim
 
 ### Review offer
 
-**Development preview · sample data.** The Chrome extension can inspect a public offer and copy its ID for desktop review. The other screenshots show the 1.0.83 extension.
+**Development preview · sample data.** The Chrome extension can inspect a public offer and copy its ID for desktop review. The Tab, Popup and Proof sections document release 1.0.83.
 
 <a href="../website/assets/shots/preview-extension.png"><img src="../website/assets/shots/preview-extension.png" width="100%" alt="Chrome offer preview with exact amounts, expiry and Copy offer ID"></a>
+
+### Share a balance
+
+The development build requires explicit consent for a single snapshot. [See the walkthrough](market-depth.md#preview-a-balance). These screenshots use a simulated wallet.
+
+<a href="images/extension-home-dec18.png"><img src="images/extension-home-dec18.png" width="70%" alt="Demo wallet in a Chrome tab"></a>
+<a href="images/extension-balance-dec18.png"><img src="images/extension-balance-dec18.png" width="25%" alt="Verify the domain, amount, code and expiration before sharing"></a>
 
 ### Extension Tab
 
