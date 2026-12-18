@@ -1223,6 +1223,115 @@ fn max_send_is_what_one_payment_can_carry() {
 /// GNR set aside for a sell offer stays where it is: sends and merges never pick it, a
 /// released note goes straight into a new offer, and holds survive a restart.
 #[test]
+fn sell_lots_count_only_reusable_gnr_once() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut w = new_wallet(dir.path(), "lots.wallet", &keys::new_mnemonic());
+    let fee = DEFAULT_FEE;
+    let lot = 40_000_000;
+    let exact = lot + fee;
+    for i in 1..=8 {
+        w.state.notes.push(OwnedNote {
+            cm: [i; 32],
+            value: exact,
+            rcm: [i; 32],
+            memo: String::new(),
+            height: 1,
+            coinbase: false,
+            position: Some(i.into()),
+            spent_height: None,
+            pending_spend: None,
+            coin: None,
+            pending_expiry: None,
+        });
+        w.state.holds.push(Hold {
+            cm: [i; 32],
+            tag: "previous".into(),
+            until: Some(crate::now() + 3600),
+            keep: None,
+        });
+    }
+    // Only the first two count: a cooling note and an expired (free) note.
+    w.state.holds[1].until = Some(0);
+    w.state.holds[2].until = None;
+    w.state.notes[3].spent_height = Some(2);
+    w.state.notes[4].pending_spend = Some("pending".into());
+    w.state.notes[5].position = None;
+    w.state.notes[6].coin = Some(AssetId {
+        a0: 1,
+        a1: 2,
+        pausable: false,
+    });
+    w.state.notes[7].value = 0;
+    assert_eq!(w.balance().spendable, exact);
+    assert_eq!(w.balance().held, 2 * exact);
+    // Exact notes can be held as-is without paying another transfer fee.
+    w.check_sell_lots([lot, lot], fee, fee, 0).unwrap();
+    assert!(w.check_sell_lots([lot, lot], fee, fee, 1).is_err());
+    assert!(w.check_sell_lots([lot; 3], fee, fee, 0).is_err());
+    // One exact note cannot satisfy two lots. The second needs a transfer.
+    w.state.notes[1].value += fee - 1;
+    let err = w.check_sell_lots([lot, lot], fee, fee, 0).unwrap_err();
+    assert!(err.to_string().contains("ended offers"));
+    w.state.notes[1].value += 1;
+    w.check_sell_lots([lot, lot], fee, fee, 0).unwrap();
+    assert!(w.check_sell_lots([lot], fee, fee, u64::MAX).is_err());
+    assert!(w.check_sell_lots([u64::MAX], fee, fee, 0).is_err());
+    assert!(w.check_sell_lots([u64::MAX / 2; 2], fee, fee, 0).is_err());
+}
+
+#[test]
+fn sell_lots_reuse_an_ended_offer_without_unlocking_change() {
+    let dir = tempfile::tempdir().unwrap();
+    let chain = Chain::open(&dir.path().join("chain"), Network::Devnet).unwrap();
+    let src = Local {
+        chain: &chain,
+        pool: RefCell::new(vec![]),
+    };
+    let mut w = new_wallet(dir.path(), "seller.wallet", &keys::new_mnemonic());
+    let to = new_wallet(dir.path(), "other.wallet", &keys::new_mnemonic()).address();
+    for _ in 0..12 {
+        mine(&src, &w.address());
+    }
+    for _ in 0..6 {
+        mine(&src, &to);
+    }
+    w.sync(&src, |_, _| {}).unwrap();
+    let fee = DEFAULT_FEE;
+    let lot = 40_000_000;
+    let value = 2 * lot + 4 * fee;
+    let Aside::Pending { cm, .. } = w.set_aside(&src, value, fee, "old").unwrap() else {
+        panic!("expected a transfer");
+    };
+    mine(&src, &to);
+    w.sync(&src, |_, _| {}).unwrap();
+    // Every other note backs an open offer.
+    for n in w.state.notes.clone() {
+        if n.cm != cm && n.spent_height.is_none() {
+            w.hold(n.cm, "other").unwrap();
+        }
+    }
+    assert!(w.check_sell_lots([lot, lot], fee, fee, 0).is_err());
+    let until = crate::now() + 3600;
+    w.release(&cm, Some(until)).unwrap();
+    assert_eq!(w.balance().spendable, 0);
+    assert_eq!(w.max_send(fee), 0);
+    w.check_sell_lots([lot, lot], fee, fee, 0).unwrap();
+    assert!(w.check_sell_lots([lot, lot + 1], fee, fee, 0).is_err());
+    let first = w.set_aside(&src, lot + fee, fee, "first").unwrap();
+    assert!(matches!(first, Aside::Pending { .. }));
+    assert!(w.check_sell_lots([lot], fee, fee, 0).is_err());
+    mine(&src, &to);
+    w.sync(&src, |_, _| {}).unwrap();
+    assert_eq!(w.balance().spendable, 0);
+    assert!(w.holds().iter().any(|h| h.until == Some(until)));
+    w.check_sell_lots([lot], fee, fee, 0).unwrap();
+    let second = w.set_aside(&src, lot + fee, fee, "second").unwrap();
+    assert!(matches!(second, Aside::Pending { .. }));
+    assert!(w.check_sell_lots([lot], fee, fee, 0).is_err());
+    assert_eq!(w.max_send(fee), 0);
+}
+
+#[test]
 fn notes_set_aside_are_not_spent() {
     let dir = tempfile::tempdir().unwrap();
     let chain = Chain::open(&dir.path().join("chain"), Network::Devnet).unwrap();

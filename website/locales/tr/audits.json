@@ -35,9 +35,7 @@
  "d2313631cc": "1.0.69'yi indirin",
  "979ff86e26": "bulgu 1.0.69'de ele alındı",
  "427dd2969b": "Kritik",
- "c4ebc6d4a5": "Yüksek",
  "8e588cd187": "Orta",
- "f793de205e": "Düşük",
  "2d7e2e3a25": "Hepsi düzeltildi, on dördü bilgi amaçlı; bir düzeltme nadir bir durum bırakıyor: gizli bir mod açıldığı anda başlatılan bir madenci, durdurulmadan önce bir kez uzak bir düğüme karşı başlayabilir. Exchange SDK'da 20 bulgu daha vardı, hiçbiri yüksek değil, hepsi düzeltildi; bağımsız bir incelemeye kadar beta olarak kalır.",
  "b3a75b558f": "Neler kontrol edildi",
  "42283df17d": "Beş alan, her biri satır satır okundu",
@@ -106,5 +104,7 @@
  "ab59f32bb3": "Bir şey mi buldunuz?",
  "3c15cff09b": "Güvenlik açıklarını özel olarak bildirin, asla herkese açık değil: bir yanıt, bir düzeltme ve isterseniz adınızın anılmasını alırsınız. Lütfen asla başkalarının coin'leri veya düğümleri üzerinde test etmeyin.",
  "2ee2089470": "Nasıl bildirilir",
- "1cd7004100": "Genoryn Krypton güvenlik denetimleri: neler kontrol edildi, neler düzeltildi"
+ "1cd7004100": "Genoryn Krypton güvenlik denetimleri: neler kontrol edildi, neler düzeltildi",
+ "b57a5414fa": "Cüzdan, mesajlaşma ve ağ güvenliği",
+ "fdf2cf9b7d": "Quick Swap rezervasyonlarını, özel mesajları, Android kilidini ve ikinci başlangıç düğümünü inceledik. İki düğüm de 63,831 numaralı blokta aynı sonucu verdi. Raporda kalan riskler listeleniyor."
 }

@@ -1,0 +1,12 @@
+{
+ "_review": "machine",
+ "522ed3ecd0": "Réseau Genoryn | Nœud d’amorçage du réseau principal",
+ "583172e234": "Nœud d’amorçage",
+ "d436e2ddcc": "Un nœud d’amorçage aide les nouveaux nœuds à trouver des pairs. Chaque nœud vérifie les blocs qu’il reçoit.",
+ "64b769bcaf": "Pairs",
+ "dd167905de": "Version",
+ "4e17811011": "Bloc de genèse",
+ "b2df8c3c7c": "Vérifiez la connexion aux pairs du réseau principal de Genoryn et le dernier bloc validé.",
+ "89d461a720": "Réseau Genoryn",
+ "7fb01eec9b": "Vérifiez le nœud d’amorçage indépendant et découvrez comment les pairs de Genoryn se connectent."
+}

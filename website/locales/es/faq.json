@@ -67,6 +67,7 @@
  "e590b6257a": "Un intercambio lo ejecuta la billetera que lo inició, y su registro está en el archivo de esa billetera, no en la cadena. La otra computadora muestra tu saldo y los GNR bloqueados en el intercambio, con el bloque en el que vuelven, pero no el progreso del intercambio. Ejecuta las ofertas y los intercambios de una billetera en una sola computadora.",
  "5ca5641748": "Ambas partes bloquean sus monedas con el mismo bloqueo de hash y un bloqueo de tiempo. Los GNR del vendedor se bloquean en la cadena antes de que pague el comprador, tomar el bitcoin revela el secreto que libera los GNR y, si alguien se detiene, ambas partes reciben su reembolso tras los bloqueos de tiempo.",
  "8615558686": "¿En qué sistemas funciona la billetera?",
+ "b94b398869": "Windows 10 y 11 (x64), Linux (Ubuntu 24.04, Debian 13 o posteriores) y Android 9+ (64 bits). La cartera Android permite guardar GNR, consultar saldos, enviar, recibir y ver el historial de transacciones. macOS 14+ · Cartera, intercambio y nodo completo · Sin minero. iOS está en desarrollo. <0>Descargar</0>.",
  "9af094fc2e": "No. La billetera ligera verifica la cadena por sí misma con pruebas de trabajo y pruebas Merkle Mountain Range, y comprueba cada bloque que lee. Un nodo completo es opcional.",
  "f4e4cddbbc": "¿Cómo hago una copia de seguridad de mi billetera?",
  "41ad0a0933": "Anota la frase de recuperación de 24 palabras con sus números al crear la billetera. La frase restaura la billetera en cualquier computadora. Nadie puede recuperar las monedas sin la frase, o sin el archivo de la billetera y su contraseña.",
@@ -74,10 +75,6 @@
  "ff57193835": "Una pequeña comisión que se paga a los mineros, unos 0.00003 GNR cuando la red no está ocupada.",
  "f0822bcfed": "¿Cómo sé que una descarga es auténtica?",
  "5cdad7acf5": "Cada versión publica SHA256SUMS firmado con la clave de publicación híbrida poscuántica del proyecto (ML-DSA-87 + SLH-DSA). La billetera verifica esa firma antes de instalar una actualización.",
- "8785b58a49": "¿Qué son los tokens cuánticos?",
- "2d42bd3c69": "Una función prevista, aún no activa: stablecoins y otros tokens que cualquiera podrá desplegar en Genoryn Krypton, tan privados y seguros frente a la computación cuántica como GNR, con todo lo que un emisor puede hacer declarado antes de que el token exista. <0>El plan</0>.",
- "bcd3a7026c": "¿Puedo desplegar o comprar un token hoy?",
- "3adbca8bbd": "No. Hoy no existe ningún token en Genoryn Krypton. Los tokens se activarán en una altura de bloque anunciada con una versión futura.",
  "5eed82da8b": "¿Se ha auditado el código?",
  "38f17755d9": "Ha pasado una auditoría interna y una revisión externa comunicada de forma privada, cuyos hallazgos están corregidos. Todavía no se ha hecho una auditoría independiente completa; el circuito de gasto zk-STARK y el código de consenso son trabajo original y deberían revisarse antes de confiarles un valor significativo.",
  "0d58f49111": "¿Qué pasó con la anterior Genoryn Mainnet 1.0?",
@@ -91,6 +88,5 @@
  "8338c1ea77": "Respuestas sobre Genoryn Krypton (GNR): qué es, cómo resiste a las computadoras cuánticas, qué es privado, cómo minar y comprar GNR, billeteras, comisiones, auditorías y control.",
  "c668de18eb": "Preguntas frecuentes sobre Genoryn Krypton (GNR): seguridad cuántica, privacidad, minería, intercambios",
  "a6de955eeb": "Respuestas directas sobre Genoryn Krypton: qué es, cómo resiste a las computadoras cuánticas, qué es privado, cómo minar y comprar GNR, billeteras, comisiones, auditorías y quién lo controla.",
- "e22820fcf5": "Temas",
- "b94b398869": "Windows 10 y 11 (x64), Linux (Ubuntu 24.04, Debian 13 o posteriores) y Android 9+ (64 bits). La cartera Android permite guardar GNR, consultar saldos, enviar, recibir y ver el historial de transacciones. macOS 14+ · Cartera, intercambio y nodo completo · Sin minero. iOS está en desarrollo. <0>Descargar</0>."
+ "e22820fcf5": "Temas"
 }

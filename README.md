@@ -42,47 +42,23 @@
   <a href="SECURITY.md">Security</a>
 </p>
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <a href="#the-desktop-wallet-tab-by-tab"><b>Desktop wallet · Windows &amp; Linux</b></a><br>
-      <a href="docs/images/wallet-v1.0.77.png"><img src="docs/images/wallet-v1.0.77.png" width="100%" alt="Genoryn desktop wallet with account selector, payment controls and network map"></a><br>
-      <sub>Manage multiple wallets, receive by QR code and review transactions. The Windows and Linux apps include mining, Bitcoin swaps and full node controls.</sub>
-    </td>
-    <td width="50%" valign="top">
-      <a href="#macos-wallet"><b>Desktop wallet · macOS 14+ · Preview</b></a><br>
-      <a href="website/assets/shots/macos-market-v1.0.82.jpg"><img src="website/assets/shots/macos-market-v1.0.82.jpg" width="100%" alt="Genoryn on Mac showing the GNR/BTC order book, market totals and Quick Swap"></a><br>
-      <sub>One universal app for Apple silicon and Intel. Includes Exchange, Quick Swap and a background full node. <b>No miner.</b> <a href="docs/macos.md">Install and verify on Mac</a></sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <a href="https://genoryn.io/download#extension"><b>Browser wallet · Chrome, Brave &amp; Edge</b></a><br>
-      <a href="docs/images/extension-v1.0.77.png"><img src="docs/images/extension-v1.0.77.png" width="100%" alt="Browser extension in a full tab with Send, Receive and transaction history"></a><br>
-      <sub>Send and receive GNR, check history and manage contacts. Use the desktop wallet for the market. The browser keeps your keys locally.</sub>
-    </td>
-    <td width="50%" valign="top">
-      <a href="#android-wallet"><b>Android wallet · Android 9+</b></a><br>
-      <p align="center">
-        <a href="website/assets/shots/android-home-v1.0.78.png"><img src="website/assets/shots/android-home-v1.0.78.png" width="31%" alt="Android wallet in dark mode"></a>
-        <a href="docs/images/android-home-light-v1.0.78.png"><img src="docs/images/android-home-light-v1.0.78.png" width="31%" alt="Android wallet in light mode"></a>
-      </p>
-      <sub>Scan a QR code, send and receive GNR, and review payments. The app verifies chain data on your phone.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <a href="https://genoryn.io"><b>Genoryn website</b></a><br>
-      <a href="docs/images/homepage-mainnet.png"><img src="docs/images/homepage-mainnet.png" width="100%" alt="Genoryn homepage with mainnet status and shortcuts to the wallet and network map"></a><br>
-      <sub>Find the right wallet, check the network map and learn how private payments work.</sub>
-    </td>
-    <td width="50%" valign="top">
-      <a href="https://genoryn.io/explorer"><b>Blockchain explorer</b></a><br>
-      <a href="docs/images/explorer-mainnet.png"><img src="docs/images/explorer-mainnet.png" width="100%" alt="Mainnet explorer with the 24-hour hashrate chart and issued supply"></a><br>
-      <sub>Look up a block or transaction, track difficulty and check the issued supply.</sub>
-    </td>
-  </tr>
-</table>
+## Desktop wallet
+
+[Full-size screenshot gallery](docs/gallery.md) · [Windows and Linux](https://genoryn.app/) · [Android and browser wallets](#wallets-on-the-go) · [Mining](#start-mining-in-three-steps)
+
+<a href="website/assets/shots/wallet-v1.0.83.png"><img src="website/assets/shots/wallet-v1.0.83.png" width="100%" alt="Wallet"></a>
+
+### Exchange
+
+The GNR price appears next to market capitalization and the last completed swap. The order book puts higher bids and lower asks first. The wallet screenshots use sample balances and prices.
+
+<a href="website/assets/shots/market-v1.0.83.png"><img src="website/assets/shots/market-v1.0.83.png" width="100%" alt="Exchange"></a>
+
+### Network map
+
+[Genoryn Live](https://genoryn.live/) shows the public network map, hashrate, difficulty and recent blocks. Select an interval or expand the map to full screen.
+
+<a href="docs/images/site-live-v1.0.83.png"><img src="docs/images/site-live-v1.0.83.png" width="100%" alt="Live"></a>
 
 ## macOS wallet
 
@@ -115,18 +91,18 @@ The modular development build reproduced the reference state after all **61,851 
 
 ## New in 1.0.81 · GNR/BTC market depth
 
-[Live exchange](https://genoryn.io/exchange) · [How to read the numbers](docs/market-depth.md) · [Order book](docs/images/book-v1.0.81.png) · [Mobile view](docs/images/exchange-mobile-v1.0.81.png)
+[Live exchange](https://genoryn.io/exchange) · [How to read the numbers](docs/market-depth.md) · [Order book](website/assets/shots/book-v1.0.83.png) · [Mobile view](docs/images/site-exchange-mobile-v1.0.83.png)
 
 The highest bid and lowest ask appear first. **Sell now** shows the BTC buyers offer across all online bids. **Buy now** shows how much GNR is for sale, its value at the reference price and the total sellers ask for it. The market cap uses issued GNR and the reference price. Totals are before fees.
 
-![The desktop exchange with market cap, last swap and online order totals](docs/images/market-v1.0.81.png)
+![The desktop exchange with market cap, last swap and online order totals](website/assets/shots/market-v1.0.83.png)
 
 The website and desktop wallet use the same [integer calculations](design/assets/order-book.js). A large bid at a lower price adds demand there. It can leave both the best bid and the reference unchanged. Funding checks at listing do not guarantee a fill.
 
 <details>
 <summary>Website overview, pricing and filters</summary>
 
-![Market overview on the website](docs/images/exchange-v1.0.81.png)
+![Market overview on the website](docs/images/site-exchange-v1.0.83.png)
 
 The desktop wallet keeps every digit of a quote together. USD and BTC totals have separate lines. When the available space cannot fit all four columns, each offer becomes a labelled card with its own **Buy** or **Sell** button. Resizing the window leaves prices, order selection and trading controls unchanged.
 
@@ -155,41 +131,85 @@ Choose a wallet, open **Send** and scan a QR code without leaving the app. **Max
 If an exchange accepts deposits on the Genoryn network, follow its minimum and copy its memo exactly, including any leading zeros. Check the transaction ID in History. The market is available on desktop.
 
 <p align="center">
-  <a href="docs/images/android-home-v1.0.78.png"><img src="docs/images/android-home-v1.0.78.png" width="28%" alt="Genoryn Android wallet with a compact connection indicator"></a>
-  <a href="docs/images/android-send-v1.0.78.png"><img src="docs/images/android-send-v1.0.78.png" width="28%" alt="Send GNR with a QR code, Max, network fee and private memo"></a>
-  <a href="website/assets/shots/android-history-v1.0.78.png"><img src="website/assets/shots/android-history-v1.0.78.png" width="28%" alt="Android payment history, filters and proof verification"></a>
+  <a href="website/assets/shots/android-home-v1.0.83.png"><img src="website/assets/shots/android-home-v1.0.83.png" width="28%" alt="Genoryn Android wallet with a compact connection indicator"></a>
+  <a href="website/assets/shots/android-send-v1.0.83.png"><img src="website/assets/shots/android-send-v1.0.83.png" width="28%" alt="Send GNR with a QR code, Max, network fee and private memo"></a>
+  <a href="website/assets/shots/android-history-v1.0.83.png"><img src="website/assets/shots/android-history-v1.0.83.png" width="28%" alt="Android payment history, filters and proof verification"></a>
 </p>
 
 The browser extension now checks the complete words when you confirm a new backup. Locking or switching wallets clears the displayed recovery words. [View the extension screenshots](apps/krypton-extension/store/README.md).
+
+## Genoryn websites and guides
+
+| [Genoryn.org](https://genoryn.org/) | [Genoryn Apps](https://genoryn.app/) |
+| --- | --- |
+| ![Genoryn directory](docs/images/site-hub-v1.0.83.png) | ![Device selector and installation steps](docs/images/site-apps-v1.0.83.png) |
+| [Genoryn Live](https://genoryn.live/) | [Genoryn Community](https://genoryn.community/) |
+| ![Network map and historical hashrate](docs/images/site-live-v1.0.83.png) | ![Community news and guides](docs/images/site-community-v1.0.83.png) |
+
+Network figures in the screenshots reflect a snapshot. Open the live pages for current values.
+
+| Destination | What to do there |
+| --- | --- |
+| [Genoryn.org](https://genoryn.org/) | Find the wallet, network and community sites. |
+| [Genoryn.app](https://genoryn.app/) | Choose your platform, verify the download and follow the setup guide. |
+| [Genoryn.live](https://genoryn.live/) | Inspect the network map, hashrate, difficulty and block history. |
+| [Genoryn.net](https://genoryn.net/) | Check the independent Mainnet seed. Nodes validate blocks locally. |
+| [Genoryn.community](https://genoryn.community/) | Browse news, external coverage, articles and the forum. |
+| [Genoryn.chat](https://genoryn.chat/talks/chat) | Join the public discussion or message approved contacts. |
+
+Use your existing Talks account. Sign in separately on each domain. Text is stored
+on the server without end-to-end encryption. Never send funds, files, recovery words
+or passwords in chat.
+
+Quick Swap can reuse eligible funds from an ended sell offer. Active orders still
+reserve their coins. Each lot needs its own eligible note, so a fragmented balance can
+still require a confirmation or a wait before consolidation. Ordinary transfers keep
+their previous restrictions.
 
 ## Payment proofs and trading in 1.0.77
 
 **History → Proof** opens a sent payment's proof when the wallet still has the required data. Send it privately to the recipient. [See how to check a proof](https://genoryn.io/articles/share-a-payment-proof) · [Android preview with example data](docs/images/android-payment-proof-v1.0.78.png).
 
-| [Desktop payment proof](docs/images/payment-proof-v1.0.77.png) | [Extension payment proof](website/assets/shots/extension-proof-v1.0.77.png) |
+| [Desktop payment proof](website/assets/shots/payment-proof-v1.0.83.png) | [Extension payment proof](website/assets/shots/extension-proof-v1.0.83.png) |
 | --- | --- |
-| ![Payment details in a demonstration wallet](docs/images/payment-proof-v1.0.77.png) | ![Payment proof in a browser tab with sample data](website/assets/shots/extension-proof-v1.0.77.png) |
+| ![Payment details in a demonstration wallet](website/assets/shots/payment-proof-v1.0.83.png) | ![Payment proof in a browser tab with sample data](website/assets/shots/extension-proof-v1.0.83.png) |
 
 **Buy all** and **Sell all** let you review eligible offers across pages in the desktop wallet. The review shows the active wallet, gross amounts, estimated fees and the expected receipt. Check all of them before confirming. Offers outside price and availability checks are excluded. The website shows indicative totals before fees.
 
 | Buy GNR with BTC | Sell GNR for BTC |
 | --- | --- |
-| ![Buy all review with sample prices](docs/images/buy-all-v1.0.77.png) | ![Sell all review with sample prices](docs/images/sell-all-v1.0.77.png) |
+| ![Buy all review with sample prices](website/assets/shots/buy-all-v1.0.83.png) | ![Sell all review with sample prices](website/assets/shots/sell-all-v1.0.83.png) |
 
-Each swap starts separately. A changed offer or an interrupted request can leave part of the selection in progress. Check **Your swaps** before submitting again. [Trade history](docs/images/trades-v1.0.77.png) includes **Today** and **Yesterday** in local time.
+Each swap starts separately. A changed offer or an interrupted request can leave part of the selection in progress. Check **Your swaps** before submitting again. [Trade history](website/assets/shots/trades-v1.0.83.png) includes **Today** and **Yesterday** in local time.
 
 ### Website guides
 
 | [Mining setup](https://genoryn.io/mining) | [Wallet and network guides](https://genoryn.io/articles) | [System review](https://genoryn.io/audits#latest) |
 | --- | --- | --- |
-| ![Mining routes and setup options](docs/images/site-mining-v1.0.77.png) | ![Guides for wallet users](docs/images/site-articles-v1.0.78.png) | ![Internal system review and open advisories](docs/images/site-audits-2026-12-16.png) |
+| ![Mining routes and setup options](docs/images/site-mining-v1.0.83.png) | ![Guides for wallet users](docs/images/site-articles-v1.0.83.png) | ![Internal system review and open advisories](docs/images/site-audits-v1.0.83.png) |
+
+## Wallet guides
+
+On desktop, open **Guide** and choose a task. On Android, open **Settings → Wallet guide**.
+In the browser extension, open **About → Wallet guide**. The screenshots use demonstration data.
+
+| Desktop guide | Contacts | Vaults |
+| --- | --- | --- |
+| ![Wallet tasks](website/assets/shots/guide-v1.0.83.png) | ![Contact cards](website/assets/shots/contacts-v1.0.83.png) | ![Vault options](website/assets/shots/vaults-v1.0.83.png) |
+
+[Android guide](website/assets/shots/android-guide-v1.0.83.png) · [Browser guide](website/assets/shots/extension-guide-v1.0.83.png) · [Installers and instructions](https://genoryn.app/)
 
 ## Wallets on the go
 
 The **Android wallet** runs on 64-bit devices with Android 9 or later. Switch between wallets, scan a QR code,
-send GNR and check [payment history](website/assets/shots/android-history-v1.0.78.png).
-You can unlock with biometrics and confirm a payment with a fresh biometric check.
+send GNR and check [payment history](website/assets/shots/android-history-v1.0.83.png).
+When enabled for the selected wallet, Android prompts for biometrics on launch. Cancel to use your
+wallet password. Payment authorization still requires a separate check.
 The app verifies compact chain data locally without storing the full blockchain.
+
+On the default public mainnet node, Android and the extension show a read-only GNR reference
+price. A stale market snapshot cannot set the price. If only the dollar conversion is stale,
+the BTC figure remains available. Use the desktop wallet to trade.
 
 **In the browser**, the toolbar popup gives you quick access to your balance and payment
 controls. Open the full wallet in a tab when you need more space. To install it, verify the ZIP
@@ -197,10 +217,10 @@ from the signed release, extract it and load the folder in Chrome, Brave or Edge
 
 <table>
   <tr>
-    <td width="25%" align="center" valign="top"><sub><b>Browser popup</b></sub><br><a href="website/assets/shots/extension-popup-v1.0.77.png"><img src="website/assets/shots/extension-popup-v1.0.77.png" width="100%" alt="Browser wallet popup with shortcuts to send, receive and review history"></a></td>
+    <td width="25%" align="center" valign="top"><sub><b>Browser popup</b></sub><br><a href="website/assets/shots/extension-popup-v1.0.83.png"><img src="website/assets/shots/extension-popup-v1.0.83.png" width="100%" alt="Browser wallet popup with shortcuts to send, receive and review history"></a></td>
     <td width="25%" align="center" valign="top"><sub><b>Android · Unlock</b></sub><br><a href="docs/images/android-unlock-v1.0.78.png"><img src="docs/images/android-unlock-v1.0.78.png" width="100%" alt="Android unlock screen before password entry"></a></td>
-    <td width="25%" align="center" valign="top"><sub><b>Android · Dark</b></sub><br><a href="website/assets/shots/android-home-v1.0.78.png"><img src="website/assets/shots/android-home-v1.0.78.png" width="100%" alt="Android wallet home and recent payments in dark mode"></a></td>
-    <td width="25%" align="center" valign="top"><sub><b>Android · Light</b></sub><br><a href="docs/images/android-home-light-v1.0.78.png"><img src="docs/images/android-home-light-v1.0.78.png" width="100%" alt="Android wallet home in light mode"></a></td>
+    <td width="25%" align="center" valign="top"><sub><b>Android · Dark</b></sub><br><a href="website/assets/shots/android-home-v1.0.83.png"><img src="website/assets/shots/android-home-v1.0.83.png" width="100%" alt="Android wallet home and recent payments in dark mode"></a></td>
+    <td width="25%" align="center" valign="top"><sub><b>Android · Light</b></sub><br><a href="website/assets/shots/android-home-light-v1.0.83.png"><img src="website/assets/shots/android-home-light-v1.0.83.png" width="100%" alt="Android wallet home in light mode"></a></td>
   </tr>
 </table>
 
@@ -225,7 +245,7 @@ and transactions through the [node API](#api-sdks-and-integration).
     </td>
     <td width="50%" valign="top">
       <a href="#mining"><b>Mining · Windows &amp; Linux</b></a><br>
-      <a href="docs/images/mining-v1.0.77.png"><img src="docs/images/mining-v1.0.77.png" width="100%" alt="Desktop mining controls and hardware selection with the miner stopped"></a><br>
+      <a href="website/assets/shots/mining-v1.0.83.png"><img src="website/assets/shots/mining-v1.0.83.png" width="100%" alt="Desktop mining controls and hardware selection with the miner stopped"></a><br>
       <sub>Choose a device and monitor its work. The protocol distributes rewards in proportion to accepted mining shares.</sub>
     </td>
   </tr>
@@ -239,46 +259,19 @@ every **2,100,000 blocks**. The supply limit is **21,000,000 GNR**. One GNR cont
 
 ## Desktop tools and community
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <a href="#atomic-swaps-with-bitcoin"><b>Swap bitcoin and GNR</b></a><br>
-      <a href="docs/images/swap-v1.0.77.png"><img src="docs/images/swap-v1.0.77.png" width="100%" alt="Desktop Quick Swap with a demonstration wallet"></a><br>
-      <sub>Review terms, track confirmations on both chains and follow a swap through completion or refund.</sub>
-    </td>
-    <td width="50%" valign="top">
-      <a href="#the-offer-board"><b>Exchange and offers</b></a><br>
-      <a href="docs/images/market-v1.0.81.png"><img src="docs/images/market-v1.0.81.png" width="100%" alt="Desktop exchange with sample offers"></a><br>
-      <sub>Compare buy and sell offers. The price history uses completed swaps, so an unfilled offer does not move the chart.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <a href="#privacy-model"><b>Privacy Center</b></a><br>
-      <a href="docs/images/privacy-v1.0.77.png"><img src="docs/images/privacy-v1.0.77.png" width="100%" alt="Privacy Center showing the desktop wallet’s network privacy settings"></a><br>
-      <sub>Review connection settings and configure Tor. Network privacy is separate from the protection built into each payment.</sub>
-    </td>
-    <td width="50%" valign="top">
-      <a href="#updates"><b>Wallet news</b></a><br>
-      <a href="docs/images/updates-v1.0.78.png"><img src="docs/images/updates-v1.0.78.png" width="100%" alt="Release history in the desktop wallet"></a><br>
-      <sub>Read what changed in a release and check for a signed update from inside the wallet.</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <a href="https://genoryn.io/download"><b>Downloads and verification</b></a><br>
-      <a href="docs/images/site-v1.0.77.png"><img src="docs/images/site-v1.0.77.png" width="100%" alt="Genoryn download page showing desktop installers and source options"></a><br>
-      <sub>Choose an installer, portable package, APK or extension. Check its checksum against the signed release manifest.</sub>
-    </td>
-    <td width="50%" valign="top">
-      <a href="https://genoryn.io/talks"><b>Genoryn Talks</b></a><br>
-      <a href="docs/images/talks-v1.0.77.png"><img src="docs/images/talks-v1.0.77.png" width="100%" alt="Genoryn Talks chat preview with example data, reactions and a countdown"></a><br>
-      <sub>Ask for help in live chat or start a forum discussion about running a node, mining or building an integration.</sub>
-    </td>
-  </tr>
-</table>
+[Contacts](docs/gallery.md#contacts) · [Mining](docs/gallery.md#mining) · [Swaps](docs/gallery.md#swap) · [Payment proof](docs/gallery.md#payment-proof)
 
-<sub>The homepage and explorer show mainnet data captured on 15 December 2026. Open the <a href="https://genoryn.io/explorer">live explorer</a> for current values. Wallet and forum previews use disposable accounts or illustrative data. <a href="docs/images/profile-screenshots.json">Image sources</a> · <a href="docs/images/screenshots-v1.0.78.json">1.0.78 previews</a> · <a href="docs/images/screenshots-v1.0.77.json">1.0.77 previews</a></sub>
+### Vaults
+
+<a href="website/assets/shots/vaults-v1.0.83.png"><img src="website/assets/shots/vaults-v1.0.83.png" width="100%" alt="Vaults"></a>
+
+### Community and Talks
+
+Use the same account for the forum and chat. Direct messages require an accepted invitation. Never share recovery words or passwords, transfer money or exchange files in chat.
+
+<a href="docs/images/site-community-v1.0.83.png"><img src="docs/images/site-community-v1.0.83.png" width="100%" alt="Community"></a>
+
+[View the complete gallery](docs/gallery.md)
 
 ## Start mining in three steps
 
@@ -324,7 +317,6 @@ themselves, and trading with bitcoin without an exchange.
 | Payouts | One note per miner every 360 blocks (~6 h), spendable after 100 blocks |
 | Trading | **Atomic BTC ⇄ GNR swaps** on an anonymous offer board; the seller's GNR is locked first |
 | Market price | From completed swaps, weighed by the bitcoin found on the Bitcoin chain (volume-weighted median); offers never move it |
-| Quantum tokens | **Planned, not live yet:** stablecoins and other tokens anyone will be able to deploy, as private and quantum-safe as GNR |
 | Payment proofs | Prove a payment to anyone without revealing anything else |
 | Recovery phrase | 24 words with numbers (`orbit-42 …`), 384-bit entropy, checksummed |
 | Addresses | Full post-quantum address with a 128-bit checksum, plus a verified short form |
@@ -348,7 +340,7 @@ themselves, and trading with bitcoin without an exchange.
 13. [Atomic swaps with bitcoin](#atomic-swaps-with-bitcoin)
 14. [The offer board](#the-offer-board)
 15. [Market price](#market-price)
-16. [Quantum tokens (planned)](#quantum-tokens-planned)
+16. [Genoryn websites and guides](#genoryn-websites-and-guides)
 17. [Payment proofs](#payment-proofs)
 18. [Light clients: no full node required](#light-clients-no-full-node-required)
 19. [Peer-to-peer network and node security](#peer-to-peer-network-and-node-security)
@@ -466,7 +458,6 @@ in its own window. Keys, scanning and proving never leave your computer.
 | **Wallet** | Balance (spendable, on its way out, change coming back, incoming, maturing rewards, optional market value) with the **Bitcoin balance** for swaps beside it (its address, the deposit addresses of open buy offers; a deposit on its way says why it waits, with a bar until its first block and a way to speed it up), **Receive** (the full address first with its QR code, the short form by choice, *Publish short form*; after Copy the wallet reads the clipboard back), **Send privately** (full or short address checked as you type, amount or **Max**, memo, market fee; a payment that merges notes first counts down its steps, and a sent one is listed at once as on its way with its proof), the **latest five transactions**, several wallets with one total, and an overview of the network with live charts and the latest blocks |
 | **History** | Paged (15 to 100 per page), filters for received, sent, mining and pending, search by memo, txid, address or block, totals, a **Proof** button for every send, and **View ↗** / **Block ↗** to open a payment's transaction or block on the genoryn.io explorer. A table in a wide window, a list in a narrow one |
 | **Trade** | One group with the GNR and Bitcoin balances on top of every page: **Swap** (Quick Swap: buy or sell any amount in one click), **Market** (the price, the offer board: buy, sell, in progress, yours), **Publish an offer** (1 hour to 1 year), **Your swaps** with their progress, and **Trade history** (every completed swap, in figures and charts: verified swaps first, the ones whose bitcoin the board found on the Bitcoin chain, with every other report one switch away; each swap opens to its proof: the GNR claim, the hash lock, the secret and the two Bitcoin transactions, with the secret checked against the lock in the window). Buying is paid from the wallet's own Bitcoin balance and selling can be paid into it, so trading needs no transfer each time and nothing is paid by hand |
-| **Tokens** | Quantum tokens: planned for a future release (the tab explains them and turns on by itself once the network activates them) |
 | **Mining** (Windows and Linux) | Automatic, NVIDIA (CUDA), AMD / Intel (OpenCL) or CPU with a CPU cap. Monitor hashrate, shares, rewards and payouts, or open the mining and price calculator. |
 | **Network** | Charts of hashrate, supply, difficulty, issuance, block time, shares and transactions per block (1 hour to all time), block finders and peers |
 | **Your node** | Start or stop the local node, track its progress and peers, and configure connections and proxy settings. On Mac, the header shows wallet readiness and node progress separately. |
@@ -960,35 +951,6 @@ price therefore never goes past the limit its owner set.
 what the GNR chain proves: the claim transaction, its block, the hash lock, the revealed secret
 and the refund height.
 
-## Quantum tokens (planned)
-
-> **Planned for a future release. Not live:** no token exists on Genoryn Krypton today.
-
-In a future release, anyone will be able to deploy a token on Genoryn Krypton: stablecoins
-backed by an issuer's reserves, project and community tokens, tokens brought from other
-networks. Quantum tokens will live in the same shielded note tree as GNR and move the same way:
-
-* **Private.** Every transfer a zk-STARK proof: the token, the amount, the sender and the
-  recipient hidden. Only the creation and destruction of tokens public, so every supply can
-  be audited.
-* **Quantum-safe.** Hash-based STARK spends, post-quantum encryption and post-quantum
-  issuer signatures.
-* **Declared up front.** No smart contracts: a token is a short public declaration of
-  everything its issuer may ever do (supply, burning, pausing). It is fixed for good and shown
-  to every holder in plain words. No issuer can take tokens, see balances or freeze a holder.
-* **GNR at the core.** Fees in GNR, and tokens trade against GNR in one atomic transaction
-  between two wallets.
-
-| Step | Status |
-|---|---|
-| Design and code (circuit, consensus, wallet, trading), with tests and a public specification | Done |
-| Review, then a release that names the activation block | Next |
-| Deploy, send and trade tokens from the wallet's **Tokens** tab | After activation |
-
-Older nodes reject token transactions, so activation is a consensus upgrade announced ahead
-of time. Design: [docs/spec/assets.md](docs/spec/assets.md) · Overview:
-[genoryn.io/tokens](https://genoryn.io/tokens).
-
 ## Payment proofs
 
 Every transfer is private, yet you can still prove you paid. In the wallet's **History** tab,
@@ -1340,12 +1302,6 @@ block hash. Krypton is a new chain; balances of the earlier Mainnet 1.0 are not 
 
 If you still have the wallet file and its password, show the phrase and write it down now.
 Without the phrase, the file or the password, nobody can recover the coins.
-</details>
-
-<details><summary><b>Will I be able to deploy my own token on Genoryn Krypton?</b></summary>
-
-Yes, in a future release: quantum tokens are designed and tested but not active yet. See
-[Quantum tokens](#quantum-tokens-planned).
 </details>
 
 ## Community: Genoryn Talks

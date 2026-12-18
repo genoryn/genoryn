@@ -67,6 +67,7 @@
  "e590b6257a": "Bir takası onu başlatan cüzdan yürütür ve takasın kaydı zincirde değil, o cüzdanın kendi dosyasındadır. Diğer bilgisayar bakiyenizi ve takasta kilitli olan GNR&#x27;yi, geri döneceği blokla birlikte gösterir, ancak takasın ilerlemesini göstermez. Bir cüzdanın tekliflerini ve takaslarını tek bir bilgisayarda yürütün.",
  "5ca5641748": "İki taraf da coinlerini aynı hash kilidi altında, bir zaman kilidiyle kilitler. Satıcının GNR&#x27;si alıcı ödeme yapmadan önce zincir üzerinde kilitlenir, bitcoini almak GNR&#x27;yi serbest bırakan sırrı açığa çıkarır ve taraflardan biri durursa zaman kilitlerinin ardından iki tarafa da iade yapılır.",
  "8615558686": "Cüzdan hangi sistemlerde çalışır?",
+ "b94b398869": "Windows 10 ve 11 (x64), Linux (Ubuntu 24.04, Debian 13 veya üstü) ve Android 9+ (64 bit). Android cüzdanı GNR saklama, bakiye görüntüleme, gönderme, alma ve işlem geçmişi sunar. macOS 14+ · Cüzdan, takas ve tam düğüm · Madenci yok. iOS sürümü geliştiriliyor. <0>İndir</0>.",
  "9af094fc2e": "Hayır. Hafif cüzdan zinciri iş ispatları ve Merkle Mountain Range ispatlarıyla kendisi doğrular ve okuduğu her bloğu denetler. Tam düğüm isteğe bağlıdır.",
  "f4e4cddbbc": "Cüzdanımı nasıl yedeklerim?",
  "41ad0a0933": "Cüzdanı oluştururken 24 kelimelik kurtarma ifadesini numaralarıyla birlikte yazın. İfade, cüzdanı herhangi bir bilgisayarda geri yükler. İfade ya da cüzdan dosyası ve parolası olmadan hiç kimse coinleri kurtaramaz.",
@@ -74,10 +75,6 @@
  "ff57193835": "Madencilere ödenen küçük bir ücret; ağ yoğun değilken yaklaşık 0.00003 GNR.",
  "f0822bcfed": "Bir indirmenin orijinal olduğunu nasıl anlarım?",
  "5cdad7acf5": "Her sürüm, projenin hibrit kuantum sonrası sürüm anahtarıyla (ML-DSA-87 + SLH-DSA) imzalanmış SHA256SUMS dosyasını yayımlar. Cüzdan bir güncellemeyi yüklemeden önce bu imzayı doğrular.",
- "8785b58a49": "Kuantum tokenleri nedir?",
- "2d42bd3c69": "Planlanan, henüz canlı olmayan bir özellik: herkesin Genoryn Krypton üzerinde dağıtabileceği, GNR kadar gizli ve kuantuma karşı güvenli stablecoinler ve diğer tokenler; bir ihraççının yapabileceği her şey token var olmadan önce beyan edilir. <0>Plan</0>.",
- "bcd3a7026c": "Bugün bir token dağıtabilir veya satın alabilir miyim?",
- "3adbca8bbd": "Hayır. Bugün Genoryn Krypton üzerinde hiçbir token yok. Tokenler, gelecekteki bir sürümle duyurulacak bir blok yüksekliğinde etkinleştirilecek.",
  "5eed82da8b": "Kod denetlendi mi?",
  "38f17755d9": "Bir iç denetimden ve özel olarak bildirilen bir dış incelemeden geçti; bulgular düzeltildi. Tam bağımsız bir denetim henüz yapılmadı; zk-STARK harcama devresi ve konsensüs kodu özgün çalışmalardır ve bunlara önemli bir değer emanet edilmeden önce incelenmelidir.",
  "0d58f49111": "Önceki Genoryn Mainnet 1.0&#x27;a ne oldu?",
@@ -91,6 +88,5 @@
  "8338c1ea77": "Genoryn Krypton (GNR) hakkında yanıtlar: ne olduğu, kuantum bilgisayarlara nasıl dayandığı, nelerin gizli olduğu, GNR madenciliğinin ve satın almanın nasıl yapılacağı, cüzdanlar, ücretler, denetimler ve kontrol.",
  "c668de18eb": "Genoryn Krypton (GNR) SSS: kuantum güvenliği, gizlilik, madencilik, takaslar",
  "a6de955eeb": "Genoryn Krypton hakkında net yanıtlar: ne olduğu, kuantum bilgisayarlara nasıl dayandığı, nelerin gizli olduğu, GNR madenciliğinin ve satın almanın nasıl yapılacağı, cüzdanlar, ücretler, denetimler ve kimin kontrol ettiği.",
- "e22820fcf5": "Konular",
- "b94b398869": "Windows 10 ve 11 (x64), Linux (Ubuntu 24.04, Debian 13 veya üstü) ve Android 9+ (64 bit). Android cüzdanı GNR saklama, bakiye görüntüleme, gönderme, alma ve işlem geçmişi sunar. macOS 14+ · Cüzdan, takas ve tam düğüm · Madenci yok. iOS sürümü geliştiriliyor. <0>İndir</0>."
+ "e22820fcf5": "Konular"
 }

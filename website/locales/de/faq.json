@@ -67,6 +67,7 @@
  "e590b6257a": "Ein Swap wird von der Wallet ausgeführt, die ihn gestartet hat, und sein Eintrag liegt in der eigenen Datei dieser Wallet, nicht auf der Chain. Der andere Computer zeigt dein Guthaben und die im Swap gesperrten GNR mit dem Block, bei dem sie zurückkommen, aber nicht den Fortschritt des Swaps. Führe die Angebote und Swaps einer Wallet auf einem einzigen Computer aus.",
  "5ca5641748": "Beide Seiten sperren ihre Coins unter demselben Hash-Lock mit einem Time-Lock. Die GNR des Verkäufers werden on-chain gesperrt, bevor der Käufer zahlt; wer die Bitcoin einfordert, enthüllt dabei das Geheimnis, das die GNR freigibt, und wenn jemand abbricht, erhalten beide Seiten nach Ablauf der Time-Locks ihr Geld zurück.",
  "8615558686": "Auf welchen Systemen läuft die Wallet?",
+ "b94b398869": "Windows 10 und 11 (x64), Linux (Ubuntu 24.04, Debian 13 oder neuer) und Android 9+ (64-Bit). Die Android-Wallet speichert GNR und bietet Guthabenanzeige, Senden, Empfangen und Transaktionsverlauf. macOS 14+ · Wallet, Börse und Full Node · Ohne Miner. iOS ist in Entwicklung. <0>Herunterladen</0>.",
  "9af094fc2e": "Nein. Die Light-Wallet prüft die Chain selbst mit Proofs of Work und Merkle-Mountain-Range-Beweisen und kontrolliert jeden Block, den sie liest. Ein Full Node ist optional.",
  "f4e4cddbbc": "Wie sichere ich meine Wallet?",
  "41ad0a0933": "Schreib beim Erstellen der Wallet die Wiederherstellungsphrase aus 24 Wörtern mit ihren Nummern auf. Die Phrase stellt die Wallet auf jedem Computer wieder her. Niemand kann Coins ohne die Phrase oder ohne die Wallet-Datei und ihr Passwort wiederherstellen.",
@@ -74,10 +75,6 @@
  "ff57193835": "Eine kleine Gebühr an die Miner, etwa 0.00003 GNR, wenn das Netzwerk nicht ausgelastet ist.",
  "f0822bcfed": "Woran erkenne ich, dass ein Download echt ist?",
  "5cdad7acf5": "Jedes Release veröffentlicht SHA256SUMS, signiert mit dem hybriden Post-Quanten-Release-Schlüssel des Projekts (ML-DSA-87 + SLH-DSA). Die Wallet prüft diese Signatur, bevor sie ein Update installiert.",
- "8785b58a49": "Was sind Quantum-Token?",
- "2d42bd3c69": "Eine geplante Funktion, noch nicht live: Stablecoins und andere Token, die jeder auf Genoryn Krypton ausgeben können wird, so privat und quantensicher wie GNR, wobei alles, was ein Emittent tun darf, offengelegt wird, bevor der Token existiert. <0>Der Plan</0>.",
- "bcd3a7026c": "Kann ich heute einen Token ausgeben oder kaufen?",
- "3adbca8bbd": "Nein. Heute existiert kein Token auf Genoryn Krypton. Token werden bei einer Blockhöhe aktiviert, die mit einem künftigen Release angekündigt wird.",
  "5eed82da8b": "Wurde der Code geprüft?",
  "38f17755d9": "Er hat ein internes Audit und eine privat gemeldete externe Prüfung durchlaufen, deren Befunde behoben sind. Ein vollständiges unabhängiges Audit wurde noch nicht durchgeführt; die zk-STARK-Schaltung für Ausgaben und der Konsenscode sind Eigenentwicklungen und sollten geprüft werden, bevor ihnen nennenswerte Werte anvertraut werden.",
  "0d58f49111": "Was ist mit dem früheren Genoryn Mainnet 1.0 passiert?",
@@ -91,6 +88,5 @@
  "8338c1ea77": "Antworten zu Genoryn Krypton (GNR): was es ist, wie es Quantencomputern widersteht, was privat ist, wie man GNR mint und kauft, Wallets, Gebühren, Audits und Kontrolle.",
  "c668de18eb": "Genoryn Krypton (GNR) FAQ: Quantensicherheit, Privatsphäre, Mining, Swaps",
  "a6de955eeb": "Klare Antworten zu Genoryn Krypton: was es ist, wie es Quantencomputern widersteht, was privat ist, wie man GNR mint und kauft, Wallets, Gebühren, Audits und wer es kontrolliert.",
- "e22820fcf5": "Themen",
- "b94b398869": "Windows 10 und 11 (x64), Linux (Ubuntu 24.04, Debian 13 oder neuer) und Android 9+ (64-Bit). Die Android-Wallet speichert GNR und bietet Guthabenanzeige, Senden, Empfangen und Transaktionsverlauf. macOS 14+ · Wallet, Börse und Full Node · Ohne Miner. iOS ist in Entwicklung. <0>Herunterladen</0>."
+ "e22820fcf5": "Themen"
 }

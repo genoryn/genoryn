@@ -70,6 +70,7 @@
  "9d3ff6d06f": "Em sistemas mais antigos, ou para rodar exatamente o que você leu. Você precisa do Rust 1.89 ou mais recente e de nada mais:",
  "d5aecbd8ab": "<0>Verifique também a assinatura.</0> <1/> é assinado com a chave de lançamento híbrida pós-quântica do projeto (ML-DSA-87 + SLH-DSA, impressão digital <2/>). Com o código-fonte em mãos, <3/> faz a verificação. O atualizador da carteira faz isso sozinho antes de instalar qualquer coisa.",
  "4b05a902f9": "O jeito fácil: a carteira",
+ "da2ea6cf5d": "Baixe <0>GenorynKrypton-1.0.83-Windows-x64-Setup.exe</0> em <1>Download</1> e execute-o. Ele é instalado só para você e não pede direitos de administrador. O nó vem junto.",
  "d2ad01f336": "Crie ou abra uma carteira",
  "0cac70b994": "Escolha uma senha e anote as 24 palavras em papel.",
  "07ca14cd32": "Seu nó está ligado",
@@ -82,6 +83,8 @@
  "8b98b868f2": "Sem a carteira: a linha de comando",
  "f53130b195": "O nó é um programa independente, <0/>, na pasta em que a carteira foi instalada (e no zip portátil). No PowerShell:",
  "3e719b2a25": "Para iniciá-lo com o Windows, crie uma tarefa no <0>Agendador de Tarefas</0> que execute <1/> \"ao fazer logon\". Não o rode ao mesmo tempo que o nó próprio da carteira: eles usariam a mesma pasta e as mesmas portas.",
+ "54601c7de5": "<0>macOS 14+</0> · Apple silicon e Intel · Sem minerador",
+ "bf9cf0e220": "Para compilar o código-fonte, instale Xcode Command Line Tools e Rust.",
  "fa32091b7b": "A blockchain é armazenada em <0/>. Em uma segunda janela do Terminal, <1/> mostra até onde o nó chegou. O macOS pergunta se <2/> pode aceitar conexões de entrada: permita se quiser que outros nós alcancem o seu.",
  "7ef84dcd83": "O que esperar",
  "d0d29a3f5a": "Um nó novo começa no bloco 0 e vai subindo, verificando à medida que avança. Em um processador de desktop rápido (Intel Core Ultra 9 285K), levou 32 minutos no bloco 21,800, em 19 de novembro de 2026; um computador mais lento precisa de mais tempo, e o tempo cresce com a blockchain. Ele pode pausar e continuar; você pode pará-lo a qualquer momento e ele continua de onde parou.",
@@ -143,13 +146,9 @@
  "a7f39ebfd0": "Uma das três portas está fechada: veja <0>Configuração de rede</0>. O nó funciona sem elas.",
  "834c08cbe8": "Ainda com problemas?",
  "a1ddc986b4": "Diga o que você fez, o que esperava e o que viu. Nunca publique a sua frase de recuperação.",
- "f75e0bd8ff": "Relatar um bug",
  "0a8d944c27": "Como rodar um nó completo do Genoryn Krypton, passo a passo: por que isso importa, quanto custa, instruções para Linux, Windows e macOS, abertura da porta 30333, ajustes, uso do console e da API, e atualização.",
  "da7a51bd52": "Como rodar um nó completo: Genoryn Krypton no Linux, Windows e macOS",
  "cf5b27f261": "Por que um nó completo importa, quanto custa e instruções passo a passo para Linux, Windows e macOS: instalação, primeira sincronização, abertura da porta 30333, ajustes, o console e a API.",
  "6863067eb0": "Sintoma",
- "f5985de1fd": "Causa",
- "54601c7de5": "<0>macOS 14+</0> · Apple silicon e Intel · Sem minerador",
- "bf9cf0e220": "Para compilar o código-fonte, instale Xcode Command Line Tools e Rust.",
- "032de980e8": "Baixe <0>GenorynKrypton-1.0.82-Windows-x64-Setup.exe</0> em <1>Download</1> e execute-o. Ele é instalado só para você e não pede direitos de administrador. O nó vem junto."
+ "f5985de1fd": "Causa"
 }

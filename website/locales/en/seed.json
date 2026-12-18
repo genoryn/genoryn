@@ -1,0 +1,11 @@
+{
+ "522ed3ecd0": "Genoryn Network | Mainnet seed",
+ "583172e234": "Seed node",
+ "d436e2ddcc": "A seed helps new nodes find peers. Each node verifies the blocks it receives.",
+ "64b769bcaf": "Peers",
+ "dd167905de": "Version",
+ "4e17811011": "Genesis block",
+ "b2df8c3c7c": "Check Genoryn mainnet peer connectivity and the latest validated block.",
+ "89d461a720": "Genoryn Network",
+ "7fb01eec9b": "Check the independent seed node and learn how Genoryn peers connect."
+}

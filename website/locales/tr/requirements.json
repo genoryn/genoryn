@@ -21,6 +21,7 @@
  "ea3ae996e2": "2 GB boş bellek. 40 eşi olan yoğun, herkese açık bir düğüm yaklaşık 0.7 GB kullanır; bir ilk senkronizasyonda kullanım en fazla 0.5 GB'a ulaştı.",
  "e50b89a5af": "Madencilik veri kümesi: bugün 2 GiB ve yavaşça büyüyor. Ekran kartında kartın belleğinde tutulur; bu yüzden kartın bundan daha fazla belleği olmalıdır.",
  "54aac653f0": "İşlemci",
+ "d3027796be": "x86-64 veya Apple silicon",
  "5cc8e8f736": "İki veya daha fazla çekirdek. İlk senkronizasyon, ilk bloktan bu yana her kanıtı doğrular: hızlı bir masaüstü işlemcide (Intel Core Ultra 9 285K) 19 Kasım 2026'da, blok yüksekliği 21,800 iken 32 dakika sürdü; daha yavaş bir bilgisayarda daha uzun sürer ve süre zincirle birlikte artar.",
  "ee63c287fd": "Bir ekran kartı kat kat daha hızlıdır (bir RTX 5090 yaklaşık 125 MH/s yapar, 1.0.69 ile ölçüldü; 24 iş parçacıklı bir masaüstü işlemci yaklaşık 1.4 MH/s), ama işlemci de çalışır. NVIDIA kartları GTX 10 serisinden (hesaplama yeteneği 6.0) itibaren CUDA ile madencilik yapar; GTX 10 desteği 1.0.69'da yenidir ve henüz gerçek bir GTX 10 kartında test edilmemiştir. Daha eski NVIDIA kartları OpenCL ile madencilik yapabilir.",
  "57e8a431de": "İnternet",
@@ -43,6 +44,8 @@
  "0f823bbe91": "Paketlenmiş programlar glibc 2.39 gerektirir. Masaüstü cüzdan grafik bir oturum gerektirir; düğüm ve madenci gerektirmez.",
  "ee84c17449": "<0>Diğer Linux dağıtımları</0> (x86-64, glibc 2.39 veya üstü)",
  "c1aec4be3c": "Arşivi açın ve çalıştırın. Daha eski bir sistemde kaynaktan derleyin.",
+ "dc2337aaf8": "DMG / ZIP",
+ "26f22c3502": "macOS 14+ · Apple silicon ve Intel · Madenci yok",
  "0ad7fe9eea": "Rust'ın çalıştığı diğer sistemler",
  "7e42b55e8c": "Rust 1.89 veya üstü: <0/>. Başka bir araç zinciri gerekmez.",
  "73b6e48a1b": "Daha sonra",
@@ -58,9 +61,5 @@
  "802fad4c42": "<0>Yasalar.</0> Bir kripto parayı kullanmak, madenciliğini yapmak veya onun için düğüm çalıştırmak bazı ülkelerde kısıtlanmıştır. Yaşadığınız yerde hangi kuralların geçerli olduğunu kontrol edin.",
  "0d20591717": "Genoryn Krypton sistem gereksinimleri: hafif cüzdan zincir indirmeye ihtiyaç duymaz, tam düğüm bugün yaklaşık 1 GB disk alanı ister, madencilik için ekran kartı tercih edilir. Ölçülmüş rakamlarla disk, bellek, ağ ve işletim sistemleri.",
  "19d7ad1a3c": "Genoryn Krypton cüzdanı, tam düğüm ve madencilik için gereksinimler",
- "a4459b551a": "Hafif cüzdan zincir indirmeye ihtiyaç duymaz; tam düğüm bugün yaklaşık 0.5 GB disk alanı ister; madencilik için ekran kartı tercih edilir. Disk, bellek ve ağ için ölçülmüş rakamlar.",
- "d3027796be": "x86-64 veya Apple silicon",
- "aed6b7aa2a": "macOS",
- "dc2337aaf8": "DMG / ZIP",
- "26f22c3502": "macOS 14+ · Apple silicon ve Intel · Madenci yok"
+ "a4459b551a": "Hafif cüzdan zincir indirmeye ihtiyaç duymaz; tam düğüm bugün yaklaşık 0.5 GB disk alanı ister; madencilik için ekran kartı tercih edilir. Disk, bellek ve ağ için ölçülmüş rakamlar."
 }

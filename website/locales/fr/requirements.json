@@ -21,6 +21,7 @@
  "ea3ae996e2": "2 GB libres. Un nœud public très sollicité avec 40 pairs utilise environ 0.7 GB ; une première synchronisation a culminé à 0.5 GB.",
  "e50b89a5af": "Le jeu de données de minage : 2 GiB aujourd'hui, en lente croissance. Sur une carte graphique, il réside dans la mémoire de la carte, qui doit donc en avoir davantage.",
  "54aac653f0": "Processeur",
+ "d3027796be": "x86-64 ou Apple silicon",
  "5cc8e8f736": "Deux cœurs ou plus. La première synchronisation vérifie chaque preuve depuis le premier bloc : sur un processeur de bureau rapide (Intel Core Ultra 9 285K), elle a pris 32 minutes au bloc 21,800, le 19 novembre 2026 ; un ordinateur plus lent met plus de temps, et la durée augmente avec la chaîne.",
  "ee63c287fd": "Une carte graphique est bien plus rapide (une RTX 5090 fait environ 125 MH/s, mesuré avec la 1.0.69 ; un processeur de bureau de 24 threads environ 1.4 MH/s), mais un processeur fonctionne. Les cartes NVIDIA minent avec CUDA à partir de la série GTX 10 (compute capability 6.0) ; la prise en charge des GTX 10 est nouvelle dans la 1.0.69 et pas encore testée sur une vraie carte GTX 10. Les cartes NVIDIA plus anciennes peuvent miner avec OpenCL.",
  "57e8a431de": "Internet",
@@ -43,6 +44,8 @@
  "0f823bbe91": "Les programmes empaquetés nécessitent glibc 2.39. Le portefeuille de bureau nécessite une session graphique ; le nœud et le mineur, non.",
  "ee84c17449": "<0>Autres Linux</0> (x86-64, glibc 2.39 ou plus récent)",
  "c1aec4be3c": "Décompressez et lancez. Sur un système plus ancien, compilez depuis les sources.",
+ "dc2337aaf8": "DMG / ZIP",
+ "26f22c3502": "macOS 14+ · Apple silicon et Intel · Sans mineur",
  "0ad7fe9eea": "Tout autre système avec Rust",
  "7e42b55e8c": "Rust 1.89 ou plus récent : <0/>. Aucune autre chaîne d'outils n'est nécessaire.",
  "73b6e48a1b": "Plus tard",
@@ -58,9 +61,5 @@
  "802fad4c42": "<0>La loi.</0> L'utilisation, le minage ou l'exploitation d'un nœud d'une cryptomonnaie sont restreints dans certains pays. Vérifiez ce qui s'applique là où vous vivez.",
  "0d20591717": "Configuration requise pour Genoryn Krypton : le portefeuille léger ne télécharge aucune chaîne, un nœud complet nécessite environ 1 GB de disque aujourd'hui, le minage demande une carte graphique. Disque, mémoire, réseau et systèmes d'exploitation, avec des chiffres mesurés.",
  "19d7ad1a3c": "Configuration requise pour le portefeuille Genoryn Krypton, un nœud complet et le minage",
- "a4459b551a": "Le portefeuille léger ne télécharge aucune chaîne ; un nœud complet nécessite environ 0.5 GB de disque aujourd'hui ; le minage demande une carte graphique. Chiffres mesurés pour le disque, la mémoire et le réseau.",
- "d3027796be": "x86-64 ou Apple silicon",
- "aed6b7aa2a": "macOS",
- "dc2337aaf8": "DMG / ZIP",
- "26f22c3502": "macOS 14+ · Apple silicon et Intel · Sans mineur"
+ "a4459b551a": "Le portefeuille léger ne télécharge aucune chaîne ; un nœud complet nécessite environ 0.5 GB de disque aujourd'hui ; le minage demande une carte graphique. Chiffres mesurés pour le disque, la mémoire et le réseau."
 }

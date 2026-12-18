@@ -1,7 +1,6 @@
 {
  "_review": "machine",
  "9ba9407549": "Einen post-quanten Coin auf CPUs und GPUs minen: KryptoHash",
- "d4f4c12ee5": "Einen post-quanten Coin minen",
  "e479077d9c": "<0>Genoryn Krypton (GNR)</0> wird mit Proof of Work gemint, wie Bitcoin, aber auf gewöhnlichen Grafikkarten und Prozessoren, und jeder Miner wird nach seinem Anteil an der Arbeit bezahlt, ohne einem Pool beizutreten. Dieser Artikel erklärt den Mining-Algorithmus, warum Proof of Work nicht der Teil ist, den ein Quantencomputer bedroht, was Hardware leistet, wie Belohnungen ausgezahlt werden und wie du anfängst.",
  "cb8ef13355": "Warum Proof of Work Quantencomputer übersteht",
  "707d0c96ca": "Proof of Work ist ein Wettlauf, einen Hash unter einem Zielwert zu finden. Er nutzt keine Schlüssel und keine Signaturen, also hat Shors Algorithmus, der elliptische Kurven bricht, nichts anzugreifen. Gegen Hashfunktionen wirkt nur Grovers Algorithmus, und der bringt höchstens eine quadratische Beschleunigung. Selbst wenn Quantenhardware jemals schneller minen würde, täte das Netzwerk, was es bei jeder neuen Chipgeneration tut: die Schwierigkeit erhöhen. Die Schwierigkeit von Genoryn Krypton wird jeden Block neu berechnet (LWMA über die letzten 90 Lösungszeiten), damit etwa alle 60 Sekunden ein Block entsteht.",

@@ -1,12 +1,12 @@
 # Reading the GNR/BTC market
 
-[Live exchange](https://genoryn.io/exchange) · [Price specification](spec/market-price.md) · [Wallet screenshot](images/market-v1.0.81.png)
+[Live exchange](https://genoryn.io/exchange) · [Price specification](spec/market-price.md) · [Wallet screenshot](../website/assets/shots/market-v1.0.83.png)
 
 ## What can I trade now?
 
 **Sell now** shows the highest bid for one GNR. **Buy now** shows the lowest ask. The first row on each side gives the quantity available at that price. Larger orders may need several quotes at different prices. Each offer has its own settlement and fees.
 
-![Bid and ask lists ordered from the best available price](images/book-v1.0.81.png)
+![Bid and ask lists ordered from the best available price](../website/assets/shots/book-v1.0.83.png)
 
 The default view ranks the entire book before pagination. **Latest 30 per side** limits the selection to recent listings before ranking. Enabling **Show offline offers** puts unavailable makers last. Neither control changes the market totals.
 
@@ -41,4 +41,4 @@ Three bids accounted for 0.11329998 BTC at about 133.29 satoshis per GNR. The la
 
 Funding checks at listing do not guarantee settlement. Offers can expire, be withdrawn or lose their backing. Check the exact amounts, availability and fees before confirming any swap.
 
-[Order totals and ranking](../design/assets/order-book.js) · [Tests](../tools/design/order-book.mjs) · [Reference engine](../crates/krypton-swap/src/price.rs) · [Mobile view](images/exchange-mobile-v1.0.81.png)
+[Order totals and ranking](../design/assets/order-book.js) · [Tests](../tools/design/order-book.mjs) · [Reference engine](../crates/krypton-swap/src/price.rs) · [Mobile view](images/site-exchange-mobile-v1.0.83.png)

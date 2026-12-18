@@ -9,6 +9,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import android.net.Uri
 
 import androidx.biometric.BiometricPrompt
+import androidx.lifecycle.Lifecycle
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -106,6 +107,29 @@ import java.security.SecureRandom
     DisposableEffect(id, epoch) {
         onDispose { visible.value = false; prompt?.cancelAuthentication() }
     }
+    val lifecycle by activity.lifecycle.currentStateFlow.collectAsState()
+    fun beginUnlock() {
+        if (!idle || !useBiometrics || lifecycle != Lifecycle.State.RESUMED ||
+            activity.isFinishing || activity.supportFragmentManager.isStateSaved) return
+        val valid = { visible.value && !vm.masked && !vm.unlocked && vm.biometricContextMatches(id, epoch) }
+        prompt = vault.unlock(activity, id, vm.translations, validContext = valid,
+            success = { secret -> prompt = null; vm.unlockBiometric(id, epoch, secret) },
+            failure = { cancelled ->
+                prompt = null
+                if (valid() && !cancelled) {
+                    useBiometrics = false
+                    vm.error = "Biometric unlock is unavailable. Use your wallet password."
+                }
+            }, subtitle = currentName, negative = vm.t("Wallet password"))
+    }
+    // Consume the entry even if this wallet has no biometric enrollment. A later
+    // wallet switch, recomposition or cancellation must never start another prompt.
+    LaunchedEffect(id, epoch, lifecycle, idle, vm.masked) {
+        if (lifecycle == Lifecycle.State.RESUMED && idle && !vm.masked &&
+            vm.takeUnlockEntry(id, epoch) && !picking && password.isEmpty() && vm.error.isBlank()) {
+            beginUnlock()
+        }
+    }
     Column(Modifier.fillMaxWidth().padding(top = 24.dp, bottom = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Box(Modifier.size(54.dp).clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
@@ -135,16 +159,7 @@ import java.security.SecureRandom
         }
         if (useBiometrics) {
             ActionButton(vm.t("Use biometrics"), Modifier.fillMaxWidth(), enabled = idle, icon = "shield") {
-                val valid = { visible.value && !vm.unlocked && vm.biometricContextMatches(id, epoch) }
-                prompt = vault.unlock(activity, id, vm.translations, validContext = valid,
-                    success = { secret -> prompt = null; vm.unlockBiometric(id, epoch, secret) },
-                    failure = { cancelled ->
-                        prompt = null
-                        if (valid() && !cancelled) {
-                            useBiometrics = false
-                            vm.error = "Biometric unlock is unavailable. Use your wallet password."
-                        }
-                    }, subtitle = currentName)
+                beginUnlock()
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         }
@@ -308,6 +323,7 @@ import java.security.SecureRandom
 @OptIn(ExperimentalLayoutApi::class)
 @Composable fun SettingsScreen(vm:WalletModel,activity:MainActivity) {
     Headline(vm.t("Settings"))
+    Panel { MenuItem(vm.t("Wallet guide"), vm.t("Send and receive") + " · Genoryn", "book") { vm.navigate("guide") } }
     Panel {
         SectionTitle(vm.t("Theme"))
         FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {listOf("dark" to "Dark","light" to "Light","system" to "System").forEach{(key,label)->FilterChip(selected=vm.theme==key,onClick={vm.chooseTheme(key)},label={Text(vm.t(label))})}}
@@ -346,6 +362,43 @@ import java.security.SecureRandom
         }
     }
     Text("Genoryn Krypton ${BuildConfig.VERSION_NAME}",style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+@Composable internal fun WalletGuide(vm: WalletModel, activity: MainActivity) {
+    Headline(vm.t("Wallet guide"))
+    Panel {
+        listOf(
+            Triple("receive", vm.t("Receive"), vm.t("Share only your GNR address or QR code. Keep your 24 words offline.")),
+            Triple("send", vm.t("Send"), vm.t("Check the full address, network, amount and fee before confirming.")),
+            Triple("history", vm.t("History"), vm.t("Open a payment to check confirmations and available proofs.")),
+            Triple("shield", vm.t("Security"), vm.t("Never send money or files in chat. Never share your password or recovery phrase."))
+        ).forEach { (icon, title, text) ->
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Symbol(icon)
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(title, style = MaterialTheme.typography.titleMedium)
+                    Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+    }
+    Panel {
+        SectionTitle("Genoryn")
+        Column {
+            listOf(
+                Triple("Genoryn Hub", "genoryn.org", "share"),
+                Triple("Genoryn Apps", "genoryn.app", "receive"),
+                Triple("Genoryn Community", "genoryn.community", "community"),
+                Triple("Genoryn Chat", "genoryn.chat", "chat"),
+                Triple("Genoryn Live", "genoryn.live", "pulse")
+            ).forEach { (name, domain, icon) ->
+                MenuItem(name, domain, icon) {
+                    try { activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://$domain/"))) }
+                    catch (e: Exception) { vm.error = e.message ?: "Could not open browser" }
+                }
+            }
+        }
+    }
 }
 
 @Composable internal fun PaymentNotificationSetting(vm: WalletModel, activity: MainActivity) {

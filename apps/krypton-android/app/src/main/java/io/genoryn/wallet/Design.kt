@@ -109,6 +109,10 @@ private val Light = lightColorScheme(primary = Color.Black, onPrimary = Color.Wh
             "eye" -> { val p=Path().apply{moveTo(2f*scale,12f*scale);quadraticBezierTo(12f*scale,-1f*scale,22f*scale,12f*scale);quadraticBezierTo(12f*scale,25f*scale,2f*scale,12f*scale)};drawPath(p,color,style=Stroke(1.6f*scale));circle(12f,12f,3f) }
             "plus" -> { line(4f,12f,20f,12f);line(12f,4f,12f,20f) }
             "refresh" -> { drawArc(color,35f,285f,false,point(4f,4f),Size(16f*scale,16f*scale),style=Stroke(1.6f*scale));line(20f,3f,20f,9f);line(20f,9f,14f,9f) }
+            "book" -> { rect(3f,4f,9f,16f);rect(12f,4f,9f,16f);line(6f,9f,9f,9f);line(15f,9f,18f,9f) }
+            "community" -> { circle(9f,7f,4f);circle(17f,8f,3f);rect(2f,14f,14f,7f,3f);line(18f,14f,21f,16f);line(21f,16f,21f,21f) }
+            "chat" -> { rect(3f,4f,18f,14f,3f);line(7f,18f,7f,21f);line(7f,21f,11f,18f);line(7f,9f,17f,9f);line(7f,13f,13f,13f) }
+            "pulse" -> { line(2f,12f,7f,12f);line(7f,12f,10f,4f);line(10f,4f,14f,20f);line(14f,20f,17f,12f);line(17f,12f,22f,12f) }
             "share" -> { circle(5f,12f,2.5f);circle(18f,5f,2.5f);circle(18f,19f,2.5f);line(7f,11f,16f,6f);line(7f,13f,16f,18f) }
             else -> { circle(12f,12f,9f);line(12f,10f,12f,17f);drawCircle(color,scale,point(12f,7f)) }
         }

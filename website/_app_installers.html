@@ -1,0 +1,124 @@
+<div class="installer-tabs">
+  <a href="#windows" data-choose="windows"><svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24"><path d="M3 5.6 10.4 4.5v7H3Zm8.6-1.3L21 3v8.5h-9.4ZM3 12.5h7.4v7L3 18.4Zm8.6 0H21V21l-9.4-1.3Z"/></svg><span>Windows</span></a>
+  <a href="#macos" data-choose="macos"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4M4 14h16"/></svg><span>macOS</span></a>
+  <a href="#linux" data-choose="linux"><svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2c-2.2 0-3.6 1.9-3.6 4.4 0 1.3.3 2.2-.4 3.6C6.7 12.3 5 14.4 5 17c0 1 .3 1.8.8 2.4-.6.4-1.3 1-1.3 1.6 0 .8 1.4 1 3 1h9c1.6 0 3-.2 3-1 0-.6-.7-1.2-1.3-1.6.5-.6.8-1.4.8-2.4 0-2.6-1.7-4.7-3-7-.7-1.4-.4-2.3-.4-3.6C15.6 3.9 14.2 2 12 2Zm0 8.6c-2 0-3.4 2.4-3.4 5.1S10 20 12 20s3.4-1.6 3.4-4.3-1.4-5.1-3.4-5.1ZM10.5 5.2a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6Zm3 0a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6Z"/></svg><span>Linux</span></a>
+  <!--ANDROID--><a href="#android" data-choose="android"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16a10 10 0 0 1 20 0zM5 4l2 3m12-3-2 3M8 12h.2m7.6 0h.2"/></svg><span>Android</span></a><!--/ANDROID-->
+  <!--EXT--><a href="#extension" data-choose="extension"><svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24"><path d="M10 3.5a2 2 0 0 1 4 0V5h3a1 1 0 0 1 1 1v3h-1.5a2 2 0 0 0 0 4H18v4a1 1 0 0 1-1 1h-4v-1.5a2 2 0 0 0-4 0V18H6a1 1 0 0 1-1-1v-4h1.5a2 2 0 0 0 0-4H5V6a1 1 0 0 1 1-1h4Z"/></svg><span>Browser extension</span></a><!--/EXT-->
+  <a href="#ios" data-choose="ios"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 5h2m-2 14h2"/></svg><span>iOS</span></a>
+</div>
+<section class="installer-panel" id="windows" data-app="windows" aria-labelledby="windows-title">
+  <div class="installer-copy">
+    <div class="installer-meta"><span translate="no">v<!--VERSION--></span><span>Windows 10 / 11 · x64</span></div>
+    <h2 id="windows-title">Windows</h2>
+    <p>Desktop wallets include the full node, Exchange and CLI. Mining is available on Windows and Linux.</p>
+    <div class="installer-actions"><a class="btn btn-primary" href="https://github.com/genoryn/genoryn/releases/download/v<!--VERSION-->/GenorynKrypton-<!--VERSION-->-Windows-x64-Setup.exe"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg><span>Download installer (.exe)</span></a><a class="btn" href="https://github.com/genoryn/genoryn/releases/download/v<!--VERSION-->/genoryn-krypton-<!--VERSION-->-windows-x64-portable.zip">Portable .zip</a></div>
+    <p class="installer-notice">No administrator rights needed</p>
+    <details class="installer-check"><summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v7c0 4 4 8 8 10 4-2 8-6 8-10V5zM8 12l3 3 5-6"/></svg><span>Verify what you download</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7v14"/></svg></summary><div translate="no"><a href="https://github.com/genoryn/genoryn/releases/download/v<!--VERSION-->/SHA256SUMS">SHA256SUMS</a> · <a href="https://github.com/genoryn/genoryn/releases/download/v<!--VERSION-->/SHA256SUMS.sig">SHA256SUMS.sig</a><!--SUM:win-setup--><!--SUM:win-zip--></div><a href="#verify">Installation and verification</a></details>
+  </div>
+  <figure class="installer-media"><div><img loading="lazy" decoding="async" src="/assets/shots/wallet-v1.0.83.png" width="1440" height="980" alt="Desktop wallet: balance, sending and receiving (interface preview)."></div><figcaption>Interface previews with sample data.</figcaption></figure>
+  <div class="installer-how">
+    <h3>Installation and verification</h3>
+    <ol>
+      <li>Download the installer or extract the portable ZIP. Check the file hash before opening it.</li>
+      <li>Run the installer, then open Genoryn Krypton from the Start menu. The portable version runs directly from its folder.</li>
+      <li>Create or restore a wallet. Save your 24 words on paper and keep them offline.</li>
+    </ol>
+    <p>Signed updates install from inside the app</p>
+  </div>
+</section>
+<section class="installer-panel" id="macos" data-app="macos" aria-labelledby="macos-title">
+  <div class="installer-copy">
+    <div class="installer-meta"><span translate="no">v<!--MAC_VERSION--></span><span>Apple silicon · Intel · Preview</span></div>
+    <h2 id="macos-title">macOS 14+</h2>
+    <p>Wallet, GNR/BTC Exchange, Quick Swap and CLI. No miner.</p>
+    <div class="installer-actions"><a class="btn btn-primary" href="<!--MAC_RELEASE-->GenorynKrypton-<!--MAC_VERSION-->-macOS-Universal.dmg"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg><span>DMG</span></a>
+        <a class="btn" href="<!--MAC_RELEASE-->GenorynKrypton-<!--MAC_VERSION-->-macOS-Universal.zip">ZIP</a></div>
+    <p class="installer-notice">Preview without Apple Developer ID or notarization. macOS may block launch. Verify the download before opening it.</p>
+    <details class="installer-check"><summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v7c0 4 4 8 8 10 4-2 8-6 8-10V5zM8 12l3 3 5-6"/></svg><span>Verify what you download</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7v14"/></svg></summary><div translate="no"><a href="<!--MAC_RELEASE-->SHA256SUMS-macOS">SHA256SUMS-macOS</a> · <a href="<!--MAC_RELEASE-->SHA256SUMS-macOS.sig">SHA256SUMS-macOS.sig</a> · <a href="https://genoryn.io/macos-release-key.pub">macos-release-key.pub</a>
+      <!--SUM:mac-dmg--><!--SUM:mac-zip--></div><a href="#verify">Installation and verification</a></details>
+  </div>
+  <figure class="installer-media"><div><a href="/assets/shots/macos-market-v<!--MAC_VERSION-->.jpg"><img loading="lazy" decoding="async" src="/assets/shots/macos-market-v<!--MAC_VERSION-->.jpg" width="2250" height="1854" alt="Genoryn Krypton · macOS · Exchange"></a></div><figcaption>Interface previews with sample data.</figcaption></figure>
+  <div class="installer-how">
+    <h3>Installation and verification</h3>
+    <ol>
+      <li>Check the Mac signature and hash using the separate Mac release key.</li>
+      <li>Open the DMG or extract the ZIP. Drag Genoryn Krypton into Applications.</li>
+      <li>Open Genoryn Krypton. Finish any active swaps before quitting or updating.</li>
+    </ol>
+    <p><a href="https://github.com/genoryn/genoryn/blob/main/docs/macos.md">Installation and verification</a></p>
+  </div>
+</section>
+<section class="installer-panel" id="linux" data-app="linux" aria-labelledby="linux-title">
+  <div class="installer-copy">
+    <div class="installer-meta"><span translate="no">v<!--VERSION--></span><span>Linux · x86-64</span></div>
+    <h2 id="linux-title">Linux</h2>
+    <p>x86-64, Ubuntu 24.04 / Debian 13 or newer (glibc 2.39+). Ideal for servers, nodes and mining rigs.</p>
+    <div class="installer-actions"><a class="btn btn-primary" href="https://github.com/genoryn/genoryn/releases/download/v<!--VERSION-->/genoryn-krypton_<!--VERSION-->_amd64.deb"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg><span>Download .deb</span></a><a class="btn" href="https://github.com/genoryn/genoryn/releases/download/v<!--VERSION-->/genoryn-krypton-<!--VERSION-->-linux-x64.tar.gz">Download .tar.gz</a></div>
+    <p class="installer-notice">Desktop entry and systemd units included</p>
+    <details class="installer-check"><summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v7c0 4 4 8 8 10 4-2 8-6 8-10V5zM8 12l3 3 5-6"/></svg><span>Verify what you download</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7v14"/></svg></summary><div translate="no"><a href="https://github.com/genoryn/genoryn/releases/download/v<!--VERSION-->/SHA256SUMS">SHA256SUMS</a> · <a href="https://github.com/genoryn/genoryn/releases/download/v<!--VERSION-->/SHA256SUMS.sig">SHA256SUMS.sig</a><!--SUM:deb--><!--SUM:tgz--></div><a href="#verify">Installation and verification</a></details>
+  </div>
+  <figure class="installer-media"><div><img loading="lazy" decoding="async" src="/assets/shots/wallet-v1.0.83.png" width="1440" height="980" alt="Desktop wallet: balance, sending and receiving (interface preview)."></div><figcaption>Interface previews with sample data.</figcaption></figure>
+  <div class="installer-how">
+    <h3>Installation and verification</h3>
+    <ol>
+      <li>Verify the package, then open a terminal in the download folder.</li>
+      <li>Install the Debian package with the command below or extract the archive.</li>
+      <li>Open Genoryn Krypton from your desktop menu or run <code>krypton-wallet</code>.</li>
+    </ol>
+    <pre class="code"><code>sudo apt install ./genoryn-krypton_<!--VERSION-->_amd64.deb</code></pre>
+  </div>
+</section>
+<!--ANDROID--><section class="installer-panel" id="android" data-app="android" aria-labelledby="android-title">
+  <div class="installer-copy">
+    <div class="installer-meta"><span translate="no">v<!--VERSION--></span><span>Android 9+ · 64-bit</span></div>
+    <h2 id="android-title">Android wallet</h2>
+    <p>A focused native wallet for Android: store GNR, send private payments, receive funds and review your transaction history.</p>
+    <div class="installer-actions"><!--ANDROID_DOWNLOAD--><a class="btn btn-primary" href="https://github.com/genoryn/genoryn/releases/latest/download/genoryn-krypton-android.apk"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg><span>Download Android APK</span></a><!--/ANDROID_DOWNLOAD-->
+      <a class="btn" href="https://github.com/genoryn/genoryn/releases/download/v<!--VERSION-->/genoryn-krypton-<!--VERSION-->-android.apk">Versioned APK</a></div>
+    <p class="installer-notice">Mainnet only. No market, swaps or mining.</p>
+    <details class="installer-check"><summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v7c0 4 4 8 8 10 4-2 8-6 8-10V5zM8 12l3 3 5-6"/></svg><span>Verify what you download</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7v14"/></svg></summary><div translate="no"><a href="https://github.com/genoryn/genoryn/releases/download/v<!--VERSION-->/SHA256SUMS">SHA256SUMS</a> · <a href="https://github.com/genoryn/genoryn/releases/download/v<!--VERSION-->/SHA256SUMS.sig">SHA256SUMS.sig</a><!--SUM:android--></div><a href="#verify">Installation and verification</a></details>
+  </div>
+  <figure class="installer-media"><div>      <img loading="lazy" decoding="async" src="/assets/shots/android-home-v1.0.83.png" width="1080" height="2400" alt="Android wallet: balance and private payments.">
+      <img loading="lazy" decoding="async" src="/assets/shots/android-send-v1.0.83.png" width="1080" height="2400" alt="Android wallet: send a private payment.">
+      <img loading="lazy" decoding="async" src="/assets/shots/android-history-v1.0.83.png" width="1080" height="2400" alt="Android wallet: transaction history."></div><figcaption>Interface previews with sample data.</figcaption></figure>
+  <div class="installer-how">
+    <h3>Installation and verification</h3>
+    <ol>
+      <li>Only install the APK attached to the official Genoryn GitHub release. Keep your recovery phrase offline.</li>
+      <li>Check the versioned APK against its hash. Open the verified file and follow the Android installation prompts.</li>
+      <li>Automatic update checks and verified downloads. Android may ask you to confirm installation.</li>
+    </ol>
+    <p>The main button downloads the latest release. The versioned APK matches the checksum shown here.</p><p><a href="https://genoryn.io/articles/send-gnr-on-android">How to send GNR on Android</a></p>
+  </div>
+</section><!--/ANDROID-->
+<!--EXT--><section class="installer-panel" id="extension" data-app="extension" aria-labelledby="extension-title">
+  <div class="installer-copy">
+    <div class="installer-meta"><span translate="no">v<!--VERSION--></span><span>Chrome · Brave · Edge</span></div>
+    <h2 id="extension-title">Browser extension</h2>
+    <p>Send and receive privately, with history, contacts and payment proofs</p>
+    <div class="installer-actions"><a class="btn btn-primary" href="https://github.com/genoryn/genoryn/releases/download/v<!--VERSION-->/genoryn-extension-<!--VERSION-->.zip"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg><span>Download the extension (.zip)</span></a></div>
+    <p class="installer-notice">Android and the browser extension support sending and receiving GNR only. Use the desktop wallet for the market.</p>
+    <details class="installer-check"><summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v7c0 4 4 8 8 10 4-2 8-6 8-10V5zM8 12l3 3 5-6"/></svg><span>Verify what you download</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7v14"/></svg></summary><div translate="no"><a href="https://github.com/genoryn/genoryn/releases/download/v<!--VERSION-->/SHA256SUMS">SHA256SUMS</a> · <a href="https://github.com/genoryn/genoryn/releases/download/v<!--VERSION-->/SHA256SUMS.sig">SHA256SUMS.sig</a><!--SUM:ext--></div><a href="#verify">Installation and verification</a></details>
+  </div>
+  <figure class="installer-media"><div>      <img loading="lazy" decoding="async" src="/assets/shots/extension-tab-v1.0.83.png" sizes="(max-width: 520px) 90vw, (max-width: 900px) 70vw, 920px" width="1600" height="1125" alt="Browser extension: wallet overview (interface preview)."></div><figcaption>Interface previews with sample data.</figcaption></figure>
+  <div class="installer-how">
+    <h3>Installation and verification</h3>
+    <ol>
+      <li>Check the ZIP before opening it. Extract it into a folder you will keep.</li>
+      <li>Open the extensions page in your browser and enable Developer mode.</li>
+      <li>Press Load unpacked and choose the extracted folder. Pin the extension for quick access.</li>
+    </ol>
+    <p translate="no"><code>chrome://extensions</code> · <code>brave://extensions</code> · <code>edge://extensions</code></p>
+    <p>To update, download the new zip, replace the contents of the same folder with it and press the reload arrow on the extension's card. Removing the extension removes its wallets from the browser, so keep every wallet's 24 words on paper.</p><p><a href="https://genoryn.io/privacy#extension">Browser extension privacy policy</a></p>
+  </div>
+</section><!--/EXT-->
+<section class="installer-panel" id="ios" data-app="ios" aria-labelledby="ios-title">
+  <div class="installer-copy">
+    <div class="installer-meta"><span>In development</span></div>
+    <h2 id="ios-title">iOS</h2>
+    <p>Genoryn Krypton for iPhone: the same post-quantum wallet with verified light sync, private by default.</p>
+    <div class="installer-actions"><a class="btn" href="https://github.com/genoryn/genoryn/releases">All releases</a></div>
+  </div>
+  <div class="installer-ios" aria-hidden="true"><img src="/assets/genoryn-mark-dark.svg" width="106" height="106" alt=""></div>
+</section>
+<p class="installer-terms">Before downloading, review the <a href="https://genoryn.io/legal#terms">terms of use</a>, <a href="https://genoryn.io/legal#disclaimer">risks</a> and <a href="https://genoryn.io/legal#aml">local restrictions</a>.</p>

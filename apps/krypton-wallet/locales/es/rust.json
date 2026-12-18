@@ -59,7 +59,6 @@
  "3691b6b0dd": "una oferta de compra necesita primero su bitcoin",
  "9ed838d201": "Esperando para reservar los GNR de este lote: primero va el lote anterior (alrededor de un minuto cada uno).",
  "21da651070": "la oferta es demasiado pequeña: cada lote necesita al menos 10,000 sat",
- "eab44ba895": "esta billetera tiene {1} GNR libres; la oferta necesita {2} (su importe y las comisiones). No cuentan los GNR de tus otras ofertas abiertas, de intercambios o que aún están madurando",
  "01252ba3e1": "Pagado desde tu saldo de Bitcoin; el lote se publica cuando ese pago tenga una confirmación (unos diez minutos).",
  "464413c477": "tu saldo de Bitcoin tiene {1} BTC libres y confirmados; esta oferta necesita {2} BTC y la comisión de red. Añade primero bitcoin a tu saldo",
  "d5a2b4ba12": "Probando tus GNR ante el tablón.",
@@ -730,5 +729,7 @@
  "9aff98c1ed": "Bloqueando la cartera",
  "90237becda": "Confirma primero la comisión",
  "db948c7ec9": "Espera a que finalicen la sincronización y la verificación antes de enviar",
- "167e97ce9f": "La comisión ha cambiado. Revisa el pago de nuevo."
+ "167e97ce9f": "La comisión ha cambiado. Revisa el pago de nuevo.",
+ "d8171693e7": "tus GNR están repartidos en demasiados importes pequeños para esta oferta. Una transferencia puede usar dos como máximo. Espera a que las ofertas finalizadas liberen sus GNR antes de consolidarlos",
+ "5c2755f90a": "esta cartera puede usar {1} GNR para esta oferta, incluidos los GNR comprometidos en ofertas finalizadas. Se necesitan {2} GNR con las comisiones incluidas. No se cuentan los GNR en ofertas abiertas, en intercambios o en proceso de maduración"
 }

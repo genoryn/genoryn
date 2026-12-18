@@ -35,9 +35,7 @@
  "d2313631cc": "Descargar la 1.0.69",
  "979ff86e26": "hallazgos tratados en la 1.0.69",
  "427dd2969b": "Crítico",
- "c4ebc6d4a5": "Alto",
  "8e588cd187": "Medio",
- "f793de205e": "Bajo",
  "2d7e2e3a25": "Todos están corregidos, catorce de ellos informativos; una corrección deja un caso poco frecuente: un minero que se inicia justo en el momento en que se activa un modo privado puede arrancar una vez contra un nodo remoto antes de que se detenga. El Exchange SDK tuvo 20 hallazgos más, ninguno de gravedad alta, todos corregidos; sigue siendo una versión beta hasta que haya una revisión independiente.",
  "b3a75b558f": "Qué se revisó",
  "42283df17d": "Cinco áreas, cada una leída línea por línea",
@@ -106,5 +104,7 @@
  "ab59f32bb3": "¿Encontraste algo?",
  "3c15cff09b": "Informa de las vulnerabilidades en privado, nunca en público: recibirás una respuesta, una corrección y reconocimiento si lo deseas. Nunca pruebes con las monedas ni los nodos de otras personas.",
  "2ee2089470": "Cómo informar",
- "1cd7004100": "Auditorías de seguridad de Genoryn Krypton: qué se revisó y qué se corrigió"
+ "1cd7004100": "Auditorías de seguridad de Genoryn Krypton: qué se revisó y qué se corrigió",
+ "b57a5414fa": "Seguridad de carteras, mensajes y red",
+ "fdf2cf9b7d": "Revisamos las reservas de Quick Swap, los mensajes privados, el desbloqueo en Android y el segundo nodo semilla. Ambos nodos coincidieron en el bloque 63,831. El informe detalla los riesgos pendientes."
 }

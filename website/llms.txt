@@ -11,7 +11,6 @@ Key facts:
 - Mining: KryptoHash v1, memory-bandwidth bound, GPU-first (CUDA, OpenCL) and CPU-capable; an RTX 5090 does about 125 MH/s (measured with 1.0.69). About 32 shares per block each earn an equal slice of the reward pool; payouts every 360 blocks.
 - Trading: atomic BTC-GNR swaps on an anonymous offer board; a sell offer is listed only after the board has checked a zero-knowledge proof that the seller holds the GNR (since 1.0.40), and the seller's GNR is locked on chain before the buyer pays. The market price comes from completed swaps whose bitcoin the board found on the Bitcoin chain (their weighted median, since 1.0.44; from 1.0.53 the method gnr-price-2 with a confidence score from 0 to 100; from 1.0.67 the method gnr-price-3 also holds it inside the funded offers, whose coins the board has proven, and moves it toward their middle when no swap has counted for two days; from 1.0.68 the method gnr-price-3.1 reads each side at its best offers, from 20,000 sat, and lets the price follow the newest swaps when they and the offers agree); offers without proven coins never move it. Not listed on exchanges; no presale.
 - GNR exists only on its own chain: it is not a token on Solana, Ethereum or any other chain. A pump.fun token on Solana called Genoryn/GNR (mint 7yVwww6vy1oL9ozDH6dEEKChQNj56h3tm7jRPSBkpump) is not GNR and is not backed by GNR. Real GNR addresses begin with gnr1 or gnrs1.
-- Quantum tokens (planned for a future release, NOT live: no token exists on Genoryn Krypton today): stablecoins, project tokens and tokens from other networks that anyone will be able to deploy, as private and quantum-safe as GNR (zk-STARK proofs hide the token, amounts and parties), with everything an issuer may do declared up front and unchangeable, fees in GNR and trading against GNR in one atomic transaction. Designed and tested; the activation height will be announced with a future release.
 - Desktop wallet for Windows and Linux includes the market, mining and an optional full node.
 - Android 9+ (64-bit) and the browser extension for Chrome, Brave and Edge support multiple wallets, private GNR transfers, history and payment proofs. Use desktop for the market.
 - Android supports QR scanning, Max and fee selection. An exchange must support native GNR deposits and may require a memo.
@@ -43,7 +42,6 @@ Key facts:
 - [Running a full node](https://genoryn.io/full-node): why, costs, and instructions for Linux, Windows and macOS
 - [Features](https://genoryn.io/features): validation, privacy, quantum security, requirements, user interface, network support
 - [Get help](https://genoryn.io/help), [bug reports](https://genoryn.io/bug-reports), [contribute](https://genoryn.io/contribute)
-- [Quantum tokens](https://genoryn.io/tokens): what quantum tokens will be (planned, not live yet)
 - [Explorer](https://genoryn.io/explorer): live blocks, supply, hashrate and network stats
 - [News](https://genoryn.io/news) — articles, videos, shorts and announcements from the Genoryn community
 - [Updates](https://genoryn.io/updates): every release and change since the launch, newest first (feed: https://genoryn.io/updates.xml)
@@ -52,7 +50,6 @@ Key facts:
 
 - [Source code (GitHub)](https://github.com/genoryn/genoryn): Rust workspace with node, miner, wallets and swap engine
 - [README](https://github.com/genoryn/genoryn/blob/main/README.md): complete overview
-- [Specifications](https://github.com/genoryn/genoryn/tree/main/docs/spec): consensus, spend circuit, rewards, KryptoHash, light client, addresses and P2P, atomic swaps, quantum tokens (assets.md, planned)
 - [Security policy](https://github.com/genoryn/genoryn/blob/main/SECURITY.md)
 - [Releases](https://github.com/genoryn/genoryn/releases/latest): signed binaries
 

@@ -1970,3 +1970,33 @@ footer a { padding-block: 7px; }
 @media (max-width: 640px) and (prefers-reduced-motion: reduce) {
   .lp-ticker-track > span { max-width: 100%; padding-inline: 16px; white-space: normal; }
 }
+
+footer .cols .ni, footer .net-bar .ni { width: 15px; height: 15px; margin-right: 8px; vertical-align: -2px; fill: none; stroke: currentColor; stroke-width: 1.6; flex-shrink: 0; opacity: .8; }
+footer .cols > div:not(:first-child) > a { display: flex; align-items: baseline; line-height: 1.55; }
+footer .cols > div:not(:first-child) > a .ni { transform: translateY(2px); }
+footer .net-bar { display: grid; grid-template-columns: repeat(6,1fr); margin-top: 36px; gap: 8px; }
+footer .net-bar a { display: flex; justify-content: center; align-items: center; border: 1px solid var(--line); border-radius: 12px; padding: 14px 6px; font-size: 13px; }
+footer .net-bar a:hover { background: var(--bg-raised); color: var(--text-primary); }
+@media(max-width: 910px){ footer .net-bar { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+@media(max-width: 470px){ footer .net-bar { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+
+/* The full window stays in view. Its link opens the original at native resolution. */
+.desktop-gallery { position: relative; margin: clamp(34px,5vw,70px) auto; text-align: start; min-width: 0; }
+.desktop-gallery header { display: flex; justify-content: space-between; gap: 1em; align-items: center; }
+.desktop-gallery h2 { font: 700 clamp(22px,2.6vw,40px)/1.15 var(--font-display); letter-spacing: -.04em; margin: 8px 0; }
+.gallery-index { color: var(--text-secondary); white-space: nowrap; font: 500 13px var(--font-mono); }
+.desktop-gallery nav { display: flex; overflow: auto; gap: 7px; padding: 15px 1px; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+.desktop-gallery nav a { padding: 9px 14px; border-radius: 12px; color: var(--text-secondary); white-space: nowrap; font-size: 14px; font-weight: 600; border: 1px solid var(--line); text-decoration: none; }
+.desktop-gallery nav a:hover { background: var(--bg-raised); }
+.desktop-gallery nav a[aria-current] { color: var(--bg-app); background: var(--text-primary); }
+.gallery-shot { display: block; position: relative; width: 100%; overflow: hidden; border-radius: clamp(12px,1.6vw,24px); border: 1px solid var(--line-strong); background: #080808; cursor: zoom-in; margin-top: 7px; }
+.gallery-shot img { display: block; width: 100%; height: auto; margin: 0; }
+.gallery-shot span { position: absolute; bottom: 14px; right: 14px; display: grid; place-items: center; width: 40px; height: 40px; font-size: 23px; background: #141414ee; color: white; border: 1px solid #ffffff38; border-radius: 13px; }
+@media(min-width:1180px) {
+ .desktop-gallery { width: min(93vw,1450px); left: 50%; transform: translateX(-50%); margin-inline: 0; }
+}
+@media(max-width:550px) {
+ .desktop-gallery header { align-items: flex-start; }
+ .gallery-index { font-size: 11px; padding-top: 4px; }
+ .gallery-shot span { width: 30px; height: 30px; font-size: 16px; bottom: 9px; right: 9px; }
+}

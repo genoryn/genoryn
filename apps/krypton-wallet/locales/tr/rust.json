@@ -59,7 +59,6 @@
  "3691b6b0dd": "bir alış teklifinin önce bitcoini yatırılmalı",
  "9ed838d201": "Bu partinin GNR'sinin ayrılması bekleniyor: önce ondan önceki parti işlenir (her biri yaklaşık bir dakika).",
  "21da651070": "teklif çok küçük: her parti en az 10,000 sat olmalı",
- "eab44ba895": "bu cüzdanda {1} GNR serbest; teklif {2} gerektiriyor (miktarı ve ücretleri). Diğer açık tekliflerinizdeki, takaslardaki veya hâlâ olgunlaşan GNR sayılmaz",
  "01252ba3e1": "Bitcoin bakiyenizden ödendi; parti, bu ödeme bir onay aldığında yayınlanır (yaklaşık on dakika).",
  "464413c477": "Bitcoin bakiyenizde {1} BTC serbest ve onaylı; bu teklif {2} BTC ve ağ ücreti gerektiriyor. Önce bakiyenize bitcoin ekleyin",
  "d5a2b4ba12": "GNR'niz panoya kanıtlanıyor.",
@@ -730,5 +729,7 @@
  "9aff98c1ed": "Cüzdan kilitleniyor",
  "90237becda": "Önce ücreti onaylayın",
  "db948c7ec9": "Göndermeden önce eşitleme ve doğrulamanın tamamlanmasını bekleyin",
- "167e97ce9f": "Ücret değişti. Ödemeyi tekrar inceleyin."
+ "167e97ce9f": "Ücret değişti. Ödemeyi tekrar inceleyin.",
+ "d8171693e7": "GNR bakiyeniz bu teklif için çok sayıda küçük parçaya bölünmüş. Bir transfer en fazla iki parça kullanabilir. Birleştirmeden önce sona eren tekliflerin GNR bakiyesini serbest bırakmasını bekleyin",
+ "5c2755f90a": "bu cüzdan, sona eren tekliflerin ayırdığı GNR dahil olmak üzere bu teklif için {1} GNR kullanabilir. Ücretler dahil {2} GNR gerekir. Açık tekliflerdeki, takastaki veya henüz olgunlaşmamış GNR sayılmaz"
 }

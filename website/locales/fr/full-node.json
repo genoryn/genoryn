@@ -70,6 +70,7 @@
  "9d3ff6d06f": "Sur les systèmes plus anciens, ou pour exécuter exactement ce que vous avez lu. Il vous faut Rust 1.89 ou plus récent, et rien d'autre :",
  "d5aecbd8ab": "<0>Vérifiez aussi la signature.</0> <1/> est signé avec la clé de publication hybride post-quantique du projet (ML-DSA-87 + SLH-DSA, empreinte <2/>). Avec le code source sous la main, <3/> la vérifie. Le programme de mise à jour du portefeuille le fait de lui-même avant d'installer quoi que ce soit.",
  "4b05a902f9": "La méthode simple : le portefeuille",
+ "da2ea6cf5d": "Téléchargez <0>GenorynKrypton-1.0.83-Windows-x64-Setup.exe</0> depuis <1>Téléchargement</1> et lancez-le. Il s'installe pour vous seul et ne demande aucun droit d'administrateur. Le nœud est inclus.",
  "d2ad01f336": "Créez ou ouvrez un portefeuille",
  "0cac70b994": "Choisissez un mot de passe, écrivez les 24 mots sur papier.",
  "07ca14cd32": "Votre nœud est activé",
@@ -82,6 +83,8 @@
  "8b98b868f2": "Sans le portefeuille : la ligne de commande",
  "f53130b195": "Le nœud est un programme à part entière, <0/>, situé dans le dossier où le portefeuille a été installé (et dans le zip portable). Dans PowerShell :",
  "3e719b2a25": "Pour le démarrer avec Windows, créez dans le <0>Planificateur de tâches</0> une tâche qui exécute <1/> « à l'ouverture de session ». Ne l'exécutez pas en même temps que le nœud intégré au portefeuille : ils utiliseraient le même dossier et les mêmes ports.",
+ "54601c7de5": "<0>macOS 14+</0> · Apple silicon et Intel · Sans mineur",
+ "bf9cf0e220": "Pour compiler les sources, installez Xcode Command Line Tools et Rust.",
  "fa32091b7b": "La chaîne est stockée dans <0/>. Dans une seconde fenêtre du Terminal, <1/> indique où en est le nœud. macOS demande si <2/> peut accepter les connexions entrantes : autorisez-le si vous voulez que d'autres nœuds puissent joindre le vôtre.",
  "7ef84dcd83": "À quoi s'attendre",
  "d0d29a3f5a": "Un nouveau nœud part du bloc 0 et progresse en vérifiant au fur et à mesure. Sur un processeur de bureau rapide (Intel Core Ultra 9 285K), cela a pris 32 minutes au bloc 21,800, le 19 novembre 2026 ; un ordinateur plus lent met plus longtemps, et la durée augmente avec la chaîne. Il peut marquer des pauses puis reprendre ; vous pouvez l'arrêter à tout moment, il reprendra là où il en était.",
@@ -143,13 +146,9 @@
  "a7f39ebfd0": "L'une des trois portes est fermée : voir <0>Configuration réseau</0>. Le nœud fonctionne sans pairs entrants.",
  "834c08cbe8": "Toujours bloqué ?",
  "a1ddc986b4": "Décrivez ce que vous avez fait, ce que vous attendiez et ce que vous avez constaté. Ne publiez jamais votre phrase de récupération.",
- "f75e0bd8ff": "Signaler un bug",
  "0a8d944c27": "Comment faire tourner un nœud complet Genoryn Krypton, étape par étape : pourquoi c'est important, ce que cela coûte, les instructions pour Linux, Windows et macOS, l'ouverture du port 30333, le réglage, l'utilisation de la console et de l'API, et la mise à jour.",
  "da7a51bd52": "Faire tourner un nœud complet : Genoryn Krypton sous Linux, Windows et macOS",
  "cf5b27f261": "Pourquoi un nœud complet est important, ce qu'il coûte, et des instructions pas à pas pour Linux, Windows et macOS : installation, première synchronisation, ouverture du port 30333, réglage, la console et l'API.",
  "6863067eb0": "Constat",
- "f5985de1fd": "Cause",
- "54601c7de5": "<0>macOS 14+</0> · Apple silicon et Intel · Sans mineur",
- "bf9cf0e220": "Pour compiler les sources, installez Xcode Command Line Tools et Rust.",
- "032de980e8": "Téléchargez <0>GenorynKrypton-1.0.82-Windows-x64-Setup.exe</0> depuis <1>Téléchargement</1> et lancez-le. Il s'installe pour vous seul et ne demande aucun droit d'administrateur. Le nœud est inclus."
+ "f5985de1fd": "Cause"
 }

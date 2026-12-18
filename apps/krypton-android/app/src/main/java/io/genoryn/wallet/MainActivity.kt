@@ -111,6 +111,7 @@ class MainActivity : FragmentActivity() {
                                     "reveal", "backup", "password", "autolock" -> SecurityForm(vm)
                                     "add" -> OnboardingScreen(vm, openBackup)
                                     "nodes" -> NodeSettingsScreen(vm)
+                                    "guide" -> WalletGuide(vm, activity)
                                     "biometric" -> BiometricSetupScreen(vm)
                                     else -> HomeScreen(vm)
                                 }

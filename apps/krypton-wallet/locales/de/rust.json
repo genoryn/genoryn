@@ -59,7 +59,6 @@
  "3691b6b0dd": "ein Kaufangebot braucht zuerst seine Bitcoin",
  "9ed838d201": "Warte darauf, die GNR dieses Postens zurückzulegen: Der vorherige Posten ist zuerst dran (etwa eine Minute pro Posten).",
  "21da651070": "das Angebot ist zu klein: Jeder Posten braucht mindestens 10,000 sat",
- "eab44ba895": "diese Wallet hat {1} GNR frei; das Angebot braucht {2} (seinen Betrag und die Gebühren). GNR in deinen anderen offenen Angeboten, in Swaps oder noch in Reifung zählen nicht",
  "01252ba3e1": "Aus deinem Bitcoin-Guthaben bezahlt; der Posten wird veröffentlicht, sobald die Zahlung eine Bestätigung hat (etwa zehn Minuten).",
  "464413c477": "dein Bitcoin-Guthaben hat {1} BTC frei und bestätigt; dieses Angebot braucht {2} BTC und die Netzwerkgebühr. Füge zuerst Bitcoin zu deinem Guthaben hinzu",
  "d5a2b4ba12": "Deine GNR werden gegenüber der Angebotstafel nachgewiesen.",
@@ -730,5 +729,7 @@
  "9aff98c1ed": "Die Wallet wird gesperrt",
  "90237becda": "Bestätigen Sie zuerst die Gebühr",
  "db948c7ec9": "Warten Sie vor dem Senden, bis die Synchronisierung überprüft wurde",
- "167e97ce9f": "Die Gebühr hat sich geändert. Prüfen Sie die Zahlung erneut."
+ "167e97ce9f": "Die Gebühr hat sich geändert. Prüfen Sie die Zahlung erneut.",
+ "d8171693e7": "deine GNR sind für dieses Angebot auf zu viele kleine Beträge verteilt. Eine Überweisung kann höchstens zwei davon verwenden. Warte mit dem Zusammenführen, bis beendete Angebote ihre GNR freigeben",
+ "5c2755f90a": "diese Wallet kann für dieses Angebot {1} GNR verwenden, einschließlich der durch beendete Angebote gebundenen GNR. Das Angebot benötigt inklusive Gebühren {2} GNR. Offene Angebote, laufende Tauschvorgänge und noch nicht verfügbare Erträge zählen nicht"
 }

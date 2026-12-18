@@ -7,7 +7,6 @@
  "d4fbe2060a": "Arrastra para girar · pellizca o desplázate para hacer zoom",
  "fbc6d752fe": "cargando…",
  "072ed8f180": "Se actualiza cada minuto · muestra la red con aproximadamente 1 minuto de retraso",
- "053833013d": "Último bloque",
  "c30203d2d2": "Dan vida a la red",
  "16d498af72": "mineros fuertes, estimados a partir del hashrate",
  "bfc8c11830": "Mineros, última hora",
@@ -39,8 +38,6 @@
  "254846d73c": "Mapa de la red de Genoryn Krypton: la red, en directo en 3D",
  "7f1e68fd07": "El último bloque, los mineros de la última hora, las direcciones que pagó cada bloque y los nodos conectados ahora mismo, como un grafo 3D en directo que se actualiza cada minuto.",
  "e57a70983c": "Vista del mapa",
- "0e47f09a74": "Acercar",
- "bc7b631a68": "Alejar",
  "fcf33ff445": "Volver a la vista inicial",
  "de07d07209": "Comprobaciones"
 }

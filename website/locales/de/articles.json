@@ -27,5 +27,8 @@
  "87815cac0e": "Wähle in der Handelshistorie auf der Website oder in der Desktop-Wallet Heute, Gestern oder einen eigenen Zeitraum.",
  "6bce982b05": "Tiefer einsteigen",
  "8495690f9b": "Wo die Details stehen",
- "2a7882d090": "Die <0>Dokumentation</0> deckt alles von der Wallet bis zur API ab, die <1>Spezifikationen</1> definieren jede Regel, und die <2>FAQ</2> beantworten die häufigsten Fragen. Die Kurzfassung der Quantenfrage findest du unter <3>Quantensicherheit</3>."
+ "2a7882d090": "Die <0>Dokumentation</0> deckt alles von der Wallet bis zur API ab, die <1>Spezifikationen</1> definieren jede Regel, und die <2>FAQ</2> beantworten die häufigsten Fragen. Die Kurzfassung der Quantenfrage findest du unter <3>Quantensicherheit</3>.",
+ "97c23a7c5f": "Gebaut für hundert Jahre: jeder Mainnet-Block erneut geprüft",
+ "5bb94f3de2": "Wir haben jeden Mainnet-Block ab dem Genesis-Block erneut abgespielt und getestet, wie sich der Code ändern kann, während die Konsensregeln gleich bleiben. So sind die Tests verlaufen.",
+ "3ddda92ca6": "3 Min. Lesezeit"
 }

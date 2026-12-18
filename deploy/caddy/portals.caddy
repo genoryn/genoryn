@@ -1,0 +1,169 @@
+
+(portal_base) {
+	tls {
+		issuer acme {
+			disable_tlsalpn_challenge
+		}
+	}
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		Cross-Origin-Opener-Policy same-origin
+		-Server
+	}
+	request_body {
+		max_size 64KB
+	}
+	@assets {
+		method GET HEAD
+		path /assets/* /favicon.ico
+	}
+	handle @assets {
+		root * /var/www/genoryn-krypton
+		header Cache-Control "public, max-age=86400"
+		file_server
+	}
+}
+
+(portal_talks) {
+	@community_routes path /talks /talks/*
+	handle @community_routes {
+		reverse_proxy 127.0.0.1:30400 {
+			flush_interval -1
+			header_up X-Forwarded-For {client_ip}
+			header_up X-Real-IP {client_ip}
+		}
+	}
+}
+
+(portal_page) {
+	@portal_home path /
+	rewrite @portal_home /{args[0]}
+	@portal {
+		method GET HEAD
+		path_regexp public ^/((de|es|fr|ja|ko|pt|ru|zh-cn)/)?{args[0]}$
+	}
+	handle @portal {
+		root * /var/www/genoryn-krypton
+		header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://i.ytimg.com https://pub-6c7bc4b7453240baa9859169ffb3a6b1.r2.dev; connect-src 'self'; font-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'; object-src 'none'"
+		header Cache-Control "no-cache"
+		rewrite * {path}.html
+		file_server
+	}
+	@shared {
+		method GET HEAD
+		path /site.js /site.css /release-key.pub /macos-release-key.pub /site.webmanifest
+	}
+	handle @shared {
+		root * /var/www/genoryn-krypton
+		file_server
+	}
+	@content {
+		method GET HEAD
+		not path /v1/* /api/* /rpc /talks /talks/*
+	}
+	handle @content {
+		redir https://genoryn.io{uri} 302
+	}
+	handle {
+		respond 404
+	}
+}
+
+(portal_read) {
+	handle @public_node {
+		header Content-Security-Policy "default-src 'none'; frame-ancestors 'none'"
+		reverse_proxy 127.0.0.1:30334 {
+			header_up X-Forwarded-For {client_ip}
+			header_up X-Real-IP {client_ip}
+			header_up -Cookie
+			header_up -Authorization
+		}
+	}
+}
+
+https://genoryn.app {
+	import portal_base
+	import portal_page apps
+}
+
+https://genoryn.org {
+	import portal_base
+	@public_node {
+		method GET HEAD
+		path /v1/info
+	}
+	import portal_read
+	import portal_page hub
+}
+
+https://genoryn.live {
+	import portal_base
+	@public_node {
+		method GET HEAD
+		path /v1/info /v1/netmap /v1/stats /v1/blocks
+	}
+	import portal_read
+	import portal_page live
+}
+
+https://genoryn.community {
+	import portal_base
+	import portal_talks
+	@public_node {
+		method GET HEAD
+		path /v1/swap/history /v1/swap/market
+	}
+	import portal_read
+	@public_news {
+		method GET HEAD
+		path /api/news/v1/chat /api/news/v1/posts /api/news/v1/images/*
+	}
+	handle @public_news {
+		reverse_proxy unix//run/genoryn-news.sock {
+			header_up -Cookie
+			header_up -Authorization
+			header_up X-Real-IP {client_ip}
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+	import portal_page community
+}
+
+https://genoryn.chat {
+	import portal_base
+	import portal_talks
+	@public_node {
+		method GET HEAD
+		path /v1/swap/history /v1/swap/market
+	}
+	import portal_read
+	@public_news {
+		method GET HEAD
+		path /api/news/v1/chat /api/news/v1/posts /api/news/v1/images/*
+	}
+	handle @public_news {
+		reverse_proxy unix//run/genoryn-news.sock {
+			header_up -Cookie
+			header_up -Authorization
+			header_up X-Real-IP {client_ip}
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+	@chat_home path /
+	redir @chat_home /talks/chat 302
+	@readable {
+		method GET HEAD
+		not path /api/* /v1/* /rpc
+	}
+	handle @readable {
+		redir https://genoryn.io{uri} 302
+	}
+	handle {
+		respond 404
+	}
+}

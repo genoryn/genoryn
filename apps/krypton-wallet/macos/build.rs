@@ -48,6 +48,8 @@ pub fn build() {
     for line in page.lines() {
         if [
             "if(S.miner) mmRender()",
+            "id=\"wlMine\"",
+            "class=\"glass task\" onclick=\"goTab('mining')",
             "if(t==='mining') nmMount",
             "jobs.push(loadMining())",
             "pvRow('note', T(\"Mining\")",
@@ -84,7 +86,7 @@ pub fn build() {
         out.push('\n');
     }
     for (from, to) in [
-        ("'coins','mining','network'", "'coins','network'"),
+        ("'trades','mining','network'", "'trades','network'"),
         ("if(t==='mining') loadMining();", ""),
         ("||t==='mining'", ""),
         ("'netmap','mining'", "'netmap'"),

@@ -70,6 +70,7 @@
  "9d3ff6d06f": "Auf älteren Systemen oder um genau das auszuführen, was du gelesen hast. Du brauchst Rust 1.89 oder neuer und sonst nichts:",
  "d5aecbd8ab": "<0>Prüfe auch die Signatur.</0> <1/> ist mit dem hybriden Post-Quanten-Release-Schlüssel des Projekts signiert (ML-DSA-87 + SLH-DSA, Fingerabdruck <2/>). Mit dem Quellcode zur Hand prüft <3/> sie. Der Updater der Wallet macht das von selbst, bevor er etwas installiert.",
  "4b05a902f9": "Der einfache Weg: die Wallet",
+ "da2ea6cf5d": "Lade <0>GenorynKrypton-1.0.83-Windows-x64-Setup.exe</0> unter <1>Download</1> herunter und führe die Datei aus. Sie installiert sich nur für dich und verlangt keine Administratorrechte. Der Node ist enthalten.",
  "d2ad01f336": "Wallet erstellen oder öffnen",
  "0cac70b994": "Wähle ein Passwort, schreib die 24 Wörter auf Papier.",
  "07ca14cd32": "Dein Node ist eingeschaltet",
@@ -82,6 +83,8 @@
  "8b98b868f2": "Ohne die Wallet: die Kommandozeile",
  "f53130b195": "Der Node ist ein eigenes Programm, <0/>, im Ordner, in den die Wallet installiert wurde (und im portablen Zip). In PowerShell:",
  "3e719b2a25": "Damit er mit Windows startet, lege in der <0>Aufgabenplanung</0> eine Aufgabe an, die <1/> „bei der Anmeldung“ ausführt. Führe ihn nicht gleichzeitig mit dem eigenen Node der Wallet aus: Beide würden denselben Ordner und dieselben Ports verwenden.",
+ "54601c7de5": "<0>macOS 14+</0> · Apple silicon und Intel · Ohne Miner",
+ "bf9cf0e220": "Installieren Sie für den Build aus dem Quellcode die Xcode Command Line Tools und Rust.",
  "fa32091b7b": "Die Chain wird in <0/> gespeichert. In einem zweiten Terminal-Fenster zeigt <1/>, wie weit der Node ist. macOS fragt, ob <2/> eingehende Verbindungen annehmen darf: Erlaube es, wenn andere Nodes deinen erreichen sollen.",
  "7ef84dcd83": "Was dich erwartet",
  "d0d29a3f5a": "Ein neuer Node beginnt bei Block 0 und arbeitet sich nach oben, wobei er laufend prüft. Auf einem schnellen Desktop-Prozessor (Intel Core Ultra 9 285K) dauerte das bei Block 21,800 am 19. November 2026 32 Minuten; ein langsamerer Computer braucht länger, und die Zeit wächst mit der Chain. Er kann pausieren und weitermachen; du kannst ihn jederzeit stoppen, und er macht dort weiter, wo er war.",
@@ -143,13 +146,9 @@
  "a7f39ebfd0": "Eine der drei Türen ist zu: siehe <0>Netzwerkkonfiguration</0>. Der Node funktioniert auch ohne sie.",
  "834c08cbe8": "Kommst du nicht weiter?",
  "a1ddc986b4": "Schreib, was du getan hast, was du erwartet hast und was du gesehen hast. Veröffentliche nie deine Wiederherstellungsphrase.",
- "f75e0bd8ff": "Fehler melden",
  "0a8d944c27": "So betreibst du einen Full Node von Genoryn Krypton, Schritt für Schritt: warum es wichtig ist, was es kostet, Anleitungen für Linux, Windows und macOS, Port 30333 öffnen, Anpassung, Konsole und API nutzen und aktualisieren.",
  "da7a51bd52": "Einen Full Node betreiben: Genoryn Krypton unter Linux, Windows und macOS",
  "cf5b27f261": "Warum ein Full Node wichtig ist, was er kostet, und Schritt-für-Schritt-Anleitungen für Linux, Windows und macOS: Installation, erste Synchronisierung, Port 30333 öffnen, Anpassung, die Konsole und die API.",
  "6863067eb0": "Symptom",
- "f5985de1fd": "Ursache",
- "54601c7de5": "<0>macOS 14+</0> · Apple silicon und Intel · Ohne Miner",
- "bf9cf0e220": "Installieren Sie für den Build aus dem Quellcode die Xcode Command Line Tools und Rust.",
- "032de980e8": "Lade <0>GenorynKrypton-1.0.82-Windows-x64-Setup.exe</0> unter <1>Download</1> herunter und führe die Datei aus. Sie installiert sich nur für dich und verlangt keine Administratorrechte. Der Node ist enthalten."
+ "f5985de1fd": "Ursache"
 }

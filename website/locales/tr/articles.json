@@ -27,5 +27,8 @@
  "87815cac0e": "Sitedeki veya masaüstü cüzdanındaki işlem geçmişinde Bugün, Dün veya özel tarih aralığını seçin.",
  "6bce982b05": "Daha derine inin",
  "8495690f9b": "Ayrıntılar nerede",
- "2a7882d090": "<0>Belgeler</0> cüzdandan API'ye kadar her şeyi kapsar, <1>spesifikasyonlar</1> her kuralı tanımlar ve <2>SSS</2> en çok sorulan soruları yanıtlar. Kuantum sorusunun kısa versiyonu için <3>Kuantum güvenliği</3> sayfasına bakın."
+ "2a7882d090": "<0>Belgeler</0> cüzdandan API'ye kadar her şeyi kapsar, <1>spesifikasyonlar</1> her kuralı tanımlar ve <2>SSS</2> en çok sorulan soruları yanıtlar. Kuantum sorusunun kısa versiyonu için <3>Kuantum güvenliği</3> sayfasına bakın.",
+ "97c23a7c5f": "Yüz yıl için tasarlandı: her Mainnet bloğu yeniden kontrol edildi",
+ "5bb94f3de2": "Her Mainnet bloğunu genesis'ten itibaren yeniden oynattık ve konsensüs kuralları aynı kalırken kodun nasıl değişebileceğini test ettik. Testler şöyle geçti.",
+ "3ddda92ca6": "3 dk okuma"
 }

@@ -1,0 +1,116 @@
+/* Shared installer center. With scripting disabled all the original release links remain usable. */
+.app-center { max-width: 1190px; padding-top: clamp(20px, 3.1vw, 38px); padding-bottom: 68px; }
+.app-center :where(h1, h2, h3, p, ol, figure) { margin: 0; }
+.app-center svg { flex: none; width: 19px; height: 19px; }
+.app-center h1, .app-center h2 { font: 650 clamp(30px, 4.5vw, 58px)/1.06 var(--font-display); letter-spacing: -.055em; text-wrap: balance; }
+.app-center :where(h1, h2, h3, p, a, li, summary, code) { overflow-wrap: anywhere; }
+.app-center :where(a, summary):focus-visible { outline: 2px solid var(--text-primary); outline-offset: 4px; }
+.app-heading, .installer-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 24px; }
+.app-heading h1 { font-size: clamp(44px, 6vw, 74px); }
+.app-heading p { font-size: clamp(15px, 1.6vw, 19px); color: var(--text-secondary); align-self: end; max-width: 22em; padding-block: 8px; }
+.app-heading > a, .installer-heading > a { display: inline-flex; align-items: center; gap: 8px; font: 550 14px/1.5 var(--font-sans); text-decoration: none; padding-block: 6px; color: var(--text-secondary); }
+.app-heading { display: grid; grid-template-columns: auto auto; }
+.app-heading > a { grid-column: 1 / -1; justify-self: start; white-space: nowrap; }
+.app-heading > a:hover, .installer-heading > a:hover { color: var(--text-primary); }
+.installer-tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; margin-bottom: 12px; }
+.installer-tabs a { min-width: 0; border: 1px solid var(--line); border-radius: 13px; min-height: 58px; padding: 10px; display: flex; align-items: center; justify-content: center; gap: 10px; font: 550 14px/1.25 var(--font-sans); color: var(--text-secondary); text-decoration: none; text-align: center; background: var(--bg-card); transition: background .16s, color .16s; }
+.installer-tabs svg { width: 22px; height: 22px; }
+.installer-tabs a:hover { color: var(--text-primary); background: var(--bg-hover); }
+.installer-tabs a[aria-current] { color: var(--text-primary); background: var(--bg-raised); border-color: var(--text-secondary); }
+[data-device="windows"] [data-choose="windows"], [data-device="macos"] [data-choose="macos"],
+[data-device="android"] [data-choose="android"], [data-device="ios"] [data-choose="ios"],
+[data-device="linux"] [data-choose="linux"], [data-device="extension"] [data-choose="extension"] { order: -1; }
+[data-installer="windows"] [data-app]:not([data-app="windows"]), [data-installer="macos"] [data-app]:not([data-app="macos"]),
+[data-installer="linux"] [data-app]:not([data-app="linux"]), [data-installer="android"] [data-app]:not([data-app="android"]),
+[data-installer="extension"] [data-app]:not([data-app="extension"]), [data-installer="ios"] [data-app]:not([data-app="ios"]) { display: none; }
+.installer-panel { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); grid-template-areas: "copy media" "steps steps"; align-items: center; gap: 26px 16px; padding: clamp(20px, 3.2vw, 38px); border: 1px solid var(--line); background: var(--surface); border-radius: 24px; margin-bottom: 14px; scroll-margin-top: 150px; }
+.installer-copy { grid-area: copy; min-width: 0; }
+.installer-copy h2 { margin: 17px 0 12px; font-size: clamp(34px, 4vw, 50px); }
+.installer-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; font: 500 12px/1.45 var(--font-mono); color: var(--text-secondary); }
+.installer-meta span:first-child { border: 1px solid var(--line-strong); padding: 3px 9px; color: var(--text-primary); border-radius: 8px; }
+.installer-copy p { font: 400 15px/1.55 var(--font-sans); color: var(--text-secondary); max-width: 48ch; }
+.installer-copy .installer-notice { font-size: 13px; margin-top: 12px; }
+.installer-actions { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; margin-top: 22px; }
+.installer-actions .btn { gap: 9px; text-align: center; white-space: normal; padding: 14px 17px; line-height: 1.3; height: auto; min-height: 48px; max-width: 100%; }
+.installer-check, .installer-resources details { scroll-margin-top: 84px; }
+.app-center summary { display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; color: var(--text-primary); font: 600 15px/1.45 var(--font-sans); min-height: 54px; }
+.app-center summary::-webkit-details-marker { display: none; }
+.app-center summary svg:last-child { margin-left: auto; width: 16px; height: 16px; }
+.app-center [open] summary svg:last-child { transform: rotate(45deg); }
+.installer-check { margin-top: 14px; border-top: 1px solid var(--line); }
+.installer-check summary { font-size: 14px; min-height: 44px; color: var(--text-secondary); }
+.installer-check summary:hover { color: var(--text-primary); }
+.installer-check .dl-sum { display: grid; gap: 4px; max-width: none; }
+.installer-check .dl-sum code { white-space: normal; overflow-wrap: anywhere; font-size: 12px; }
+.app-center .installer-check a, .app-center .installer-how a, .app-center .installer-resources a, .app-center .installer-terms a { color: var(--text-primary); text-decoration: underline; text-underline-offset: .22em; text-decoration-color: var(--line-strong); }
+.installer-check > div { margin-bottom: 12px; }
+.installer-check > div, .installer-check > a { font-size: 13px; }
+.installer-media, .installer-ios { grid-area: media; margin: 0; min-width: 0; }
+.installer-media > div, .installer-ios { display: flex; align-items: center; justify-content: center; gap: 2.5%; isolation: isolate; position: relative; padding: 4% 5%; background: radial-gradient(ellipse, var(--bg-raised), transparent 72%); }
+.installer-media > div::before, .installer-ios::before { content: ""; position: absolute; inset: -4% 0; z-index: -1; background: radial-gradient(var(--line-strong) .8px, transparent 1px) center / 14px 14px; mask-image: radial-gradient(ellipse, black 58%, transparent); }
+.installer-media img { display: block; width: 100%; height: auto; border: 1px solid var(--line-strong); border-radius: 11px; box-shadow: 0 16px 35px #0003; }
+#android .installer-media img { width: 29%; border-radius: 8% / 3.6%; }
+#android .installer-media img:nth-child(2) { width: 34%; }
+.installer-media figcaption { color: var(--text-secondary); font: 400 12px/1.45 var(--font-sans); text-align: center; padding-top: 4px; }
+.installer-ios { min-height: 240px; }
+.installer-ios img { border-radius: 24%; border: 1px solid var(--line-strong); }
+.installer-how { grid-area: steps; border-top: 1px solid var(--line); padding-top: 24px; }
+.installer-how h3 { font: 600 19px/1.3 var(--font-display); letter-spacing: -.02em; margin: 0 0 18px; }
+.installer-how ol { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0; gap: 22px; counter-reset: how; margin: 0; }
+.installer-how li { position: relative; padding-inline-start: 36px; counter-increment: how; color: var(--text-secondary); font: 400 14px/1.55 var(--font-sans); }
+.installer-how li::before { content: counter(how); position: absolute; inset-inline-start: 0; top: 0; display: grid; place-items: center; background: var(--bg-raised); border-radius: 50%; width: 26px; height: 26px; color: var(--text-primary); font: 500 12px/1 var(--font-mono); }
+.installer-how p { margin-top: 12px; font-size: 13px; line-height: 1.55; color: var(--text-secondary); }
+.installer-how p[translate] { display: flex; flex-wrap: wrap; gap: 4px; }
+.app-center pre.code { white-space: pre-wrap; word-break: break-word; max-width: 100%; margin: 16px 0; padding: 14px; line-height: 1.65; }
+.installer-terms { font-size: 13px; line-height: 1.6; color: var(--text-secondary); margin: 16px auto 32px; }
+.app-guides { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin-block: 32px; }
+.app-guides a { display: flex; align-items: center; gap: 14px; padding: 22px; border-radius: var(--radius-lg); background: var(--bg-card); border: 1px solid var(--line); text-decoration: none; color: var(--text-primary); font: 550 16px/1.3 var(--font-sans); }
+.app-guides a:hover { background: var(--bg-hover); }
+.app-guides svg:last-child { margin-left: auto; color: var(--text-secondary); }
+.installer-resources details { border-top: 1px solid var(--line); padding-block: 4px; }
+.installer-resources details:last-child { border-bottom: 1px solid var(--line); }
+.installer-resources details > div { color: var(--text-secondary); font-size: 15px; line-height: 1.7; padding: 0 0 16px 29px; }
+.installer-resources p { margin: 6px 0 14px; max-width: 84ch; }
+.installer-resources code, .installer-how code { font-size: .9em; white-space: normal; }
+@media (max-width: 920px) {
+  .installer-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .installer-tabs a { min-height: 48px; }
+  .installer-panel { scroll-margin-top: 194px; }
+  .installer-how ol { grid-template-columns: 1fr; gap: 14px; }
+  .app-guides { gap: 8px; }
+  .app-guides a { font-size: 14px; padding: 14px; gap: 8px; }
+}
+@media (max-width: 720px) {
+  .app-center { padding-top: 16px; }
+  .app-heading, .installer-heading { margin-bottom: 16px; gap: 8px; }
+  .app-heading > a, .installer-heading > a { font-size: 13px; }
+  .app-heading { grid-template-columns: 1fr; }
+  .app-heading p { padding: 0; }
+  .installer-panel { grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "media" "steps"; padding: 18px; gap: 18px; border-radius: 18px; }
+  .installer-actions { margin-top: 16px; }
+  .installer-actions .btn { flex: 1 1 auto; justify-content: center; font-size: 14px; padding: 12px; }
+  .installer-copy h2 { font-size: 30px; margin-block: 12px 8px; }
+  .installer-copy p { font-size: 14px; }
+  .installer-notice { margin-top: 8px; }
+  .installer-check { margin-top: 10px; }
+  .installer-media > div { padding: 2% 4%; }
+  .installer-media figcaption { padding-top: 9px; }
+  .installer-how { padding-top: 16px; }
+  .installer-how h3 { font-size: 17px; }
+  .installer-ios { min-height: 140px; }
+  .app-guides { grid-template-columns: 1fr; }
+  .installer-resources details > div { padding-left: 0; font-size: 14px; }
+}
+@media (max-width: 520px) {
+  .installer-tabs { gap: 5px; margin-bottom: 8px; }
+  .installer-tabs a { gap: 5px; font-size: 12px; flex-direction: column; border-radius: 10px; padding: 8px 4px; }
+  .installer-tabs svg { width: 18px; height: 18px; }
+  .installer-panel { scroll-margin-top: 222px; }
+  .installer-heading h1 { font-size: clamp(25px, 7.3vw, 32px); }
+  .installer-panel:not(#ios) .installer-copy { display: flex; flex-direction: column; }
+  .installer-panel:not(#ios) .installer-copy :is(.installer-meta, h2, .installer-actions) { order: -1; }
+  .installer-panel:not(#ios) .installer-actions { margin: 4px 0 12px; }
+  .installer-actions .btn { font-size: 13px; }
+  .installer-check summary { font-size: 13px; }
+  .installer-meta { font-size: 11px; }
+}

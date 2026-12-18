@@ -7,7 +7,7 @@ import re
 
 SITE = "https://genoryn.io"
 NAME = "Genoryn Krypton"
-VERSION = "1.0.82"
+VERSION = "1.0.83"
 # The first release with the browser extension: older builds neither link nor describe its zip.
 EXTENSION_SINCE = (1, 0, 69)
 ANDROID_SINCE = (1, 0, 72)
@@ -42,15 +42,22 @@ PAGES = {
     "trades": {"path": "/trades", "file": "trades.html", "priority": "0.8", "freq": "always", "crumb": "Trade history",
                "og_title": "GNR trade history: every completed swap with bitcoin",
                "og_desc": "Every completed GNR atomic swap with bitcoin: prices, volume and swaps day by day, in charts and in full, each with its proof on the GNR chain."},
+    "live": {"path": "/live", "file": "live.html", "priority": "0.8", "freq": "daily",
+            "og_title": "Genoryn Live", "og_desc": "Explore recent blocks, network activity, hashrate and difficulty on Genoryn mainnet."},
+    "apps": {"path": "/apps", "file": "apps.html", "priority": "0.8", "freq": "daily",
+            "og_title": "Genoryn Apps", "og_desc": "Choose a Genoryn Krypton wallet, verify the download and set up your first account."},
+    "community": {"path": "/community", "file": "community.html", "priority": "0.8", "freq": "daily",
+                  "og_title": "Genoryn Community", "og_desc": "Read project news, explore articles and join the discussion on Genoryn Talks."},
+    "hub": {"path": "/hub", "file": "hub.html", "priority": "0.8", "freq": "daily",
+            "og_title": "Genoryn", "og_desc": "Find wallets, network data, guides and discussions in one place."},
+    "seed": {"path": "/seed", "file": "seed.html", "priority": "0.8", "freq": "daily",
+             "og_title": "Genoryn Network", "og_desc": "Check the independent seed node and learn how Genoryn peers connect."},
     "download": {"path": "/download", "file": "download.html", "priority": "0.9", "freq": "weekly",
                  "og_title": "Download the Genoryn Krypton (GNR) Wallet for Windows, Linux, macOS and Android",
                  "og_desc": "Download Genoryn Krypton for Windows, Linux, macOS and Android. The Mac preview includes Exchange and a full node without mining."},
     "docs": {"path": "/docs", "file": "docs.html", "type": "article", "priority": "0.8", "freq": "weekly",
              "og_title": "Genoryn Krypton documentation",
              "og_desc": "Wallet, security, cryptography, emission and scarcity, mining, atomic swaps with bitcoin, the market price, light clients, the P2P network, node operation, API, SDKs and integration."},
-    "tokens": {"path": "/tokens", "file": "tokens.html", "type": "article", "priority": "0.9", "freq": "daily",
-              "og_title": "Quantum Tokens: planned for Genoryn Krypton",
-              "og_desc": "Planned for a future release, not live yet: stablecoins and other tokens anyone will be able to deploy, as private and quantum-safe as GNR, with every issuer power declared up front."},
     "faq": {"path": "/faq", "file": "faq.html", "priority": "0.9", "freq": "weekly", "type": "article",
             "og_title": "Genoryn Krypton (GNR) FAQ: quantum security, privacy, mining, swaps",
             "og_desc": "Straight answers about Genoryn Krypton: what it is, how it resists quantum computers, what is private, how to mine and buy GNR, wallets, fees, audits and who controls it."},
@@ -131,6 +138,11 @@ PAGES = {
 # Long-form articles, served under /articles/ (featured first). Each has an Article, a FAQPage
 # and a three-level BreadcrumbList; its questions are shown on the page from ARTICLE_FAQ.
 ARTICLES = {
+    "art-century": {"path": "/articles/built-for-a-hundred-years", "file": "article-built-for-a-century.html",
+                    "crumb": "Built for a hundred years", "published": "2026-12-17",
+                    "og_title": "Built for a hundred years: every Mainnet block, checked again",
+                    "og_desc": "We replayed every Mainnet block from genesis and tested how the code can change while the consensus rules stay the same. Here is how the tests went.",
+                    "about": ["consensus", "cryptographic agility", "long-term security"]},
     "art-android": {"path": "/articles/send-gnr-on-android", "file": "article-send-gnr-on-android.html",
                     "crumb": "How to send GNR on Android", "published": "2026-12-15",
                     "og_title": "How to send GNR on Android",
@@ -208,7 +220,7 @@ APP = {"@type": "SoftwareApplication", "@id": SITE + "/#wallet", "name": "Genory
        "applicationCategory": "FinanceApplication", "applicationSubCategory": "Cryptocurrency wallet and miner",
        "operatingSystem": "Windows 10, Windows 11, Linux, macOS 14+", "softwareVersion": VERSION,
        "downloadUrl": "https://github.com/genoryn/genoryn/releases/latest", "url": SITE + "/download",
-       "image": OG, "screenshot": SITE + "/assets/shots/wallet-v1.0.77.png", "license": "https://opensource.org/licenses/MIT",
+       "image": OG, "screenshot": SITE + "/assets/shots/wallet-v1.0.83.png", "license": "https://opensource.org/licenses/MIT",
        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
        "featureList": ["Quantum-resistant zk-STARK shielded transfers", "Hybrid X25519 + ML-KEM-1024 encryption",
                        "GPU and CPU mining on Windows and Linux", "Verified light sync without a full node", "Optional full node"],
@@ -218,7 +230,7 @@ ANDROID = {"@type": "MobileApplication", "@id": SITE + "/#android-wallet", "name
            "operatingSystem": "Android 9+", "softwareVersion": VERSION,
            "downloadUrl": f"https://github.com/genoryn/genoryn/releases/download/v{VERSION}/genoryn-krypton-{VERSION}-android.apk",
            "url": SITE + "/download#android", "image": OG, "license": "MIT OR Apache-2.0",
-           "screenshot": [SITE + f"/assets/shots/android-{view}-v1.0.78.png" for view in ("home", "send", "history")],
+           "screenshot": [SITE + f"/assets/shots/android-{view}-v1.0.83.png" for view in ("home", "send", "history")],
            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
            "featureList": ["Multiple wallets", "Send privately", "Receive payments", "Transaction history", "Payment proofs"],
            "publisher": {"@id": SITE + "/#org"}}
@@ -226,7 +238,7 @@ EXTENSION = {"@type": "SoftwareApplication", "@id": SITE + "/#extension", "name"
              "applicationCategory": "FinanceApplication", "applicationSubCategory": "Cryptocurrency wallet",
              "operatingSystem": "Chrome, Brave, Microsoft Edge", "softwareVersion": VERSION,
              "downloadUrl": f"https://github.com/genoryn/genoryn/releases/download/v{VERSION}/genoryn-extension-{VERSION}.zip",
-             "screenshot": SITE + "/assets/shots/extension-tab-v1.0.77.png",
+             "screenshot": SITE + "/assets/shots/extension-tab-v1.0.83.png",
              "url": SITE + "/download#extension", "image": OG, "license": "MIT OR Apache-2.0",
              "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
              "featureList": ["Light wallet in the browser", "Private sends and receipts", "Payment proofs", "Multiple wallets"],
@@ -264,12 +276,7 @@ ABOUT_FAQ = [
     ("Has it been audited?", "It has had an internal audit and a privately reported external review, whose findings are fixed. A full independent audit has not been done yet."),
 ]
 
-COINS_FAQ = [
-    ("When will quantum tokens arrive?", "In a future release. The network turns them on at a block height announced with that update, so every node and wallet can update first."),
-    ("Will token transfers be private?", "Yes, exactly like GNR: the token, the amount, the sender and the recipient will be hidden by a zero-knowledge proof. Only the creation and destruction of tokens will be public."),
-    ("Could an issuer freeze or take my tokens?", "No. No issuer will be able to take tokens, see balances or freeze a single holder; anything an issuer may do will be declared before the token exists."),
-    ("Do I need to do anything now?", "No. Keep your wallet up to date; its Tokens tab turns on by itself when tokens are activated."),
-]
+
 
 # Shown on /faq (build.py renders them) and mirrored in its JSON-LD. Answers may hold links.
 FAQ_GROUPS = [
@@ -321,10 +328,6 @@ FAQ_GROUPS = [
         ("How do I back up my wallet?", "Write down the 24-word recovery phrase with its numbers when you create the wallet. The phrase restores the wallet on any computer. Nobody can recover coins without the phrase, or the wallet file and its password."),
         ("What does a transfer cost?", "A small fee paid to miners, about 0.00003 GNR when the network is not busy."),
         ("How do I know a download is genuine?", "Every release publishes SHA256SUMS signed with the project's hybrid post-quantum release key (ML-DSA-87 + SLH-DSA). The wallet checks that signature before it installs an update."),
-    ]),
-    ("tokens", "Quantum tokens", [
-        ("What are quantum tokens?", "A planned feature, not live yet: stablecoins and other tokens that anyone will be able to deploy on Genoryn Krypton, as private and quantum-safe as GNR, with everything an issuer may do declared before the token exists. <a href=\"/tokens\">The plan</a>."),
-        ("Can I deploy or buy a token today?", "No. No token exists on Genoryn Krypton today. Tokens will be turned on at a block height announced with a future release."),
     ]),
     ("trust", "Project and trust", [
         ("Has the code been audited?", "It has had an internal audit and a privately reported external review, whose findings are fixed. A full independent audit has not been done yet; the zk-STARK spend circuit and the consensus code are original work and should be reviewed before significant value is trusted to them."),
@@ -394,6 +397,10 @@ PAGE_FAQ = {"exchanges": EXCHANGES_FAQ, "art-quantum": ART_QUANTUM_FAQ, "art-pqc
                    "The market estimate uses several recent verified swaps. A single trade keeps its original execution price.")],
     "art-wallet": [("Does switching wallets move funds?",
                    "No. Switching changes which wallet you see. Each wallet needs its own backup.")],
+    "art-century": [("Does Genoryn need a consensus change to keep running?",
+                     "No. Issuance, difficulty, block limits and capacity work unchanged for more than a century: new GNR alone is created for about 116 years."),
+                    ("Did the test touch the live network or any wallet?",
+                     "No. It replayed a saved copy of Mainnet in memory and used disposable test wallets on a private Devnet.")],
     "art-map": [("Can the map count mining machines?",
                    "No. Machines run at different speeds, and one node can serve many miners.")],
     "art-dates": [("Why is a known trade missing?",
@@ -417,7 +424,7 @@ def faq_page_html():
     return "\n".join(out)
 
 
-_ICONS = {"art-quantum": "n-explorer", "art-pqc": "n-check", "art-private": "n-eye", "art-buy": "n-swap", "art-mining": "n-mining",
+_ICONS = {"art-century": "n-check", "art-quantum": "n-explorer", "art-pqc": "n-check", "art-private": "n-eye", "art-buy": "n-swap", "art-mining": "n-mining",
     "art-android": "n-wallet",
     "art-proof": "n-check",
     "art-swap": "n-swap",
@@ -487,12 +494,6 @@ def graph(page, lang="en"):
                    "publisher": {"@id": SITE + "/#org"}, "image": OG, "mainEntityOfPage": url,
                    "about": ["Genoryn Krypton", "quantum-resistant cryptocurrency", "privacy coin", "post-quantum cryptography", "Bitcoin"]},
                   CODE, faq(ABOUT_FAQ), crumbs("About", p["path"])]
-    elif page == "tokens":
-        items += [{"@type": "Article", "headline": "Quantum Tokens: planned for Genoryn Krypton", "url": url, "inLanguage": "en",
-                   "dateModified": modified, "author": {"@type": "Person", "name": "Zarazi Sokani"},
-                   "publisher": {"@id": SITE + "/#org"}, "image": OG, "mainEntityOfPage": url,
-                   "about": ["quantum tokens", "private tokens", "stablecoins", "zk-STARK", "Genoryn Krypton"]},
-                  faq(COINS_FAQ), crumbs("Quantum tokens", p["path"])]
     elif page == "faq":
         items += [faq([qa for _, _, pairs in FAQ_GROUPS for qa in pairs]), crumbs("FAQ", p["path"])]
     elif page == "quantum":
@@ -565,7 +566,14 @@ def graph(page, lang="en"):
     return json.dumps({"@context": "https://schema.org", "@graph": items}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
 
+ENGLISH = "en"
+PORTALS = {"/hub": "org", "/apps": "app", "/community": "community", "/live": "live", "/seed": "net"}
+
+
 def local_url(path, lang):
+    if path in PORTALS:
+        origin = "https://genoryn." + PORTALS[path]
+        return origin + ("/" if lang == "en" else f"/{lang}" + path)
     return SITE + (path if lang == "en" else f"/{lang}" + ("/" if path == "/" else path))
 
 
@@ -573,13 +581,15 @@ def alternates(page, langs):
     import i18n
     path = PAGES[page]["path"]
     out = [f'<link rel="alternate" hreflang="{i18n.INFO[c]["lang"]}" href="{local_url(path, c)}">' for c in langs]
-    return out + [f'<link rel="alternate" hreflang="x-default" href="{SITE + path}">']
+    return out + [f'<link rel="alternate" hreflang="x-default" href="{local_url(path, ENGLISH)}">']
 
 
 def head(page, lang="en", langs=("en",)):
     import i18n
     p = PAGES[page]
     url = local_url(p["path"], lang)
+    poster = page == "agility"
+    image = SITE + "/assets/agility-cover.webp" if poster else OG
     t = lambda s: s.replace("&", "&amp;").replace('"', "&quot;")
     return "\n".join([
         f'<link rel="canonical" href="{url}">',
@@ -599,14 +609,14 @@ def head(page, lang="en", langs=("en",)):
         f'<meta property="og:url" content="{url}">',
         f'<meta property="og:title" content="{t(p["og_title"])}">',
         f'<meta property="og:description" content="{t(p["og_desc"])}">',
-        f'<meta property="og:image" content="{OG}">',
-        '<meta property="og:image:width" content="1200">',
-        '<meta property="og:image:height" content="630">',
+        f'<meta property="og:image" content="{image}">',
+        f'<meta property="og:image:width" content="{1672 if poster else 1200}">',
+        f'<meta property="og:image:height" content="{941 if poster else 630}">',
         '<meta property="og:image:alt" content="Genoryn Krypton: quantum-resistant, private money">',
         '<meta name="twitter:card" content="summary_large_image">',
         f'<meta name="twitter:title" content="{t(p["og_title"])}">',
         f'<meta name="twitter:description" content="{t(p["og_desc"])}">',
-        f'<meta name="twitter:image" content="{OG}">',
+        f'<meta name="twitter:image" content="{image}">',
         '<meta name="twitter:image:alt" content="Genoryn Krypton: quantum-resistant, private money">',
         '<link rel="alternate" type="application/atom+xml" title="Genoryn Krypton releases" href="https://github.com/genoryn/genoryn/releases.atom">',
         f'<script type="application/ld+json">{graph(page, lang)}</script>',
@@ -614,11 +624,11 @@ def head(page, lang="en", langs=("en",)):
 
 
 _HERE = pathlib.Path(__file__).resolve().parent
-_IMAGES = {"home": ["/assets/og.png", "/assets/shots/wallet-v1.0.77.png", "/assets/shots/swap-v1.0.77.png", "/assets/shots/mining-v1.0.77.png"],
-           "download": ["/assets/shots/wallet-v1.0.77.png", "/assets/shots/extension-tab-v1.0.77.png",
-                        "/assets/shots/android-home-v1.0.78.png", "/assets/shots/android-send-v1.0.78.png"],
-           "art-android": ["/assets/shots/android-send-v1.0.78.png"],
-           "mining": ["/assets/shots/mining-v1.0.77.png"]}
+_IMAGES = {"home": ["/assets/og.png", "/assets/shots/wallet-v1.0.83.png", "/assets/shots/swap-v1.0.83.png", "/assets/shots/mining-v1.0.83.png"],
+           "download": ["/assets/shots/wallet-v1.0.83.png", "/assets/shots/extension-tab-v1.0.83.png",
+                        "/assets/shots/android-home-v1.0.83.png", "/assets/shots/android-send-v1.0.83.png"],
+           "art-android": ["/assets/shots/android-send-v1.0.83.png"],
+           "mining": ["/assets/shots/mining-v1.0.83.png"]}
 
 
 def lastmod(key, lang="en"):
@@ -640,10 +650,12 @@ def sitemap(langs=("en",)):
     import i18n
     urls = ""
     for key, p in PAGES.items():
+        if p["path"] in PORTALS:
+            continue  # Canonical pages on other origins are linked from navigation.
         imgs = "".join(f"<image:image><image:loc>{SITE}{i}</image:loc></image:image>"
                        for i in _IMAGES.get(key, []) if (_HERE / i.lstrip("/")).exists() or (_HERE.parent / "design" / i.lstrip("/")).exists())
         alts = "".join(f'<xhtml:link rel="alternate" hreflang="{i18n.INFO[c]["lang"]}" href="{local_url(p["path"], c)}"/>' for c in langs)
-        alts += f'<xhtml:link rel="alternate" hreflang="x-default" href="{SITE}{p["path"]}"/>' if len(langs) > 1 else ""
+        alts += f'<xhtml:link rel="alternate" hreflang="x-default" href="{local_url(p["path"], ENGLISH)}"/>' if len(langs) > 1 else ""
         for c in langs:
             urls += (f"<url><loc>{local_url(p['path'], c)}</loc><lastmod>{lastmod(key, c)}</lastmod>"
                      f"<changefreq>{p['freq']}</changefreq><priority>{p['priority']}</priority>{alts}{imgs if c == 'en' else ''}</url>")

@@ -1,7 +1,6 @@
 {
  "_review": "machine",
  "9ba9407549": "CPU ve GPU'larda Post-Kuantum Bir Coin Madenciliği: KryptoHash",
- "d4f4c12ee5": "Post-kuantum bir coin madenciliği",
  "e479077d9c": "<0>Genoryn Krypton (GNR)</0>, Bitcoin gibi iş kanıtıyla madencilikle üretilir, ama sıradan ekran kartları ve işlemciler üzerinde; ve her madenciye bir havuza katılmadan işteki payına göre ödeme yapılır. Bu makale madencilik algoritmasını, iş kanıtının neden bir kuantum bilgisayarın tehdit ettiği kısım olmadığını, donanımın ne yaptığını, ödüllerin nasıl ödendiğini ve nasıl başlanacağını anlatıyor.",
  "cb8ef13355": "İş kanıtı kuantum bilgisayarlara neden dayanır",
  "707d0c96ca": "İş kanıtı, bir hedefin altında bir hash bulma yarışıdır. Hiçbir anahtar ve imza kullanmaz; bu yüzden eliptik eğrileri kıran Shor algoritmasının saldıracağı bir şey yoktur. Hash fonksiyonlarına karşı yalnızca Grover algoritması uygulanabilir ve en fazla karesel bir hızlanma sağlar. Kuantum donanım bir gün daha hızlı madencilik yapsa bile ağ, her yeni çip neslinde yaptığını yapar: zorluğu artırır. Genoryn Krypton'un zorluğu her blokta yeniden hesaplanır (son 90 çözüm süresi üzerinden LWMA), böylece yaklaşık her 60 saniyede bir blok üretilir.",

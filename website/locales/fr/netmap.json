@@ -7,7 +7,6 @@
  "d4fbe2060a": "Faites glisser pour tourner · pincez ou faites défiler pour zoomer",
  "fbc6d752fe": "chargement…",
  "072ed8f180": "Mise à jour chaque minute · montre le réseau avec environ 1 minute de retard",
- "053833013d": "Dernier bloc",
  "c30203d2d2": "Ils font vivre le réseau",
  "16d498af72": "mineurs puissants, estimés à partir du hashrate",
  "bfc8c11830": "Mineurs, dernière heure",
@@ -39,8 +38,6 @@
  "254846d73c": "Carte du réseau Genoryn Krypton : le réseau en direct en 3D",
  "7f1e68fd07": "Le dernier bloc, les mineurs de la dernière heure, les adresses payées par chaque bloc et les nœuds connectés en ce moment, sous forme de graphe 3D en direct mis à jour chaque minute.",
  "e57a70983c": "Vue de la carte",
- "0e47f09a74": "Zoom avant",
- "bc7b631a68": "Zoom arrière",
  "fcf33ff445": "Revenir à la vue initiale",
  "de07d07209": "Vérifications"
 }

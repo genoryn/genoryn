@@ -1888,6 +1888,58 @@ impl Wallet {
         )
     }
 
+    /// Only a new sell offer can reuse a note whose hold is ending. Check the note
+    /// itself: a hold can outlive a spend or refer to change still on its way.
+    fn offer_notes(&self, now: u64) -> impl Iterator<Item = &OwnedNote> {
+        self.state.notes.iter().filter(move |n| {
+            n.position.is_some()
+                && n.spent_height.is_none()
+                && n.pending_spend.is_none()
+                && n.value > 0
+                && n.coin.is_none()
+                && self.hold_of(&n.cm, now).is_none_or(|h| h.until.is_some())
+        })
+    }
+
+    /// Check the budget for a group of sell lots before setting aside the first.
+    /// `reserved` covers older offers without a hold of their own. This is only a
+    /// preflight: each lot still has to secure its own note via [`Wallet::set_aside`].
+    pub fn check_sell_lots(
+        &self,
+        lots: impl IntoIterator<Item = u64>,
+        reserve_fee: u64,
+        transfer_fee: u64,
+        reserved: u64,
+    ) -> Result<()> {
+        let mut need = 0u64;
+        let mut targets = Vec::new();
+        for lot in lots {
+            let amount = lot.checked_add(reserve_fee).context("amount overflow")?;
+            need = need.checked_add(amount).context("amount overflow")?;
+            targets.push(Some(amount));
+        }
+        let mut have = 0u64;
+        for n in self.offer_notes(crate::now()) {
+            have = have.checked_add(n.value).context("amount overflow")?;
+            if let Some(slot) = targets.iter_mut().find(|t| **t == Some(n.value)) {
+                *slot = None;
+            }
+        }
+        have = have.saturating_sub(reserved);
+        // An exact note costs no transfer fee. After the first split, budget for
+        // every remaining transfer: the split may use a later lot's exact note.
+        for _ in targets.into_iter().skip_while(Option::is_none) {
+            need = need.checked_add(transfer_fee).context("amount overflow")?;
+        }
+        ensure!(
+            have >= need,
+            "this wallet can use {} GNR for this offer, including GNR committed by ended offers. The offer needs {} GNR including fees. GNR in open offers, in swaps or still maturing does not count",
+            emission::format_amount(have),
+            emission::format_amount(need)
+        );
+        Ok(())
+    }
+
     /// Puts `amount` into a note of its own and holds it for `tag` (a sell offer), so
     /// that exactly these coins back the offer and nothing else can spend them.
     ///
@@ -1910,47 +1962,22 @@ impl Wallet {
         );
         ensure!(self.verifier.is_some(), "sync the wallet first");
         let now = crate::now();
-        let usable = |n: &&OwnedNote| {
-            n.position.is_some()
-                && n.spent_height.is_none()
-                && n.pending_spend.is_none()
-                && n.value > 0
-                && n.coin.is_none()
-        };
-        // Being released (the hold ends at a known time), as opposed to backing an offer.
-        let cooling = |n: &&OwnedNote| self.hold_of(&n.cm, now).is_some_and(|h| h.until.is_some());
-        let free = |n: &&OwnedNote| !self.held_at(&n.cm, now);
-        let notes = &self.state.notes;
-        if let Some(n) = notes
-            .iter()
-            .filter(usable)
+        // For an exact match, prefer the first note already being released.
+        let exact = self
+            .offer_notes(now)
             .filter(|n| n.value == amount)
-            .find(|n| cooling(n))
-            .or_else(|| {
-                notes
-                    .iter()
-                    .filter(usable)
-                    .filter(|n| n.value == amount)
-                    .find(|n| free(n))
-            })
-        {
-            let cm = n.cm;
+            .min_by_key(|n| !self.held_at(&n.cm, now))
+            .map(|n| n.cm);
+        if let Some(cm) = exact {
             self.hold(cm, tag)?;
             return Ok(Aside::Ready(cm));
         }
         let need = amount.checked_add(fee).context("amount overflow")?;
         // Free notes first: then nothing that is being released is touched.
-        let chosen = match Self::pick(notes.iter().filter(usable).filter(free).collect(), need) {
+        let free = self.offer_notes(now).filter(|n| !self.held_at(&n.cm, now));
+        let chosen = match Self::pick(free.collect(), need) {
             Ok(c) => c,
-            Err(first) => Self::pick(
-                notes
-                    .iter()
-                    .filter(usable)
-                    .filter(|n| free(n) || cooling(n))
-                    .collect(),
-                need,
-            )
-            .map_err(|_| first)?,
+            Err(first) => Self::pick(self.offer_notes(now).collect(), need).map_err(|_| first)?,
         };
         // Change of a note that was being released stays held as that note was.
         let carried = chosen

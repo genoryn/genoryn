@@ -86,7 +86,8 @@
 	}
 	handle {
 		# Clean addresses: /market, not /market.html (old links move permanently).
-		redir /coins /tokens 301
+		@retired path_regexp retired ^/((de|es|fr|ja|ko|pt|ru|tr|zh-cn)/)?(tokens|coins)$
+		redir @retired / 302
 		# The Market became the Exchange in 1.0.68, also in every language (/de/market...).
 		@market path_regexp market ^/((?:[a-z]{2}(?:-[a-z]{2})?/)?)market(?:\.html)?$
 		redir @market /{re.market.1}exchange{?query} 301
@@ -147,3 +148,6 @@ https://genoryn.io, https://www.genoryn.io {
 http://genoryn.io, http://www.genoryn.io, :80 {
 	redir https://genoryn.io{uri} 308
 }
+
+# Optional domains installed after DNS and certificate checks.
+import /etc/caddy/gnr-portals/*.caddy

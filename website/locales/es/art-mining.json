@@ -1,7 +1,6 @@
 {
  "_review": "machine",
  "9ba9407549": "Minar una moneda poscuántica con CPU y GPU: KryptoHash",
- "d4f4c12ee5": "Minar una moneda poscuántica",
  "e479077d9c": "<0>Genoryn Krypton (GNR)</0> se mina con prueba de trabajo, como Bitcoin, pero con tarjetas gráficas y procesadores corrientes, y cada minero cobra según su parte del trabajo sin unirse a un pool. Este artículo explica el algoritmo de minería, por qué la prueba de trabajo no es la parte que amenaza una computadora cuántica, qué hace el hardware, cómo se pagan las recompensas y cómo empezar.",
  "cb8ef13355": "Por qué la prueba de trabajo sobrevive a las computadoras cuánticas",
  "707d0c96ca": "La prueba de trabajo es una carrera por encontrar un hash por debajo de un objetivo. No usa claves ni firmas, así que el algoritmo de Shor, que rompe las curvas elípticas, no tiene nada que atacar. Contra las funciones hash solo sirve el algoritmo de Grover, que da como mucho una aceleración cuadrática. Aunque el hardware cuántico llegara a minar más rápido, la red haría lo que hace con cada nueva generación de chips: subir la dificultad. La dificultad de Genoryn Krypton se recalcula en cada bloque (LWMA sobre los últimos 90 tiempos de resolución) para mantener un bloque cada 60 segundos aproximadamente.",

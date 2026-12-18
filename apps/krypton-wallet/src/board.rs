@@ -1308,13 +1308,6 @@ fn public_display(base: &str, path: &str) -> Result<Value> {
     }
     crate::handoff::display(path, || {
         let v = get(base, path)?;
-        if path == "/v1/btc-price" {
-            let usd = v["USD"]
-                .as_f64()
-                .filter(|p| p.is_finite() && *p > 0.)
-                .context("price unavailable")?;
-            return Ok(json!({"USD":usd}));
-        }
         ensure!(v.is_object(), "invalid market response");
         Ok(v)
     })
@@ -1322,6 +1315,49 @@ fn public_display(base: &str, path: &str) -> Result<Value> {
 #[cfg(not(target_os = "macos"))]
 fn public_display(base: &str, path: &str) -> Result<Value> {
     get(base, path)
+}
+
+/// The website supplies the public BTC/USD snapshot. Keep the provider's
+/// timestamp for display checks. Never retry directly with an external provider.
+fn public_fx() -> Result<Value> {
+    let fetch = || {
+        use std::io::Read;
+        static CLIENT: OnceLock<Option<reqwest::blocking::Client>> = OnceLock::new();
+        let client = CLIENT
+            .get_or_init(|| {
+                reqwest::blocking::Client::builder()
+                    .redirect(reqwest::redirect::Policy::none())
+                    .timeout(Duration::from_secs(15))
+                    .user_agent("genoryn-krypton-wallet")
+                    .build()
+                    .ok()
+            })
+            .as_ref()
+            .context("price unavailable")?;
+        let r = client.get(format!("{PUBLIC_NODE}/v1/btc-price")).send()?;
+        ensure!(r.status().as_u16() == 200, "price unavailable");
+        let mut bytes = Vec::new();
+        r.take(65_537).read_to_end(&mut bytes)?;
+        ensure!(bytes.len() <= 65_536, "price unavailable");
+        let v: Value = serde_json::from_slice(&bytes)?;
+        let usd = v["USD"]
+            .as_f64()
+            .filter(|p| p.is_finite() && *p > 0.)
+            .context("price unavailable")?;
+        Ok(json!({"USD":usd, "time":v["time"].as_u64()}))
+    };
+    #[cfg(target_os = "macos")]
+    return crate::handoff::display("/v1/btc-price", fetch);
+    #[cfg(not(target_os = "macos"))]
+    fetch()
+}
+
+fn attach_fx(market: &mut Value, price: &Value) {
+    if !market.is_object() {
+        *market = json!({});
+    }
+    market["btc_usd"] = price["USD"].clone();
+    market["btc_usd_at"] = price["time"].clone();
 }
 
 /// Refreshes the cached market (at most once a minute).
@@ -1335,29 +1371,8 @@ pub fn refresh_market(a: &App) {
     }
     let base = board_url(a);
     let mut v = public_display(&base, "/v1/swap/market").unwrap_or(Value::Null);
-    #[cfg(target_os = "macos")]
-    if a.network == Network::Mainnet
-        && let Ok(price) = public_display(&base, "/v1/btc-price")
-    {
-        v["btc_usd"] = price["USD"].clone();
-    }
-    #[cfg(not(target_os = "macos"))]
-    {
-        // BTC/USD through genoryn.io (it fetches mempool.space prices, so this wallet's address
-        // is not shown to a third party); mempool.space directly if that fails.
-        let price = |u: &str| {
-            http()
-                .get(u)
-                .send()
-                .and_then(|r| r.json::<Value>())
-                .ok()
-                .filter(|p| p["USD"].is_number())
-        };
-        if let Some(p) = price(&format!("{PUBLIC_NODE}/v1/btc-price"))
-            .or_else(|| price("https://mempool.space/api/v1/prices"))
-        {
-            v["btc_usd"] = p["USD"].clone();
-        }
+    if !cfg!(target_os = "macos") || a.network == Network::Mainnet {
+        attach_fx(&mut v, &public_fx().unwrap_or(Value::Null));
     }
     *market_cache().lock() = (Some(Instant::now()), v);
 }
@@ -1662,17 +1677,12 @@ fn publish_lots(
     let expires = now() + secs;
     match side {
         Side::SellGnr => {
-            let need: u64 = lots
-                .iter()
-                .map(|(g, _)| g + board::RESERVE_FEE + ASIDE_FEE)
-                .sum();
-            let have = available(e.wallet);
-            ensure!(
-                have >= need,
-                "this wallet has {} GNR free; the offer needs {} (its amount and the fees). GNR in your other open offers, in swaps or still maturing does not count",
-                format_amount(have),
-                format_amount(need)
-            );
+            e.wallet.check_sell_lots(
+                lots.iter().map(|&(g, _)| g),
+                board::RESERVE_FEE,
+                ASIDE_FEE,
+                reserved(e.wallet),
+            )?;
             let (g, s) = lots[0];
             let first = publish_offer(
                 e,
@@ -1813,12 +1823,15 @@ fn aside(e: &mut Engine<'_, Multi>, offer: &Offer, r: &mut Reserve) -> Result<()
             );
         }
         Err(x) => {
-            let have = e.wallet.balance().spendable;
-            if x.to_string().contains("insufficient") {
+            if x.to_string().starts_with("insufficient spendable funds:") {
+                e.wallet.check_sell_lots(
+                    [offer.gnr],
+                    board::RESERVE_FEE,
+                    ASIDE_FEE,
+                    reserved(e.wallet),
+                )?;
                 bail!(
-                    "this wallet has {} GNR free; the offer needs {} (its amount and the fees). GNR in your other open offers, in swaps or still maturing does not count",
-                    format_amount(have),
-                    format_amount(need + ASIDE_FEE)
+                    "your GNR is spread over too many small notes for this offer. A transfer can use at most two notes. Wait for ended offers to release their GNR before merging notes"
                 );
             }
             return Err(x);
@@ -3772,13 +3785,23 @@ pub async fn list(axum::extract::State(app): S, h: HeaderMap) -> Response {
         let response = public_display(&base, "/v1/swap/market");
         let market_live = response.is_ok();
         let mut market = response.unwrap_or_else(|_| cached_market());
-        #[cfg(target_os="macos")]
-        if a.network==Network::Mainnet && let Ok(price)=public_display(&base,"/v1/btc-price"){
-            market["btc_usd"]=price["USD"].clone();
-            if market_live { *market_cache().lock()=(Some(Instant::now()),market.clone()); }
+        #[cfg(target_os = "macos")]
+        if a.network == Network::Mainnet {
+            let price = public_fx();
+            if let Ok(price) = price {
+                attach_fx(&mut market, &price);
+                if market_live { *market_cache().lock()=(Some(Instant::now()),market.clone()); }
+            } else {
+                attach_fx(&mut market, &Value::Null);
+            }
         }
-        #[cfg(not(target_os="macos"))]
-        {market["btc_usd"] = cached_market()["btc_usd"].clone();}
+        #[cfg(not(target_os = "macos"))]
+        {
+            let fx = cached_market();
+            if !market.is_object() {market = json!({});}
+            market["btc_usd"] = fx["btc_usd"].clone();
+            market["btc_usd_at"] = fx["btc_usd_at"].clone();
+        }
         if market["quick"].is_object()
             && let Some(listing) = raw["offers"].as_array()
         {
@@ -5162,6 +5185,20 @@ mod tests {
             promise: None,
             stopped: None,
         }
+    }
+
+    #[test]
+    fn display_rate_retains_provider_time_and_clears_on_failure() {
+        let mut market = json!({"now":1750000000,"market":{"price":123}});
+        attach_fx(&mut market, &json!({"USD":62000,"time":1749999920}));
+        assert_eq!(market["btc_usd"], 62000);
+        assert_eq!(market["btc_usd_at"], 1749999920);
+        attach_fx(&mut market, &Value::Null);
+        assert!(market["btc_usd"].is_null() && market["btc_usd_at"].is_null());
+        assert_eq!(market["market"]["price"], 123);
+        let mut malformed = json!([]);
+        attach_fx(&mut malformed, &Value::Null);
+        assert!(malformed["btc_usd"].is_null());
     }
 
     #[test]

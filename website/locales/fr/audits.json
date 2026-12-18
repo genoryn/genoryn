@@ -35,9 +35,7 @@
  "d2313631cc": "Télécharger la 1.0.69",
  "979ff86e26": "constats traités dans la 1.0.69",
  "427dd2969b": "Critique",
- "c4ebc6d4a5": "Élevé",
  "8e588cd187": "Moyen",
- "f793de205e": "Faible",
  "2d7e2e3a25": "Tous sont corrigés, dont quatorze informatifs ; une correction laisse un cas rare : un mineur démarré au moment précis où un mode privé est activé peut démarrer une fois avec un nœud distant avant d'être arrêté. L'Exchange SDK a eu 20 constats de plus, aucun élevé, tous corrigés ; il reste en bêta jusqu'à un examen indépendant.",
  "b3a75b558f": "Ce qui a été vérifié",
  "42283df17d": "Cinq domaines, chacun lu ligne par ligne",
@@ -106,5 +104,7 @@
  "ab59f32bb3": "Vous avez trouvé quelque chose ?",
  "3c15cff09b": "Signalez les vulnérabilités en privé, jamais en public : vous recevez une réponse, une correction, et une mention si vous le souhaitez. Ne testez jamais sur les pièces ou les nœuds d'autres personnes.",
  "2ee2089470": "Comment signaler",
- "1cd7004100": "Audits de sécurité de Genoryn Krypton : ce qui a été vérifié et ce qui a été corrigé"
+ "1cd7004100": "Audits de sécurité de Genoryn Krypton : ce qui a été vérifié et ce qui a été corrigé",
+ "b57a5414fa": "Sécurité des portefeuilles, des messages et du réseau",
+ "fdf2cf9b7d": "Nous avons contrôlé les réservations Quick Swap, les messages privés, le déverrouillage Android et le second nœud de démarrage. Les deux nœuds concordaient au bloc 63,831. Le rapport présente les risques résiduels."
 }

@@ -59,7 +59,6 @@
  "3691b6b0dd": "une offre d’achat a d’abord besoin de ses bitcoins",
  "9ed838d201": "En attente de la mise de côté des GNR de ce lot : le lot précédent passe d'abord (environ une minute chacun).",
  "21da651070": "l'offre est trop petite : chaque lot nécessite au moins 10,000 sat",
- "eab44ba895": "ce portefeuille a {1} GNR disponibles ; l'offre nécessite {2} (son montant et les frais). Les GNR de vos autres offres ouvertes, des échanges ou encore en maturation ne comptent pas",
  "01252ba3e1": "Payé depuis votre solde Bitcoin ; le lot est publié dès que ce paiement a une confirmation (environ dix minutes).",
  "464413c477": "votre solde Bitcoin a {1} BTC disponibles et confirmés ; cette offre nécessite {2} BTC plus les frais de réseau. Ajoutez d'abord des bitcoins à votre solde",
  "d5a2b4ba12": "Preuve de vos GNR auprès du tableau.",
@@ -730,5 +729,7 @@
  "9aff98c1ed": "Verrouillage du portefeuille en cours",
  "90237becda": "Confirmez d’abord les frais",
  "db948c7ec9": "Attendez la fin de la synchronisation et de la vérification avant l’envoi",
- "167e97ce9f": "Les frais ont changé. Vérifiez à nouveau le paiement."
+ "167e97ce9f": "Les frais ont changé. Vérifiez à nouveau le paiement.",
+ "d8171693e7": "vos GNR sont répartis entre trop de petits montants pour cette offre. Un transfert peut en utiliser deux au maximum. Attendez que les offres terminées libèrent leurs GNR avant de regrouper les montants",
+ "5c2755f90a": "ce portefeuille peut utiliser {1} GNR pour cette offre, y compris les GNR engagés dans des offres terminées. Il faut {2} GNR, frais compris. Les GNR engagés dans les offres ouvertes, en cours d’échange ou encore en maturation sont exclus"
 }

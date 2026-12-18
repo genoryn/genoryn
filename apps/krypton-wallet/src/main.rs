@@ -408,7 +408,6 @@ const WINDOW_TABS: &[&str] = &[
     "publish",
     "swaps",
     "trades",
-    "coins",
     #[cfg(not(target_os = "macos"))]
     "mining",
     "network",
@@ -424,6 +423,7 @@ const WINDOW_TABS: &[&str] = &[
     "privacy",
     "dev",
     "news",
+    "guide",
 ];
 
 /// Where a window was, so that it opens there again: its outer position and inner size
@@ -2447,6 +2447,11 @@ fn start_node(app: &App) -> Result<()> {
     cmd.args(["--network", app.network.as_str()]);
     {
         let s = app.settings.lock();
+        // The packaged node retains its built-in seeds. Only add a discovery peer
+        // for direct Mainnet connections, never a validation or wallet RPC source.
+        if app.network == Network::Mainnet && !proxied(&s) {
+            cmd.args(["--peer", "seed.genoryn.net:30333"]);
+        }
         // Behind a proxy (Tor) the node keeps its address to itself as far as it can: nobody
         // is let in and the router is asked for nothing.
         if !s.accept_peers.unwrap_or(helps(app.network)) || proxied(&s) {
@@ -3494,7 +3499,12 @@ async fn open_link(State(app): S, h: HeaderMap, Json(b): Json<Value>) -> Respons
         "help" => "https://genoryn.io/help",
         "bugs" => "https://genoryn.io/bug-reports",
         "news" => "https://genoryn.io/updates",
-        "community" => "https://genoryn.io/talks",
+        "hub" => "https://genoryn.org/",
+        "community" => "https://genoryn.community/",
+        "chat" => "https://genoryn.chat/",
+        "apps" => "https://genoryn.app/",
+        "live" => "https://genoryn.live/",
+        "network" => "https://genoryn.net/",
         "audits" => "https://genoryn.io/audits",
         "source" => "https://github.com/genoryn/genoryn",
         "releases" => "https://github.com/genoryn/genoryn/releases",
@@ -4814,6 +4824,9 @@ mod window_tests {
     fn community_is_an_external_link_and_updates_remain_a_tab() {
         let ui = UI;
         assert!(!WINDOW_TABS.contains(&"talks"));
+        assert!(!WINDOW_TABS.contains(&"coins"));
+        assert!(!ui.contains("/api/coin/"));
+        assert!(ui.contains("openLink('chat')"));
         assert!(!ui.contains("/api/talks"));
         assert!(ui.contains("openLink('community')"));
         assert!(WINDOW_TABS.contains(&"news"));

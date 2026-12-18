@@ -17,6 +17,13 @@ SITE = "https://genoryn.io"
 RELEASES = "https://github.com/genoryn/genoryn/releases/tag/v"
 
 UPDATES = [
+    {"v": "1.0.83", "date": "2026-12-18", "title": "Quick Swap and wallet guides",
+     "tags": ["Wallet", "Exchange", "Android", "Extension", "Website"],
+     "items": [
+         ("Fixed", "Quick Swap counts eligible GNR from ended sell offers. Active reservations and ordinary transfers keep their existing rules."),
+         ("Added", "Exchange and Swap show the GNR market price. Android and Chrome show the price without enabling trading."),
+         ("Changed", "Android can prompt for biometrics on opening. Desktop puts mining controls first and adds wallet guides."),
+     ]},
     {"v": "1.0.82", "date": "2026-12-17", "title": "Cryptographic agility and extension privacy",
      "tags": ["Wallet", "Extension", "Website"],
      "items": [

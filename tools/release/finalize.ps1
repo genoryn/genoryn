@@ -31,7 +31,7 @@ if ((Git-Text @('rev-parse', '--verify', 'refs/heads/main')) -ne $SourceCommit) 
 if (Git-Text @('status', '--porcelain=v1', '--untracked-files=normal')) { throw 'Commit all intended tracked/nonignored work through the project commit script before finalizing.' }
 $manifest = Get-Content -LiteralPath (Join-Path $repo 'Cargo.toml') -Raw
 $version = [regex]::Match($manifest, '(?m)^version = "(\d+\.\d+\.\d+)"').Groups[1].Value
-if ($version -ne '1.0.82') { throw 'This reviewed finalization script is scoped to release 1.0.82.' }
+if ($version -ne '1.0.83') { throw 'This reviewed finalization script is scoped to release 1.0.83.' }
 if ((Git-Text @('show', "${SourceCommit}:Cargo.toml")) -ne $manifest.Replace("`r`n", "`n").Trim()) { throw 'Workspace version manifest does not match the source commit.' }
 $base = Git-Text @('rev-parse', '--verify', '6e7598c^{commit}')
 $protected = @('crates/krypton-crypto', 'crates/krypton-zk', 'crates/krypton-pow', 'crates/krypton-core', 'crates/krypton-store',
@@ -42,12 +42,18 @@ $protected = @('crates/krypton-crypto', 'crates/krypton-zk', 'crates/krypton-pow
 # (c35a440) adds a separate signing interface, optional shared public reads and
 # bounded merge fees. The original engine, release public key and node stay pinned.
 $reviewed = @{
+    'deploy/nginx/genoryn.net.conf' = '58f8adb44505baf46d4e132c884db8054edbb67d'
+    'deploy/systemd/genoryn-seed.service' = 'f661da76b87301acbfa6ec39620b941acf1d680b'
+    'deploy/caddy/portals.caddy' = 'b407f8ff0f4282b47b6943a2bd6465d2d8c0d618'
+    'deploy/caddy/genoryn.io.caddy' = '36f7a9ee8893656e8e0bb30f1ffc29cf47d15373'
+    'crates/krypton-web/src/exchange/board/mod.rs' = '382e1224001784c6ca62eebb3e787eecc0fcfce5'
+    'crates/krypton-wallet-core/src/tests.rs' = '8c73289ea84c3c4ae5b85a6ba6cd7cfca51026c0'
     'apps/krypton-release/src/lib.rs' = '3d5b7129a898589379094373fef01cebb303af09'
     'apps/krypton-release/src/main.rs' = 'e153a7288378b7101db5f82ae9c180d089c43268'
     'crates/krypton-light/src/client.rs' = '308416528b3e6a1a1d3a93cb7a1c40e6429cd85f'
     'crates/krypton-light/src/lib.rs' = '938d81f1d2e6dec29c68c799678ebf44fc0643a5'
     'crates/krypton-light/src/public_reads.rs' = '3d74a9f07f1b4ab692376ba13e9aa72802114eed'
-    'crates/krypton-wallet-core/src/lib.rs' = 'e696e7cdcf1bb454a212462f1529ffcf8963193d'
+    'crates/krypton-wallet-core/src/lib.rs' = '47236a86bd61d72aa300143b4d6cf68e4781ae53'
     'crates/krypton-wallet-core/src/tests/resend.rs' = '3f6efb8a84abff60865cb3fd1de4c36a8136561b'
     'integrations/hiveos/README.md' = 'b240cecff4673eb0d9e7224b6159b95bb95cc971'
     'docs/macos-release-key.pub' = '89279d9751f07623775a17f3fd8e0e270b51cb80'
@@ -136,7 +142,7 @@ $oldOutputEncoding = $OutputEncoding
 try {
     # Authorized local DPAPI process. The hybrid private seed only passes to stdin;
     # it is never written, printed, copied to an artifact or sent over the network.
-    $protectedPassword = Get-Content -LiteralPath 'C:/Users/maxki/Downloads/genoryn-ref/launch/secrets/release-key.dpapi' | ConvertTo-SecureString
+    $protectedPassword = Get-Content -LiteralPath (Join-Path ([Environment]::GetFolderPath('UserProfile')) 'Downloads/genoryn-ref/launch/secrets/release-key.dpapi') | ConvertTo-SecureString
     $bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($protectedPassword)
     $OutputEncoding = [Text.Encoding]::ASCII
     $signingOutput = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($bstr) | & $signer sign - $sums 2>&1

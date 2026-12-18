@@ -1,6 +1,5 @@
 {
  "9ba9407549": "Mining a Post-Quantum Coin on CPUs and GPUs: KryptoHash",
- "d4f4c12ee5": "Mining a post-quantum coin",
  "e479077d9c": "<0>Genoryn Krypton (GNR)</0> is mined with proof of work, like Bitcoin, but on ordinary graphics cards and processors, and every miner is paid by its share of the work without joining a pool. This article explains the mining algorithm, why proof of work is not the part a quantum computer threatens, what hardware does, how rewards are paid and how to start.",
  "cb8ef13355": "Why proof of work survives quantum computers",
  "707d0c96ca": "Proof of work is a race to find a hash below a target. It uses no keys and no signatures, so Shor's algorithm, which breaks elliptic curves, has nothing to attack. Against hash functions only Grover's algorithm applies, and it gives at most a quadratic speed-up. Even if quantum hardware ever mined faster, the network would do what it does for every new generation of chips: raise the difficulty. Genoryn Krypton's difficulty is recalculated every block (LWMA over the last 90 solve times) to keep a block about every 60 seconds.",

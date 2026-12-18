@@ -1,6 +1,22 @@
 /* The setup guide shares the website's theme and works before scripts load. */
 body[data-page="mining"] main [id] { scroll-margin-top: 92px; }
-body[data-page="mining"] .page-head { margin-bottom: 0; }
+body[data-page="mining"] .page-head {
+  display: grid; align-items: center; grid-template-columns: minmax(0, 1.35fr) minmax(355px, 1fr);
+  gap: clamp(20px, 4vw, 54px); padding: clamp(28px, 3.2vw, 46px) 0 24px; margin-bottom: 0;
+}
+body[data-page="mining"] .page-head h1 { font-size: clamp(31px, 3.6vw, 48px); line-height: 1.1; margin: 9px 0; text-wrap: balance; }
+body[data-page="mining"] .page-head .lead { font-size: 16px; line-height: 1.55; margin: 14px 0 0; text-wrap: pretty; }
+.mg-shortcuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.mg-shortcuts .btn {
+  justify-content: flex-start; min-width: 0; white-space: normal; text-align: start; gap: 10px; min-height: 60px;
+  padding: 12px 14px; line-height: 1.35; font-size: 14px; overflow-wrap: anywhere;
+}
+.mg-shortcuts .ni, .mg .ni {
+  display: block; width: 19px; height: 19px; margin: 0; flex: none; fill: none; stroke: currentColor;
+  stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round;
+}
+.mg-panel h2 { display: flex; gap: 10px; align-items: center; }
+.mg-panel h2 .ni { width: 22px; height: 22px; }
 .mg { display: grid; gap: 20px; margin: 6px 0 32px; overflow-wrap: anywhere; }
 .mg h2 { margin: 0 0 16px; font-size: clamp(21px, 2vw, 26px); line-height: 1.16; letter-spacing: -.03em; }
 .mg :is(nav, section, figure, div, li) { min-width: 0; }
@@ -9,7 +25,10 @@ body[data-page="mining"] .page-head { margin-bottom: 0; }
   display: flex; align-items: center; gap: 14px; padding: 19px 22px;
   color: var(--text-primary); line-height: 1.35; text-decoration: none;
 }
-.mg-nav a::after { content: "↓"; margin-left: auto; color: var(--text-secondary); font-size: 20px; }
+.mg-nav a::after { content: ""; flex: none; width: 8px; height: 8px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin: -3px 4px 0 auto; }
+.mg-nav .mg-choice { background: var(--bg-raised); border-color: var(--line-strong); }
+.mg-nav .mg-choice svg { background: var(--text-primary); color: var(--bg-app); padding: 6px; width: 36px; height: 36px; border-radius: 9px; }
+.mg-nav .mg-choice:hover, .mg-panel:target { border-color: var(--text-secondary); }
 .mg-nav a:hover { background: var(--bg-raised); border-color: var(--line-strong); }
 .mg-nav svg { flex: none; width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.6; }
 .mg-nav small { display: block; font-size: 13px; margin-top: 4px; color: var(--text-secondary); }
@@ -40,15 +59,27 @@ body[data-page="mining"] .page-head { margin-bottom: 0; }
 .mg-links .btn { white-space: normal; text-align: center; }
 .mg :focus-visible { outline: 2px solid var(--text-primary); outline-offset: 4px; }
 @media (max-width: 920px) {
+  body[data-page="mining"] .page-head { grid-template-columns: 1fr; gap: 18px; }
+  .mg-shortcuts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .mg-shortcuts .btn { padding: 10px; font-size: 13px; min-height: 48px; }
   .mg-pair, .mg-desktop { grid-template-columns: minmax(0, 1fr); }
   .mg-nav a { padding: 16px; gap: 10px; }
   .mg-panel figure { max-width: 580px; }
 }
 @media (max-width: 720px) {
+  body[data-page="mining"] .page-head { padding: 22px 0 16px; gap: 14px; }
+  body[data-page="mining"] .page-head .lead { font-size: 14px; line-height: 1.5; }
+  .mg-shortcuts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .mg-shortcuts .btn { padding: 10px 11px; gap: 8px; }
+  .mg-shortcuts .ni { width: 17px; height: 17px; }
+  .mg h2 { margin-bottom: 12px; }
   .mg-nav { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .mg-nav a { padding: 13px 16px; gap: 14px; }
+  .mg-nav a { padding: 11px 15px; gap: 13px; }
+  .mg-nav svg { margin-inline: 5px; }
+  .mg-nav .mg-choice svg { margin-inline: 0; }
+  .mg-nav small { margin-top: 2px; font-size: 12px; }
   .mg :is(.mg-nav a, .mg-panel) { border-radius: var(--radius); }
   .mg-panel li { padding-left: .25em; }
   .mg-panel .mono, .mg-panel pre.code { padding: 10px; }
-  .mg-links { align-items: flex-start; flex-direction: column; }
+  .mg-links { gap: 10px 16px; }
 }

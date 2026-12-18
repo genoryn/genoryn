@@ -182,6 +182,21 @@ export const about = {
     return `<section class="glass card"><div class="about-mark"><img src="assets/genoryn-mark-dark.svg" alt="" class="mk-dark"><img src="assets/genoryn-mark-light.svg" alt="" class="mk-light"><div><b>Genoryn Krypton Wallet</b><span>${TE("Browser extension")} · ${TE("version {v}", { v: store.version })}${store.S.network ? " · " + esc(store.S.network) : ""}</span></div></div>
       <p class="muted">${PAYMENTS_ONLY ? TE("Send") + " · " + TE("Receive") + " · " + TE("History") + ". " + TE("Keys never leave this computer.") : TE("A quantum-resistant, private wallet for GNR in your browser: shielded payments with zk-STARK proofs, vaults, and atomic swaps with bitcoin. Your keys and your 24 words stay inside this extension, encrypted with your password.")}</p>
       <div class="links">${a("https://github.com/genoryn/genoryn", "code", TE("Source code"))}${a("https://genoryn.io/", "globe", TE("Website"))}${a("https://genoryn.io/docs", "docs", TE("Docs"))}${a("https://genoryn.io/audits", "security", TE("Audits"))}</div></section>
+    <section class="glass card"><h2>${icon("docs")}${TE("Wallet guide")}</h2>
+      <dl class="how-to">
+        <dt>${icon("download")}${TE("Receive")}</dt><dd>${TE("Share only your GNR address or QR code. Keep your 24 words offline.")}</dd>
+        <dt>${icon("send")}${TE("Send")}</dt><dd>${TE("Check the full address, network, amount and fee before confirming.")}</dd>
+        <dt>${icon("history")}${TE("History")}</dt><dd>${TE("Open a payment to check confirmations and available proofs.")}</dd>
+        <dt>${icon("security")}${TE("Security")}</dt><dd>${TE("Never send money or files in chat. Never share your password or recovery phrase.")}</dd>
+      </dl>
+      <div class="links">
+        ${a("https://genoryn.org/", "globe", "Genoryn Hub")}
+        ${a("https://genoryn.app/", "download", "Genoryn Apps")}
+        ${a("https://genoryn.community/", "contacts", "Genoryn Community")}
+        ${a("https://genoryn.chat/", "send", "Genoryn Chat")}
+        ${a("https://genoryn.live/", "chart", "Genoryn Live")}
+      </div>
+    </section>
     <section class="glass card"><h2>${icon("security")}${TE("Check this extension")}</h2>
       <p class="muted">${TE("It is open source and has no remote code: everything it runs is in the package you installed. Each release lists the SHA-256 of genoryn-extension-{v}.zip in SHA256SUMS, signed with the project's post-quantum key. Compare it with your file before you load it unpacked, and install only from genoryn.io or the Chrome Web Store.", { v: store.version })}</p>
       <a class="btn" href="https://genoryn.io/download" target="_blank" rel="noopener noreferrer">${icon("download")}genoryn.io/download</a></section>

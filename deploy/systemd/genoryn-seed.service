@@ -1,0 +1,37 @@
+[Unit]
+Description=Genoryn Krypton independent Mainnet seed
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=gnrseed
+Group=gnrseed
+StateDirectory=gnrseed
+StateDirectoryMode=0700
+WorkingDirectory=/var/lib/gnrseed
+ExecStart=/opt/gnrseed/bin/kryptond --network mainnet --data-dir /var/lib/gnrseed/mainnet --listen 0.0.0.0:30333 --rpc 127.0.0.1:30334 --peer seed.genoryn.io:30333 --api-extension none
+Restart=on-failure
+RestartSec=15
+TimeoutStopSec=150
+LimitNOFILE=32768
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+CapabilityBoundingSet=
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+UMask=0077
+CPUWeight=60
+IOWeight=60
+MemoryHigh=11G
+MemoryMax=15G
+
+[Install]
+WantedBy=multi-user.target

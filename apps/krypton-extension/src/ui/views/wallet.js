@@ -1,5 +1,5 @@
 /* Home, Send, Receive, History and Contacts. */
-import { T, TE, TH, Tn, TR } from "../i18n.js";
+import { getLang, T, TE, TH, Tn, TR } from "../i18n.js";
 import { esc, gnr, gnrShort, gnrText, fmtN, fmtTime, midAddr, btcFmt, parseGnr, addrLike, shortReason } from "../format.js";
 import { $, actions, ask, takePass, toast, icon, coin, put, copyText, clipHolds, download, show, modalOpen } from "../dom.js";
 import { api } from "../api.js";
@@ -12,6 +12,23 @@ const KIND = () => ({ in: T("Received"), out: T("Sent"), mining: T("Mining rewar
 
 /* ---- Home ---- */
 import { PAYMENTS_ONLY } from "../../distribution.js";
+import { mayReadReference, readReference, priceAmounts } from "../reference.js";
+
+async function refreshReference() {
+  const el = $("referencePrice");
+  if (!el) return;
+  if (store.mock || !mayReadReference(store.S, store.prefs)) { el.textContent = ""; return; }
+  if (document.hidden) return;
+  const context = walletContext();
+  const quote = await readReference(store.S, store.prefs);
+  if (!el.isConnected || !sameWallet(context) || !mayReadReference(store.S, store.prefs)) return;
+  const [primary, secondary] = priceAmounts(quote, getLang(), store.prefs.currency);
+  const html = `<span>${TE("Reference price")}${quote?.low ? " · " + TE("low confidence") : ""}</span>
+    <b>1 GNR ≈ ${esc(primary)}</b>${secondary ? `<small>${esc(secondary)}</small>` : ""}`;
+  if (el.innerHTML !== html) el.innerHTML = html;
+}
+
+
 function balanceRows(b, S) {
   const row = (label, v, hint) => (v ? `<div class="row"${hint ? ` title="${esc(hint)}"` : ""}>${label}<b>${gnr(v)}</b></div>` : "");
   return `<div class="row">${TE("Spendable")}<b>${gnr(b.spendable)}</b></div>`
@@ -60,6 +77,7 @@ export const home = {
       <div class="bal-h"><h2>${icon("wallet")}${TE("Balance")}</h2><span class="net-chip">${esc(S.network || "")}</span></div>
       <div class="big"><span class="coin-big">${coin("gnr")}</span><span id="bal" class="num">${gnr(b.total)}</span><small>GNR</small></div>
       <div class="val-line${v ? "" : " hidden"}" id="balVal">${esc(v)}</div>
+      <div class="reference-price" id="referencePrice"></div>
       <div class="qa" role="group" aria-label="${TE("Quick actions")}">
         <button type="button" class="qa-b" data-action="go" data-to="send"><span class="qa-i">${icon("send")}</span><b>${TE("Send")}</b></button>
         <button type="button" class="qa-b" data-action="go" data-to="receive"><span class="qa-i">${icon("download")}</span><b>${TE("Receive")}</b></button>
@@ -81,6 +99,7 @@ export const home = {
   after() { this.poll(); if (!PAYMENTS_ONLY) btcMini(); },
   poll() {
     const S = store.S, b = S.balance || {};
+    void refreshReference();
     const el = $("bal");
     if (el) el.textContent = gnr(b.total);
     const v = valueOf({ krypton: b.total });

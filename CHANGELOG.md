@@ -4,6 +4,20 @@ Everything that changed in Genoryn Krypton, newest first. The same list, with a 
 [genoryn.io/updates](https://genoryn.io/updates). This file is written by `website/build.py` from
 `website/updates.py`; edit that file, not this one.
 
+## [1.0.83](https://github.com/genoryn/genoryn/releases/tag/v1.0.83) · 2026-12-18: Quick Swap and wallet guides
+
+### Added
+
+- Exchange and Swap show the GNR market price. Android and Chrome show the price without enabling trading.
+
+### Changed
+
+- Android can prompt for biometrics on opening. Desktop puts mining controls first and adds wallet guides.
+
+### Fixed
+
+- Quick Swap counts eligible GNR from ended sell offers. Active reservations and ordinary transfers keep their existing rules.
+
 ## [1.0.82](https://github.com/genoryn/genoryn/releases/tag/v1.0.82) · 2026-12-17: Cryptographic agility and extension privacy
 
 ### Added

@@ -16,13 +16,24 @@
 <body data-page="mining">
 <!--NAV-->
 <main id="top" class="wrap">
-  <div class="page-head"><span class="eyebrow">KryptoHash v1</span><h1 class="h2 glow">Mine GNR on your GPU or CPU</h1>
-    <p class="lead">Every miner is paid in proportion to its work: 1 % of the hashrate earns about 1 % of the rewards. No pool or permission needed: point the miner at a node and your address.</p></div>
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">KryptoHash v1</span>
+      <h1 class="h2 glow">Mine GNR on your GPU or CPU</h1>
+      <p class="lead">Every miner is paid in proportion to its work: 1 % of the hashrate earns about 1 % of the rewards. No pool or permission needed: point the miner at a node and your address.</p>
+    </div>
+    <div class="mg-shortcuts">
+      <a class="btn btn-primary" href="/download"><svg class="ni" aria-hidden="true"><use href="#n-download"/></svg>Download</a>
+      <a class="btn" href="#check"><svg class="ni" aria-hidden="true"><use href="#n-check"/></svg>Check your miner</a>
+      <a class="btn" href="#calc"><svg class="ni" aria-hidden="true"><use href="#n-market"/></svg>Mining and price calculator</a>
+      <a class="btn" href="#miners"><svg class="ni" aria-hidden="true"><use href="#n-gauge"/></svg>Addresses mining in each block</a>
+    </div>
+  </div>
   <div class="mg">
     <nav aria-labelledby="mg-options">
       <h2 id="mg-options">Choose your setup</h2>
       <div class="mg-nav">
-        <a href="#desktop-mining" class="glass">
+        <a href="#desktop-mining" class="glass mg-choice">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="3"/><path d="M12 17v4m-5 0h10"/></svg>
           <span><b>Desktop wallet</b><small translate="no">Windows · Linux</small></span></a>
         <a href="#command-line" class="glass">
@@ -35,22 +46,22 @@
     </nav>
     <section id="desktop-mining" class="glass mg-panel mg-desktop" aria-labelledby="mg-wallet">
       <div>
-        <h2 id="mg-wallet">Desktop wallet</h2>
+        <h2 id="mg-wallet"><svg class="ni" aria-hidden="true"><use href="#n-wallet"/></svg>Desktop wallet</h2>
         <ol>
           <li><a href="/download">Download the desktop wallet</a> and create or unlock the wallet that should receive the rewards.</li>
           <li>Open <b>Mining</b>. Choose <b>Automatic</b> to use an available GPU or fall back to the CPU. Set a CPU limit.</li>
           <li>Check the payout wallet and press <b>Start mining</b>. Watch the hashrate and shares. Press <b>Stop</b> to pause.</li>
         </ol>
-        <div class="mg-links"><a class="btn btn-primary" href="#check">Check your miner</a><a href="#calc">Mining and price calculator</a></div>
+        <div class="mg-links"><a class="btn btn-primary" href="/download"><svg class="ni" aria-hidden="true"><use href="#n-download"/></svg>Download</a><a href="#check">Check your miner</a></div>
       </div>
       <figure>
-        <img src="/assets/shots/mining-v1.0.77.png" width="1440" height="980" decoding="async" alt="">
+        <img src="/assets/shots/mining-v1.0.83.png" width="1440" height="980" decoding="async" alt="">
         <figcaption>Mining controls in a demo wallet</figcaption>
       </figure>
     </section>
     <div class="mg-pair">
       <section id="command-line" class="glass mg-panel" aria-labelledby="mg-cli">
-        <h2 id="mg-cli">Command line</h2>
+        <h2 id="mg-cli"><svg class="ni" aria-hidden="true"><use href="#n-term"/></svg>Command line</h2>
         <ol>
           <li>Install the <a href="/download">desktop package</a>. Save only your public payout address in <code>address.txt</code>. Never enter your recovery phrase or private keys.</li>
           <li>List available devices.
@@ -64,7 +75,7 @@
         </details>
       </section>
       <section id="hiveos" class="glass mg-panel" aria-labelledby="mg-hive">
-        <h2 id="mg-hive">Hive OS</h2>
+        <h2 id="mg-hive"><svg class="ni" aria-hidden="true"><use href="#n-node"/></svg>Hive OS</h2>
         <ol>
           <li>In <b>Receive</b>, publish and copy your short address. Add it to Hive OS as a GNR wallet.</li>
           <li>

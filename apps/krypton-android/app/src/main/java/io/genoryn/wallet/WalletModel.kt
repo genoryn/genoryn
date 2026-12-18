@@ -66,6 +66,8 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
     var externalActivity = false
     private var started = false
     private var foreground = false
+    private val unlockEntry = UnlockEntry()
+    internal val prices = PriceReader()
     private var stateSequence = 0
     private var transportProblem by mutableStateOf("")
     private var ticking = false
@@ -296,6 +298,7 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
         WalletSounds.play(getApplication(), soundSession.opened(), soundsEnabled)
     }
     fun background(changingConfiguration: Boolean = false) {
+        unlockEntry.onStop(unlocked, changingConfiguration, externalActivity)
         val tone = soundSession.closed(changingConfiguration, externalActivity)
         maskAndLock()
         WalletSounds.play(getApplication(), tone, soundsEnabled)
@@ -324,6 +327,7 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
     fun dismissWords() { mnemonic = null; mnemonicNew = false }
     fun lock() = lockAll(true)
     private fun lockAll(manual: Boolean) {
+        if (manual || foreground && unlocked) unlockEntry.take()
         val playLock = manual && foreground && unlocked
         masked = true; clearSensitive()
         val epoch = privacyEpoch
@@ -344,6 +348,9 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
         if (epoch == privacyEpoch && unlocked) playSound(WalletTone.UNLOCK)
     }
     fun biometricContextMatches(id: String, epoch: Int) = foreground && activeId == id && privacyEpoch == epoch
+    fun takeUnlockEntry(id: String, epoch: Int): Boolean =
+        id.isNotBlank() && !masked && !busy && !unlocked && biometricContextMatches(id, epoch) && unlockEntry.take()
+
     fun unlockBiometric(id: String, epoch: Int, password: String) {
         if (!biometricContextMatches(id, epoch)) return
         work("Unlocking…") {
@@ -442,6 +449,7 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
             "biometric" -> finishBiometricSetup()
             "reveal", "backup", "password", "autolock" -> route = "security"
             "verify-proof" -> navigate("history")
+            "guide" -> route = "settings"
             else -> route = "home"
         }
     }

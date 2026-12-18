@@ -43,7 +43,6 @@
  "0f823bbe91": "The packaged programs need glibc 2.39. The desktop wallet needs a graphical session; the node and the miner do not.",
  "ee84c17449": "<0>Other Linux</0> (x86-64, glibc 2.39 or newer)",
  "c1aec4be3c": "Unpack and run. On an older system, build from source.",
- "aed6b7aa2a": "macOS",
  "dc2337aaf8": "DMG / ZIP",
  "26f22c3502": "macOS 14+ · Apple silicon and Intel. No miner.",
  "0ad7fe9eea": "Anything else with Rust",

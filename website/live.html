@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Genoryn Live | Mainnet map, blocks and network history</title>
+<meta name="description" content="Explore Genoryn Krypton Mainnet in 3D. Track network hashrate, mining difficulty, block times, issued GNR and public block history.">
+<!--SEO:live-->
+<link rel="icon" href="/assets/genoryn-mark-dark.svg" type="image/svg+xml">
+<!--FX_HEAD-->
+<link rel="stylesheet" href="/assets/tokens.css">
+<link rel="stylesheet" href="/assets/fx.css">
+<link rel="stylesheet" href="/assets/live.css">
+</head>
+<body data-page="live">
+<svg class="symbols" aria-hidden="true" width="0" height="0">
+  <symbol id="n-lang" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+  <symbol id="lv-block" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></symbol>
+  <symbol id="lv-rate" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></symbol>
+  <symbol id="lv-back" viewBox="0 0 24 24"><path d="m10 5-7 7 7 7M3 12h18"/></symbol>
+  <symbol id="lv-next" viewBox="0 0 24 24"><path d="m14 5 7 7-7 7M21 12H3"/></symbol>
+  <symbol id="lv-expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+  <symbol id="lv-close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+  <symbol id="lv-refresh" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7"/></symbol>
+</svg>
+<header class="mast">
+  <div class="shell bar">
+    <a class="wordmark" href="#overview" translate="no"><img src="/assets/genoryn-mark-dark.svg" width="33" height="33" alt="">Genoryn <span>Live</span></a>
+    <nav aria-label="Sections"><a href="#overview">Overview</a><a href="#history">History</a><a href="#blocks">Blocks</a><a href="#network">Network</a></nav>
+    <div class="tools">
+      <!--LANG-->
+      <button id="theme" type="button" aria-label="Change theme" title="Change theme"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18Z"/></svg></button>
+      <a class="back" href="https://genoryn.io/" aria-label="Back to genoryn.io"><svg aria-hidden="true"><use href="#lv-back"/></svg><span translate="no">genoryn.io</span></a>
+    </div>
+  </div>
+</header>
+<main class="shell" id="overview">
+  <div class="intro row">
+    <h1>Mainnet overview</h1>
+    <div class="row update">
+      <span class="status" id="status" role="status">Connecting…</span>
+      <time id="updated"></time>
+      <button type="button" id="reload" aria-label="Refresh data" title="Refresh data"><svg aria-hidden="true"><use href="#lv-refresh"/></svg></button>
+    </div>
+  </div>
+  <noscript>Enable JavaScript to read the public Mainnet data.</noscript>
+  <div class="strip panel">
+    <article>
+      <h2><svg aria-hidden="true"><use href="#lv-block"/></svg>Latest block</h2>
+      <strong><a id="height">—</a></strong>
+      <small id="blockTime">—</small>
+    </article>
+    <article>
+      <h2><svg aria-hidden="true"><use href="#lv-rate"/></svg>Network hashrate</h2>
+      <strong id="rate">—</strong>
+      <small>Estimated from recent work</small>
+    </article>
+    <article>
+      <h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 19V14m6 5V9m6 10V6m6 13V3"/></svg>Difficulty</h2>
+      <strong id="difficulty">—</strong>
+      <small id="shareDifficulty">—</small>
+    </article>
+    <article>
+      <h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9zM16 2v6h6a9 9 0 0 0-6-6z"/></svg>Issued GNR</h2>
+      <strong id="supply">—</strong>
+      <small id="fraction">—</small>
+    </article>
+  </div>
+  <div class="stage">
+    <section class="panel world" id="world" aria-labelledby="mapTitle">
+      <div class="row section-head">
+        <h2 id="mapTitle">Network map</h2>
+        <div class="row">
+          <div class="seg" id="modes" role="group" aria-label="Map layers">
+            <button type="button" data-mode="network" aria-pressed="true">All</button>
+            <button type="button" data-mode="miners" aria-pressed="false">Miners</button>
+          </div>
+          <button id="expand" type="button" aria-label="Full screen" title="Full screen" aria-pressed="false"><svg aria-hidden="true"><use href="#lv-expand"/></svg></button>
+        </div>
+      </div>
+      <div class="scene">
+        <div id="map"></div>
+        <div id="mapWait" class="wait">Loading map…</div>
+        <div class="zoom">
+          <button type="button" id="zoomIn" aria-label="Zoom in" title="Zoom in">+</button>
+          <button type="button" id="zoomOut" aria-label="Zoom out" title="Zoom out">−</button>
+          <button type="button" id="reset" aria-label="Reset view" title="Reset view"><svg aria-hidden="true"><use href="#lv-refresh"/></svg></button>
+        </div>
+        <div class="stamp"><time id="snapshot"></time><span>Drag to rotate</span></div>
+      </div>
+      <dl class="trio">
+        <div><dt>Mining addresses · 1h</dt><dd id="miners">—</dd></div>
+        <div><dt>Connected peers</dt><dd id="peers">—</dd></div>
+        <div><dt>Tip payouts</dt><dd id="payouts">—</dd></div>
+      </dl>
+    </section>
+    <section class="panel history" id="history" aria-labelledby="historyTitle">
+      <div class="row section-head">
+        <h2 id="historyTitle">Chain history</h2>
+        <select id="metric" aria-label="Chart metric">
+          <option value="hashrate">Hashrate</option>
+          <option value="difficulty">Difficulty</option>
+          <option value="block_time">Block time</option>
+          <option value="txs">Transactions</option>
+          <option value="miners">Mining addresses</option>
+          <option value="shares">Shares per block</option>
+          <option value="issued">GNR issued</option>
+        </select>
+      </div>
+      <div class="seg" id="ranges" role="group" aria-label="Time range">
+        <button type="button" data-range="1h" aria-pressed="false">1h</button>
+        <button type="button" data-range="6h" aria-pressed="false">6h</button>
+        <button type="button" data-range="24h" aria-pressed="true">24h</button>
+        <button type="button" data-range="7d" aria-pressed="false">7d</button>
+        <button type="button" data-range="30d" aria-pressed="false">30d</button>
+        <button type="button" data-range="all" aria-pressed="false">All</button>
+      </div>
+      <div class="plot">
+        <div id="chart"></div>
+        <div class="wait" id="chartWait">Loading history…</div>
+      </div>
+      <p class="note" id="chartNote"></p>
+      <dl class="trio">
+        <div><dt>Low</dt><dd id="low">—</dd></div>
+        <div><dt>Last sample</dt><dd id="last">—</dd></div>
+        <div><dt>High</dt><dd id="high">—</dd></div>
+      </dl>
+    </section>
+  </div>
+  <section class="panel ledger" id="blocks" aria-labelledby="blockTitle">
+    <div class="row section-head">
+      <h2 id="blockTitle">Block history</h2>
+      <form id="find" class="row">
+        <label class="check"><input id="txOnly" type="checkbox">With transactions</label>
+        <div class="search">
+          <input type="number" inputmode="numeric" min="0" step="1" id="jump" required placeholder="Block height" aria-label="Block height">
+          <button type="submit" aria-label="Go to block" title="Go to block"><svg aria-hidden="true"><use href="#lv-next"/></svg></button>
+        </div>
+      </form>
+    </div>
+    <div class="table-wrap">
+      <table aria-label="Public blocks">
+        <thead><tr><th scope="col">Height</th><th scope="col">Time · UTC</th><th scope="col">Block hash</th><th scope="col">Transactions</th><th scope="col">Shares</th><th scope="col">Bytes</th><th scope="col">Subsidy · GNR</th><th scope="col">Fees · GNR</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p id="blockWait" class="note" role="status">Loading blocks…</p>
+    <div class="row pages">
+      <small id="totals"></small>
+      <div class="row">
+        <button id="latest" type="button">Latest</button>
+        <button id="newer" type="button"><svg aria-hidden="true"><use href="#lv-back"/></svg>Newer</button>
+        <button id="older" type="button">Older<svg aria-hidden="true"><use href="#lv-next"/></svg></button>
+      </div>
+    </div>
+  </section>
+  <div id="network" class="details">
+    <section class="panel">
+      <h2>Node activity</h2>
+      <dl>
+        <div><dt>Pending transactions</dt><dd id="mempool">—</dd></div>
+        <div><dt>Pending shares</dt><dd id="pending">—</dd></div>
+        <div><dt>Best peer height</dt><dd id="best">—</dd></div>
+        <div><dt>Inbound peers</dt><dd id="inbound">—</dd></div>
+        <div><dt id="seenLabel">Nodes seen</dt><dd id="seen">—</dd></div>
+      </dl>
+    </section>
+    <section class="panel">
+      <h2>Supply and rewards</h2>
+      <dl>
+        <div><dt>Maximum supply</dt><dd id="max">—</dd></div>
+        <div><dt>Remaining</dt><dd id="remaining">—</dd></div>
+        <div><dt>Next block subsidy</dt><dd id="reward">—</dd></div>
+        <div><dt>Reward pool</dt><dd id="pool">—</dd></div>
+        <div><dt>Notes in the tree</dt><dd id="notes">—</dd></div>
+      </dl>
+    </section>
+    <section class="panel">
+      <h2>Chain identifiers</h2>
+      <dl>
+        <div><dt>Block hash</dt><dd><a id="tipHash">—</a></dd></div>
+        <div><dt>Note root</dt><dd id="rootHash">—</dd></div>
+        <div><dt>Genesis hash</dt><dd id="genesis">—</dd></div>
+        <div><dt>Node version</dt><dd id="version">—</dd></div>
+        <div><dt>Proof of work</dt><dd id="pow">—</dd></div>
+      </dl>
+    </section>
+  </div>
+  <p class="source">Public data from the Mainnet node at genoryn.io. Peer counts describe this node’s connections. The map refreshes once a minute and groups miners by address. It does not identify people or show physical locations.</p>
+</main>
+<footer class="shell row">
+  <a href="https://genoryn.io/"><svg aria-hidden="true"><use href="#lv-back"/></svg>Back to Genoryn</a>
+  <a href="https://genoryn.io/explorer">Block explorer<svg aria-hidden="true"><use href="#lv-next"/></svg></a>
+</footer>
+<script src="/assets/charts.js" defer></script>
+<script src="/assets/netmap3d.js" defer></script>
+<script src="/assets/live.js" defer></script>
+</body>
+</html>

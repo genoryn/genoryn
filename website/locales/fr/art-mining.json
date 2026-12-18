@@ -1,7 +1,6 @@
 {
  "_review": "machine",
  "9ba9407549": "Miner une monnaie post-quantique sur CPU et GPU : KryptoHash",
- "d4f4c12ee5": "Miner une monnaie post-quantique",
  "e479077d9c": "<0>Genoryn Krypton (GNR)</0> se mine par preuve de travail, comme Bitcoin, mais sur des cartes graphiques et des processeurs ordinaires, et chaque mineur est payé selon sa part du travail sans rejoindre de pool. Cet article explique l'algorithme de minage, pourquoi la preuve de travail n'est pas la partie que menace un ordinateur quantique, ce que fait le matériel, comment les récompenses sont versées et comment commencer.",
  "cb8ef13355": "Pourquoi la preuve de travail survit aux ordinateurs quantiques",
  "707d0c96ca": "La preuve de travail est une course pour trouver un hachage sous une cible. Elle n'utilise ni clés ni signatures : l'algorithme de Shor, qui casse les courbes elliptiques, n'a donc rien à attaquer. Contre les fonctions de hachage, seul l'algorithme de Grover s'applique, et il apporte au plus une accélération quadratique. Même si du matériel quantique minait un jour plus vite, le réseau ferait ce qu'il fait pour chaque nouvelle génération de puces : augmenter la difficulté. La difficulté de Genoryn Krypton est recalculée à chaque bloc (LWMA sur les 90 derniers temps de résolution) pour garder un bloc toutes les 60 secondes environ.",

@@ -24,6 +24,7 @@ DESIGN = ROOT.parent / "design"
 DIST = ROOT / "dist"
 JS_FILES = [ROOT / "site.js", ROOT / "explorer.js", ROOT / "market.js", ROOT / "trades.js", ROOT / "miner-check.js", ROOT / "network-map.js",
             DESIGN / "assets" / "value.js", DESIGN / "assets" / "charts.js", ROOT / "assets" / "news.js"]
+JS_FILES += [ROOT / "assets" / f"{k}.js" for k in ("community", "apps", "live", "hub", "seed") if (ROOT / "assets" / f"{k}.js").exists()]
 _TR = {}
 RELEASE = "https://github.com/genoryn/genoryn/releases/download/v{v}/{f}"
 # Hive OS ships independently. Only advance this pin when that signed release contains the package.
@@ -180,6 +181,10 @@ def i18n_note(lang):
 def assemble(page, key, lang, langs, head, nav, foot):
     """The English page with its shared parts, its head written for `lang`."""
     html = page.read_text(encoding="utf-8")
+    if "<!--DESKTOP_GALLERY-->" in html:
+        html = html.replace("<!--DESKTOP_GALLERY-->", (ROOT / "_desktop_gallery.html").read_text(encoding="utf-8"))
+    if "<!--APP_INSTALLERS-->" in html:
+        html = html.replace("<!--APP_INSTALLERS-->", (ROOT / "_app_installers.html").read_text(encoding="utf-8"))
     if key == "evolution":
         filename = "README.md" if lang == "en" else f"{lang}.md"
         html = html.replace("<!--EVOLUTION_GITHUB-->", f"https://github.com/genoryn/genoryn/blob/main/docs/protocol-evolution/{filename}")

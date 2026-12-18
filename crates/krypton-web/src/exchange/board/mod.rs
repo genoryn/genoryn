@@ -1057,7 +1057,7 @@ pub fn cached_market() -> Value {
 
 /// Refreshes the cached market (at most once a minute). BTC/USD through genoryn.io on
 /// mainnet (it fetches mempool.space prices, so this wallet's address is not shown to a
-/// third party), mempool.space directly if that fails; a test network shows none.
+/// third party). If the proxy is unavailable, omit USD. Test networks show none.
 pub async fn refresh_market<X: ExchangeWallet>(cx: &Cx<'_, X>) {
     let t = cx.x.host().now_ms();
     if MARKET.with(|m| m.borrow().0.is_some_and(|at| t.saturating_sub(at) < 60_000)) {
@@ -1065,17 +1065,12 @@ pub async fn refresh_market<X: ExchangeWallet>(cx: &Cx<'_, X>) {
     }
     let mut v = cx.get("/v1/swap/market").await.unwrap_or(Value::Null);
     if cx.x.network() == Network::Mainnet {
-        let price = |u: String| async move {
-            super::http::get_url(cx.x, &u)
-                .await
-                .filter(|p| p["USD"].is_number())
-        };
-        let p = match price(format!("{PUBLIC_NODE}/v1/btc-price")).await {
-            Some(p) => Some(p),
-            None => price("https://mempool.space/api/v1/prices".into()).await,
-        };
-        if let Some(p) = p {
-            v["btc_usd"] = p["USD"].clone();
+        let quote = super::http::get_url(cx.x, &format!("{PUBLIC_NODE}/v1/btc-price")).await;
+        if let Some(obj) = v.as_object_mut() {
+            obj.remove("btc_usd");
+            if let Some(price) = quote.filter(|p| p["USD"].as_f64().is_some_and(|x| x > 0.0)) {
+                obj.insert("btc_usd".into(), price["USD"].clone());
+            }
         }
     }
     MARKET.with(|m| *m.borrow_mut() = (Some(t), v));
@@ -1321,17 +1316,14 @@ async fn publish_lots<X: ExchangeWallet>(
     let net = cx.net;
     match side {
         Side::SellGnr => {
-            let need: u64 = lots
-                .iter()
-                .map(|(g, _)| g + board::RESERVE_FEE + ASIDE_FEE)
-                .sum();
-            let have = cx.w(|w| Ok(available(w)))?;
-            ensure!(
-                have >= need,
-                "this wallet has {} GNR free; the offer needs {} (its amount and the fees). GNR in your other open offers, in swaps or still maturing does not count",
-                format_amount(have),
-                format_amount(need)
-            );
+            cx.w(|w| {
+                w.check_sell_lots(
+                    lots.iter().map(|&(g, _)| g),
+                    board::RESERVE_FEE,
+                    ASIDE_FEE,
+                    reserved(w),
+                )
+            })?;
             let (g, s) = lots[0];
             let first = publish_offer(
                 cx,
@@ -1484,12 +1476,12 @@ async fn aside<X: ExchangeWallet>(cx: &Cx<'_, X>, offer: &Offer, r: &mut Reserve
             );
         }
         Err(x) => {
-            let have = cx.w(|w| Ok(w.balance().spendable))?;
-            if x.to_string().contains("insufficient") {
+            if x.to_string().starts_with("insufficient spendable funds:") {
+                cx.w(|w| {
+                    w.check_sell_lots([offer.gnr], board::RESERVE_FEE, ASIDE_FEE, reserved(w))
+                })?;
                 bail!(
-                    "this wallet has {} GNR free; the offer needs {} (its amount and the fees). GNR in your other open offers, in swaps or still maturing does not count",
-                    format_amount(have),
-                    format_amount(need + ASIDE_FEE)
+                    "your GNR is spread over too many small notes for this offer. A transfer can use at most two notes. Wait for ended offers to release their GNR before merging notes"
                 );
             }
             return Err(x);

@@ -59,7 +59,6 @@
  "3691b6b0dd": "uma oferta de compra precisa primeiro do bitcoin dela",
  "9ed838d201": "Aguardando para reservar os GNR deste lote: o lote anterior vai primeiro (cerca de um minuto cada).",
  "21da651070": "a oferta é pequena demais: cada lote precisa de pelo menos 10,000 sat",
- "eab44ba895": "esta carteira tem {1} GNR livres; a oferta precisa de {2} (o valor dela e as taxas). GNR em suas outras ofertas abertas, em trocas ou ainda amadurecendo não contam",
  "01252ba3e1": "Pago a partir do seu saldo em Bitcoin; o lote é publicado assim que esse pagamento tiver uma confirmação (cerca de dez minutos).",
  "464413c477": "seu saldo em Bitcoin tem {1} BTC livres e confirmados; esta oferta precisa de {2} BTC e da taxa de rede. Adicione bitcoin ao seu saldo primeiro",
  "d5a2b4ba12": "Comprovando seus GNR ao quadro.",
@@ -730,5 +729,7 @@
  "9aff98c1ed": "Bloqueando a carteira",
  "90237becda": "Confirme a taxa primeiro",
  "db948c7ec9": "Aguarde o fim da sincronização e da verificação antes de enviar",
- "167e97ce9f": "A taxa mudou. Revise o pagamento novamente."
+ "167e97ce9f": "A taxa mudou. Revise o pagamento novamente.",
+ "d8171693e7": "seus GNR estão divididos em muitos valores pequenos para esta oferta. Uma transferência pode usar no máximo dois deles. Aguarde a liberação dos GNR das ofertas encerradas antes de consolidar os valores",
+ "5c2755f90a": "esta carteira pode usar {1} GNR nesta oferta, incluindo os GNR comprometidos em ofertas encerradas. A oferta requer {2} GNR com as taxas incluídas. Não são contados os GNR em ofertas abertas, em trocas ou ainda em maturação"
 }

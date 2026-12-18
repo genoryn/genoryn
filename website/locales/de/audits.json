@@ -35,9 +35,7 @@
  "d2313631cc": "1.0.69 herunterladen",
  "979ff86e26": "Befunde in 1.0.69 behandelt",
  "427dd2969b": "Kritisch",
- "c4ebc6d4a5": "Hoch",
  "8e588cd187": "Mittel",
- "f793de205e": "Niedrig",
  "2d7e2e3a25": "Alle sind behoben, vierzehn davon rein informativ; eine Behebung lässt einen seltenen Fall offen: Ein Miner, der genau in dem Moment gestartet wird, in dem ein privater Modus eingeschaltet wird, kann einmal mit einem entfernten Node starten, bevor er gestoppt wird. Das Exchange SDK hatte 20 weitere Befunde, keiner hoch, alle behoben; es bleibt eine Beta bis zu einer unabhängigen Prüfung.",
  "b3a75b558f": "Was geprüft wurde",
  "42283df17d": "Fünf Bereiche, jeder Zeile für Zeile gelesen",
@@ -106,5 +104,7 @@
  "ab59f32bb3": "Etwas gefunden?",
  "3c15cff09b": "Melde Schwachstellen privat, nie öffentlich: Du bekommst eine Antwort, eine Behebung und, wenn du willst, eine Nennung. Teste bitte nie mit den Münzen oder Nodes anderer.",
  "2ee2089470": "So meldest du",
- "1cd7004100": "Sicherheitsaudits von Genoryn Krypton: was geprüft und was behoben wurde"
+ "1cd7004100": "Sicherheitsaudits von Genoryn Krypton: was geprüft und was behoben wurde",
+ "b57a5414fa": "Sicherheit von Wallets, Nachrichten und Netzwerk",
+ "fdf2cf9b7d": "Geprüft wurden Quick Swap, Direktnachrichten, die Android-Entsperrung und der zweite Startknoten. Beide Knoten stimmten bei Block 63,831 überein. Der Bericht nennt verbleibende Risiken."
 }

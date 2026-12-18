@@ -6,7 +6,6 @@
  "d4fbe2060a": "Drag to turn · pinch or scroll to zoom",
  "fbc6d752fe": "loading…",
  "072ed8f180": "Updated every minute · shows the network about 1 minute late",
- "053833013d": "Latest block",
  "c30203d2d2": "Powering the network",
  "16d498af72": "strong miners, estimated from the hashrate",
  "bfc8c11830": "Miners, last hour",
@@ -38,8 +37,6 @@
  "254846d73c": "Genoryn Krypton network map: the network, live in 3D",
  "7f1e68fd07": "The latest block, the miners of the last hour, the addresses each block paid and the nodes connected right now, as a live 3D graph updated every minute.",
  "e57a70983c": "Map view",
- "0e47f09a74": "Zoom in",
- "bc7b631a68": "Zoom out",
  "fcf33ff445": "Back to the first view",
  "de07d07209": "Checks"
 }

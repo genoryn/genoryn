@@ -40,6 +40,9 @@ import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import java.text.NumberFormat
+import java.util.Locale
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import kotlin.math.abs
@@ -129,6 +132,45 @@ import kotlin.math.abs
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
+@Composable private fun ReferencePriceRow(vm: WalletModel) {
+    val settings = vm.wallet.optJSONObject("settings") ?: return
+    val list = settings.optJSONArray("nodes") ?: return
+    val nodes = List(list.length()) { list.optString(it) }
+    if (!ReferencePrice.eligible(BuildConfig.WALLET_NETWORK, nodes) ||
+        !settings.isNull("proxy") || settings.opt("share_prices") == false) return
+
+    val quote by produceState<ReferencePrice?>(null, vm.privacyEpoch, nodes) {
+        while (true) {
+            val price = vm.prices.read(BuildConfig.WALLET_NETWORK, nodes)
+            value = price
+            val expiry = price?.expires?.let { (it + 1) * 1000 - System.currentTimeMillis() }
+            delay((expiry ?: 60000L).coerceIn(1000L, 60000L))
+        }
+    }
+    val price = quote
+    val locale = Locale.forLanguageTag(vm.language)
+    val usd = price?.usd?.let { value ->
+        val fmt = NumberFormat.getNumberInstance(locale).apply {
+            minimumFractionDigits = 2
+            maximumFractionDigits = if (value.toDouble() < 1) 6 else 4
+        }
+        if (value.toDouble() < 0.000001) "< $" + fmt.format(0.000001) else "$" + fmt.format(value)
+    }
+    val btc = price?.btc?.let { NumberFormat.getNumberInstance(locale).apply {
+        maximumFractionDigits = 14
+    }.format(it) + " BTC" }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Text(vm.t("Reference price") + if (price?.lowConfidence == true) " · " + vm.t("low confidence") else "",
+            style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("1 GNR ≈ " + (usd ?: btc ?: "—"), style = MaterialTheme.typography.titleSmall)
+            if (usd != null && btc != null) Text(btc, style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
 @Composable fun HomeScreen(vm: WalletModel) {
     val balance = vm.wallet.optJSONObject("balance") ?: JSONObject()
     val sync = vm.syncView
@@ -150,6 +192,7 @@ import kotlin.math.abs
         }
         HorizontalDivider(color = colors.outlineVariant)
         BalanceLine(vm.t("Spendable"), if(vm.balanceHidden) "••••" else if(!vm.stateReady || !sync.readyToSpend || balance.isNull("spendable")) "—" else WalletFormat.amount((balance.optLong("spendable") - vm.wallet.optLong("reserved")).coerceAtLeast(0)) + " GNR")
+        ReferencePriceRow(vm)
         if(vm.wallet.optLong("reserved") > 0) BalanceLine(vm.t("Reserved"), if(vm.balanceHidden) "••••" else WalletFormat.amount(vm.wallet.optLong("reserved")) + " GNR")
         if (balance.optLong("pending") > 0) BalanceLine(vm.t("Pending"), if(vm.balanceHidden) "••••" else WalletFormat.amount(balance.optLong("pending")) + " GNR")
         if (balance.optLong("immature") > 0) BalanceLine(vm.t("Maturing mining rewards"), if(vm.balanceHidden) "••••" else WalletFormat.amount(balance.optLong("immature")) + " GNR")

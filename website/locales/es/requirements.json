@@ -21,6 +21,7 @@
  "ea3ae996e2": "2 GB libres. Un nodo público con mucha actividad y 40 pares usa unos 0.7 GB; una primera sincronización alcanzó un máximo de 0.5 GB.",
  "e50b89a5af": "El conjunto de datos de minería: 2 GiB hoy, y crece lentamente. En una tarjeta gráfica reside en la memoria de la tarjeta, así que la tarjeta necesita más que eso.",
  "54aac653f0": "Procesador",
+ "d3027796be": "x86-64 o Apple silicon",
  "5cc8e8f736": "Dos núcleos o más. La primera sincronización verifica todas las pruebas desde el primer bloque: en un procesador de escritorio rápido (Intel Core Ultra 9 285K) tardó 32 minutos en el bloque 21,800, el 19 de noviembre de 2026; un ordenador más lento necesita más tiempo, y el tiempo crece con la cadena.",
  "ee63c287fd": "Una tarjeta gráfica es muchas veces más rápida (una RTX 5090 hace unos 125 MH/s, medido con 1.0.69; un procesador de escritorio de 24 hilos, unos 1.4 MH/s), pero un procesador también sirve. Las tarjetas NVIDIA minan con CUDA desde la serie GTX 10 (capacidad de cómputo 6.0) en adelante; la compatibilidad con GTX 10 es nueva en 1.0.69 y aún no se ha probado en una GTX 10 real. Las tarjetas NVIDIA más antiguas pueden minar con OpenCL.",
  "57e8a431de": "Internet",
@@ -43,6 +44,8 @@
  "0f823bbe91": "Los programas empaquetados necesitan glibc 2.39. La billetera de escritorio necesita una sesión gráfica; el nodo y el minero, no.",
  "ee84c17449": "<0>Otros Linux</0> (x86-64, glibc 2.39 o posterior)",
  "c1aec4be3c": "Descomprime y ejecuta. En un sistema más antiguo, compila desde el código fuente.",
+ "dc2337aaf8": "DMG / ZIP",
+ "26f22c3502": "macOS 14+ · Apple silicon e Intel · Sin minero",
  "0ad7fe9eea": "Cualquier otro sistema con Rust",
  "7e42b55e8c": "Rust 1.89 o posterior: <0/>. No se necesita ninguna otra cadena de herramientas.",
  "73b6e48a1b": "Más adelante",
@@ -58,9 +61,5 @@
  "802fad4c42": "<0>La ley.</0> Usar, minar o ejecutar un nodo de una criptomoneda está restringido en algunos países. Comprueba lo que se aplica donde vives.",
  "0d20591717": "Requisitos del sistema de Genoryn Krypton: la billetera ligera no necesita descargar la cadena, un nodo completo necesita hoy alrededor de 1 GB de disco y la minería requiere una tarjeta gráfica. Disco, memoria, red y sistemas operativos, con cifras medidas.",
  "19d7ad1a3c": "Requisitos de la billetera de Genoryn Krypton, de un nodo completo y de la minería",
- "a4459b551a": "La billetera ligera no necesita descargar la cadena; un nodo completo necesita hoy unos 0.5 GB de disco; la minería requiere una tarjeta gráfica. Cifras medidas de disco, memoria y red.",
- "d3027796be": "x86-64 o Apple silicon",
- "aed6b7aa2a": "macOS",
- "dc2337aaf8": "DMG / ZIP",
- "26f22c3502": "macOS 14+ · Apple silicon e Intel · Sin minero"
+ "a4459b551a": "La billetera ligera no necesita descargar la cadena; un nodo completo necesita hoy unos 0.5 GB de disco; la minería requiere una tarjeta gráfica. Cifras medidas de disco, memoria y red."
 }

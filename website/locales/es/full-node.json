@@ -70,6 +70,7 @@
  "9d3ff6d06f": "En sistemas más antiguos, o para ejecutar exactamente lo que has leído. Necesitas Rust 1.89 o posterior y nada más:",
  "d5aecbd8ab": "<0>Comprueba también la firma.</0> <1/> está firmado con la clave de publicación híbrida poscuántica del proyecto (ML-DSA-87 + SLH-DSA, huella <2/>). Con el código fuente a mano, <3/> la comprueba. El actualizador de la billetera lo hace por sí solo antes de instalar nada.",
  "4b05a902f9": "La forma fácil: la billetera",
+ "da2ea6cf5d": "Descarga <0>GenorynKrypton-1.0.83-Windows-x64-Setup.exe</0> desde <1>Descargar</1> y ejecútalo. Se instala solo para ti y no pide derechos de administrador. El nodo viene incluido.",
  "d2ad01f336": "Crea o abre una billetera",
  "0cac70b994": "Elige una contraseña y escribe las 24 palabras en papel.",
  "07ca14cd32": "Tu nodo está activado",
@@ -82,6 +83,8 @@
  "8b98b868f2": "Sin la billetera: la línea de comandos",
  "f53130b195": "El nodo es un programa independiente, <0/>, en la carpeta donde se instaló la billetera (y en el zip portátil). En PowerShell:",
  "3e719b2a25": "Para iniciarlo con Windows, crea una tarea en el <0>Programador de tareas</0> que ejecute <1/> \"al iniciar la sesión\". No lo ejecutes al mismo tiempo que el nodo propio de la billetera: usarían la misma carpeta y los mismos puertos.",
+ "54601c7de5": "<0>macOS 14+</0> · Apple silicon e Intel · Sin minero",
+ "bf9cf0e220": "Para compilar desde el código fuente, instala Xcode Command Line Tools y Rust.",
  "fa32091b7b": "La cadena se guarda en <0/>. En una segunda ventana de Terminal, <1/> muestra cuánto ha avanzado el nodo. macOS pregunta si <2/> puede aceptar conexiones entrantes: permítelo si quieres que otros nodos lleguen al tuyo.",
  "7ef84dcd83": "Qué esperar",
  "d0d29a3f5a": "Un nodo nuevo empieza en el bloque 0 y va avanzando, verificando a medida que avanza. En un procesador de escritorio rápido (Intel Core Ultra 9 285K) tardó 32 minutos en el bloque 21,800, el 19 de noviembre de 2026; una computadora más lenta necesita más, y el tiempo crece con la cadena. Puede detenerse un momento y continuar; puedes pararlo en cualquier momento y seguirá donde estaba.",
@@ -143,13 +146,9 @@
  "a7f39ebfd0": "Una de las tres puertas está cerrada: consulta <0>Configuración de red</0>. El nodo funciona sin ellos.",
  "834c08cbe8": "¿Sigues atascado?",
  "a1ddc986b4": "Cuenta lo que hiciste, lo que esperabas y lo que viste. Nunca publiques tu frase de recuperación.",
- "f75e0bd8ff": "Informar de un error",
  "0a8d944c27": "Cómo ejecutar un nodo completo de Genoryn Krypton, paso a paso: por qué importa, cuánto cuesta, instrucciones para Linux, Windows y macOS, apertura del puerto 30333, ajuste, uso de la consola y de la API, y actualización.",
  "da7a51bd52": "Ejecutar un nodo completo: Genoryn Krypton en Linux, Windows y macOS",
  "cf5b27f261": "Por qué importa un nodo completo, cuánto cuesta e instrucciones paso a paso para Linux, Windows y macOS: instalación, primera sincronización, apertura del puerto 30333, ajuste, la consola y la API.",
  "6863067eb0": "Síntoma",
- "f5985de1fd": "Causa",
- "54601c7de5": "<0>macOS 14+</0> · Apple silicon e Intel · Sin minero",
- "bf9cf0e220": "Para compilar desde el código fuente, instala Xcode Command Line Tools y Rust.",
- "032de980e8": "Descarga <0>GenorynKrypton-1.0.82-Windows-x64-Setup.exe</0> desde <1>Descargar</1> y ejecútalo. Se instala solo para ti y no pide derechos de administrador. El nodo viene incluido."
+ "f5985de1fd": "Causa"
 }

@@ -255,6 +255,11 @@ html[data-surface="tab"] .big small { font-size: 15px; }
 .qa-i { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--text-primary); color: var(--bg-solid); box-shadow: 0 0 0 3px var(--neon-soft); transition: transform var(--dur); }
 .qa-b:hover .qa-i { transform: translateY(-1px); }
 .qa-i .ic { width: 16px; height: 16px; }
+.reference-price:empty { display: none; }
+.reference-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-top: 12px; font: 500 12px/1.35 var(--font-sans); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.reference-price b { color: var(--text-primary); font-size: 14px; }
+.reference-price small { font-size: 12px; }
+.reference-price b, .reference-price small { max-width: 100%; white-space: nowrap; overflow-x: auto; }
 .bal-rows { margin-top: 8px; }
 .bal-busy:empty { display: none; }
 .bal-busy { margin-top: 12px; font-size: 12px; line-height: 1.5; color: var(--text-secondary); }
@@ -574,6 +579,9 @@ html[data-surface="tab"] .big.price-big { font-size: 40px; }
 .about-mark span { color: var(--text-secondary); font-size: 12px; }
 .links { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 16px; }
 .links .btn { justify-content: flex-start; }
+.how-to dt { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.how-to dt .ic { height: 18px; width: 18px; }
+.how-to dd { margin: 4px 0 14px 28px; color: var(--text-secondary); line-height: 1.55; }
 @media (prefers-reduced-motion: reduce) {
   .tab-in, .mk-dot, .way-dot, .boot img, .boot i, .skel, .modal, .modal-card, .toast { animation: none !important; }
   .btn, .qa-b, .qa-i, .dock-b, .dock-b::before, .rail-nav, .rail-nav .rail, .rc, .onb-opt, .ct-pk, .sw-it, .recv-qr, .wchip, .pp-bar i, .vt-ring .v { transition: none !important; }
