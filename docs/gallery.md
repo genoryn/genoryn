@@ -182,7 +182,7 @@ These conversations use fictional members on a test server. Direct messages are 
 
 ### Genoryn Talks
 
-[Genoryn Talks](https://genoryn.chat/) shows completed swaps alongside community messages. This preview uses sample exchange activity.
+[Genoryn Talks](https://genoryn.chat/) keeps completed swaps in a separate Exchange activity panel. This preview uses sample exchange activity.
 
 <a href="images/site-talks-v1.0.83.png"><img src="images/site-talks-v1.0.83.png" width="100%" alt="Community chat and example completed swaps"></a>
 

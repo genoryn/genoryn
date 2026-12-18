@@ -167,6 +167,24 @@
           </div>
         </div>
         <div class="dash-grid">
+          <section class="glass card chart-card gnr-trend" id="homeTrend" aria-labelledby="trendTitle">
+            <div class="trend-top">
+              <div class="trend-current">
+                <h3 id="trendTitle"><svg class="coin" aria-hidden="true"><use href="#c-gnr"/></svg>GNR price<a href="/exchange">Internal market<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a></h3>
+                <div><b id="trendPrice">—</b><span id="trendBtc"></span></div>
+              </div>
+              <dl>
+                <div><dt>Low</dt><dd id="trendLow">—</dd></div>
+                <div><dt>High</dt><dd id="trendHigh">—</dd></div>
+                <div><dt>First to last</dt><dd id="trendChange">—</dd></div>
+              </dl>
+            </div>
+            <div id="trendPlot"></div>
+            <div class="trend-foot">
+              <span><span id="trendSwaps">Verified swaps from the latest 50 reports</span><span id="trendDays" hidden>Daily median of verified swaps · UTC</span><span id="trendFx" hidden>in dollars at today's BTC price</span><time id="trendAt"></time></span>
+              <a href="/trades">Trade history<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </div>
+          </section>
           <div class="glass card chart-card wide"><div class="gk-card-head"><h3>Network hashrate</h3><b data-kpi="hashrate">—</b></div><div data-chart="hashrate"></div></div>
           <div class="glass card chart-card supply-card"><div class="gk-card-head"><h3>Supply</h3><b>21,000,000 GNR</b></div><div id="homeDisc"></div>
             <div class="supply-legend"><div><i class="sw on"></i>Issued <b data-kpi="issued">—</b></div><div><i class="sw"></i>Remaining <b data-kpi="remaining">—</b></div></div></div>

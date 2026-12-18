@@ -58,6 +58,17 @@
       event.preventDefault();
       display(link.dataset.choose);
       history.replaceState(history.state, "", link.hash);
+      if (dedicated) {
+        // The mobile selector sits below the download. Bring a changed package
+        // back into view without activating or modifying any release link.
+        const copy = document.querySelector(".platform-deck [data-app='" + link.dataset.choose + "'] .installer-copy");
+        if (!copy) return;
+        const header = document.querySelector(".apps-header").getBoundingClientRect();
+        const bounds = copy.querySelector(".installer-actions").getBoundingClientRect();
+        if (bounds.top < header.bottom || bounds.bottom > window.innerHeight) {
+          copy.scrollIntoView({ block: "start", behavior: "instant" });
+        }
+      }
     });
     document.querySelectorAll(".installer-check a[href='#verify']").forEach(link => {
       link.addEventListener("click", () => { document.getElementById("verify").open = true; });
@@ -137,6 +148,12 @@
         full.append(image);
       }
 
+      // The platform glyph also identifies the active package when the dial
+      // is below the fold. Keep the localized heading and accessible name.
+      for (const panel of panels) {
+        const icon = links.find(link => link.dataset.choose === panel.dataset.app)?.querySelector("svg");
+        if (icon) panel.querySelector("h2").prepend(icon.cloneNode(true));
+      }
       const top = document.getElementById("screenshots");
       const groups = Array.from(top.querySelectorAll(":scope > section"));
       const tabs = Array.from(top.querySelectorAll(".apps-platforms a"));

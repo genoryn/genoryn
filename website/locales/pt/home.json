@@ -258,5 +258,12 @@
  "7e97772dc9": "Carteira para computador: saldo, envio e recebimento (prévia da interface).",
  "d9aad84353": "Carteira para computador: controles de mineração e estatísticas da rede (prévia da interface).",
  "c531fc475a": "A aba Câmbio da carteira: o preço do GNR, os totais do quadro e o livro de ofertas",
- "743bd41c43": "Uma ilustração de Zarazi Sokani: uma figura de capuz preto, o rosto perdido na sombra, só a barba à mostra"
+ "743bd41c43": "Uma ilustração de Zarazi Sokani: uma figura de capuz preto, o rosto perdido na sombra, só a barba à mostra",
+ "f793de205e": "Mínimo",
+ "c4ebc6d4a5": "Máximo",
+ "fa17fb557a": "Histórico de trocas",
+ "b4b1e7dabd": "Preço do GNR<0>Mercado interno<1/></0>",
+ "abe4e6173d": "Do primeiro ao último valor",
+ "d10b50be40": "Trocas verificadas entre os 50 últimos registros",
+ "21a277214d": "Mediana diária das trocas verificadas · UTC"
 }

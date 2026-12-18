@@ -258,5 +258,12 @@
  "7e97772dc9": "Cartera de escritorio: saldo, envío y recepción (vista previa de la interfaz).",
  "d9aad84353": "Cartera de escritorio: controles de minería y estadísticas de la red (vista previa de la interfaz).",
  "c531fc475a": "La pestaña Cambio de la billetera: el precio de GNR, los totales del tablón y el libro de órdenes",
- "743bd41c43": "Una ilustración de Zarazi Sokani: una figura con capucha negra, el rostro perdido en la sombra, solo se ve una barba"
+ "743bd41c43": "Una ilustración de Zarazi Sokani: una figura con capucha negra, el rostro perdido en la sombra, solo se ve una barba",
+ "f793de205e": "Mínimo",
+ "c4ebc6d4a5": "Máximo",
+ "fa17fb557a": "Historial de intercambios",
+ "b4b1e7dabd": "Precio de GNR<0>Mercado interno<1/></0>",
+ "abe4e6173d": "Del primer valor al último",
+ "d10b50be40": "Intercambios verificados entre los 50 últimos registrados",
+ "21a277214d": "Mediana diaria de los intercambios verificados · UTC"
 }

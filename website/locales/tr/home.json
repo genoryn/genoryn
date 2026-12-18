@@ -258,5 +258,12 @@
  "7e97772dc9": "Masaüstü cüzdanı: bakiye, gönderme ve alma (arayüz önizlemesi).",
  "d9aad84353": "Masaüstü cüzdanı: madencilik kontrolleri ve ağ istatistikleri (arayüz önizlemesi).",
  "c531fc475a": "Cüzdanın Alım Satım sekmesi: GNR fiyatı, panodaki toplamlar ve emir defteri",
- "743bd41c43": "Zarazi Sokani'nin bir illüstrasyonu: siyah kapüşonlu bir figür, yüzü gölgede kaybolmuş, yalnızca sakalı görünüyor"
+ "743bd41c43": "Zarazi Sokani'nin bir illüstrasyonu: siyah kapüşonlu bir figür, yüzü gölgede kaybolmuş, yalnızca sakalı görünüyor",
+ "f793de205e": "En düşük",
+ "c4ebc6d4a5": "En yüksek",
+ "fa17fb557a": "İşlem geçmişi",
+ "b4b1e7dabd": "GNR fiyatı<0>İç piyasa<1/></0>",
+ "abe4e6173d": "İlk değerden son değere",
+ "d10b50be40": "Son 50 bildirimdeki doğrulanmış takaslar",
+ "21a277214d": "Doğrulanmış takasların günlük medyanı · UTC"
 }

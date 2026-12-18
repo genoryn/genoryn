@@ -115,79 +115,192 @@
   .installer-meta { font-size: 11px; }
 }
 
-/* The dedicated Apps site keeps the shared, signed download links intact. */
-[data-page="apps"] .app-center { max-width: 1280px; position: relative; isolation: isolate; }
-[data-page="apps"] .app-heading { margin: 0 0 22px; gap: 10px; }
-[data-page="apps"] .app-heading h1 { font-size: clamp(36px, 5vw, 64px); }
-[data-page="apps"] .app-heading p { font-size: clamp(14px, 1.5vw, 18px); }
+/* Standalone Apps selector. The download page retains the shared tabs above. */
+[data-page="apps"] .app-center {
+  --deck-width: 1340px;
+  max-width: var(--deck-width);
+  isolation: isolate;
+  padding-top: clamp(12px,2vw,30px);
+}
+[data-page="apps"] .app-heading { display: block; grid-area: heading; align-self: end; margin: 0; }
+[data-page="apps"] .app-heading h1 {
+  color: var(--text-secondary); font: 520 clamp(18px,1.72vw,25px)/1.24 var(--font-display);
+  letter-spacing: -.034em; text-wrap: pretty;
+}
 [data-installer] .platform-deck {
-  --dial-size: min(39vw, 464px);
-  display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.02fr);
-  grid-template-areas: "dial copy" "media steps" "terms terms"; align-items: center;
-  gap: clamp(20px,3vw,42px); padding: clamp(22px,3vw,46px);
-  border-radius: 30px; border: 1px solid var(--line-strong);
-  background: radial-gradient(ellipse 53% 45% at 16% 8%,var(--bg-raised),transparent),var(--surface);
+  --dial: min(44vw,594px);
+  --ring: color-mix(in srgb, var(--text-primary) 15%, transparent);
+  --mist: color-mix(in srgb, var(--text-primary) 8%, transparent);
+  --inset: clamp(16px,2.8vw,42px);
+  position: relative; display: grid; align-items: center; isolation: isolate;
+  grid-template-columns: minmax(0,1fr) minmax(0,1.1fr);
+  grid-template-areas: "heading dial" "copy dial" "terms caption" "steps steps";
+  column-gap: clamp(8px,2vw,40px);
+  background: radial-gradient(ellipse 51% 46% at 76% 26%, var(--mist), transparent 97%),
+    linear-gradient(118deg, var(--bg-raised), transparent 38%), var(--surface);
+  border: 1px solid var(--line-strong); border-radius: 30px;
+  padding: var(--inset); box-shadow: inset 0 1px var(--line), 0 24px 70px #0000000a;
 }
 :where([data-installer]) .platform-deck .installer-panel { display: contents; }
-[data-installer] .platform-deck .installer-terms { grid-area: terms; margin: 0; }
-[data-installer] .platform-deck .installer-copy h2 { font-size: clamp(36px,5vw,72px); margin: 22px 0 18px; }
-[data-installer] .platform-deck .installer-how ol { grid-template-columns: 1fr; gap: 14px; }
-[data-installer] .platform-deck .installer-how { align-self: stretch; padding-block: 24px 0; }
-.platform-deck .installer-tabs {
-  grid-area: dial; position: relative; isolation: isolate; place-self: center;
-  display: block; width: var(--dial-size, min(78vw, 450px)); max-width: 100%; aspect-ratio: 1;
-  padding: 0; margin: 0 auto; border-radius: 50%;
-  background: radial-gradient(circle, var(--bg-raised) 0 16%, transparent 16.3% 29%, var(--line) 29.2% 29.4%, transparent 29.6% 54%,var(--line-strong) 54.2% 54.5%,transparent 54.7%),
-    radial-gradient(circle,var(--line) .8px,transparent 1px) center / 12px 12px;
+[data-installer] .platform-deck .installer-copy { align-self: start; padding-top: 23px; display: flex; flex-direction: column; }
+.platform-deck .installer-copy h2 {
+  display: flex; align-items: center; gap: .29em; font-size: clamp(44px,5vw,76px);
+  letter-spacing: -.06em; line-height: 1.04; margin: 0 0 16px; order: -2; text-wrap: balance;
 }
-.platform-deck .installer-tabs::before, .platform-deck .installer-tabs::after {
-  content: ""; position: absolute; inset: 15%; border-radius: 50%; pointer-events: none;
+.platform-deck :is(#android,#extension) .installer-copy h2 { font-size: clamp(32px,3.7vw,56px); }
+.platform-deck .installer-copy h2 svg { width: .83em; height: .83em; flex: none; }
+.platform-deck .installer-meta { order: -1; margin-bottom: 22px; }
+.platform-deck .installer-meta span:first-child {
+  background: var(--bg-raised); border: 1px solid var(--line-strong); border-radius: 7px;
+  padding: 4px 9px; font-weight: 540; letter-spacing: -.02em;
+}
+.platform-deck .installer-copy p:not(.installer-notice,.dl-sum) { font-size: clamp(15px,1.17vw,17px); line-height: 1.58; }
+.platform-deck .installer-actions { gap: 10px; margin-top: 24px; }
+.platform-deck .installer-actions .btn {
+  min-height: 55px; border-radius: 14px; padding: 14px 22px;
+  font: 620 15px/1.35 var(--font-sans); letter-spacing: -.015em;
+}
+.platform-deck .installer-actions .btn-primary { box-shadow: inset 0 1px #fff3,0 6px 22px #0002,0 0 28px var(--mist); }
+.platform-deck .installer-actions svg { width: 21px; height: 21px; }
+.platform-deck .installer-actions .btn:hover { box-shadow: 0 0 0 4px var(--ring); }
+.platform-deck .installer-check { margin-top: 18px; }
+.platform-deck .installer-check summary { min-height: 49px; }
+[data-installer] .platform-deck .installer-terms { grid-area: terms; font-size: 12px; margin: 0; text-wrap: pretty; }
+[data-installer] .platform-deck .installer-how {
+  align-self: stretch; margin-top: 26px; padding: 26px 0 0; border-color: var(--line-strong);
+}
+.platform-deck .installer-how .eyebrow { display: none; }
+.platform-deck .installer-how h3 { font-size: clamp(19px,1.7vw,25px); letter-spacing: -.04em; }
+.platform-deck .installer-how ol { gap: clamp(12px,1.2vw,20px); }
+.platform-deck .installer-how li {
+  padding: 18px 18px 18px 58px; border-radius: 17px; background: var(--bg-inset);
+  border: 1px solid var(--line); line-height: 1.55; text-wrap: pretty;
+}
+.platform-deck .installer-how li::before {
+  top: 16px; left: 15px; border: 1px solid var(--line-strong); width: 29px; height: 29px;
+  background: var(--bg-card); font-size: 13px;
+}
+
+/* Six control centers on a single ring, with the active wallet in its hub. */
+[data-installer] .platform-deck .installer-tabs {
+  --button: clamp(46px,5.05vw,68px);
+  --glint: color-mix(in srgb, var(--text-primary) 44%,transparent);
+  grid-area: dial; place-self: center; display: block; isolation: isolate; position: relative;
+  width: var(--dial); max-width: 100%; aspect-ratio: 1; margin: 0; border-radius: 50%;
+  background:
+    radial-gradient(circle closest-side, var(--mist) 0, transparent 50%, var(--line) 50.2%, transparent 50.8%,
+      transparent 79.5%, var(--ring) 79.7%, var(--ring) 80%, transparent 80.3%),
+    radial-gradient(var(--line) .7px, transparent 1px) center / 11px 11px;
+}
+.platform-deck .installer-tabs::before,.platform-deck .installer-tabs::after {
+  content: ""; position: absolute; inset: 14%; pointer-events: none; border-radius: 50%;
 }
 .platform-deck .installer-tabs::before {
-  background: repeating-conic-gradient(var(--text-secondary) 0 .55deg,transparent .6deg 5deg);
-  mask-image: radial-gradient(circle,transparent 64%,#000 65%); opacity: .48;
+  background: repeating-conic-gradient(var(--glint) 0 .38deg,transparent .5deg 6deg),
+    repeating-conic-gradient(var(--ring) 0 .3deg,transparent .4deg 2deg);
+  mask-image: radial-gradient(closest-side, transparent 95%, black 95.5%);
 }
 .platform-deck .installer-tabs::after {
-  inset: 38%; border: 1px solid var(--line-strong);
-  background: url(/assets/genoryn-mark-dark.svg) center / 78% no-repeat #080808;
-  box-shadow: 0 0 0 6px var(--bg-inset),0 0 50px var(--line-strong);
+  inset: 18.5%; background: conic-gradient(from 230deg,transparent 8%,var(--glint) 22%,transparent 24% 60%,var(--glint) 74%,transparent 76%);
+  mask-image: radial-gradient(closest-side,transparent 98.5%,black 99%);
 }
-.platform-deck .installer-tabs a {
-  --x: 50%; --y: 11%;
+[data-installer] .platform-deck .installer-tabs a {
+  --x: 50%; --y: 10%;
   position: absolute; left: var(--x); top: var(--y); transform: translate(-50%,-50%);
-  display: flex; flex-direction: column; gap: 6px; min-height: 0; width: 32%;
-  font-size: clamp(11px,1vw,14px); line-height: 1.18; color: var(--text-secondary);
-  background: transparent; padding: 0; border: 0; border-radius: 14px;
+  display: grid; place-items: center; height: var(--button); min-height: 0; width: var(--button);
+  padding: 0; border: none; border-radius: 50%; color: var(--text-secondary);
+  background: transparent; line-height: 1.2; font-size: clamp(12px,.98vw,14px);
 }
-.platform-deck .installer-tabs a:nth-child(2) { --x: 83%; --y: 30.5%; }
-.platform-deck .installer-tabs a:nth-child(3) { --x: 83%; --y: 69.5%; }
-.platform-deck .installer-tabs a:nth-child(4) { --y: 89%; }
-.platform-deck .installer-tabs a:nth-child(5) { --x: 17%; --y: 69.5%; }
-.platform-deck .installer-tabs a:nth-child(6) { --x: 17%; --y: 30.5%; }
-.platform-deck .installer-tabs svg {
-  width: 46%; height: auto; aspect-ratio: 1; min-width: 42px; max-width: 68px; padding: 10%;
-  border-radius: 50%; border: 1px solid var(--line-strong); background: var(--bg-card-2);
-  box-shadow: 0 4px 15px #0002; transition: color .22s, background .22s, box-shadow .22s;
+[data-installer] .platform-deck .installer-tabs a:nth-child(2) { --x: 84.64%; --y: 30%; }
+[data-installer] .platform-deck .installer-tabs a:nth-child(3) { --x: 84.64%; --y: 70%; }
+[data-installer] .platform-deck .installer-tabs a:nth-child(4) { --y: 90%; }
+[data-installer] .platform-deck .installer-tabs a:nth-child(5) { --x: 15.36%; --y: 70%; }
+[data-installer] .platform-deck .installer-tabs a:nth-child(6) { --x: 15.36%; --y: 30%; }
+[data-installer] .platform-deck .installer-tabs svg {
+  width: 100%; height: 100%; padding: 25%; border-radius: inherit;
+  color: inherit; background: linear-gradient(165deg,var(--bg-raised),transparent 92%), var(--bg-card-2);
+  border: 1px solid var(--ring); box-shadow: inset 0 1px var(--line),0 6px 18px #0002,0 0 0 4px var(--bg-inset);
 }
-.platform-deck .installer-tabs a:is(:hover,:focus-visible,[aria-current]) { color: var(--text-primary); }
-.platform-deck .installer-tabs a:is(:hover,:focus-visible) svg { border-color: currentColor; }
-.platform-deck .installer-tabs a[aria-current] svg {
-  color: var(--bg-solid); background: var(--text-primary); box-shadow: 0 0 0 5px var(--line),0 0 26px var(--line-strong);
+[data-installer] .platform-deck .installer-tabs span {
+  position: absolute; top: calc(100% + 5px); left: 50%; transform: translateX(-50%);
+  display: block; width: max-content; max-width: calc(var(--dial) * .29);
+  background: var(--bg-card-2); border-radius: 5px; padding: 1px 3px; text-wrap: balance; overflow-wrap: normal;
 }
-@media (prefers-reduced-motion: no-preference) and (min-width: 800px) {
-  .platform-deck .installer-tabs::before { animation: app-dial 95s linear infinite; }
-  @keyframes app-dial { to { transform: rotate(360deg); } }
+[data-installer] .platform-deck .installer-tabs a:is(:hover,:focus-visible,[aria-current]) { color: var(--text-primary); }
+[data-installer] .platform-deck .installer-tabs a:is(:hover,:focus-visible) svg { border-color: currentColor; }
+[data-installer] .platform-deck .installer-tabs a[aria-current] svg {
+  background: var(--text-primary); color: var(--bg-solid); border-color: transparent;
+  box-shadow: 0 0 0 4px var(--ring),0 0 0 9px var(--line),0 0 32px var(--glint);
 }
-@media (max-width: 800px) {
+[data-installer] .platform-deck .installer-media { display: contents; }
+[data-installer] .platform-deck :is(.installer-media > div,.installer-ios) {
+  grid-area: dial; position: relative; z-index: 1; place-self: center; margin: 0; border-radius: 12px;
+  width: calc(var(--dial) * .475); max-width: 48%; min-height: 0; padding: 0; background: none;
+}
+[data-installer] .platform-deck .installer-media figcaption { grid-area: caption; margin-top: 16px; padding: 0; text-wrap: balance; }
+[data-installer] .platform-deck .installer-media > div::before { background: none; }
+[data-installer] .platform-deck .installer-media a {
+  overflow: hidden; border-radius: 11px; padding: 4px; width: 100%;
+  box-shadow: 0 0 0 1px #0009, 0 0 0 2px #aaa4, 0 14px 38px #0005, 0 0 62px var(--ring);
+  background: linear-gradient(145deg,#777,#171717 20%,#040404 90%,#505050);
+}
+[data-installer] .platform-deck .installer-media img { box-shadow: none; border-radius: 8px; border-color: #333; }
+[data-installer] .platform-deck :is(#windows,#macos,#linux) .installer-media > div::after {
+  content: ""; position: absolute; height: 4%; bottom: -4%; left: -5%; right: -5%; border-radius: 0 0 5% 5% / 0 0 100% 100%;
+  background: linear-gradient(#c3c3c3,#4e4e4e); box-shadow: 0 5px 10px #0005;
+}
+[data-installer] .platform-deck #android .installer-media > div { gap: 0; }
+[data-installer] .platform-deck #android .installer-media a {
+  flex-shrink: 0; padding: 2px; width: 32%; border-radius: 12% / 5.4%;
+}
+[data-installer] .platform-deck #android .installer-media img { border-radius: 10% / 4.5%; }
+[data-installer] .platform-deck #android .installer-media a:nth-child(2) { width: 42%; z-index: 1; }
+[data-installer] .platform-deck #android .installer-media a:first-child { transform: rotate(-7deg) translateX(7%); }
+[data-installer] .platform-deck #android .installer-media a:last-child { transform: rotate(7deg) translateX(-7%); }
+@media (prefers-reduced-motion: no-preference) {
+  [data-installer] .platform-deck .installer-tabs svg,
+  [data-installer] .platform-deck .installer-media a { transition: scale .2s ease, box-shadow .25s; }
+  [data-installer] .platform-deck .installer-tabs a:is(:hover,:focus-visible) svg,
+  [data-installer] .platform-deck .installer-media a:is(:hover,:focus-visible) { scale: 1.065; }
+  [data-installer] .platform-deck .installer-tabs::after { animation: apps-orbit 34s linear infinite; }
+  @keyframes apps-orbit { to { transform: rotate(1turn); } }
+}
+@media (max-width: 1060px) {
+  [data-installer] .platform-deck { --inset: 23px; column-gap: 12px; }
+  .platform-deck .installer-actions .btn { font-size: 14px; padding: 12px 16px; min-height: 50px; }
+  .platform-deck .installer-meta { margin-bottom: 14px; }
+  .platform-deck .installer-actions { margin-top: 18px; }
+}
+@media (max-width: 844px) {
   [data-installer] .platform-deck {
-    --dial-size: min(76vw,330px);
-    grid-template-columns: minmax(0,1fr); grid-template-areas: "dial" "copy" "media" "steps" "terms";
-    gap: 17px; padding: 16px; border-radius: 20px;
-    background: radial-gradient(ellipse 80% 350px at 50% 0,var(--bg-raised),transparent),var(--surface);
+    --dial: min(80vw,462px); --inset: clamp(16px,4vw,26px); border-radius: 22px;
+    grid-template-columns: minmax(0,1fr);
+    grid-template-areas: "heading" "copy" "dial" "caption" "terms" "steps";
+    background: radial-gradient(ellipse 79% 370px at 60% 20%,var(--mist),transparent), var(--surface);
   }
-  [data-installer] .platform-deck .installer-copy h2 { font-size: 32px; margin: 10px 0; }
-  .platform-deck .installer-tabs a { font-size: 11px; gap: 4px; }
-  [data-page="apps"] .app-heading { margin-bottom: 14px; gap: 5px; }
+  [data-page="apps"] .app-heading h1 { font-size: clamp(16px,3.9vw,20px); }
+  [data-installer] .platform-deck .installer-copy { padding-top: 13px; }
+  .platform-deck .installer-copy h2 { font-size: clamp(34px,7vw,46px); margin-bottom: 12px; }
+  .platform-deck :is(#android,#extension) .installer-copy h2 { font-size: clamp(26px,6.6vw,40px); }
+  [data-installer] .platform-deck .installer-panel:not(#ios) .installer-actions { order: -1; margin: 0 0 15px; gap: 8px; }
+  .platform-deck .installer-actions .btn { min-width: 0; flex: 1 1 auto; padding: 12px; font-size: 14px; }
+  .platform-deck .installer-copy p:not(.installer-notice,.dl-sum) { font-size: 14px; max-width: none; }
+  .platform-deck .installer-check { margin-top: 12px; }
+  [data-installer] .platform-deck .installer-tabs { --button: clamp(42px,10vw,56px); margin-block: 18px 29px; }
+  [data-installer] .platform-deck .installer-tabs a { font-size: clamp(11px,2.8vw,13px); }
+  [data-installer] .platform-deck .installer-tabs span { top: calc(100% + 3px); max-width: calc(var(--dial) * .34); }
+  [data-installer] .platform-deck .installer-terms { margin-top: 18px; }
+  .platform-deck .installer-how li { padding: 14px 14px 14px 50px; }
+  .platform-deck .installer-how li::before { left: 12px; top: 12px; width: 26px; height: 26px; }
+}
+@media (max-width: 540px) {
+  [data-installer] .platform-deck .installer-tabs { margin-block: 16px 18px; }
+  [data-installer] .platform-deck .installer-tabs span { padding: 0 2px; }
+  [data-installer] .platform-deck .installer-media a { padding: 2px; border-radius: 7px; }
+  [data-installer] .platform-deck .installer-media img { border-radius: 5px; }
+  .platform-deck .installer-actions .btn { font-size: 13px; padding-inline: 9px; }
+  [data-installer] .platform-deck .installer-panel:not(#ios) .installer-copy h2 { order: -2; }
+  .platform-deck .installer-actions svg { width: 17px; height: 17px; }
 }
 
 /* Standalone app store navigation, guides and previews. */
@@ -197,7 +310,7 @@ html:has(> body[data-page="apps"]) { scroll-padding-top: 0; }
 [data-page="apps"] { --apps-offset: 86px; }
 [data-page="apps"] :is(.app-center, .apps-section, .installer-resources details, .installer-how, .installer-copy, .apps-gallery, .desktop-gallery) { scroll-margin-top: var(--apps-offset); }
 .apps-header { position: sticky; top: 0; z-index: 45; background: var(--bg-float); border-bottom: 1px solid var(--line); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
-.apps-bar, .apps-bottom { display: flex; align-items: center; gap: 12px; max-width: 1280px; min-height: 66px; }
+.apps-bar, .apps-bottom { display: flex; align-items: center; gap: 12px; max-width: 1340px; min-height: 66px; }
 .apps-header svg, .apps-foot svg, .apps-section svg:not([fill]) {
   display: block; width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
 }
@@ -225,13 +338,8 @@ html:has(> body[data-page="apps"]) { scroll-padding-top: 0; }
 .apps-bar .locale-flag { width: 20px; height: 15px; flex: none; object-fit: cover; border-radius: 3px; border: 1px solid #8885; }
 [data-installer] .apps-bar .nav-lang-btn[aria-expanded="false"] + .nav-lang-menu { opacity: 0; visibility: hidden; }
 .apps-bar .nav-lang-btn[aria-expanded="true"] + .nav-lang-menu { opacity: 1; visibility: visible; transform: none; }
-[data-page="apps"] .app-heading { display: block; }
-[data-page="apps"] .app-heading h1 { font-size: clamp(28px, 4vw, 52px); }
-[data-page="apps"] .installer-how > .eyebrow { margin-bottom: 12px; }
 [data-page="apps"] .installer-how h3:focus { outline-offset: 4px; }
 .platform-deck .installer-media a { cursor: zoom-in; display: block; min-width: 0; }
-.platform-deck #android .installer-media a { width: 29%; }
-.platform-deck #android .installer-media a:nth-child(2) { width: 34%; }
 .platform-deck #android .installer-media a img { width: 100%; }
 .apps-section { margin-top: clamp(36px, 5vw, 78px); }
 .apps-section > h2 { font-size: clamp(29px, 4vw, 46px); margin-bottom: 22px; }
@@ -288,7 +396,7 @@ html:has(> body[data-page="apps"]) { scroll-padding-top: 0; }
   [data-page="apps"] { --apps-offset: 146px; }
   .apps-bar .apps-brand { font-size: 17px; gap: 5px; }
   .apps-brand img { width: 28px; height: 28px; }
-  .apps-menu a { flex: 1 1 0; min-width: 0; font-size: 12px; flex-direction: column; gap: 4px; padding: 5px 2px; justify-content: start; }
+  .apps-menu a { flex: 1 1 auto; min-width: min-content; font-size: 12px; flex-direction: column; gap: 4px; padding: 5px 2px; justify-content: start; overflow-wrap: normal; }
   .apps-header .apps-back span { display: none; }
   .apps-header .apps-back { width: 38px; padding: 0; }
   .apps-choices a { padding-inline: 10px; gap: 5px; font-size: 13px; }
@@ -304,7 +412,9 @@ html:has(> body[data-page="apps"]) { scroll-padding-top: 0; }
   .apps-bar { gap: 4px; }
   .apps-bar .apps-brand { font-size: 15px; }
   .apps-bar .apps-brand b { padding: 3px 5px; }
-  .apps-menu a { font-size: 11px; }
+  .apps-menu a { font-size: 11px; padding-inline: 0; }
+  .apps-platforms { grid-template-columns: minmax(0, 1fr); }
+  .apps-platforms a { flex-direction: row; justify-content: center; }
   .apps-bar .nav-lang-btn { font-size: 11px; padding-inline: 3px !important; }
 }
 @media(max-height:540px) { .apps-header { position: relative; } [data-page="apps"] { --apps-offset: 12px; } }

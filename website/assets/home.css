@@ -181,3 +181,51 @@
   .pulse-grid span { font-size: 11.5px; }
   .pulse-grid a { padding-inline: 9px; }
 }
+
+/* The internal reference is live. The plot shows only observed swap prices. */
+.lp-dash .gnr-trend { grid-column: 1 / -1; padding: clamp(15px,2.4vw,29px); }
+.trend-top,.trend-foot,.trend-current h3,.trend-current > div,.gnr-trend a {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+.trend-top,.trend-foot { justify-content: space-between; }
+.trend-current { min-width: 0; }
+.trend-current h3 { margin: 0 0 9px; gap: 7px; font-size: 15px; letter-spacing: -.02em; }
+.trend-current .coin { width: 20px; height: 20px; }
+.gnr-trend a { gap: 5px; color: var(--text-secondary); font: 500 12px/1.4 var(--font-sans); letter-spacing: normal; }
+.gnr-trend a:hover { color: var(--text-primary); }
+.gnr-trend a .ic { width: 13px; height: 13px; }
+.trend-current h3 a { margin-inline-start: 6px; }
+.trend-current > div { align-items: baseline; }
+#trendPrice { font: 650 clamp(26px,3vw,38px)/1.14 var(--font-display); letter-spacing: -.05em; }
+#trendBtc,.trend-foot, .gnr-trend dt { font-size: 12px; line-height: 1.45; color: var(--text-secondary); }
+#trendBtc { font-family: var(--font-mono); }
+.gnr-trend dl { margin: 0; display: flex; gap: 10px 0; flex-wrap: wrap; }
+.gnr-trend dl > div { padding-inline: clamp(12px,1.8vw,26px); border-inline-start: 1px solid var(--line); }
+.gnr-trend dl > div:last-child { padding-inline-end: 0; }
+.gnr-trend dd { margin: 5px 0 0; font: 600 clamp(15px,1.6vw,20px)/1.2 var(--font-display); letter-spacing: -.025em; }
+.gnr-trend dd,#trendPrice,#trendBtc { white-space: nowrap; font-variant-numeric: tabular-nums; }
+#trendPlot { height: 230px; margin: 15px 0 13px; }
+#trendPlot > svg { height: 100%; }
+#trendPlot .gk-axis { font-size: 9.5px; fill: var(--text-secondary); }
+#trendPlot[data-empty] .gk-empty { visibility: hidden; }
+#trendPlot[data-empty]::before {
+  content: attr(data-empty); position: absolute; inset: 0;
+  display: grid; place-items: center; text-align: center;
+  font-size: 13px; color: var(--text-secondary); overflow-wrap: anywhere;
+}
+.trend-foot { border-top: 1px solid var(--line); padding-top: 13px; }
+.trend-foot [hidden] { display: none; }
+#trendFx::before { content: " · "; }
+#trendAt { font-family: var(--font-mono); font-size: 11px; margin-inline-start: 8px; }
+@media (max-width: 740px) {
+  .trend-top { flex-direction: column; align-items: stretch; gap: 15px; }
+  .gnr-trend dl { justify-content: space-between; }
+  .gnr-trend dl > div { padding-inline: 0; border-inline-start: 0; margin-inline-end: 10px; }
+  .gnr-trend dl > div:last-child { margin-inline-end: 0; }
+  #trendPlot .gk-tip { max-width: calc(100% - 8px); white-space: normal; }
+  #trendPlot .gk-tip b { font-size: 11px; }
+  .trend-foot { font-size: 11.5px; }
+}
