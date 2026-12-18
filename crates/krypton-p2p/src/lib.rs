@@ -4,6 +4,7 @@
 #![forbid(unsafe_code)]
 
 pub mod message;
+mod recovery;
 pub mod session;
 
 pub use message::{Hello, Message};
@@ -96,7 +97,7 @@ fn ip_key(ip: IpAddr) -> IpAddr {
     }
 }
 
-/// An inbound peer must introduce itself (Hello) this soon or lose its slot.
+/// A peer in either direction must complete its introduction or free the slot.
 const HELLO_DEADLINE: Duration = Duration::from_secs(30);
 const MAX_ADDR_BOOK: usize = 5000;
 /// Addresses kept from one network group (IPv4 /16, IPv6 /32), so one provider's range
@@ -236,6 +237,7 @@ struct Inner {
     next: AtomicU64,
     events: mpsc::Sender<Event>,
     addrs: Mutex<HashSet<String>>,
+    recovery: Mutex<recovery::Recent>,
     banned: Mutex<HashMap<IpAddr, Instant>>,
     handshakes: Arc<Semaphore>,
     /// Inbound handshakes in progress per IP.
@@ -331,6 +333,7 @@ impl Net {
     pub fn start(cfg: Config) -> (Net, mpsc::Receiver<Event>) {
         let (tx, rx) = mpsc::channel(4096);
         let addrs = cfg.seeds.iter().cloned().collect();
+        let recovery = Mutex::new(recovery::Recent::new(&cfg.seeds));
         let net = Net {
             inner: Arc::new(Inner {
                 cfg,
@@ -339,6 +342,7 @@ impl Net {
                 next: AtomicU64::new(1),
                 events: tx,
                 addrs: Mutex::new(addrs),
+                recovery,
                 banned: Mutex::new(HashMap::new()),
                 handshakes: Arc::new(Semaphore::new(MAX_PENDING_HANDSHAKES)),
                 pending: Mutex::new(HashMap::new()),
@@ -494,6 +498,7 @@ impl Net {
     }
 
     async fn dial_loop(&self) {
+        let mut turn = 0;
         loop {
             let (outbound, connected): (usize, HashSet<String>) = {
                 let p = self.inner.peers.lock();
@@ -525,12 +530,11 @@ impl Net {
                 rest.retain(|a| !busy(a));
                 first.shuffle(&mut rand::thread_rng());
                 rest.shuffle(&mut rand::thread_rng());
-                // With few peers the seeds go first, so an address book flooded with
-                // unreachable or hostile entries cannot keep the node isolated.
-                if outbound >= 2 {
-                    std::mem::swap(&mut first, &mut rest);
-                }
-                for a in first.into_iter().chain(rest).take(free) {
+                let mut retry = self.inner.recovery.lock().ready(&mut rest, Instant::now());
+                retry.retain(|a| !busy(a));
+                let targets = recovery::plan(first, rest, retry, outbound, turn);
+                turn = (turn + 1) % 4;
+                for a in targets.into_iter().take(free) {
                     let n = self.clone();
                     tokio::spawn(async move { n.dial(a).await });
                 }
@@ -555,7 +559,7 @@ impl Net {
                 self.run_peer(addr, false, Some(target), send, recv, turn)
                     .await
             }
-            // Unreachable addresses are forgotten (seeds are always kept).
+            // Forget failed gossip. A previous outbound Hello survives separately.
             Dialed::Failed if !self.inner.cfg.seeds.contains(&target) => {
                 self.inner.addrs.lock().remove(&target);
             }
@@ -572,6 +576,11 @@ impl Net {
         let Some(addr) = addrs.next() else {
             return Dialed::Failed;
         };
+        if self.inner.cfg.seeds.iter().any(|s| s == target) {
+            self.inner.recovery.lock().exclude(target, addr);
+        } else if !self.inner.recovery.lock().attempt(addr, Instant::now()) {
+            return Dialed::Skipped;
+        }
         if self.is_banned(&addr.ip()) || Some(addr) == self.inner.cfg.listen {
             return Dialed::Failed;
         }
@@ -685,10 +694,10 @@ impl Net {
                 .lock()
                 .get(&id)
                 .is_some_and(|p| p.info.hello.is_some());
-            let wait = if inbound && !introduced {
+            let wait = if !introduced {
                 let left = HELLO_DEADLINE.saturating_sub(started.elapsed());
                 if left.is_zero() {
-                    tracing::debug!("inbound peer {addr} never introduced itself");
+                    tracing::debug!("peer {addr} never introduced itself");
                     break;
                 }
                 left
@@ -699,7 +708,7 @@ impl Net {
                 f = tokio::time::timeout(wait, recv.recv()) => f,
                 _ = closed.notified() => break,
             };
-            if frame.is_err() && inbound && !introduced {
+            if frame.is_err() && !introduced {
                 continue;
             }
             match frame {
@@ -781,7 +790,16 @@ impl Net {
     pub fn set_hello(&self, peer: PeerId, h: Hello) {
         let mut ps = self.inner.peers.lock();
         let mut met = None;
+        let mut outbound = None;
         if let Some(p) = ps.get_mut(&peer) {
+            // Keep only the socket we reached, never a port advertised by a peer.
+            if !p.info.inbound
+                && p.dial
+                    .as_ref()
+                    .is_some_and(|s| !self.inner.cfg.seeds.contains(s))
+            {
+                outbound = Some(p.info.addr);
+            }
             if p.info.hello.is_none() {
                 met = Some(p.info.addr.ip());
             }
@@ -794,6 +812,14 @@ impl Net {
             p.info.hello = Some(h);
         }
         drop(ps);
+        if let Some(addr) = outbound
+            && !self.is_banned(&addr.ip())
+        {
+            self.inner
+                .recovery
+                .lock()
+                .remember(addr, krypton_core::now(), true);
+        }
         if let Some(ip) = met {
             self.note_seen(ip);
         }
@@ -844,6 +870,7 @@ impl Net {
                     .banned
                     .lock()
                     .insert(ip_key(p.info.addr.ip()), Instant::now());
+                self.inner.recovery.lock().forget(p.info.addr.ip());
             }
             tracing::warn!("banned peer {}", p.info.addr);
         }

@@ -7,6 +7,7 @@ mod netmap;
 mod node;
 mod portmap;
 mod reach;
+mod recovery;
 mod rpc;
 mod stats;
 mod swapboard;
@@ -76,7 +77,7 @@ struct Args {
     /// Extra peers to connect to (host:port), repeatable
     #[arg(long = "peer")]
     peers: Vec<String>,
-    /// Do not use the built-in seed nodes
+    /// Disable built-in seeds and disk peer caches. Explicit --peer targets still work.
     #[arg(long)]
     no_seeds: bool,
     #[arg(long, default_value_t = 8)]
@@ -150,6 +151,7 @@ async fn main() -> Result<()> {
     );
     let trades = dir.join("swap-trades.json");
     let book = dir.join("peers.txt");
+    let recovery = Arc::new(recovery::Book::new(&dir, p.magic));
     watcher::set_path(dir.join("swap-watch.json"));
     let chain = Arc::new(tokio::task::spawn_blocking(move || Chain::open(&dir, network)).await??);
     let tip = chain.tip();
@@ -195,17 +197,30 @@ async fn main() -> Result<()> {
     {
         tokio::spawn(portmap::run(l.port(), net.clone()));
     }
-    if !a.no_seeds {
-        net.add_addrs(load_book(&book));
-        let (n, f) = (net.clone(), book.clone());
+    // Keep retry candidates separate from the public GetAddr sample.
+    let book_net = if !a.no_seeds {
+        net.restore_recovery(recovery.read());
+        net.restore_book(load_book(&book));
+        let (n, f, r) = (net.clone(), book.clone(), recovery.clone());
         tokio::spawn(async move {
+            let mut ticks = 0;
             loop {
-                tokio::time::sleep(std::time::Duration::from_secs(600)).await;
-                save_book(&f, &n.addrs());
+                tokio::time::sleep(std::time::Duration::from_secs(60)).await;
+                ticks = (ticks + 1) % 10;
+                let (n, f, r) = (n.clone(), f.clone(), r.clone());
+                let _ = tokio::task::spawn_blocking(move || {
+                    r.checkpoint(&n);
+                    if ticks == 0 {
+                        save_book(&f, &n.persistent_book());
+                    }
+                })
+                .await;
             }
         });
-    }
-    let book_net = (!a.no_seeds).then(|| (net.clone(), book.clone()));
+        Some((net.clone(), book, recovery))
+    } else {
+        None
+    };
     let node = node::Node::new(chain, net, listen.map(|l| l.port()).unwrap_or(0));
     node.board.set_path(trades);
     let n2 = node.clone();
@@ -238,8 +253,9 @@ async fn main() -> Result<()> {
         stop_signal().await;
         tracing::info!("shutting down");
         portmap::release().await;
-        if let Some((n, f)) = &book_net {
-            save_book(f, &n.addrs());
+        if let Some((n, f, r)) = &book_net {
+            r.checkpoint(n);
+            save_book(f, &n.persistent_book());
         }
         let n = last.clone();
         let _ = tokio::task::spawn_blocking(move || n.board.flush()).await;
@@ -275,10 +291,7 @@ fn save_book(f: &std::path::Path, list: &[String]) {
     if list.is_empty() {
         return;
     }
-    let tmp = f.with_extension("txt.tmp");
-    if std::fs::write(&tmp, list.join("\n") + "\n").is_ok() {
-        let _ = std::fs::rename(&tmp, f);
-    }
+    let _ = recovery::atomic_write(f, (list.join("\n") + "\n").as_bytes());
 }
 
 /// Ctrl-C, or (on Unix) the service manager's stop.
