@@ -218,11 +218,11 @@ The extension requires explicit consent for a single snapshot. [See the walkthro
 
 ## Websites
 
-The [service directory](https://genoryn.org/) connects the network dashboard, wallet installers, documentation and community. These are captures from 18 December 2026.
+The [service directory](https://genoryn.org/) connects the network dashboard, wallet installers, documentation and community. These previews use sample figures and snapshots from 18 December 2026.
 
 ### Hub
 
-<a href="images/org-dec18.png"><img src="images/org-dec18.png" width="100%" alt="Genoryn directory with Mainnet data and service links"></a>
+<a href="../website/assets/shots/hub-v1.0.86.png"><img src="../website/assets/shots/hub-v1.0.86.png" width="100%" alt="Genoryn hub with links to wallets, network data and communication"></a>
 
 ### Home
 
@@ -327,9 +327,3 @@ The remaining images show the archived 1.0.83 interface with a public discussion
 ### Direct Messages Mobile
 
 <a href="images/dm-mobile-v1.0.83.png"><img src="images/dm-mobile-v1.0.83.png" width="425" alt="Direct Messages Mobile"></a>
-
-## Genoryn hub
-
-[Explore the ecosystem](https://genoryn.org/). This preview uses sample figures.
-
-[![Genoryn hub with links to the network, wallets and community](../website/assets/shots/hub-v1.0.86.png)](https://genoryn.org/)

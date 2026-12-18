@@ -188,11 +188,11 @@ The browser extension now checks the complete words when you confirm a new backu
 
 ## Genoryn websites and guides
 
-The [screenshot gallery](docs/gallery.md#websites) records public pages on 18 December 2026. Open each site for current figures.
+The [screenshot gallery](docs/gallery.md#websites) includes the refreshed Genoryn hub and public pages from 18 December 2026. Open each site for current figures.
 
 | [Genoryn.org](https://genoryn.org/) | [Genoryn Apps](https://genoryn.app/) |
 | --- | --- |
-| ![Genoryn service directory](docs/images/org-dec18.png) | ![Device selector and installation steps](docs/images/app-dec18.png) |
+| ![Genoryn service directory](website/assets/shots/hub-v1.0.86.png) | ![Device selector and installation steps](docs/images/app-dec18.png) |
 | [Genoryn.io](https://genoryn.io/) | [Genoryn Community](https://genoryn.community/) |
 | ![Mainnet homepage and project navigation](docs/images/home-dec18.png) | ![Community news and guides](docs/images/community-dec18.png) |
 
