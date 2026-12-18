@@ -182,6 +182,7 @@ async function exportProof(el, save) {
 const FEE = { speed: "normal", opts: null, t: 0 };
 const SP = { on: false, t: null };
 let SENDING = false, SEND_MAX = false, TO_T = null, TO_SEQ = 0;
+let DRAFT_REV = 0, MAX_SEQ = 0;
 const acLine = (k, t) => `<span class="ac ${k}"><i aria-hidden="true">${k === "ok" ? "✓" : k === "wait" ? "…" : "!"}</i><span>${esc(t)}</span></span>`;
 
 async function loadFees() {
@@ -233,8 +234,9 @@ async function spPoll() {
   if (SP.on) SP.t = setTimeout(spPoll, 700);
 }
 
-async function toCheckNow(v) {
-  const my = ++TO_SEQ, box = $("toCheck");
+async function toCheckNow(v, my) {
+  if (my !== TO_SEQ) return;
+  const box = $("toCheck");
   const putc = (k, t) => { if (my === TO_SEQ && box) box.innerHTML = acLine(k, t); };
   let r;
   try { r = await api("/api/address/check", { text: v }); } catch (e) { return; }
@@ -264,7 +266,7 @@ export const send = {
       <div id="toCheck" class="addr-check" aria-live="polite"></div>
       <label for="amount">${TE("Amount (GNR)")}</label><div class="amt-in"><input id="amount" placeholder="0.0" inputmode="decimal" autocomplete="off" data-input="amount-input"><button type="button" class="btn" data-action="send-max" title="${TE("Everything this wallet can send in one payment, less the network fees")}">${TE("Max")}</button></div>
       <div class="muted small">${TE("Spendable")}: <b class="mono">${gnr(b.spendable)}</b> GNR</div>
-      <label for="memo">${TE("Private memo (only the recipient can read it)")}</label><input id="memo" maxlength="120" autocomplete="off">
+      <label for="memo">${TE("Private memo (only the recipient can read it)")}</label><input id="memo" maxlength="120" autocomplete="off" data-input="memo-input">
       <label>${TE("Network fee")}</label>
       <div class="seg fee-seg" id="feeSeg" role="group" aria-label="${TE("Network fee")}">
         <button type="button" data-action="fee" data-s="economy">${TE("Economy")} <em></em></button><button type="button" data-action="fee" data-s="normal">${TE("Normal")} <em></em></button><button type="button" data-action="fee" data-s="fast">${TE("Fast")} <em></em></button><button type="button" data-action="fee" data-s="custom">${TE("Custom")}</button>
@@ -277,6 +279,7 @@ export const send = {
     </section>`;
   },
   after(arg) {
+    clearTimeout(TO_T); TO_SEQ++; MAX_SEQ++; SEND_MAX = false;
     feePaint();
     if (!FEE.opts || Date.now() - FEE.t > 60000) loadFees();
     if (arg) { const to = $("to"); to.value = arg; toInput(to); }
@@ -286,16 +289,23 @@ export const send = {
 };
 
 function toInput(el) {
+  DRAFT_REV++;
   clearTimeout(TO_T);
-  const v = el.value.trim(), box = $("toCheck");
-  if (!v) { TO_SEQ++; if (box) box.innerHTML = ""; }
-  else TO_T = setTimeout(() => toCheckNow(v), 350);
+  const my = ++TO_SEQ, v = el.value.trim(), box = $("toCheck");
+  if (box) box.innerHTML = "";
+  if (v) TO_T = setTimeout(() => toCheckNow(v, my), 350);
   ctSug(); toWho();
 }
 
 async function sendOnce() {
-  const owner = walletContext();
-  const typed = $("to").value, amountText = $("amount").value.trim(), memo = $("memo").value;
+  const owner = walletContext(), revision = DRAFT_REV;
+  const recipient = $("to"), amount = $("amount"), note = $("memo");
+  if (!recipient || !amount || !note) return;
+  const typed = recipient.value, rawAmount = amount.value, amountText = rawAmount.trim(), memo = note.value;
+  // The wallet can finish a job after a page redraw, a wallet switch or another edit.
+  const sameDraft = () => sameWallet(owner) && revision === DRAFT_REV
+    && recipient === $("to") && amount === $("amount") && note === $("memo")
+    && recipient.value === typed && amount.value === rawAmount && note.value === memo;
   if (!typed.trim()) return toast(T("Enter the recipient's address"), true);
   const amt = parseGnr(amountText);
   if (!(amt > 0)) return toast(T("Enter the amount to send"), true);
@@ -307,15 +317,15 @@ async function sendOnce() {
     if (!(custom > 0)) return toast(T("Enter a valid fee"), true);
   }
   if (ctStale()) await ctLoad();
-  if (!sameWallet(owner)) return;
+  if (!sameDraft()) return;
   // A name is looked up only when the text cannot be an address: a contact named like
   // someone's address must never turn that address into another one.
   const flat = typed.replace(/\s+/g, "").toLowerCase();
   const byName = addrLike(flat) ? null : CT.list.find((x) => x.name.toLowerCase() === typed.trim().toLowerCase()) || null;
   const to = byName ? byName.address : typed.trim();
   let who;
-  try { who = await api("/api/resolve?to=" + encodeURIComponent(to)); } catch (e) { if (!sameWallet(owner)) return; return ask({ title: T("Recipient not found"), icon: "about", body: `<p class="mtext">${esc(e.message)}</p>`, ok: T("OK"), hideCancel: true }); }
-  if (!sameWallet(owner)) return;
+  try { who = await api("/api/resolve?to=" + encodeURIComponent(to)); } catch (e) { if (!sameDraft()) return; return ask({ title: T("Recipient not found"), icon: "about", body: `<p class="mtext">${esc(e.message)}</p>`, ok: T("OK"), hideCancel: true }); }
+  if (!sameDraft()) return;
   const shortTyped = !byName && flat.includes("s1") && flat.length < 120;
   const differs = shortTyped && String(who.short || "").toLowerCase() !== flat;
   if (differs) return ask({ title: T("Not the address you typed"), icon: "about", ok: T("OK"), hideCancel: true,
@@ -323,12 +333,13 @@ async function sendOnce() {
   const contact = byName || CT.list.find((x) => x.address === flat || x.short === flat || (who.short && x.short === who.short)) || null;
   // The fee the confirm screen shows is the fee the payment pays: read again just before.
   if (custom == null) await loadFees();
+  if (!sameDraft()) return;
   const feeG = custom != null ? custom : FEE.opts ? Number(FEE.opts[FEE.speed]) : 0;
   if (!(feeG > 0)) return toast(T("The network fee is not known yet; try again in a moment"), true);
   const speed = { economy: TE("Economy"), normal: TE("Normal"), fast: TE("Fast"), custom: TE("Custom") }[FEE.speed];
   let plan = {};
   try { plan = await api("/api/send-plan?amount=" + encodeURIComponent(amountText) + "&fee=" + feeG); } catch (e) {}
-  if (!sameWallet(owner)) return;
+  if (!sameDraft()) return;
   const merges = Math.max(0, Number(plan.merges) || 0);
   const totalFee = Number(plan.total_fee) > 0 ? Number(plan.total_fee) : feeG * (merges + 1);
   const sp = store.S.balance && store.S.balance.spendable;
@@ -348,7 +359,7 @@ async function sendOnce() {
   });
   // The fee as the desktop writes it (GNR) and, for the engine's check, the most it may pay per transfer.
   const body = { to, amount: amountText, memo, fee: gnrText(feeG), max_fee: String(feeG), password: takePass() };
-  if (!ok || !sameWallet(owner)) return;
+  if (!ok || !sameDraft()) return;
   const b = $("sendBtn");
   if (b) { b.disabled = true; b.classList.add("busy"); }
   SP.on = true; spPoll();
@@ -356,9 +367,15 @@ async function sendOnce() {
   try { sent = await api("/api/send", body, { walletId: owner.id }); } catch (e) { toast(e.message, true); if (/fee went up/i.test(e.raw || e.message)) loadFees(); }
   SP.on = false; sendProgress(null, "");
   if (b) { b.disabled = false; b.classList.remove("busy"); }
-  if (!sent) return;
-  if ($("amount")) { $("amount").value = ""; $("memo").value = ""; }
-  SEND_MAX = false;
+  if (!sent || !sent.txid) return;
+  // An unconfirmed transaction already belongs to the engine's retry queue.
+  // Clear the submitted draft only, including contact hints and pending lookups.
+  if (sameDraft()) {
+    MAX_SEQ++; SEND_MAX = false;
+    recipient.value = amount.value = note.value = "";
+    toInput(recipient);
+    $("toSug").replaceChildren();
+  }
   // The node did not say clearly that it took the payment: the engine keeps sending it.
   const unconfirmed = !!sent.unconfirmed;
   if (!unconfirmed) sound("sent");
@@ -604,7 +621,8 @@ actions({
   },
   "fee-custom"() { if (SEND_MAX) sendMax(); },
   "to-input"(el) { toInput(el); },
-  "amount-input"() { SEND_MAX = false; },
+  "amount-input"() { DRAFT_REV++; MAX_SEQ++; SEND_MAX = false; },
+  "memo-input"() { DRAFT_REV++; },
   "send-max"() { sendMax(); },
   async send() { if (SENDING) return; SENDING = true; try { await sendOnce(); } finally { SENDING = false; } },
   "recv-kind"(el) { RECV.kind = el.dataset.k; recvPaint(); },
@@ -713,13 +731,17 @@ actions({
 });
 
 async function sendMax() {
+  const my = ++MAX_SEQ, amount = $("amount"), owner = walletContext();
+  const current = () => my === MAX_SEQ && amount && amount === $("amount") && sameWallet(owner);
   const fee = feeNow();
   if (fee == null) return toast(FEE.speed === "custom" ? T("Enter the fee in GNR") : T("The network fee is not known yet; try again in a moment"), true);
   let r;
-  try { r = await api("/api/send-plan?max=1&fee=" + fee); } catch (e) { return toast(e.message, true); }
+  try { r = await api("/api/send-plan?max=1&fee=" + fee); } catch (e) { if (current()) toast(e.message, true); return; }
+  if (!current()) return;
   if (!(Number(r.max) > 0)) { SEND_MAX = false; return toast(T("Nothing to send: what is spendable does not cover the network fee"), true); }
   const first = !SEND_MAX;
-  $("amount").value = String(r.max_text).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
+  amount.value = String(r.max_text).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
+  DRAFT_REV++;
   SEND_MAX = true;
   if (r.merge && first) toast(T("Your coins are in many notes, and a transfer spends two: the wallet merges them first, and each merge pays the fee. The amount already allows for that."));
 }

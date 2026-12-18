@@ -7,7 +7,6 @@
  "bfe2eca401": "Hauteur",
  "5e9e11f65d": "GNR émis",
  "7a102d4dfb": "Transactions en attente",
- "1744b96470": "Réseau",
  "b00c455984": "GNR émis au fil du temps",
  "b5aca1f195": "<0>Comment le travail est mesuré.</0> La chaîne ne sait pas combien de personnes ou d'ordinateurs minent : une adresse de paiement peut représenter de nombreuses machines, et une personne peut en utiliser plusieurs. Ce qu'elle connaît, c'est le travail. Le taux de hachage est mesuré à partir des parts que chaque bloc crédite (environ 32 par bloc), et la difficulté est la quantité de travail que demande un bloc ; ensemble, ils montrent combien de travail protège le réseau.",
  "1518c4e036": "Explorateur de blocs Genoryn Krypton : blocs, transactions, émission, hashrate et mineurs en direct. Les transferts protégés ne révèlent ni montants ni adresses.",

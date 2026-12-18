@@ -6,7 +6,6 @@
  "bfe2eca401": "Height",
  "5e9e11f65d": "GNR issued",
  "7a102d4dfb": "Pending transactions",
- "1744b96470": "Network",
  "b00c455984": "GNR issued over time",
  "b5aca1f195": "<0>How the work is measured.</0> The chain does not know how many people or computers mine: one payout address may stand for many machines, and one person may use several. What it does know is the work. The hashrate is measured from the shares every block credits (about 32 per block), and the difficulty is how much work one block takes; together they show how much work secures the network.",
  "1518c4e036": "Genoryn Krypton block explorer: live blocks, transactions, supply, hashrate and miners. Shielded transfers reveal no amounts or addresses.",

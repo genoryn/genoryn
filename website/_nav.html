@@ -51,9 +51,23 @@
           <a href="/articles" data-page="articles"><svg class="ni" aria-hidden="true"><use href="#n-news"/></svg><span><b>Articles</b><em>Long reads, in plain words</em></span></a>
         </div>
       </div>
-      <a href="/explorer" data-page="explorer"><svg class="ni" aria-hidden="true"><use href="#n-explorer"/></svg>Explorer</a>
-      <a href="/network-map" data-page="netmap"><svg class="ni" aria-hidden="true"><use href="#n-globe"/></svg>Network map</a>
-      <a href="/mining" data-page="mining"><svg class="ni" aria-hidden="true"><use href="#n-mining"/></svg>Mining</a>
+      <div class="nav-dd" data-pages="explorer netmap">
+        <button type="button" class="nav-dd-btn" aria-expanded="false" aria-haspopup="true" aria-controls="menu-network"><svg class="ni" aria-hidden="true"><use href="#n-globe"/></svg>Network overview<svg class="caret" aria-hidden="true"><use href="#n-caret"/></svg></button>
+        <div class="nav-menu" id="menu-network">
+          <a href="/network-map" data-page="netmap"><svg class="ni" aria-hidden="true"><use href="#n-globe"/></svg><span><b>Network map</b><em>The network, live in 3D.</em></span></a>
+          <a href="/explorer" data-page="explorer"><svg class="ni" aria-hidden="true"><use href="#n-explorer"/></svg><span><b>Explorer</b><em>Blocks and transactions</em></span></a>
+          <a href="https://genoryn.live/"><svg class="ni" aria-hidden="true"><use href="#n-gauge"/></svg><span><b>Genoryn Live</b><em>Hashrate and difficulty</em></span></a>
+        </div>
+      </div>
+      <div class="nav-dd" data-pages="mining">
+        <button type="button" class="nav-dd-btn" aria-expanded="false" aria-haspopup="true" aria-controls="menu-mining"><svg class="ni" aria-hidden="true"><use href="#n-mining"/></svg>Mining<svg class="caret" aria-hidden="true"><use href="#n-caret"/></svg></button>
+        <div class="nav-menu" id="menu-mining">
+          <a href="/mining" data-page="mining"><svg class="ni" aria-hidden="true"><use href="#n-mining"/></svg><span><b>Mining guide</b><em>Choose your setup</em></span></a>
+          <a href="/mining#hiveos"><svg class="ni" aria-hidden="true"><use href="#n-node"/></svg><span><b>Hive OS</b><em>Installation</em></span></a>
+          <a href="/mining#calc"><svg class="ni" aria-hidden="true"><use href="#n-gauge"/></svg><span><b>Mining calculator</b><em>Hashrate and difficulty</em></span></a>
+          <a href="/mining#check"><svg class="ni" aria-hidden="true"><use href="#n-check"/></svg><span><b>Check your miner</b><em>Shares and rewards</em></span></a>
+        </div>
+      </div>
       <div class="nav-dd" data-pages="swap exchange">
         <button type="button" class="nav-dd-btn" aria-expanded="false" aria-haspopup="true" aria-controls="menu-trade"><svg class="ni" aria-hidden="true"><use href="#n-swap"/></svg>Trade<svg class="caret" aria-hidden="true"><use href="#n-caret"/></svg></button>
         <div class="nav-menu" id="menu-trade">
@@ -107,9 +121,15 @@
   <button class="nav-search" type="button" data-cmdk-open data-act="drawer-close"><svg class="ni" aria-hidden="true"><use href="#n-search"/></svg><span>Search</span></button>
   <a class="drawer-talks" href="https://genoryn.chat/talks/chat"><span class="dot live" aria-hidden="true"></span><span><b>Genoryn Talks</b><em>The live chat</em></span></a>
   <a href="/"><svg class="ni" aria-hidden="true"><use href="#n-home"/></svg>Home</a>
+  <span class="drawer-h">Network overview</span>
+  <a href="/network-map"><svg class="ni" aria-hidden="true"><use href="#n-globe"/></svg>Network map</a>
   <a href="/explorer"><svg class="ni" aria-hidden="true"><use href="#n-explorer"/></svg>Explorer</a>
-    <a href="/network-map"><svg class="ni" aria-hidden="true"><use href="#n-globe"/></svg>Network map</a>
-  <a href="/mining"><svg class="ni" aria-hidden="true"><use href="#n-mining"/></svg>Mining</a>
+  <a href="https://genoryn.live/"><svg class="ni" aria-hidden="true"><use href="#n-gauge"/></svg>Genoryn Live</a>
+  <span class="drawer-h">Mining</span>
+  <a href="/mining"><svg class="ni" aria-hidden="true"><use href="#n-mining"/></svg>Mining guide</a>
+  <a href="/mining#hiveos"><svg class="ni" aria-hidden="true"><use href="#n-node"/></svg>Hive OS</a>
+  <a href="/mining#calc"><svg class="ni" aria-hidden="true"><use href="#n-gauge"/></svg>Mining calculator</a>
+  <a href="/mining#check"><svg class="ni" aria-hidden="true"><use href="#n-check"/></svg>Check your miner</a>
   <span class="drawer-h">Trade</span>
   <a href="/swap"><svg class="ni" aria-hidden="true"><use href="#n-swap"/></svg>Swap</a>
   <a href="/exchange"><svg class="ni" aria-hidden="true"><use href="#n-market"/></svg>Exchange</a>

@@ -1886,6 +1886,71 @@ th { font-weight: 600; }
 .wl-engines [data-state=wait]{--lamp:var(--status-warning)}
 .wl-engines .ic,.sw-reference .ic{width:16px;height:16px;flex:none}
 
+/* One network snapshot and the same three readings at both scales. */
+#mnPayouts{scroll-margin-top:84px}
+.wl-top .wl-map{padding:0;gap:0;overflow:hidden;cursor:auto}
+.map-preview{display:flex;flex:1;min-width:0;flex-direction:column;cursor:pointer}
+.map-preview:focus-visible{outline:2px solid currentColor;outline-offset:-4px;border-radius:inherit}
+.wl-map-h,.nmw .nmw-h{display:flex;align-items:center;gap:9px;color:var(--text-primary);font:600 14px/1.35 var(--font-sans);text-shadow:none}
+.wl-map-h{padding:18px 18px 14px}
+.wl-map-h .ic,.wl-node .ic,.nmw-h .ic{width:16px;height:16px;flex:none;color:var(--text-secondary)}
+.wl-map-h .ic:last-child,.nmw-h .ic:last-child{margin-inline-start:auto;width:14px;height:14px}
+.map-preview:hover .ic:last-child,.nmw-h:hover .ic:last-child{color:var(--text-primary)}
+.map-stage{position:relative;flex:1;isolation:isolate;min-width:0;display:flex;flex-direction:column;background:#080808}
+.map-stage .nm-host{flex:1;min-width:0;border-radius:0;isolation:isolate}
+.map-stage .nm-host::before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff09 1px,transparent 1px),linear-gradient(90deg,#ffffff09 1px,transparent 1px);background-size:32px 32px;mask-image:radial-gradient(ellipse,#000,transparent);pointer-events:none}
+.wl-map .map-stage{margin:0 12px;min-height:192px;border-radius:14px;overflow:hidden}
+#wlMap{min-height:192px;pointer-events:none}
+#wlMap .nm-tip{display:none}
+.map-stamp{display:inline-flex;gap:7px;align-items:center;font:500 11.5px/1.35 var(--font-sans);font-variant-numeric:tabular-nums;color:var(--text-secondary);overflow-wrap:anywhere}
+.map-stamp::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--lamp,#999);box-shadow:0 0 0 4px color-mix(in srgb,var(--lamp,#999) 13%,transparent)}
+.map-stamp[data-state=on]{--lamp:var(--status-success)}
+.map-stamp[data-state=wait]{--lamp:var(--status-warning)}
+#wlMapN{position:absolute;left:10px;bottom:9px;max-width:calc(100% - 20px);padding:5px 9px 5px 11px;background:#101010e6;border:1px solid #ffffff25;color:#eee;border-radius:12px;z-index:2}
+.map-facts{display:grid;grid-template-columns:1.15fr 1fr .85fr;min-width:0;padding:16px 8px}
+.map-facts>span{display:flex;flex-direction:column;padding:0 9px;min-width:0;gap:5px;overflow-wrap:anywhere}
+.map-facts>span+span{border-inline-start:1px solid var(--line)}
+.map-facts small{font:500 11.5px/1.25 var(--font-sans);color:var(--text-secondary)}
+.map-facts b{font:650 17px/1.2 var(--font-display);font-variant-numeric:tabular-nums;letter-spacing:-.03em;margin-top:auto}
+.wl-map .wl-node{display:flex;align-items:center;gap:9px;text-align:start;background:var(--bg-inset);border:0;border-radius:0;border-top:1px solid var(--line);padding:13px 17px;font:500 12px/1.45 var(--font-sans);overflow-wrap:anywhere}
+.wl-map .wl-node:hover,.nmw button.nmw-h:hover{background:var(--surface-hover,var(--bg-inset));color:var(--text-primary)}
+.nmw .nmw-bar{padding:12px 16px;min-height:56px;border:0;border-bottom:1px solid var(--line)}
+.nmw .map-stage,.nmw .map-stage .nmw-v{flex:1 0 auto}
+.nmw .nmw-v{height:clamp(380px,55vh,680px);min-height:350px}
+.nmw .map-facts{padding:18px 14px}
+.nmw .map-facts>span{padding-inline:clamp(10px,1.8vw,24px)}
+.nmw .map-facts b{font-size:clamp(18px,2vw,26px)}
+.map-tools{position:absolute;right:14px;bottom:14px;z-index:2;display:flex;gap:4px;border:1px solid #ffffff22;background:#101010df;border-radius:12px;padding:4px}
+.map-tools button{border:0;background:transparent;border-radius:8px;display:grid;place-items:center;color:#eee;width:34px;height:34px;font-size:19px;cursor:pointer}
+.map-tools .ic{width:16px;height:16px}
+.map-tools button:hover,.map-tools button:focus-visible{background:#ffffff20}
+.nmw .nmw-con{background:var(--surface);color:var(--text-secondary);border-color:var(--line);padding:20px;gap:16px;max-height:calc(clamp(380px,55vh,680px) + 150px);font:400 13px/1.5 var(--font-sans)}
+.nmw .nmw-kv{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:8px 10px;font-variant-numeric:tabular-nums}
+.nmw .nmw-kv span,.nmw .nmw-log .out{color:var(--text-secondary);overflow-wrap:anywhere}
+.nmw .nmw-kv b,.nmw .nmw-sel b,.nmw .nmw-log .nm-block{color:var(--text-primary)}
+.nmw .nmw-sel{padding:12px;border:1px solid var(--line);background:var(--bg-inset);border-radius:12px;overflow-wrap:anywhere}
+.nmw button.nmw-h{cursor:pointer;padding:5px 0;border:none;background:transparent;border-radius:8px;text-align:start}
+.nmw .nmw-log{gap:0;min-height:105px;padding:0;border-top:1px solid var(--line);scrollbar-width:thin}
+.nmw-log div{padding:10px 5px 10px 0;border-bottom:1px solid var(--line)}
+.nmw .nmw-log i{display:block;color:var(--text-tertiary);font:500 11px/1.4 var(--font-mono);margin-bottom:4px}
+.nmw .nmw-log .you{color:var(--status-success)}
+@media(min-width:1250px){
+  .wl-top{grid-template-columns:minmax(0,1.65fr) minmax(222px,.82fr) minmax(295px,1.03fr)}
+  .wl-top .wl-map{grid-column:auto}
+  .wl-top .wl-btc .row-flex{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+  .wl-top .wl-btc .row-flex button{width:100%}
+  .wl-bal .qa{max-width:100%;gap:8px}
+  .wl-bal .qa-b{min-width:0}
+}
+@media(min-width:680px) and (max-width:1249px){
+  .wl-map .map-preview{display:grid;grid-template-columns:minmax(260px,.85fr) 1.3fr;grid-template-rows:auto 1fr}
+  .wl-map .map-stage{grid-column:2;grid-row:1/3;margin:12px 12px 12px 0}
+  .wl-map .map-facts{align-self:center}
+  .wl-map .map-stage,#wlMap{min-height:164px}
+}
+@media(max-width:1100px){.nmw .nmw-con{max-height:none}.nmw .nmw-log{max-height:250px}}
+@media(max-width:620px){.nmw .nmw-v{height:360px;min-height:300px}.nmw .map-facts{padding:14px 4px}.nmw .nmw-bar{padding:12px}.nmw .nmw-mode{margin:0}.nmw .nmw-con{padding:15px}.map-tools button{width:38px;height:38px}}
+
 /* One quote, visible even when there are no Quick Swap offers. */
 .sw-reference,.mk-facts .mk-fact:first-child,.vt .vt-hero,.mn-start{background:linear-gradient(112deg,color-mix(in srgb,var(--text-primary) 5%,transparent),transparent 62%),var(--bg-inset)}
 .sw-reference{padding:12px 16px;margin-bottom:12px;flex-wrap:wrap;gap:6px 16px;font-variant-numeric:tabular-nums}
@@ -2094,13 +2159,15 @@ th { font-weight: 600; }
         <button class="rail rail-sub" data-tab="privacy"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg><span>Privacy Center</span></button>
         <button class="rail rail-sub" data-tab="security"><svg class="ic" aria-hidden="true"><use href="#i-security"/></svg><span>Security</span></button>
       </div>
-      <div class="rail-group" role="group" aria-labelledby="railGNet" data-g="network"><button type="button" class="rail-gh" id="railGNet" aria-expanded="true"><span>Network</span><i class="rail-cv" aria-hidden="true"></i></button>
+      <div class="rail-group" role="group" aria-labelledby="railGNet" data-g="network"><button type="button" class="rail-gh" id="railGNet" aria-expanded="true"><span>Network overview</span><i class="rail-cv" aria-hidden="true"></i></button>
         <button class="rail rail-sub" data-tab="node"><svg class="ic" aria-hidden="true"><use href="#i-node"/></svg><span>Your node</span><em class="tab-badge hidden" id="ndBadge"></em></button>
         <button class="rail rail-sub" data-tab="netmap"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg><span>Network map</span></button>
-        <button class="rail rail-sub" data-tab="network"><svg class="ic" aria-hidden="true"><use href="#i-network"/></svg><span>Network</span></button>
+        <button class="rail rail-sub" data-tab="network"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><span>Network activity</span></button>
       </div>
       <div class="rail-group rail-one" data-g="mining">
-        <button class="rail" data-tab="mining"><svg class="ic" aria-hidden="true"><use href="#i-mining"/></svg><span>Mining</span></button>
+        <button type="button" class="rail-gh" id="railGMine" aria-expanded="true"><span>Mining</span><i class="rail-cv" aria-hidden="true"></i></button>
+        <button class="rail rail-sub" data-tab="mining"><svg class="ic" aria-hidden="true"><use href="#i-mining"/></svg><span>Mining dashboard</span></button>
+        <button class="rail rail-sub" type="button" onclick="goTab('mining'); $('mnPayouts').scrollIntoView({block:'start'})"><svg class="ic" aria-hidden="true"><use href="#i-coins"/></svg><span>Mining payouts</span></button>
       </div>
       <div class="rail-group rail-one" data-g="community">
         <button type="button" class="rail" onclick="railOpen(false);openLink('community')"><svg class="ic" aria-hidden="true"><use href="#i-contacts"/></svg><span>Community</span></button>
@@ -2204,11 +2271,17 @@ th { font-weight: 600; }
         <div class="btca hidden" data-btca data-nocoin></div>
         <div class="row-flex"><button class="btn btn-primary" type="button" onclick="btcAdd()">Add bitcoin</button><button class="btn" type="button" onclick="goTab('swap')"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg>Trade</button></div>
       </div>
-      <div class="glass card wl-map" role="button" tabindex="0" onclick="goTab('netmap')" onkeydown="if(event.key==='Enter')goTab('netmap')" title="Open the network map">
-        <div class="wl-map-h"><span class="mk-dot"></span><b>Network map</b><span class="muted" id="wlMapN"></span></div>
-        <div class="wl-map-v" id="wlMap"></div>
-        <em class="wl-map-f">You are the bright green point · about 1 minute late</em>
-        <span class="wl-node" id="wlNode" onclick="event.stopPropagation();goTab('node')"></span>
+      <div class="glass card wl-map">
+        <div class="map-preview" role="button" tabindex="0" onclick="goTab('netmap')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goTab('netmap')}" title="Open the network map">
+          <div class="wl-map-h"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg><b>Network map</b><svg class="ic" aria-hidden="true"><use href="#i-external"/></svg></div>
+          <div class="map-stage"><div class="wl-map-v" id="wlMap"></div><span class="map-stamp" id="wlMapN">loading…</span></div>
+          <div class="map-facts">
+          <span><small>Block height</small><b id="wlMapHeight">—</b></span>
+          <span><small>Connections</small><b id="wlMapPeers">—</b></span>
+          <span><small>Miners</small><b id="wlMapMiners">—</b></span>
+        </div>
+        </div>
+        <button type="button" class="wl-node" onclick="goTab('node')"><svg class="ic" aria-hidden="true"><use href="#i-node"/></svg><span id="wlNode">Your node</span></button>
       </div>
     </div>
     <div class="wl-io">
@@ -2639,7 +2712,7 @@ th { font-weight: 600; }
       </div>
       <div class="mn-grid">
         <div class="glass card mn-wide"><div class="gk-card-head"><h3>Your hashrate</h3><b id="mnRateNow">-</b></div><div id="mnRateChart"></div><p class="hero-note">Sampled by this wallet once a minute while it runs (kept on this computer only).</p></div>
-        <div class="glass card"><div class="gk-card-head"><h3>Mining payouts</h3><b id="mnPayN">-</b></div><div id="mnPayChart"></div></div>
+        <div id="mnPayouts" class="glass card"><div class="gk-card-head"><h3>Mining payouts</h3><b id="mnPayN">-</b></div><div id="mnPayChart"></div></div>
         <div class="glass card"><div class="gk-card-head"><h3>Your shares, recent blocks</h3><b id="mnShN">-</b></div><div id="mnShareChart"></div></div>
       </div>
       <div class="grid">
@@ -2682,15 +2755,28 @@ th { font-weight: 600; }
     </div>
     <div id="tab-netmap" class="hidden">
       <div class="nmw">
-        <div class="glass nmw-map"><div class="nmw-v" id="nmMain"></div>
-          <div class="nmw-bar"><span class="mk-dot"></span><span id="nmUpd" class="mono">loading…</span><span class="muted">updated every minute · about 1 minute late</span>
-            <span class="seg nmw-mode" id="nmMode" role="group" aria-label="Map"><button type="button" data-m="network" class="on">Network</button><button type="button" data-m="miners">Miners</button></span></div>
+        <div class="glass nmw-map">
+          <div class="nmw-bar"><span id="nmUpd" class="map-stamp">loading…</span>
+            <span class="seg nmw-mode" id="nmMode" role="group" aria-label="Map"><button type="button" data-m="network" aria-pressed="true" class="on">Network</button><button type="button" data-m="miners" aria-pressed="false">Miners</button></span></div>
+          <div class="map-stage"><div class="nmw-v" id="nmMain"></div>
+            <div class="map-tools">
+              <button type="button" aria-label="Zoom in" title="Zoom in" onclick="NM.maps.main?.zoomBy(.8)">+</button>
+              <button type="button" aria-label="Zoom out" title="Zoom out" onclick="NM.maps.main?.zoomBy(1.25)">−</button>
+              <button type="button" aria-label="Reset view" title="Reset view" onclick="NM.maps.main?.reset(); nmSelect(null)"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+            </div>
+          </div>
+          <div class="map-facts">
+          <span><small>Block height</small><b id="nmMapHeight">—</b></span>
+          <span><small>Connections</small><b id="nmMapPeers">—</b></span>
+          <span><small>Miners</small><b id="nmMapMiners">—</b></span>
+        </div>
         </div>
         <aside class="glass nmw-con" aria-label="Network console">
-          <div class="nmw-h mono"><span>genoryn@netmap</span><span>:~$</span><span class="nmw-cur">watch --every 60s</span></div>
-          <div class="nmw-kv mono" id="nmKv"></div>
-          <div class="nmw-sel mono" id="nmSel"><span class="muted">Point at the map or click a point to read it here.</span></div>
-          <div class="nmw-log mono" id="nmLog" aria-live="polite"></div>
+          <div class="nmw-h"><svg class="ic" aria-hidden="true"><use href="#i-network"/></svg><b>Map details</b></div>
+          <div class="nmw-kv" id="nmKv"></div>
+          <div class="nmw-sel" id="nmSel"><span class="muted">Point at the map or click a point to read it here.</span></div>
+          <button type="button" class="nmw-h" onclick="goTab('network')"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><b>Network activity</b><svg class="ic" aria-hidden="true"><use href="#i-external"/></svg></button>
+          <div class="nmw-log" id="nmLog" aria-live="polite"></div>
         </aside>
       </div>
       <p class="hero-note">The latest block sits in the middle, the miners of the last hour around it (bigger the more they mined), the addresses the block paid further out, and the node this wallet reads from with the nodes connected to it. <b>You</b> are bright green: this wallet, and your mining address when it mined lately. Nodes are shown without their address. The node is asked for the same map as everyone, never for anything about this wallet.</p>
@@ -3680,19 +3766,25 @@ document.querySelectorAll('#feeSeg button').forEach(b=>b.onclick=()=>{ document.
 /* Max: the most one payment can send. The wallet works it out from its notes: a transfer
    spends two, so many small notes are merged first, and each merge pays the fee. While Max
    is on, the amount follows the fee you choose. */
-let SEND_MAX=false, maxT=null;
+let SEND_MAX=false, maxT=null, maxRequest=0;
+// A payment may spend minutes merging notes. Edits in that time belong to the next payment.
+const SEND_EDITS={to:0, amount:0, memo:0};
+for(const id of Object.keys(SEND_EDITS)) $(id).addEventListener('input', ()=>{ SEND_EDITS[id]++; });
 function feeNow(){ if(FEE.speed==='custom'){ const f=Math.round(Number(String($('feeCustom').value).trim().replace(',','.'))*1e8); return f>0?f:null; } return FEE.opts&&FEE.opts[FEE.speed]>0?FEE.opts[FEE.speed]:null; }
 async function sendMax(){ const fee=feeNow(); if(fee==null) return toast(FEE.speed==='custom'?T("Enter the fee in GNR"):T("The network fee is not known yet; try again in a moment"), true);
-  let r; try{ r=await api('/api/send-plan?max=1&fee='+fee); }catch(e){ return toast(e.message,true); }
+  const request=++maxRequest;
+  let r; try{ r=await api('/api/send-plan?max=1&fee='+fee); }catch(e){ if(request===maxRequest) toast(e.message,true); return; }
+  if(request!==maxRequest) return;
   if(!(Number(r.max)>0)){ SEND_MAX=false; return toast(T("Nothing to send: what is spendable does not cover the network fee"), true); }
-  const first=!SEND_MAX; $('amount').value=String(r.max_text).replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,''); SEND_MAX=true;
+  const first=!SEND_MAX; $('amount').value=String(r.max_text).replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,''); SEND_EDITS.amount++; SEND_MAX=true;
   if(r.merge&&first) toast(T("Your coins are in many notes, and a transfer spends two: the wallet merges them first, and each merge pays the fee. The amount already allows for that.")); }
-$('amount').addEventListener('input', ()=>{ SEND_MAX=false; });
+$('amount').addEventListener('input', ()=>{ clearTimeout(maxT); maxRequest++; SEND_MAX=false; });
 $('feeCustom').addEventListener('input', ()=>{ if(!SEND_MAX) return; clearTimeout(maxT); maxT=setTimeout(()=>{ if(SEND_MAX&&feeNow()!=null) sendMax(); }, 500); });
 setInterval(()=>{ if(!document.hidden && !$('app').classList.contains('hidden') && Date.now()-FEE.t>60000) loadFees(); }, 10000);
 let GNR_SENDING=false;
 async function send(){ if(GNR_SENDING) return; GNR_SENDING=true; try{ await sendOnce(); } finally { GNR_SENDING=false; } }
 async function sendOnce(){
+  const edits={...SEND_EDITS}, walletId=S.active?.id;
   const body={to:$('to').value, amount:$('amount').value, memo:$('memo').value};
   if(FEE.speed==='custom'){ const f=$('feeCustom').value.trim(); if(!f) return toast(T("Enter the fee in GNR"), true); body.fee=f; } else body.speed=FEE.speed;
   if(!body.to.trim()) return toast(T("Enter the recipient's address"), true);
@@ -3716,7 +3808,10 @@ async function sendOnce(){
   const b=$('sendBtn'); b.disabled=true; window.fxBusy=true;
   SP.on=true; SP.own=true; spPoll();
   let sent=null;
-  try{ sent = await api('/api/send',body); $('amount').value=''; $('memo').value=''; SEND_MAX=false; }catch(e){ toast(e.message,true) }
+  try{
+    sent = await api('/api/send',body);
+    sent=finishPayment(sent,body,edits,walletId);
+  }catch(e){ toast(e.message,true) }
   SP.on=false; SP.own=false; sendProgress(null, '');
   window.fxBusy=false; b.disabled=false; await refresh();
   if(sent) sentDialog({txid: sent.txid, amount: Math.round(amt*1e8), fee: feeG, who, memo: body.memo, unconfirmed: !!sent.unconfirmed}); }
@@ -3788,6 +3883,19 @@ function sentDialog(p){ const own=p.who&&p.who.own, to=own?TE("to your wallet �
       ${p.unconfirmed?'<p class="mnote">'+TE("The node did not answer clearly whether it took this payment. The wallet keeps it and sends it again by itself until it is in a block, or undoes it if it can no longer get into one. Do not send it again.")+'</p>':''}
       <div class="sent-acts">${own?'':`<button type="button" class="btn btn-primary" onclick="copyProof(${jsq(p.txid)})">${TE("Copy payment proof")}</button>`}<button type="button" class="btn" onclick="openLink('tx',${jsq(p.txid)})">${TE("View ↗")}</button></div>
       ${own?'':'<p class="mnote">'+TE("A payment proof shows whoever you give it to that you made this payment: its amount, its recipient and its memo, and nothing else of your wallet. It works now and stays valid. You find it again under Latest transactions.")+'</p>'}`}); }
+function finishPayment(sent,body,edits,walletId){
+  // An unconfirmed payment with an ID is already queued for rebroadcast.
+  if(typeof sent?.txid!=='string'||!sent.txid.trim()){ toast(T("Payment not confirmed yet"),true); return null; }
+  if(S.active?.id!==walletId) return sent;
+  for(const id of Object.keys(edits)){
+    const field=$(id);
+    if(SEND_EDITS[id]!==edits[id]||field.value!==body[id]) continue;
+    field.value='';
+    // Use the same reset as manual deletion, including address checks, contacts and Max.
+    field.dispatchEvent(new Event('input'));
+  }
+  return sent;
+}
 function copyProof(txid){ return makeProof(txid,true); }
 /* Copies `text`, then reads the clipboard back where the window allows it (the wallet's own
    window does; a browser only if it was allowed before, so nobody is asked a question).
@@ -3863,7 +3971,7 @@ function addrInfo(){ ask({title:T("Full and short addresses"), icon:'about', ok:
     +'<p class="mtext">'+TH("**Which one?** The full address whenever you can paste or scan it. The short one where the long one does not fit. Both lead to the same wallet, and neither shows your balance or your payments to anyone.")+'</p>'}); }
 /* The recipient's address, as it is typed or pasted: valid or not, and why. */
 let TO_T=null, TO_SEQ=0;
-function toCheck(){ clearTimeout(TO_T); const v=$('to').value.trim(), box=$('toCheck'); if(!v){ TO_SEQ++; box.innerHTML=''; return; } TO_T=setTimeout(()=>toCheckNow(v), 350); }
+function toCheck(){ clearTimeout(TO_T); TO_SEQ++; const v=$('to').value.trim(), box=$('toCheck'); box.innerHTML=''; if(!v) return; TO_T=setTimeout(()=>toCheckNow(v), 350); }
 async function toCheckNow(v){ const my=++TO_SEQ, box=$('toCheck'); let r;
   const put=(k,t)=>{ if(my===TO_SEQ) box.innerHTML=acLine(k,t); };
   try{ r=await api('/api/address/check',{text:v}); }catch(e){ return; }
@@ -4053,6 +4161,7 @@ async function ctPick(){ if(ctStale()) await ctLoad();
    is never changed; only a name brings suggestions. */
 function ctSugHide(){ $('toSug').classList.add('hidden'); $('to').setAttribute('aria-expanded','false'); $('toCheck').classList.remove('hidden'); CT.sel=-1; }
 function ctSug(){ const v=$('to').value.trim(), box=$('toSug');
+  if(!v) box.innerHTML='';
   if(ctStale()||!v||/^[a-z]*s?1[a-z2-7]{20,}$/i.test(v.replace(/\s+/g,''))) return ctSugHide();
   const q=v.toLowerCase(), l=CT.list.filter(c=>c.name.toLowerCase().includes(q)).sort((a,b)=>a.name.toLowerCase().indexOf(q)-b.name.toLowerCase().indexOf(q)).slice(0,6);
   if(!l.length) return ctSugHide();
@@ -4391,7 +4500,7 @@ const TRADE=['swap','market','publish','swaps'];
 const TABS=['wallet','history','swap','market','publish','swaps','trades','mining','network','netmap','node','settings','console','security','about','contacts','refunds','vaults','privacy','dev','news','guide'];
 /* Older names of sections, for links and windows that still use them. */
 const TAB_ALIAS={exchange:'market'};
-const PG={netmap:[T("Network map"),T("The network, live in 3D: blocks, miners, nodes, and you.")],node:[T("Your node"),T("Run a full node on this computer and help the network grow.")],wallet:[T("Wallet"),T("Your balance, sending and receiving, and the network at a glance.")],history:[T("History"),T("Every payment, with proofs you can share.")],swap:[T("Swap"),T("Trade GNR and bitcoin directly between two wallets. No exchange, no custody.")],market:[T("Exchange"),T("The GNR price, every offer on the board, and your own offers.")],contacts:[T("Contacts"),T("The people you pay, by name. Kept in this wallet's encrypted file.")],refunds:[T("Refunds"),T("Every bitcoin that came back to you or stays in your Bitcoin balance, where it is now, and a proof anyone can check.")],vaults:[T("Vaults"),T("GNR put away on the chain until a date you choose.")],privacy:[T("Privacy Center"),T("What this wallet shows, to whom, and how to keep it private.")],dev:[T("Developer Center"),T("The wallet's API, nodes and tools for builders.")],publish:[T("Publish an offer"),T("Sell or buy GNR at a price of your own, paid from or into your Bitcoin balance.")],swaps:[T("Your swaps"),T("Every swap of this wallet: running, completed and refunded.")],trades:[T("Trade history"),T("Every completed GNR swap with its price, in charts and in full, and your own trades.")],mining:[T("Mining"),T("Earn GNR with your GPU or CPU, in proportion to your work.")],network:[T("Network"),T("Live charts, peers and the latest blocks.")],settings:[T("Settings"),T("Language, display and how this wallet connects.")],console:[T("Console"),T("Ask the chain and this wallet by command. It only reads.")],security:[T("Security"),T("Passwords and locks of your wallets.")],about:[T("About"),T("Version, updates and links.")],news:[T("Updates"),T("What changed in each release of Genoryn Krypton.")],guide:[T("Guide"),T("Choose a task to open it in this wallet.")]};
+const PG={netmap:[T("Network map"),T("The network, live in 3D: blocks, miners, nodes, and you.")],node:[T("Your node"),T("Run a full node on this computer and help the network grow.")],wallet:[T("Wallet"),T("Your balance, sending and receiving, and the network at a glance.")],history:[T("History"),T("Every payment, with proofs you can share.")],swap:[T("Swap"),T("Trade GNR and bitcoin directly between two wallets. No exchange, no custody.")],market:[T("Exchange"),T("The GNR price, every offer on the board, and your own offers.")],contacts:[T("Contacts"),T("The people you pay, by name. Kept in this wallet's encrypted file.")],refunds:[T("Refunds"),T("Every bitcoin that came back to you or stays in your Bitcoin balance, where it is now, and a proof anyone can check.")],vaults:[T("Vaults"),T("GNR put away on the chain until a date you choose.")],privacy:[T("Privacy Center"),T("What this wallet shows, to whom, and how to keep it private.")],dev:[T("Developer Center"),T("The wallet's API, nodes and tools for builders.")],publish:[T("Publish an offer"),T("Sell or buy GNR at a price of your own, paid from or into your Bitcoin balance.")],swaps:[T("Your swaps"),T("Every swap of this wallet: running, completed and refunded.")],trades:[T("Trade history"),T("Every completed GNR swap with its price, in charts and in full, and your own trades.")],mining:[T("Mining"),T("Earn GNR with your GPU or CPU, in proportion to your work.")],network:[T("Network activity"),T("Live charts, peers and the latest blocks.")],settings:[T("Settings"),T("Language, display and how this wallet connects.")],console:[T("Console"),T("Ask the chain and this wallet by command. It only reads.")],security:[T("Security"),T("Passwords and locks of your wallets.")],about:[T("About"),T("Version, updates and links.")],news:[T("Updates"),T("What changed in each release of Genoryn Krypton.")],guide:[T("Guide"),T("Choose a task to open it in this wallet.")]};
 /* Sections in windows of their own. The page asks the wallet for a native window; a wallet
    that runs in a browser has none, and the browser opens one. Every window is the same live
    wallet. */
@@ -5542,7 +5651,31 @@ function swapSummary(buy, gnrK, sats, price, feeSats){
 /* The network map (1.0.63): one snapshot a minute from the node this wallet reads from,
    drawn small on the Wallet page, whole on its own page with a console, and as the miners on
    Mining. "You" is marked here only: the node is asked for the same map as everyone. */
-const NM={data:null, me:null, maps:{}, at:0, log:[], sel:null};
+const NM={data:null, me:null, maps:{}, at:0, pending:false, failed:false, log:[], sel:null};
+function nmStatus(now=Date.now()){
+  const stamp=NM.data?.at, age=now/1000-stamp;
+  const valid=Number.isSafeInteger(stamp)&&stamp>0&&age>=-60&&stamp<8640000000000;
+  const live=valid&&!NM.failed&&age<=150;
+  const last=valid?T("Last update {time}", {time:nmClock(stamp*1000)}):'';
+  const delayed=NM.failed||NM.data&&!live;
+  const label=delayed?T("Map unavailable")+(last?' · '+last:''):last;
+  for(const id of ['wlMapN','nmUpd']){
+    const el=$(id); if(!el) continue;
+    el.dataset.state=live?'on':delayed?'wait':'loading';
+    if(!label) continue;
+    const next=id==='nmUpd'&&live?T("live · next update in {n} s", {n:Math.max(0,60-Math.floor((now-NM.at)/1000))}):label;
+    if(el.textContent!==next) el.textContent=next;
+    el.title=label;
+  }
+}
+function nmFacts(d){
+  for(const prefix of ['wlMap','nmMap']){
+    for(const [key,n] of [['Height',d.tip?.height??d.node?.height],['Peers',d.peers_total],['Miners',d.miners_total]]){
+      const el=$(prefix+key);
+      if(el) el.textContent=Number.isSafeInteger(n)&&n>=0?GKI18N.num(n):'—';
+    }
+  }
+}
 const nmMe=()=>({owner: NM.me&&NM.me.owner, node:true, nodeLabel: (NM.me&&NM.me.node_label)||T("your node"), you: T("You"), youMining: T("You, mining"), youPaid: T("You, paid")});
 function nmDescribe(i, kind){ if(!i) return '';
   if(i.what==='you') return '<b>'+TE("You")+'</b><br>'+TE("This wallet, reading from {node}", {node: (NM.me&&NM.me.node_label)||T("your node")});
@@ -5556,28 +5689,43 @@ const nmClock=t=>new Date(t).toLocaleTimeString(GKI18N.lang,{hour12:false});
 function nmLine(cls, text){ NM.log.unshift({t: Date.now(), cls, text}); NM.log.length=Math.min(NM.log.length, 200);
   const el=$('nmLog'); if(el) el.innerHTML=NM.log.map(l=>`<div class="${l.cls}"><i>[${esc(nmClock(l.t))}]</i> ${esc(l.text)}</div>`).join(''); }
 function nmEvent(e){ const me=NM.me&&NM.me.owner;
-  if(e.kind==='block') nmLine('blk', T("block {h} · found by {m} · {s} miners sent shares · paid {p} addresses", {h: e.height, m: e.miner, s: e.shares||0, p: e.payouts||0})+(me&&e.miner===me?' · '+T("found by you"):''));
+  if(e.kind==='block'){
+    // Opening the full map replays the snapshot already shown on the dashboard.
+    const key=e.height+':'+e.miner;
+    if(NM.lastBlock===key) return;
+    NM.lastBlock=key;
+    nmLine('nm-block', T("block {h} · found by {m} · {s} miners sent shares · paid {p} addresses", {h: e.height, m: e.miner, s: e.shares||0, p: e.payouts||0})+(me&&e.miner===me?' · '+T("found by you"):''));
+  }
   else if(e.kind==='peer-join') nmLine('', T("node {id} connected · {agent}", {id: e.id, agent: e.agent||''}));
   else if(e.kind==='peer-leave') nmLine('out', T("node {id} left", {id: e.id}));
   else if(e.kind==='miner') nmLine(me&&e.id===me?'you':'', me&&e.id===me?T("you are mining: {n} shares in the last hour", {n: e.shares}):T("miner {id} is mining · {n} shares", {id: e.id, n: e.shares})); }
 function nmSelect(x){ const el=$('nmSel'); if(!el) return; el.innerHTML=x?nmDescribe(x.info, x.kind):'<span class="muted">'+TE("Point at the map or click a point to read it here.")+'</span>'; }
 function nmRender(d){ const t=d.tip||{}, me=NM.me&&NM.me.owner, mine=me&&(d.miners||[]).find(m=>m.id===me), paid=me&&t.payouts&&t.payouts.find(x=>x.to===me);
-  if($('wlMapN')) $('wlMapN').textContent=T("{n} nodes", {n: GKI18N.num(d.peers_total||0)})+' · '+T("{n} miners", {n: GKI18N.num(d.miners_total||0)});
-  const kv=(k,v)=>`<span>${esc(k)}</span><b>${esc(v)}</b>`;
-  if($('nmKv')) $('nmKv').innerHTML=kv(T("node"), (NM.me&&NM.me.node_label)||'-')+kv(T("version"), (d.node&&d.node.agent)||'-')+kv(T("latest block"), t.height!=null?'#'+t.height:'-')+kv(T("nodes connected"), String(d.peers_total||0))+kv(T("miners, last hour"), String(d.miners_total||0))+kv(T("paid by the latest block"), String(t.payouts_total||0))+kv(T("you"), mine?T("mining: {n} shares", {n: mine.shares}):paid?T("paid by the latest block"):T("connected, not mining"));
+  nmFacts(d);
+  const kv=(k,v)=>`<span>${esc(k)}</span><b>${esc(String(v))}</b>`;
+  if($('nmKv')) $('nmKv').innerHTML=kv(T("node"), NM.me?.node_label||'—')+kv(T("version"), d.node?.agent||'—')+kv(T("paid by the latest block"), t.payouts_total??'—')+kv(T("you"), mine?T("mining: {n} shares", {n: mine.shares}):paid?T("paid by the latest block"):me?T("connected, not mining"):'—');
   const top=$('mnMapTop'); if(top) top.innerHTML=(d.miners||[]).slice(0,12).map(m=>`<li class="${m.id===me?'you':''}">${esc(m.id)} · ${esc(Tn(m.shares, "{n} share", "{n} shares"))}${m.blocks?' · '+esc(Tn(m.blocks, "{n} block", "{n} blocks")):''}${m.id===me?' · '+TE("you"):''}</li>`).join('')||`<li>${TE("No miner in the last hour.")}</li>`;
   if(!NM.logged){ NM.logged=true; nmLine('', T("connected to {node} · {n} nodes · {m} miners in the last {w} blocks", {node: (NM.me&&NM.me.node_label)||T("your node"), n: d.peers_total||0, m: d.miners_total||0, w: d.window||60})); if(t.height!=null) nmEvent({kind:'block', height:t.height, miner:t.miner, shares:(t.shares||[]).length, payouts:t.payouts_total}); } }
 function nmMount(key, id, opts){ if(NM.maps[key]||!window.GKNetMap) return; const el=$(id); if(!el) return;
   NM.maps[key]=GKNetMap.mount(el, Object.assign({me: nmMe(), describe: nmDescribe, aria: T("Live map of the Genoryn network")}, opts||{})); if(NM.data) NM.maps[key].update(NM.data); }
-async function nmLoad(force){ if(!force&&NM.at&&Date.now()-NM.at<55000) return; NM.at=Date.now();
-  try{ const d=await api('/api/netmap'); NM.me=d.me||null; NM.data=d; Object.values(NM.maps).forEach(m=>{ m.setMe(nmMe()); m.update(d); }); nmRender(d); }
-  catch(e){ if($('nmUpd')) $('nmUpd').textContent=TR(e.message)||e.message; } }
-function nmTab(t){ if(!window.GKNetMap) return;
-  if(t==='wallet') nmMount('wl','wlMap',{mini:true, labels:false});
+async function nmLoad(force){
+  if(NM.pending||(!force&&NM.at&&Date.now()-NM.at<60000)) return;
+  NM.pending=true; NM.at=Date.now();
+  try{
+    const d=await api('/api/netmap');
+    if(![d?.tip?.height??d?.node?.height,d?.peers_total,d?.miners_total].every(n=>Number.isSafeInteger(n)&&n>=0)||!Array.isArray(d.peers)||!Array.isArray(d.miners)) throw Error();
+    NM.me=d.me||null; NM.data=d;
+    Object.values(NM.maps).forEach(m=>{ m.setMe(nmMe()); m.update(d); });
+    nmRender(d); NM.failed=false;
+  }catch{ NM.failed=true; }
+  finally{ NM.pending=false; nmStatus(); }
+}
+function nmTab(t){ if(!window.GKNetMap){ NM.failed=true; nmStatus(); return; }
+  if(t==='wallet') nmMount('wl','wlMap',{mini:true, labels:true, center:true, rings:true, dist:3.15});
   if(t==='netmap') nmMount('main','nmMain',{onEvent: nmEvent, onSelect: nmSelect, onHover: x=>{ if(x) nmSelect(x); }});
   if(t==='mining') nmMount('mn','mnMap',{mode:'miners', onSelect: x=>{ if(x) toast(String((x.info&&x.info.id)||'')); }});
   if(t==='wallet'||t==='netmap'||t==='mining') nmLoad(); }
-setInterval(()=>{ if(document.hidden||!['wallet','netmap','mining'].includes(CUR)) return; nmTab(CUR); if($('nmUpd')&&NM.at) $('nmUpd').textContent=T("live · next update in {n} s", {n: Math.max(0, 60-Math.round((Date.now()-NM.at)/1000))}); }, 1000);
+setInterval(()=>{ if(document.hidden||!['wallet','netmap','mining'].includes(CUR)) return; nmTab(CUR); nmStatus(); }, 1000);
 /* Your node: whether it runs, how far it has synced and whom it is connected to, on a map of
    its own. The wallet reads from it once it has caught up, and from genoryn.io until then. */
 const ND={at:0, busy:false, map:null, last:null};
@@ -5752,7 +5900,7 @@ function nwRender(){ const box=$('nwList'), list=nwList(); if(!box) return;
     return `<details class="glass nw-rel"${i===0||fresh?' open':''}><summary><span class="nw-v" translate="no">${esc(r.version)}</span><span class="nw-t"><b>${nwText(r.title)}${fresh?`<em class="nw-new">${TE("New")}</em>`:''}</b><time datetime="${esc(r.date)}">${esc(nwDate(r.date))}</time></span><i class="nw-cv" aria-hidden="true"></i></summary>
       <div class="nw-body">${(r.tags||[]).length?`<div class="nw-tags">${r.tags.map(t=>`<span class="pill">${esc(TR(t)||t)}</span>`).join('')}</div>`:''}<ul class="nw-items">${(r.items||[]).map(x=>`<li><span class="nw-k">${x.tag?esc(NW_KIND[x.tag]||x.tag):''}</span><span>${nwText(x.text)}</span></li>`).join('')}</ul></div></details>`; }).join(''); }
 new MutationObserver(()=>{ if(tabOn('news')) nwOpen(); else NW.base=null; }).observe($('tab-news'), {attributes:true, attributeFilter:['class']});
-document.querySelectorAll('#nmMode button').forEach(b=>b.onclick=()=>{ document.querySelectorAll('#nmMode button').forEach(x=>x.classList.toggle('on', x===b)); if(NM.maps.main) NM.maps.main.setMode(b.dataset.m); });
+document.querySelectorAll('#nmMode button').forEach(b=>b.onclick=()=>{ document.querySelectorAll('#nmMode button').forEach(x=>{ x.classList.toggle('on',x===b); x.setAttribute('aria-pressed',String(x===b)); }); nmSelect(null); if(NM.maps.main) NM.maps.main.setMode(b.dataset.m); });
 /* An offer's code: the first 12 hex digits of its id, in groups. It finds the offer on the
    board and nothing more: taking it goes through every check a take always has. */
 const offerCode=id=>{ const h=String(id||'').slice(0,12).toUpperCase(); return 'GNR-'+h.slice(0,4)+'-'+h.slice(4,8)+'-'+h.slice(8,12); };

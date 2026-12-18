@@ -7,7 +7,6 @@
  "bfe2eca401": "Höhe",
  "5e9e11f65d": "Ausgegebene GNR",
  "7a102d4dfb": "Ausstehende Transaktionen",
- "1744b96470": "Netzwerk",
  "b00c455984": "Ausgegebene GNR im Zeitverlauf",
  "b5aca1f195": "<0>Wie die Arbeit gemessen wird.</0> Die Chain weiß nicht, wie viele Menschen oder Computer minen: Eine Auszahlungsadresse kann für viele Maschinen stehen, und eine Person kann mehrere nutzen. Was sie kennt, ist die Arbeit. Die Hashrate wird aus den Shares gemessen, die jeder Block gutschreibt (etwa 32 pro Block), und die Schwierigkeit ist, wie viel Arbeit ein Block kostet; zusammen zeigen sie, wie viel Arbeit das Netzwerk sichert.",
  "1518c4e036": "Block-Explorer von Genoryn Krypton: Live-Blöcke, Transaktionen, Umlaufmenge, Hashrate und Miner. Abgeschirmte Überweisungen geben keine Beträge oder Adressen preis.",

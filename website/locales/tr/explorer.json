@@ -7,7 +7,6 @@
  "bfe2eca401": "Yükseklik",
  "5e9e11f65d": "İhraç edilen GNR",
  "7a102d4dfb": "Bekleyen işlemler",
- "1744b96470": "Ağ",
  "b00c455984": "Zaman içinde çıkarılan GNR",
  "b5aca1f195": "<0>İş nasıl ölçülür.</0> Zincir kaç kişinin veya bilgisayarın madencilik yaptığını bilmez: bir ödeme adresi birçok makineyi temsil edebilir ve bir kişi birden fazla adres kullanabilir. Bildiği şey iştir. Hash oranı her bloğun kaydettiği paylardan (blok başına yaklaşık 32) ölçülür; zorluk ise bir bloğun ne kadar iş gerektirdiğidir. İkisi birlikte ağı ne kadar işin koruduğunu gösterir.",
  "1518c4e036": "Genoryn Krypton blok gezgini: canlı bloklar, işlemler, arz, hashrate ve madenciler. Korumalı transferler hiçbir tutarı veya adresi açığa çıkarmaz.",

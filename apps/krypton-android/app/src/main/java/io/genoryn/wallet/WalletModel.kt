@@ -48,9 +48,9 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
     var masked by mutableStateOf(false); private set
     var balanceHidden by mutableStateOf(prefs.getBoolean("hide_balance", false)); private set
     var recoveryPending by mutableStateOf(false); private set
-    var scanned by mutableStateOf("")
+    internal var paymentForm by mutableStateOf(PaymentForm()); private set
     internal var scan by mutableStateOf<AddressScan?>(null); private set
-    var review by mutableStateOf<PaymentReview?>(null); private set
+    val review get() = paymentForm.review
     var transaction by mutableStateOf<JSONObject?>(null)
     var backup by mutableStateOf<BackupDocument?>(null)
     var importData by mutableStateOf<String?>(null)
@@ -311,11 +311,15 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
         if (!exists) { masked = false; return }
         lockAll(false)
     }
-    private fun clearSensitive() {
+    private fun closePaymentForm() {
         paymentAuthorizations.cancel()
         scan = null
+        paymentForm = PaymentForm()
+    }
+    private fun clearSensitive() {
+        closePaymentForm()
         syncStatus = JSONObject()
-        mnemonic = null; review = null; transaction = null; scanned = ""; error = ""; notice = ""; privacyEpoch++
+        mnemonic = null; transaction = null; error = ""; notice = ""; privacyEpoch++
         historySequence++; history = JSONObject(); historyKind = "all"; historyOffset = 0; historyQuery = ""
     }
     /** Never display a prior wallet's balance, history, review or recovery phrase after selection. */
@@ -443,8 +447,9 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
     }
     fun goBack() {
         if (busy) return
-        scanned = ""
         if (scan != null) { scan = null; return }
+        if (review != null) { cancelReview(); return }
+        if (route == "send") closePaymentForm()
         when (route) {
             "biometric" -> finishBiometricSetup()
             "reveal", "backup", "password", "autolock" -> route = "security"
@@ -455,26 +460,22 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
     }
     fun navigate(screen: String) {
         if (busy) return
-        scan = null
-        scanned = ""
+        if (route == "send" || screen == "send") closePaymentForm()
         route = screen
         if (screen == "history") loadHistory()
     }
     internal fun startScan() {
         if (!foreground || !unlocked || busy || route != "send" || review != null || scan != null) return
-        scan = AddressScan(activeId, privacyEpoch)
+        scan = AddressScan(activeId, privacyEpoch, paymentForm.fields)
     }
     /** Consume a camera result once, only in the original unlocked send form. */
     internal fun finishScan(request: AddressScan, raw: String? = null, unavailable: Boolean = false) {
         if (scan !== request) return
         scan = null
         if (!foreground || !unlocked || busy || route != "send" || review != null ||
-            activeId != request.walletId || privacyEpoch != request.epoch) return
+            activeId != request.walletId || privacyEpoch != request.epoch || paymentForm.fields !== request.source) return
         if (unavailable) error = "Camera unavailable. Check camera permission or paste the address."
-        else if (raw != null) {
-            val address = WalletFormat.scannedAddress(raw)
-            if (address == null) error = "Not a valid address" else scanned = address
-        }
+        else if (raw != null && !paymentForm.applyScan(request.source, raw)) error = "Not a valid address"
     }
     private suspend fun readHistory() {
         val sequence = ++historySequence
@@ -543,8 +544,12 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
         check(units > 0) { "Nothing to send: what is spendable does not cover the network fee" }
         return WalletFormat.amount(units)
     }
-    fun reviewPayment(to: String, amount: String, memo: String, fee: Long) {
-        if (!foreground || !unlocked || !stateReady || recoveryPending || busy) return
+    internal fun reviewPayment(fields: PaymentForm.Fields, maximum: String?, fee: Long) {
+        if (!foreground || !unlocked || !stateReady || recoveryPending || busy || route != "send" ||
+            review != null || scan != null || paymentForm.fields !== fields) return
+        val to = fields.recipient
+        val amount = if (fields.maxMode) maximum.orEmpty() else fields.amount
+        val memo = fields.memo
         if (!syncView.readyToSpend) { error = "Balance and history may be incomplete until verification finishes."; sync(); return }
         val owner = activeId; val generation = privacyEpoch
         val canonical = WalletFormat.canonicalAmount(amount, translations.locale)
@@ -565,10 +570,10 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
             val candidate = PaymentReview(owner, generation, address, short, canonical, units, memo, fee, totalFee, plan.getInt("merges"))
             if (!candidate.matchesPlan(totalFee, candidate.merges)) error("invalid fee")
             paymentAuthorizations.cancel()
-            review = candidate
+            paymentForm.showReview(fields, candidate)
         }
     }
-    fun cancelReview() { paymentAuthorizations.cancel(); review = null }
+    fun cancelReview() { paymentAuthorizations.cancel(); paymentForm.cancelReview() }
     private fun paymentContextMatches(approved: PaymentReview) =
         PaymentAuthorizationGate.matchesSession(approved, activeId, privacyEpoch, foreground, unlocked) && !recoveryPending
     fun beginBiometricPayment(approved: PaymentReview): PaymentAuthorization? {
@@ -591,32 +596,45 @@ class WalletModel(app: Application) : AndroidViewModel(app) {
         submitPayment(approved, password)
     }
     private fun submitPayment(approved: PaymentReview, password: String) {
-        review = null
+        if (!paymentForm.begin(approved)) return
         work("Sending your payment") {
-            if (!paymentContextMatches(approved)) return@work
-            // The wallet can receive funds or consume notes while the user reviews the payment.
-            val plan = api("/api/send-plan?amount=${encode(approved.amount)}&fee=${approved.fee}")
-            if (!paymentContextMatches(approved)) return@work
-            if (!approved.matchesPlan(plan.getLong("total_fee"), plan.getInt("merges"))) {
-                error("Network fees changed. Review the payment again.")
-            }
-            if (!syncView.readyToSpend) error("Balance and history may be incomplete until verification finishes.")
-            val local = api("/api/wallets?_poll=1")
-            if (!paymentContextMatches(approved) || local.optString("active") != approved.walletId) return@work
-            if (!stateReady || !PaymentLimits.covers(availableForPayment(), approved.units, approved.totalFee)) error("insufficient funds")
-            // No retry: an error can arrive after the network accepted a transaction.
-            val result = api("/api/send", json("expected_wallet_id" to approved.walletId, "to" to approved.recipient, "amount" to approved.amount, "memo" to approved.memo, "fee" to WalletFormat.amount(approved.fee), "max_fee" to approved.fee.toString(), "password" to password))
-            val sameSession = paymentContextMatches(approved)
-            val uncertain = !result.isNull("unconfirmed") && result.optString("unconfirmed").isNotBlank()
-            if (!uncertain) paymentFeedback(received = false)
-            privacyEpoch++
-            if (!sameSession) return@work
-            route = "history"
-            notice = if (uncertain) t("Payment pending") + ": " + translations.error(result.optString("unconfirmed")) else "Payment sent"
-            // A failed view refresh must never make an accepted payment look failed.
-            stateReady = false
-            try { readState() } catch (_: Exception) { sync() }
+            try { finishPayment(approved, password) }
+            finally { paymentForm.failed(approved) }
         }
+    }
+    private suspend fun finishPayment(approved: PaymentReview, password: String) {
+        fun current() = paymentContextMatches(approved) && paymentForm.submitting(approved) && route == "send"
+        if (!current()) return
+        // The wallet can receive funds or consume notes while the user reviews the payment.
+        val plan = api("/api/send-plan?amount=${encode(approved.amount)}&fee=${approved.fee}")
+        if (!current()) return
+        if (!approved.matchesPlan(plan.getLong("total_fee"), plan.getInt("merges"))) {
+            error("Network fees changed. Review the payment again.")
+        }
+        if (!syncView.readyToSpend) error("Balance and history may be incomplete until verification finishes.")
+        val local = api("/api/wallets?_poll=1")
+        if (!current() || local.optString("active") != approved.walletId) return
+        if (!stateReady || !PaymentLimits.covers(availableForPayment(), approved.units, approved.totalFee)) error("insufficient funds")
+        // No retry: an error can arrive after the network accepted a transaction.
+        val result = try {
+            api("/api/send", json("expected_wallet_id" to approved.walletId, "to" to approved.recipient,
+                "amount" to approved.amount, "memo" to approved.memo, "fee" to WalletFormat.amount(approved.fee),
+                "max_fee" to approved.fee.toString(), "password" to password))
+        } catch (_: org.json.JSONException) {
+            error(PaymentForm.CHECK_HISTORY)
+        }
+        // An accepted but still pending payment also belongs in history. Never offer to send it again.
+        if (!current()) return
+        val pending = if (result.isNull("unconfirmed")) null else result.opt("unconfirmed")
+        if (!paymentForm.accepted(approved, result.opt("txid"), pending, result.has("unconfirmed"))) return
+        closePaymentForm()
+        privacyEpoch++
+        route = "history"
+        notice = if (pending is String) t("Payment pending") + ": " + translations.error(pending) else "Payment sent"
+        // Optional feedback or a failed refresh must never make an accepted payment look failed.
+        if (pending == null) runCatching { paymentFeedback(received = false) }
+        stateReady = false
+        try { readState() } catch (_: Exception) { sync() }
     }
     fun chooseLanguage(code: String) {
         if (code !in Translations.languages) return

@@ -21,6 +21,7 @@ UPDATES = [
      "tags": ["Wallet", "Exchange", "Android", "Extension", "Website"],
      "items": [
          ("Fixed", "Quick Swap counts eligible GNR from ended sell offers. Active reservations and ordinary transfers keep their existing rules."),
+         ("Fixed", "After a payment is accepted, the wallet clears the recipient address. Saved contacts and payment history stay available."),
          ("Added", "Exchange and Swap show the GNR market price. Android and Chrome show the price without enabling trading."),
          ("Changed", "Android can prompt for biometrics on opening. Desktop puts mining controls first and adds wallet guides."),
      ]},

@@ -26,6 +26,10 @@ Select a screenshot for the original. Wallet screens use demonstration accounts.
 
 <a href="../website/assets/shots/contacts-v1.0.83.png"><img src="../website/assets/shots/contacts-v1.0.83.png" width="100%" alt="Contacts"></a>
 
+### Network activity
+
+<a href="../website/assets/shots/network-v1.0.83.png"><img src="../website/assets/shots/network-v1.0.83.png" width="100%" alt="Network activity"></a>
+
 ### Mining
 
 <a href="../website/assets/shots/mining-v1.0.83.png"><img src="../website/assets/shots/mining-v1.0.83.png" width="100%" alt="Mining"></a>
@@ -123,6 +127,10 @@ Select a screenshot for the original. Wallet screens use demonstration accounts.
 ### Download
 
 <a href="../docs/images/site-download-v1.0.83.png"><img src="../docs/images/site-download-v1.0.83.png" width="100%" alt="Download"></a>
+
+### Network overview
+
+<a href="../docs/images/site-network-map-v1.0.83.png"><img src="../docs/images/site-network-map-v1.0.83.png" width="100%" alt="Network overview"></a>
 
 ### Live
 

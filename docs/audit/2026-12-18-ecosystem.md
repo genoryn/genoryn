@@ -12,6 +12,8 @@ Issue 74 concerned a mismatch between two checks. The Quick Swap budget excluded
 
 An isolated Devnet case split a released note across two sell lots. Change retained its hold for ordinary sends. Tests also exercised exact amounts, mixed balances, reserved balances and overflow. A quote is a preflight check. Every lot must still secure its own funds and fragmented inputs can require waiting for confirmation. No live funds were moved during this review.
 
+The recipient field can retain a previously used address even after a payment succeeds. This creates a risk of sending a second payment to the wrong person. The updated form clears the submitted recipient on acceptance, including when confirmation is still pending. Review the recipient and amount for every transfer. Check pending history before retrying a payment.
+
 ## Market data and privacy
 
 Desktop Exchange and Swap now show the reference price and distinguish it from the last trade. The display checks freshness and consistency. BTC remains visible when only the dollar rate expires. A proxy outage previously permitted direct background requests for the dollar rate to a third party. That fallback was removed from the desktop and browser market refresh paths. This change leaves explicit Bitcoin services and trading inputs separate.
@@ -41,6 +43,12 @@ The public sites use strict origin certificate checks. The deployment used a ver
 ## Evidence and open items
 
 The review included 69 wallet-core tests, 35 desktop board tests, 18 web board tests, 68 Android unit tests, 52 Talks tests and 28 packaging tests. Local browser tests covered consent, third-account isolation, forged request rejection, bidirectional messages, blocking, draft preservation and mobile layout. These results cover separate suites and should not be added to workspace totals. The Windows, Linux and macOS download manifests for the previous release were checked against their respective public keys.
+
+An additional local Android native test used a temporary Devnet and the pinned 1.0.71 binaries. It covered a confirmed payment, restart, recovery, encrypted backup import and Max. The test rejected a stale wallet selection and an incorrect password. This exercises the native engine. It does not test a physical Android screen or biometric reader.
+
+Separate local tests exercised the wallet engine against a Devnet node, an exchange between Genoryn Devnet and Bitcoin regtest, and hybrid signing with a disposable test fixture. All three completed successfully. Desktop and extension checks covered cancelled, rejected, accepted and pending payments, edits and delayed responses. The two Android variants passed 86 unit test cases in total after the form change. Their device test sources compiled.
+
+The Windows workspace run recorded 665 passing tests and 13 ignored tests across 53 suites. An additional check of the Linux packaging process verified all 17 regular files inside a candidate Debian package, including the pinned node, miner and CLI. The final package must be rechecked after any build change.
 
 The unfiltered Rust dependency check did not pass. It scanned 643 locked packages against advisory database revision d1dd20eee77ca1ca60ed63d7bc9c0d1db691e284. RUSTSEC-2026-0620 flags curve25519-dalek 4.1.3. The examined stable compiler configuration and X25519 use are outside the reported AVX-512 case. The existing CI exception remains narrowly scoped. Reassess before changing compiler, backend or dependency usage. The lockfile retains warnings for proc-macro-error, ttf-parser and glib. See https://rustsec.org/advisories/RUSTSEC-2026-0620.html and the preceding dependency review.
 

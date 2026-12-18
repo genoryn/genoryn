@@ -170,6 +170,9 @@ await shot(popup, "popup-send-progress");
 await popup.waitForSelector('#mTitle:has-text("Payment sent")', { timeout: 15000 });
 await shot(popup, "popup-send-done");
 await closeModal(popup);
+ok("successful popup payment clears the whole draft and recipient hints", await popup.evaluate(() =>
+  ["to", "amount", "memo"].every(id => document.getElementById(id).value === "")
+  && ["toWho", "toSug", "toCheck"].every(id => !document.getElementById(id).textContent.trim())));
 
 /* The engine as a page of the extension asks it. */
 const eng = (page, method, p, body = null) => page.evaluate((m) => chrome.runtime.sendMessage({ type: "api", ...m }), { method, path: p, body });
@@ -210,6 +213,7 @@ await shot(popup, "popup-send-address-named-contact");
 ok("an address-like contact name cannot swap the recipient", hijack.includes(legacy.name) && !hijack.includes(legacy.address) && !/Contact/.test(hijack), hijack.slice(0, 200));
 await popup.click("#mCancel");
 await settle(popup, 300);
+ok("cancel keeps the recipient and amount", await popup.inputValue("#to") === legacy.name && await popup.inputValue("#amount") === "0.1");
 await nav(popup, "contacts");
 await settle(popup, 600);
 await popup.click('[data-action="ct-new"]');

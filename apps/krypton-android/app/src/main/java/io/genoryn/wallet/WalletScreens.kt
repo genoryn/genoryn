@@ -224,22 +224,18 @@ import kotlin.math.abs
         Text(value, Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.End)
     }
 }
-@Composable fun SendScreen(vm: WalletModel, scan: () -> Unit) = key(vm.activeId, vm.privacyEpoch) {
-    var recipient by remember { mutableStateOf("") }
-    var amount by remember { mutableStateOf("") }
-    var memo by remember { mutableStateOf("") }
+@Composable fun SendScreen(vm: WalletModel, scan: () -> Unit) = key(vm.activeId, vm.privacyEpoch, vm.paymentForm) {
+    val form = vm.paymentForm
+    val fields = form.fields
+    val (recipient, amount, memo, choice, custom, maxMode) = fields
     var refresh by remember { mutableIntStateOf(0) }
     var fees by remember(refresh) { mutableStateOf<PaymentFees?>(null) }
     var failed by remember(refresh) { mutableStateOf(false) }
-    var choice by remember { mutableStateOf(FeeChoice.NORMAL) }
-    var custom by remember { mutableStateOf("") }
-    var maxMode by remember { mutableStateOf(false) }
     val fee = fees?.selected(choice, custom, vm.translations.locale)
     val ready = vm.syncView.readyToSpend
     var maximum by remember(maxMode, fee, ready) { mutableStateOf<String?>(null) }
     val validMemo = remember(memo) { PaymentLimits.validMemo(memo) }
-    val editable = !vm.busy && !vm.recoveryPending && vm.stateReady
-    LaunchedEffect(vm.scanned) { if(vm.scanned.isNotBlank()) { recipient = vm.scanned; vm.scanned = "" } }
+    val editable = !vm.busy && !vm.recoveryPending && vm.stateReady && vm.review == null && vm.scan == null
     LaunchedEffect(refresh) {
         try { fees = vm.sendFees() }
         catch (e: kotlinx.coroutines.CancellationException) { throw e }
@@ -251,19 +247,19 @@ import kotlin.math.abs
             if (choice == FeeChoice.CUSTOM) kotlinx.coroutines.delay(250)
             try { maximum = vm.maximumPayment(fee) }
             catch (e: kotlinx.coroutines.CancellationException) { throw e }
-            catch (e: Exception) { maxMode = false; vm.error = e.message ?: "internal error" }
+            catch (e: Exception) { form.edit { copy(maxMode = false) }; vm.error = e.message ?: "internal error" }
         }
     }
     Headline(vm.t("Send"))
     Panel {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            WalletField(vm.t("Recipient"), recipient, { recipient = it }, multiline = true, enabled = editable)
+            WalletField(vm.t("Recipient"), recipient, { form.edit { copy(recipient = it) } }, multiline = true, enabled = editable)
             ActionButton(vm.t("Scan QR code"), primary = false, icon = "qr", enabled = editable, onClick = scan)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 WalletField(vm.t("Amount (GNR)"), if (maxMode) maximum.orEmpty() else amount,
-                    { maxMode = false; amount = it }, Modifier.weight(1f), keyboard = KeyboardType.Decimal, enabled = editable)
+                    { form.edit { copy(maxMode = false, amount = it) } }, Modifier.weight(1f), keyboard = KeyboardType.Decimal, enabled = editable)
                 ActionButton(vm.t("Max"), primary = maxMode, enabled = editable && fee != null && ready && !maxMode) {
-                    amount = ""; maxMode = true
+                    form.edit { copy(amount = "", maxMode = true) }
                 }
             }
             if (failed) {
@@ -293,19 +289,19 @@ import kotlin.math.abs
                                         Text(WalletFormat.fee(quote), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
                                 }
                             }, enabled = option == FeeChoice.CUSTOM || quote != null,
-                                onClick = { choice = option; expanded = false })
+                                onClick = { form.edit { copy(choice = option) }; expanded = false })
                         }
                     }
                 }
                 if (choice == FeeChoice.CUSTOM) fees?.let { bounds ->
-                    OutlinedTextField(custom, { custom = it }, Modifier.fillMaxWidth(), enabled = editable,
+                    OutlinedTextField(custom, { form.edit { copy(custom = it) } }, Modifier.fillMaxWidth(), enabled = editable,
                         label = { Text(vm.t("Custom fee in GNR")) }, singleLine = true, shape = RoundedCornerShape(14.dp),
                         isError = custom.isNotEmpty() && fee == null,
                         supportingText = { Text("${WalletFormat.amount(bounds.min)} – ${WalletFormat.amount(bounds.max)} GNR") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, autoCorrectEnabled = false))
                 }
             }
-            OutlinedTextField(memo, { memo = it }, Modifier.fillMaxWidth(), enabled = editable,
+            OutlinedTextField(memo, { form.edit { copy(memo = it) } }, Modifier.fillMaxWidth(), enabled = editable,
                 label = { Text(vm.t("Private memo (only the recipient can read it)"), style = MaterialTheme.typography.bodyMedium) }, singleLine = true,
                 isError = !validMemo, shape = RoundedCornerShape(14.dp), keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
                 supportingText = { Text(vm.t(if (validMemo) "If an exchange requires a deposit reference, enter it exactly in the memo."
@@ -315,7 +311,7 @@ import kotlin.math.abs
     StatusNote(vm.t("Fees go to miners. Amounts, sender and recipient are hidden on chain by a zk-STARK proof."))
     ActionButton(vm.t("Continue"), Modifier.fillMaxWidth(),
         enabled = editable && fee != null && validMemo && (!maxMode || maximum != null), icon = "send") {
-        if (fee != null) vm.reviewPayment(recipient, if (maxMode) maximum.orEmpty() else amount, memo, fee)
+        if (fee != null) vm.reviewPayment(fields, maximum, fee)
     }
 }
 @Composable private fun FeeDetail(label: String, units: Long) {

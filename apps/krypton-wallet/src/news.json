@@ -17,6 +17,10 @@
      "text": "Quick Swap counts eligible GNR from ended sell offers. Active reservations and ordinary transfers keep their existing rules."
     },
     {
+     "tag": "Fixed",
+     "text": "After a payment is accepted, the wallet clears the recipient address. Saved contacts and payment history stay available."
+    },
+    {
      "tag": "Added",
      "text": "Exchange and Swap show the GNR market price. Android and Chrome show the price without enabling trading."
     },

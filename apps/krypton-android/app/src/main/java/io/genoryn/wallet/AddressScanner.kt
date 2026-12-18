@@ -31,7 +31,7 @@ import com.journeyapps.barcodescanner.BarcodeView
 import com.journeyapps.barcodescanner.CameraPreview
 import com.journeyapps.barcodescanner.DefaultDecoderFactory
 
-internal class AddressScan(val walletId: String, val epoch: Int)
+internal class AddressScan(val walletId: String, val epoch: Int, val source: PaymentForm.Fields)
 
 // Keep the existing payment form in the same activity. A real onStop always
 // locks the wallet, including while a camera or permission dialog is visible.

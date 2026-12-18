@@ -10,6 +10,7 @@
  "395aeb955e": "Erweiterung",
  "b5a229ac8b": "Website",
  "c1ddcd00d2": "Quick Swap berücksichtigt verfügbares GNR aus beendeten Verkaufsangeboten. Für aktive Reservierungen und normale Überweisungen gelten die bisherigen Regeln.",
+ "a2be23c1a6": "Nach Annahme einer Zahlung leert die Wallet das Feld für die Empfängeradresse. Gespeicherte Kontakte und der Zahlungsverlauf bleiben erhalten.",
  "1c9c465f02": "Börse und Swap zeigen den GNR-Marktpreis. Android und Chrome zeigen den Preis ohne Handelsfunktion.",
  "eb96b77d10": "Android kann beim Öffnen die Biometrie anfordern. Auf dem Desktop stehen die Mining-Steuerelemente oben. Neue Anleitungen erklären die Wallet.",
  "4e23b5c1a8": "Versionshinweise und Downloads",

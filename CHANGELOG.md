@@ -17,6 +17,7 @@ Everything that changed in Genoryn Krypton, newest first. The same list, with a 
 ### Fixed
 
 - Quick Swap counts eligible GNR from ended sell offers. Active reservations and ordinary transfers keep their existing rules.
+- After a payment is accepted, the wallet clears the recipient address. Saved contacts and payment history stay available.
 
 ## [1.0.82](https://github.com/genoryn/genoryn/releases/tag/v1.0.82) · 2026-12-17: Cryptographic agility and extension privacy
 

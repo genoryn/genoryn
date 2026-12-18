@@ -157,25 +157,25 @@ class VisualWalletTest {
             check(unlocked && scan === first)
             finishScan(first, fixture)
             finishScan(first, "DuplicateCallback")
-            check(scanned == fixture && scan == null && review == null && privacyEpoch == first.epoch)
+            check(paymentForm.fields.recipient == fixture && scan == null && review == null && privacyEpoch == first.epoch)
         }
         awaitControl(fixture)
         withVm {
-            check(scanned.isEmpty() && unlocked && route == "send")
+            check(paymentForm.fields.recipient == fixture && unlocked && route == "send")
             startScan()
             val cancelled = checkNotNull(scan)
             goBack()
             finishScan(cancelled, "CancelledScan")
-            check(scanned.isEmpty() && unlocked && scan == null)
+            check(paymentForm.fields.recipient == fixture && unlocked && scan == null)
             startScan()
             finishScan(checkNotNull(scan), "invalid://payment")
-            check(error == "Not a valid address" && scanned.isEmpty())
+            check(error == "Not a valid address" && paymentForm.fields.recipient == fixture)
             error = ""
             startScan()
             finishScan(checkNotNull(scan), fixture)
             navigate("home")
             navigate("send")
-            check(scanned.isEmpty() && scan == null)
+            check(paymentForm.fields == PaymentForm.Fields() && scan == null)
             startScan()
             first = checkNotNull(scan)
         }
@@ -185,7 +185,7 @@ class VisualWalletTest {
         await(scenario) { !it.busy && !it.unlocked && it.route == "home" }
         withVm {
             finishScan(first, "ExpiredScan")
-            check(privacyEpoch != first.epoch && scan == null && scanned.isEmpty() && review == null && !unlocked)
+            check(privacyEpoch != first.epoch && scan == null && paymentForm.fields == PaymentForm.Fields() && review == null && !unlocked)
         }
         if (android.os.Build.VERSION.SDK_INT >= 30) verifyNodeGeometry(scenario)
     }

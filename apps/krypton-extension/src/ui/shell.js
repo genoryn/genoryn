@@ -8,7 +8,7 @@ import { store, refresh, setPref, useWallet } from "./state.js";
 
 const VIEWS = {};
 const GATE = {};
-let CUR = "home", ARG = null;
+let CUR = "home";
 
 export const surface = () => document.documentElement.dataset.surface || "tab";
 export const current = () => CUR;
@@ -84,7 +84,6 @@ export function go(to, same, arg) {
   const prev = VIEWS[CUR];
   if (prev && prev.leave && (to !== CUR || gate)) prev.leave();
   CUR = to;
-  ARG = arg == null ? (same ? ARG : null) : arg;
   if (!gate && location.hash !== "#" + CUR) history.replaceState(null, "", "#" + CUR);
   document.documentElement.dataset.gate = gate;
   $("head").innerHTML = headerHtml();
@@ -104,10 +103,11 @@ export function go(to, same, arg) {
   document.documentElement.classList.remove("menu-open");
   $("pgTitle").textContent = v.title();
   $("pgSub").textContent = v.sub ? v.sub() : "";
-  main.innerHTML = v.render(ARG);
+  // A contact passed to Send is a one-time prefill, never replayed on redraw.
+  main.innerHTML = v.render(arg);
   v.polled = Date.now();
   if (!same) { main.classList.remove("tab-in"); void main.offsetWidth; main.classList.add("tab-in"); window.scrollTo(0, 0); const sc = main.closest(".content"); if (sc) sc.scrollTop = 0; }
-  if (v.after) Promise.resolve(v.after(ARG)).catch((e) => console.error(e));
+  if (v.after) Promise.resolve(v.after(arg)).catch((e) => console.error(e));
 }
 
 /* After every look at the state: a lock or a new wallet changes the whole page; otherwise

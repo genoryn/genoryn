@@ -7,7 +7,6 @@
  "bfe2eca401": "Altura",
  "5e9e11f65d": "GNR emitidos",
  "7a102d4dfb": "Transacciones pendientes",
- "1744b96470": "Red",
  "b00c455984": "GNR emitidos a lo largo del tiempo",
  "b5aca1f195": "<0>Cómo se mide el trabajo.</0> La cadena no sabe cuántas personas u ordenadores minan: una dirección de pago puede representar muchas máquinas, y una persona puede usar varias. Lo que sí conoce es el trabajo. El hashrate se mide a partir de las participaciones que acredita cada bloque (unas 32 por bloque), y la dificultad es cuánto trabajo cuesta un bloque; juntos muestran cuánto trabajo protege la red.",
  "1518c4e036": "Explorador de bloques de Genoryn Krypton: bloques, transacciones, emisión, hashrate y mineros en directo. Las transferencias protegidas no revelan importes ni direcciones.",

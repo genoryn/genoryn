@@ -47,6 +47,7 @@
  "e53226ff30": "Ticker / unit",
  "fe636458e0": "GNR · smallest unit: 1 krypton = 0.00000001 GNR",
  "ed87abe253": "60 seconds (difficulty retargets every block)",
+ "dfbfb51ec2": "Block reward",
  "09e93fa1f9": "5 GNR, halving every 2,100,000 blocks (about 4 years)",
  "3bb8f11e9c": "21,000,000 GNR, enforced by every node",
  "b0b062a818": "Premine / dev fee",

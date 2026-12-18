@@ -1,8 +1,9 @@
 ### Wallets, Quick Swap and a second Mainnet seed
 
 - Quick Swap can reuse eligible GNR from ended sell offers. Active offers keep their reservations. This addresses issue #74.
+- After a payment is accepted, the recipient field clears. Cancelling the review keeps the draft. Saved contacts and payment history stay available.
 - Exchange and Swap show the GNR market reference. Stale price data clears. Android and Chrome show the reference without adding trading controls.
-- Find mining controls near the top, track mining and node status on the dashboard, and explore the new contacts, vaults and guides.
+- Open the Mining category for controls and payouts. Network overview brings the live map, connection count, latest block and refresh time together on desktop. Explore the updated contacts, vaults and guides.
 - Android can offer biometric unlock when the wallet opens. Payment authorization stays separate.
 - Direct Mainnet connections have an additional discovery peer. Consensus and the pinned 1.0.71 node, miner and CLI binaries remain unchanged.
 

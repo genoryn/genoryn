@@ -10,6 +10,7 @@
  "395aeb955e": "Extension",
  "b5a229ac8b": "Site web",
  "c1ddcd00d2": "Quick Swap prend en compte les GNR disponibles des offres de vente terminées. Les règles des réservations actives et des transferts ordinaires restent inchangées.",
+ "a2be23c1a6": "Une fois le paiement accepté, le portefeuille efface l’adresse du destinataire dans le formulaire. Les contacts enregistrés et l’historique des paiements restent disponibles.",
  "1c9c465f02": "Le marché et les échanges affichent le prix du GNR. Android et Chrome affichent ce prix sans permettre de négocier.",
  "eb96b77d10": "Android peut demander une authentification biométrique dès le lancement. Sur ordinateur, les commandes de minage passent en haut et des guides sont disponibles.",
  "4e23b5c1a8": "Notes de version et téléchargements",
