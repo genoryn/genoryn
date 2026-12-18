@@ -13,6 +13,9 @@ use krypton_crypto::hash::{tagged, tagged_parts};
 use krypton_crypto::{aead, kem};
 use serde::{Deserialize, Serialize};
 
+mod follower;
+pub use follower::{follow_amounts, within_price_limit};
+
 /// Proof-of-work bits for anything posted to the board (about a second on one core).
 pub const POW_BITS: u32 = 18;
 /// Longest an offer stays up: a year (and a day for leap years).

@@ -14,6 +14,18 @@ Select a screenshot for the original. Wallet screens use demonstration accounts.
 
 [![Verified swaps in UTC, online orders and a sample buy order](../website/assets/shots/preview-terminal.png)](../website/assets/shots/preview-terminal.png)
 
+### Mobile order book and activity
+
+Switch between live bids, asks, recent orders and completed swaps. Select an offer to inspect the total and expiry before continuing to the wallet. These captures show sample data.
+
+<p>
+<a href="images/exchange-book-84.png"><img src="images/exchange-book-84.png" width="32%" alt="Two sides of the order book on a phone"></a>
+<a href="images/offer-dec18.png"><img src="images/offer-dec18.png" width="32%" alt="Draft a GNR buy offer"></a>
+<a href="images/exchange-activity-84.png"><img src="images/exchange-activity-84.png" width="32%" alt="Market activity on a phone"></a>
+</p>
+
+[Read the internal pricing review](audit/2026-12-18-price-review.md)
+
 ### Depth
 
 See how much GNR is available across online bids and asks. Compare a selected listing with the total on its side of the book.

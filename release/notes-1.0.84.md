@@ -2,6 +2,13 @@
 
 [Exchange](https://genoryn.exchange/) · [Quick Swap](https://genoryn.trade/) · [Trading guide](https://github.com/genoryn/genoryn/blob/v1.0.84/docs/market-depth.md) · [Screenshots](https://github.com/genoryn/genoryn/blob/v1.0.84/docs/gallery.md)
 
+### Mobile Exchange and price limits
+
+- On a phone, switch between the chart, book, order form, activity and liquidity. The best ask and bid open the corresponding trade side.
+- BTC offers that follow the market now keep the amount spent fixed and round the minimum receipt up. Desktop and browser wallet Quick Swap check the actual integer payment against the accepted limit for each part.
+- The public market remains GNR/BTC. GNR/LTC and GNR/USDT on TRON remain in isolated testing. Do not send those assets to a Genoryn address.
+- [Internal review and limits](https://genoryn.io/audits#price-review)
+
 ### Compare offers and check a swap
 
 - Open **Exchange** to compare GNR offers against BTC. Buyers see the lowest asks first. Sellers see the highest bids first. The reference price estimates the market. **Last swap** shows the most recent completed trade.

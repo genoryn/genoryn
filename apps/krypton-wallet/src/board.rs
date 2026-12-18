@@ -173,23 +173,6 @@ fn within_limit(side: Side, f: &Follow, price: f64) -> f64 {
     }
 }
 
-/// The amounts of an offer of `side` at `price`: a sell offer keeps its GNR, a buy offer
-/// its bitcoin.
-fn amounts_at(side: Side, gnr: u64, sats: u64, price: f64) -> Option<(u64, u64)> {
-    if !(price.is_finite() && price > 0.0) {
-        return None;
-    }
-    let (g, s) = match side {
-        Side::SellGnr => (gnr as f64, (gnr as f64 / 1e8 * price).round()),
-        Side::BuyGnr => ((sats as f64 / price * 1e8).round(), sats as f64),
-    };
-    let ok = g > (2 * krypton_wallet_core::DEFAULT_FEE) as f64
-        && g < 2.1e15
-        && s >= 10_000.0
-        && s <= board::MAX_OFFER_SATS as f64;
-    ok.then_some((g as u64, s as u64))
-}
-
 /// The new amounts of the following offer `o`, if the market has moved enough for its
 /// price to be moved: one step towards the market, never past the owner's limit.
 fn follow_target(o: &Offer, f: &Follow, market: f64) -> Option<(u64, u64)> {
@@ -203,7 +186,7 @@ fn follow_target(o: &Offer, f: &Follow, market: f64) -> Option<(u64, u64)> {
     if (to - at).abs() / at < FOLLOW_MIN_MOVE {
         return None;
     }
-    amounts_at(o.side, o.gnr, o.sats, to).filter(|x| *x != (o.gnr, o.sats))
+    board::follow_amounts(o.side, o.gnr, o.sats, to).filter(|x| *x != (o.gnr, o.sats))
 }
 
 /// Moves the prices of this wallet's following offers to the market. An offer is taken
@@ -4087,7 +4070,7 @@ pub async fn publish(
                 Side::SellGnr => (parse_amount(&r.gnr).context("invalid GNR amount")?, 0),
                 Side::BuyGnr => (0, btc(&r.btc)?),
             };
-            let (gnr, sats) = amounts_at(r.side, gnr, sats, follow_price(r.side, &f, market))
+            let (gnr, sats) = board::follow_amounts(r.side, gnr, sats, follow_price(r.side, &f, market))
                 .context("the amount is too small or too large for an offer at this price")?;
             (gnr, sats, Some(f))
         } else {

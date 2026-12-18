@@ -41,7 +41,12 @@ $protected = @('crates/krypton-crypto', 'crates/krypton-zk', 'crates/krypton-pow
 # Only reviewed blobs may differ from the protected baseline. For 1.0.84
 # the web deployment files match 3521610. The incremental reader and its
 # compatibility tests match cc22bf8. Node, miner and public keys stay pinned.
+# The four wallet pricing files below match the reviewed 32753a1 source.
+# Only the client-side follower and Quick Swap calculations change.
 $reviewed = @{
+    'crates/krypton-web/src/exchange/board/quick.rs' = '1e094d49646bd2823f15d349342126c629d5b8bb'
+    'crates/krypton-swap/src/board/follower.rs' = 'e7e7c63bbba392851028196e846dc199c874843a'
+    'crates/krypton-swap/src/board.rs' = '3c9a87e0e01dc0334859b594ef4e4936fd5154bc'
     'deploy/caddy/exchange.caddy' = 'c46ab1edacff32997282ebf5838a98cfcc22498f'
     'deploy/exchange/balance.test.mjs' = '1e50d4a8cbc7c27ec0cbf9ae398b6957a27123f8'
     'deploy/exchange/genoryn-board.service' = 'dcd027f7fc8459274d5f8c4ea6f61019b41c5d35'
@@ -58,7 +63,7 @@ $reviewed = @{
     'deploy/systemd/genoryn-seed.service' = 'f661da76b87301acbfa6ec39620b941acf1d680b'
     'deploy/caddy/portals.caddy' = 'c58cc09c3a1de7ccb21c7c7cab5583349a2b3411'
     'deploy/caddy/genoryn.io.caddy' = 'd3f8f2a91d04b3cdf81a3f0a6a55fa13280f30d5'
-    'crates/krypton-web/src/exchange/board/mod.rs' = '382e1224001784c6ca62eebb3e787eecc0fcfce5'
+    'crates/krypton-web/src/exchange/board/mod.rs' = '53c0a13d64db0f56546f844bff3d7086d9d606e9'
     'crates/krypton-wallet-core/src/tests.rs' = '8c73289ea84c3c4ae5b85a6ba6cd7cfca51026c0'
     'apps/krypton-release/src/lib.rs' = '3d5b7129a898589379094373fef01cebb303af09'
     'apps/krypton-release/src/main.rs' = 'e153a7288378b7101db5f82ae9c180d089c43268'

@@ -46,8 +46,8 @@ pub(super) fn guard_limit(
 
 pub(super) fn near(side: Side, price: f64, limit: Option<f64>) -> bool {
     limit.is_none_or(|l| match side {
-        Side::SellGnr => price <= l * (1.0 + 1e-9),
-        Side::BuyGnr => price >= l * (1.0 - 1e-9),
+        Side::SellGnr => price <= l,
+        Side::BuyGnr => price >= l,
     })
 }
 
@@ -205,13 +205,10 @@ fn price_of(gnr: u64, sats: u64) -> f64 {
     }
 }
 
+/// The quote already includes the approved slippage. Check the actual whole
+/// satoshis for each initial or replacement part, after maker-side rounding.
 fn within(buying: bool, p: &board::Part, limit: f64) -> bool {
-    let x = price_of(p.gnr, p.sats);
-    if buying {
-        x <= limit * (1.0 + 1e-9)
-    } else {
-        x >= limit * (1.0 - 1e-9)
-    }
+    board::within_price_limit(buying, p.gnr, p.sats, limit)
 }
 
 /// The Bitcoin balance: what is there, confirmed and in all, and what running purchases
@@ -1717,6 +1714,75 @@ mod guard_tests {
     }
 
     const G: u64 = 100_000_000;
+
+    #[test]
+    fn price_limit_includes_equality_but_no_extra_slippage() {
+        let mut p = board::Part {
+            id: "exact".into(),
+            gnr: 100 * G,
+            sats: 14_681,
+        };
+        let limit = 146.81_f64;
+        for buying in [true, false] {
+            assert!(within(buying, &p, limit));
+            assert_eq!(within(buying, &p, limit.next_down()), !buying);
+            assert_eq!(within(buying, &p, limit.next_up()), buying);
+        }
+        // One GNR atom changes the price by less than the previous epsilon.
+        p.gnr -= 1;
+        assert!(!within(true, &p, limit));
+        assert!(within(false, &p, limit));
+        p.gnr += 2;
+        assert!(within(true, &p, limit));
+        assert!(!within(false, &p, limit));
+
+        // The displayed float can equal the limit even when the true ratio
+        // is a fraction below a sell floor or above a buy cap.
+        p.gnr = 3 * G;
+        p.sats = 10_000;
+        assert!(!within(false, &p, price_of(p.gnr, p.sats)));
+        p.sats = 10_001;
+        assert!(!within(true, &p, price_of(p.gnr, p.sats)));
+    }
+
+    #[test]
+    fn price_limit_checks_the_rounded_partial_fill_on_both_sides() {
+        // The full offer is acceptable. Rounding a third of it in the maker's
+        // favour would cross the taker's limit by half a satoshi.
+        for (side, total, settled, limit) in [
+            (Side::SellGnr, 3_000_000_001, 1_000_000_001, 100_000.000_05),
+            (Side::BuyGnr, 2_999_999_999, 999_999_999, 99_999.999_95),
+        ] {
+            let buying = side == Side::SellGnr;
+            let mut l = listed("maker", 30_000 * G, total);
+            l.offer.side = side;
+            let book = [l];
+            let plan = |g| plan_in(&book, buying, board::Want::Gnr(g), &[], 1);
+            assert!(within(buying, &plan(30_000 * G)[0], limit));
+            let part = &plan(10_000 * G)[0];
+            assert_eq!((part.gnr, part.sats), (10_000 * G, settled));
+            assert!(!within(buying, part, limit));
+        }
+    }
+
+    #[test]
+    fn price_limit_rejects_invalid_amounts_and_limits() {
+        let mut p = board::Part {
+            id: "invalid".into(),
+            gnr: G,
+            sats: 10_000,
+        };
+        for buying in [true, false] {
+            for limit in [0.0, -1.0, f64::INFINITY, f64::NEG_INFINITY, f64::NAN] {
+                assert!(!within(buying, &p, limit));
+            }
+        }
+        p.gnr = 0;
+        assert!(!within(false, &p, 100.0));
+        p.gnr = G;
+        p.sats = 0;
+        assert!(!within(true, &p, 100.0));
+    }
 
     #[test]
     fn every_offer_is_an_option_whatever_its_distance_from_the_market() {

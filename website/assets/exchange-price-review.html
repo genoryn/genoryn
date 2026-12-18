@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GNR/BTC price limits · Genoryn Krypton internal review</title>
+<meta name="description" content="How the 1.0.84 wallet candidate rounds GNR/BTC offers, which tests passed and why the Litecoin and TRC-20 USDT experiments remain excluded.">
+<link rel="icon" href="/assets/genoryn-mark-dark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/tokens.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg-app,#000);color:var(--text-primary,#fff);font:16px/1.65 var(--font-sans,system-ui);color-scheme:dark}
+main{max-width:910px;margin:auto;padding:20px clamp(16px,5vw,48px) 64px;overflow-wrap:anywhere}
+nav,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 18px}
+nav{border-bottom:1px solid var(--line-strong);padding-bottom:14px}
+a{color:inherit;display:inline-flex;gap:10px;align-items:center;min-height:44px;text-underline-offset:5px}
+a:focus-visible{outline:2px solid white;outline-offset:4px;border-radius:4px}
+nav a:first-child{text-decoration:none;font-weight:700}
+header{padding:clamp(32px,7vw,64px) 0 18px}
+.meta,dt,small{font:600 12px/1.5 var(--font-mono,monospace);letter-spacing:.05em;color:#bcbcbc}
+h1,h2{font-family:var(--font-display,system-ui);line-height:1.1;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:clamp(34px,6.6vw,60px);margin:14px 0}
+h2{font-size:clamp(23px,4vw,30px);margin:0 0 14px}
+p,dd{color:#c9c9c9;margin:0 0 14px}
+header p{font-size:clamp(17px,2.4vw,20px);max-width:62ch}
+strong,dt{color:#fff}
+section,footer{border-top:1px solid var(--line-strong);padding:28px 0 18px}
+figure{margin:20px 0;background:var(--surface,#101010);border:1px solid var(--line-strong);border-radius:16px;overflow:hidden}
+figcaption{padding:15px 20px;border-bottom:1px solid var(--line-strong);color:#d4d4d4}
+.amounts{display:grid;grid-template-columns:1fr 1fr}
+.amounts div{padding:18px 20px}
+.amounts div+div{border-left:1px solid var(--line-strong);background:var(--bg-inset)}
+.amounts strong{display:block;font:600 clamp(22px,4vw,32px)/1.45 var(--font-mono,monospace);letter-spacing:-.045em}
+.amounts div:first-child strong{color:#aaa}
+.screens{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:20px;max-width:530px;margin:18px auto 8px}
+.screens a{display:block;color:#ddd;text-align:center;font-size:14px}
+.screens img{display:block;width:100%;height:auto;border:1px solid var(--line-strong);border-radius:16px;margin-bottom:8px}
+dl{margin:0}
+dl div{display:grid;grid-template-columns:100px 1fr;gap:12px;padding:16px 0;border-top:1px solid var(--line)}
+dt{padding-top:4px}
+dd{margin:0}
+@media(max-width:540px){
+.amounts,dl div{grid-template-columns:1fr;gap:4px}
+.amounts div+div{border-left:0;border-top:1px solid var(--line-strong)}
+}
+</style>
+</head>
+<body>
+<main>
+<nav aria-label="Review navigation">
+  <a href="/"><img src="/assets/genoryn-mark-dark.svg" alt="" width="26" height="26">Genoryn Krypton</a>
+  <a href="/audits#price-review">All reviews</a>
+</nav>
+<header>
+  <div class="meta">INTERNAL REVIEW · <time datetime="2026-12-18">18 DEC 2026</time></div>
+  <h1>GNR/BTC price limits</h1>
+  <p>The 1.0.84 wallet candidate corrects the way market-following offers handle fractions of a satoshi. The Litecoin and TRC-20 USDT experiments are excluded.</p>
+</header>
+<section>
+  <h2>When one satoshi matters</h2>
+  <p>Suppose a seller offers 100 GNR at a minimum of 300.004 satoshis per GNR. That comes to 30,000.4 satoshis before fees. Bitcoin payments use whole satoshis, so rounding to the nearest one would put this offer below the seller’s minimum.</p>
+  <figure>
+    <figcaption>100 GNR × 300.004 sat/GNR</figcaption>
+    <div class="amounts">
+      <div><small>PREVIOUS CALCULATION</small><strong>30,000 sat</strong>Below the minimum</div>
+      <div><small>PROPOSED CORRECTION</small><strong>30,001 sat</strong>Meets the minimum</div>
+    </div>
+  </figure>
+  <p>The desktop and web wallet code keeps the amount the maker spends fixed and rounds the amount they receive up to a whole unit of the receiving asset. Quick Swap checks each proposed payment against the execution limit using integer amounts.</p>
+  <p>The market reference is an estimate. The final exchange rate depends on the actual order amounts. Check both amounts and network fees in the wallet before approving a swap.</p>
+</section>
+<section>
+  <h2>What the tests showed</h2>
+  <p>The broader local test bundle recorded <strong>590 passing tests</strong> and <strong>6 ignored</strong>. It included existing software, the price changes and separate experiments. Some tests passed because they reproduced an unsafe outcome as expected.</p>
+  <dl>
+    <div><dt>PASS</dt><dd>Local checks covered seller minimums, buyer maximums, exact equality, offer size limits and invalid prices. All 39 existing swap engine cases passed with simulated Bitcoin and local GNR Devnet components.</dd></div>
+    <div><dt>FAIL</dt><dd>The experimental USDT settlement design could leave one payment incomplete while the other went through. A separate simulation missed a recovery deadline. The design remains blocked.</dd></div>
+    <div><dt>NOT RUN</dt><dd>The review did not test real funds, a complete private TRON network, Litecoin trading through the customer interface or upgrades from every prior wallet version.</dd></div>
+  </dl>
+</section>
+<section>
+  <h2>Review an offer on mobile</h2>
+  <p>These screens use sample amounts only. Open either image at full size to compare the order book with the offer form.</p>
+  <div class="screens">
+    <a href="/assets/shots/exchange-phone-84.png"><img loading="lazy" decoding="async" src="/assets/shots/exchange-phone-84.png" alt="Sample GNR/BTC market on a phone">View the order book</a>
+    <a href="/assets/shots/offer-phone-84.png"><img loading="lazy" decoding="async" src="/assets/shots/offer-phone-84.png" alt="Sample GNR and BTC amounts in the mobile offer form">View the offer form</a>
+  </div>
+</section>
+<section>
+  <h2>Why the other markets stay out</h2>
+  <p><strong>GNR/LTC.</strong> Four paired tests on isolated networks produced two completed swaps and two refunds. The experiment still lacks a complete wallet workflow and continuous monitoring for recovery.</p>
+  <p><strong>GNR/USDT on TRON (TRC-20).</strong> Tether can freeze USDT. A freeze can prevent payment or a refund even after an earlier check succeeds. Genoryn cannot reverse an issuer freeze. Do not send funds to a test interface.</p>
+</section>
+<section>
+  <h2>Scope of the review</h2>
+  <p>This was an internal engineering review. No independent auditor assessed the candidate. The test counts refer to a development bundle. Final release checks and signed package verification are separate steps.</p>
+  <p>The price correction leaves network consensus and the swap message format unchanged. Existing inputs still use floating-point prices before the final calculation. The correction cannot recover digits lost at that earlier step.</p>
+</section>
+<footer><a href="/assets/exchange-review.html">Trading and wallet review</a><a href="/bug-reports">Report an issue</a></footer>
+</main>
+</body>
+</html>

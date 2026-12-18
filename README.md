@@ -67,6 +67,18 @@ Choose **Buy GNR** to see what sellers ask, lowest price first. Choose **Sell GN
 
 **Candles** summarize completed swaps over time. **Depth** shows how much GNR is currently offered at each price. **Recent orders** shows new listings that may still be available. [Read the charts](docs/market-depth.md#reading-the-charts) · [Open Exchange](https://genoryn.exchange/) · [Mobile view](docs/images/exchange-mobile-dec18.png)
 
+### Exchange on a phone
+
+Open **Chart** to see the last swap beside the reference. Tap the best ask to buy GNR or the best bid to sell. Use **Book** to compare offers, **Trade** to check the amounts and **Activity** for recent orders and completed swaps. The wallet asks you to confirm the exact trade.
+
+<p>
+<a href="docs/images/exchange-mobile-dec18.png"><img src="docs/images/exchange-mobile-dec18.png" width="31%" alt="Mobile GNR and BTC chart and best prices"></a>
+<a href="docs/images/exchange-book-84.png"><img src="docs/images/exchange-book-84.png" width="31%" alt="Prices on both sides of the mobile order book"></a>
+<a href="docs/images/offer-dec18.png"><img src="docs/images/offer-dec18.png" width="31%" alt="Mobile order form with a price and BTC total"></a>
+</p>
+
+These examples use sample data. The public market is GNR/BTC. Litecoin and USDT on TRON remain offline experiments. [Price checks and internal review](docs/audit/2026-12-18-price-review.md) · [All screens](docs/gallery.md)
+
 ### Find a quote on Quick Swap
 
 Enter the GNR amount you want to buy or sell. The preview can combine up to three eligible automatic offers. Each part settles separately. A web price limit filters the preview. Check the fresh quote in your wallet before confirming.

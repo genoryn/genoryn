@@ -1,0 +1,154 @@
+/* The full Exchange and the standalone Quick Swap share a document.
+   Keep the phone layout specific to the five-panel Exchange. */
+.tx-touch-prices,.tx #dxTicketBalance,.tx #dxTouchOptions{display:none}
+@media (max-width:1024px),(max-height:650px){
+  #desk #dxTouchOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:12px;border-bottom:var(--edge)}
+  #desk #dxTouchOptions button,#desk #dxTicketBalance{min-height:42px;display:flex;gap:7px;padding:7px;border:var(--edge);color:var(--text-primary);background:var(--bg-inset);border-radius:10px}
+  #desk #dxTouchOptions .ni,#desk #dxTicketBalance .ni{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  #desk #dxTouchOptions img{width:17px;border-radius:2px}
+  #desk #dxTouchOptions button:hover,#desk #dxTicketBalance:hover{background:var(--bg-raised)}
+  #desk #dxTicketBalance{min-height:36px;padding:7px 10px;margin-left:auto}
+  #desk:has(#dxBalance[aria-pressed=true]) #dxTicketBalance{color:var(--up);border-color:var(--up)}
+  body:not(.tx-instant) #desk:not(:has(#dxBalance[aria-pressed=true])) #dxMakerBalance{display:none}
+  #desk #ticket>.tx-top{flex-wrap:wrap}
+  #desk #ticket #dxQuality{font-size:11px}
+  body.tx-instant #desk #dxTicketBalance{display:none}
+  body.tx-instant #desk #dxTouchOptions{display:none}
+  body:not(.tx-instant) #desk{--gap:7px}
+  body:not(.tx-instant) #desk .tx-grid{min-height:0}
+  body:not(.tx-instant) #desk .tx-grid>.tx-panel{min-width:0}
+  body:not(.tx-instant) #desk .tx-panel>.tx-top{flex:none}
+  body:not(.tx-instant) #desk .tx-panel{scrollbar-width:thin;overscroll-behavior:contain}
+  body:not(.tx-instant) #desk .tx-top button{min-height:34px}
+  body:not(.tx-instant) #desk .tx-stats b{font-variant-numeric:tabular-nums}
+  body:not(.tx-instant) #desk .tx-stats small{overflow-wrap:break-word}
+  body:not(.tx-instant) #desk .tx-price small{overflow-wrap:break-word}
+  body:not(.tx-instant) #desk .tx-pair .tx-small{white-space:normal}
+  body:not(.tx-instant) #desk .tx-tabs button{line-height:1.25}
+
+  .tx #dxPanels{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:5px 0 0}
+  .tx #dxPanels button{min-height:51px;padding:5px 1px;gap:4px;font-size:11px;font-weight:600;justify-content:center;border-radius:11px}
+  .tx #dxPanels button[aria-pressed=true]{background:var(--bg-raised);box-shadow:inset 0 0 0 1px var(--line-strong)}
+  .tx #dxPanels button[data-panel=order]{background:var(--text-primary);color:var(--bg-app)}
+  .tx #dxPanels [data-panel=order][aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--bg-app),inset 0 0 0 3px var(--text-primary),inset 0 0 0 5px var(--bg-app)}
+  .tx #dxPanels .ni{width:20px;height:20px}
+
+  .tx .tx-graph{overflow:auto}
+  .tx .tx-graph #dxPlot{min-height:145px}
+  .tx-graph #dxChartInfo{flex:none;border:0;padding:6px 12px 8px;font-size:11px}
+  .tx #dxRange{padding:3px 7px;gap:4px;flex-wrap:wrap}
+  .tx #dxRange button{min-width:32px;min-height:32px;padding-inline:6px}
+  .tx #dxIntervals{gap:2px}
+  .tx #dxOHLC{min-height:0;font-size:11px;padding:4px 11px 6px;text-wrap:balance}
+  .tx-graph:not(.expanded):not(:fullscreen) .tx-touch-prices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:5px 8px 8px;gap:7px}
+  .tx .tx-touch-prices button{--tone:var(--up);display:grid;grid-template-columns:1fr auto;gap:4px;align-items:center;padding:9px 11px;border-radius:11px;text-align:left;background:color-mix(in srgb,var(--tone) 8%,var(--bg-inset));border-color:color-mix(in srgb,var(--tone) 27%,var(--line));color:var(--tone)}
+  .tx .tx-touch-prices button:last-child{--tone:var(--down)}
+  .tx .tx-touch-prices button:enabled:hover{background:color-mix(in srgb,var(--tone) 14%,var(--bg-inset))}
+  .tx .tx-touch-prices button:disabled{--tone:var(--dim);opacity:.8}
+  .tx-touch-prices b{grid-column:1/-1;grid-row:2;font:700 18px/1.15 var(--font-display);color:var(--text-primary);overflow-wrap:break-word}
+  .tx .tx-touch-prices small{font-size:10.5px;font-weight:500;text-align:right}
+  .tx .tx-touch-prices span,.tx .tx-touch-prices small{overflow-wrap:break-word}
+
+  /* Protect the price column even when SAT replaces the shorter USD quote. */
+  .tx .tx-book{overflow:auto}
+  .tx .tx-book .tx-orders{min-height:117px}
+  .tx .tx-book .tx-orders .tx-scroll{flex:1 0 64px}
+  .tx .tx-book .tx-top,.tx .tx-book .tx-filter,.tx .tx-book .tx-mid{flex:none}
+  .tx .tx-book .tx-filter{display:grid;grid-template-columns:minmax(80px,1fr) auto;gap:5px;padding:7px 10px 4px}
+  .tx .tx-book .tx-filter>*{min-height:36px}
+  .tx .tx-book .tx-mid{padding:7px 11px}
+  .tx .tx-book .tx-mid b{font-size:17px}
+  .tx .tx-orders .tx-level{grid-template-columns:minmax(0,1.27fr) minmax(0,.89fr) minmax(0,1.1fr);padding-inline:11px;gap:3px}
+  .tx .tx-orders button.tx-level{min-height:36px}
+  .tx .tx-orders .tx-label{padding:6px 11px 1px;flex-wrap:wrap}
+  .tx .tx-orders .tx-col{min-height:20px}
+  .tx .tx-orders .tx-level:is(button) b,.tx .tx-orders .tx-level:is(button) span{font-size:12px;font-variant-numeric:tabular-nums}
+  .tx .tx-orders .tx-level b{flex-wrap:wrap;line-height:1.28}
+  .tx .tx-orders .tx-level.tx-col span{white-space:normal}
+  .tx .tx-orders .tx-level.outlier b::after{white-space:nowrap}
+  .tx .tx-list{overflow:auto}
+  .tx .tx-list .tx-scroll{min-height:96px}
+  .tx #dxTradeTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tx #dxTradeTabs button{height:100%}
+
+  body:not(.tx-instant) #desk #ticket .tx-pad{padding:10px 13px 15px}
+  body:not(.tx-instant) #desk #ticket .tx-pick button{min-height:38px;font-size:13px}
+  body:not(.tx-instant) #desk #ticket #dxMode{margin:7px 0;gap:3px}
+  body:not(.tx-instant) #desk #ticket #dxMode button{font-size:12px;padding:5px 3px}
+  body:not(.tx-instant) #desk #dxMaker .mk-prices button{min-height:38px}
+  body:not(.tx-instant) #desk #dxMaker .mk-field{min-height:43px}
+  body:not(.tx-instant) #desk #dxMaker .mk-field span{max-width:8em}
+  body:not(.tx-instant) #desk #dxMaker .mk-field input{scroll-margin-block:55px}
+  body:not(.tx-instant) #desk #dxMaker .mk-funds button{color:var(--text-primary);min-height:30px}
+  body:not(.tx-instant) #desk #dxMaker .mk-slip{background:var(--bg-inset);border:1px solid var(--line);padding:7px 10px;border-radius:10px}
+  body:not(.tx-instant) #desk #dxMaker .mk-slip .tx-line{font-size:12px;padding:2px 0}
+  body:not(.tx-instant) #desk #dxMaker .mk-slip #dxMakerUSD{font-size:15px;font-weight:700}
+  body:not(.tx-instant) #desk #dxMakerNote{padding:8px 0}
+  body:not(.tx-instant) #desk #dxMakerReview{min-height:44px}
+  body:not(.tx-instant) #desk .tx-line{flex-wrap:wrap;gap:4px 9px}
+  body:not(.tx-instant) #desk .tx-line b{margin-left:auto}
+}
+@media(max-width:810px),(max-width:1024px) and (max-height:520px){
+  /* Keep the top rail for navigation. Every other action is labelled within
+     the ticket or More. Quick Swap places the same tools below its ticket. */
+  #desk .tx-switcher{height:53px;gap:6px;justify-content:space-between}
+  #desk .tx-switcher>button,#desk .tx-switcher #dxHistory{display:none}
+  #desk .tx-switcher .tx-places{margin:0;gap:2px;flex:none}
+  #desk .tx-places a{font-size:13px;letter-spacing:-.025em;padding:7px 10px;white-space:nowrap}
+  #desk .tx-switcher #dxHome{min-height:39px;gap:5px;padding:4px 8px;background:transparent;border:0}
+  #desk .tx-switcher #dxHome strong{display:block;font-size:15px}
+  #desk .tx-switcher #dxHome strong span{display:none}
+  #desk .tx-switcher #dxHome img{display:block}
+  body.tx-instant #desk .tx-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  body.tx-instant #desk .tx-head .tx-actions{display:none}
+  body.tx-instant #desk .tx-head .tx-price{text-align:right}
+  body.tx-instant #desk #dxTouchOptions{display:grid;flex:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:5px 0 0;border:0}
+  body.tx-instant #desk #dxTouchOptions button{flex-direction:column;gap:3px;padding:4px 1px;min-height:46px;font-size:11px;overflow-wrap:break-word}
+  body:not(.tx-instant) #desk .tx-head{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 6px;padding:10px 12px}
+  body:not(.tx-instant) #desk .tx-stats{grid-template-columns:1fr .89fr 1.11fr;gap:4px}
+  body:not(.tx-instant) #desk .tx-stats b{font-size:clamp(11px,3.4vw,14px);line-height:1.25;letter-spacing:-.02em}
+  body:not(.tx-instant) #desk .tx-price>b{font-size:clamp(19px,5.8vw,24px)}
+  body:not(.tx-instant) #desk .tx-pair{gap:8px}
+  body:not(.tx-instant) #desk .tx-top{min-height:38px;padding:4px 9px}
+  body:not(.tx-instant) #desk .tx-graph .tx-top{gap:2px;flex-wrap:wrap}
+  body:not(.tx-instant) #desk #dxCharts button{font-size:12px;padding-inline:7px}
+  body:not(.tx-instant) #desk .tx-book .tx-filter{grid-template-columns:minmax(72px,1fr) auto minmax(0,auto)}
+  body:not(.tx-instant) #desk .tx-book .tx-publish{display:flex;margin:0;max-width:34vw;overflow-wrap:break-word;white-space:normal;line-height:1.2;font-size:11px;padding-inline:6px}
+  body:not(.tx-instant) #desk .tx-book .tx-filter input{font-size:16px;padding:5px 7px}
+  body:not(.tx-instant) #desk .tx-list .tx-top{gap:4px}
+  .tx .tx-list .tx-tape,.tx .tx-list .tx-recent-order{grid-template-columns:.88fr 1.25fr .85fr 1fr 16px;gap:5px;min-height:38px;align-items:center;padding:5px 8px}
+  .tx .tx-list .tx-tape.tx-col{min-height:28px}
+  .tx .tx-list .tx-tape>*{overflow-wrap:normal;word-break:normal}
+  .tx .tx-list .tx-tape a{display:block;padding-block:7px}
+}
+@media(max-width:370px){
+  #desk .tx-switcher #dxHome{padding-inline:4px}
+  #desk .tx-switcher #dxHome img{display:none}
+  #desk .tx-switcher .tx-places a{font-size:12px;padding-inline:7px}
+  body:not(.tx-instant) #desk .tx-head{padding:8px}
+  body:not(.tx-instant) #desk .tx-pair{gap:4px}
+  body:not(.tx-instant) #desk #dxPanels button{font-size:10px}
+  body:not(.tx-instant) #desk #dxCharts button{font-size:11px;padding-inline:5px}
+  body:not(.tx-instant) #desk #dxOHLC{font-size:10px}
+  .tx .tx-touch-prices button{padding:7px 8px;grid-template-columns:1fr}
+  .tx .tx-touch-prices b{font-size:16px}
+  .tx .tx-touch-prices small{text-align:left}
+  .tx .tx-orders .tx-level:is(button) b,.tx .tx-orders .tx-level:is(button) span{font-size:11px}
+}
+@media(max-height:720px) and (max-width:1024px){
+  body:not(.tx-instant) #desk:not([data-panel=graph]) .tx-head .tx-stats{display:none}
+  body:not(.tx-instant) #desk .tx-switcher{height:42px}
+  .tx #dxPanels button{min-height:44px;padding:4px 1px;gap:2px}
+  .tx #dxPanels .ni{width:17px;height:17px}
+  .tx .tx-touch-prices button{padding:6px 8px;gap:2px}
+  .tx-graph #dxChartInfo{padding-block:4px}
+}
+@media(max-height:610px) and (max-width:1024px){
+  body:not(.tx-instant) #desk .tx-head .tx-stats{display:none}
+  .tx .tx-graph #dxPlot{min-height:128px}
+}
+@media(max-height:480px){
+  body:not(.tx-instant) #desk .tx-head{padding:5px 10px}
+  body:not(.tx-instant) #desk .tx-touch-prices{display:none}
+  .tx #dxPanels button{min-height:34px}
+}

@@ -27,6 +27,7 @@ const instant=document.body.classList.contains("tx-instant");
 const help=$("Help"), panelGroup=$("Panels");
 function choosePanel(id){
   if(!["graph","book","order","list","info"].includes(id))return;
+  if(id==="order"&&desk.dataset.panel!==id)document.getElementById("ticket").scrollTop=0;
   desk.dataset.panel=id;
   setGroup("Panels","panel",id);
   if(id==="graph")requestAnimationFrame(draw);
@@ -80,6 +81,40 @@ function initWorkspace(){
     dialog(langName,grid,b,href($("Home").title+" ↗",$("Home").href,"tx-cta"));
   };
   $("Guide").onclick=$("Learn").onclick=()=>explain();
+  $("Learn").setAttribute("aria-label",t("how"));
+  // Use short visual captions on small screens, retaining the full localized
+  // names for assistive technology and icon-only landscape navigation.
+  const captions={en:["Chart","Book","Trade","Activity","More","Language","Theme"],
+    de:["Chart","Buch","Handel","Verlauf","Mehr","Sprache","Design"],
+    es:["Gráfico","Libro","Operar","Actividad","Más","Idioma","Tema"],
+    fr:["Cours","Carnet","Échange","Activité","Plus","Langue","Thème"],
+    pt:["Gráfico","Livro","Negociar","Atividade","Mais","Idioma","Tema"],
+    ru:["График","Стакан","Сделка","История","Ещё","Язык","Тема"],
+    tr:["Grafik","Emirler","İşlem","Geçmiş","Diğer","Dil","Tema"],
+    ja:["チャート","板","取引","履歴","その他","言語","テーマ"],
+    ko:["차트","호가","거래","기록","더보기","언어","테마"],
+    "zh-cn":["行情","挂单","交易","记录","更多","语言","主题"]};
+  const tabs=captions[locale]||captions.en;
+  for(const [index,button] of [...panelGroup.children].entries()){
+    const label=button.querySelector("span");
+    button.setAttribute("aria-label",tabs[index]+" · "+label.textContent);
+    label.textContent=tabs[index];
+  }
+  const tools=$("TouchOptions");
+  tools.setAttribute("aria-label",tabs[4]);
+  if(instant)desk.insertBefore(tools,panelGroup);
+  text("TouchLang",tabs[5]);text("TouchTheme",tabs[6]);
+  text("TouchBalance",viewTitle);text("TicketBalance",viewTitle);
+  $("TouchLearn").onclick=()=>explain();
+  $("TouchLang").onclick=$("Lang").onclick;
+  $("TouchTheme").onclick=theme;
+  $("TouchBalance").onclick=$("TicketBalance").onclick=connectBalance;
+  for(const [shortcut,source] of [["TouchLearn","Learn"],["TouchTheme","Theme"],["TouchBalance","Balance"],["TicketBalance","Balance"]]){
+    const svg=$(source).querySelector("svg").cloneNode(true);
+    svg.setAttribute("aria-hidden","true");
+    $(shortcut).prepend(svg);
+  }
+  if(flag)$("TouchLang").prepend(flag.cloneNode());
   $("Exit").setAttribute("aria-label",t("close"));
   $("Exit").onclick=()=>help.close();
   help.onclose=()=>{if(/^#(how|rules|price)$/.test(location.hash))history.replaceState(null,"",location.pathname+location.search)};
@@ -111,9 +146,9 @@ function initWorkspace(){
   }};
   initMaker(postTitle);
   post.onclick=composeOffer;
-  const inline=node("button","+ "+postTitle,"tx-publish");
+  const inline=node("button",postTitle,"tx-publish");
   inline.onclick=post.onclick;
-  document.querySelector(".tx-book .tx-filter").after(inline);
+  document.querySelector(".tx-book .tx-filter").append(inline);
 }
 const makerWords={
  en:["Keep for fees","Max uses a balance snapshot less the estimated reserve. Your wallet checks fees, available funds and expiry before you publish.","Not enough available after reserve","Choose a price or enter both amounts."],
@@ -386,6 +421,17 @@ function renderBook(){
     if (focused) [...target.children].find(n=>n.dataset.id===focused)?.focus({preventScroll:true});
   }
   const a=best("buy"),b=best("sell");
+  // These shortcuts only open the public offer details. If an offer expires
+  // between paint and tap, never silently substitute a different offer.
+  for(const [id,o] of [["TouchBuy",a],["TouchSell",b]]){
+    const button=$(id);
+    button.disabled=!active()||!o;
+    button.querySelector("b").textContent=button.disabled?dash:price(rate(o));
+    button.onclick=()=>{
+      if(!o||!active()||!eligible(o))return;
+      select(o,true);
+    };
+  }
   text("Mark",ref?price(ref.price):dash);
   text("Spread",t("spread")+" "+(a&&b?number((rate(a)/rate(b)-1)*100,2)+"%":dash));
 }
@@ -775,7 +821,8 @@ $("Back").onclick=()=>move(-1);
 $("Next").onclick=()=>move(1);
 $("Expand").onclick=()=>{
   const panel=document.getElementById("history");
-  if(document.fullscreenElement)document.exitFullscreen();
+  if(panel.classList.contains("expanded"))panel.classList.remove("expanded");
+  else if(document.fullscreenElement)document.exitFullscreen();
   else if(panel.requestFullscreen)panel.requestFullscreen().catch(()=>panel.classList.toggle("expanded"));
   else panel.classList.toggle("expanded");
 };
