@@ -2,6 +2,8 @@
 
 **Windows and Linux** show balances, funding controls, a single order book, a chart, trade entry and recent activity in one workspace. All offers replaces the compact view. Go back to resume trading. Turn off Exchange under Settings → Sounds to mute new listings, purchases and sales.
 
+**Swap notices** now appear when an in-progress swap finishes during your session. Old receipts stay in history. Wallets with a pending check from an earlier version can show a reminder until you unlock them and the wallet rechecks their status.
+
 **Price per GNR** opens on one month in the desktop wallet and browser. Choose a day, a week, a month, three months or all available data. History includes up to 2,000 verified swaps.
 
 **Quick Swap on the web** shows available offers, including their amounts and prices. If the full amount is unavailable, choose an existing offer or change the amount. Confirm the exact order and fees in your wallet. Open wallet asks Windows to open the installed application. If your browser blocks it, start the wallet manually.

@@ -1051,7 +1051,7 @@ async fn state(State(app): S, h: HeaderMap) -> Response {
             },
             "lock_hours": vault::unlock_hours(),
             "wallet_count": reg.wallets.len(),
-            "wallet_names": reg.wallets.iter().map(|e| json!({"id": e.id, "name": e.name, "unlocked": a.vault.locks_in(&e.id).is_some(), "work": e.work})).collect::<Vec<_>>(),
+            "wallet_names": reg.wallets.iter().map(|e| json!({"id": e.id, "name": e.name, "unlocked": a.vault.locks_in(&e.id).is_some(), "work": e.work, "swap_attention": e.swap_attention()})).collect::<Vec<_>>(),
             "address": address,
             "short": wv["short"],
             "owner": wv["owner"],

@@ -125,10 +125,39 @@ pub struct Entry {
     /// work even while the recipient is locked and its short form is unpublished.
     #[serde(default)]
     pub addr: String,
-    /// The wallet had a swap or offer that is not finished when it was last open: kept
-    /// while it is locked, so the app can say so and does not update itself meanwhile.
+    /// All outstanding work, including passive watches. Automatic updates wait for this.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub work: bool,
+    /// Last observation while open. Older registries cannot distinguish active swaps
+    /// from background work. Never use this display hint for a safety decision.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    swap_attention: Option<bool>,
+}
+
+#[derive(Clone, Copy)]
+struct ObservedWork {
+    any: bool,
+    swap_attention: bool,
+}
+
+impl Entry {
+    pub fn swap_attention(&self) -> Option<bool> {
+        if self.work {
+            self.swap_attention
+        } else {
+            Some(false)
+        }
+    }
+
+    fn record_work(&mut self, observed: ObservedWork) -> bool {
+        let hint = observed.any.then_some(observed.swap_attention);
+        if self.work == observed.any && self.swap_attention == hint {
+            return false;
+        }
+        self.work = observed.any;
+        self.swap_attention = hint;
+        true
+    }
 }
 
 /// Stores the public address of the registered wallet with fingerprint `fp`.
@@ -216,6 +245,7 @@ impl Registry {
                     fp: String::new(),
                     addr: String::new(),
                     work: false,
+                    swap_attention: None,
                 }],
             };
         }
@@ -258,8 +288,8 @@ pub struct Vault {
     /// Wallets with coins in a swap contract that only they can finish: the automatic lock
     /// waits for the swap (up to [`STAKE_TTL`]).
     pub stake: Mutex<HashSet<String>>,
-    /// What [`Entry::work`] should say, by wallet, until [`save_work`] writes it.
-    pub work: Mutex<HashMap<String, bool>>,
+    /// Save the broad work flag and the display hint from the same observation.
+    work: Mutex<HashMap<String, ObservedWork>>,
 }
 
 impl Vault {
@@ -296,12 +326,18 @@ impl Vault {
     }
     /// Records what a wallet has going on after a round of its swaps and offers.
     pub fn note_work(&self, id: &str, w: &Wallet) {
-        self.set_hold(id, crate::swaps::busy(w));
-        self.work
-            .lock()
-            .insert(id.to_string(), crate::swaps::has_work(w));
+        let busy = crate::swaps::busy(w);
+        self.set_hold(id, busy);
+        let stake = crate::swaps::at_stake(w);
+        let observed = ObservedWork {
+            any: crate::swaps::has_work(w),
+            // A finished stage can still owe a claim or refund. Keep these visible
+            // even when there are no unfinished swaps, unlike an idle board watch.
+            swap_attention: stake || (busy && crate::swaps::active_count(w) > 0),
+        };
+        self.work.lock().insert(id.to_string(), observed);
         let mut s = self.stake.lock();
-        if crate::swaps::at_stake(w) {
+        if stake {
             s.insert(id.to_string());
         } else {
             s.remove(id);
@@ -372,18 +408,15 @@ fn valid_name(n: &str) -> Result<String> {
 /// Writes down which wallets have swap work ([`Entry::work`]), where it changed. Called
 /// with no wallet lock held (the registry comes first in the lock order).
 pub fn save_work(app: &App) {
-    let seen: Vec<(String, bool)> = app.vault.work.lock().drain().collect();
+    let seen: Vec<_> = app.vault.work.lock().drain().collect();
     if seen.is_empty() {
         return;
     }
     let mut reg = app.vault.reg.lock();
     let mut changed = false;
     for (id, work) in seen {
-        if let Some(e) = reg.wallets.iter_mut().find(|e| e.id == id)
-            && e.work != work
-        {
-            e.work = work;
-            changed = true;
+        if let Some(e) = reg.wallets.iter_mut().find(|e| e.id == id) {
+            changed |= e.record_work(work);
         }
     }
     if changed {
@@ -394,7 +427,7 @@ pub fn save_work(app: &App) {
 /// Whether any wallet of this app, open or locked, has a swap or offer not finished.
 pub fn any_work(app: &App) -> bool {
     app.vault.reg.lock().wallets.iter().any(|e| e.work)
-        || app.vault.work.lock().values().any(|w| *w)
+        || app.vault.work.lock().values().any(|w| w.any)
 }
 
 // A first sync can take many minutes. Let a lock request interrupt the scan
@@ -745,6 +778,7 @@ pub async fn add(State(app): S, h: HeaderMap, Json(r): Json<AddReq>) -> Response
                 fp,
                 addr: me.encode(),
                 work: false,
+                swap_attention: None,
             });
             if first {
                 reg.active = id.clone();
@@ -1382,6 +1416,7 @@ pub async fn import(State(app): S, h: HeaderMap, Json(r): Json<ImportReq>) -> Re
                 fp,
                 addr: w.address().encode(),
                 work: false,
+                swap_attention: None,
             });
             if first {
                 reg.active = id.clone();
@@ -1430,6 +1465,7 @@ mod tests {
             fp: String::new(),
             addr: String::new(),
             work: true,
+            swap_attention: None,
         });
         r2.save(&d).unwrap();
         let r3 = Registry::load(&d);
@@ -1439,6 +1475,106 @@ mod tests {
         assert!(!r3.get("main").unwrap().work);
         let _ = std::fs::remove_dir_all(&d);
     }
+    #[test]
+    fn legacy_work_stays_unknown_until_an_open_wallet_reports_it() {
+        let mut e: Entry = serde_json::from_value(json!({
+            "id": "main", "file": "wallet.krypton", "name": "Main", "work": true
+        }))
+        .unwrap();
+        assert_eq!(e.swap_attention(), None);
+        let mut observed = ObservedWork {
+            any: true,
+            swap_attention: false,
+        };
+        assert!(e.record_work(observed), "persist the first observation");
+        assert!(!e.record_work(observed), "do not rewrite it every round");
+        assert!(e.work, "updates must still wait for background work");
+        assert_eq!(e.swap_attention(), Some(false));
+        observed.swap_attention = true;
+        assert!(e.record_work(observed));
+        let saved = serde_json::to_value(&e).unwrap();
+        let mut reopened: Entry = serde_json::from_value(saved).unwrap();
+        assert_eq!(reopened.swap_attention(), Some(true));
+        observed.swap_attention = false;
+        assert!(
+            reopened.record_work(observed),
+            "the broad flag did not change"
+        );
+        assert!(reopened.work);
+        assert_eq!(reopened.swap_attention(), Some(false));
+        observed.any = false;
+        assert!(reopened.record_work(observed));
+        assert!(!reopened.work);
+        assert_eq!(reopened.swap_attention(), Some(false));
+        assert!(
+            serde_json::to_value(&reopened)
+                .unwrap()
+                .get("swap_attention")
+                .is_none()
+        );
+    }
+
+    #[test]
+    fn locked_swap_hint_distinguishes_board_maintenance_from_real_obligations() {
+        let d = tempdir();
+        let mut w = Wallet::create(
+            &d.join("w.krypton"),
+            "a long test password 1",
+            &keys::new_mnemonic(),
+            "",
+            Network::Devnet,
+            0,
+            Argon2Params::TEST,
+        )
+        .unwrap();
+        let vault = Vault::default();
+        // A retained board link keeps the housekeeping loop running by itself.
+        w.set_app_data(
+            "board",
+            json!({
+                "next": 1, "offers": [], "takes": [], "seen": [], "reported": [],
+                "links": [{"swap_id":"s1", "offer":"old", "n":1, "peer":"peer", "sent":[]}]
+            }),
+        )
+        .unwrap();
+        let observe = |wallet: &Wallet| {
+            vault.note_work("main", wallet);
+            let work = vault.work.lock()["main"];
+            assert!(work.any);
+            work.swap_attention
+        };
+        assert!(!observe(&w));
+        let zero = "00".repeat(32);
+        let mut row = json!({
+            "id": "s1", "index": 1, "role": "gnr_seller", "flow": krypton_swap::engine::FLOW_GNR_FIRST,
+            "gnr_network": Network::Devnet, "btc_network": "regtest",
+            "gnr": 100_000_000u64, "sats": 31_820, "hash": zero,
+            "claim_fee": 1000, "claim_outputs": [zero, zero],
+            "btc_refund_pub": "", "btc_address": "", "stage": "accepted",
+            "status": "", "log": [], "created": 0
+        });
+        let mut observe_swap = |s: &Value| {
+            w.set_app_data("swaps", json!([s])).unwrap();
+            assert_eq!(krypton_swap::engine::load(&w).len(), 1);
+            observe(&w)
+        };
+        assert!(observe_swap(&row), "unfinished but still cancellable");
+        row["stage"] = json!("locked");
+        assert!(observe_swap(&row));
+        assert!(vault.stake.lock().contains("main"));
+        row["stage"] = json!("done");
+        assert!(!observe_swap(&row));
+        assert!(!vault.stake.lock().contains("main"));
+        row["deposit"] = json!({"txid": zero, "vout": 0, "sats": 31_820});
+        row["btc_refunds"] = json!(["pending"]);
+        assert!(observe_swap(&row), "a refund still needs protection");
+        assert!(vault.stake.lock().contains("main"));
+        row["btc_refunds_done"] = json!(true);
+        assert!(!observe_swap(&row));
+        drop(w);
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
     #[test]
     fn the_lock_time_is_one_of_the_choices() {
         assert_eq!(lock_choice(None), 24);
@@ -1501,6 +1637,7 @@ mod tests {
             fp: address_fingerprint("gnr1mine"),
             addr: String::new(),
             work: false,
+            swap_attention: None,
         });
         assert_eq!(
             registered(&reg, " gnr1mine\n").map(|e| e.id.as_str()),
@@ -1520,6 +1657,7 @@ mod tests {
             fp: String::new(),
             addr: String::new(),
             work: false,
+            swap_attention: None,
         };
         let a = backup_name("devnet", &e, 1_800_000_000, [1, 2, 3, 4]);
         let b = backup_name("devnet", &e, 1_800_000_000, [1, 2, 3, 5]);

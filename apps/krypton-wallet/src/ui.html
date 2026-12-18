@@ -4255,7 +4255,7 @@ async function useWallet(id){
   try{ await api('/api/wallets/use',{id}); toast(T("Switched to “{name}”", {name: wname(id)})); }catch(e){ toast(e.message,true); return; }
   // Everything shown belongs to the new wallet now: drop what was loaded for the old one,
   // its Bitcoin balance and Quick Swap quote included (each wallet has its own).
-  resetHistory(); BD={}; SW={swaps:[]}; boardFlight=null;boardReadAt=0;mkDrawOrders();
+  resetHistory(); swapWatch=null; BD={}; SW={swaps:[]}; boardFlight=null;boardReadAt=0;mkDrawOrders();
   $('matchEnable').checked=false;$('matchBps').value='0';matchControls();renderStop(null);
   for(const id of ['stopAmount','stopTrigger','stopFloor','bdGnr','bdBtc','bdAddr','qsAmt','bdFindIn']) $(id).value='';
   clearTimeout(QS.t); $('qsGo').disabled=true;
@@ -5087,11 +5087,42 @@ let SW={swaps:[]}, swInit=false;
 const SW_STEPS=[TE("Request"),TE("Accept"),TE("Deposit"),TE("Lock"),TE("Claim"),TE("Done")];
 const SW_AT={requested:1,accepted:2,await_deposit:2,deposited:3,locked:4,claiming:5,done:6,refunding:4,refunded:6,failed:2};
 const SW_LABEL={requested:T("Waiting for accept"),accepted:T("Waiting for deposit code"),await_deposit:T("Pay the deposit"),deposited:T("Deposit made"),locked:T("GNR locked"),claiming:T("Claiming"),done:T("Done"),refunding:T("Refunding"),refunded:T("Refunded"),failed:T("Stopped")};
+// A completion must follow a live swap observed during this unlock. A historical
+// receipt, a new wallet or an evicted ID is not a new payment. Keep no IDs on disk.
+let swapWatch=null;
+function swapScope(){
+  const owner=S.unlocked && S.active?.id;
+  if(!owner){ swapWatch=null; return null; }
+  if(!swapWatch || swapWatch.owner!==owner || swapWatch.network!==S.network){
+    swapWatch={owner,network:S.network,next:0,applied:0,pending:new Set(),closed:new Set()};
+  }
+  return swapWatch;
+}
+function swapTransition(watch,list){
+  let receipt=null;
+  for(const s of list){
+    if(!s || typeof s.id!=='string' || !s.id) continue;
+    if(s.finished===false && s.stage!=='done'){
+      if(!watch.closed.has(s.id))watch.pending.add(s.id);
+    }else if(s.finished===true || s.stage==='done'){
+      const live=watch.pending.delete(s.id);
+      if(live && s.stage==='done' && !receipt)receipt=s;
+      watch.closed.add(s.id);
+    }
+  }
+  return receipt;
+}
 async function loadSwaps(first){
-  try{ SW=await api('/api/swaps'); }catch(e){
-    if(CUR==='market'||CUR==='swap'||CUR==='publish') loadBoard();
+  const watch=swapScope(); if(!watch)return;
+  const seq=++watch.next;
+  let response;
+  try{ response=await api('/api/swaps'); }catch(e){
+    if(watch===swapScope()&&seq>watch.applied&&(CUR==='market'||CUR==='swap'||CUR==='publish')) loadBoard();
     return;
   }
+  if(watch!==swapScope() || seq<=watch.applied || !response || !Array.isArray(response.swaps))return;
+  watch.applied=seq;
+  SW=response;
   $('swOffWhy').textContent=TR(SW.reason)||''; $('swOff').classList.toggle('hidden', !!SW.active);
   document.querySelectorAll('#tab-swap .swbtn').forEach(b=>b.disabled=!SW.active);
   $('swNet').textContent=SW.btc_network==='main'?'Bitcoin':SW.btc_network;
@@ -5107,10 +5138,8 @@ async function loadSwaps(first){
   $('swapList').innerHTML=live.length?live.map(swapCard).join(''):'<p class="muted">'+TE("No swap in progress. Take an offer from the board, or publish your own.")+'</p>';
   $('swPastBox').classList.toggle('hidden', !past.length); $('swPastN').textContent='('+past.length+')';
   $('swapPast').innerHTML=past.slice(0,50).map(s=>s.stage==='done'?swapDone(s):swapCard(s)).join('');
-  const done=list.filter(s=>s.stage==='done'); let seen=null; try{ seen=JSON.parse(localStorage.getItem('gk-done-seen')||'null'); }catch(e){}
-  if(!Array.isArray(seen)) seen=done.map(s=>s.id);
-  else { const fresh=done.filter(s=>!seen.includes(s.id)); if(fresh.length){ seen=seen.concat(fresh.map(s=>s.id)).slice(-400); swapCelebrate(fresh[0]); } }
-  try{ localStorage.setItem('gk-done-seen', JSON.stringify(seen)); }catch(e){}
+  const receipt=swapTransition(watch,list);
+  if(receipt)swapCelebrate(receipt);
 }
 const swLeft=s=>{ const h=Math.floor(s/3600), m=Math.floor(s%3600/60); return h?T("{h} h {m} min", {h, m}):T("{m} min", {m}); };
 /* GNR first: once the seller's GNR is locked for us, the payment pops up by itself. */
@@ -5173,7 +5202,7 @@ function swReceipt(s){
 function swapDone(s){ const row=(k,v)=>v==null||v===''?'':`<div class="row">${k}<b class="mono">${esc(v)}</b></div>`;
   const at=((s.log||[]).slice(-1)[0]||[])[0]||s.created;
   return `<div class="swc swc-done">${swReceipt(s)}<div class="swc-acts"><button type="button" class="btn" onclick="swProof(${jsq(s.hash)},${Number(at)||0})"><svg class="ic" aria-hidden="true"><use href="#i-security"/></svg>${TE("Proof on both chains")}</button></div><details><summary>${TE("Details")}</summary>${row(TE("Your Bitcoin address"),s.btc_address)}${row(TE("Contract address"),s.htlc_address)}${row(TE("Our bitcoin transaction"),s.btc_spend)}${row(TE("Swap id"),s.id)}</details></div>`; }
-function swapCelebrate(s){ if(s.role==='gnr_seller') sndPlay('sale'); ask({title:T("Your swap is complete"), icon:'swap', ok:T("Done"), hideCancel:true, body:swReceipt(s)+'<p class="mtext" style="margin-top:12px">'+TE("Both sides were paid in full. Your balance updates with the next block.")+'</p>'}); }
+function swapCelebrate(s){ sndPlay(s.role==='gnr_seller'?'sale':'swap'); ask({title:T("Your swap is complete"), icon:'swap', ok:T("Done"), hideCancel:true, body:swReceipt(s)+'<p class="mtext" style="margin-top:12px">'+TE("Both sides were paid in full. Your balance updates with the next block.")+'</p>'}); }
 function swapCard(s){
   if(s.gnr_first) return swapCard2(s);
   const at=SW_AT[s.stage]||0, buy=s.role==='btc_seller';
@@ -6514,7 +6543,10 @@ function evWatch(){ const id=(S.active&&S.active.id)||'', hist=S.history||[], in
   const blocks=m.running?Number(m.blocks||0):null;
   if(EV.blocks!=null&&blocks!=null&&blocks>EV.blocks) sndPlay('block');
   EV.blocks=blocks;
-  const open=Number(S.swaps_open||0); if(EV.open!=null&&open<EV.open) loadSwaps(); EV.open=open;
+  const open=Number(S.swaps_open||0);
+  // Start observing a new live swap even when the trade page is closed.
+  if((EV.w!==id||EV.open==null)?open>0:open!==EV.open) loadSwaps();
+  EV.open=open;
   if(EV.w!==id){ EV.w=id; EV.seen=new Set(hist.map(h=>h.txid).concat(inc.map(i=>i.txid))); EV.conf=new Set(hist.filter(h=>h.height!=null).map(h=>h.txid)); EV.pend=[]; return; }
   EV.pend=EV.pend.filter(p=>now-p.t<6*3600e3);
   for(const i of inc){ if(EV.seen.has(i.txid)) continue; EV.seen.add(i.txid);
@@ -6522,7 +6554,8 @@ function evWatch(){ const id=(S.active&&S.active.id)||'', hist=S.history||[], in
   for(const h of hist){ const fresh=!EV.seen.has(h.txid), conf=h.height!=null&&!EV.conf.has(h.txid), k=evKind(h);
     EV.seen.add(h.txid); if(h.height!=null) EV.conf.add(h.txid);
     if(k==='sent'){ if(conf) sndPlay('sent'); continue; }
-    if(!k||!fresh) continue;
+    // Swap audio follows the live transition above, not a historical rescan.
+    if(!k||!fresh||k==='swap') continue;
     if(k==='recv'){ const j=EV.pend.findIndex(p=>p.v===Number(h.amount)); if(j>=0){ EV.pend.splice(j,1); continue; } }
     sndPlay(k); } }
 /* A vault of this wallet that went to someone else (its GNR shows in no history here). */
@@ -7647,30 +7680,38 @@ async function installUpdate(skipAsk){ const u=S.update; if(!u) return;
 /* Locked wallets of this computer with a swap or offer not finished. Their coins are safe:
    the other side's wallet and the nodes that watch swaps finish it too; unlocked, the wallet
    finishes it at once. */
-function workWallets(){ return (S.wallet_names||[]).filter(w=>w.work&&!w.unlocked); }
+// Older registries have no attention hint yet. Keep their safety warning until
+// the wallet can verify the state. Passive background checks alone need no prompt.
+function needsSwapAttention(w){ return w.swap_attention===true || (w.swap_attention==null && !!w.work); }
+function workWallets(){ return (S.wallet_names||[]).filter(w=>!w.unlocked && needsSwapAttention(w)); }
 function workNames(ws){ return ws.map(w=>'“'+w.name+'”').join(', '); }
 function renderWork(){
+  if(!S.unlocked){ swapWatch=null; EV.w=null; EV.open=null; }
   const ws=workWallets(), act=(S.active||{}).id;
-  if(!S.unlocked && ws.some(w=>w.id===act)){ $('uWork').textContent=T("This wallet has a swap that is not finished. Unlock it and leave it open until the swap is done. Your coins are safe meanwhile: the other side's wallet and the nodes that watch swaps can finish it too."); show('uWork'); }
+  const uncertain=ws.some(w=>w.swap_attention==null);
+  if(!S.unlocked && uncertain){ $('uWork').textContent=attentionTitle()+' · '+workNames(ws); show('uWork'); }
+  else if(!S.unlocked && ws.some(w=>w.id===act)){ $('uWork').textContent=T("This wallet has a swap that is not finished. Unlock it and leave it open until the swap is done. Your coins are safe meanwhile: the other side's wallet and the nodes that watch swaps can finish it too."); show('uWork'); }
   else if(!S.unlocked && ws.length){ $('uWork').textContent=T("Also locked with a swap that is not finished: {names}. Unlock it so it finishes the swap.", {names: workNames(ws)}); show('uWork'); }
   else hide('uWork');
   const pending=S.unlocked && ws.length, related=CUR==='swap'||CUR==='swaps';
   if(pending){
     const title=Tn(ws.length, "A locked wallet has a swap that is not finished", "{n} locked wallets have a swap that is not finished");
     $('workTitle').textContent=title; $('workText').textContent=T("{names}: unlock it and leave it open until the swap is done. Its coins are safe meanwhile; the other side's wallet and the nodes that watch swaps can finish it too.", {names: workNames(ws)});
+    if(uncertain){ $('workTitle').textContent=attentionTitle(); $('workText').textContent=workNames(ws); }
     const hint=$('workHint');
-    hint.textContent=GKI18N.num(ws.length); hint.title=T("Swaps need attention")+' · '+hint.textContent; hint.setAttribute('aria-label',hint.title);
+    hint.textContent=GKI18N.num(ws.length); hint.title=attentionTitle()+' · '+hint.textContent; hint.setAttribute('aria-label',hint.title);
     if(related){ const page=$('tab-'+CUR); if($('workBar').parentElement!==page) page.prepend($('workBar')); }
   }
   $('workBar').classList.toggle('hidden', !pending||!related); $('workHint').classList.toggle('hidden', !pending);
 }
+function attentionTitle(){ return T("Swaps need attention"); }
 async function unlockWorkWallet(){ const w=workWallets()[0]; if(!w) return; try{ await useWallet(w.id); }catch(e){ toast(e.message,true); } }
 /* Offer a found update once per version: install now, later, or always automatically. */
 async function offerUpdate(u, fromButton){
   const auto=!!(S.settings&&S.settings.auto_update);
   const v=await ask({title:T("Genoryn Krypton {version} is available", {version: u.version}), icon:'download', ok:u.can_install?T("Install now"):T("Open release page"), cancel:T("Later"),
     body:`<p class="mtext">${TE("You have {version}. The update was signed with the project's post-quantum release key, and the installer is checked against that signature before it runs. The wallet restarts for a moment.", {version: S.version})}</p>
-      ${(S.wallet_names||[]).some(w=>w.work)?'<p class="mtext warn">'+TE("A wallet here has a swap that is not finished. After the update the wallet starts locked: unlock that wallet again right away, so it finishes the swap. Automatic updates wait until every swap is finished.")+'</p>':''}
+      ${(S.wallet_names||[]).some(needsSwapAttention)?'<p class="mtext warn">'+TE("A wallet here has a swap that is not finished. After the update the wallet starts locked: unlock that wallet again right away, so it finishes the swap. Automatic updates wait until every swap is finished.")+'</p>':''}
       <label class="mcheck"><input type="checkbox" id="mAuto" ${auto?'checked':''}> ${TE("Install future updates automatically")}</label>
       <p class="mtext"><a href="#" data-link="releases" onclick="openLink('releases');return false">${TE("What's new")}</a></p>`});
   const want=$('mAuto')?$('mAuto').checked:auto;
