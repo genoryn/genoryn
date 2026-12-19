@@ -983,6 +983,9 @@ impl Node {
                 }
                 self.check_peer_tx(p, tx);
             }
+            // Only exchange addresses after this connection passed Hello on
+            // this network. Queued messages from disconnected peers are dropped above.
+            Message::GetAddr | Message::Addr(_) if !self.peer_heights.lock().contains_key(&p) => {}
             Message::GetAddr => {
                 if self.allow(p, Ask::Addr) {
                     self.net.send(p, &Message::Addr(self.net.addrs()))
