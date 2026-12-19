@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantum Security Verification | Genoryn Krypton</title>
+<meta name="description" content="Check the mainnet launch, real transfers, mining distribution and GNR issuance. Reproduce the checks using source code and your own node.">
+<!--SEO:verification-->
+<link rel="icon" href="/assets/genoryn-mark-dark.svg" type="image/svg+xml">
+<!--FX_HEAD-->
+<link rel="stylesheet" href="/assets/tokens.css">
+<link rel="stylesheet" href="/assets/fx.css">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/assets/verification.css">
+</head>
+<body data-page="verification">
+<!--NAV-->
+<main id="top" class="wrap qv">
+  <header class="qv-hero">
+    <div>
+      <div class="qv-kicker"><svg aria-hidden="true"><use href="#n-audit"/></svg> <span>Genoryn Krypton · Mainnet</span></div>
+      <h1>Quantum Security Verification</h1>
+      <p>Follow a real transfer from the block explorer to the code that checks it. Then compare the public record with your own node.</p>
+      <div class="qv-actions">
+        <a class="qv-primary" href="#verify"><span>Verify independently</span><svg aria-hidden="true"><use href="#n-arrow"/></svg></a>
+        <a href="#protection">Protection by layer</a>
+      </div>
+    </div>
+    <figure class="qv-card qv-sample">
+      <figcaption><span class="qv-label">Historical sample</span><a href="/v1/blocks?count=100&amp;from=64584" translate="no">JSON ↗</a></figcaption>
+      <div class="qv-numbers">
+        <div><strong>100</strong><span>Blocks</span></div>
+        <div><strong>8</strong><span>Transactions</span></div>
+        <div><strong>16</strong><span>Miner IDs</span></div>
+      </div>
+      <div class="qv-matrix" id="qv-matrix" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="active"></i><i class="active"></i><i class="active"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        <i></i><i></i><i></i><i class="active"></i><i class="active"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <div class="qv-between qv-axis" translate="no"><span>#64,485</span><span>#64,584</span></div>
+      <div class="qv-legend"><span>Highlighted blocks contain transfers</span></div>
+      <div class="qv-picks" translate="no">
+        <a href="/explorer#/block/64495">#64495</a><a href="/explorer#/block/64496">#64496</a><a href="/explorer#/block/64497">#64497</a><a href="/explorer#/block/64508">#64508</a><a href="/explorer#/block/64509">#64509</a>
+      </div>
+    </figure>
+  </header>
+  <nav class="qv-jump">
+    <a href="#launch">Launch</a><a href="#transfer">Transactions</a><a href="#protection">Cryptography</a><a href="#mining">Mining distribution</a><a href="#supply">Supply</a><a href="#verify">Verification steps</a><a href="#resources">Resources</a>
+  </nav>
+  <section id="launch" class="qv-pair">
+    <div>
+      <div class="qv-kicker"><b>01</b> <span>Mainnet launch</span></div>
+      <h2>Where the chain begins</h2>
+      <p>Genoryn’s genesis block commits to the hash of Bitcoin block 974,438. This sets the earliest possible start. The exact time below comes from Genoryn’s own block header.</p>
+      <div class="qv-links">
+        <a href="https://github.com/genoryn/genoryn/blob/06feadab5fcf582efeec203b223c905cf21977a3/docs/launch.md">Launch record</a>
+        <a href="https://github.com/genoryn/genoryn/blob/06feadab5fcf582efeec203b223c905cf21977a3/crates/krypton-core/src/params.rs#L158-L176">Original code</a>
+      </div>
+    </div>
+    <ol class="qv-timeline qv-card">
+      <li>
+        <a href="https://mempool.space/block/00000000000000000001075275c9ea6c90ce99dd94214d855d2b726fb173bed9" translate="no">Bitcoin · #974,438</a>
+        <code>00000000000000000001075275c9ea6c90ce99dd94214d855d2b726fb173bed9</code>
+      </li>
+      <li>
+        <a href="/explorer#/block/0" translate="no">Genoryn · #0</a>
+        <time datetime="2026-11-03T20:43:11Z" translate="no">2026-11-03 20:43:11 UTC</time>
+        <code>3c10136cd72a74d673257249752522e0102b6268f5b8c348ba34ae36740ca3b3</code>
+        <div class="qv-reward"><span>Genesis issuance</span><b translate="no">0 GNR</b></div>
+      </li>
+      <li>
+        <a href="/explorer#/block/1" translate="no">Genoryn · #1</a>
+        <time datetime="2026-11-03T20:46:47Z" translate="no">2026-11-03 20:46:47 UTC</time>
+        <div class="qv-reward"><span>First block subsidy</span><b translate="no">5 GNR</b></div>
+      </li>
+    </ol>
+  </section>
+  <section id="transfer">
+    <div class="qv-kicker"><b>02</b> <span>On-chain evidence</span></div>
+    <h2>Four transfers in one block</h2>
+    <div class="qv-grid">
+      <article class="qv-card">
+        <div class="qv-between"><a href="/explorer#/block/64495" translate="no">Genoryn · #64,495</a><a href="/v1/block/64495" translate="no">JSON ↗</a></div>
+        <time datetime="2026-12-18T22:35:12Z" translate="no">2026-12-18 22:35:12 UTC</time>
+        <h3>First transaction ID</h3>
+        <a class="qv-hash" href="/explorer#/tx/c21b4fff9fee11ccc55fe3d74d9ca0fdb5d1e889fb2a601f2dd249e4a328e7fe" translate="no">c21b4fff9fee11ccc55fe3d74d9ca0fdb5d1e889fb2a601f2dd249e4a328e7fe</a>
+        <p>The record shows two commitments, two nullifiers and a fee of 0.00002560 GNR. The sender, recipient and amount stay private.</p>
+      </article>
+      <article class="qv-card">
+        <h3>Proof sizes in bytes</h3>
+        <ol class="qv-proofs" translate="no">
+          <li><a href="/explorer#/tx/c21b4fff9fee11ccc55fe3d74d9ca0fdb5d1e889fb2a601f2dd249e4a328e7fe" translate="no" title="c21b4fff9fee11ccc55fe3d74d9ca0fdb5d1e889fb2a601f2dd249e4a328e7fe">01</a><meter min="0" max="100000" value="92550"></meter><b>92,550</b></li>
+          <li><a href="/explorer#/tx/808bbcb65a12882d3f2746748ebf52336b5155d02430bb1d20b2fe169a1fa177" translate="no" title="808bbcb65a12882d3f2746748ebf52336b5155d02430bb1d20b2fe169a1fa177">02</a><meter min="0" max="100000" value="93225"></meter><b>93,225</b></li>
+          <li><a href="/explorer#/tx/f301764f927c1791f5431f9524b7ec0619ca5567a75ef86fc282aff55f9bef79" translate="no" title="f301764f927c1791f5431f9524b7ec0619ca5567a75ef86fc282aff55f9bef79">03</a><meter min="0" max="100000" value="93672"></meter><b>93,672</b></li>
+          <li><a href="/explorer#/tx/38de20d0366c8e46133b2bf071ad438a7c24272dece3b47da43b7d8219f3e579" translate="no" title="38de20d0366c8e46133b2bf071ad438a7c24272dece3b47da43b7d8219f3e579">04</a><meter min="0" max="100000" value="93960"></meter><b>93,960</b></li>
+        </ol>
+        <p>The API reports each proof’s length. Only a verifier with the proof and its public inputs can check validity.</p>
+      </article>
+    </div>
+  </section>
+  <section id="protection">
+    <div class="qv-kicker"><b>03</b> <span>Technical documentation</span></div>
+    <h2>What protects each layer?</h2>
+    <div class="qv-layers">
+      <article>
+        <h3>Spending GNR</h3>
+        <div><code>zk-STARK · StarkSpend-v1</code><p>A hash-based proof demonstrates spending authority, note membership and value balance. Nodes reject reused nullifiers to prevent double spending.</p></div>
+        <div class="qv-links"><a href="https://github.com/genoryn/genoryn/blob/v1.0.86/docs/spec/spend-circuit.md">Proof circuit</a><a href="https://github.com/genoryn/genoryn/blob/v1.0.86/crates/krypton-core/src/consensus.rs#L388-L421">Node checks</a></div>
+      </article>
+      <article>
+        <h3>Payment details</h3>
+        <div><code>X25519 + ML-KEM-1024</code><p>The wallet combines classical and post-quantum shared secrets. XChaCha20-Poly1305 encrypts and authenticates the note for the recipient.</p></div>
+        <div class="qv-links"><a href="https://github.com/genoryn/genoryn/blob/v1.0.86/crates/krypton-core/src/address.rs#L252-L283">Wallet code</a><a href="https://csrc.nist.gov/pubs/fips/203/final" translate="no">FIPS 203</a></div>
+      </article>
+      <article>
+        <h3>Peer connections</h3>
+        <div><code>X25519 + ML-KEM-768</code><p>Peers establish session keys for encrypted traffic. A direct peer can still see your network address.</p></div>
+        <div class="qv-links"><a href="https://github.com/genoryn/genoryn/blob/v1.0.86/crates/krypton-p2p/src/session.rs">Session code</a></div>
+      </article>
+      <article>
+        <h3>Software releases</h3>
+        <div><code>ML-DSA-87 + SLH-DSA-SHAKE-256s</code><p>The release tool checks both signatures on the checksum list. These signatures authenticate downloads. They do not authorize GNR payments.</p></div>
+        <div class="qv-links"><a href="https://github.com/genoryn/genoryn/blob/v1.0.86/crates/krypton-crypto/src/sign.rs#L94-L108">Signing code</a><a href="https://csrc.nist.gov/pubs/fips/204/final" translate="no">FIPS 204</a><a href="https://csrc.nist.gov/pubs/fips/205/final" translate="no">FIPS 205</a></div>
+      </article>
+    </div>
+    <p class="qv-note">NIST standardizes individual algorithms. Those standards do not certify this implementation or guarantee protection against future attacks.</p>
+  </section>
+  <section id="mining">
+    <div class="qv-kicker"><b>04</b> <span>Mining distribution</span></div>
+    <h2>Who found the blocks?</h2>
+    <div class="qv-card qv-chart">
+      <div class="qv-between">
+        <div class="qv-tabs" id="qv-tabs" hidden>
+          <button type="button" id="qv-recent" aria-pressed="false">Latest 100</button>
+          <button type="button" id="qv-fixed" aria-pressed="true">Historical sample</button>
+        </div>
+        <a id="qv-source" href="/v1/blocks?count=100&amp;from=64584" translate="no">JSON ↗</a>
+      </div>
+      <div id="qv-error" hidden role="status">Latest data unavailable. Showing the historical sample.</div>
+      <div class="qv-plot">
+        <div>
+          <div class="qv-label">Distinct miner IDs</div>
+          <strong id="qv-ids">16</strong>
+          <div class="qv-label">Largest share of blocks</div>
+          <strong id="qv-largest">45%</strong>
+          <div id="qv-range" translate="no" aria-live="polite">#64,485 – #64,584</div>
+          <time id="qv-times" translate="no">2026-12-18 22:25 – 2026-12-19 00:15 UTC</time>
+        </div>
+        <div>
+          <h3>Blocks by miner ID</h3>
+          <ol id="qv-bars" translate="no">
+            <li><span translate="no" title="11f4a77ed2005d267a7328bc94089890a9489a012eb2be23c5de3c8883ac5d33">11f4a7…c5d33</span><meter min="0" max="100" value="45"></meter><b>45</b></li>
+            <li><span translate="no" title="46240e39dd4ed72fe90c9e70f9329f828bb97e43bb7c96828880fe9da2d996f3">46240e…996f3</span><meter min="0" max="100" value="26"></meter><b>26</b></li>
+            <li><span translate="no" title="480210fc55804c279ac5db5496c77e59914f0eac510689f7b31cc7bcd9eb2eb5">480210…b2eb5</span><meter min="0" max="100" value="7"></meter><b>7</b></li>
+            <li><span translate="no" title="b8908aa29f5e3c828919fe72e926e7961b9b7601d56ff74040c2c5459a9ab26c">b8908a…ab26c</span><meter min="0" max="100" value="5"></meter><b>5</b></li>
+          </ol>
+          <div class="qv-between qv-other"><span>All other IDs</span><b id="qv-others">17</b></div>
+        </div>
+      </div>
+      <p>A miner can use several IDs and a pool can share one. A 100-block sample measures block production. It cannot tell us how many independent operators control the network or their exact hashrate.</p>
+    </div>
+  </section>
+  <section id="supply" class="qv-pair">
+    <div>
+      <div class="qv-kicker"><b>05</b> <span>Issuance and circulation</span></div>
+      <h2>How much GNR exists?</h2>
+      <p>Each block adds a subsidy to the mining reward pool. The subsidy halves every 2,100,000 blocks. The node reports total issuance.</p>
+      <p>Circulating supply cannot be measured exactly. Private balances, lost keys and coins kept out of circulation make the amount available for trading uncertain.</p>
+      <div class="qv-links"><a href="/v1/supply">Supply data</a><a href="https://github.com/genoryn/genoryn/blob/v1.0.86/docs/spec/rewards.md">Reward rules</a></div>
+    </div>
+    <article class="qv-card qv-supply">
+      <div class="qv-between">
+        <div><h3>GNR issued</h3><strong id="qv-issued" translate="no">323,590</strong><div id="qv-height" translate="no">#64,718</div></div>
+        <div class="qv-ring">
+          <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><circle id="qv-arc" cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="1.54090476 100"/></svg>
+          <b id="qv-pct" translate="no">1.54%</b>
+        </div>
+      </div>
+      <dl>
+        <div><dt>Supply cap</dt><dd id="qv-cap" translate="no">21,000,000 GNR</dd></div>
+        <div><dt>Block subsidy</dt><dd id="qv-subsidy" translate="no">5 GNR</dd></div>
+        <div><dt>Next halving</dt><dd id="qv-halving" translate="no">#2,100,001</dd></div>
+      </dl>
+      <div class="qv-label" id="qv-offline">Historical snapshot</div>
+      <div class="qv-label" id="qv-online" hidden>Reported by the public node</div>
+    </article>
+  </section>
+  <section id="verify">
+    <div class="qv-kicker"><b>06</b> <span>Independent verification</span></div>
+    <h2>Repeat the checks yourself</h2>
+    <p>Use a trusted copy of the source and a fresh data directory. These checks never require a wallet, password or recovery phrase.</p>
+    <div class="qv-links"><a href="https://github.com/genoryn/genoryn/tree/v1.0.86">Source code</a><a href="/full-node">Full node guide</a></div>
+    <details open>
+      <summary>Recompute the mainnet genesis hash</summary>
+      <p>From the repository root, run this offline check after installing the build dependencies. Compare the genesis hash with block zero above.</p>
+      <pre><code>cargo run --offline --locked -p krypton-agility -- mainnet 0</code></pre>
+    </details>
+    <details>
+      <summary>Validate the chain with your own node</summary>
+      <p>Start a separate node with unused ports and an empty directory. Wait until it has peers and reaches their height. In another terminal, compare the genesis hash, Bitcoin anchor and sample block against this page.</p>
+      <pre><code>cargo run --locked --release -p kryptond -- --network mainnet --no-listen --data-dir ./gnr-check</code></pre>
+      <pre><code>curl http://127.0.0.1:30334/v1/info
+curl http://127.0.0.1:30334/v1/block/0
+curl http://127.0.0.1:30334/v1/block/64495
+curl "http://127.0.0.1:30334/v1/blocks?count=100&amp;from=64584"
+curl http://127.0.0.1:30334/v1/supply</code></pre>
+      <p>Sum the transaction counts and group blocks by miner ID. Compare supply figures at the same height. A website and its public API share a source, so agreement between them alone is insufficient.</p>
+    </details>
+    <details>
+      <summary>Verify the signed download</summary>
+      <p>For Linux, download the installer and both checksum files for the same release into the repository root. Confirm the public key through a trusted channel. Run both checks and make sure your exact file passes before opening it.</p>
+      <pre><code>cargo run --locked --release -p krypton-release -- verify docs/release-key.pub SHA256SUMS SHA256SUMS.sig
+sha256sum -c SHA256SUMS --ignore-missing</code></pre>
+      <div class="qv-links">
+        <a href="https://github.com/genoryn/genoryn/releases/download/v<!--VERSION-->/SHA256SUMS" translate="no">SHA256SUMS</a>
+        <a href="https://github.com/genoryn/genoryn/releases/download/v<!--VERSION-->/SHA256SUMS.sig" translate="no">SHA256SUMS.sig</a>
+        <a href="/download#verify">Platform instructions</a>
+      </div>
+      <p>macOS uses a separate public key and signed manifest.</p>
+    </details>
+  </section>
+  <section id="resources">
+    <div class="qv-kicker"><b>07</b> <span>Resources</span></div>
+    <h2>Software and review records</h2>
+    <div class="qv-resources">
+      <a class="qv-card" href="/download"><svg aria-hidden="true"><use href="#n-wallet"/></svg><span>Wallets</span></a>
+      <a class="qv-card" href="/audits"><svg aria-hidden="true"><use href="#n-audit"/></svg><span>Project audits</span></a>
+      <a class="qv-card" href="https://github.com/genoryn/genoryn/releases/tag/v<!--VERSION-->"><svg aria-hidden="true"><use href="#n-download"/></svg><span>Signed release</span><b translate="no">v<!--VERSION--></b></a>
+      <a class="qv-card" href="https://genoryn.net/"><svg aria-hidden="true"><use href="#n-globe"/></svg><span>Seed nodes</span></a>
+    </div>
+    <p class="qv-note">Genoryn maintains this page. The project’s internal reviews do not constitute an independent security audit.</p>
+  </section>
+</main>
+<!--FOOTER-->
+<script src="/assets/fx.js" data-base="/assets/" defer></script>
+<script src="/site.js" defer></script>
+<script src="/assets/verification.js" defer></script>
+</body>
+</html>

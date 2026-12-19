@@ -27,11 +27,19 @@ JS_FILES = [ROOT / "site.js", ROOT / "explorer.js", ROOT / "market.js", ROOT / "
 JS_FILES += [ROOT / "assets" / f"{k}.js" for k in ("community", "apps", "live", "live-insights", "hub", "seed") if (ROOT / "assets" / f"{k}.js").exists()]
 _TR = {}
 RELEASE = "https://github.com/genoryn/genoryn/releases/download/v{v}/{f}"
-# Hive OS ships independently. Only advance this pin when that signed release contains the package.
-MAC_VERSION = "1.0.82"
+# macOS is published separately. Prefer the same-version signed manifest as
+# soon as it is imported. Never construct a URL for a missing Mac package.
+_MAC_DIR = ROOT.parent / "release" / "macos"
+MAC_VERSION = max((d.name for d in _MAC_DIR.iterdir()
+                   if re.fullmatch(r"\d+\.\d+\.\d+", d.name)
+                   and tuple(map(int, d.name.split("."))) <= tuple(map(int, seo.VERSION.split(".")))
+                   and (d / "SHA256SUMS-macOS").is_file()
+                   and (d / "SHA256SUMS-macOS.sig").is_file()),
+                  key=lambda v: tuple(map(int, v.split("."))))
 MAC_RELEASE = RELEASE.format(v=MAC_VERSION, f="")
 MAC_KEY = ROOT.parent / "docs" / "macos-release-key.pub"
 MAC_DOWNLOADS = {f"mac-{ext}": f"GenorynKrypton-{MAC_VERSION}-macOS-Universal.{ext}" for ext in ("dmg", "zip")}
+# Hive OS ships independently. Only advance this pin when that signed release contains the package.
 HIVEOS_VERSION = "1.0.71"
 HIVEOS_PACKAGE = RELEASE.format(v=HIVEOS_VERSION, f=f"genoryn-{HIVEOS_VERSION}.tar.gz")
 # The files the download page offers, by placeholder (<!--SUM:win-setup--> and so on).
@@ -123,7 +131,7 @@ def mac_sums():
     tool = ROOT.parent / "target" / "release" / ("krypton-release.exe" if os.name == "nt" else "krypton-release")
     if not tool.is_file():
         return {}
-    manifest = ROOT.parent / "release" / "macos" / MAC_VERSION / "SHA256SUMS-macOS"
+    manifest = _MAC_DIR / MAC_VERSION / "SHA256SUMS-macOS"
     subprocess.run([str(tool), "verify", str(MAC_KEY), str(manifest), str(manifest) + ".sig"], check=True)
     rows = manifest.read_text(encoding="ascii").splitlines()
     out = {}
@@ -210,9 +218,10 @@ def seed_guide():
 
 # Keep the wallet captures pinned until the next set has been checked in.
 WALLET_SHOTS = {
-    "wallet": "market-v1.0.86.png", "mining": "mining-v1.0.84.png",
-    "android": "android-home-v1.0.86.png", "browser": "extension-tab-v1.0.84.png",
-    "extension": "extension-proof-v1.0.84.png",
+    "terminal": "web-terminal-dec19.png",
+    "wallet": "wallet-v1.0.86.png", "mining": "mining-v1.0.86.png",
+    "android": "android-home-v1.0.86.png", "browser": "extension-tab-v1.0.86.png",
+    "extension": "extension-proof-v1.0.86.png",
 }
 
 
@@ -267,6 +276,9 @@ def assemble(page, key, lang, langs, head, nav, foot):
         html = html[:html.index("<title>")] + summary + html[html.index("<!--SEO:exchange-->"):]
         html = html.replace("<!--SEO:exchange-->", seo.head(key, lang, langs))
         html = html.replace('<body data-page="exchange">', '<body data-page="exchange" class="tx-instant">', 1)
+    if "<!--OFFICIAL_MARKETS-->" in html:
+        html = html.replace("<!--OFFICIAL_MARKETS-->", (ROOT / "_official_markets.html").read_text(encoding="utf-8"))
+        html = html.replace("</head>", '<link rel="stylesheet" href="/assets/official-markets.css">\n</head>')
     if "<!--DESKTOP_GALLERY-->" in html:
         html = html.replace("<!--DESKTOP_GALLERY-->", (ROOT / "_desktop_gallery.html").read_text(encoding="utf-8"))
     if "<!--APP_INSTALLERS-->" in html:
@@ -295,6 +307,8 @@ def assemble(page, key, lang, langs, head, nav, foot):
         html = html.replace("<!--FX_HEAD-->", "\n".join(hints) + "\n<!--FX_HEAD-->")
     scripts = "" if lang == "en" else f'\n<script src="/assets/i18n/{lang}.js"></script>'
     html = html.replace("<!--FX_HEAD-->", head + scripts).replace("<!--NAV-->", nav).replace("<!--FOOTER-->", foot)
+    # The seed portal uses its own origin and localized /<lang>/seed routes.
+    html = html.replace('href="https://genoryn.net/"', 'href="' + seo.local_url("/seed", lang) + '"')
     html = html.replace("<!--LANG-->", lang_menu(key, lang, langs)).replace("<!--LANG_DRAWER-->", lang_menu(key, lang, langs, True))
     html = html.replace("<!--I18N_NOTE-->", i18n_note(lang))
     if lang != "en":

@@ -26,7 +26,7 @@ let studyWindow=null,refreshStudies=null;
 const instant=document.body.classList.contains("tx-instant");
 const help=$("Help"), panelGroup=$("Panels");
 function choosePanel(id){
-  if(!["graph","book","order","list","info"].includes(id))return;
+  if(!["graph","book","order","info"].includes(id))return;
   if(id==="order"&&desk.dataset.panel!==id)document.getElementById("ticket").scrollTop=0;
   desk.dataset.panel=id;
   setGroup("Panels","panel",id);
@@ -87,16 +87,16 @@ function initWorkspace(){
   $("Learn").setAttribute("aria-label",t("how"));
   // Use short visual captions on small screens, retaining the full localized
   // names for assistive technology and icon-only landscape navigation.
-  const captions={en:["Chart","Book","Trade","Activity","More","Language","Theme"],
-    de:["Chart","Buch","Handel","Verlauf","Mehr","Sprache","Design"],
-    es:["Gráfico","Libro","Operar","Actividad","Más","Idioma","Tema"],
-    fr:["Cours","Carnet","Échange","Activité","Plus","Langue","Thème"],
-    pt:["Gráfico","Livro","Negociar","Atividade","Mais","Idioma","Tema"],
-    ru:["График","Стакан","Сделка","История","Ещё","Язык","Тема"],
-    tr:["Grafik","Emirler","İşlem","Geçmiş","Diğer","Dil","Tema"],
-    ja:["チャート","板","取引","履歴","その他","言語","テーマ"],
-    ko:["차트","호가","거래","기록","더보기","언어","테마"],
-    "zh-cn":["行情","挂单","交易","记录","更多","语言","主题"]};
+  const captions={en:["Chart","Book","Trade","More","Language","Theme"],
+    de:["Chart","Buch","Handel","Mehr","Sprache","Design"],
+    es:["Gráfico","Libro","Operar","Más","Idioma","Tema"],
+    fr:["Cours","Carnet","Échange","Plus","Langue","Thème"],
+    pt:["Gráfico","Livro","Negociar","Mais","Idioma","Tema"],
+    ru:["График","Стакан","Сделка","Ещё","Язык","Тема"],
+    tr:["Grafik","Emirler","İşlem","Diğer","Dil","Tema"],
+    ja:["チャート","板","取引","その他","言語","テーマ"],
+    ko:["차트","호가","거래","더보기","언어","테마"],
+    "zh-cn":["行情","挂单","交易","更多","语言","主题"]};
   const tabs=captions[locale]||captions.en;
   for(const [index,button] of [...panelGroup.children].entries()){
     const label=button.querySelector("span");
@@ -104,9 +104,9 @@ function initWorkspace(){
     label.textContent=tabs[index];
   }
   const tools=$("TouchOptions");
-  tools.setAttribute("aria-label",tabs[4]);
+  tools.setAttribute("aria-label",tabs[3]);
   if(instant)desk.insertBefore(tools,panelGroup);
-  text("TouchLang",tabs[5]);text("TouchTheme",tabs[6]);
+  text("TouchLang",tabs[4]);text("TouchTheme",tabs[5]);
   text("TouchBalance",viewTitle);text("TicketBalance",viewTitle);
   $("TouchLearn").onclick=()=>explain();
   $("TouchLang").onclick=$("Lang").onclick;
@@ -133,6 +133,7 @@ function initWorkspace(){
   const post=node("button");post.id="dxPost";post.append(node("span","+"),node("span",postTitle));post.title=postTitle;post.setAttribute("aria-label",postTitle);
   $("History").after(post);
   text("Newest",({de:"Neue Orders",fr:"Ordres récents",es:"Órdenes recientes",pt:"Ordens recentes",ru:"Новые заявки",tr:"Son emirler",ja:"新着注文",ko:"최근 주문","zh-cn":"最新挂单"})[locale]||"Recent orders");
+  if(!instant)initBookTabs();
   const studies=({de:"Indikatoren",fr:"Indicateurs",es:"Indicadores",pt:"Indicadores",ru:"Индикаторы",tr:"Göstergeler",ja:"指標",ko:"지표","zh-cn":"指标"})[locale]||"Indicators";
   $("Studies").title=studies;$("Studies").setAttribute("aria-label",studies);
   $("Studies").append(node("span",studies));
@@ -316,7 +317,7 @@ const timeLeft=n=>n<60?"<1m":n<3600?Math.floor(n/60)+"m":n<86400?Math.floor(n/36
 const dollars=n=>n<.005&&n>0?"<$0.01":"$"+number(n,2,2);
 const link=id=>"https://genoryn.io/exchange#offer="+id;
 let data=null, orders=null, ref=null, fx=0, usd=true, side="buy", mode="maker", chosen="", maxRows=30;
-let offline=false, quickOnly=false, listView="trades", chart="candles", interval=86400, days=31, cursor=0, hover=null;
+let offline=false, quickOnly=false, listView="book", chart="candles", interval=86400, days=31, cursor=0, hover=null;
 let quote=null, opened="",refreshing=false;
 const active=()=>!!data&&data.now>=now()-45&&data.now<=now()+15;
 const fiat=()=>usd&&!!fx;
@@ -384,12 +385,10 @@ function renderHeader(){
 function filtered(key) {
   const raw=$("Search").value.trim().toLowerCase();
   const query=raw.includes("#offer=")?raw.split("#offer=").at(-1):raw.replace(/^gnr-?/,"").replaceAll("-","");
-  let rows=(orders?.[key]||[]).filter(o=>o.expires>now()&&(offline||o.online)&&(!quickOnly||o.min)&&(!query||o.id.startsWith(query)));
-  if(maxRows&&!query&&rows.length>maxRows){
-    const latest=rows.slice().sort((a,b)=>Number(b.online)-Number(a.online)||b.listed-a.listed);
-    const ids=new Set(latest.slice(0,maxRows).map(o=>o.id));rows=rows.filter(o=>ids.has(o.id));
-  }
-  return rows;
+  const rows=(orders?.[key]||[]).filter(o=>o.expires>now()&&(offline||o.online)&&(!quickOnly||o.min)&&(!query||o.id.startsWith(query)));
+  // book() returns the best executable prices first. The ask pane grows
+  // upwards from the spread. Only the recent orders tab sorts by time.
+  return maxRows&&!query?rows.slice(0,maxRows):rows;
 }
 function renderBook(){
   if(instant)text("OnlineCount",active()?orders.buy.filter(eligible).length+orders.sell.filter(eligible).length:dash);
@@ -547,8 +546,40 @@ function fillTape(box,content){
   box.replaceChildren(content);box.scrollTop=top;
   if(activeId)[...box.children].find(r=>r.dataset.id===activeId)?.focus({preventScroll:true});
 }
+function initBookTabs(){
+  const tabs=[...$("TradeTabs").children], recent=document.getElementById("recent");
+  $("Levels").setAttribute("role","tabpanel");
+  $("Levels").setAttribute("aria-labelledby","dxBookTab");
+  function show(view){
+    listView=view;
+    const selected=view==="pending"?"trades":view;
+    for(const tab of tabs){
+      const active=tab.dataset.list===selected;
+      tab.setAttribute("aria-selected",String(active));
+      tab.tabIndex=active?0:-1;
+      if(active&&selected!=="book")recent.setAttribute("aria-labelledby",tab.id);
+    }
+    $("Levels").hidden=selected!=="book";
+    recent.hidden=selected==="book";
+    $("Pending").hidden=selected!=="trades";
+    $("Pending").setAttribute("aria-pressed",String(view==="pending"));
+    $("Trades").scrollTop=0;
+    tape();
+  }
+  group("TradeTabs","list",show);
+  $("TradeTabs").onkeydown=e=>{
+    const i=tabs.indexOf(e.target);
+    const next={ArrowLeft:(i+tabs.length-1)%tabs.length,ArrowRight:(i+1)%tabs.length,Home:0,End:tabs.length-1}[e.key];
+    if(next===undefined)return;
+    e.preventDefault();
+    show(tabs[next].dataset.list);
+    tabs[next].focus();
+  };
+  $("Pending").onclick=()=>show(listView==="pending"?"trades":"pending");
+  show("book");
+}
 function tape(){
-  setGroup("TradeTabs","list",listView);
+  if(listView==="book")return;
   const box=$("Trades"), fragment=document.createDocumentFragment();
   if(listView==="orders"){
     const latest=[...(orders?.buy||[]),...(orders?.sell||[])].filter(eligible)
@@ -602,7 +633,9 @@ function draw(){
   plot({canvas:$("Canvas"),bars,depth,prices:[orders?.sell||[],orders?.buy||[]],end,interval,count,
     scale:fiat(),hover,t,qty:short,timestamp,label:p=>fiat()?unit(p):number(p,3),
     setReadout:(title,value)=>{
-      text("OHLC",title);const tip=$("Tip");tip.hidden=!value;
+      if(Array.isArray(title))$("OHLC").replaceChildren(...title.map(v=>node("span",v)));
+      else text("OHLC",title);
+      const tip=$("Tip");tip.hidden=!value;
       if(value&&hover){
         tip.textContent=value;
         tip.style.left=Math.max(0,Math.min($("Plot").clientWidth-tip.offsetWidth,hover.x+12))+"px";
@@ -779,7 +812,6 @@ group("Intervals","i",v=>{
 });
 group("Side","side",v=>{if(side!==v)clearMaker();side=v;clearSelection();$("Limit").value="";renderTicket();renderBook()});
 group("Mode","mode",v=>{mode=v;clearSelection();renderTicket();renderBook()});
-group("TradeTabs","list",v=>{listView=v;$("Trades").scrollTop=0;tape()});
 // One read-only, local snapshot. There is no account access or browser signing.
 const viewCopy={
  en:["Balance","Scan or copy this request into a compatible wallet. Confirm the code on this page. Paste only the encrypted reply.","Display only · Unverified snapshot · No spending access","Disconnect","Invalid or expired reply.","Copy request","Encrypted reply","Spendable","Wallet","Desktop"],

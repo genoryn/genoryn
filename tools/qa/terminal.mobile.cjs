@@ -13,12 +13,13 @@ const ts=1797595200;
 function snapshot(){
   const offers=[],trades=[];
   for(const [i,base] of [302,298].entries()){
-    for(let j=0;j<23;j++){
+    // The best prices are older than the newest 30 orders on each side.
+    for(let j=0;j<35;j++){
       const units=[500,1200,750,275,930,620,1100,365,615,2200,160][(i+j)%11];
       const ask=!i,p=base+(ask?1:-1)*(j<18?j*2:350);
       offers.push({side:ask?"sell_gnr":"buy_gnr",gnr:units*1e8,sats:units*(p>0?p:70),
         online:j!==15,min:j%3===0?50e8:0,id:(123456789+j*256+i).toString(16).padEnd(32,"d"),
-        listed:ts-5000-791*j-241*i,expires:ts+36000+67*j});
+        listed:ts-5000-791*(34-j)-241*i,expires:ts+36000+67*j});
     }
   }
   const path=[248,236,253,268,263,254,256,261,277,269,274,259,252,246,258,273,269,280,276,291,289,295,306,294,291,278,282,284,298,304,294,298,301];
@@ -130,6 +131,57 @@ async function run(engine,width,height,locale="en",instant=false,fast=false){
       });
       await page.screenshot({path:join(out,"public-"+name+"-"+width+".png"),animations:"disabled"});
     }
+    async function checkLadder(){
+      for(const [id,side] of [["dxAskRows","sell_gnr"],["dxBidRows","buy_gnr"]]){
+        const ask=side==="sell_gnr";
+        const expected=snapshot().offers.filter(o=>o.online&&o.side===side)
+          .sort((a,b)=>(a.sats/a.gnr-b.sats/b.gnr)*(ask?1:-1)||a.listed-b.listed)
+          .slice(0,30).map(o=>o.id);
+        const rows=await loc("#"+id).evaluate(el=>{
+          const box=el.getBoundingClientRect();
+          return [...el.children].map(row=>{
+            const rect=row.getBoundingClientRect();
+            return {id:row.dataset.id,top:rect.top-box.top,bottom:box.bottom-rect.bottom};
+          }).sort((a,b)=>a.top-b.top);
+        });
+        assert.deepEqual(rows.map(r=>r.id),ask?expected.reverse():expected);
+        assert(Math.abs(ask?rows.at(-1).bottom:rows[0].top)<1,id+" must start at the spread");
+      }
+    }
+    async function checkChart(){
+      const rect=await loc("#dxCanvas").boundingBox(),values=new Set();
+      for(const x of [.06,.3,.6,.8]){
+        await page.mouse.move(rect.x+x*rect.width,rect.y+rect.height/2);
+        assert(await loc("#dxTip").isVisible());
+        assert.deepEqual(await loc("#dxCanvas").boundingBox(),rect,"Hover moved the chart");
+        assert.equal(await loc("#dxOHLC span").count(),4);
+        assert(await loc("#dxOHLC").evaluate(n=>n.scrollWidth<=n.clientWidth+1&&
+          [...n.children].every(v=>v.offsetHeight<=Math.ceil(parseFloat(getComputedStyle(v).lineHeight)))));
+        values.add(await loc("#dxOHLC").textContent());
+      }
+      assert(values.size>1);
+      await page.mouse.move(1,1);
+      assert.deepEqual(await loc("#dxCanvas").boundingBox(),rect);
+    }
+    async function checkActivity(){
+      assert.equal(await loc("#dxTrades").count(),1);
+      assert(await loc("#book #dxBookTab[aria-selected=true]").isVisible());
+      await loc("#dxBookTab").press("ArrowRight");
+      assert(await loc("#book #dxTradesTab[aria-selected=true]").isVisible());
+      assert(await loc("#dxLevels").isHidden());
+      assert(await loc("#book #dxTrades .tx-tape a").first().isVisible());
+      await fit("recent");await capture("recent");
+      await click("#dxPending");
+      assert(await loc("#dxTrades .tx-empty").isVisible());
+      await click("#dxPending");
+      await click("#dxNewest");
+      assert(await loc("#dxPending").isHidden());
+      assert.equal(await loc("#dxTrades button").first().getAttribute("data-id"),snapshot().offers[34].id);
+      await fit("orders");await capture("orders");
+      await loc("#dxNewest").press("Home");
+      assert(await loc("#dxLevels").isVisible());
+      assert(await loc("#recent").isHidden());
+    }
     await fit("initial");
     const prefix=locale==="en"?"":"/"+locale;
     assert.equal(await loc("#dxHome").getAttribute("href"),"https://genoryn.io"+prefix+"/");
@@ -170,6 +222,8 @@ async function run(engine,width,height,locale="en",instant=false,fast=false){
       }
       if(phone)await click("#dxInstantNav [data-panel=book]");
       await fit("instant book");await capture("quick-book");
+      assert(await loc("#dxTradeTabs").isHidden());
+      await checkLadder();
       assert(await loc("#dxAskRows button").count()>0&&await loc("#dxBidRows button").count()>0);
       await loc("#dxBidRows button").first().click();
       assert.equal(await loc("#desk").getAttribute("data-panel"),"order");
@@ -211,6 +265,11 @@ async function run(engine,width,height,locale="en",instant=false,fast=false){
       }
     }
     await capture("exchange");
+    if(!instant&&height>520)await checkChart();
+    if(!instant&&width>1024&&height>650){
+      await checkLadder();
+      await checkActivity();
+    }
     if(!instant&&width<=1024){
       const panel=name=>click('#dxPanels [data-panel="'+name+'"]');
       if(height>=568){
@@ -234,9 +293,11 @@ async function run(engine,width,height,locale="en",instant=false,fast=false){
         await click('#dxCharts [data-chart=candles]');
       }
       await panel("book");await fit("book");await capture("book");
+      await checkLadder();
       assert.equal(await loc(".tx-level.off").count(),0);
+      await click("#dxScope");
       await click("#dxOffline");assert.equal(await loc(".tx-level.off").count(),2);
-      await click("#dxOffline");
+      await click("#dxOffline");await click("#dxScope");
       if(height>=568)for(const s of ["#dxAskRows","#dxBidRows"]){
         const available=await loc(s).evaluate(n=>n.clientHeight/n.firstElementChild.offsetHeight);
         assert(available>=1.8,[width,locale,s,available].join(" "));
@@ -248,8 +309,7 @@ async function run(engine,width,height,locale="en",instant=false,fast=false){
       await click("#dxMakerRef");await page.fill("#dxMakerAmount","500");await fit("maker");await capture("maker");
       assert.equal(await loc("#dxMakerBTC").inputValue(),"0.0015");
       await click('#dxMode [data-mode=quick]');await page.fill("#dxAmount","500");await fit("quick");
-      await panel("list");await fit("recent");await capture("recent");
-      await click('[data-list=orders]');await fit("orders");
+      await panel("book");await checkActivity();
       await panel("info");await fit("info");
       assert.equal(await loc("#dxTouchOptions button:visible").count(),4);
       assert(await loc("#dxPool").isVisible());
@@ -258,7 +318,7 @@ async function run(engine,width,height,locale="en",instant=false,fast=false){
       await capture("options");
       await panel("graph");await click("#dxUnit");await fit("sat");
       await panel("book");await fit("book sat");
-      await panel("list");await fit("recent sat");
+      await click("#dxTradesTab");await fit("recent sat");await click("#dxBookTab");
       await panel("graph");
       await page.evaluate(()=>{document.getElementById("history").requestFullscreen=undefined});
       await click("#dxExpand");assert(await loc("#history.expanded").isVisible());

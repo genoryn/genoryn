@@ -41,7 +41,6 @@
  "9def33b82e": "Bleibt geheim, solange X25519 oder ML-KEM hält",
  "e037bea0eb": "Verbindungen zwischen Nodes",
  "4cacfa4463": "Hybrid aus X25519 + ML-KEM-768, dann ChaCha20-Poly1305",
- "6d2364f301": "Software-Releases",
  "454c8a6508": "ML-DSA-87 (FIPS 204) und SLH-DSA-SHAKE-256s (FIPS 205); beide müssen gültig sein",
  "903eba8b96": "Zwei unabhängige Post-Quanten-Signaturen, eine auf Gittern, eine auf Hashes",
  "119d09d46f": "KryptoHash v1, ein speicherintensiver Hash auf Basis von BLAKE3",

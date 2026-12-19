@@ -2082,9 +2082,7 @@ html.map-wide .nmw .map-facts{padding-block:10px}
 .mk-tools .seg{max-width:100%;flex-wrap:wrap}
 .mk-tools .seg button{padding:5px 10px;font-size:12px}
 .mk-tools .linkbtn{font-size:12px;padding:4px 0}
-.mk-readout,.mk-source{display:flex;flex-wrap:wrap;align-items:center;font-size:11px;color:var(--text-secondary);gap:6px 12px;line-height:1.5}
-.mk-readout{min-height:36px}
-.mk-readout b{font:500 11.5px var(--font-mono);color:var(--text-primary);white-space:nowrap}
+.mk-source{display:flex;flex-wrap:wrap;align-items:center;font-size:11px;color:var(--text-secondary);gap:6px 12px;line-height:1.5}
 .mk-source{border-top:1px solid var(--line);padding-top:8px}
 .mk-source span{flex:1;min-width:min(170px,100%)}
 #mkPlot{display:grid;align-items:center;min-width:0;min-height:clamp(255px,22vw,350px);outline-offset:4px;touch-action:pan-y;cursor:crosshair}
@@ -2180,14 +2178,11 @@ html.map-wide .nmw .map-facts{padding-block:10px}
 #tab-market .mk-venue .mk-tape{grid-template-rows:auto auto auto 1fr auto}
 #tab-market .mk-lower{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-bottom:12px;align-items:start}
 #tab-market .mk-lower .card{margin:0}
-#tab-market .mk-recent{padding:14px 16px;min-width:0}
 #tab-market .mk-pair .mk-publish{font-size:12px;line-height:1.25;white-space:normal;padding:6px 10px;min-height:30px;max-width:100%}
 #mkView{font-size:11.5px;max-width:100%;padding:2px 0;white-space:normal;text-align:start}
 #viewPair code{display:block;text-align:center;font:700 23px var(--font-mono);letter-spacing:.09em;margin:12px 0}
 #viewPair strong{display:block;text-align:center;font-size:16px}
-#tab-market .mk-recent{container:activity / inline-size}
-#tab-market .mk-recent .seg button{white-space:normal}
-#mkOrders{max-height:180px;overflow:auto;margin-top:5px;scrollbar-gutter:stable;font-size:12px;color:var(--text-secondary)}
+#mkOrders{scrollbar-gutter:stable;font-size:12px;color:var(--text-secondary)}
 #mkOrders button{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center;text-align:start;width:100%;padding:8px 6px;border:0;border-top:1px solid var(--line);background:none;color:var(--text-primary);cursor:pointer;font:500 11.5px var(--font-mono);white-space:nowrap}
 #mkOrders button:is(:hover,:focus-visible){background:var(--bg-inset)}
 #mkOrders button:focus-visible{outline-offset:-2px}
@@ -2201,15 +2196,31 @@ html.map-wide .nmw .map-facts{padding-block:10px}
   #mkOrders button{grid-template-columns:auto 1fr;gap:2px 5px}
   #mkOrders span{grid-row:span 2}
 }
-@container activity (max-width:280px){
+@container activity (max-width:320px){
   #mkOrders button{grid-template-columns:1fr}
   #mkOrders span{grid-row:auto;display:flex;flex-wrap:wrap;justify-content:space-between}
 }
-#mkPrints{overflow:auto;max-height:180px;font-variant-numeric:tabular-nums}
-#mkPrints table{width:100%;font-size:11.5px}
-#mkPrints td,#mkPrints th{padding:6px 3px;text-align:end;white-space:nowrap}
-#mkPrints th{color:var(--text-secondary);font-weight:500}
+#mkPrints{font-variant-numeric:tabular-nums}
+#mkPrints table{display:table;width:100%;font-size:11.5px}
+#mkPrints thead{display:table-header-group}
+#mkPrints tbody{display:table-row-group}
+#mkPrints tr{display:table-row;border:0;margin:0;padding:0;background:none}
+#mkPrints td,#mkPrints th{display:table-cell;width:auto;padding:6px 3px;text-align:end;white-space:nowrap}
+#mkPrints td::before{content:none}
+#mkPrints th{position:sticky;top:0;background:var(--bg-card);color:var(--text-secondary);font-weight:500}
 #mkPrints td:first-child,#mkPrints th:first-child{text-align:start}
+@container activity (max-width:540px){
+  #mkPrints thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #mkPrints :is(table,tbody){display:block}
+  #mkPrints tr{display:flex;flex-wrap:wrap;gap:3px 6px;padding:8px 5px;border-top:1px solid var(--line)}
+  #mkPrints td{display:block;padding:0;border:0;font:500 11px/1.4 var(--font-mono)}
+  #mkPrints td:first-child{color:var(--text-secondary)}
+  #mkPrints td:first-child::after{content:' UTC'}
+  #mkPrints td:nth-child(2){margin-inline-start:auto;font-weight:600}
+  #mkPrints td:nth-child(2)::after{content:' / GNR'}
+  #mkPrints td[data-unit]{flex:0 0 100%;display:flex;justify-content:space-between}
+  #mkPrints td[data-unit]::before{content:attr(data-unit);font-family:var(--font-sans);color:var(--text-secondary)}
+}
 /* One offer form, inside the trading ticket or on the standalone Publish page.
    The chart and book set the row height. Scrolling a draft never grows that row. */
 #mkTicket{display:flex;flex-direction:column;height:clamp(400px,68vh,650px);min-height:0;gap:0;padding:0;overflow:hidden;margin:0}
@@ -2308,7 +2319,7 @@ main:has(>#app:not(.hidden)>#tab-market:not(.hidden))>.update-bar:not(.hidden){
 #tab-market #mkBar .mk-facts>.mk-fact{gap:2px;padding:7px 12px}
 #tab-market #mkBar .mk-fact>b{font-size:15px}
 #tab-market #mkBar #bdUsd{font-size:18px}
-#tab-market #mkBar .mk-fact small{font-size:10.5px;overflow-wrap:normal}
+#tab-market #mkBar .mk-fact small{font-size:10.5px;overflow-wrap:normal;min-height:1lh}
 #tab-market #mkBar .mk-pair>b{font-size:15px;gap:5px}
 #tab-market #mkBar .mk-pair .coin-pair{width:18px;height:18px}
 #tab-market #mkBar .mk-publish{margin-top:2px;min-height:24px;background:none;border:none;box-shadow:none;padding:0;font:600 12px/1.3 var(--font-sans);color:var(--text-secondary);text-align:start}
@@ -2326,12 +2337,12 @@ main:has(>#app:not(.hidden)>#tab-market:not(.hidden))>.update-bar:not(.hidden){
 #tab-market #mkSmall{display:none}
 #tab-market #mkDeck,#tab-market #mkDeck:not(.wide){
   display:grid;grid-template-columns:minmax(0,1fr) clamp(270px,26%,430px) clamp(295px,26%,400px);
-  grid-template-rows:minmax(210px,1fr) max(116px,27%);grid-template-areas:'plot book trade' 'recent book trade';
+  grid-template-rows:minmax(210px,1fr);grid-template-areas:'plot book trade';
   gap:var(--pane-gap);align-items:stretch;min-height:0;flex:1;margin:0;overflow:auto;scrollbar-width:thin;
 }
 #tab-market #mkDeck>*{min-width:0;min-height:0;align-self:stretch;margin:0}
 #tab-market #mkTicket{grid-area:trade;contain:size;height:auto;min-height:0}
-#tab-market #mkTape{grid-area:plot;grid-template-rows:auto auto auto minmax(120px,1fr) auto;overflow:auto;scrollbar-width:thin;padding:10px 12px;gap:5px}
+#tab-market #mkTape{grid-area:plot;container:tape / inline-size;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto max-content minmax(120px,1fr) auto;overflow:auto;scrollbar-width:thin;padding:10px 12px;gap:5px}
 #tab-market #mkTape .mk-tools{gap:4px 8px}
 #tab-market #mkTape .mk-tools:first-child{padding-bottom:5px}
 #tab-market #mkTape .mk-tools h2{margin:0}
@@ -2350,27 +2361,38 @@ main:has(>#app:not(.hidden)>#tab-market:not(.hidden))>.update-bar:not(.hidden){
 #tab-market #mkBook .bd-find input,#tab-market #mkBook .bd-find button{min-height:30px;height:30px;font-size:12px}
 #tab-market #mkBook .bd-find input{margin:0}
 #tab-market #mkBook .bd-find{align-items:center}
-#tab-market #mkTape .mk-readout{min-height:min-content;gap:1px 8px;font-size:10.5px;line-height:1.25}
-#tab-market #mkTape .mk-readout b{font-size:10.5px}
+/* The number of readout rows depends only on the available chart width.
+   Changing candles must not resize the plot underneath the pointer. */
+#mkOHLC{display:grid;grid-template-columns:repeat(4,minmax(max-content,1fr));gap:2px 8px;min-width:0;white-space:nowrap;overflow-x:auto;scrollbar-width:none;color:var(--text-secondary);font-size:11px;line-height:16px}
+#mkOHLC b{font:500 11px/16px var(--font-mono);color:var(--text-primary)}
+#mkOHLC .mk-meta{grid-column:span 2}
+@container tape (max-width:475px){
+  #mkOHLC{grid-template-columns:repeat(2,minmax(max-content,1fr))}
+  #mkOHLC .mk-meta{grid-column:auto}
+}
+@container tape (max-width:359px){
+  #mkOHLC .mk-meta{grid-column:1/-1}
+}
 #tab-market #mkTape .mk-source{padding-top:5px;font-size:10.5px;line-height:1.3}
 #tab-market #mkTape .mk-source .linkbtn{padding:2px}
 #tab-market #mkDeck.wide{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);grid-template-areas:'plot'}
 #tab-market #mkDeck.wide>:not(#mkTape){display:none!important}
-#tab-market #mkRecent{grid-area:recent;display:flex;flex-direction:column;gap:5px;overflow:auto;scrollbar-width:thin;padding:8px 12px}
-#tab-market #mkRecent .mk-tools{gap:4px}
-#tab-market #mkRecent .seg button{font-size:11.5px;padding:4px 7px;white-space:normal;min-height:24px}
-#tab-market #mkRecent .mk-tools>.linkbtn{font-size:11px}
-#tab-market #mkRecent :is(#mkOrders,#mkPrints){max-height:none;min-height:35px;flex:1;overflow:auto;scrollbar-width:thin}
-#tab-market #mkRecent [hidden]{display:none}
-#tab-market #mkRecent th{position:sticky;top:0;background:var(--bg-card);padding-block:3px}
-#tab-market #mkDeck #mkBook{grid-area:book;display:flex;flex-direction:column;gap:8px;padding:11px;overflow:auto;scrollbar-width:thin}
-#tab-market #mkBook>.mk-tools{gap:4px 9px}
-#tab-market #mkBook #mkAll{margin-inline-start:auto}
+#tab-market #mkDeck #mkBook{grid-area:book;container:activity / inline-size;display:flex;flex-direction:column;gap:8px;padding:11px;overflow:auto;scrollbar-width:thin}
+#mkBookTabs{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#mkBookTabs button{min-width:0;min-height:32px;font-size:11.5px;line-height:1.25;white-space:normal;overflow-wrap:anywhere;padding:4px}
+#mkBookTabs button:focus-visible{outline-offset:-2px}
+/* These panels restore their own positions when rows or visible tabs change. */
+#mkBook>[role="tabpanel"]{flex:1;min-height:44px;overflow:auto;scrollbar-width:thin;overflow-anchor:none}
+#mkBookPanel:not([hidden]){display:flex;flex-direction:column;gap:8px}
+#tab-market #mkBook #mkAll{align-self:flex-end;flex:none}
 #tab-market #mkBook .bd-find{flex:none}
 #tab-market #mkBook #mkLadder{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(102px,1fr) auto minmax(102px,1fr);gap:5px;min-height:240px;flex:1}
 #tab-market #mkBook .mk-midline{order:initial;grid-column:auto;padding-block:6px}
 #tab-market #mkBook :is(.asks,.bids){display:flex;flex-direction:column;min-height:0}
-#tab-market #mkBook .mk-rows{max-height:none;min-height:0;flex:1;scrollbar-gutter:stable}
+#tab-market #mkBook .mk-rows{max-height:none;min-height:0;flex:1;scrollbar-gutter:stable;overflow-anchor:none}
+#mkBook .asks .mk-rows{display:flex;flex-direction:column}
+#mkBook .asks .mk-rows button{flex:none}
+#tab-market #mkBook .asks .mk-rows button:first-child{margin-top:auto}
 #tab-market #mkBook .mk-labels{padding-inline-end:13px}
 #tab-market #mkBook .mk-rows button{padding-block:5px;min-height:25px}
 #tab-market #mkBook .mk-rows button.mk-stack{display:flex;flex-wrap:wrap;gap:1px 8px}
@@ -2392,13 +2414,11 @@ main:has(>#app:not(.hidden)>#tab-market:not(.hidden))>.update-bar:not(.hidden){
   #tab-market #mkBar .mk-fact>b{font-size:14px}
   #tab-market #mkBar #bdUsd{font-size:16px}
   #tab-market #mkBar .mk-pair .coin-pair{display:none}
-  #tab-market #mkRecent .mk-tools>.linkbtn{display:none}
 }
 @container terminal (max-width:959px){
-  #tab-market #mkBook>.mk-tools h2{display:none}
   #tab-market #mkSmall:not([hidden]){display:flex;align-self:stretch;flex:none}
   #tab-market #mkSmall button{flex:1;white-space:normal;font-size:12px;line-height:1.25;padding:6px 4px}
-  #tab-market #mkDeck:not(.wide){grid-template-columns:minmax(0,1fr);grid-template-areas:'plot' 'recent'}
+  #tab-market #mkDeck:not(.wide){grid-template-columns:minmax(0,1fr);grid-template-areas:'plot'}
   #tab-market[data-pane="plot"] #mkDeck>:is(#mkBook,#mkTicket),
   #tab-market[data-pane="book"] #mkDeck>:not(#mkBook),
   #tab-market[data-pane="trade"] #mkDeck>:not(#mkTicket){display:none!important}
@@ -2436,9 +2456,11 @@ main:has(>#app:not(.hidden)>#tab-market:not(.hidden))>.update-bar:not(.hidden){
   #tab-market #mkBar .mk-facts>.mk-fact{scroll-snap-align:start;flex-direction:column;align-items:start}
   #tab-market #mkBar .mk-facts>.mk-fact small{text-align:start}
 }
-@media(max-width:739px) and (max-height:760px){
+@media(max-height:650px),(max-width:739px) and (max-height:760px){
   #app>#tab-market:not(.hidden){overflow:auto}
-  #tab-market #mkDeck,#tab-market #mkDeck:not(.wide){flex:0 0 410px}
+  #tab-market #mkDeck,#tab-market #mkDeck:not(.wide){flex:1 0 410px}
+}
+@media(max-width:739px) and (max-height:760px){
   #tab-market .mk-panel{flex:none;overflow:visible}
   #tab-market #mkBar,#tab-market>.tbar{max-height:none}
 }
@@ -2450,13 +2472,11 @@ main:has(>#app:not(.hidden)>#tab-market:not(.hidden))>.update-bar:not(.hidden){
   #tab-market #mkTicket .bd-trade .unit-in input{min-height:32px;font-size:14px}
   #tab-market #mkBook .mk-rows button{min-height:22px;padding-block:3px}
   #tab-market #mkBook #mkLadder{gap:3px}
-  #tab-market #mkRecent th,#tab-market #mkRecent td{font-size:11px;padding-block:3px}
 }
 @media(max-height:700px){
   #app>#tab-market .tbar .tb-c{padding-block:4px}
   #app>#tab-market #mkBar .mk-facts>.mk-fact{padding-block:4px}
   #tab-market #mkTape .mk-source{display:none}
-  #tab-market #mkTape .mk-readout{max-height:32px;overflow:auto}
 }
 </style>
 </head>
@@ -2939,7 +2959,7 @@ main:has(>#app:not(.hidden)>#tab-market:not(.hidden))>.update-bar:not(.hidden){
         </div>
       </section>
       <div id="mkSmall" class="seg" role="group" aria-label="Exchange">
-        <button id="mkPlotTab" type="button" class="on" aria-pressed="true" aria-controls="mkTape mkRecent" onclick="mkScreen('plot')">Chart</button>
+        <button id="mkPlotTab" type="button" class="on" aria-pressed="true" aria-controls="mkTape" onclick="mkScreen('plot')">Chart</button>
         <button id="mkBookTab" type="button" aria-pressed="false" aria-controls="mkBook" onclick="mkScreen('book')">Order book</button>
         <button id="mkTradeTab" type="button" aria-pressed="false" aria-controls="mkTicket" onclick="mkScreen('trade')">Trade</button>
       </div>
@@ -2962,14 +2982,23 @@ main:has(>#app:not(.hidden)>#tab-market:not(.hidden))>.update-bar:not(.hidden){
               <button type="button" data-sec="0">Depth</button>
             </div>
           </div>
-          <div class="mk-readout" id="mkOHLC"></div>
+          <div id="mkOHLC" class="coin-free"></div>
           <div id="mkPlot" tabindex="0" role="group" aria-label="GNR price and volume"></div>
           <div class="mk-tools mk-source"><span id="mkSource"></span><button type="button" class="linkbtn" onclick="goTab('trades')">Trade history ↗</button></div>
         </section>
-        <section class="glass card mk-fast" id="mkBook">
-          <div class="mk-tools"><h2>Order book</h2><button type="button" class="linkbtn" id="mkAll" aria-controls="mkDetail" onclick="mkScreen('all')">All offers</button></div>
+        <section class="glass card mk-fast" id="mkBook" aria-label="Order book">
+          <div class="seg" id="mkBookTabs" role="tablist" aria-label="Order book" onkeydown="mkActivityKey(event)">
+            <button type="button" role="tab" id="mkLadderTab" class="on" aria-selected="true" aria-controls="mkBookPanel" onclick="mkActivity(this)">Order book</button>
+            <button type="button" role="tab" id="mkTradesTab" aria-selected="false" aria-controls="mkPrints" tabindex="-1" onclick="mkActivity(this)">Recent trades</button>
+            <button type="button" role="tab" id="mkOrdersTab" aria-selected="false" aria-controls="mkOrders" tabindex="-1" onclick="mkActivity(this)">Recent orders</button>
+          </div>
+          <div id="mkBookPanel" role="tabpanel" aria-labelledby="mkLadderTab">
             <form class="bd-find" onsubmit="bdFind($('bdFindIn').value);return false"><label for="bdFindIn" class="sr-only">Find an offer by its code</label><input id="bdFindIn" class="mono" placeholder="GNR-7F3A-92D0-11BC" spellcheck="false" autocomplete="off" maxlength="120"><button class="btn" type="submit">Find</button></form>
-          <div class="mk-ladder" id="mkLadder"></div>
+            <div class="mk-ladder" id="mkLadder"></div>
+          </div>
+          <div id="mkPrints" role="tabpanel" aria-labelledby="mkTradesTab" tabindex="0" hidden></div>
+          <div id="mkOrders" role="tabpanel" aria-labelledby="mkOrdersTab" hidden></div>
+          <button type="button" class="linkbtn" id="mkAll" aria-controls="mkDetail" onclick="mkScreen('all')">All offers</button>
         </section>
         <aside class="glass card mk-ticket" id="mkTicket" aria-labelledby="mkSymbol">
           <div class="seg mk-modes" role="group" aria-labelledby="mkSymbol">
@@ -2979,17 +3008,6 @@ main:has(>#app:not(.hidden)>#tab-market:not(.hidden))>.update-bar:not(.hidden){
           <div class="mk-scroll" id="mkOffer" role="region" aria-labelledby="mkOfferMode" tabindex="0"></div>
           <div class="mk-scroll" id="mkQuick" role="region" aria-labelledby="mkQuickMode" tabindex="0" hidden></div>
         </aside>
-      <section class="glass card mk-recent" id="mkRecent">
-        <div class="mk-tools">
-          <div class="seg">
-            <button type="button" class="on" id="mkTradesTab" aria-pressed="true" aria-controls="mkPrints" onclick="mkActivity(false)">Recent trades</button>
-            <button type="button" id="mkOrdersTab" aria-pressed="false" aria-controls="mkOrders" onclick="mkActivity(true)">Recent orders</button>
-          </div>
-          <button type="button" class="linkbtn" onclick="goTab('trades')">Trade history ↗</button>
-        </div>
-        <div id="mkPrints"></div>
-        <div id="mkOrders" hidden></div>
-      </section>
       </div>
       <div id="mkDetail" class="mk-panel" hidden>
       <div class="mk-main">
@@ -6879,11 +6897,9 @@ function mkChartWindow(days,sec,now,first){
   const count=days?days*86400/sec:Math.max(1,1+Math.floor((end-(first??end))/sec));
   return {end,count,begin:end-(count-1)*sec};
 }
-const TAPE={period:86400,days:31,at:0,rows:[],busy:false,status:'',selected:null};
+const TAPE={period:86400,days:31,at:0,rows:[],busy:false,status:'',selected:null,inspectAt:null};
 function mkLadder(){
   const root=$('mkLadder');
-  const prevPos=Array.from(root.querySelectorAll('.mk-rows'),e=>e.scrollTop);
-  const focused=root.contains(document.activeElement)?document.activeElement.dataset.offer:null;
   const u=displayRate(BD.market,S.market),m=bdMkt(), ref=bdReference(),live=ref&&displayFresh(BD.market?.now,180);
   const change=live&&Number.isFinite(m.change_24h)?m.change_24h:null;
   $('mkShift').textContent=change==null?'—':(change>0?'+':'')+GKI18N.num(change,{maximumFractionDigits:2})+'%';
@@ -6891,6 +6907,15 @@ function mkLadder(){
   $('mkVol').textContent=live&&Number.isSafeInteger(m.volume_gnr)?gnrShort(m.volume_gnr)+' GNR':'—';
   $('mkSymbol').innerHTML=coin('gnr','coin-pair')+coin('btc','coin-pair')+' GNR / BTC';
   if(!root.clientWidth)return;
+  // Keep the best ask visible across both refreshes and resizes. A reader who
+  // scrolled up, even to scrollTop 0, keeps that position instead.
+  const prevPos=Array.from(root.querySelectorAll('.mk-rows'),(e,i)=>{
+    if(i!==0)return e.scrollTop;
+    const end=Math.min(Number(e.dataset.end),e.scrollHeight-e.clientHeight);
+    // WebKit can clamp the offset by a few pixels while the quote header updates.
+    return end<=0||(e.scrollTop>0&&end-e.scrollTop<=8)?null:e.scrollTop;
+  });
+  const focused=root.contains(document.activeElement)?document.activeElement.dataset.offer:null;
   root.replaceChildren();
   if(!BD.offers_loaded){root.textContent=T("Order book unavailable");return;}
   const valid=(BD.offers||[]).filter(o=>o.online&&o.board_online&&!o.mine&&o.expires_in>900&&
@@ -6908,7 +6933,9 @@ function mkLadder(){
     box.innerHTML='<div class="mk-sides"><strong>'+(sell?TE("Sell offers"):TE("Buy offers"))+' ('+rows.length+')</strong><span>'+esc(amount(sum))+(u?'':' BTC')+'</span></div>'+
       '<div class="mk-labels"><span>'+TE("Price")+(u?'':' BTC')+'</span><span>GNR</span><span>'+TE("Total")+(u?'':' BTC')+'</span></div>';
     const list=document.createElement('div');list.className='mk-rows';
+    // Choose the cheapest asks first, then put the best prices next to the spread.
     const top=rows.slice(0,30);
+    if(sell)top.reverse();
     const peak=Math.max(1,...top.map(r=>r.gnr));
     for(const r of top){
       const btn=document.createElement('button');
@@ -6931,7 +6958,8 @@ function mkLadder(){
   }
   root.querySelectorAll('.mk-rows').forEach((box,i)=>{
     for(const b of box.children)if(Array.from(b.children).some(e=>e.scrollWidth>e.clientWidth+1))b.classList.add('mk-stack');
-    box.scrollTop=prevPos[i]||0;
+    if(i===0)box.dataset.end=box.scrollHeight-box.clientHeight;
+    box.scrollTop=prevPos[i]??(i===0?box.scrollHeight:0);
     if(focused)for(const row of box.children)if(row.dataset.offer===focused)row.focus({preventScroll:true});
   });
 }
@@ -6950,11 +6978,25 @@ function mkRecentOrders(board,now,age){
     Number.isSafeInteger(o.sats)&&o.sats>=10000&&o.sats<=100000000000)
     .sort((a,b)=>b.listed-a.listed||a.id.localeCompare(b.id)).slice(0,30);
 }
-function mkActivity(orders){
-  for(const [toggle,panel,active] of [['mkOrdersTab','mkOrders',orders],['mkTradesTab','mkPrints',!orders]]){
-    $(toggle).setAttribute('aria-pressed',String(active));$(toggle).classList.toggle('on',active);$(panel).hidden=!active;
+function mkActivity(tab){
+  for(const button of $('mkBookTabs').children){
+    const active=button===tab;
+    button.setAttribute('aria-selected',String(active));
+    button.tabIndex=active?0:-1;
+    button.classList.toggle('on',active);
+    $(button.getAttribute('aria-controls')).hidden=!active;
   }
-  if(orders)mkDrawOrders();
+  if(tab.id==='mkOrdersTab')mkDrawOrders();
+  else if(tab.id==='mkTradesTab')mkPrints();
+  else mkLadder();
+}
+function mkActivityKey(e){
+  const tabs=Array.from(e.currentTarget.children),i=tabs.indexOf(e.target);
+  const next={ArrowLeft:(i+tabs.length-1)%tabs.length,ArrowRight:(i+1)%tabs.length,Home:0,End:tabs.length-1}[e.key];
+  if(!Number.isInteger(next))return;
+  e.preventDefault();
+  tabs[next].focus();
+  tabs[next].click();
 }
 async function mkReviewOrder(o,owner){
   const allowed=()=>CUR==='market'&&owner&&S.active?.id===owner&&S.unlocked&&!modalDone&&!matchBusy&&!QS.busy;
@@ -6970,7 +7012,7 @@ async function mkReviewOrder(o,owner){
 }
 function mkDrawOrders(){
   const host=$('mkOrders');
-  if(host.hidden)return;
+  if(!host.clientWidth)return;
   const owner=S.active?.id,age=(Date.now()-boardReadAt)/1000;
   const rows=mkRecentOrders(BD,Math.floor(Date.now()/1000),age);
   if(!rows.length){
@@ -6997,9 +7039,13 @@ function mkDrawOrders(){
   host.replaceChildren(frag);host.scrollTop=prev;restore?.focus({preventScroll:true});
 }
 function mkPrints(){
+  const host=$('mkPrints');
+  if(!host.clientWidth)return;
+  const prev=host.scrollTop;
   const u=displayRate(BD.market,S.market),rows=TAPE.rows.filter(r=>r.verified===true&&r.claim&&r.at>0&&r.at<=Date.now()/1000+30&&Number.isSafeInteger(r.at)&&Number.isSafeInteger(r.gnr)&&Number.isSafeInteger(r.sats)&&r.gnr>0&&r.sats>0).slice(0,10);
-  $('mkPrints').innerHTML=rows.length?'<table><thead><tr><th>UTC</th><th>'+TE("Price")+'</th><th>GNR</th><th>BTC</th>'+(u?'<th>'+TE("Total")+'</th>':'')+'</tr></thead><tbody>'+
-    rows.map(r=>'<tr><td>'+esc(new Date(r.at*1000).toISOString().slice(5,16).replace('T',' '))+'</td><td>'+esc(u?GKBook.unitUSD(r.sats*1e8/r.gnr,u):GKBook.unitBTC(r.sats*1e8/r.gnr))+'</td><td>'+esc(gnrShort(r.gnr))+'</td><td>'+esc(btcFmt(r.sats/1e8))+'</td>'+(u?'<td>'+esc(GKValue.usd(r.sats*u/1e8))+'</td>':'')+'</tr>').join('')+'</tbody></table>':TE("No matching swaps.");
+  host.innerHTML=rows.length?'<table><thead><tr><th>UTC</th><th>'+TE("Price")+'</th><th>GNR</th><th>BTC</th>'+(u?'<th>'+TE("Total")+'</th>':'')+'</tr></thead><tbody>'+
+    rows.map(r=>'<tr><td>'+esc(new Date(r.at*1000).toISOString().slice(5,16).replace('T',' '))+'</td><td>'+esc(u?GKBook.unitUSD(r.sats*1e8/r.gnr,u):GKBook.unitBTC(r.sats*1e8/r.gnr))+'</td><td data-unit="GNR">'+esc(gnrShort(r.gnr))+'</td><td data-unit="BTC">'+esc(btcFmt(r.sats/1e8))+'</td>'+(u?'<td data-unit="'+TE("Total")+'">'+esc(GKValue.usd(r.sats*u/1e8))+'</td>':'')+'</tr>').join('')+'</tbody></table>':TE("No matching swaps.");
+  host.scrollTop=prev;
 }
 let mkPanel=null,mkRedraw=null;
 const mkLanguage=document.documentElement.lang.toLowerCase();
@@ -7068,10 +7114,16 @@ function mkTape(){
   note.textContent=T("Verified swaps")+' · '+bars.reduce((n,b)=>n+b.n,0)+' · '+T("Volume")+' GNR · UTC'+(usd?' · '+T("USD at today's rate"):'')+(TAPE.capped||full[0].t>begin||!TAPE.days?' · '+T("From")+' '+date(bars[0].t,false).slice(0,10):'')+(TAPE.status?' · '+TAPE.status:'');
   const inspect=i=>{
     const b=bars[i]; TAPE.selected=i;
-    head.innerHTML='<span>'+date(b.t,false)+' UTC</span>'+['o','h','l','c'].map(k=>'<span>'+k.toUpperCase()+' <b>'+esc(label(b[k]))+'</b></span>').join('')+'<span>'+(usd?'USD':'sat')+'/GNR</span><span>Σ <b>'+esc(GKI18N.num(b.volume,{maximumFractionDigits:8}))+' GNR</b></span>';
+    TAPE.inspectAt=i===bars.length-1?null:b.t;
+    head.innerHTML='<span class="mk-meta">'+date(b.t,false)+' UTC · '+(usd?'USD':'sat')+'/GNR</span>'+
+      '<span class="mk-meta">Σ <b>'+esc(GKI18N.num(b.volume,{maximumFractionDigits:8}))+' GNR</b></span>'+
+      ['o','h','l','c'].map(k=>'<span>'+k.toUpperCase()+' <b>'+esc(label(b[k]))+'</b></span>').join('');
     $('mkCursor').setAttribute('d','M'+X(b.t)+' 8V'+bottom+' M'+start+' '+Y(b.c)+'H'+right);
   };
-  inspect(bars.length-1);
+  // A fresh board snapshot can arrive while a candle is under inspection.
+  // Use its UTC bucket rather than its index, which can shift with history.
+  const current=host.matches(':hover,:focus')?bars.findIndex(b=>b.t===TAPE.inspectAt):-1;
+  inspect(current<0?bars.length-1:current);
   host.onpointermove=e=>{
     const x=e.clientX-host.getBoundingClientRect().left;
     const i=bars.reduce((best,b,i)=>Math.abs(X(b.t)-x)<Math.abs(X(bars[best].t)-x)?i:best,0);
@@ -7126,7 +7178,7 @@ async function mkHistory(){
   finally{TAPE.busy=false;if(network!==S?.network)mkHistory();else mkTape();}
 }
 function mkSetTime(days,sec){
-  TAPE.period=sec;TAPE.days=days;
+  TAPE.period=sec;TAPE.days=days;TAPE.inspectAt=null;
   $('mkSpan').value=String(days);
   for(const c of $('mkIntervals').children){
     const selected=Number(c.dataset.sec)===sec;
@@ -7152,7 +7204,7 @@ $('mkWide').onclick=()=>{
 if(typeof ResizeObserver!=='undefined'){
   const marketSize=new ResizeObserver(()=>mkTape());
   marketSize.observe($('mkPlot'));
-  marketSize.observe($('mkLadder'));
+  marketSize.observe($('mkBook'));
 }
 
 // Pair only by explicit local consent. No request, code or response goes to

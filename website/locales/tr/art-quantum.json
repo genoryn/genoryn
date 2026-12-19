@@ -41,7 +41,6 @@
  "9def33b82e": "X25519 veya ML-KEM'den biri dayandığı sürece gizli kalır",
  "e037bea0eb": "Düğümler arası bağlantılar",
  "4cacfa4463": "Hibrit X25519 + ML-KEM-768, ardından ChaCha20-Poly1305",
- "6d2364f301": "Yazılım sürümleri",
  "454c8a6508": "ML-DSA-87 (FIPS 204) ve SLH-DSA-SHAKE-256s (FIPS 205); ikisi de doğrulanmalıdır",
  "903eba8b96": "Biri kafeslere, biri hash'lere dayanan iki bağımsız post-kuantum imza",
  "119d09d46f": "KryptoHash v1, BLAKE3 tabanlı, belleği yoğun kullanan bir hash",

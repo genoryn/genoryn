@@ -156,5 +156,13 @@
  "eceefd3c56": "Çalışma süresi",
  "ae2b823a01": "Adresi kopyala",
  "0e91610117": "Yenile",
- "ce1a6803e3": "<1>İndir</1> sayfasından <0>GenorynKrypton-1.0.86-Windows-x64-Setup.exe</0> dosyasını indirin ve çalıştırın. Yalnızca sizin için kurulur ve yönetici hakları istemez. Düğüm de onunla birlikte gelir."
+ "ce1a6803e3": "<1>İndir</1> sayfasından <0>GenorynKrypton-1.0.86-Windows-x64-Setup.exe</0> dosyasını indirin ve çalıştırın. Yalnızca sizin için kurulur ve yönetici hakları istemez. Düğüm de onunla birlikte gelir.",
+ "9e61693469": "Ana ağın başlangıç düğümleri",
+ "0698979eff": "Yeni bir düğümün başka adresler isteyebilmesi için tek bir eşe ulaşması yeterlidir. Bağlantı kuran eşler, başlangıç düğümleri çevrimdışı kalsa bile blokları doğrudan birbirlerine iletir.",
+ "94951d0424": "Düğüm çalıştırma",
+ "c88c81720f": "Kesinti sırasında ağın toparlanması",
+ "1360ac3a8f": "Yerleşik adresler",
+ "348042fb7f": "Varsayılan olarak kryptond her iki adrese de bağlanmayı dener. IP adresiyle bağlantı kurmak için DNS sorgusu gerekmez.",
+ "6b27c7fa79": "Masaüstü cüzdanı, bir ana ağ düğümünü vekil sunucu kullanmadan başlattığında bu başlangıç düğümünü ekler. <0>Canlı durum paneli</0> yalnızca bu başlangıç düğümünün verilerini gösterir.",
+ "cd88513535": "Hiçbir başlangıç düğümü yanıt vermezse düğümünüz kayıtlı eşlere bağlanmayı deneyebilir. Ayrıca <1/> ile <0>bir eş belirtebilirsiniz</0>."
 }

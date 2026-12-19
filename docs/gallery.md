@@ -6,22 +6,22 @@ Select a screenshot for the original. Wallet screens use demonstration accounts.
 
 ## Trading terminal
 
-[Genoryn Exchange](https://genoryn.exchange/) opens the full order book. [Genoryn Trade](https://genoryn.trade/) opens Quick Swap. Both draw on the same public GNR/BTC market as [genoryn.io/exchange](https://genoryn.io/exchange). The Trade and Quick Swap examples use sample balances, prices and orders captured on 18 December 2026.
+[Genoryn Exchange](https://genoryn.exchange/) opens the full order book. [Genoryn Trade](https://genoryn.trade/) opens Quick Swap. Both draw on the same public GNR/BTC market as [genoryn.io/exchange](https://genoryn.io/exchange). The Trade and Quick Swap examples use sample balances, prices and orders captured on 18–19 December 2026.
 
 ### Price and offer selection
 
 **Buy GNR** shows what you would pay a seller. **Sell GNR** shows what you would receive from a buyer. Select a listing to inspect the quantity, BTC total and expiry.
 
-[![Verified swaps in UTC, online orders and a sample buy order](../website/assets/shots/preview-terminal.png)](../website/assets/shots/preview-terminal.png)
+[![Verified swaps in UTC, online orders and a sample order form](../website/assets/shots/web-terminal-dec19.png)](../website/assets/shots/web-terminal-dec19.png)
 
 ### Mobile order book and activity
 
 Switch between live bids, asks, recent orders and completed swaps. Select an offer to inspect the total and expiry before continuing to the wallet. These captures show sample data.
 
 <p>
-<a href="../website/assets/shots/book-mobile-v1.0.86.png"><img src="../website/assets/shots/book-mobile-v1.0.86.png" width="32%" alt="Two sides of the order book on a phone"></a>
-<a href="../website/assets/shots/offer-mobile-v1.0.86.png"><img src="../website/assets/shots/offer-mobile-v1.0.86.png" width="32%" alt="Draft a GNR buy offer"></a>
-<a href="images/exchange-activity-84.png"><img src="images/exchange-activity-84.png" width="32%" alt="Market activity on a phone"></a>
+<a href="../website/assets/shots/web-book-dec19.png"><img src="../website/assets/shots/web-book-dec19.png" width="32%" alt="Two sides of the order book on a phone"></a>
+<a href="../website/assets/shots/web-maker-dec19.png"><img src="../website/assets/shots/web-maker-dec19.png" width="32%" alt="Draft a GNR buy offer"></a>
+<a href="../website/assets/shots/web-recent-dec19.png"><img src="../website/assets/shots/web-recent-dec19.png" width="32%" alt="Market activity on a phone"></a>
 </p>
 
 [Read the internal pricing review](audit/2026-12-18-price-review.md)
@@ -40,11 +40,15 @@ Quick Swap searches eligible automatic offers for the amount you enter. Check th
 
 To name your own price, choose **Trade → Create offer**. Choose Buy GNR or Sell GNR, then enter your price or set both amounts. This example proposes buying 500 GNR for 0.0015 BTC. A compatible desktop wallet must review and publish the offer.
 
-<a href="../website/assets/shots/offer-mobile-v1.0.86.png"><img src="../website/assets/shots/offer-mobile-v1.0.86.png" width="390" alt="A sample buy offer for 500 GNR at 300 satoshis per GNR"></a>
+<a href="../website/assets/shots/web-maker-dec19.png"><img src="../website/assets/shots/web-maker-dec19.png" width="390" alt="A sample buy offer for 500 GNR at 300 satoshis per GNR"></a>
 
 ### Trade history and indicators
 
-**Recent orders** shows listings. **Recent trades** shows completed swaps. Use the history page for a longer period and the chart indicators to inspect changes over time.
+**Recent orders** shows listings. **Recent trades** shows completed swaps. On the web, both tabs share the order book panel.
+
+[![Recent orders beside the chart and order form](../website/assets/shots/web-orders-dec19.png)](../website/assets/shots/web-orders-dec19.png)
+
+Use the history page for a longer period and the chart indicators to inspect changes over time.
 
 [![Public GNR trade history with date controls and swap details](images/trades-dec18.png)](images/trades-dec18.png)
 
@@ -55,7 +59,7 @@ To name your own price, choose **Trade → Create offer**. Choose Buy GNR or Sel
 Open the chart, preview a swap or inspect earlier trades. Select a screen to enlarge it.
 
 <p align="center">
-  <a href="../website/assets/shots/market-mobile-v1.0.86.png"><img src="../website/assets/shots/market-mobile-v1.0.86.png" width="31%" alt="Mobile price chart with market cap and 24-hour volume"></a>
+  <a href="../website/assets/shots/web-chart-dec19.png"><img src="../website/assets/shots/web-chart-dec19.png" width="31%" alt="Mobile price chart with market cap and the last swap"></a>
   <a href="../website/assets/shots/quick-mobile-v1.0.86.png"><img src="../website/assets/shots/quick-mobile-v1.0.86.png" width="31%" alt="Quick Swap with an optional price filter"></a>
   <a href="images/trades-mobile-dec18.png"><img src="images/trades-mobile-dec18.png" width="31%" alt="Trade history on mobile"></a>
 </p>
@@ -71,11 +75,11 @@ These sample balances illustrate the optional 1.0.84 balance preview. Start in y
 
 ## Desktop wallet
 
-**Exchange 1.0.86 · sample data.** Other wallet previews include earlier versions. See the [desktop trading guide](../apps/krypton-wallet/TRADING.md) for order review and the Devnet-only stop-limit test. The separate macOS preview appears below.
+**Desktop wallet 1.0.86 · sample data.** See the [desktop trading guide](../apps/krypton-wallet/TRADING.md) for order review and the Devnet-only stop-limit test. The separate macOS preview appears below.
 
 ### Wallet
 
-<a href="../website/assets/shots/wallet-v1.0.84.png"><img src="../website/assets/shots/wallet-v1.0.84.png" width="100%" alt="Wallet"></a>
+<a href="../website/assets/shots/wallet-v1.0.86.png"><img src="../website/assets/shots/wallet-v1.0.86.png" width="100%" alt="Wallet"></a>
 
 ### Exchange
 
@@ -83,7 +87,7 @@ Use **Trade** beside the chart to draft an offer or switch to **Quick Swap**. Th
 
 <a href="../website/assets/shots/market-v1.0.86.png"><img src="../website/assets/shots/market-v1.0.86.png" width="100%" alt="Desktop Exchange with sample prices and the order book"></a>
 
-Select **Recent orders** beneath the chart to see the newest eligible listings. Open a row to check its current terms. [View desktop chart indicators](images/wallet-studies-dec18.png).
+The 1.0.86 screenshot shows **Recent orders** below the chart. In the updated desktop source, **Recent orders** and **Recent trades** share the **Order book** panel. Open a row to check its current terms. [View desktop chart indicators](images/wallet-studies-dec18.png).
 
 [![Desktop wallet with recent public orders and the order book](images/wallet-orders-dec18.png)](images/wallet-orders-dec18.png)
 
@@ -95,41 +99,41 @@ This separate example shows a desktop draft to buy 1,000 GNR. Always check the s
 
 ### Swap
 
-<a href="../website/assets/shots/swap-v1.0.84.png"><img src="../website/assets/shots/swap-v1.0.84.png" width="100%" alt="Swap"></a>
+<a href="../website/assets/shots/swap-v1.0.86.png"><img src="../website/assets/shots/swap-v1.0.86.png" width="100%" alt="Swap"></a>
 
 ### Vaults
 
-<a href="../website/assets/shots/vaults-v1.0.84.png"><img src="../website/assets/shots/vaults-v1.0.84.png" width="100%" alt="Vaults"></a>
+<a href="../website/assets/shots/vaults-v1.0.86.png"><img src="../website/assets/shots/vaults-v1.0.86.png" width="100%" alt="Vaults"></a>
 
 ### Contacts
 
-<a href="../website/assets/shots/contacts-v1.0.84.png"><img src="../website/assets/shots/contacts-v1.0.84.png" width="100%" alt="Contacts"></a>
+<a href="../website/assets/shots/contacts-v1.0.86.png"><img src="../website/assets/shots/contacts-v1.0.86.png" width="100%" alt="Contacts"></a>
 
 ### Network activity
 
-<a href="../website/assets/shots/network-v1.0.84.png"><img src="../website/assets/shots/network-v1.0.84.png" width="100%" alt="Network activity"></a>
+<a href="../website/assets/shots/network-v1.0.86.png"><img src="../website/assets/shots/network-v1.0.86.png" width="100%" alt="Network activity"></a>
 
 ### Mining
 
 Start manually with automatic restart enabled. Unlock the same payout wallet after an update or restart to resume. Press **Stop** to cancel permission.
 
-<a href="../website/assets/shots/mining-v1.0.84.png"><img src="../website/assets/shots/mining-v1.0.84.png" width="100%" alt="Mining preview with automatic restart and hardware controls"></a>
+<a href="../website/assets/shots/mining-v1.0.86.png"><img src="../website/assets/shots/mining-v1.0.86.png" width="100%" alt="Mining preview with automatic restart and hardware controls"></a>
 
 ### Guides
 
-<a href="../website/assets/shots/guide-v1.0.84.png"><img src="../website/assets/shots/guide-v1.0.84.png" width="100%" alt="Guides"></a>
+<a href="../website/assets/shots/guide-v1.0.86.png"><img src="../website/assets/shots/guide-v1.0.86.png" width="100%" alt="Guides"></a>
 
 ### Trade history
 
-<a href="../website/assets/shots/trades-v1.0.84.png"><img src="../website/assets/shots/trades-v1.0.84.png" width="100%" alt="Trade history"></a>
+<a href="../website/assets/shots/trades-v1.0.86.png"><img src="../website/assets/shots/trades-v1.0.86.png" width="100%" alt="Trade history"></a>
 
 ### Privacy
 
-<a href="../website/assets/shots/privacy-v1.0.84.png"><img src="../website/assets/shots/privacy-v1.0.84.png" width="100%" alt="Privacy"></a>
+<a href="../website/assets/shots/privacy-v1.0.86.png"><img src="../website/assets/shots/privacy-v1.0.86.png" width="100%" alt="Privacy"></a>
 
 ### Updates
 
-<a href="../website/assets/shots/updates-v1.0.84.png"><img src="../website/assets/shots/updates-v1.0.84.png" width="100%" alt="Updates"></a>
+<a href="../website/assets/shots/updates-v1.0.86.png"><img src="../website/assets/shots/updates-v1.0.86.png" width="100%" alt="Updates"></a>
 
 ### Order book
 
@@ -139,19 +143,23 @@ Check the side, GNR quantity and BTC total before choosing an offer.
 
 ### Buy all
 
-<a href="../website/assets/shots/buy-all-v1.0.84.png"><img src="../website/assets/shots/buy-all-v1.0.84.png" width="100%" alt="Buy all"></a>
+<a href="../website/assets/shots/buy-all-v1.0.86.png"><img src="../website/assets/shots/buy-all-v1.0.86.png" width="100%" alt="Buy all"></a>
 
 ### Sell all
 
-<a href="../website/assets/shots/sell-all-v1.0.84.png"><img src="../website/assets/shots/sell-all-v1.0.84.png" width="100%" alt="Sell all"></a>
+<a href="../website/assets/shots/sell-all-v1.0.86.png"><img src="../website/assets/shots/sell-all-v1.0.86.png" width="100%" alt="Sell all"></a>
 
 ### Payment proof
 
-<a href="../website/assets/shots/payment-proof-v1.0.84.png"><img src="../website/assets/shots/payment-proof-v1.0.84.png" width="100%" alt="Payment proof"></a>
+<a href="../website/assets/shots/payment-proof-v1.0.86.png"><img src="../website/assets/shots/payment-proof-v1.0.86.png" width="100%" alt="Payment proof"></a>
 
-### macOS preview · 1.0.82
+### macOS preview · 1.0.86
 
-<a href="../website/assets/shots/macos-market-v1.0.82.jpg"><img src="../website/assets/shots/macos-market-v1.0.82.jpg" width="100%" alt="macOS preview · 1.0.82"></a>
+These previews use the interface embedded in the signed Mac package, rendered in WebKit with sample data.
+
+![Mac wallet overview](../website/assets/shots/macos-wallet-v1.0.86.png)
+
+<a href="../website/assets/shots/macos-market-v1.0.86.png"><img src="../website/assets/shots/macos-market-v1.0.86.png" width="100%" alt="macOS preview · 1.0.86"></a>
 
 ## Android wallet
 
@@ -163,7 +171,7 @@ In 1.0.86 open **Settings → GNR / BTC**. Select **Balance preview** to scan or
 <a href="images/android-share-dec18.png"><img src="images/android-share-dec18.png" width="30%" alt="Scan a balance request or paste one on Android"></a>
 <a href="images/android-confirm-dec18.png"><img src="images/android-confirm-dec18.png" width="30%" alt="Check a sample balance request before sharing"></a>
 
-Android home, send, history and settings show a 1.0.86 test wallet. The guide and sharing examples show the earlier flow.
+Android home, send, history, security and settings show a 1.0.86 test wallet. The sharing examples show the earlier flow.
 
 ### Android Home
 
@@ -177,9 +185,9 @@ Android home, send, history and settings show a 1.0.86 test wallet. The guide an
 
 <a href="../website/assets/shots/android-history-v1.0.86.png"><img src="../website/assets/shots/android-history-v1.0.86.png" width="425" alt="Android History"></a>
 
-### Android Guide
+### Android Security
 
-<a href="../website/assets/shots/android-guide-v1.0.84.png"><img src="../website/assets/shots/android-guide-v1.0.84.png" width="425" alt="Android Guide"></a>
+<a href="../website/assets/shots/android-security-v1.0.86.png"><img src="../website/assets/shots/android-security-v1.0.86.png" width="425" alt="Android Security"></a>
 
 ### Android Home Light
 
@@ -189,9 +197,9 @@ Android home, send, history and settings show a 1.0.86 test wallet. The guide an
 
 ### Review offer
 
-**Development preview · sample data.** The Chrome extension can inspect a public offer and copy its ID for desktop review. The Tab, Popup, Guide and Proof sections below show 1.0.84.
+**Development preview · sample data.** The Chrome extension can inspect a public offer and copy its ID for desktop review. The Tab, Popup, Guide and Proof sections below show 1.0.86.
 
-<a href="../website/assets/shots/preview-extension.png"><img src="../website/assets/shots/preview-extension.png" width="100%" alt="Chrome offer preview with exact amounts, expiry and Copy offer ID"></a>
+<a href="../website/assets/shots/extension-preview-v1.0.86.png"><img src="../website/assets/shots/extension-preview-v1.0.86.png" width="100%" alt="Chrome offer preview with exact amounts, expiry and Copy offer ID"></a>
 
 ### Share a balance
 
@@ -202,19 +210,19 @@ The extension requires explicit consent for a single snapshot. [See the walkthro
 
 ### Extension Tab
 
-<a href="../website/assets/shots/extension-tab-v1.0.84.png"><img src="../website/assets/shots/extension-tab-v1.0.84.png" width="100%" alt="Extension Tab"></a>
+<a href="../website/assets/shots/extension-tab-v1.0.86.png"><img src="../website/assets/shots/extension-tab-v1.0.86.png" width="100%" alt="Extension Tab"></a>
 
 ### Extension Popup
 
-<a href="../website/assets/shots/extension-popup-v1.0.84.png"><img src="../website/assets/shots/extension-popup-v1.0.84.png" width="425" alt="Extension Popup"></a>
+<a href="../website/assets/shots/extension-popup-v1.0.86.png"><img src="../website/assets/shots/extension-popup-v1.0.86.png" width="425" alt="Extension Popup"></a>
 
 ### Extension Guide
 
-<a href="../website/assets/shots/extension-guide-v1.0.84.png"><img src="../website/assets/shots/extension-guide-v1.0.84.png" width="100%" alt="Extension Guide"></a>
+<a href="../website/assets/shots/extension-guide-v1.0.86.png"><img src="../website/assets/shots/extension-guide-v1.0.86.png" width="100%" alt="Extension Guide"></a>
 
 ### Extension Proof
 
-<a href="../website/assets/shots/extension-proof-v1.0.84.png"><img src="../website/assets/shots/extension-proof-v1.0.84.png" width="100%" alt="Extension Proof"></a>
+<a href="../website/assets/shots/extension-proof-v1.0.86.png"><img src="../website/assets/shots/extension-proof-v1.0.86.png" width="100%" alt="Extension Proof"></a>
 
 ## Websites
 
@@ -230,7 +238,7 @@ The [service directory](https://genoryn.org/) connects the network dashboard, wa
 
 ### Apps
 
-<a href="images/app-dec18.png"><img src="images/app-dec18.png" width="100%" alt="Apps"></a>
+<a href="images/apps-dec19.png"><img src="images/apps-dec19.png" width="100%" alt="Apps"></a>
 
 ### Download
 

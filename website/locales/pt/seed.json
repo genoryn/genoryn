@@ -156,5 +156,13 @@
  "eceefd3c56": "Tempo ativo",
  "ae2b823a01": "Copiar endereço",
  "0e91610117": "Atualizar",
- "ce1a6803e3": "Baixe <0>GenorynKrypton-1.0.86-Windows-x64-Setup.exe</0> em <1>Download</1> e execute-o. Ele é instalado só para você e não pede direitos de administrador. O nó vem junto."
+ "ce1a6803e3": "Baixe <0>GenorynKrypton-1.0.86-Windows-x64-Setup.exe</0> em <1>Download</1> e execute-o. Ele é instalado só para você e não pede direitos de administrador. O nó vem junto.",
+ "9e61693469": "Nós semente da rede principal",
+ "0698979eff": "Um nó novo só precisa entrar em contato com um par para pedir mais endereços. Depois de conectados, os pares trocam blocos diretamente, mesmo que os nós semente fiquem offline.",
+ "94951d0424": "Executar um nó",
+ "c88c81720f": "Recuperação da rede após uma interrupção",
+ "1360ac3a8f": "Endereços predefinidos",
+ "348042fb7f": "Por padrão, o kryptond tenta se conectar aos dois endereços. O endereço IP permite a conexão sem uma consulta ao DNS.",
+ "6b27c7fa79": "A carteira para computador adiciona este nó semente ao iniciar um nó na rede principal sem usar proxy. O <0>painel em tempo real</0> mostra apenas os dados deste nó semente.",
+ "cd88513535": "Se nenhum nó semente responder, seu nó pode tentar se conectar aos pares salvos. Você também pode <0>indicar um par</0> com <1/>."
 }

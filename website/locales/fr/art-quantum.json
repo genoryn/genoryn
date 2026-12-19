@@ -41,7 +41,6 @@
  "9def33b82e": "Reste secret tant que X25519 ou ML-KEM tient",
  "e037bea0eb": "Liens entre nœuds",
  "4cacfa4463": "Hybride X25519 + ML-KEM-768, puis ChaCha20-Poly1305",
- "6d2364f301": "Versions du logiciel",
  "454c8a6508": "ML-DSA-87 (FIPS 204) et SLH-DSA-SHAKE-256s (FIPS 205) ; les deux doivent être valides",
  "903eba8b96": "Deux signatures post-quantiques indépendantes, l'une sur les réseaux euclidiens, l'autre sur le hachage",
  "119d09d46f": "KryptoHash v1, un hachage exigeant en mémoire fondé sur BLAKE3",

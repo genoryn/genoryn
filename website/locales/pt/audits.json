@@ -108,7 +108,6 @@
  "fdf2cf9b7d": "Verificamos reservas do Quick Swap, mensagens privadas, desbloqueio no Android e o segundo nó de descoberta. Ambos coincidiram no bloco 63,831. O relatório inclui os riscos pendentes.",
  "c5a693ec99": "Segurança das operações e da carteira",
  "909382b4d1": "A plataforma está no ar. Esta análise distingue o terminal público das funções da carteira em desenvolvimento e explica quais testes ainda faltam para as vendas automáticas.",
- "c88c81720f": "Recuperação da rede após uma interrupção",
  "322161ba54": "Testamos como os nós se reconectam sem sites nem nós de inicialização ativos e quando é necessário um primeiro contato. Também analisamos a privacidade dos grupos.",
  "a3568ead65": "O aviso de senha sobrescrevia os controles de mineração e interrompia a inicialização. Agora apenas o aviso é atualizado. O armazenamento da carteira e as regras de consenso permanecem inalterados."
 }

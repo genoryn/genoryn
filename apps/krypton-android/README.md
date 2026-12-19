@@ -48,7 +48,7 @@ or BTC/USD rate is unavailable, the dollar field shows a dash.
 ## Review an Exchange offer
 
 With the default mainnet node and price lookup enabled, unlock the wallet and
-choose **Review offer** on Home. Scan the offer QR code on your computer or
+open **Settings → GNR / BTC → Review offer**. Scan the offer QR code on your computer or
 choose **Paste offer link**. Use the offer scanner here. The payment scanner
 accepts addresses only.
 

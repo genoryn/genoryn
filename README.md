@@ -25,8 +25,8 @@
 
 <p align="center">
   <a href="https://genoryn.io/download"><b>Windows &amp; Linux</b></a> ·
-  <a href="https://github.com/genoryn/genoryn/releases/download/v1.0.82/GenorynKrypton-1.0.82-macOS-Universal.dmg"><b>macOS DMG</b></a> ·
-  <a href="https://github.com/genoryn/genoryn/releases/download/v1.0.82/GenorynKrypton-1.0.82-macOS-Universal.zip"><b>macOS ZIP</b></a> ·
+  <a href="https://github.com/genoryn/genoryn/releases/download/v1.0.86/GenorynKrypton-1.0.86-macOS-Universal.dmg"><b>macOS DMG</b></a> ·
+  <a href="https://github.com/genoryn/genoryn/releases/download/v1.0.86/GenorynKrypton-1.0.86-macOS-Universal.zip"><b>macOS ZIP</b></a> ·
   <a href="https://genoryn.io/download#extension"><b>Browser extension</b></a> ·
   <a href="https://github.com/genoryn/genoryn/releases/latest/download/genoryn-krypton-android.apk"><b>Android APK</b></a> ·
   <a href="#verify-your-download">Verify a download</a>
@@ -55,28 +55,30 @@
 
 ## GNR/BTC trading terminal
 
+**[Official trading sites](https://genoryn.io/#official-trading)** · Exchange uses **genoryn.exchange** and Quick Swap uses **genoryn.trade**. Check the address before reviewing any offer. Never type your recovery words, private key or wallet password into a website.
+
 [Exchange](https://genoryn.exchange/) and [Quick Swap](https://genoryn.trade/) show the same GNR/BTC market. Browse without an account. You can choose an offer or preview a swap on the web. Your desktop wallet checks the terms and asks you to approve any trade.
 
 **New in 1.0.86** · The desktop wallet keeps funding controls above one order book. Select **All offers** for the detailed view. On the web, Quick Swap lists available orders even when there is no exact match. [See the changes](https://genoryn.io/audits#exchange-86) · [Explore the new hub](https://genoryn.org/)
 
 ### Compare offers on Exchange
 
-Choose **Buy GNR** to see what sellers ask, lowest price first. Choose **Sell GNR** to see what buyers offer, highest price first. Select a row to check its quantity, BTC total and expiry. The **Reference** estimates the market price. **Last swap** is the price someone actually paid. Your selected offer can differ from both.
+The cheapest sell offer sits just above the spread and the highest buy offer just below it. Use **Recent trades** for completed swaps or **Recent orders** for new listings. Select a row to check its quantity, BTC total and expiry. The **Reference** estimates the market price. **Last swap** is the price someone actually paid. Your selected offer can differ from both.
 
-[![Exchange with a GNR price chart, bids, asks and a sample buy order](website/assets/shots/preview-terminal.png)](website/assets/shots/preview-terminal.png)
+[![Exchange with a GNR price chart, bids, asks and a sample order form](website/assets/shots/web-terminal-dec19.png)](website/assets/shots/web-terminal-dec19.png)
 
 **Create an offer in Trade.** Choose Buy GNR or Sell GNR, then enter your price and amount. Select a reference or the best opposing price to fill the price field. With a shared balance, the percentage buttons and Max use the available currency after an estimated reserve. The wallet checks the final terms locally. The Exchange and Quick Swap examples use sample data.
 
-**Price per GNR** opens on one month. Choose 1D, 7D, 1M, 3M or All. The chart uses up to 2,000 verified swaps. Gaps mean no data was available for those intervals. **Candles** summarize completed swaps over time. **Depth** shows how much GNR is currently offered at each price. **Recent orders** shows new listings that may still be available. [Read the charts](docs/market-depth.md#reading-the-charts) · [Open Exchange](https://genoryn.exchange/) · [Mobile view](website/assets/shots/market-mobile-v1.0.86.png)
+**Price per GNR** opens on one month. Choose 1D, 7D, 1M, 3M or All. The chart uses up to 2,000 verified swaps. Gaps mean no data was available for those intervals. **Candles** summarize completed swaps over time. **Depth** shows how much GNR is currently offered at each price. **Recent orders** shows new listings that may still be available. [Read the charts](docs/market-depth.md#reading-the-charts) · [Open Exchange](https://genoryn.exchange/) · [Mobile view](website/assets/shots/web-chart-dec19.png)
 
 ### Exchange on a phone
 
-Open **Chart** to see the last swap beside the reference. Tap the best ask to buy GNR or the best bid to sell. Use **Book** to compare offers, **Trade** to check the amounts and **Activity** for recent orders and completed swaps. The wallet asks you to confirm the exact trade.
+Open **Chart** to see the last swap beside the reference. Tap the best ask to buy GNR or the best bid to sell. Use **Book** to compare offers or switch to **Recent trades** and **Recent orders**. Open **Trade** to check the amounts. The wallet asks you to confirm the exact trade.
 
 <p>
-<a href="website/assets/shots/market-mobile-v1.0.86.png"><img src="website/assets/shots/market-mobile-v1.0.86.png" width="31%" alt="Mobile GNR and BTC chart and best prices"></a>
-<a href="website/assets/shots/book-mobile-v1.0.86.png"><img src="website/assets/shots/book-mobile-v1.0.86.png" width="31%" alt="Prices on both sides of the mobile order book"></a>
-<a href="website/assets/shots/offer-mobile-v1.0.86.png"><img src="website/assets/shots/offer-mobile-v1.0.86.png" width="31%" alt="Mobile order form with a price and BTC total"></a>
+<a href="website/assets/shots/web-chart-dec19.png"><img src="website/assets/shots/web-chart-dec19.png" width="31%" alt="Mobile GNR and BTC chart and best prices"></a>
+<a href="website/assets/shots/web-book-dec19.png"><img src="website/assets/shots/web-book-dec19.png" width="31%" alt="Prices on both sides of the mobile order book"></a>
+<a href="website/assets/shots/web-maker-dec19.png"><img src="website/assets/shots/web-maker-dec19.png" width="31%" alt="Mobile order form with a price and BTC total"></a>
 </p>
 
 These examples use sample data. The public market is GNR/BTC. Litecoin and USDT on TRON remain offline experiments. [Price checks and internal review](docs/audit/2026-12-18-price-review.md) · [All screens](docs/gallery.md)
@@ -129,9 +131,9 @@ A link or QR code identifies a public listing. It cannot authorize spending. Nev
 
 ## macOS wallet
 
-**Genoryn Krypton 1.0.82 preview** runs on macOS 14 or later. Both downloads contain the same app for Apple silicon and Intel, with the GNR wallet, GNR/BTC Exchange, Quick Swap, full node and command-line wallet. **The Mac app has no miner.**
+**Genoryn Krypton 1.0.86 preview** runs on macOS 14 or later. Both downloads contain the same app for Apple silicon and Intel, with the GNR wallet, GNR/BTC Exchange, Quick Swap, full node and command-line wallet. **The Mac app has no miner.**
 
-[Download DMG][mac-dmg] · [Download ZIP][mac-zip] · [Installation and verification](docs/macos.md) · [Release notes](https://github.com/genoryn/genoryn/releases/tag/v1.0.82)
+[Download DMG][mac-dmg] · [Download ZIP][mac-zip] · [Installation and verification](docs/macos.md) · [Release notes](https://github.com/genoryn/genoryn/releases/tag/v1.0.86)
 
 1. Choose one file and [verify the signed Mac checksums](docs/macos.md#verify-before-opening). This preview uses ad hoc signatures and has no Apple Developer ID or notarization. macOS may block it.
 2. Open the DMG or extract the ZIP. Drag **Genoryn Krypton** into **Applications**.
@@ -139,8 +141,10 @@ A link or QR code identifies a public listing. It cannot authorize spending. Nev
 
 On a fresh mainnet installation with at least 5 GiB free and no proxy, the full node starts automatically. The wallet verifies data in Light mode until the local node catches up and the chains agree. If the local connection fails, the wallet returns to Light. Both modes use the same encrypted wallet and transaction history. To stay in Light mode, turn off **Run my own full node** under **Your node**.
 
-[mac-dmg]: https://github.com/genoryn/genoryn/releases/download/v1.0.82/GenorynKrypton-1.0.82-macOS-Universal.dmg
-[mac-zip]: https://github.com/genoryn/genoryn/releases/download/v1.0.82/GenorynKrypton-1.0.82-macOS-Universal.zip
+![macOS Exchange interface from the signed 1.0.86 package, rendered in WebKit with sample data](website/assets/shots/macos-market-v1.0.86.png)
+
+[mac-dmg]: https://github.com/genoryn/genoryn/releases/download/v1.0.86/GenorynKrypton-1.0.86-macOS-Universal.dmg
+[mac-zip]: https://github.com/genoryn/genoryn/releases/download/v1.0.86/GenorynKrypton-1.0.86-macOS-Universal.zip
 
 ## Cryptographic agility · 1.0.82 engineering review
 
@@ -162,7 +166,7 @@ The market cap uses issued GNR and the reference price. **Online liquidity** rep
 
 [![Depth chart with the available quantity across the GNR/BTC order book](website/assets/shots/preview-depth.png)](website/assets/shots/preview-depth.png)
 
-[Worked pricing example](docs/market-depth.md#why-can-bids-grow-while-the-price-holds) · [Pricing rules](docs/spec/market-price.md) · [Order totals](design/assets/order-book.js) · [Layout checks](tools/design/wallet-order-layout.mjs) · [Mobile terminal](website/assets/shots/market-mobile-v1.0.86.png)
+[Worked pricing example](docs/market-depth.md#why-can-bids-grow-while-the-price-holds) · [Pricing rules](docs/spec/market-price.md) · [Order totals](design/assets/order-book.js) · [Layout checks](tools/design/wallet-order-layout.mjs) · [Mobile terminal](website/assets/shots/web-chart-dec19.png)
 
 ### Earlier release checks
 
@@ -192,7 +196,7 @@ The [screenshot gallery](docs/gallery.md#websites) includes the refreshed Genory
 
 | [Genoryn.org](https://genoryn.org/) | [Genoryn Apps](https://genoryn.app/) |
 | --- | --- |
-| ![Genoryn service directory](website/assets/shots/hub-v1.0.86.png) | ![Device selector and installation steps](docs/images/app-dec18.png) |
+| ![Genoryn service directory](website/assets/shots/hub-v1.0.86.png) | ![Device selector and installation steps](docs/images/apps-dec19.png) |
 | [Genoryn.io](https://genoryn.io/) | [Genoryn Community](https://genoryn.community/) |
 | ![Mainnet homepage and project navigation](docs/images/home-dec18.png) | ![Community news and guides](docs/images/community-dec18.png) |
 
@@ -221,17 +225,17 @@ their previous restrictions.
 
 **History → Proof** opens a sent payment's proof when the wallet still has the required data. Send it privately to the recipient. [See how to check a proof](https://genoryn.io/articles/share-a-payment-proof) · [Android payment history with example data](website/assets/shots/android-history-v1.0.86.png).
 
-| [Desktop payment proof](website/assets/shots/payment-proof-v1.0.84.png) | [Extension payment proof](website/assets/shots/extension-proof-v1.0.84.png) |
+| [Desktop payment proof](website/assets/shots/payment-proof-v1.0.86.png) | [Extension payment proof](website/assets/shots/extension-proof-v1.0.86.png) |
 | --- | --- |
-| ![Payment details in a demonstration wallet](website/assets/shots/payment-proof-v1.0.84.png) | ![Payment proof in a browser tab with sample data](website/assets/shots/extension-proof-v1.0.84.png) |
+| ![Payment details in a demonstration wallet](website/assets/shots/payment-proof-v1.0.86.png) | ![Payment proof in a browser tab with sample data](website/assets/shots/extension-proof-v1.0.86.png) |
 
 **Buy all** and **Sell all** let you review eligible offers across pages in the desktop wallet. The review shows the active wallet, gross amounts, estimated fees and the expected receipt. Check all of them before confirming. Offers outside price and availability checks are excluded. The website shows indicative totals before fees.
 
 | Buy GNR with BTC | Sell GNR for BTC |
 | --- | --- |
-| ![Buy all review with sample prices](website/assets/shots/buy-all-v1.0.84.png) | ![Sell all review with sample prices](website/assets/shots/sell-all-v1.0.84.png) |
+| ![Buy all review with sample prices](website/assets/shots/buy-all-v1.0.86.png) | ![Sell all review with sample prices](website/assets/shots/sell-all-v1.0.86.png) |
 
-Each swap starts separately. A changed offer or an interrupted request can leave part of the selection in progress. Check **Your swaps** before submitting again. [Trade history](website/assets/shots/trades-v1.0.84.png) includes **Today** and **Yesterday** in local time.
+Each swap starts separately. A changed offer or an interrupted request can leave part of the selection in progress. Check **Your swaps** before submitting again. [Trade history](website/assets/shots/trades-v1.0.86.png) includes **Today** and **Yesterday** in local time.
 
 ### Website guides
 
@@ -241,16 +245,16 @@ Each swap starts separately. A changed offer or an interrupted request can leave
 
 ## Wallet guides
 
-The images below show the 1.0.84 interface with sample data.
+The desktop and browser previews below show the 1.0.86 interface with sample data.
 
 On desktop, open **Guide** and choose a task. On Android, open **Settings → Wallet guide**.
 In the browser extension, open **About → Wallet guide**.
 
 | Desktop guide | Contacts | Vaults |
 | --- | --- | --- |
-| ![Wallet tasks](website/assets/shots/guide-v1.0.84.png) | ![Contact cards](website/assets/shots/contacts-v1.0.84.png) | ![Vault options](website/assets/shots/vaults-v1.0.84.png) |
+| ![Wallet tasks](website/assets/shots/guide-v1.0.86.png) | ![Contact cards](website/assets/shots/contacts-v1.0.86.png) | ![Vault options](website/assets/shots/vaults-v1.0.86.png) |
 
-[Android guide](website/assets/shots/android-guide-v1.0.84.png) · [Browser guide](website/assets/shots/extension-guide-v1.0.84.png) · [Installers and instructions](https://genoryn.app/)
+[Android security](website/assets/shots/android-security-v1.0.86.png) · [Browser guide](website/assets/shots/extension-guide-v1.0.86.png) · [Installers and instructions](https://genoryn.app/)
 
 ## Wallets on the go
 
@@ -270,7 +274,7 @@ from the signed release, extract it and load the folder in Chrome, Brave or Edge
 
 **Chrome preview · sample offer.** The extension displays the offer’s ID, price, quantity and expiry. Copy the ID to the desktop wallet to check the current terms. This preview does not sign a swap.
 
-[![Chrome extension reviewing a sample offer with a copyable offer ID](website/assets/shots/preview-extension.png)](docs/gallery.md#browser-wallet)
+[![Chrome extension reviewing a sample offer with a copyable offer ID](website/assets/shots/extension-preview-v1.0.86.png)](docs/gallery.md#browser-wallet)
 
 [Android guide](apps/krypton-android/README.md) · [Android privacy](https://genoryn.io/privacy#android) · [Install the extension](https://genoryn.io/download#extension)
 
@@ -293,7 +297,7 @@ and transactions through the [node API](#api-sdks-and-integration).
     </td>
     <td width="50%" valign="top">
       <a href="#mining"><b>Mining · Windows &amp; Linux</b></a><br>
-      <a href="website/assets/shots/mining-v1.0.84.png"><img src="website/assets/shots/mining-v1.0.84.png" width="100%" alt="Desktop mining controls and restart preference"></a><br>
+      <a href="website/assets/shots/mining-v1.0.86.png"><img src="website/assets/shots/mining-v1.0.86.png" width="100%" alt="Desktop mining controls and restart preference"></a><br>
       <sub>Sample data. Start manually with the restart option checked to resume after unlocking the payout wallet.</sub>
     </td>
   </tr>
@@ -439,8 +443,8 @@ Account setup, owner verification and submission remain outstanding; see the
 
 **macOS** uses a separate [Mac public key](docs/macos-release-key.pub).
 Follow the [Mac verification guide](docs/macos.md#verify-before-opening) with
-[`SHA256SUMS-macOS`](https://github.com/genoryn/genoryn/releases/download/v1.0.82/SHA256SUMS-macOS)
-and [its signature](https://github.com/genoryn/genoryn/releases/download/v1.0.82/SHA256SUMS-macOS.sig).
+[`SHA256SUMS-macOS`](https://github.com/genoryn/genoryn/releases/download/v1.0.86/SHA256SUMS-macOS)
+and [its signature](https://github.com/genoryn/genoryn/releases/download/v1.0.86/SHA256SUMS-macOS.sig).
 
 **Windows and Linux** use `SHA256SUMS` and its signature, `SHA256SUMS.sig`.
 Both ML-DSA-87 and SLH-DSA-SHAKE-256s must verify against the

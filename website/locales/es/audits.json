@@ -108,7 +108,6 @@
  "fdf2cf9b7d": "Revisamos las reservas de Quick Swap, los mensajes privados, el desbloqueo en Android y el segundo nodo semilla. Ambos nodos coincidieron en el bloque 63,831. El informe detalla los riesgos pendientes.",
  "c5a693ec99": "Seguridad del mercado y de la cartera",
  "909382b4d1": "El mercado está operativo. El informe distingue el terminal público de las funciones de la cartera aún en desarrollo y detalla las pruebas pendientes para las ventas automáticas.",
- "c88c81720f": "Recuperación de la red tras una interrupción",
  "322161ba54": "Probamos cómo se reconectan los nodos sin sitios web ni nodos semilla activos y cuándo sigue haciendo falta un primer contacto. También revisamos la privacidad de los grupos.",
  "a3568ead65": "El aviso de contraseña sobrescribía los controles de minería e interrumpía el inicio. Ahora solo se actualiza el aviso. El almacenamiento de la cartera y las reglas de consenso siguen iguales."
 }

@@ -156,5 +156,13 @@
  "eceefd3c56": "Temps de marche",
  "ae2b823a01": "Copier l’adresse",
  "0e91610117": "Actualiser",
- "ce1a6803e3": "Téléchargez <0>GenorynKrypton-1.0.86-Windows-x64-Setup.exe</0> depuis <1>Téléchargement</1> et lancez-le. Il s'installe pour vous seul et ne demande aucun droit d'administrateur. Le nœud est inclus."
+ "ce1a6803e3": "Téléchargez <0>GenorynKrypton-1.0.86-Windows-x64-Setup.exe</0> depuis <1>Téléchargement</1> et lancez-le. Il s'installe pour vous seul et ne demande aucun droit d'administrateur. Le nœud est inclus.",
+ "9e61693469": "Nœuds d’amorçage du réseau principal",
+ "0698979eff": "Il suffit à un nouveau nœud de joindre un seul pair pour lui demander d’autres adresses. Une fois connectés, les pairs échangent des blocs directement, même si les nœuds d’amorçage sont hors ligne.",
+ "94951d0424": "Faire tourner un nœud",
+ "c88c81720f": "Reconnexion du réseau après une panne",
+ "1360ac3a8f": "Adresses intégrées",
+ "348042fb7f": "Par défaut, kryptond tente de joindre les deux adresses. L’adresse IP permet de se connecter sans requête DNS.",
+ "6b27c7fa79": "Le portefeuille de bureau ajoute ce nœud d’amorçage quand il lance un nœud sur le réseau principal sans passer par un proxy. Le <0>tableau de bord en direct</0> affiche uniquement les données de ce nœud d’amorçage.",
+ "cd88513535": "Si aucun nœud d’amorçage ne répond, votre nœud peut essayer de joindre les pairs enregistrés. Vous pouvez aussi <0>indiquer un pair</0> avec <1/>."
 }

@@ -41,7 +41,6 @@
  "9def33b82e": "Continua secreto enquanto X25519 ou ML-KEM resistir",
  "e037bea0eb": "Conexões entre nós",
  "4cacfa4463": "X25519 + ML-KEM-768 híbrido, depois ChaCha20-Poly1305",
- "6d2364f301": "Versões do software",
  "454c8a6508": "ML-DSA-87 (FIPS 204) e SLH-DSA-SHAKE-256s (FIPS 205); as duas precisam ser válidas",
  "903eba8b96": "Duas assinaturas pós-quânticas independentes, uma baseada em reticulados, outra em hashes",
  "119d09d46f": "KryptoHash v1, um hash baseado em BLAKE3 que exige muita memória",

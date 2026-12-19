@@ -49,7 +49,7 @@ The pictured offers and balances are examples. In this example a buyer proposes 
 
 <a href="images/offer-dec18.png"><img src="images/offer-dec18.png" width="390" alt="Buy 500 GNR, estimated dollar cost, price and BTC total"></a>
 
-Use **Exchange → Trade** in the desktop wallet to enter the terms. **Publish an offer** opens the same form. On Windows, a compatible 1.0.84 installation can also open an unsubmitted draft from **Review in wallet**. Confirm the wallet, side, price, fees and settlement terms locally before publishing. [See the desktop form](gallery.md#publish-an-offer).
+Use **Exchange → Trade** in the desktop wallet to enter the terms. **Publish an offer** opens the same form. On Windows, choose **Review in wallet → Open on Windows** to send a draft to the installed wallet. If the wallet stays closed, open it manually and enter the terms. Confirm the wallet, side, price, fees and settlement terms locally before publishing. [See the desktop form](gallery.md#publish-an-offer).
 
 ### Reading market totals
 
@@ -86,10 +86,10 @@ Funding checks at listing do not guarantee settlement. Offers can expire, be wit
 
 ## Preview a balance
 
-This optional feature requires a compatible 1.0.84 wallet. Each tab at [Genoryn Exchange](https://genoryn.exchange/) or [Genoryn Trade](https://genoryn.trade/) has its own request.
+Balance preview is optional. These steps describe the [1.0.86 wallets](https://genoryn.io/download). Each tab at [Genoryn Exchange](https://genoryn.exchange/) or [Genoryn Trade](https://genoryn.trade/) has its own request.
 
 1. Open the site yourself, check the address bar and select **Balance**. On small screens, use the wallet icon beside **+**.
-2. Choose **Copy request**. In the desktop Exchange choose **Balance preview**. In Chrome choose **Share balance**. On Android, open **Balance preview** on Home and paste the request or scan your own tab’s QR code.
+2. Choose **Copy request**. Paste it into **Exchange → Balance preview** in the desktop wallet or **Share balance** in the Chrome extension. On Android, open **Settings → GNR / BTC → Balance preview** and paste the request or scan your own tab’s QR code.
 3. A site name in a request cannot prove who created it. Compare the domain, all ten verification characters and the spendable amount with your own browser and wallet. Reject requests sent by others. Approve only your own request and paste the encrypted reply into the original tab.
 4. Review the amount and UTC time. Select **Disconnect** to clear it. Switching away from the tab also clears the displayed balance. A new request is needed to refresh it.
 
@@ -102,6 +102,6 @@ Android and Chrome share spendable GNR. Desktop can include available BTC. The b
 3. Review the active wallet, BTC and GNR amounts and network fees. Confirm only inside your wallet. Never provide credentials or recovery words to a website.
 4. Keep the wallet online through settlement. If interrupted, check **Your swaps** in that wallet before retrying. The public activity feed cannot tell you which account placed an order.
 
-**Desktop 1.0.84.** A compatible Windows installer adds one-use review requests with a two-minute lifetime. The wallet verifies the listing again before confirmation. The [desktop trading guide](../apps/krypton-wallet/TRADING.md) explains optional price matching and the Devnet-only conditional sale test.
+**Windows installer.** You can also choose **Review in wallet → Open on Windows** for a selected offer. The request works once and expires after two minutes or when the offer expires, whichever comes first. The wallet checks the listing again before confirmation. The [desktop trading guide](../apps/krypton-wallet/TRADING.md) explains optional price matching and the Devnet-only conditional sale test.
 
-[How to trade](https://genoryn.exchange/#how) · [Desktop Exchange](../website/assets/shots/market-v1.0.84.png) · [Order totals and ranking](../design/assets/order-book.js) · [Tests](../tools/design/order-book.mjs) · [Reference engine](../crates/krypton-swap/src/price.rs) · [Mobile view](images/exchange-mobile-dec18.png)
+[How to trade](https://genoryn.exchange/#how) · [Desktop Exchange](../website/assets/shots/market-v1.0.86.png) · [Order totals and ranking](../design/assets/order-book.js) · [Tests](../tools/design/order-book.mjs) · [Reference engine](../crates/krypton-swap/src/price.rs) · [Mobile view](../website/assets/shots/web-chart-dec19.png)

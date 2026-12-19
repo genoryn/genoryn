@@ -68,11 +68,25 @@
       </div>
     </section>
     <section class="tx-panel tx-book" id="book">
-      <div class="tx-row tx-top"><h2 data-t="book"></h2><div class="tx-row"><button id="dxScope">30</button><button id="dxOffline" aria-pressed="false" data-t="offline"></button></div></div>
-      <div class="tx-filter"><input id="dxSearch" autocomplete="off" maxlength="115" spellcheck="false" placeholder="GNR-…"><button id="dxQuickFilter">Quick</button></div>
-      <div class="tx-orders tx-s"><div class="tx-row tx-label"><b id="dxAsks"></b><small id="dxAskSum"></small></div><div class="tx-level tx-col"><span data-t="price"></span><span>GNR</span><span data-t="total"></span></div><div id="dxAskRows" class="tx-scroll"></div></div>
-      <div class="tx-row tx-mid"><b id="dxMark">—</b><small id="dxSpread"></small></div>
-      <div class="tx-orders tx-b"><div class="tx-row tx-label"><b id="dxBids"></b><small id="dxBidSum"></small></div><div class="tx-level tx-col"><span data-t="price"></span><span>GNR</span><span data-t="total"></span></div><div id="dxBidRows" class="tx-scroll"></div></div>
+      <div class="tx-tabs tx-top" id="dxTradeTabs" role="tablist" aria-labelledby="dxBookTab">
+        <button id="dxBookTab" role="tab" aria-controls="dxLevels" data-list="book" data-t="book"></button>
+        <button id="dxTradesTab" role="tab" aria-controls="recent" data-list="trades" data-t="swaps"></button>
+        <button id="dxNewest" role="tab" aria-controls="recent" data-list="orders"></button>
+      </div>
+      <div id="dxLevels">
+        <div id="dxBookControls">
+          <div class="tx-row tx-top"><h2 data-t="book"></h2><div class="tx-row"><button id="dxScope">30</button><button id="dxOffline" aria-pressed="false" data-t="offline"></button></div></div>
+          <div class="tx-filter"><input id="dxSearch" autocomplete="off" maxlength="115" spellcheck="false" placeholder="GNR-…"><button id="dxQuickFilter">Quick</button></div>
+        </div>
+        <div class="tx-orders tx-s"><div class="tx-row tx-label"><b id="dxAsks"></b><small id="dxAskSum"></small></div><div class="tx-level tx-col"><span data-t="price"></span><span>GNR</span><span data-t="total"></span></div><div id="dxAskRows" class="tx-scroll"></div></div>
+        <div class="tx-row tx-mid"><b id="dxMark">—</b><small id="dxSpread"></small></div>
+        <div class="tx-orders tx-b"><div class="tx-row tx-label"><b id="dxBids"></b><small id="dxBidSum"></small></div><div class="tx-level tx-col"><span data-t="price"></span><span>GNR</span><span data-t="total"></span></div><div id="dxBidRows" class="tx-scroll"></div></div>
+      </div>
+      <div class="tx-list" id="recent" role="tabpanel" hidden>
+        <div class="tx-row tx-top"><button id="dxPending" aria-pressed="false" data-t="pending"></button><a href="/trades" data-t="all"></a></div>
+        <div class="tx-tape tx-col"><span>UTC</span><span data-t="price"></span><span>GNR</span><span>BTC</span><span data-t="total"></span><span></span></div>
+        <div id="dxTrades" class="tx-scroll"></div>
+      </div>
     </section>
     <section class="tx-panel tx-order" id="ticket">
       <div class="tx-row tx-top"><h2 data-t="trade"></h2><span class="tx-small" id="dxQuality"></span><button type="button" id="dxTicketBalance" aria-haspopup="dialog"></button></div>
@@ -118,10 +132,6 @@
       <div class="tx-row tx-tools"><button id="dxCopy" data-t="copy"></button><button id="dxQR">QR ↗</button><a href="#rules" data-t="rules"></a></div>
       </div>
     </section>
-    <section class="tx-panel tx-list" id="recent"><div class="tx-row tx-top"><div class="tx-tabs" id="dxTradeTabs"><button data-list="trades" data-t="swaps"></button><button data-list="orders" id="dxNewest"></button><button data-list="pending" data-t="pending"></button></div><a href="/trades" data-t="all"></a></div>
-      <div class="tx-tape tx-col"><span>UTC</span><span data-t="price"></span><span>GNR</span><span>BTC</span><span data-t="total"></span><span></span></div>
-      <div id="dxTrades" class="tx-scroll"></div>
-    </section>
     <section class="tx-panel tx-info">
       <div id="dxTouchOptions" role="group">
         <button id="dxTouchLearn" type="button" aria-haspopup="dialog" data-t="guide"></button>
@@ -139,7 +149,6 @@
     <button data-panel="graph"><svg class="ni"><use href="#n-market"/></svg><span data-t="chart"></span></button>
     <button data-panel="book"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 10h10M4 15h15M4 20h7"/></svg><span data-t="book"></span></button>
     <button data-panel="order"><svg class="ni"><use href="#n-swap"/></svg><span data-t="trade"></span></button>
-    <button data-panel="list"><svg class="ni"><use href="#n-history"/></svg><span data-t="swaps"></span></button>
     <button data-panel="info"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg><span data-t="funded"></span></button>
   </div>
   <dialog id="dxDialog" aria-labelledby="dxTitle"><div class="tx-row tx-top"><h2 id="dxTitle"></h2><button id="dxClose" aria-label="Close">✕</button></div><div id="dxBody" class="tx-pad"></div></dialog>

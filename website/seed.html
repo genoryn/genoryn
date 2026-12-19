@@ -44,7 +44,7 @@
   <symbol id="ns-pool" viewBox="0 0 24 24"><path d="m3 7 9-4 9 4-9 4zm0 5 9 4 9-4M3 17l9 4 9-4"/></symbol>
 </svg>
 <header id="top"><a class="brand" href="https://genoryn.org/" translate="no"><img alt="" width="32" height="32" src="/assets/genoryn-mark-dark.svg">Genoryn Network</a>
-<nav class="seed-jumps"><a href="#mainnet">Seed node</a><a href="#setup">Run a full node</a><a href="#trouble">Troubleshooting</a></nav>
+<nav class="seed-jumps"><a href="#seeds">Mainnet seeds</a><a href="#setup">Run a full node</a><a href="#trouble">Troubleshooting</a></nav>
 <a class="back" href="https://genoryn.io/" translate="no">← genoryn.io</a>
 <!--LANG-->
 <button type="button" id="theme" aria-label="Change theme"><span aria-hidden="true">◐</span></button></header>
@@ -114,6 +114,30 @@
   <a href="https://genoryn.live/#world"><svg aria-hidden="true"><use href="#n-globe"/></svg><span>Network map</span></a>
   <a href="https://genoryn.io/explorer"><svg aria-hidden="true"><use href="#n-explorer"/></svg><span>Block explorer</span></a>
 </nav>
+<section id="seeds" class="seed-setup">
+  <div class="seed-index">
+    <h2>Mainnet seeds</h2>
+    <p>A new node needs one reachable peer to ask for more addresses. Once connected, peers exchange blocks directly, even if the seeds go offline.</p>
+    <nav>
+      <a href="https://genoryn.io/docs#node"><svg aria-hidden="true"><use href="#book"/></svg><span>Running a node</span></a>
+      <a href="https://genoryn.io/audits#resilience"><svg aria-hidden="true"><use href="#pulse"/></svg><span>Network recovery during outages</span></a>
+    </nav>
+  </div>
+  <div class="ns-discovery">
+    <article>
+      <h3><svg aria-hidden="true"><use href="#n-node"/></svg>Built-in addresses</h3>
+      <p>By default, kryptond tries both addresses. The numeric address lets it connect without a DNS lookup.</p>
+      <code translate="no">seed.genoryn.io:30333</code>
+      <code translate="no">2.24.162.163:29710</code>
+    </article>
+    <article>
+      <h3><svg aria-hidden="true"><use href="#n-wallet"/></svg>Desktop wallet</h3>
+      <p>The desktop wallet adds this seed when it starts a mainnet node without a proxy. The <a href="#mainnet">live panel</a> shows this seed only.</p>
+      <code translate="no">seed.genoryn.net:30333</code>
+    </article>
+    <p>If no seed answers, your node can try saved peers. You can also <a href="#tuning">specify a peer</a> with <code>--peer</code>.</p>
+  </div>
+</section>
 <section id="setup" class="seed-setup">
   <div>
     <div class="seed-index">

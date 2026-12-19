@@ -108,7 +108,6 @@
  "fdf2cf9b7d": "Geprüft wurden Quick Swap, Direktnachrichten, die Android-Entsperrung und der zweite Startknoten. Beide Knoten stimmten bei Block 63,831 überein. Der Bericht nennt verbleibende Risiken.",
  "c5a693ec99": "Sicherheit beim Handel und in der Wallet",
  "909382b4d1": "Die Börse ist online. Der Bericht unterscheidet zwischen dem öffentlichen Handelsterminal und den geplanten Wallet-Funktionen und erklärt, welche Tests für automatische Verkäufe noch fehlen.",
- "c88c81720f": "Netzwerkwiederherstellung bei Ausfällen",
  "322161ba54": "Wir haben geprüft, wie sich Knoten ohne Websites oder aktive Seed-Knoten erneut verbinden und wann ein Erstkontakt nötig ist. Der Bericht behandelt auch den Datenschutz in Gruppen.",
  "a3568ead65": "Der Passworthinweis überschrieb die Mining-Steuerelemente und unterbrach den Start. Die Korrektur aktualisiert nur den Hinweis. Die Speicherung der Wallet-Daten und die Konsensregeln bleiben unverändert."
 }

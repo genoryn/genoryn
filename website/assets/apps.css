@@ -51,6 +51,10 @@
 .installer-media img { display: block; width: 100%; height: auto; border: 1px solid var(--line-strong); border-radius: 11px; box-shadow: 0 16px 35px #0003; }
 #android .installer-media img { width: 29%; border-radius: 8% / 3.6%; }
 #android .installer-media img:nth-child(2) { width: 34%; }
+[data-page="download"] .installer-media a { display: block; min-width: 0; cursor: zoom-in; }
+[data-page="download"] #android .installer-media a { width: 29%; }
+[data-page="download"] #android .installer-media a:nth-child(2) { width: 34%; }
+[data-page="download"] #android .installer-media a img { width: 100%; }
 .installer-media figcaption { color: var(--text-secondary); font: 400 12px/1.45 var(--font-sans); text-align: center; padding-top: 4px; }
 .installer-ios { min-height: 240px; }
 .installer-ios img { border-radius: 24%; border: 1px solid var(--line-strong); }
@@ -418,3 +422,39 @@ html:has(> body[data-page="apps"]) { scroll-padding-top: 0; }
   .apps-bar .nav-lang-btn { font-size: 11px; padding-inline: 3px !important; }
 }
 @media(max-height:540px) { .apps-header { position: relative; } [data-page="apps"] { --apps-offset: 12px; } }
+
+/* Keep installation steps in place while a screenshot is open. */
+html.viewing-shot { overflow: hidden; }
+#shot-viewer {
+  position: fixed; inset: 0; margin: auto; width: min(97vw, 1580px); height: 95vh; height: 95dvh;
+  max-width: 100vw; max-height: 100dvh; padding: 0; color: var(--text-primary);
+  background: var(--bg-solid); border: 1px solid var(--line-strong); border-radius: 18px;
+  box-shadow: var(--shadow-pop); overflow: hidden; overscroll-behavior: contain;
+}
+#shot-viewer:not([open]), #shot-viewer [hidden] { display: none; }
+#shot-viewer[open] { display: flex; flex-direction: column; z-index: 100; }
+#shot-viewer::backdrop { background: rgb(0 0 0 / .78); backdrop-filter: blur(8px); }
+#shot-viewer .shot-top, #shot-viewer .shot-steps { display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-bottom: 1px solid var(--line); }
+#shot-viewer .shot-caption { flex: 1; padding-left: 5px; font: 600 15px/1.4 var(--font-sans); overflow-wrap: anywhere; }
+#shot-viewer .shot-steps { justify-content: center; border: 0; border-top: 1px solid var(--line); }
+#shot-viewer .shot-steps span { min-width: 74px; text-align: center; color: var(--text-secondary); font: 500 13px var(--font-mono); }
+#shot-viewer button {
+  flex: none; display: grid; place-items: center; width: 42px; height: 42px; padding: 0; cursor: pointer;
+  color: inherit; background: var(--bg-inset); border: 1px solid var(--line-strong); border-radius: 11px;
+}
+#shot-viewer button:hover { background: var(--bg-raised); }
+#shot-viewer button:focus-visible { box-shadow: var(--focus-ring); }
+#shot-viewer svg { stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; fill: none; width: 20px; height: 20px; }
+#shot-viewer .shot-viewport { flex: 1; min-height: 0; padding: 12px; overflow: auto; overscroll-behavior: contain; display: flex; touch-action: pan-y pinch-zoom; }
+#shot-viewer .shot-viewport img { display: block; cursor: zoom-in; margin: auto; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; flex: none; border-radius: 7px; }
+#shot-viewer.shot-enlarged .shot-viewport { touch-action: auto; }
+#shot-viewer.shot-enlarged .shot-viewport img { cursor: zoom-out; width: max(160%, 1120px); max-width: none; max-height: none; }
+#shot-viewer.shot-enlarged .shot-viewport img.shot-tall { width: min(820px, max(105%,560px)); }
+#shot-viewer.shot-enlarged .shot-plus { display: none; }
+@media (max-width: 760px), (max-height: 520px) {
+  #shot-viewer { width: 100vw; height: 100vh; height: 100dvh; border: 0; border-radius: 0; }
+  #shot-viewer .shot-top { padding: max(7px,env(safe-area-inset-top)) 10px 7px; }
+  #shot-viewer .shot-steps { padding: 7px 10px max(7px,env(safe-area-inset-bottom)); }
+  #shot-viewer .shot-caption { font-size: 13px; }
+  #shot-viewer .shot-viewport { padding: 5px; }
+}

@@ -156,5 +156,13 @@
  "eceefd3c56": "Tiempo activo",
  "ae2b823a01": "Copiar dirección",
  "0e91610117": "Actualizar",
- "ce1a6803e3": "Descarga <0>GenorynKrypton-1.0.86-Windows-x64-Setup.exe</0> desde <1>Descargar</1> y ejecútalo. Se instala solo para ti y no pide derechos de administrador. El nodo viene incluido."
+ "ce1a6803e3": "Descarga <0>GenorynKrypton-1.0.86-Windows-x64-Setup.exe</0> desde <1>Descargar</1> y ejecútalo. Se instala solo para ti y no pide derechos de administrador. El nodo viene incluido.",
+ "9e61693469": "Nodos semilla de la red principal",
+ "0698979eff": "A un nodo nuevo le basta con contactar con un par para pedirle más direcciones. Una vez conectados, los pares intercambian bloques directamente, aunque los nodos semilla se desconecten.",
+ "94951d0424": "Ejecutar un nodo",
+ "c88c81720f": "Recuperación de la red tras una interrupción",
+ "1360ac3a8f": "Direcciones preconfiguradas",
+ "348042fb7f": "De forma predeterminada, kryptond intenta conectarse a ambas direcciones. La dirección IP permite conectarse sin consultar el DNS.",
+ "6b27c7fa79": "La billetera de escritorio añade este nodo semilla cuando inicia un nodo en la red principal sin usar un proxy. El <0>panel en tiempo real</0> solo muestra datos de este nodo semilla.",
+ "cd88513535": "Si ningún nodo semilla responde, tu nodo puede intentar conectarse a los pares guardados. También puedes <0>indicar un par</0> con <1/>."
 }

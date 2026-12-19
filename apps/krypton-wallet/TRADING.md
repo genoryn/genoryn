@@ -1,20 +1,24 @@
 # Desktop Exchange
 
-This guide covers desktop builds that include the Exchange terminal. The public
-website can open a draft for review. Only the local wallet can authorize a trade.
+This guide covers [Desktop Exchange in 1.0.86](../../website/assets/shots/market-v1.0.86.png).
+The website can open a draft in the installed Windows wallet for review.
+Only the local wallet can authorize a trade.
 
 ## Read the market
 
 The header separates the reference price from the last swap, 24-hour change,
-GNR volume and estimated market cap. The chart uses up to 200 recent verified
-swaps. Select 15 minutes, 1 hour, 4 hours or 1 day. Move the pointer or use
-the arrow keys on the chart to inspect a candle in UTC. USD values use the
-available BTC/USD rate today. Switch to satoshis to compare execution prices.
+GNR volume and estimated market cap. **Price per GNR** opens on one month
+and uses up to 2,000 verified swaps. Choose **1D**, **7D**, **1M**, **3M** or
+**All** for the time range. Set the candle interval separately to 15 minutes,
+1 hour, 4 hours or 1 day. Move the pointer or use the arrow keys on the chart
+to inspect a candle in UTC. USD values use the available BTC/USD rate today.
+Switch to satoshis to compare execution prices.
 
 Depth shows online offers. The compact order book lists up to 30 eligible
 offers per side, cheapest sells and highest bids first. Select a row to check
 the amount, funding status and price. **All offers** opens the full book with
-filters. Verify the full offer ID with the sender when using a shared link.
+filters. Choose **Back** to return to your draft. Verify the full offer ID
+with the sender when using a shared link.
 
 ## Review a match
 
@@ -31,7 +35,7 @@ an offer. Review any changed or expired quote again.
 
 ## Authorize a conditional sale
 
-**Devnet only in 1.0.84.** Mainnet and Testnet reject unattended stop-limit sales. Trades on the public network still require local review of the order.
+**Stop-limit selling is available only on Devnet.** Mainnet and Testnet reject unattended stop-limit sales. Trades on the public network still require local review of the order.
 
 **Stop-limit sell** grants permission for one attempt to sell the whole amount
 against one eligible Quick bid. Set a trigger and minimum gross price in
@@ -55,13 +59,16 @@ and refund rules. Check **Your swaps** before placing another order.
 
 ## Start on the web
 
-On [Exchange](https://genoryn.exchange/), select a row and
-check the exact GNR and BTC amounts. For 1.0.83, copy the link and paste it
-in the desktop Exchange search. Desktop builds with the new Windows protocol
-handler also accept a two-minute, one-use review request. The action opens
-the wallet, which checks the full ID, side and both amounts against a fresh
-listing. Review the wallet's own confirmation and fees. Ignore any site that
-asks for a password or recovery phrase.
+On [Exchange](https://genoryn.exchange/), select a row and check the exact
+GNR and BTC amounts. Choose **Copy link**, then paste the link into
+**Exchange → Find** in the desktop wallet.
+
+If you used the Windows installer, you can also choose **Review in wallet →
+Open on Windows**. This one-use request expires within two minutes. The wallet
+checks the full ID, side and both amounts against a fresh listing. If the
+browser blocks the request, open the wallet manually and use **Copy link**.
+Review the wallet's own confirmation and fees. Ignore any site that asks for
+a password or recovery phrase.
 
 A [Quick Swap](https://genoryn.trade/) request supplies only the side and GNR amount. Its price
 filter is for search. The wallet makes a fresh quote and asks for approval.

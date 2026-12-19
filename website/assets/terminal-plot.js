@@ -93,6 +93,6 @@ export function plot({canvas, bars, depth, prices, end, interval, count, scale, 
   if(hover) {
     ctx.setLineDash([3,3]);line(x(active),top,x(active),bottom,dim);line(0,y(active.c),right,y(active.c),dim);ctx.setLineDash([]);
   }
-  setReadout(["o","h","l","c"].map(k=>k.toUpperCase()+" "+label(active[k])).join("   "),
+  setReadout(["o","h","l","c"].map(k=>k.toUpperCase()+" "+label(active[k])),
     hover?timestamp(active.at)+" UTC\n"+qty(active.v)+" GNR · "+active.n+" "+t("swaps"):"");
 }

@@ -79,6 +79,22 @@ dl.ns-metrics>div [data-stat="version"] {font-size:clamp(15px,1.28vw,20px);lette
 .seed-tools a::after {content:"\2197";margin-left:auto;color:var(--text-secondary)}
 .seed-setup {margin-block:38px 60px;gap:clamp(18px,3vw,44px)}
 .seed-index h2 {font-size:clamp(24px,2vw,30px)}
+#seeds {margin-bottom:0}
+#seeds .seed-index {position:static}
+.ns-discovery {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-self:start;
+  background:var(--surface);border:1px solid var(--line-strong);border-radius:16px;
+}
+.ns-discovery article {padding:var(--seed-pad)}
+.ns-discovery article+article {border-left:1px solid var(--line)}
+.ns-discovery h3 {display:flex;gap:10px;align-items:center;margin:0;font:600 17px/1.3 var(--font-display);letter-spacing:-.02em}
+.ns-discovery svg {flex:none}
+.ns-discovery p {font-size:14px;color:var(--text-secondary)}
+.ns-discovery article p {margin:10px 0 14px}
+.ns-discovery a {color:var(--text-primary);text-decoration:underline;text-underline-offset:3px}
+.ns-discovery code {background:var(--bg-field);padding:3px 7px;border-radius:6px;font:500 13px/1.5 var(--font-mono);color:var(--text-primary);user-select:all}
+.ns-discovery article code {display:block;width:fit-content;max-width:100%;margin-top:5px}
+.ns-discovery>p {grid-column:1/-1;border-top:1px solid var(--line);padding:14px var(--seed-pad)}
 .seed-step summary {padding:1em 1.2em;font-size:16px}
 @media(max-width:1140px) {
   body[data-page="seed"] :where(header,main,footer) {width:94%}
@@ -127,6 +143,8 @@ dl.ns-metrics>div [data-stat="version"] {font-size:clamp(15px,1.28vw,20px);lette
   .seed-tools,.seed-platforms,.seed-index nav {gap:8px}
 }
 @media(max-width:590px) {
+  .ns-discovery {grid-template-columns:minmax(0,1fr)}
+  .ns-discovery article+article {border-left:0;border-top:1px solid var(--line)}
   .ns-metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
   body[data-page="seed"] footer section {overflow-wrap:anywhere;hyphens:auto}
   dl.ns-metrics>div:nth-child(n) {grid-column:auto;padding:13px;gap:6px}

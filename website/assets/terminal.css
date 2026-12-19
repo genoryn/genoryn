@@ -43,27 +43,52 @@
 .tx-stats{flex:1;gap:10px;justify-content:space-evenly}
 .tx-stats b{display:block;font-size:14px;margin-top:3px}
 .tx-actions button:first-child{border:var(--edge);min-height:39px}
-.tx-grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(304px,1fr) minmax(298px,.94fr);gap:var(--gap);grid-template-areas:"graph book order" "tape tape info"}
+.tx-grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(304px,1fr) minmax(298px,.94fr);gap:var(--gap);grid-template-areas:"graph book order" "graph book info"}
 .tx-panel{overflow:hidden;position:relative}
 .tx-top{min-height:52px;padding:8px 16px;border-bottom:1px solid var(--line)}
 .tx-top>.tx-row{gap:1px}
 .tx-top>a,.tx-tools{font-size:12px;color:var(--dim)}
 .tx-pad{padding:15px 17px}
-.tx-graph{grid-area:graph;display:flex;flex-direction:column}
+.tx-graph{grid-area:graph;display:flex;flex-direction:column;container-type:inline-size}
 .tx-tabs{gap:1px;justify-content:flex-start}
 .tx-tabs button{padding-inline:9px;font-size:13px}
-.tx-tabs button[aria-pressed=true]{background:var(--bg-raised);box-shadow:inset 0 0 0 1px var(--line)}
+.tx-tabs button[aria-pressed=true],.tx-tabs button[aria-selected=true]{background:var(--bg-raised);box-shadow:inset 0 0 0 1px var(--line);color:var(--text-primary)}
 #dxRange{padding:8px 12px 1px;gap:1px;flex-wrap:wrap}
 .tx #dxSpan{appearance:auto;border:var(--edge);border-radius:7px;min-height:30px;padding:4px 6px;width:auto;max-width:85px;font:600 12px var(--font-sans);background:var(--bg-raised);color:var(--text-primary);cursor:pointer}
 .tx #dxSpan option{color:var(--text-primary);background:var(--bg-card)}
 #dxRange>.tx-row{gap:0}
 #dxOHLC{padding:7px 17px;min-height:35px;font-size:11px;font-weight:500}
+/* Reserve one cell per price. A different candle must never reflow the plot. */
+#dxOHLC:has(span){display:grid;grid-template-columns:repeat(4,1fr);column-gap:8px;align-items:center;flex:none;overflow-x:auto;scrollbar-width:none}
+#dxOHLC span{white-space:nowrap;min-width:max-content}
+@container (max-width:425px){
+  #dxOHLC:has(span){grid-template-columns:repeat(2,1fr)}
+}
 #dxPlot{position:relative;flex:1;min-height:325px;margin:0 7px 0 11px}
 #dxCanvas{width:100%;height:100%;position:absolute;inset:0;touch-action:pan-y;cursor:crosshair}
-#dxTip{position:absolute;pointer-events:none;font-size:11px;background:var(--bg-solid);border:var(--edge);border-radius:8px;box-shadow:0 5px 20px #0002;padding:8px 10px;white-space:pre-line;line-height:1.65}
+#dxTip{position:absolute;pointer-events:none;width:max-content;max-width:100%;font-size:11px;background:var(--bg-solid);border:var(--edge);border-radius:8px;box-shadow:0 5px 20px #0002;padding:8px 10px;white-space:pre-line;line-height:1.65}
 #dxChartInfo{padding:11px 16px;border-top:1px solid var(--line)}
 .tx-graph:fullscreen,.tx-graph.expanded{position:fixed;inset:0;z-index:9999;background:var(--bg-app);border-radius:0}
-.tx-book{grid-area:book;display:flex;flex-direction:column}
+.tx-book{grid-area:book;display:flex;flex-direction:column;container-type:inline-size}
+@media(min-width:1025px) and (min-height:651px){
+  body:not(.tx-instant) #desk .tx-grid{grid-template-areas:"graph book order" "graph book info"}
+}
+body.tx-instant #dxTradeTabs,body:not(.tx-instant) #dxBookControls h2{display:none}
+#dxLevels,#recent{display:flex;flex-direction:column;flex:1;min-height:0}
+#dxBookControls{flex:none}
+body:not(.tx-instant) #dxBookControls{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,auto);align-items:center;padding:7px 10px;gap:4px}
+body:not(.tx-instant) #desk #dxBookControls :is(.tx-row,.tx-filter){display:contents}
+body:not(.tx-instant) #dxBookControls :is(input,#dxQuickFilter){order:-1}
+body:not(.tx-instant) #dxBookControls button{padding-inline:6px}
+.tx #dxTradeTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:3px;flex:none}
+#book #dxTradeTabs button{font-size:12px;padding:5px 4px;text-wrap:balance}
+#recent .tx-top a{margin-inline-start:auto}
+#dxPending::before{content:"";width:12px;height:12px;border:1px solid currentColor;border-radius:3px}
+#dxPending[aria-pressed=true]::before{content:"✓";font-size:10px;line-height:12px}
+/* Keep the first (best) ask pinned to the spread even on short books.
+   Scroll position zero stays at the best price after a refresh or resize. */
+#dxAskRows{display:flex;flex-direction:column-reverse}
+#dxAskRows>*{flex:none}
 .tx-filter{padding:10px 12px 5px}
 .tx-filter button{border:var(--edge)}
 .tx-filter input{padding:6px 10px;font-size:12px}
@@ -111,7 +136,6 @@
 #dxParts{padding-top:9px}
 #dxOpen{width:100%;height:43px}
 .tx-tools{margin-top:6px}
-.tx-list{grid-area:tape}
 .tx-tape{grid-template-columns:1.25fr repeat(4,1fr) 26px;padding:8px 16px;gap:10px;font-size:12px;white-space:nowrap;border-bottom:1px solid var(--line)}
 .tx-tape a{text-align:center}
 .tx-list .tx-scroll{height:200px}
@@ -137,12 +161,12 @@
 .tx-head{flex-wrap:wrap;padding:14px 16px;gap:16px}
 .tx-stats{order:3;min-width:100%;justify-content:space-between;padding-top:10px;border-top:1px solid var(--line)}
 .tx-price{margin-right:auto}
-.tx-grid{grid-template-columns:minmax(0,1.4fr) minmax(315px,1fr);grid-template-areas:"graph book" "order info" "tape tape"}
+.tx-grid{grid-template-columns:minmax(0,1.4fr) minmax(315px,1fr);grid-template-areas:"graph book" "order info"}
 .tx-info{align-self:start}.tx-guide{grid-template-columns:1fr 1fr}
 }
 @media(max-width:810px){
 .tx-page.wrap{width:calc(100% - 20px);padding-top:10px}
-.tx-grid{grid-template-columns:100%;grid-template-areas:"graph" "book" "order" "tape" "info"}
+.tx-grid{grid-template-columns:100%;grid-template-areas:"graph" "book" "order" "info"}
 .tx-head{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px}
 .tx-price{margin:0;text-align:right;border:none;padding:0}
 .tx-price>b{font-size:21px}.tx h1{font-size:19px}.tx-price small{font-size:10px}
@@ -170,7 +194,6 @@
 }
 .tx .tx-level span {font-variant-numeric:tabular-nums}
 .tx .tx-orders button.tx-level {min-width:275px}
-.tx #dxOHLC {white-space:pre-wrap}
 .tx-head .tx-pair{white-space:nowrap}
 @media(max-width:380px){.tx-marks svg{display:none}.tx-pair{gap:5px}.tx h1{font-size:17px}.tx-price>b{font-size:18px}.tx-top>h2{font-size:15px}.tx-stats b{font-size:12px}.tx-top button{padding-inline:6px}.tx-level.outlier b::after{font-size:9px}.tx-tape{font-size:10px}}
 

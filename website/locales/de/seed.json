@@ -156,5 +156,13 @@
  "eceefd3c56": "Laufzeit",
  "ae2b823a01": "Adresse kopieren",
  "0e91610117": "Aktualisieren",
- "ce1a6803e3": "Lade <0>GenorynKrypton-1.0.86-Windows-x64-Setup.exe</0> unter <1>Download</1> herunter und führe die Datei aus. Sie installiert sich nur für dich und verlangt keine Administratorrechte. Der Node ist enthalten."
+ "ce1a6803e3": "Lade <0>GenorynKrypton-1.0.86-Windows-x64-Setup.exe</0> unter <1>Download</1> herunter und führe die Datei aus. Sie installiert sich nur für dich und verlangt keine Administratorrechte. Der Node ist enthalten.",
+ "9e61693469": "Seed-Knoten im Mainnet",
+ "0698979eff": "Ein neuer Knoten braucht nur einen erreichbaren Peer, um weitere Adressen zu erfragen. Verbundene Peers tauschen Blöcke direkt aus, auch wenn die Seed-Knoten ausfallen.",
+ "94951d0424": "Einen Node betreiben",
+ "c88c81720f": "Netzwerkwiederherstellung bei Ausfällen",
+ "1360ac3a8f": "Voreingestellte Adressen",
+ "348042fb7f": "Standardmäßig versucht kryptond, beide Adressen zu erreichen. Bei der IP-Adresse entfällt die DNS-Abfrage.",
+ "6b27c7fa79": "Wenn das Desktop-Wallet einen Mainnet-Knoten ohne Proxy startet, fügt es diesen Seed-Knoten hinzu. Die <0>Live-Anzeige</0> zeigt nur die Daten dieses Knotens.",
+ "cd88513535": "Antwortet kein Seed-Knoten, kann dein Knoten gespeicherte Peers kontaktieren. Mit <1/> kannst du auch selbst <0>einen Peer angeben</0>."
 }

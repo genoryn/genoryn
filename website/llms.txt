@@ -34,6 +34,7 @@ Key facts:
 - [Documentation](https://genoryn.io/docs): wallet, security, cryptography, emission, mining, atomic swaps, market price, light clients, P2P network, node, API
 - [Mining](https://genoryn.io/mining): how to mine on GPU or CPU, rewards, live mining and price calculator
 - [Swap](https://genoryn.io/swap): review available GNR/BTC offers and fees in the desktop wallet
+- [Official trading sites](https://genoryn.io/#official-trading) · [Exchange](https://genoryn.exchange/) and [Quick Swap](https://genoryn.trade/)
 - [Exchange](https://genoryn.io/exchange): live offer board, market price and completed swaps (wallet to wallet; it was genoryn.io/market until 1.0.68)
 - [Integrate GNR](https://genoryn.io/integrate): for exchanges, wallets and services: running a node, deposits with payment proofs, confirmations, withdrawals, the API and the logo files
 - [Can GNR be listed on exchanges?](https://genoryn.io/exchanges): yes, by any exchange and without permission (node, wallet, memo deposits after 10 confirmations, withdrawals, payment proofs, the Exchange SDK); no exchange lists GNR yet

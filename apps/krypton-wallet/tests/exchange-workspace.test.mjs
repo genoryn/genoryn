@@ -81,12 +81,135 @@ test('Market details returns to the selected narrow pane and resets chart expans
   }
 });
 
+test('the order book owns all three panels and supports roving keyboard focus', () => {
+  const book = market.slice(market.indexOf('id="mkBook"'), market.indexOf('id="mkTicket"'));
+  assert.equal((book.match(/role="tab"/g) || []).length, 3);
+  assert.ok(!market.includes('id="mkRecent"'));
+  const { $, focus } = workspace();
+  const drawn = [];
+  const ctx = { $, mkLadder: () => drawn.push('mkBookPanel'), mkPrints: () => drawn.push('mkPrints'),
+    mkDrawOrders: () => drawn.push('mkOrders') };
+  runInNewContext(html.slice(html.indexOf('function mkActivity('), html.indexOf('async function mkReviewOrder(')), ctx);
+  const ids = ['mkLadderTab', 'mkTradesTab', 'mkOrdersTab'];
+  const panels = ['mkBookPanel', 'mkPrints', 'mkOrders'];
+  const list = $('mkBookTabs');
+  list.children = ids.map((id, i) => {
+    const panel = panels[i], tab = $(id);
+    assert.ok(book.includes('id="' + panel + '" role="tabpanel" aria-labelledby="' + id + '"'));
+    assert.equal(market.split('id="' + panel + '"').length, 2);
+    tab.id = id;
+    tab.setAttribute('aria-controls', panel);
+    tab.click = () => ctx.mkActivity(tab);
+    return tab;
+  });
+  $('mkLadderTab').focus();
+  $('bdFindIn').value = 'draft';
+  $('mkOrders').scrollTop = 83;
+  for (const [key, selected] of [['ArrowLeft', 2], ['ArrowRight', 0], ['ArrowRight', 1], ['End', 2], ['Home', 0]]) {
+    let handled = false;
+    ctx.mkActivityKey({key, currentTarget: list, target: $(focus()), preventDefault() { handled = true; }});
+    assert.ok(handled);
+    assert.equal(focus(), ids[selected]);
+    assert.equal(drawn.at(-1), panels[selected]);
+    list.children.forEach((tab, i) => {
+      assert.equal(tab.tabIndex, i === selected ? 0 : -1);
+      assert.equal(tab['aria-selected'], String(i === selected));
+      assert.equal($(panels[i]).hidden, i !== selected);
+    });
+  }
+  ctx.mkActivityKey({key: 'Tab', currentTarget: list, target: $(focus())});
+  assert.equal(drawn.length, 5);
+  assert.equal($('bdFindIn').value, 'draft');
+  assert.equal($('mkOrders').scrollTop, 83);
+});
+
+test('the compact ladder displays the best 30 per side against the spread and respects manual scroll', () => {
+  const { $ } = workspace();
+  const root = $('mkLadder');
+  const lists = [];
+  const element = () => ({
+    children: [], dataset: {}, style: {setProperty() {}}, classList: {add() {}},
+    appendChild(node) { this.children.push(node); },
+    get clientHeight() { return 100; },
+    get scrollHeight() { return Math.max(this.clientHeight, this.children.length * 25); },
+    set scrollTop(top) { this.offset = Math.min(top, this.scrollHeight - this.clientHeight); },
+    get scrollTop() { return this.offset || 0; }
+  });
+  Object.assign(root, {clientWidth: 320, contains: () => false, querySelectorAll: () => lists,
+    replaceChildren() { lists.length = 0; },
+    appendChild(node) { if (node.className !== 'mk-midline') lists.push(node.children[0]); }});
+  const offers = ['sell_gnr', 'buy_gnr'].flatMap((side, j) =>
+    Array.from({length: 35}, (_, i) => {
+      const price = j ? 90 - i : 100 + i, amount = i % 2 ? 200 : 300;
+      return {side, id: String(100 * j + i).padStart(32, '0'), price, gnr: amount * 1e8,
+        sats: amount * price, backed: !j, deposited: !!j, board_online: true, online: true, expires_in: 3600};
+    }).reverse());
+  const prices = new Map(offers.map(o => [o.id, o.price]));
+  const ctx = { $, document: {createElement: element}, BD: {offers, offers_loaded: true}, S: {},
+    displayRate: () => 0, bdMkt: () => ({}), bdReference: () => null, coin: String, TE: String,
+    esc: String, btcFmt: String, gnrShort: String, offerCode: String, GKBook: {premium: () => false} };
+  runInNewContext(html.slice(html.indexOf('function mkLadder('), html.indexOf('function mkRecentOrders(')), ctx);
+  ctx.mkLadder();
+  const displayed = list => list.children.map(button => prices.get(button.dataset.offer));
+  assert.deepEqual(displayed(lists[0]), Array.from({length: 30}, (_, i) => 129 - i));
+  assert.deepEqual(displayed(lists[1]), Array.from({length: 30}, (_, i) => 90 - i));
+  assert.deepEqual(offers.map(o => o.id), [...prices.keys()]);
+  assert.equal(lists[0].scrollTop, 650);
+  assert.equal(lists[1].scrollTop, 0);
+  lists[0].scrollTop = 645; // A WebKit reflow clamped the offset before the next refresh.
+  ctx.mkLadder();
+  assert.equal(lists[0].scrollTop, 650);
+  lists[0].scrollTop = 0;
+  lists[1].scrollTop = 81;
+  ctx.mkLadder();
+  assert.equal(lists[0].scrollTop, 0);
+  assert.equal(lists[1].scrollTop, 81);
+  lists[0].scrollTop = 650;
+  ctx.BD.offers = offers.filter(o => o.price < 129);
+  ctx.mkLadder();
+  assert.equal(lists[0].scrollTop, 625);
+  assert.equal(displayed(lists[0]).at(-1), 100);
+});
+
 const history = {};
 runInNewContext(
   html.slice(html.indexOf('function mkChartWindow('), html.indexOf('const TAPE=')) +
   html.slice(html.indexOf('async function mkTradePages('), html.indexOf('async function mkHistory(')),
   history
 );
+
+test('chart inspection keeps its UTC candle and fixed value slots across board refreshes', () => {
+  const { $ } = workspace();
+  const day = 86400, now = 120 * day + 100;
+  const row = (days, gnr, sats) => ({at: now - days * day, hash: String(days).repeat(64),
+    claim: {}, verified: true, gnr, sats});
+  const TAPE = {days: 31, period: day, rows: [row(0, 1e8, 12000), row(1, 119999999, 12456)]};
+  const plot = $('mkPlot'), head = $('mkOHLC');
+  Object.assign(plot, {clientWidth: 410, clientHeight: 230, matches: () => true, getBoundingClientRect: () => ({left: 0})});
+  const ctx = { $, TAPE, S: {}, BD: {}, CUR: 'market', Date: class extends Date {static now() {return now * 1000;}},
+    T: String, TE: String, esc: String, displayRate: () => 0, GKI18N: {num: String},
+    mkLadder() {}, mkDrawOrders() {}, mkPrints() {}, mkRedraw: null };
+  runInNewContext(html.slice(html.indexOf('function mkCandles('), html.indexOf('const TAPE=')) +
+    html.slice(html.indexOf('function mkTape('), html.indexOf('async function mkTradePages(')), ctx);
+  ctx.mkTape();
+  const latest = head.innerHTML;
+  plot.onpointermove({clientX: 0});
+  const previous = head.innerHTML;
+  assert.notEqual(latest, previous);
+  for (const candle of [latest, previous]) {
+    assert.equal((candle.match(/class="mk-meta"/g) || []).length, 2);
+    assert.equal((candle.match(/<span>[OHLC] <b>/g) || []).length, 4);
+  }
+  TAPE.rows.push(row(2, 1e8, 12999));
+  ctx.mkTape();
+  assert.equal(head.innerHTML, previous);
+  plot.onpointerleave();
+  assert.equal(head.innerHTML, latest);
+  plot.onkeydown({key: 'ArrowLeft', preventDefault() {}});
+  assert.equal(head.innerHTML, previous);
+  plot.onkeydown({key: 'ArrowRight', preventDefault() {}});
+  assert.equal(head.innerHTML, latest);
+});
 
 test('Monthly default and range presets cover the same UTC buckets at every viewport width', () => {
   assert.ok(market.includes('value="31" selected>1M'));

@@ -25,6 +25,7 @@
  "5d6b5c297a": "DMG",
  "eaca4b3069": "ZIP",
  "eaea1a41fd": "Preview without Apple Developer ID or notarization. macOS may block launch. Verify the download before opening it.",
+ "1765444bd9": "Mac interface rendered in WebKit with sample data.",
  "24e98fa95b": "Check the Mac signature and hash using the separate Mac release key.",
  "6eca1eb3ca": "Open the DMG or extract the ZIP. Drag Genoryn Krypton into Applications.",
  "34ccf9d05c": "Open Genoryn Krypton. Finish any active swaps before quitting or updating.",

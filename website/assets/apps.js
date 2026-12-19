@@ -25,6 +25,13 @@
     const panels = Array.from(document.querySelectorAll("[data-app]"));
     const preferred = links.find(link => link.dataset.choose === device);
     if (preferred) list.prepend(preferred);
+    // Use a common launcher on both download pages. The viewer opens in place.
+    for (const img of document.querySelectorAll(".installer-panel .installer-media > div > img")) {
+      const open = document.createElement("a");
+      open.href = img.src;
+      img.replaceWith(open);
+      open.append(img);
+    }
     const dedicated = document.body.dataset.page === "apps";
     const galleries = dedicated ? installAppsNav() : null;
 
@@ -44,7 +51,7 @@
       if (explicit || !location.hash) display(explicit || device);
       if (target?.matches(".installer-resources > details")) target.open = true;
       if (explicit && target) {
-        const anchor = dedicated ? target.querySelector(".installer-copy") : target;
+        const anchor = dedicated ? document.getElementById("top") : target;
         anchor?.scrollIntoView({ block: "start", behavior: "instant" });
       }
       if (galleries?.has(target)) {
@@ -137,17 +144,6 @@
           guide.scrollIntoView({block:"start"});
         });
       }
-      // Match the desktop gallery's full-resolution links in the installer
-      // panels. Leave the existing macOS link and default fallback intact.
-      for (const image of document.querySelectorAll(".platform-deck .installer-media > div > img")) {
-        const full = document.createElement("a");
-        full.href = image.src;
-        full.target = "_blank";
-        full.rel = "noopener";
-        image.replaceWith(full);
-        full.append(image);
-      }
-
       // The platform glyph also identifies the active package when the dial
       // is below the fold. Keep the localized heading and accessible name.
       for (const panel of panels) {

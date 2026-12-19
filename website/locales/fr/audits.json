@@ -108,7 +108,6 @@
  "fdf2cf9b7d": "Nous avons contrôlé les réservations Quick Swap, les messages privés, le déverrouillage Android et le second nœud de démarrage. Les deux nœuds concordaient au bloc 63,831. Le rapport présente les risques résiduels.",
  "c5a693ec99": "Sécurité des échanges et du portefeuille",
  "909382b4d1": "La plateforme est en ligne. Ce rapport distingue le terminal public des fonctions du portefeuille en préparation et précise les tests nécessaires avant la vente automatique.",
- "c88c81720f": "Reconnexion du réseau après une panne",
  "322161ba54": "Nous avons testé la reconnexion sans sites web ni nœuds d’amorçage actifs et les limites du premier contact. Le rapport examine aussi la confidentialité des groupes.",
  "a3568ead65": "Le message sur le mot de passe écrasait les commandes de minage et interrompait le démarrage. Seul ce message est désormais mis à jour. Le stockage du portefeuille et les règles de consensus restent inchangés."
 }

@@ -133,6 +133,10 @@ PAGES = {
                 "priority": "0.8", "freq": "monthly", "published": "2026-12-17", "crumb": "Cryptographic agility",
                 "og_title": "How Genoryn prepares for new cryptography",
                 "og_desc": "How Genoryn plans to test new algorithms, verify historical transactions and preserve access to existing wallets."},
+    "verification": {"path": "/quantum-verification", "file": "quantum-verification.html",
+                     "priority": "0.9", "freq": "daily", "crumb": "Quantum Security Verification",
+                     "og_title": "Quantum Security Verification | Genoryn Krypton",
+                     "og_desc": "Check the mainnet launch, real transfers, mining distribution and GNR issuance. Reproduce the checks using source code and your own node."},
 }
 
 # Long-form articles, served under /articles/ (featured first). Each has an Article, a FAQPage
@@ -223,7 +227,7 @@ APP = {"@type": "SoftwareApplication", "@id": SITE + "/#wallet", "name": "Genory
        "applicationCategory": "FinanceApplication", "applicationSubCategory": "Cryptocurrency wallet and miner",
        "operatingSystem": "Windows 10, Windows 11, Linux, macOS 14+", "softwareVersion": VERSION,
        "downloadUrl": "https://github.com/genoryn/genoryn/releases/latest", "url": SITE + "/download",
-       "image": OG, "screenshot": SITE + "/assets/shots/wallet-v1.0.84.png", "license": "https://opensource.org/licenses/MIT",
+       "image": OG, "screenshot": SITE + "/assets/shots/wallet-v1.0.86.png", "license": "https://opensource.org/licenses/MIT",
        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
        "featureList": ["Quantum-resistant zk-STARK shielded transfers", "Hybrid X25519 + ML-KEM-1024 encryption",
                        "GPU and CPU mining on Windows and Linux", "Verified light sync without a full node", "Optional full node"],
@@ -241,7 +245,7 @@ EXTENSION = {"@type": "SoftwareApplication", "@id": SITE + "/#extension", "name"
              "applicationCategory": "FinanceApplication", "applicationSubCategory": "Cryptocurrency wallet",
              "operatingSystem": "Chrome, Brave, Microsoft Edge", "softwareVersion": VERSION,
              "downloadUrl": f"https://github.com/genoryn/genoryn/releases/download/v{VERSION}/genoryn-extension-{VERSION}.zip",
-             "screenshot": SITE + "/assets/shots/extension-tab-v1.0.84.png",
+             "screenshot": SITE + "/assets/shots/extension-tab-v1.0.86.png",
              "url": SITE + "/download#extension", "image": OG, "license": "MIT OR Apache-2.0",
              "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
              "featureList": ["Light wallet in the browser", "Private sends and receipts", "Payment proofs", "Multiple wallets"],

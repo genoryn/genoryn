@@ -1,0 +1,38 @@
+.official-markets {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: stretch;
+  gap: 10px;
+  margin: 16px auto;
+  padding: 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  border-radius: 18px;
+  scroll-margin-top: 90px;
+}
+.official-markets .official-copy { padding: 5px 10px; align-self: center; }
+.official-markets strong { display: flex; align-items: center; gap: 8px; font: 600 16px/1.35 var(--font-display); color: var(--text-primary); }
+.official-markets strong .ni { width: 19px; height: 19px; flex: none; margin: 0; }
+.official-markets p { font: 400 13px/1.55 var(--font-sans); color: var(--text-secondary); margin: 5px 0 0; max-width: 72ch; }
+.official-markets a {
+  display: grid; grid-template-columns: auto 1fr auto; align-content: center; gap: 4px 8px;
+  padding: 12px 16px; background: var(--bg-inset); color: var(--text-primary);
+  border: 1px solid var(--line); border-radius: 12px; text-decoration: none;
+}
+.official-markets a .ni { margin: 0; align-self: center; width: 15px; height: 15px; }
+.official-markets a::after { grid-column: 3; grid-row: 1; content: "↗"; font-size: 13px; }
+.official-markets a span { font: 600 14px/1.35 var(--font-sans); overflow-wrap: anywhere; }
+.official-markets a b { grid-column: 1 / -1; font: 500 13px/1.5 var(--font-mono); color: var(--text-secondary); }
+.official-markets a:hover, .official-markets a:focus-visible { border-color: var(--line-strong); background: var(--bg-hover); }
+@media(max-width: 850px) {
+  .official-markets { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; padding: 9px; }
+  .official-markets .official-copy { grid-column: 1 / -1; padding: 6px 4px; }
+  .official-markets a { padding: 11px 9px; }
+  .official-markets a b { font-size: clamp(11px,3vw,13px); }
+}
+@media(max-width: 385px) {
+  .official-markets { grid-template-columns: 1fr; }
+  .official-markets a { grid-template-columns: auto 1fr auto auto; align-items: center; gap: 5px; }
+  .official-markets a b { grid-column: 3; }
+  .official-markets a::after { grid-column: 4; }
+}
