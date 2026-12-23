@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Genoryn Network | Mainnet seed</title>
-<meta name="description" content="Check Genoryn mainnet peer connectivity and the latest validated block.">
+<title>Genoryn Krypton | Whitepaper and mainnet seed</title>
+<meta name="description" content="Read the Genoryn Krypton whitepaper, download the English PDF and check the mainnet seed running on this server.">
 <!--SEO:seed-->
+<link rel="alternate" type="application/pdf" href="https://genoryn.net/assets/genoryn-whitepaper.pdf">
 <link rel="icon" href="/assets/genoryn-mark-dark.svg" type="image/svg+xml">
 <!--FX_HEAD-->
 <link rel="stylesheet" href="/assets/tokens.css">
@@ -43,16 +44,66 @@
   <symbol id="ns-refresh" viewBox="0 0 24 24"><path d="M4 11a8 8 0 0 1 13-5l3 3m0-6v6h-6M20 13a8 8 0 0 1-13 5l-3-3m0 6v-6h6"/></symbol>
   <symbol id="ns-pool" viewBox="0 0 24 24"><path d="m3 7 9-4 9 4-9 4zm0 5 9 4 9-4M3 17l9 4 9-4"/></symbol>
 </svg>
-<header id="top"><a class="brand" href="https://genoryn.org/" translate="no"><img alt="" width="32" height="32" src="/assets/genoryn-mark-dark.svg">Genoryn Network</a>
-<nav class="seed-jumps"><a href="#seeds">Mainnet seeds</a><a href="#setup">Run a full node</a><a href="#trouble">Troubleshooting</a></nav>
+<header id="top"><a class="brand" href="https://genoryn.org/" translate="no"><img alt="" width="32" height="32" src="/assets/genoryn-mark-dark.svg">Genoryn Krypton</a>
+<nav class="seed-jumps"><a href="#whitepaper">Whitepaper</a><a href="#mainnet">Seed node</a><a href="#setup">Run a full node</a></nav>
 <a class="back" href="https://genoryn.io/" translate="no">← genoryn.io</a>
 <!--LANG-->
 <button type="button" id="theme" aria-label="Change theme"><span aria-hidden="true">◐</span></button></header>
 <main>
+<article id="whitepaper" class="wp" aria-labelledby="wp-title">
+  <div class="wp-title">
+    <div class="wp-edition"><span>Whitepaper</span><span translate="no">1.0</span></div>
+    <h1 id="wp-title" translate="no">Genoryn Krypton</h1>
+    <p class="wp-sub">Private payments on a public ledger</p>
+    <p class="wp-author" translate="no">Zarazi Sokani</p>
+    <div class="wp-files"><a href="https://genoryn.net/assets/genoryn-whitepaper.pdf" download="genoryn-whitepaper.pdf" type="application/pdf"><svg aria-hidden="true"><use href="#n-download"/></svg><span>Download PDF</span></a><span>English · 2 pages</span></div>
+  </div>
+  <section class="wp-abstract"><h2>Abstract</h2><p>Can everyone check a payment without seeing who paid whom or how much? Genoryn Krypton uses a public record of proofs. Each full node checks that the sender controls the funds, that the amounts balance and that no coin is spent twice. The recipient’s wallet learns what it received.</p></section>
+  <section><h2>A payment</h2>
+    <p>Suppose Alice has 5 GNR and wants to pay Bob 2 GNR. Her wallet holds the secret details of a note, a record of value she can spend. The ledger holds a commitment to that note, a short fingerprint that hides its contents.</p>
+    <p>Alice’s wallet spends the note and creates two new ones. Bob receives the payment and Alice keeps the change. For this example, assume a fee of 0.01 GNR.</p>
+    <figure><dl>
+      <div><dt>Input</dt><dd translate="no">5 GNR</dd></div>
+      <div><dt>Payment</dt><dd translate="no">2 GNR</dd></div>
+      <div><dt>Change</dt><dd translate="no">2.99 GNR</dd></div>
+      <div><dt>Fee</dt><dd translate="no">0.01 GNR</dd></div>
+    </dl><figcaption>Only the fee is public. The other amounts illustrate what the wallets calculate.</figcaption></figure>
+  </section>
+  <section><h2>How a node checks the payment</h2>
+    <p>Alice’s wallet produces a proof called a STARK. It shows that her note belongs to the ledger, that she can spend it and that the new notes plus the fee equal the old value. The proof is bound to this transaction.</p>
+    <p>Each spent note leaves a public, one-time marker called a nullifier. Spending the same note again would produce the same marker. A node rejects a repeated marker without having to learn which note it came from.</p>
+  </section>
+  <section><h2>What stays private</h2>
+    <p>Bob’s wallet scans encrypted notes and opens the ones meant for him. The sender combines X25519 with ML-KEM-1024, a post-quantum standard, to protect the note in transit. A separate hash-based proof authorizes spending.</p>
+    <p>An observer can still see fees, transaction sizes, block times and mining payouts. Someone observing network traffic may link activity to a device. Sharing a receipt can also reveal details of a payment.</p>
+  </section>
+  <section><h2>How nodes agree</h2>
+    <p>Miners group transactions into blocks. Each block refers to its predecessor and carries a proof of work called KryptoHash. Full nodes check the work and the transactions independently. When valid histories compete, nodes follow the one with the most accumulated work.</p>
+    <p>Difficulty adjusts toward one block per minute. Two miners can briefly extend different histories. Each additional block makes a payment harder to reverse, assuming honest miners control most of the computing power.</p>
+  </section>
+  <section><h2>Where GNR comes from</h2>
+    <p>The first block issued no coins. The initial subsidy is 5 GNR per block and halves every 2,100,000 blocks. Total issuance cannot exceed 21 million GNR. The protocol allocates rewards and fees to miners according to accepted shares of work.</p>
+  </section>
+  <section><h2>Checking the record yourself</h2>
+    <p>A new node can ask a seed for peers. It then downloads blocks and checks them against the rules, starting from the same first block as other nodes. A seed cannot make a full node accept an invalid payment.</p>
+    <p>Anyone can compare the first block with the published launch record and inspect the verification code. Confidence in the system depends on the proof design, the software that implements it and how people protect their wallet secrets.</p>
+  </section>
+  <section class="wp-refs">
+    <h2>References</h2>
+    <ul>
+      <li><a href="https://github.com/genoryn/genoryn/blob/v1.0.86/docs/launch.md">Launch record</a></li>
+      <li><a href="https://github.com/genoryn/genoryn/tree/v1.0.86/docs/spec">Protocol specification</a></li>
+      <li><a translate="no" href="https://github.com/genoryn/genoryn/blob/v1.0.86/docs/spec/spend-circuit.md">StarkSpend v1</a></li>
+      <li><a translate="no" href="https://github.com/genoryn/genoryn/blob/v1.0.86/docs/spec/kryptohash.md">KryptoHash</a></li>
+    </ul>
+  </section>
+</article>
+<details id="seed-guide" class="wp-seed">
+<summary><svg aria-hidden="true"><use href="#n-node"/></svg><span>This server also runs a Genoryn mainnet seed.</span><b>View node status</b></summary>
 <section id="mainnet" class="ns-monitor">
   <div class="ns-lead">
     <p class="eyebrow" translate="no"><svg aria-hidden="true"><use href="#n-node"/></svg> GENORYN.NET <span>/</span> MAINNET</p>
-    <h1>Seed node</h1>
+    <h2>Seed node</h2>
     <p>A seed helps new nodes find peers. Each node verifies the blocks it receives.</p>
     <div class="ns-address">
       <span translate="no">P2P / TCP</span>
@@ -163,9 +214,10 @@
   </div>
 </section>
   <!--PREVIEW_STRIP-->
+</details>
 </main>
 <footer>
-  <a class="brand" href="#top" translate="no"><img alt="" width="32" height="32" src="/assets/genoryn-mark-dark.svg">Genoryn Network</a>
+  <a class="brand" href="#top" translate="no"><img alt="" width="32" height="32" src="/assets/genoryn-mark-dark.svg">Genoryn Krypton</a>
   <section><h2>Network</h2>
     <a href="https://genoryn.live/"><svg aria-hidden="true"><use href="#pulse"/></svg><span>Genoryn Live</span></a>
     <a href="https://genoryn.io/full-node"><svg aria-hidden="true"><use href="#n-node"/></svg><span>Running a full node</span></a>

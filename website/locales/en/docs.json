@@ -367,7 +367,6 @@
  "eec26ddd9a": "Transaction",
  "b497d88da4": "Proving (desktop CPU)",
  "7140f4f19d": "Verification",
- "f842c3e185": "Fee",
  "2cfc3a2b5b": "The proof is bound to the exact transaction through its sighash, which replaces a signature. Transactions expire after 120 blocks if not mined; the wallet then frees the notes they would have spent. Lock transactions (swaps) create a note spendable either by a claim with the secret or by a refund after the timelock.",
  "fc6f5a279e": "Transfers are private, yet the sender can prove a payment. When you send, the wallet keeps the one-time key of the payment output. <0>Proof</0> in the History tab (or <1/>) turns it into a short <2/> text.",
  "a8d4461bcf": "The verifier's wallet (or <0/>, or <1/>) finds the transaction's block and checks it against the chain.",

@@ -360,7 +360,6 @@
  "eec26ddd9a": "Transação",
  "b497d88da4": "Geração da prova (CPU de desktop)",
  "7140f4f19d": "Verificação",
- "f842c3e185": "Taxa",
  "2cfc3a2b5b": "A prova fica vinculada à transação exata por meio do seu sighash, que substitui uma assinatura. As transações expiram após 120 blocos se não forem mineradas; a carteira então libera as notas que elas gastariam. As transações de bloqueio (trocas) criam uma nota que pode ser gasta por um resgate com o segredo ou por um reembolso após o timelock.",
  "fc6f5a279e": "As transferências são privadas, mas o remetente pode comprovar um pagamento. Quando você envia, a carteira guarda a chave de uso único da saída do pagamento. <0>Comprovante</0> na aba Histórico (ou <1/>) a transforma em um texto curto <2/>.",
  "a8d4461bcf": "A carteira de quem verifica (ou <0/>, ou <1/>) encontra o bloco da transação e o confere com a cadeia.",

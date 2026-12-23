@@ -360,7 +360,6 @@
  "eec26ddd9a": "Transaktion",
  "b497d88da4": "Beweiserstellung (Desktop-CPU)",
  "7140f4f19d": "Verifikation",
- "f842c3e185": "Gebühr",
  "2cfc3a2b5b": "Der Beweis ist über seinen Sighash an genau die Transaktion gebunden, was eine Signatur ersetzt. Transaktionen laufen nach 120 Blöcken ab, wenn sie nicht gemint werden; die Wallet gibt dann die Notes frei, die sie ausgegeben hätten. Sperr-Transaktionen (Swaps) erzeugen eine Note, die entweder durch eine Einlösung mit dem Geheimnis oder durch eine Rückerstattung nach dem Timelock ausgegeben werden kann.",
  "fc6f5a279e": "Überweisungen sind privat, und doch kann der Absender eine Zahlung nachweisen. Beim Senden behält die Wallet den einmaligen Schlüssel des Zahlungs-Outputs. <0>Nachweis</0> im Tab Verlauf (oder <1/>) macht daraus einen kurzen <2/>-Text.",
  "a8d4461bcf": "Die Wallet des Prüfenden (oder <0/> oder <1/>) findet den Block der Transaktion und prüft ihn gegen die Chain.",

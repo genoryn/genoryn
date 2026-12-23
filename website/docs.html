@@ -27,6 +27,7 @@
     <nav class="dv-actions">
       <a href="/download"><svg class="dv-ic" aria-hidden="true"><use href="#n-download"/></svg><span>Get the wallet</span></a>
       <a href="/updates"><svg class="dv-ic" aria-hidden="true"><use href="#n-history"/></svg><span>Updates</span></a>
+      <a class="wp-link" href="https://genoryn.net/"><svg class="dv-ic" aria-hidden="true"><use href="#n-docs"/></svg><span>Whitepaper</span></a>
       <a href="/audits#ecosystem"><svg class="dv-ic" aria-hidden="true"><use href="#n-audit"/></svg><span>Security audits</span></a>
     </nav>
     </div>
@@ -222,7 +223,7 @@ cargo run --release -p krypton-release -- verify docs/release-key.pub SHA256SUMS
         <p>Charts of hashrate, supply, active miners, difficulty, issuance, block time, shares and transactions per block over 1 hour to all time; block finders; and peers.</p>
         <h3 id="your-node">Your node</h3>
         <p>The Windows and Linux packages include the pinned full node, kryptond 1.0.71. Its version can differ from the wallet version.</p>
-        <nav class="dv-platform"><a href="/full-node"><svg class="dv-ic" aria-hidden="true"><use href="#n-node"/></svg><span>Run a full node</span></a><a href="https://genoryn.net/"><svg class="dv-ic" aria-hidden="true"><use href="#n-globe"/></svg><span>Seed node</span></a></nav>
+        <nav class="dv-platform"><a href="/full-node"><svg class="dv-ic" aria-hidden="true"><use href="#n-node"/></svg><span>Run a full node</span></a><a href="https://genoryn.net/#mainnet"><svg class="dv-ic" aria-hidden="true"><use href="#n-globe"/></svg><span>Seed node</span></a></nav>
         <ul>
           <li><b>Run my own full node</b>, a switch: starts <code>kryptond</code>, which downloads and validates the whole chain, and starts it again whenever it stops while the wallet runs. No password: your own node checks everything itself. Until it has caught up (about a quarter of an hour the first time) the wallet reads from its light-mode nodes, genoryn.io by default, and then from your node by itself; the miner too uses your node only once it is at the tip.</li>
           <li><b>Let other nodes connect to it</b>, on by default (from 1.0.65): new nodes can sync from yours. Off, your node only connects out (<a href="#p2p">Peer-to-peer network</a>).</li>

@@ -360,7 +360,6 @@
  "eec26ddd9a": "Transaction",
  "b497d88da4": "Génération de la preuve (CPU de bureau)",
  "7140f4f19d": "Vérification",
- "f842c3e185": "Frais",
  "2cfc3a2b5b": "La preuve est liée à la transaction exacte par son sighash, qui remplace une signature. Les transactions expirent après 120 blocs si elles ne sont pas minées ; le portefeuille libère alors les notes qu’elles auraient dépensées. Les transactions de verrouillage (échanges) créent une note dépensable soit par une réclamation avec le secret, soit par un remboursement après le verrou temporel.",
  "fc6f5a279e": "Les transferts sont confidentiels, mais l’expéditeur peut prouver un paiement. Lors d’un envoi, le portefeuille conserve la clé à usage unique de la sortie de paiement. <0>Preuve</0> dans l’onglet Historique (ou <1/>) la transforme en un court texte <2/>.",
  "a8d4461bcf": "Le portefeuille du vérificateur (ou <0/>, ou <1/>) trouve le bloc de la transaction et le vérifie par rapport à la chaîne.",

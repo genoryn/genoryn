@@ -360,7 +360,6 @@
  "eec26ddd9a": "Transacción",
  "b497d88da4": "Generación de la prueba (CPU de escritorio)",
  "7140f4f19d": "Verificación",
- "f842c3e185": "Comisión",
  "2cfc3a2b5b": "La prueba está vinculada a la transacción exacta mediante su sighash, que sustituye a una firma. Las transacciones caducan tras 120 bloques si no se minan; entonces la billetera libera las notas que habrían gastado. Las transacciones de bloqueo (intercambios) crean una nota gastable bien mediante una reclamación con el secreto, bien mediante un reembolso cuando vence el bloqueo de tiempo.",
  "fc6f5a279e": "Las transferencias son privadas, pero el remitente puede demostrar un pago. Al enviar, la billetera guarda la clave de un solo uso de la salida del pago. <0>Prueba</0> en la pestaña Historial (o <1/>) la convierte en un texto <2/> corto.",
  "a8d4461bcf": "La billetera del verificador (o <0/>, o <1/>) encuentra el bloque de la transacción y lo comprueba con la cadena.",

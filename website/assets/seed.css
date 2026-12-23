@@ -14,8 +14,8 @@ body[data-page="seed"] .seed-jumps {gap:1.4em;font-size:14px}
 .ns-lead {min-width:0}
 .ns-lead .eyebrow {display:flex;gap:10px;align-items:center;letter-spacing:.09em;margin-bottom:14px;font-size:11px}
 .ns-lead .eyebrow span {color:var(--text-tertiary)}
-.ns-lead h1 {font-size:clamp(34px,3.55vw,54px);max-width:none;overflow-wrap:anywhere}
-.ns-lead h1 + p {max-width:49ch;line-height:1.52;color:var(--text-secondary);font-size:16px;margin:11px 0 20px}
+.ns-lead h2 {font-size:clamp(34px,3.55vw,54px);max-width:none;overflow-wrap:anywhere}
+.ns-lead h2 + p {max-width:49ch;line-height:1.52;color:var(--text-secondary);font-size:16px;margin:11px 0 20px}
 .ns-address {position:relative;display:inline-flex;gap:12px;align-items:center;max-width:100%;padding:4px 4px 4px 14px;
   background:var(--bg-field);border:1px solid var(--line-strong);border-radius:11px}
 .ns-address>span {font:500 11px var(--font-mono);color:var(--text-secondary)}
@@ -124,7 +124,7 @@ dl.ns-metrics>div [data-stat="version"] {font-size:clamp(15px,1.28vw,20px);lette
 }
 @media(max-width:760px) {
   .ns-monitor {grid-template-columns:minmax(0,1fr);padding:21px 0 12px}
-  .ns-lead h1+p {max-width:none;font-size:14px;margin:8px 0 14px}
+  .ns-lead h2+p {max-width:none;font-size:14px;margin:8px 0 14px}
   .ns-lead .eyebrow {margin-bottom:8px}
   .ns-address {display:flex;justify-content:space-between}
   .ns-address>span {display:block}
@@ -179,4 +179,70 @@ dl.ns-metrics>div [data-stat="version"] {font-size:clamp(15px,1.28vw,20px);lette
   body[data-page="seed"] header button {padding:4px 7px;gap:6px}
   body[data-page="seed"] header #theme {width:36px;flex:none}
   body[data-page="seed"] header .brand img {width:21px;height:21px}
+}
+
+/* The whitepaper is readable without a script or wallet. */
+.wp {max-width:690px;margin:0 auto;color:var(--text-primary);font:clamp(17px,1.45vw,19px)/1.62 Georgia,"Times New Roman",serif;overflow-wrap:anywhere;counter-reset:part;padding:clamp(34px,5vw,68px) 0 0}
+.wp-title {text-align:center}
+.wp-edition,.wp-files {display:flex;justify-content:center;align-items:center;gap:12px;font:500 13px/1.45 var(--font-sans);color:var(--text-secondary)}
+.wp-edition {font:600 11px/1.3 var(--font-mono);letter-spacing:.14em;text-transform:uppercase}
+.wp-edition::before,.wp-edition::after {content:"";width:36px;height:1px;background:var(--line-strong)}
+.wp h1,.wp h2 {font-family:inherit;letter-spacing:-.024em;line-height:1.16}
+.wp h1 {max-width:none;margin:18px auto 5px;font-size:clamp(32px,5vw,54px)}
+.wp .wp-sub {font-size:clamp(20px,2.4vw,28px);line-height:1.32;text-wrap:balance;letter-spacing:-.016em}
+.wp .wp-author {color:var(--text-secondary);font-style:italic;margin:14px 0 22px}
+.wp-files {flex-wrap:wrap}
+.wp-files a {display:inline-flex;align-items:center;gap:9px;padding:11px 18px;min-height:44px;border-radius:9px;font-size:14px;font-weight:600;background:var(--text-primary);color:var(--bg-app)}
+.wp-files a:hover {opacity:.82}
+.wp-files svg {width:17px;height:17px}
+.wp section {margin-top:1.8em}
+.wp section h2 {font-size:1.34em;margin:0 0 .48em}
+.wp section:not(.wp-refs,.wp-abstract) h2::before {counter-increment:part;content:counter(part) ". ";font-variant-numeric:tabular-nums}
+.wp section p+p {margin-top:.72em}
+.wp .wp-abstract {margin:2.2em 5% 2em;font-size:.95em}
+.wp-abstract :is(p,h2) {display:inline}
+.wp .wp-abstract h2 {font-size:1em;letter-spacing:0}
+.wp-abstract h2::after {content:". "}
+.wp:lang(ja) .wp-abstract h2::after,.wp:lang(zh) .wp-abstract h2::after {content:"。"}
+.wp figure {margin:1.2em 0 0}
+.wp dl {display:grid;gap:0;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid var(--line-strong);padding:16px 0;text-align:center;align-items:end}
+.wp dl div {position:relative;grid-column:auto}
+.wp dl div+div::before {position:absolute;bottom:0;left:0;transform:translateX(-50%);content:"+";color:var(--text-secondary)}
+.wp dl div:nth-child(2)::before {content:"="}
+.wp dt {font:500 13px/1.4 var(--font-sans);color:var(--text-secondary)}
+.wp dl div dd {font:600 1em/1.55 Georgia,serif;white-space:nowrap;margin-top:3px}
+.wp figcaption {text-align:center;font-size:.86em;color:var(--text-secondary);font-style:italic;margin-top:10px}
+.wp-refs {border-top:1px solid var(--line);padding-top:24px;font-size:.88em}
+.wp-refs ul {list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;margin:0;padding:0}
+.wp-refs a {text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--text-tertiary)}
+.wp-refs a:hover {text-decoration-color:currentColor}
+.wp-seed {margin:36px auto 44px}
+.wp-seed>summary {cursor:pointer;margin:auto;max-width:690px;border:1px solid var(--line-strong);padding:16px;border-radius:12px;display:flex;align-items:center;gap:12px;font-size:14px;list-style:none;background:var(--bg-raised)}
+.wp-seed>summary::-webkit-details-marker {display:none}
+.wp-seed>summary svg {flex:none}
+.wp-seed>summary b {font-weight:500;font-size:13px;margin-left:auto;color:var(--text-secondary)}
+.wp-seed>summary:after {content:"+";font-size:20px}
+.wp-seed[open]>summary:after {content:"−"}
+.wp-seed[open]>summary b {display:none}
+.wp-seed[open]>summary:after {margin-left:auto}
+.wp-seed>summary:hover {border-color:var(--text-tertiary)}
+@media(max-width:760px) {
+ .wp .wp-abstract{margin-inline:0}
+ .wp-refs ul {grid-template-columns:1fr}
+ .wp-seed>summary b {display:none}
+ .wp-seed>summary:after {margin-left:auto}
+}
+@media(max-width:560px) {
+ .wp dl {grid-template-columns:1fr;gap:8px}
+ .wp dl div {display:flex;justify-content:space-between;align-items:center;padding-left:23px;gap:6px}
+ .wp dl div+div::before {left:6px}
+ .wp dl div dd {margin-top:0}
+ .wp-files {gap:8px 12px}
+}
+@media print {
+ body[data-page="seed"] :is(header,footer,.wp-seed,.wp-files) {display:none}
+ body[data-page="seed"] {color:#111;background:white;--text-primary:#111;--text-secondary:#333;--line-strong:#888}
+ .wp {font-size:11.5pt;line-height:1.42;padding:0}
+ .wp section {break-inside:avoid}
+ .wp section:nth-of-type(4) {break-before:page}
 }

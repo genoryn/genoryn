@@ -308,6 +308,7 @@ def assemble(page, key, lang, langs, head, nav, foot):
     scripts = "" if lang == "en" else f'\n<script src="/assets/i18n/{lang}.js"></script>'
     html = html.replace("<!--FX_HEAD-->", head + scripts).replace("<!--NAV-->", nav).replace("<!--FOOTER-->", foot)
     # The seed portal uses its own origin and localized /<lang>/seed routes.
+    html = html.replace('href="https://genoryn.net/#', 'href="' + seo.local_url("/seed", lang) + '#')
     html = html.replace('href="https://genoryn.net/"', 'href="' + seo.local_url("/seed", lang) + '"')
     html = html.replace("<!--LANG-->", lang_menu(key, lang, langs)).replace("<!--LANG_DRAWER-->", lang_menu(key, lang, langs, True))
     html = html.replace("<!--I18N_NOTE-->", i18n_note(lang))

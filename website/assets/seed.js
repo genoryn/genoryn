@@ -16,8 +16,10 @@
   };
   function revealStep() {
     const step = byId(location.hash.slice(1));
-    if (!step?.matches("details.seed-step")) return;
-    step.open = true;
+    const guide = byId("seed-guide");
+    if (!step || !guide?.contains(step)) return;
+    guide.open = true;
+    if (step.matches("details.seed-step")) step.open = true;
     step.scrollIntoView({block:"start"});
   }
   window.addEventListener("hashchange", revealStep);

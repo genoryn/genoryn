@@ -360,7 +360,6 @@
  "eec26ddd9a": "İşlem",
  "b497d88da4": "Kanıt oluşturma (masaüstü CPU)",
  "7140f4f19d": "Doğrulama",
- "f842c3e185": "Ücret",
  "2cfc3a2b5b": "Kanıt, bir imzanın yerini alan sighash aracılığıyla tam olarak o işleme bağlanır. İşlemler kazılmazsa 120 blok sonra geçerliliğini yitirir; cüzdan ardından harcayacakları notları serbest bırakır. Kilit işlemleri (takaslar), ya sır ile yapılan bir taleple ya da zaman kilidinden sonra bir iadeyle harcanabilen bir not oluşturur.",
  "fc6f5a279e": "Transferler gizlidir, ancak gönderen bir ödemeyi kanıtlayabilir. Gönderdiğinizde cüzdan, ödeme çıktısının tek kullanımlık anahtarını saklar. Geçmiş sekmesindeki <0>Kanıt</0> (veya <1/>) bunu kısa bir <2/> metnine dönüştürür.",
  "a8d4461bcf": "Doğrulayanın cüzdanı (veya <0/> ya da <1/>) işlemin bloğunu bulur ve zincirle karşılaştırır.",

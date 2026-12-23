@@ -263,9 +263,13 @@ Open [Genoryn Live](https://genoryn.live/) and choose a period under **Transacti
 
 Times use UTC. Each sample counts toward the interval in which it ends. An interval with zero transactions still has data. The average excludes intervals without samples.
 
+### Whitepaper
+
+[Genoryn Krypton](https://genoryn.net/) · *Private payments on a public ledger* by Zarazi Sokani. Read it online or open the [two-page PDF](../website/assets/genoryn-whitepaper.pdf).
+
 ### Seed node
 
-[Genoryn Network](https://genoryn.net/) shows the seed’s block height, connected peers and the steps to run your own node.
+[Genoryn Network](https://genoryn.net/#mainnet) shows the seed’s block height, connected peers and the steps to run your own node.
 
 <a href="images/net-dec18.png"><img src="images/net-dec18.png" width="100%" alt="Mainnet seed status and setup links"></a>
 
