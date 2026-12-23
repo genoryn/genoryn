@@ -32,16 +32,37 @@
   <a href="#verify-your-download">Verify a download</a>
 </p>
 
+## Explore Genoryn
+
+[**Nine websites on desktop and mobile**](docs/websites.md) · [Wallet gallery](docs/gallery.md) · [Setup guides](#genoryn-websites-and-guides) · [Technical reference](#contents)
+
+Select a preview to see both screen sizes. The button below it opens the site. Figures in these screenshots are from 23 December 2026.
+
 <p align="center">
-  <a href="https://genoryn.io/"><img src="docs/images/open-io.svg" width="244" alt="Project home on genoryn.io"></a>
-  <a href="https://genoryn.org/"><img src="docs/images/open-org.svg" width="244" alt="All services on genoryn.org"></a>
-  <a href="https://genoryn.app/"><img src="docs/images/open-app.svg" width="244" alt="Get a wallet on genoryn.app"></a>
-  <a href="https://genoryn.exchange/"><img src="docs/images/open-exchange.svg" width="244" alt="Exchange on genoryn.exchange"></a>
-  <a href="https://genoryn.trade/"><img src="docs/images/open-trade.svg" width="244" alt="Quick Swap on genoryn.trade"></a>
-  <a href="https://genoryn.live/"><img src="docs/images/open-live.svg" width="244" alt="Live network on genoryn.live"></a>
-  <a href="https://genoryn.net/"><img src="docs/images/open-net.svg" width="244" alt="Run a node on genoryn.net"></a>
-  <a href="https://genoryn.community/"><img src="docs/images/open-community.svg" width="244" alt="Community on genoryn.community"></a>
-  <a href="https://genoryn.chat/"><img src="docs/images/open-chat.svg" width="244" alt="Genoryn Talks on genoryn.chat"></a>
+  <a href="docs/websites.md#project-home"><img src="docs/images/sites/io-desktop.png" width="32%" alt="Mainnet height and the monthly market overview on Genoryn.io"></a>
+  <a href="docs/websites.md#service-directory"><img src="docs/images/sites/org-desktop.png" width="32%" alt="The galaxy menu with eight services around the Genoryn mark"></a>
+  <a href="docs/websites.md#wallet-downloads"><img src="docs/images/sites/app-desktop.png" width="32%" alt="Wallet downloads and setup instructions for Windows"></a><br>
+  <a href="https://genoryn.io/"><img src="docs/images/open-io.svg" width="32%" alt="Project home on genoryn.io"></a>
+  <a href="https://genoryn.org/"><img src="docs/images/open-org.svg" width="32%" alt="All services on genoryn.org"></a>
+  <a href="https://genoryn.app/"><img src="docs/images/open-app.svg" width="32%" alt="Get a wallet on genoryn.app"></a>
+</p>
+
+<p align="center">
+  <a href="docs/websites.md#network-dashboard"><img src="docs/images/sites/live-desktop.png" width="32%" alt="Mainnet metrics, block activity and network map"></a>
+  <a href="docs/websites.md#exchange"><img src="docs/images/sites/exchange-desktop.png" width="32%" alt="GNR/BTC order book beside the price chart and order form"></a>
+  <a href="docs/websites.md#quick-swap"><img src="docs/images/sites/trade-desktop.png" width="32%" alt="Automatic offers next to the Quick Swap amount and quote form"></a><br>
+  <a href="https://genoryn.live/"><img src="docs/images/open-live.svg" width="32%" alt="Live network on genoryn.live"></a>
+  <a href="https://genoryn.exchange/"><img src="docs/images/open-exchange.svg" width="32%" alt="Exchange on genoryn.exchange"></a>
+  <a href="https://genoryn.trade/"><img src="docs/images/open-trade.svg" width="32%" alt="Quick Swap on genoryn.trade"></a>
+</p>
+
+<p align="center">
+  <a href="docs/websites.md#seed-node"><img src="docs/images/sites/net-desktop.png" width="32%" alt="Independent seed status and the full node setup guide"></a>
+  <a href="docs/websites.md#community"><img src="docs/images/sites/community-desktop.png" width="32%" alt="Featured article, community news and guides"></a>
+  <a href="docs/websites.md#genoryn-talks"><img src="docs/images/sites/chat-desktop.png" width="32%" alt="Signed-out view of Genoryn Talks with navigation for messages and exchange activity"></a><br>
+  <a href="https://genoryn.net/"><img src="docs/images/open-net.svg" width="32%" alt="Run a node on genoryn.net"></a>
+  <a href="https://genoryn.community/"><img src="docs/images/open-community.svg" width="32%" alt="Community on genoryn.community"></a>
+  <a href="https://genoryn.chat/"><img src="docs/images/open-chat.svg" width="32%" alt="Genoryn Talks on genoryn.chat"></a>
 </p>
 
 <p align="center">
@@ -49,7 +70,7 @@
   <a href="https://genoryn.io/network-map">Network map</a> ·
   <a href="https://genoryn.io/docs">Docs</a> ·
   <a href="https://genoryn.io/faq">FAQ</a> ·
-  <a href="docs/gallery.md">Screenshots</a> ·
+  <a href="https://genoryn.io/quantum-verification">Quantum Security Verification</a> ·
   <a href="SECURITY.md">Security</a>
 </p>
 
@@ -67,7 +88,7 @@ The cheapest sell offer sits just above the spread and the highest buy offer jus
 
 [![Exchange with a GNR price chart, bids, asks and a sample order form](website/assets/shots/web-terminal-dec19.png)](website/assets/shots/web-terminal-dec19.png)
 
-**Create an offer in Trade.** Choose Buy GNR or Sell GNR, then enter your price and amount. Select a reference or the best opposing price to fill the price field. With a shared balance, the percentage buttons and Max use the available currency after an estimated reserve. The wallet checks the final terms locally. The Exchange and Quick Swap examples use sample data.
+**Create an offer in Trade.** Choose Buy GNR or Sell GNR, then enter your price and amount. Select a reference or the best opposing price to fill the price field. With a shared balance, the percentage buttons and Max use the available currency after an estimated reserve. The wallet checks the final terms locally. The order form and quote examples in this section use sample data.
 
 **Price per GNR** opens on one month. Choose 1D, 7D, 1M, 3M or All. The chart uses up to 2,000 verified swaps. Gaps mean no data was available for those intervals. **Candles** summarize completed swaps over time. **Depth** shows how much GNR is currently offered at each price. **Recent orders** shows new listings that may still be available. [Read the charts](docs/market-depth.md#reading-the-charts) · [Open Exchange](https://genoryn.exchange/) · [Mobile view](website/assets/shots/web-chart-dec19.png)
 
@@ -127,7 +148,7 @@ A link or QR code identifies a public listing. It cannot authorize spending. Nev
 
 | [Network dashboard](https://genoryn.live/) | [Independent seed](https://genoryn.net/) |
 | --- | --- |
-| ![Mainnet overview and network activity](website/assets/shots/preview-live.png) | ![Seed status and node setup](website/assets/shots/preview-node.png) |
+| ![Mainnet overview and network activity](docs/images/sites/live-desktop.png) | ![Seed status and node setup](docs/images/sites/net-desktop.png) |
 
 ## macOS wallet
 
@@ -192,13 +213,19 @@ The browser extension now checks the complete words when you confirm a new backu
 
 ## Genoryn websites and guides
 
-The [screenshot gallery](docs/gallery.md#websites) includes the refreshed Genoryn hub and public pages from 18 December 2026. Open each site for current figures.
+[Open the complete website tour](docs/websites.md) · [Browse guides and examples](docs/gallery.md#websites)
 
-| [Genoryn.org](https://genoryn.org/) | [Genoryn Apps](https://genoryn.app/) |
-| --- | --- |
-| ![Genoryn service directory](website/assets/shots/hub-v1.0.86.png) | ![Device selector and installation steps](docs/images/apps-dec19.png) |
-| [Genoryn.io](https://genoryn.io/) | [Genoryn Community](https://genoryn.community/) |
-| ![Mainnet homepage and project navigation](docs/images/home-dec18.png) | ![Community news and guides](docs/images/community-dec18.png) |
+### On a phone
+
+Check network activity, choose a wallet or open the service directory. Tap any screen to enlarge it.
+
+<p align="center">
+  <a href="docs/images/sites/io-stats.png"><img src="docs/images/sites/io-stats.png" width="30%" alt="Monthly swaps and current bids on a phone"></a>
+  <a href="docs/images/sites/app-mobile.png"><img src="docs/images/sites/app-mobile.png" width="30%" alt="Android downloads and installation guide on a phone"></a>
+  <a href="docs/images/sites/org-light.png"><img src="docs/images/sites/org-light.png" width="30%" alt="Service directory in light mode"></a>
+</p>
+
+### Choose a destination
 
 | Destination | What to do there |
 | --- | --- |
@@ -985,7 +1012,8 @@ It makes such a swap cost what a real one costs, real bitcoin through a real con
 fees of both chains, and it bounds what any one swap can do. An offer that follows the market
 price therefore never goes past the limit its owner set.
 
-[genoryn.io/exchange](https://genoryn.io/exchange) opens on the latest 30 online offers per side. **All offers** includes older listings. Completed swaps show
+[Exchange](https://genoryn.exchange/) opens with up to 30 online offers per side, ranked by price.
+Select **All** for more offers or **Recent orders** for the newest listings across both sides. Completed swaps show
 what the GNR chain proves: the claim transaction, its block, the hash lock, the revealed secret
 and the refund height.
 
