@@ -195,5 +195,15 @@
  "35968772c8": "Protokollspezifikation",
  "368a91922a": "Auf diesem Server läuft auch ein Seed-Knoten für das Genoryn-Mainnet.",
  "b200778a04": "Knotenstatus ansehen",
- "fcf6ab1e8c": "Lies das Whitepaper zu Genoryn Krypton, lade die englische PDF-Datei herunter und prüfe den Status des Seed-Knotens, der auf diesem Server im Mainnet läuft."
+ "fcf6ab1e8c": "Lies das Whitepaper zu Genoryn Krypton, lade die englische PDF-Datei herunter und prüfe den Status des Seed-Knotens, der auf diesem Server im Mainnet läuft.",
+ "3fb14560eb": "Wallet-Ansicht",
+ "b5312a9551": "Öffentliches Register",
+ "7e6fefff0f": "Verborgen",
+ "e72c777418": "Dieses Beispiel zeigt die Sicht von Absender und Empfänger zusammen.",
+ "c037fd727e": "Im Register sind die Gebühr und ein Beweis sichtbar. Die Höhe der Zahlung und des Wechselgelds bleibt verborgen.",
+ "8521875659": "Neuausgabe pro Block",
+ "f051d43380": "Erster Block im Zeitraum",
+ "70e45e5c11": "GNR pro Block",
+ "6fe2f2e005": "Halbierungen",
+ "281daca362": "Wähle einen Zeitraum, um die Neuausgabe nach der jeweiligen Halbierung zu sehen."
 }

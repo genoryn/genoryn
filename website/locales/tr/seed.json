@@ -195,5 +195,15 @@
  "35968772c8": "Protokol özellikleri",
  "368a91922a": "Bu sunucuda ayrıca Genoryn ana ağı için bir başlangıç düğümü çalışıyor.",
  "b200778a04": "Düğüm durumunu gör",
- "fcf6ab1e8c": "Genoryn Krypton teknik belgesini okuyun, İngilizce PDF dosyasını indirin ve bu sunucuda çalışan ana ağ başlangıç düğümünün durumunu kontrol edin."
+ "fcf6ab1e8c": "Genoryn Krypton teknik belgesini okuyun, İngilizce PDF dosyasını indirin ve bu sunucuda çalışan ana ağ başlangıç düğümünün durumunu kontrol edin.",
+ "3fb14560eb": "Cüzdan görünümü",
+ "b5312a9551": "Açık defter",
+ "7e6fefff0f": "Gizli",
+ "e72c777418": "Bu örnek, gönderenin ve alıcının gördüğü bilgileri bir arada gösterir.",
+ "c037fd727e": "Defterde işlem ücreti ve bir kanıt görünür. Ödeme ve para üstü tutarları gizli kalır.",
+ "8521875659": "Blok başına üretim",
+ "f051d43380": "Dönemin ilk bloğu",
+ "70e45e5c11": "Blok başına GNR",
+ "6fe2f2e005": "Yarılanma sayısı",
+ "281daca362": "Her yarılanmadan sonra blok başına üretilen miktarı görmek için bir dönem seçin."
 }

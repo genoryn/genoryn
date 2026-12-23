@@ -195,5 +195,15 @@
  "35968772c8": "Spécification du protocole",
  "368a91922a": "Ce serveur héberge aussi un nœud d’amorçage du réseau principal de Genoryn.",
  "b200778a04": "Voir l’état du nœud",
- "fcf6ab1e8c": "Lisez le livre blanc de Genoryn Krypton, téléchargez le PDF en anglais et vérifiez l’état du nœud d’amorçage du réseau principal hébergé sur ce serveur."
+ "fcf6ab1e8c": "Lisez le livre blanc de Genoryn Krypton, téléchargez le PDF en anglais et vérifiez l’état du nœud d’amorçage du réseau principal hébergé sur ce serveur.",
+ "3fb14560eb": "Vue du portefeuille",
+ "b5312a9551": "Registre public",
+ "7e6fefff0f": "Masqué",
+ "e72c777418": "Cet exemple réunit les vues de l’expéditeur et du destinataire.",
+ "c037fd727e": "Le registre affiche les frais et une preuve. Les montants du paiement et de la monnaie rendue restent masqués.",
+ "8521875659": "Émission par bloc",
+ "f051d43380": "Premier bloc de la période",
+ "70e45e5c11": "GNR par bloc",
+ "6fe2f2e005": "Réductions de moitié",
+ "281daca362": "Choisissez une période pour voir l’émission par bloc après chaque réduction de moitié."
 }

@@ -195,5 +195,15 @@
  "35968772c8": "Especificação do protocolo",
  "368a91922a": "Este servidor também hospeda um nó de descoberta da rede principal do Genoryn.",
  "b200778a04": "Ver estado do nó",
- "fcf6ab1e8c": "Leia o livro branco do Genoryn Krypton, baixe o PDF em inglês e consulte o estado do nó de descoberta da rede principal neste servidor."
+ "fcf6ab1e8c": "Leia o livro branco do Genoryn Krypton, baixe o PDF em inglês e consulte o estado do nó de descoberta da rede principal neste servidor.",
+ "3fb14560eb": "Visão da carteira",
+ "b5312a9551": "Registro público",
+ "7e6fefff0f": "Oculto",
+ "e72c777418": "Este exemplo reúne o que o remetente e o destinatário veem.",
+ "c037fd727e": "O registro mostra a taxa e uma prova. Os valores do pagamento e do troco ficam ocultos.",
+ "8521875659": "Subsídio por bloco",
+ "f051d43380": "Primeiro bloco do período",
+ "70e45e5c11": "GNR por bloco",
+ "6fe2f2e005": "Reduções pela metade",
+ "281daca362": "Escolha um período para ver o subsídio após cada redução pela metade."
 }
