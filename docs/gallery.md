@@ -1,6 +1,6 @@
 # Genoryn in pictures
 
-[Trading terminal](#trading-terminal) · [Desktop](#desktop-wallet) · [Android](#android-wallet) · [Browser](#browser-wallet) · [Websites](#websites) · [Transactions](#transaction-activity) · [Messenger](#messenger)
+[Trading terminal](#trading-terminal) · [Desktop](#desktop-wallet) · [Android](#android-wallet) · [Browser](#browser-wallet) · [Websites](#websites) · [All nine domains](websites.md) · [Transactions](#transaction-activity) · [Messenger](#messenger)
 
 Select a screenshot for the original. Wallet screens use demonstration accounts. All prices and statistics are examples or snapshots. Check [Genoryn Live](https://genoryn.live/) for current data.
 
@@ -226,19 +226,27 @@ The extension requires explicit consent for a single snapshot. [See the walkthro
 
 ## Websites
 
-The [service directory](https://genoryn.org/) connects the network dashboard, wallet installers, documentation and community. These previews use sample figures and snapshots from 18 December 2026.
+[**Open the full tour of all nine websites**](websites.md) for desktop and phone screenshots side by side. The directory, home, apps, live dashboard, seed and community previews below were captured on 23 December 2026. Other examples include earlier snapshots and sample data.
+
+[Exchange](websites.md#exchange) · [Quick Swap](websites.md#quick-swap) · [Genoryn Talks](websites.md#genoryn-talks)
 
 ### Hub
 
-<a href="../website/assets/shots/hub-v1.0.86.png"><img src="../website/assets/shots/hub-v1.0.86.png" width="100%" alt="Genoryn hub with links to wallets, network data and communication"></a>
+[genoryn.org](https://genoryn.org/) · [Desktop and phone](websites.md#service-directory)
+
+<a href="images/sites/org-desktop.png"><img src="images/sites/org-desktop.png" width="100%" alt="The galaxy menu with eight services around the Genoryn mark"></a>
 
 ### Home
 
-<a href="images/home-dec18.png"><img src="images/home-dec18.png" width="100%" alt="Genoryn home with the network map and internal market data"></a>
+[genoryn.io](https://genoryn.io/) · [Desktop and phone](websites.md#project-home)
+
+<a href="images/sites/io-desktop.png"><img src="images/sites/io-desktop.png" width="100%" alt="Mainnet height and the monthly market overview on Genoryn.io"></a>
 
 ### Apps
 
-<a href="images/apps-dec19.png"><img src="images/apps-dec19.png" width="100%" alt="Apps"></a>
+[genoryn.app](https://genoryn.app/) · [Desktop and phone](websites.md#wallet-downloads)
+
+<a href="images/sites/app-desktop.png"><img src="images/sites/app-desktop.png" width="100%" alt="Wallet downloads and setup instructions for Windows"></a>
 
 ### Download
 
@@ -250,7 +258,9 @@ The [service directory](https://genoryn.org/) connects the network dashboard, wa
 
 ### Live
 
-<a href="images/live-dec18.png"><img src="images/live-dec18.png" width="100%" alt="Genoryn Live with the public mainnet overview, network map and chart"></a>
+[genoryn.live](https://genoryn.live/) · [Desktop and phone](websites.md#network-dashboard)
+
+<a href="images/sites/live-desktop.png"><img src="images/sites/live-desktop.png" width="100%" alt="Mainnet metrics, block activity and network map"></a>
 
 ### Transaction activity
 
@@ -267,7 +277,9 @@ Times use UTC. Each sample counts toward the interval in which it ends. An inter
 
 [Genoryn Network](https://genoryn.net/) shows the seed’s block height, connected peers and the steps to run your own node.
 
-<a href="images/net-dec18.png"><img src="images/net-dec18.png" width="100%" alt="Mainnet seed status and setup links"></a>
+[genoryn.net](https://genoryn.net/) · [Desktop and phone](websites.md#seed-node)
+
+<a href="images/sites/net-desktop.png"><img src="images/sites/net-desktop.png" width="100%" alt="Independent seed status and the full node setup guide"></a>
 
 ### Documentation
 
@@ -277,7 +289,9 @@ Times use UTC. Each sample counts toward the interval in which it ends. An inter
 
 ### Community
 
-<a href="images/community-dec18.png"><img src="images/community-dec18.png" width="100%" alt="Community"></a>
+[genoryn.community](https://genoryn.community/) · [Desktop and phone](websites.md#community)
+
+<a href="images/sites/community-desktop.png"><img src="images/sites/community-desktop.png" width="100%" alt="Featured article, community news and guides"></a>
 
 ### News
 
