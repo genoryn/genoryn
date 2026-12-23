@@ -51,7 +51,7 @@ PAGES = {
     "hub": {"path": "/hub", "file": "hub.html", "priority": "0.8", "freq": "daily",
             "og_title": "Genoryn", "og_desc": "Find wallets, network data, guides and discussions in one place."},
     "seed": {"path": "/seed", "file": "seed.html", "priority": "0.8", "freq": "daily",
-             "og_title": "Genoryn Network", "og_desc": "Check the independent seed node and learn how Genoryn peers connect."},
+             "og_title": "Genoryn Krypton | Whitepaper and mainnet seed", "og_desc": "Read the Genoryn Krypton whitepaper, download the English PDF and check the mainnet seed running on this server."},
     "download": {"path": "/download", "file": "download.html", "priority": "0.9", "freq": "weekly",
                  "og_title": "Download the Genoryn Krypton (GNR) Wallet for Windows, Linux, macOS and Android",
                  "og_desc": "Download Genoryn Krypton for Windows, Linux, macOS and Android. The Mac preview includes Exchange and a full node without mining."},
@@ -486,7 +486,13 @@ def graph(page, lang="en"):
     modified = lastmod(page, lang)
     coin = {"@id": GNR["@id"]}
     items = [ORG, WEBSITE]
-    if p["path"] in PORTALS:
+    if page == "seed":
+        items = [{"@type": "TechArticle", "@id": url + "#whitepaper", "url": url,
+                  "headline": p["og_title"], "description": p["og_desc"], "inLanguage": "en",
+                  "version": "1.0", "author": {"@type": "Person", "name": "Zarazi Sokani"},
+                  "encoding": {"@type": "MediaObject", "encodingFormat": "application/pdf",
+                               "contentUrl": "https://genoryn.net/assets/genoryn-whitepaper.pdf"}}]
+    elif p["path"] in PORTALS:
         # Each portal has its own homepage, with language variants on that origin.
         root = local_url(p["path"], "en")
         website = {"@type": "WebSite", "@id": root + "#website", "url": root,

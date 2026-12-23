@@ -16,8 +16,10 @@
   };
   function revealStep() {
     const step = byId(location.hash.slice(1));
-    if (!step?.matches("details.seed-step")) return;
-    step.open = true;
+    const guide = byId("seed-guide");
+    if (!step || !guide?.contains(step)) return;
+    guide.open = true;
+    if (step.matches("details.seed-step")) step.open = true;
     step.scrollIntoView({block:"start"});
   }
   window.addEventListener("hashchange", revealStep);
@@ -148,4 +150,66 @@
   window.addEventListener("pageshow", update);
   setInterval(update, 30000);
   update();
+})();
+
+
+// Read-only illustrations. The examples never access wallet or network data.
+(() => {
+  const paper = document.getElementById("whitepaper");
+  if (!paper) return;
+  const form = paper.querySelector(".wp-payment");
+  const model = paper.querySelector(".wp-issuance");
+  if (form && model) {
+    const tabs = form.querySelectorAll(".wp-switch button");
+    const values = Array.from(form.querySelectorAll("dd")).slice(0, 3);
+    const original = values.map(n => n.textContent);
+    const hidden = form.querySelector("#wp-hidden").textContent;
+    const feedback = form.querySelectorAll(".wp-feedback span");
+    function selectMode(mode) {
+      tabs.forEach((tab, i) => tab.setAttribute("aria-pressed", String(i === mode)));
+      form.classList.toggle("wp-public", mode === 1);
+      values.forEach((n, i) => {
+        n.textContent = mode ? hidden : original[i];
+        n.translate = !!mode;
+      });
+      feedback.forEach((n, i) => n.hidden = i !== mode);
+    }
+    tabs.forEach((button, mode) => button.addEventListener("click", () => selectMode(mode)));
+    form.querySelector(".wp-switch").hidden = false;
+    selectMode(0);
+
+    // Match the mainnet subsidy schedule in krypton-core/src/emission.rs.
+    // Height zero has no subsidy. The first payment follows at height one.
+    const bars = model.querySelectorAll("button");
+    const heights = new Intl.NumberFormat(document.documentElement.lang);
+    const amounts = new Intl.NumberFormat(document.documentElement.lang, {maximumFractionDigits: 8});
+    const first = i => heights.format(1 + 2100000 * i);
+    const subsidy = i => amounts.format(Math.floor(500000000 / 2 ** i) / 100000000);
+    function choose(n) {
+      bars.forEach((b, i) => b.setAttribute("aria-pressed", String(n === i)));
+      model.querySelector("#wp-height").textContent = first(n);
+      model.querySelector("#wp-amount").textContent = subsidy(n);
+    }
+    bars.forEach((b, i) => {
+      b.title = "#" + first(i) + " · " + subsidy(i) + " GNR";
+      b.setAttribute("aria-label", i + " · " + b.title);
+      b.addEventListener("click", () => choose(i));
+    });
+    choose(0);
+    model.hidden = false;
+  }
+
+  // An engraved line pattern, drawn once and kept outside the text column.
+  const group = document.getElementById("wp-lines");
+  if (!group) return;
+  for (let i = 0; i < 34; i++) {
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    const d = "M -40 " + (60 + 9 * i) + " C 105 " + (685 - i * 14) +
+      " 265 " + (55 + 6 * i) + " 495 " + (240 + 4 * i) +
+      " S 760 " + (140 + i * 3) + " 970 " + (245 + 3 * i) +
+      " C 1170 " + (500 - i * 12) + " 1250 " + (-155 + 20 * i) + " 1490 " + (333 - 6 * i);
+    path.setAttribute("d", d);
+    path.setAttribute("vector-effect", "non-scaling-stroke");
+    group.append(path);
+  }
 })();

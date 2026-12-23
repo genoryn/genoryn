@@ -24,6 +24,12 @@
 </p>
 
 <p align="center">
+  <a href="https://genoryn.net/"><b>Genoryn Krypton whitepaper</b></a> ·
+  <a href="website/assets/genoryn-whitepaper.pdf">PDF · 2 pages</a><br>
+  <i>Private payments on a public ledger</i> · Zarazi Sokani
+</p>
+
+<p align="center">
   <a href="https://genoryn.io/download"><b>Windows &amp; Linux</b></a> ·
   <a href="https://github.com/genoryn/genoryn/releases/download/v1.0.86/GenorynKrypton-1.0.86-macOS-Universal.dmg"><b>macOS DMG</b></a> ·
   <a href="https://github.com/genoryn/genoryn/releases/download/v1.0.86/GenorynKrypton-1.0.86-macOS-Universal.zip"><b>macOS ZIP</b></a> ·
@@ -39,7 +45,7 @@
   <a href="https://genoryn.exchange/"><img src="docs/images/open-exchange.svg" width="244" alt="Exchange on genoryn.exchange"></a>
   <a href="https://genoryn.trade/"><img src="docs/images/open-trade.svg" width="244" alt="Quick Swap on genoryn.trade"></a>
   <a href="https://genoryn.live/"><img src="docs/images/open-live.svg" width="244" alt="Live network on genoryn.live"></a>
-  <a href="https://genoryn.net/"><img src="docs/images/open-net.svg" width="244" alt="Run a node on genoryn.net"></a>
+  <a href="https://genoryn.net/"><img src="docs/images/open-net.svg" width="244" alt="Genoryn Krypton whitepaper and mainnet seed"></a>
   <a href="https://genoryn.community/"><img src="docs/images/open-community.svg" width="244" alt="Community on genoryn.community"></a>
   <a href="https://genoryn.chat/"><img src="docs/images/open-chat.svg" width="244" alt="Genoryn Talks on genoryn.chat"></a>
 </p>
@@ -121,11 +127,15 @@ A link or QR code identifies a public listing. It cannot authorize spending. Nev
 | Resume mining | The restart option starts checked. Start mining yourself once with it enabled. After an update or wallet restart, unlock the same payout wallet to resume with the approved device and limits. **Stop** or disabling the option cancels that permission. |
 | Android and Chrome | Review public offers by QR code on Android or by link in the extension. Complete trades on desktop. Android also estimates the selected wallet’s total USD value locally when current prices are available. |
 
+### Whitepaper
+
+[Private payments on a public ledger](https://genoryn.net/) by Zarazi Sokani follows a single GNR payment from one wallet to another. It explains what a full node can check, which details remain private and how Genoryn issues new coins. [Download the English PDF](https://genoryn.net/assets/genoryn-whitepaper.pdf).
+
 ### Network map
 
-[Genoryn Live](https://genoryn.live/) shows the network map, hashrate, difficulty and recent blocks. Select a time range or expand the map to full screen. [Genoryn Network](https://genoryn.net/) reports the independent seed node’s status and explains how to run a full node.
+[Genoryn Live](https://genoryn.live/) shows the network map, hashrate, difficulty and recent blocks. Select a time range or expand the map to full screen. [Genoryn Network](https://genoryn.net/#mainnet) reports the independent seed node’s status and explains how to run a full node.
 
-| [Network dashboard](https://genoryn.live/) | [Independent seed](https://genoryn.net/) |
+| [Network dashboard](https://genoryn.live/) | [Independent seed](https://genoryn.net/#mainnet) |
 | --- | --- |
 | ![Mainnet overview and network activity](website/assets/shots/preview-live.png) | ![Seed status and node setup](website/assets/shots/preview-node.png) |
 
@@ -206,7 +216,7 @@ The [screenshot gallery](docs/gallery.md#websites) includes the refreshed Genory
 | [Genoryn.org](https://genoryn.org/) | Find the wallet, network and community sites. |
 | [Genoryn.app](https://genoryn.app/) | Choose your platform, verify the download and follow the setup guide. |
 | [Genoryn.live](https://genoryn.live/) | Inspect the network map, hashrate, difficulty and block history. |
-| [Genoryn.net](https://genoryn.net/) | Check the independent Mainnet seed. Nodes validate blocks locally. |
+| [Genoryn.net](https://genoryn.net/) | Read the [whitepaper](https://genoryn.net/) or check the [mainnet seed](https://genoryn.net/#mainnet) hosted on the same server. |
 | [Genoryn.exchange](https://genoryn.exchange/) | Compare the order book, price chart, depth and completed swaps. |
 | [Genoryn.trade](https://genoryn.trade/) | Enter a GNR amount and preview a Quick Swap. |
 | [Genoryn.community](https://genoryn.community/) | Browse news, external coverage, articles and the forum. |
