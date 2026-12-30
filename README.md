@@ -55,22 +55,43 @@
 
 ## Genoryn World · Aboard Meridian
 
-[**Enter Genoryn World**](https://genoryn.io/world) · [Meeting calendar](https://genoryn.io/world/meetings) · [Official World channel](https://genoryn.io/talks/chat/world) · [Windows x64](https://github.com/genoryn/genoryn_world/releases/latest) · [Source](https://github.com/genoryn/genoryn_world)
+[**Enter Genoryn World**](https://genoryn.io/world) · [Meeting calendar](https://genoryn.io/world/meetings) · [World in Talks](https://genoryn.io/talks/chat/world) · [Windows x64](https://genoryn.io/world#enter) · [Source](https://github.com/genoryn/genoryn_world)
 
-[![The Genoryn World website showing Meridian passing the Genesis ring in the rain](docs/world-web/desktop.png)](https://genoryn.io/world)
+[![Genoryn World and the Meridian train above the city](docs/world-web/desktop.png)](https://genoryn.io/world)
 
-Ride through a landscape shaped by the Genoryn network. At the model on the lower deck, pick a block and follow its contributors into the skyline. Upstairs, meet other passengers in the studios or watch the city from the Sky Terrace.
+Take a seat at the table by the rear window. Hold **F** to talk to nearby passengers. At the network model, press **E** and use the arrow keys to explore recent blocks and the towers that contributed to them.
+
+[![Windows 0.4.3 gallery showing the new aft salon and a group around the table](docs/world-web/inside.png)](https://genoryn.io/world#gallery)
+
+The group scenes use offline passengers. The [full gallery](https://github.com/genoryn/genoryn_world/blob/main/docs/GALLERY.md#windows-043) includes all six rooms upstairs.
+
+### Find the next meeting
+
+[![An official Genoryn World meeting card in the General chat](docs/world-web/meeting.png)](https://genoryn.io/talks/chat/world)
+
+[![Compact World schedule under the online members in Talks](docs/world-web/agenda.png)](https://genoryn.io/talks/chat)
+
+In [live chat](https://genoryn.io/talks/chat), look below the online members for the next three meetings. On a phone, tap the people icon. Choose a time to open the meeting details or **Calendar** for the full schedule. Each device shows its local time.
+
+Only meetings the operator shares with the website appear here. Personal invitations stay on board. The screenshots capture one published meeting. Check the [live calendar](https://genoryn.io/world/meetings) for changes.
 
 <details>
-<summary>Mobile view, public meetings and reminders</summary>
+<summary>Phone screens, meeting reminders and the Windows installer</summary>
 
-<a href="https://genoryn.io/world"><img src="docs/world-web/mobile.png" width="320" alt="The Genoryn World website on a phone"></a>
+<a href="https://genoryn.io/world"><img src="docs/world-web/mobile.png" width="265" alt="Genoryn World on mobile"></a>
+<a href="https://genoryn.io/talks/chat/world"><img src="docs/world-web/channel-mobile.png" width="265" alt="The official World channel on mobile"></a>
 
-The website works on desktop and mobile. The Meridian client runs on Windows x64. Open the [installation guide](https://genoryn.io/world#enter) for the current release, size and SHA-256 checksum. Use a separate passenger account. Never enter wallet credentials, recovery words or mining keys.
+[![A public meeting in the phone layout](docs/world-web/meeting-mobile.png)](https://genoryn.io/talks/chat)
 
-Only meetings explicitly shared with the website are eligible for the [calendar](https://genoryn.io/world/meetings). The directory requires separate operator enrollment. When it is unavailable, no schedule is inferred. [Enable reminders in Talks](https://genoryn.io/talks/chat/world#world-reminders) and keep the channel open to see notices for published meetings. Scheduled times are shown in your local time zone. Personal invitations stay on board.
+[Enable reminders](https://genoryn.io/talks/chat/world#world-reminders) and keep Talks open in a visible, active tab. It can alert you ten minutes and one minute before the scheduled start. These reminders are local to that browser.
 
-[Field guide](https://github.com/genoryn/genoryn_world/blob/main/docs/FIELD-GUIDE.md) · [Screenshot gallery](https://github.com/genoryn/genoryn_world/blob/main/docs/GALLERY.md) · [Public meeting contract](https://github.com/genoryn/genoryn_world/blob/main/docs/MEETINGS-API.md) · [Security](https://github.com/genoryn/genoryn_world/blob/main/SECURITY.md)
+[![Meeting calendar with a public event, room and local time](docs/world-web/calendar.png)](https://genoryn.io/world/meetings)
+
+Visit the website on any device. The Meridian client requires Windows x64. Use the [installation guide](https://genoryn.io/world#enter) for the current version, download and SHA-256 checksum. Use a separate passenger account. Never enter wallet credentials, recovery words or mining keys.
+
+[![Genoryn World installer and verification details](docs/world-web/entry.png)](https://genoryn.io/world#enter)
+
+[Field guide](https://github.com/genoryn/genoryn_world/blob/main/docs/FIELD-GUIDE.md) · [Meeting API](https://github.com/genoryn/genoryn_world/blob/main/docs/MEETINGS-API.md) · [Security](https://github.com/genoryn/genoryn_world/blob/main/SECURITY.md)
 
 </details>
 
