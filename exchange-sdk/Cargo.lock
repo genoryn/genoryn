@@ -517,9 +517,9 @@ dependencies = [
 
 [[package]]
 name = "fips204"
-version = "0.5.1"
+version = "0.5.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2b675bfcea7ac5503b568793bca3738d270e360390be5627b3798e1b31ce17a9"
+checksum = "686fa7143ab7926c3e84a2bbe09714e91c21712da1ad03797faf7d5c6ce5e16f"
 dependencies = [
  "rand_core 0.6.4",
  "sha3",
@@ -968,7 +968,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-assets"
-version = "1.0.83"
+version = "1.0.87"
 dependencies = [
  "hex",
  "krypton-crypto",
@@ -978,7 +978,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-core"
-version = "1.0.83"
+version = "1.0.87"
 dependencies = [
  "hex",
  "krypton-assets",
@@ -997,7 +997,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-crypto"
-version = "1.0.83"
+version = "1.0.87"
 dependencies = [
  "anyhow",
  "argon2",
@@ -1019,7 +1019,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-light"
-version = "1.0.83"
+version = "1.0.87"
 dependencies = [
  "anyhow",
  "hex",
@@ -1034,7 +1034,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-pow"
-version = "1.0.83"
+version = "1.0.87"
 dependencies = [
  "krypton-crypto",
  "num_cpus",
@@ -1046,7 +1046,7 @@ dependencies = [
 
 [[package]]
 name = "krypton-wallet-core"
-version = "1.0.83"
+version = "1.0.87"
 dependencies = [
  "anyhow",
  "bip39",
@@ -1065,12 +1065,13 @@ dependencies = [
 
 [[package]]
 name = "krypton-zk"
-version = "1.0.83"
+version = "1.0.87"
 dependencies = [
  "krypton-crypto",
  "rand 0.8.8",
  "rand_core 0.6.4",
  "thiserror",
+ "winter-utils",
  "winterfell",
 ]
 
