@@ -67,6 +67,11 @@ footer{border-top:1px solid #343434;margin-top:36px;padding-top:18px}
     </ul>
   </section>
   <section>
+    <h2>Dependency review</h2>
+    <p>The initial release candidate failed the dependency audit. We updated fips204 from 0.5.1 to 0.5.2 for <a href="https://rustsec.org/advisories/RUSTSEC-2026-0707.html" rel="noopener">RUSTSEC-2026-0707</a>. The new dependency applies to components built from this release. The retained 1.0.71 executables have their original dependencies. This change does not introduce a new key format or change consensus.</p>
+    <p>The local Cargo audit on the revised lockfile reports zero vulnerabilities under the existing CI policy, which excludes RUSTSEC-2026-0620. It also lists four warnings for glib, field-offset, proc-macro-error and ttf-parser. These remain open. The review does not certify every dependency or cover external services.</p>
+  </section>
+  <section>
     <h2>Scope and limits</h2>
     <p>Genoryn’s team performed this internal review using local test funds. We checked the generated macOS interface on Windows. Native macOS behavior and signing require separate checks on a Mac. The measurements do not cover mobile wallets, browser extensions, remote-node latency or Mainnet traffic.</p>
     <p>Windows and Linux retain the 1.0.71 node, miner and command-line wallet. The desktop change introduces no new payment channel, settlement protocol or network activation.</p>

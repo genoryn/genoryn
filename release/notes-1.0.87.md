@@ -8,6 +8,8 @@
 
 **Local measurements.** In one Windows test on an isolated Devnet, the recipient saw a pending payment 1.369 seconds after the sender clicked **Send now**. Two separate tests in opposite directions measured 1.223 and 1.347 seconds from the start of the wallet request to pending detection. These are individual observations on local nodes. Mainnet latency and time to confirmation can vary.
 
+**Dependency update.** The release candidate was rebuilt with [fips204 0.5.2](https://rustsec.org/advisories/RUSTSEC-2026-0707.html) after the dependency audit flagged 0.5.1. This applies to newly built components. Previously signed binaries retained in the bundle have not been recompiled.
+
 **Packages.** The Windows and Linux bundles retain the verified 1.0.71 node, miner and command-line wallet. The new payment alerts apply to the desktop wallet. The macOS build and signing are pending separately. Keep your wallet data when updating. No recovery phrase is required.
 
 [Download guide](https://genoryn.io/download) · [Internal reviews](https://genoryn.io/audits) · [Updates](https://genoryn.io/updates#v1-0-87)
