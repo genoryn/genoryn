@@ -4351,19 +4351,28 @@ async function sendOnce(){
   const body={to:$('to').value, amount:$('amount').value, memo:$('memo').value};
   if(FEE.speed==='custom'){ const f=$('feeCustom').value.trim(); if(!f) return toast(T("Enter the fee in GNR"), true); body.fee=f; } else body.speed=FEE.speed;
   if(!body.to.trim()) return toast(T("Enter the recipient's address"), true);
-  const amt=Number(String(body.amount).replace(',','.')); if(!(amt>0)) return toast(T("Enter the amount to send"), true);
+  const decimal=body.amount.trim().replace(',','.').replace(/^\./,'0.'), amt=Number(decimal);
+  if(!/^\d+(?:\.\d{0,8})?$/.test(decimal)||!(amt>0)||!Number.isSafeInteger(Math.round(amt*1e8))) return toast(T("Enter the amount to send"),true);
   // Resolve and fee planning can outlive a draft or even a wallet session.
   const feeMode=FEE.speed, quote=feeNow();
-  const current=()=>sameWallet()&&FEE.speed===feeMode&&feeNow()===quote&&
+  const current=()=>sameWallet()&&S.wallet_ready!==false&&FEE.speed===feeMode&&feeNow()===quote&&
     Object.keys(edits).every(id=>SEND_EDITS[id]===edits[id]&&$(id).value===body[id]);
+  const feeG=FEE.speed==='custom'?Math.round(Number(String(body.fee).replace(',','.'))*1e8):(FEE.opts?FEE.opts[FEE.speed]:0);
+  if(!Number.isSafeInteger(feeG)||feeG<=0) return toast(FEE.speed==='custom'?T("Enter a valid fee"):T("The network fee is not known yet; try again in a moment"),true);
+  // The network estimate can change while the password dialog is open.
+  // Submit exactly the reviewed fee per transaction.
+  if(FEE.speed==='custom' && !/^\d+(?:\.\d{0,8})?$/.test(body.fee.replace(',','.'))) return toast(T("Enter a valid fee"),true);
+  body.fee=(feeG/1e8).toFixed(8);
+  const speed={economy:TE("Economy"),normal:TE("Normal"),fast:TE("Fast"),custom:TE("Custom")}[FEE.speed];
+  // Planning is a local, read-only estimate. Do not wait for address discovery
+  // to start it. The original draft and fee guards apply after both replies.
+  const planned=api('/api/send-plan?amount='+encodeURIComponent(decimal)+'&fee='+feeG).catch(()=>null);
   let who;
   try{ who=await api('/api/resolve?to='+encodeURIComponent(body.to.trim())); }catch(e){ if(!current()) return; return ask({title:T("Recipient not found"), icon:'about', body:`<p class="mtext">${esc(e.message)}</p>`, ok:T("OK"), hideCancel:true}); }
   if(!current()) return;
-  const feeG=FEE.speed==='custom'?Math.round(Number(String(body.fee).replace(',','.'))*1e8):(FEE.opts?FEE.opts[FEE.speed]:0);
-  if(FEE.speed==='custom' && !(feeG>0)) return toast(T("Enter a valid fee"), true);
-  const speed={economy:TE("Economy"),normal:TE("Normal"),fast:TE("Fast"),custom:TE("Custom")}[FEE.speed];
-  let plan={}; try{ plan=await api('/api/send-plan?amount='+encodeURIComponent(String(amt))+'&fee='+(feeG||0)); }catch(e){}
+  const plan=await planned;
   if(!current()) return;
+  if(!plan) return toast(T("Check the network fee and try again."),true);
   const ok=await ask({title:T("Confirm payment"), icon:'wallet', ok:T("Send now"),
     body:`<div class="sum"><div class="sum-amt"><b>${esc(gnrShort(Math.round(amt*1e8)))} GNR</b><span>${who.own?TE("to your wallet “{name}”", {name: who.own}):TE("to {address}").replace('{address}', ()=>'<span class="mono">'+esc(midAddr(who.short,16,8))+'</span>')}</span></div>
       <div class="row">${TE("Network fee")}<b>${esc(gnrShort(feeG))} GNR · ${speed}</b></div>
@@ -4378,7 +4387,11 @@ async function sendOnce(){
   SP.on=true; SP.own=true; spPoll();
   let sent=null;
   try{
+    body.wallet_id=walletId;
+    const draftAmount=body.amount;
+    body.amount=decimal;
     sent = await api('/api/send',body);
+    body.amount=draftAmount;
     if(sameWallet()) sent=finishPayment(sent,body,edits,walletId);
     else sent=null;
   }catch(e){ toast(e.message,true) }
@@ -4407,7 +4420,7 @@ function homeGo(k){ const card=document.querySelector(k==='send'?'.wl-send':'.wl
 const SP={on:false, own:false, t:null, built:false, n:null};
 async function spPoll(){ clearTimeout(SP.t); if(!SP.on) return;
   try{ const r=await api('/api/send-progress'); if(SP.on){ sendProgress(r.progress, r.busy); if(!SP.own&&!r.progress&&!r.busy){ SP.on=false; return; } } }catch(e){}
-  if(SP.on) SP.t=setTimeout(spPoll, 700); }
+  if(SP.on) SP.t=setTimeout(spPoll, SP.own?350:700); }
 function sendProgress(p, busy){ const box=$('sendProg'), line=$('sendBusy');
   $('sendBusyT').textContent=TR(busy)||''; line.classList.toggle('hidden', !busy||!!p);
   if(!p){ if(SP.built){ box.classList.add('hidden'); box.innerHTML=''; SP.built=false; SP.n=null; } if(HB.pp){ HB.pp=null; homeBusyDraw(); } return; }
@@ -4653,7 +4666,35 @@ function histLink(h){ const tx=/^[0-9a-f]{64}$/i.test(h.txid||'')&&h.kind!=='mer
   if(tx) return `<button class="btn" title="${TE("See this transaction on genoryn.io. The explorer shows that it exists, its block and its fee: never the amount or who paid whom.")}" onclick="openLink('tx',${jsq(h.txid)})">${TE("View ↗")}</button>`;
   if(h.height!=null) return `<button class="btn" title="${h.kind==='mining'?TE("See block {height} on genoryn.io: the block that paid this reward", {height: fmtN(h.height)}):TE("See block {height} on genoryn.io: the block that holds this payment", {height: fmtN(h.height)})}" onclick="openLink('block',${Number(h.height)})">${TE("Block ↗")}</button>`;
   return ''; }
-const SEEN_IN=new Set();
+function receiptChanged(state, watch){
+  if(!state?.unlocked || !state.active?.id || !state.network || !watch?.unlocked ||
+      watch.network!==state.network || watch.active?.id!==state.active.id ||
+      !watch.ready || watch.stale || watch.mode!=='local' ||
+      !Number.isFinite(watch.age_ms) || watch.age_ms<0 || watch.age_ms>=20000 ||
+      !Array.isArray(watch.incoming) || !Number.isSafeInteger(watch.synced_height) ||
+      watch.synced_height<(state.synced_height??0)) return false;
+  const prior=(state.incoming||[]).filter(i=>i.coin==null), seen=new Set(prior.map(i=>i.txid));
+  if(watch.incoming.some(i=>i.txid&&!seen.has(i.txid))) return true;
+  if(!watch.partial && prior.length!==watch.incoming.length) return true;
+  return watch.synced_height>state.synced_height && !!watch.balance &&
+    (watch.balance.total!==state.balance?.total || watch.balance.spendable!==state.balance?.spendable);
+}
+let receiptReading=false, receiptWake=0;
+async function checkReceipts(){
+  if(receiptReading || document.hidden || !S.unlocked || S.working || !S.active?.id ||
+      $('app').classList.contains('hidden') || refresh.reading || performance.now()<receiptWake) return;
+  const base=S, epoch=SEND_EPOCH;
+  receiptReading=true;
+  try{
+    const watch=await api('/api/incoming-status');
+    if(S!==base || SEND_EPOCH!==epoch || document.hidden || refresh.reading ||
+        $('app').classList.contains('hidden') || !receiptChanged(S,watch)) return;
+    receiptWake=performance.now()+1000;
+    await refresh();
+  }catch(e){ /* Local cache busy or unavailable. The ordinary refresh continues. */ }
+  finally{ receiptReading=false; }
+}
+
 async function loadHistory(){
   H.stale=false; const my=++H.seq; let r;
   try{ r=await api(`/api/history?offset=${H.page*H.per}&limit=${H.per}&kind=${H.kind}&q=${encodeURIComponent(H.q)}`); }catch(e){ return; }
@@ -6548,7 +6589,7 @@ sndForm(); titleSet();
 /* Which events of the state the page polls make a sound. Compared with what this page saw
    before, so nothing that was there when it loaded, or when another wallet was picked, sounds.
    A payment that sounded while it waited in the mempool stays silent when its block comes. */
-const EV={w:null, seen:new Set(), conf:new Set(), pend:[], blocks:null, open:null};
+const EV={w:null, seen:new Set(), conf:new Set(), pend:new Map(), blocks:null, open:null};
 const EV_SWAP=/^swap [0-9a-f]+: GNR (received|you paid for)$/;
 const EV_VAULT=/^(vault opened( early)?|(time vault|scheduled transfer|inheritance)( cancelled)?|from the vault wallet)$/;
 function evKind(h){ const m=String(h.memo||''), id=String(h.txid||''), a=Number(h.amount||0);
@@ -6557,7 +6598,7 @@ function evKind(h){ const m=String(h.memo||''), id=String(h.txid||''), a=Number(
   if(a>0) return EV_SWAP.test(m)?'swap':EV_VAULT.test(m)?'vault':'recv';
   if(a<0&&m!=='consolidate'&&m!=='internal'&&!/^(swap|vault)\b/.test(m)) return 'sent';
   return null; }
-function evWatch(){ const id=(S.active&&S.active.id)||'', hist=S.history||[], inc=S.incoming||[], m=S.miner||{}, now=Date.now();
+function evWatch(){ const id=S.network+'|'+(S.active?.id||''), hist=S.history||[], inc=(S.incoming||[]).filter(i=>i.coin==null), m=S.miner||{}, now=Date.now();
   const blocks=m.running?Number(m.blocks||0):null;
   if(EV.blocks!=null&&blocks!=null&&blocks>EV.blocks) sndPlay('block');
   EV.blocks=blocks;
@@ -6565,16 +6606,32 @@ function evWatch(){ const id=(S.active&&S.active.id)||'', hist=S.history||[], in
   // Start observing a new live swap even when the trade page is closed.
   if((EV.w!==id||EV.open==null)?open>0:open!==EV.open) loadSwaps();
   EV.open=open;
-  if(EV.w!==id){ EV.w=id; EV.seen=new Set(hist.map(h=>h.txid).concat(inc.map(i=>i.txid))); EV.conf=new Set(hist.filter(h=>h.height!=null).map(h=>h.txid)); EV.pend=[]; return; }
-  EV.pend=EV.pend.filter(p=>now-p.t<6*3600e3);
-  for(const i of inc){ if(EV.seen.has(i.txid)) continue; EV.seen.add(i.txid);
-    if(!EV_SWAP.test(i.memo||'')&&!EV_VAULT.test(i.memo||'')){ EV.pend.push({v:Number(i.value), t:now}); sndPlay('recv'); } }
+  if(EV.w!==id){
+    EV.w=id;
+    EV.seen=new Set(hist.map(h=>h.txid).concat(inc.map(i=>i.notice||i.txid)));
+    EV.conf=new Set(hist.filter(h=>h.height!=null).map(h=>h.txid));
+    EV.pend=new Map(inc.filter(i=>i.notice).map(i=>[i.notice,now]));
+    return; // Initial sync, unlock and wallet switches are silent.
+  }
+  for(const [key,t] of EV.pend) if(now-t>=6*3600e3) EV.pend.delete(key);
+  let received=0;
+  for(const i of inc){
+    if(i.notice) EV.pend.set(i.notice,now);
+    const key=i.notice||i.txid;
+    if(EV.seen.has(key)) continue;
+    EV.seen.add(key);
+    if(!EV_SWAP.test(i.memo||'')&&!EV_VAULT.test(i.memo||'')) received+=Number(i.value);
+  }
+  if(received>0){
+    toast(T("Incoming payment: +{amount} GNR", {amount:gnr(received)})+' · '+T("Incoming, not confirmed yet"));
+    sndPlay('recv');
+  }
   for(const h of hist){ const fresh=!EV.seen.has(h.txid), conf=h.height!=null&&!EV.conf.has(h.txid), k=evKind(h);
     EV.seen.add(h.txid); if(h.height!=null) EV.conf.add(h.txid);
     if(k==='sent'){ if(conf) sndPlay('sent'); continue; }
     // Swap audio follows the live transition above, not a historical rescan.
     if(!k||!fresh||k==='swap') continue;
-    if(k==='recv'){ const j=EV.pend.findIndex(p=>p.v===Number(h.amount)); if(j>=0){ EV.pend.splice(j,1); continue; } }
+    if(k==='recv' && h.notice && EV.pend.delete(h.notice)) continue;
     sndPlay(k); } }
 /* A vault of this wallet that went to someone else (its GNR shows in no history here). */
 const VTW={open:null};
@@ -7919,7 +7976,16 @@ async function actOnMarketDraft(event,dismiss){
   finally{ marketNoticeBusy=false; refresh(); }
 }
 async function refresh(){
-  try{ S = await api('/api/state'); }catch(e){ clearMarketNotice(); $('sync').textContent=T("offline"); splashDone(); return; }
+  // Discard a delayed reply after another refresh (especially lock or switch).
+  const ticket={}; refresh.reading=ticket;
+  try{
+    const state=await api('/api/state');
+    if(refresh.reading!==ticket) return;
+    S=state;
+  }catch(e){
+    if(refresh.reading===ticket){ clearMarketNotice(); $('sync').textContent=T("offline"); splashDone(); }
+    return;
+  }finally{ if(refresh.reading===ticket) refresh.reading=null; }
   viewRefresh();
   renderMarketNotice();
   if(!S.unlocked||!S.exists||adding) nmWide(false,false);
@@ -7977,9 +8043,8 @@ async function refresh(){
   if(tip){ const ok = v!=null && v>=tip.height-1; $('sync').innerHTML = ok ? `<span class="dot"></span> ${TE("verified · block {height}", {height: v})}` : `<span class="dot live"></span> ${TE("syncing {done}/{total}", {done: v??0, total: tip.height})}`; $('sync').className='badge '+(ok?'ok':(S.progress||tip.height-(v??0)<=3)?'':'warn');
     $('cH').textContent=tip.height; $('cP').textContent=tip.peers; $('cR').textContent=rate(tip.hashrate); $('cS').textContent=gnr(tip.supply)+' GNR'; } else { $('sync').textContent=T("no node reachable"); $('sync').className='badge warn'; }
   $('cV').textContent=v??'-'; $('cN').textContent=S.node_running?T("running"):T("not running");
-  const inc=S.incoming||[], incSum=inc.reduce((a,i)=>a+Number(i.value||0),0);
+  const inc=(S.incoming||[]).filter(i=>i.coin==null), incSum=inc.reduce((a,i)=>a+Number(i.value||0),0);
   $('bIncRow').classList.toggle('hidden',!incSum); $('bInc').textContent='+'+gnr(incSum);
-  for(const i of inc){ if(!SEEN_IN.has(i.txid)){ SEEN_IN.add(i.txid); toast(T("Incoming payment: +{amount} GNR", {amount: gnr(i.value)})+(i.memo?' · “'+i.memo+'”':'')+' · '+T("pending, confirms with the next block")); } }
   evWatch(); nwInit();
   const hk=S.short+'|'+v+'|'+(S.history||[]).length+'|'+inc.length; if(hk!==H.key){ H.key=hk; if(!$('tab-history').classList.contains('hidden')) loadHistory(); else H.stale=true; }
   $('aVer2').textContent=S.version||''; $('aWallets').textContent=(S.wallet_count||0)+' ('+T("{n} unlocked", {n: (S.wallet_names||[]).filter(w=>w.unlocked).length})+')';
@@ -8187,7 +8252,10 @@ function dvTx(){ const v=$('dvTx').value.trim().toLowerCase(); if(!/^[0-9a-f]{64
 for(const [id, f] of [['privacy', pvLoad], ['dev', dvLoad]]){ const el=$('tab-'+id); if(el) new MutationObserver(()=>{ if(tabOn(id)) f(); }).observe(el, {attributes:true, attributeFilter:['class']}); }
 setInterval(()=>{ if(document.hidden) return; if(tabOn('privacy')) pvLoad(true); if(tabOn('dev')) dvLoad(true); }, 15000);
 let TAB_BACK=false;
-refresh(); setInterval(refresh, 4000); setTimeout(splashDone, 6000); sndStart();
+refresh();
+// A slow request must still be able to finish on a remote or private route.
+setInterval(()=>{ if(!refresh.reading) refresh(); },4000);
+setInterval(checkReceipts,600); setTimeout(splashDone, 6000); sndStart();
 </script>
 <script>
 /* Vaults (under Security): GNR locked on chain until a date, by the rules of atomic swaps.

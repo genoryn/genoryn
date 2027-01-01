@@ -37,6 +37,7 @@ mod contacts;
 #[path = "../macos/handoff.rs"]
 mod handoff;
 mod i18n;
+mod incoming;
 mod locks;
 mod market_link;
 mod news;
@@ -382,9 +383,8 @@ struct App {
     vault: vault::Vault,
     /// Last "where does my short address resolve" check: (short, when, result).
     published: Mutex<Option<(String, std::time::Instant, Value)>>,
-    /// Pending transactions fetched from the node (the whole pool, fetched once each).
-    mempool:
-        Mutex<std::collections::HashMap<krypton_core::Hash32, krypton_core::types::Transaction>>,
+    /// Bounded pool cache and read-only receipt preview.
+    incoming: incoming::Monitor,
     /// The way to the window thread, when this wallet has native windows: it opens a
     /// section in a window of its own, or shows the main window again.
     ui: Mutex<Option<UiHook>>,
@@ -524,27 +524,6 @@ pub(crate) type Pool = (
     Vec<krypton_core::types::Transaction>,
     Vec<krypton_core::Hash32>,
 );
-
-fn mempool_snapshot(a: &App, src: &Multi) -> Option<Pool> {
-    let c = src.0.first()?;
-    let ids = c.mempool_ids().ok()?;
-    let missing: Vec<_> = {
-        let mut cache = a.mempool.lock();
-        cache.retain(|k, _| ids.contains(k));
-        ids.iter()
-            .filter(|id| !cache.contains_key(*id))
-            .take(40)
-            .copied()
-            .collect()
-    };
-    for id in missing {
-        if let Ok(Some(tx)) = c.pending_tx(&id) {
-            a.mempool.lock().insert(id, tx);
-        }
-    }
-    let txs = a.mempool.lock().values().cloned().collect();
-    Some((txs, ids))
-}
 
 impl App {
     /// File of the active wallet.
@@ -739,28 +718,65 @@ impl ChainSource for Multi {
         proxy::mode().rank()
     }
 }
+// Only independent read-only preflight requests may overlap. At most one
+// extra worker, joined before the next pair. A worker failure aborts the check.
+// Never race submissions, skip a configured node, or accept just the first reply.
+fn payment_reads<T: Sync, R: Send>(
+    nodes: &[T],
+    parallel: bool,
+    read: impl Fn(&T) -> R + Sync,
+) -> Result<Vec<R>> {
+    if !parallel || nodes.len() < 2 {
+        return Ok(nodes.iter().map(read).collect());
+    }
+    let mut out = Vec::with_capacity(nodes.len());
+    for pair in nodes.chunks(2) {
+        if let [first, second] = pair {
+            std::thread::scope(|scope| -> Result<()> {
+                let worker = std::thread::Builder::new().spawn_scoped(scope, || read(second))?;
+                out.push(read(first));
+                out.push(
+                    worker
+                        .join()
+                        .map_err(|_| anyhow!("node check interrupted"))?,
+                );
+                Ok(())
+            })?;
+        } else {
+            out.push(read(&pair[0]));
+        }
+    }
+    Ok(out)
+}
+
 impl Multi {
     /// With several nodes configured, refuses to continue when they disagree about a
     /// recent common block (an attack or a network split).
     fn cross_check(&self) -> Result<()> {
+        self.check_nodes(false)
+    }
+    fn check_payment_sources(&self) -> Result<()> {
+        self.check_nodes(!cfg!(target_os = "macos") && !proxy::active())
+    }
+    fn check_nodes(&self, parallel: bool) -> Result<()> {
         if self.0.len() < 2 {
             return Ok(());
         }
-        let heights: Vec<(&NodeClient, u64)> = self
+        let replies = payment_reads(&self.0, parallel, |c| c.info().ok())?;
+        let heights: Vec<_> = self
             .0
             .iter()
-            .filter_map(|c| c.info().ok().map(|i| (c, i.height)))
+            .zip(replies)
+            .filter_map(|(c, i)| i.map(|info| (c, info)))
             .collect();
-        let Some(min) = heights.iter().map(|(_, h)| *h).min() else {
+        let Some(min) = heights.iter().map(|(_, info)| info.height).min() else {
             return Ok(());
         };
-        // A node can't steer the comparison into deep history by claiming a low height:
-        // nodes must reach the release checkpoint and agree on it as well.
+        // Derive the checkpoint from the same response used for the height.
         let mut points = vec![min.saturating_sub(2)];
         let net = heights
             .iter()
-            .find_map(|(c, _)| c.info().ok())
-            .and_then(|i| krypton_core::Network::parse(&i.network));
+            .find_map(|(_, info)| krypton_core::Network::parse(&info.network));
         if let Some(cp) = net.and_then(|n| n.params().checkpoint) {
             anyhow::ensure!(
                 min > cp.height,
@@ -770,10 +786,10 @@ impl Multi {
             points.push(cp.height);
         }
         for at in points {
-            let hashes: std::collections::HashSet<_> = heights
-                .iter()
-                .filter_map(|(c, _)| NodeClient::header(c, at).ok().map(|h| h.hash()))
-                .collect();
+            let answers = payment_reads(&heights, parallel, |(c, _)| {
+                NodeClient::header(c, at).ok().map(|h| h.hash())
+            })?;
+            let hashes: std::collections::HashSet<_> = answers.into_iter().flatten().collect();
             anyhow::ensure!(
                 hashes.len() <= 1,
                 "configured nodes disagree about block {at}: possible attack or network split"
@@ -969,11 +985,16 @@ async fn state(State(app): S, h: HeaderMap) -> Response {
     }
     let a = app.clone();
     let v = blocking(move || {
+        // Never combine an old wallet view with a new active ID after a network wait.
+        let view_id = a.vault.active_id();
+        let view_session = a.vault.unlocked.lock().get(&view_id).copied();
+        let view_path = a.vault.path(&a.dir, &view_id);
         // While the active wallet is busy (syncing, a swap round), show its last snapshot
         // instead of stalling the page: a freshly picked wallet appears at once.
         let mut fresh_wallet = false;
         let wv = match a.wallet.try_lock() {
             Some(w) => match w.as_ref() {
+                Some(w) if Some(w.path()) != view_path.as_deref() => Value::Null,
                 Some(w) => {
                     let v = wallet_view(w);
                     remember_view(w, &v);
@@ -1009,7 +1030,6 @@ async fn state(State(app): S, h: HeaderMap) -> Response {
         // What the page shows as "install automatically" is what the wallet does.
         let mut s = a.settings.lock().clone();
         s.auto_update = !cfg!(target_os = "macos") && (s.auto_update || !s.auto_update_chosen);
-        let address = wv["address"].as_str().map(str::to_string);
         let sources = a.sources().ok();
         // Match Multi::first when a configured primary is offline. Reuse the
         // successful status response, without an extra round trip per refresh.
@@ -1038,7 +1058,16 @@ async fn state(State(app): S, h: HeaderMap) -> Response {
             ms.wallet = name;
         }
         let reg = a.vault.reg.lock().clone();
-        let unlocked = address.is_some() && !vault::expired(&a, &reg.active);
+        let same_session = view_session.is_some()
+            && reg.active == view_id
+            && a.vault.unlocked.lock().get(&view_id).copied() == view_session;
+        let wv = if same_session && !vault::expired(&a, &view_id) {
+            wv
+        } else {
+            Value::Null
+        };
+        let address = wv["address"].as_str().map(str::to_string);
+        let unlocked = address.is_some();
         let state = json!({
             "network": a.network.as_str(),
             "exists": !reg.wallets.is_empty(),
@@ -1120,6 +1149,18 @@ async fn state(State(app): S, h: HeaderMap) -> Response {
     }
 }
 
+// A pending transfer uses a transaction ID. The matching history row uses
+// note:<commitment>. A process-local label joins only these UI notifications,
+// without adding a raw commitment to a pending payment. Never used for credit.
+fn receipt_label(note: &str) -> String {
+    use std::hash::{BuildHasher, RandomState};
+    static LABELS: std::sync::OnceLock<RandomState> = std::sync::OnceLock::new();
+    format!(
+        "{:016x}",
+        LABELS.get_or_init(RandomState::new).hash_one(note)
+    )
+}
+
 /// The wallet-specific part of `/api/state`.
 fn wallet_view(w: &Wallet) -> Value {
     let balance = w.balance();
@@ -1133,6 +1174,7 @@ fn wallet_view(w: &Wallet) -> Value {
         .map(|h| {
             json!({
                 "txid": h.txid, "height": h.height, "amount": h.amount, "fee": h.fee,
+                "notice": h.txid.split_once(':').and_then(|(kind, id)| (kind == "note").then(|| receipt_label(id))),
                 "memo": h.memo, "to": h.to, "time": h.time, "provable": h.disclosure.is_some(),
             })
         })
@@ -1141,7 +1183,11 @@ fn wallet_view(w: &Wallet) -> Value {
         "address": w.address().encode(),
         "short": w.address().short(),
         "owner": hex::encode(krypton_crypto::field::digest_to_bytes(&w.address().owner)),
-        "incoming": w.incoming(),
+        "incoming": w.incoming().iter().map(|i| {
+            let mut row = json!(i);
+            row["notice"] = json!(receipt_label(&hex::encode(i.cm)));
+            row
+        }).collect::<Vec<_>>(),
         // Held notes have already been excluded from spendable.
         "market_available": balance.spendable.saturating_sub(reserved),
         "balance": balance,
@@ -1278,6 +1324,8 @@ async fn lock(State(app): S, h: HeaderMap) -> Response {
 
 #[derive(Deserialize)]
 struct SendReq {
+    // Optional for older local clients. The desktop passes the wallet it reviewed.
+    wallet_id: Option<String>,
     #[cfg(target_os = "macos")]
     intent: String,
     #[cfg(target_os = "macos")]
@@ -1599,10 +1647,19 @@ async fn send(State(app): S, h: HeaderMap, Json(r): Json<SendReq>) -> Response {
     }
     let a = app.clone();
     match blocking(move || {
+        // Bind the review, password and spend to one open wallet. Node reads may
+        // outlive a switch in a second window, including a lock and a re-unlock.
+        let id = a.vault.active_id();
+        anyhow::ensure!(
+            r.wallet_id.as_ref().is_none_or(|expected| expected == &id),
+            "wallet changed, review the payment again"
+        );
+        let path = a.vault.path(&a.dir, &id).context("wallet unavailable")?;
+        let opened = a.vault.unlocked.lock().get(&id).copied().context("wallet locked")?;
         #[cfg(not(target_os="macos"))]
-        confirm_password(&a, &r.password)?;
+        confirm_password_for_path(&path, &r.password)?;
         let src = Multi(a.sources()?);
-        src.cross_check()?;
+        src.check_payment_sources()?;
         let to = address_text(&r.to);
         anyhow::ensure!(!to.is_empty(), "enter the recipient's address");
         let full = if to.contains("s1") && to.len() < 120 {
@@ -1628,6 +1685,12 @@ async fn send(State(app): S, h: HeaderMap, Json(r): Json<SendReq>) -> Response {
         };
         let mut guard = a.wallet.lock();
         let w = guard.as_mut().context("wallet locked")?;
+        let still_open = a.vault.unlocked.lock().get(&id) == Some(&opened);
+        anyhow::ensure!(
+            w.path() == path && still_open
+                && !vault::expired(&a, &id),
+            "wallet changed or locked, review the payment again"
+        );
         let held = board::reserved(w);
         anyhow::ensure!(
             held == 0 || board::available(w) >= amount.saturating_add(fee),
@@ -1643,6 +1706,7 @@ async fn send(State(app): S, h: HeaderMap, Json(r): Json<SendReq>) -> Response {
             // Password check and payment hold the same wallet guard throughout.
             confirm_password_for_path(w.path(),&r.password)?;
             anyhow::ensure!(w.merge_plan(amount,fee).iter().sum::<usize>()==r.max_merges,"fee plan changed, review the payment again");
+            anyhow::ensure!(!vault::lock_pending() && !vault::expired(&a, &id), "wallet locked");
             handoff::claim(w,&r.expected_address,&r.intent)?;
         }
         *a.busy.lock() = "Proving a zero-knowledge transfer...".into();
@@ -3858,7 +3922,7 @@ async fn serve(
         update_status: Mutex::new(String::new()),
         vault,
         published: Mutex::new(None),
-        mempool: Mutex::new(std::collections::HashMap::new()),
+        incoming: incoming::Monitor::default(),
         ui: Mutex::new(None),
         market_inbox: Mutex::new(inbox),
     });
@@ -3878,7 +3942,7 @@ async fn serve(
     // automatic updates on, install it the moment the wallet is free.
     let up = app.clone();
     tokio::spawn(async move {
-        if cfg!(target_os = "macos") && up.network == Network::Devnet {
+        if up.network == Network::Devnet {
             return;
         }
         tokio::time::sleep(std::time::Duration::from_secs(20)).await;
@@ -3965,12 +4029,15 @@ async fn serve(
         }
     });
 
+    tokio::spawn(incoming::run(app.clone()));
+
     // Background sync while unlocked.
     // Every 5 s a quick look at the swap board's mailboxes (a buyer taking an offer gets
     // an answer within seconds), every 15 s the full round.
     let bg = app.clone();
     tokio::spawn(async move {
-        let mut round: u64 = 0;
+        // Start with the full round, including the first pool snapshot.
+        let mut round: u64 = 2;
         loop {
             tokio::time::sleep(std::time::Duration::from_secs(5)).await;
             round += 1;
@@ -4008,7 +4075,8 @@ async fn serve(
                 let src = Multi(sources);
                 // Lock order everywhere: registry, then active wallet, then others.
                 let reg = a.vault.reg.lock().clone();
-                let pool = mempool_snapshot(&a, &src);
+                let local = incoming::endpoint(&a).is_some();
+                let pool = src.0.first().and_then(|c| incoming::fetch(&a, c, None));
                 if let Some(mut g) = a.wallet.try_lock()
                     && let Some(w) = g.as_mut()
                 {
@@ -4034,11 +4102,11 @@ async fn serve(
                                 centers::sync_problem(&e, proxy::private(), &host);
                         }
                     }
-                    if let Some((txs, ids)) = &pool {
-                        w.scan_mempool(txs, ids);
+                    if let Some(batch) = &pool {
+                        batch.observe(&a, w, local, synced);
                     }
                     snapshot(w);
-                    let txs = pool.as_ref().map(|p| p.0.as_slice()).unwrap_or(&[]);
+                    let txs = pool.as_ref().map(|p| p.pool.0.as_slice()).unwrap_or(&[]);
                     swaps::tick(&a, w, &src, txs);
                     if synced {
                         board::stop::tick(&a, w, &src);
@@ -4060,7 +4128,7 @@ async fn serve(
                         *a.account.lock() = c.miner_account(&owner).ok();
                     }
                 }
-                vault::sync_others(&a, &src, pool.as_ref());
+                vault::sync_others(&a, &src, pool.as_ref().map(|p| &p.pool));
             })
             .await;
         }
@@ -4085,6 +4153,7 @@ async fn serve(
         .route("/api/i18n/{lang}", get(language_catalog))
         .route("/assets/{*path}", get(asset))
         .route("/api/state", get(state))
+        .route("/api/incoming-status", get(incoming::status))
         .route("/api/create", post(create))
         .route("/api/unlock", post(unlock))
         .route("/api/wallets", get(vault::list))

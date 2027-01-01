@@ -754,5 +754,12 @@
  "c7552b1fa5": "Cüzdan veya emir değişti",
  "bf2f135026": "Fiyat değişti. Emri tekrar inceleyin.",
  "481da12839": "Teklif değişti veya süresi doldu",
- "07b44ce6ce": "Stop-limit satış yalnızca Devnet’te kullanılabilir"
+ "07b44ce6ce": "Stop-limit satış yalnızca Devnet’te kullanılabilir",
+ "cda04f0e99": "Düğüm yalnızca okuma modunda izleniyor",
+ "0913fe545b": "Yanlış ağ",
+ "715824e643": "Bekleyen işlemler listesine erişilemiyor",
+ "eb4e522f8b": "Düğüm denetimi kesintiye uğradı",
+ "2de45e929a": "Cüzdan değişti. Ödemeyi tekrar kontrol edin.",
+ "54a17893c2": "Cüzdana erişilemiyor",
+ "284c76cc2f": "Cüzdan değişti veya kilitlendi. Ödemeyi tekrar kontrol edin."
 }

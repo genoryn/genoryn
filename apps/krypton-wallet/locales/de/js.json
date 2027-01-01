@@ -1331,7 +1331,6 @@
  "c5e87e6316": "kein Node erreichbar",
  "415ed73403": "läuft nicht",
  "a7482df2d4": "Eingehende Zahlung: +{amount} GNR",
- "73be762676": "ausstehend, wird mit dem nächsten Block bestätigt",
  "a278f331bf": "Light (verifiziert)",
  "473babdfa5": "{version} verfügbar",
  "bef6a4bb30": "aktuell",
@@ -1996,5 +1995,6 @@
  "e0ab70ab71": "Ich habe die Seite selbst geöffnet und der Code stimmt überein.",
  "3bd31369ab": "Füge die verschlüsselte Antwort in denselben Browser-Tab ein.",
  "344d0bb136": "Vorschau nicht verfügbar. Prüfe deine Wallet und erstelle eine neue Anfrage.",
- "2181976934": "Ab"
+ "2181976934": "Ab",
+ "367e8a9784": "Prüfe die Netzwerkgebühr und versuche es erneut."
 }

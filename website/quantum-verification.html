@@ -108,22 +108,22 @@
       <article>
         <h3>Spending GNR</h3>
         <div><code>zk-STARK · StarkSpend-v1</code><p>A hash-based proof demonstrates spending authority, note membership and value balance. Nodes reject reused nullifiers to prevent double spending.</p></div>
-        <div class="qv-links"><a href="https://github.com/genoryn/genoryn/blob/v1.0.86/docs/spec/spend-circuit.md">Proof circuit</a><a href="https://github.com/genoryn/genoryn/blob/v1.0.86/crates/krypton-core/src/consensus.rs#L388-L421">Node checks</a></div>
+        <div class="qv-links"><a href="https://github.com/genoryn/genoryn/blob/v<!--VERSION-->/docs/spec/spend-circuit.md">Proof circuit</a><a href="https://github.com/genoryn/genoryn/blob/v<!--VERSION-->/crates/krypton-core/src/consensus.rs#L388-L421">Node checks</a></div>
       </article>
       <article>
         <h3>Payment details</h3>
         <div><code>X25519 + ML-KEM-1024</code><p>The wallet combines classical and post-quantum shared secrets. XChaCha20-Poly1305 encrypts and authenticates the note for the recipient.</p></div>
-        <div class="qv-links"><a href="https://github.com/genoryn/genoryn/blob/v1.0.86/crates/krypton-core/src/address.rs#L252-L283">Wallet code</a><a href="https://csrc.nist.gov/pubs/fips/203/final" translate="no">FIPS 203</a></div>
+        <div class="qv-links"><a href="https://github.com/genoryn/genoryn/blob/v<!--VERSION-->/crates/krypton-core/src/address.rs#L252-L283">Wallet code</a><a href="https://csrc.nist.gov/pubs/fips/203/final" translate="no">FIPS 203</a></div>
       </article>
       <article>
         <h3>Peer connections</h3>
         <div><code>X25519 + ML-KEM-768</code><p>Peers establish session keys for encrypted traffic. A direct peer can still see your network address.</p></div>
-        <div class="qv-links"><a href="https://github.com/genoryn/genoryn/blob/v1.0.86/crates/krypton-p2p/src/session.rs">Session code</a></div>
+        <div class="qv-links"><a href="https://github.com/genoryn/genoryn/blob/v<!--VERSION-->/crates/krypton-p2p/src/session.rs">Session code</a></div>
       </article>
       <article>
         <h3>Software releases</h3>
         <div><code>ML-DSA-87 + SLH-DSA-SHAKE-256s</code><p>The release tool checks both signatures on the checksum list. These signatures authenticate downloads. They do not authorize GNR payments.</p></div>
-        <div class="qv-links"><a href="https://github.com/genoryn/genoryn/blob/v1.0.86/crates/krypton-crypto/src/sign.rs#L94-L108">Signing code</a><a href="https://csrc.nist.gov/pubs/fips/204/final" translate="no">FIPS 204</a><a href="https://csrc.nist.gov/pubs/fips/205/final" translate="no">FIPS 205</a></div>
+        <div class="qv-links"><a href="https://github.com/genoryn/genoryn/blob/v<!--VERSION-->/crates/krypton-crypto/src/sign.rs#L94-L108">Signing code</a><a href="https://csrc.nist.gov/pubs/fips/204/final" translate="no">FIPS 204</a><a href="https://csrc.nist.gov/pubs/fips/205/final" translate="no">FIPS 205</a></div>
       </article>
     </div>
     <p class="qv-note">NIST standardizes individual algorithms. Those standards do not certify this implementation or guarantee protection against future attacks.</p>
@@ -169,7 +169,7 @@
       <h2>How much GNR exists?</h2>
       <p>Each block adds a subsidy to the mining reward pool. The subsidy halves every 2,100,000 blocks. The node reports total issuance.</p>
       <p>Circulating supply cannot be measured exactly. Private balances, lost keys and coins kept out of circulation make the amount available for trading uncertain.</p>
-      <div class="qv-links"><a href="/v1/supply">Supply data</a><a href="https://github.com/genoryn/genoryn/blob/v1.0.86/docs/spec/rewards.md">Reward rules</a></div>
+      <div class="qv-links"><a href="/v1/supply">Supply data</a><a href="https://github.com/genoryn/genoryn/blob/v<!--VERSION-->/docs/spec/rewards.md">Reward rules</a></div>
     </div>
     <article class="qv-card qv-supply">
       <div class="qv-between">
@@ -192,7 +192,7 @@
     <div class="qv-kicker"><b>06</b> <span>Independent verification</span></div>
     <h2>Repeat the checks yourself</h2>
     <p>Use a trusted copy of the source and a fresh data directory. These checks never require a wallet, password or recovery phrase.</p>
-    <div class="qv-links"><a href="https://github.com/genoryn/genoryn/tree/v1.0.86">Source code</a><a href="/full-node">Full node guide</a></div>
+    <div class="qv-links"><a href="https://github.com/genoryn/genoryn/tree/v<!--VERSION-->">Source code</a><a href="/full-node">Full node guide</a></div>
     <details open>
       <summary>Recompute the mainnet genesis hash</summary>
       <p>From the repository root, run this offline check after installing the build dependencies. Compare the genesis hash with block zero above.</p>

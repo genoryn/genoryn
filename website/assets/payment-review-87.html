@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desktop payment alerts · Internal review of Genoryn Krypton 1.0.87</title>
+<meta name="description" content="How the Genoryn desktop wallet detects pending transfers, what changed in payment review and what local Devnet tests measured.">
+<link rel="canonical" href="https://genoryn.io/assets/payment-review-87.html">
+<link rel="icon" href="/assets/genoryn-mark-dark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/tokens.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg-app,#090909);color:var(--text-primary,#fafafa);font:16px/1.65 var(--font-sans,system-ui)}
+main{max-width:890px;margin:auto;padding:24px clamp(18px,5vw,48px) 72px}
+nav,footer{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;font-size:14px}
+nav{padding-bottom:20px;border-bottom:1px solid #343434}
+a{color:inherit;text-underline-offset:4px}
+h1,h2{font-family:var(--font-display,system-ui);line-height:1.1;letter-spacing:-.035em}
+h1{font-size:clamp(34px,6vw,54px);margin:12px 0 18px}
+h2{font-size:clamp(23px,4vw,29px);margin:36px 0 14px}
+header>p:first-child{letter-spacing:.1em;font-size:12px;text-transform:uppercase;color:#ccc;margin:32px 0 0}
+p,li{color:#ccc}li+li{margin-top:10px}ul{padding-left:21px}
+strong{color:#fff}
+aside{margin:20px 0 24px;padding:18px 20px;background:#151515;border:1px solid #343434;border-radius:14px}
+table{width:100%;border-collapse:collapse;line-height:1.4;font-size:clamp(13px,2.5vw,16px);font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:12px 6px;border-bottom:1px solid #343434;vertical-align:bottom}
+th:first-child{text-align:left;padding-left:0}td:last-child{font-weight:700}
+caption{text-align:left;color:#bbb;padding:0 0 10px;font-size:14px}
+footer{border-top:1px solid #343434;margin-top:36px;padding-top:18px}
+</style>
+</head>
+<body>
+<main>
+  <nav aria-label="Review navigation"><a href="/audits#payments-87">← Security reviews</a><a href="/updates#v1-0-87">Updates ↗</a></nav>
+  <header>
+    <p>Internal review · 1.0.87 · <time datetime="2027-01-02">2 January 2027</time></p>
+    <h1>How soon can I see a payment?</h1>
+    <p>In a Windows test with two local Devnet nodes, the recipient saw a pending payment <strong>1.369 seconds</strong> after the sender clicked <strong>Send now</strong>. We then waited for a block and checked the balance again.</p>
+  </header>
+  <aside><strong>Pending funds cannot be spent.</strong> A pending transaction can disappear or conflict with another transaction. The wallet must first verify its inclusion in a block. Mining, block timing and consensus rules remain unchanged.</aside>
+  <section>
+    <h2>What changed</h2>
+    <p>An unlocked desktop wallet connected directly to a local node can react to transaction and block events. An event tells the wallet when to check. The wallet reads and checks the transaction itself before showing an incoming amount. Only the usual verified sync can credit the payment.</p>
+    <p>The event listener connects only to a loopback address on the same computer. It sends no wallet address to subscribe. If the connection drops, periodic checks continue. A remote node or a connection through a proxy keeps the ordinary refresh schedule.</p>
+    <p>During payment preparation the wallet can check the recipient and calculate the payment plan in parallel. It still requires a password and explicit confirmation. Before spending, it checks the wallet file and unlock session again. The reviewed fee applies to each transaction. Merging notes may require several transactions and blocks.</p>
+  </section>
+  <section>
+    <h2>What we measured</h2>
+    <p>The desktop test used Chromium to open the compiled wallet’s pages with disposable accounts. We saw one submission after confirmation, one notification and no repeat notification when the payment entered a block. We checked the sound event in software.</p>
+    <table>
+      <caption>Two separate requests to the native wallet on isolated Devnet peers</caption>
+      <thead><tr><th scope="col">Transfer</th><th scope="col">Start to response</th><th scope="col">Response to detection</th><th scope="col">Start to pending</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">A → B</th><td>0.836 s</td><td>0.387 s</td><td>1.223 s</td></tr>
+        <tr><th scope="row">B → A</th><td>0.955 s</td><td>0.392 s</td><td>1.347 s</td></tr>
+      </tbody>
+    </table>
+    <p>The native tests checked receipt status every 100 milliseconds. The desktop test used the wallet’s own refresh schedule. These are individual observations. They establish no Mainnet speed, improvement factor or deadline for confirmation.</p>
+  </section>
+  <section>
+    <h2>What else we checked</h2>
+    <ul>
+      <li>Submitting for the wrong active wallet failed before any debit. We also tested locking, switching wallets, restarting and reconnecting the receiving node.</li>
+      <li>With mining paused, the receipt was still pending after 20 seconds. After mining resumed, we checked the confirmed amount and fee on both peers.</li>
+      <li>Two transfers of the same amount produced two distinct receipts. An additional request with insufficient funds failed. We checked the final balance and both fees.</li>
+      <li>An early Windows Devnet run attempted unrelated price and update requests. We corrected the Devnet settings. In the follow-up run, sampled TCP connections stayed on the test computer. Sampling cannot account for every packet.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Scope and limits</h2>
+    <p>Genoryn’s team performed this internal review using local test funds. We checked the generated macOS interface on Windows. Native macOS behavior and signing require separate checks on a Mac. The measurements do not cover mobile wallets, browser extensions, remote-node latency or Mainnet traffic.</p>
+    <p>Windows and Linux retain the 1.0.71 node, miner and command-line wallet. The desktop change introduces no new payment channel, settlement protocol or network activation.</p>
+  </section>
+  <footer><a href="https://github.com/genoryn/genoryn/releases/tag/v1.0.87">Release and verification files</a><a href="https://github.com/genoryn/genoryn/blob/v1.0.87/apps/krypton-wallet/src/incoming.rs">Receipt handling source</a><a href="/download">Download guide</a></footer>
+</main>
+</body>
+</html>

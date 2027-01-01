@@ -1331,7 +1331,6 @@
  "c5e87e6316": "aucun nœud joignable",
  "415ed73403": "arrêté",
  "a7482df2d4": "Paiement entrant : +{amount} GNR",
- "73be762676": "en attente, confirmé avec le prochain bloc",
  "a278f331bf": "Léger (vérifié)",
  "473babdfa5": "{version} disponible",
  "bef6a4bb30": "à jour",
@@ -2054,5 +2053,6 @@
  "e0ab70ab71": "J’ai ouvert ce site moi-même et le code correspond.",
  "3bd31369ab": "Collez la réponse chiffrée dans le même onglet du navigateur.",
  "344d0bb136": "Aperçu indisponible. Vérifiez votre portefeuille et créez une nouvelle demande.",
- "2181976934": "Depuis"
+ "2181976934": "Depuis",
+ "367e8a9784": "Vérifiez les frais de réseau et réessayez."
 }

@@ -1331,7 +1331,6 @@
  "c5e87e6316": "erişilebilir düğüm yok",
  "415ed73403": "çalışmıyor",
  "a7482df2d4": "Gelen ödeme: +{amount} GNR",
- "73be762676": "beklemede, bir sonraki blokla onaylanır",
  "a278f331bf": "Hafif (doğrulanmış)",
  "473babdfa5": "{version} kullanılabilir",
  "bef6a4bb30": "güncel",
@@ -1996,5 +1995,6 @@
  "e0ab70ab71": "Siteyi kendim açtım ve kod eşleşiyor.",
  "3bd31369ab": "Şifreli yanıtı aynı tarayıcı sekmesine yapıştırın.",
  "344d0bb136": "Önizleme kullanılamıyor. Cüzdanınızı kontrol edip yeni bir istek oluşturun.",
- "2181976934": "Başlangıç"
+ "2181976934": "Başlangıç",
+ "367e8a9784": "Ağ ücretini kontrol edip tekrar deneyin."
 }

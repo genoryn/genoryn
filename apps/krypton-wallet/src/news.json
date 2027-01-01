@@ -1,6 +1,32 @@
 {
  "releases": [
   {
+   "version": "1.0.87",
+   "date": "2027-01-02",
+   "title": "Faster payment alerts on desktop",
+   "tags": [
+    "Wallet"
+   ],
+   "items": [
+    {
+     "tag": "Performance",
+     "text": "An unlocked desktop wallet can show incoming GNR sooner when connected directly to a local node. Remote and proxy connections keep their usual refresh schedule."
+    },
+    {
+     "tag": "Changed",
+     "text": "Incoming payments stay pending until the wallet verifies their block. Confirmation times and network rules are unchanged."
+    },
+    {
+     "tag": "Security",
+     "text": "The wallet checks that the same wallet is still unlocked before sending and uses the fee per transaction shown in the review."
+    },
+    {
+     "tag": "Fixed",
+     "text": "The wallet distinguishes payments of the same amount and avoids repeating the alert when a pending payment confirms."
+    }
+   ]
+  },
+  {
    "version": "1.0.86",
    "date": "2026-12-18",
    "title": "Exchange in one window",
@@ -1037,91 +1063,6 @@
     {
      "tag": "Added",
      "text": "Refresh: a small button in the top bar loads everything again, now. You stay on the same tab and at the same place, and what you typed stays. F5 and Ctrl+R do the same. A page that is loaded anew, as after choosing another language, comes back on the tab it was on."
-    }
-   ]
-  },
-  {
-   "version": "1.0.56",
-   "date": "2026-11-27",
-   "title": "A strict market: every offer has its coins behind it, and nobody buys on a promise",
-   "tags": [
-    "Swap",
-    "Security",
-    "Wallet",
-    "Site"
-   ],
-   "items": [
-    {
-     "tag": "",
-     "text": "No change to the rules of the chain: nodes and wallets on older versions keep working with this one. Coins, wallets and swaps in progress carry over. What changes is what the offer board lists and what a wallet agrees to."
-    },
-    {
-     "tag": "Security",
-     "text": "A buy offer is listed only when its bitcoin is there. Publishing one pays its bitcoin from your Bitcoin balance to an address of your own wallet made for that offer; the board looks the address up on the Bitcoin chain and lists the offer once the amount is there, confirmed and unspent. A buy offer with nothing behind it is refused. Until now one could be published without any bitcoin."
-    },
-    {
-     "tag": "Security",
-     "text": "A buy offer whose bitcoin leaves its address is taken down. The board looks every deposit up again every few minutes; when the bitcoin is clearly gone, the offer comes off the board and its wallet shows it as ended and says why. A Bitcoin server that does not answer takes nothing down."
-    },
-    {
-     "tag": "Security",
-     "text": "Buying is paid from the wallet's Bitcoin balance, and from nowhere else. Add bitcoin to the balance once; every purchase then starts and completes by itself. When the balance is short the wallet starts nothing, says how much is missing and offers to add bitcoin. Bitcoin that a running purchase still has to pay is kept aside: it cannot buy a second time and cannot be sent out."
-    },
-    {
-     "tag": "Security",
-     "text": "A seller's wallet locks GNR only for a buyer whose bitcoin it has seen itself on the Bitcoin chain, in the buyer's own wallet, and only if the board does not count that bitcoin as promised to another seller. This holds for offers on the board and for swaps by codes."
-    },
-    {
-     "tag": "Changed",
-     "text": "Paying by hand is gone. The dialog that takes an offer no longer offers to pay to a new address or to pay by hand after the seller's GNR is locked, and a seller can no longer open an offer to any buyer. Someone could use those to have a seller's GNR locked for a day and never pay: it cost the seller time, never coins, and it cost the taker nothing."
-    },
-    {
-     "tag": "Changed",
-     "text": "Buy offers that were on the board without bitcoin were removed when the node updated. Sell offers, which already had to prove their GNR, stayed, and so did swaps in progress. A swap that was running when you update finishes the way it started."
-    },
-    {
-     "tag": "Fixed",
-     "text": "Market totals say what is there. For sale is now an amount of GNR, with its share of all GNR issued and its worth at the market price. It used to show, in dollars beside a GNR coin, the sum of what sellers ask, which read as if more GNR were offered than exists. All of it is GNR its sellers have proven. Wanted is the bitcoin on deposit. /v1/swap/offers returns the sums as for_sale_gnr, wanted_sats and issued."
-    },
-    {
-     "tag": "Added",
-     "text": "A bitcoin deposit that waits says why. Under the Bitcoin balance the wallet shows how long the payment has been seen, the fee its sender paid, what blocks take now, and within about how many blocks that fee is enough. The bar is the time waited against that. When the fee is below what blocks take, the wallet says that it waits until fees fall, and the bar does not pretend to fill."
-    },
-    {
-     "tag": "Added",
-     "text": "Speed up: when a deposit's sender paid too little, the wallet can pay the difference. It sends the waiting bitcoin on to the balance's own address with a fee that makes miners take both payments together. The exact fee is shown first, the wallet's password is asked, the fee is never more than a twentieth of the deposit, and nothing leaves the wallet but the fee."
-    },
-    {
-     "tag": "Fixed",
-     "text": "The wallet fits every window width. In a window narrower than a wide monitor the History table squeezed the recipient into a column one letter wide, and the total of all wallets was cut to three dots. The history now turns into a list when seven columns have no room, and bars, tables and figures give way before they are squeezed."
-    },
-    {
-     "tag": "Fixed",
-     "text": "The top bar measures itself: when it does not fit it drops the words on its buttons, then the hashrate, then the total of all wallets, instead of pushing the page sideways. This showed with two or more wallets on a 1366-pixel screen."
-    },
-    {
-     "tag": "Changed",
-     "text": "Market: buy offers come first and sell offers second, in the wallet and on genoryn.io."
-    },
-    {
-     "tag": "Added",
-     "text": "Send: a Max button fills in the most one payment can send. Coins that sit in many small notes are merged first, and each merge pays the fee; the amount allows for that. GNR set aside for an open sell offer is not part of it."
-    },
-    {
-     "tag": "Fixed",
-     "text": "The menu of a wallet in the list of wallets (Rename, Copy short address, Delete) opens above the list instead of being cut off by it."
-    },
-    {
-     "tag": "Changed",
-     "text": "Addresses are shown by their two ends, as in gnrs1k7q2m9x4…y0u1i2, in the list of wallets, the wallet switcher and the history."
-    },
-    {
-     "tag": "Fixed",
-     "text": "genoryn.io on phones: tables in the documentation and on the help pages turn into cards with each column named, figures are no longer cut to three dots, and a label the light theme made unreadable can be read again."
-    },
-    {
-     "tag": "Changed",
-     "text": "For node operators: a node lists buy offers only if it can read the Bitcoin chain (KRYPTON_BTC_API: an Esplora address, or rpc: and a Bitcoin Core address on the same computer). Without it the board lists sell offers only. Nothing else changes for a node."
     }
    ]
   }

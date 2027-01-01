@@ -60,7 +60,7 @@ function form({ confirm = true, submit = () => ({ txid }), check, maximum, resol
   ctx.ctFill(contact);
   edit("amount", "1.25");
   edit("memo", "Example");
-  return { ...ctx, edit, calls, receipts, notices, events, draft: () => ["to", "amount", "memo"].map(id => $(id).value) };
+  return Object.assign(ctx, { edit, calls, receipts, notices, events, draft: () => ["to", "amount", "memo"].map(id => $(id).value) });
 }
 
 test("an accepted or queued payment clears the form and recipient UI, retaining the receipt", async () => {
@@ -123,7 +123,7 @@ test("a changed wallet, recipient, amount, memo or fee invalidates a pending rev
       f => { f.S.active.id = "another"; }, f => { f.S.unlocked = false; },
       f => f.edit("to", contact.address), f => f.edit("amount", "2"),
       f => { f.$("memo").value = "Changed"; },
-      f => { f.FEE.speed = "fast"; }, f => { f.FEE.opts.normal++; }
+      f => { f.FEE.speed = "fast"; }, f => { f.FEE.opts.normal++; }, f => { f.S.wallet_ready = false; }
     ]) {
       const f = form({ [phase]: () => change(f) });
       await f.send();
@@ -183,4 +183,42 @@ test("a new Bitcoin withdrawal opens blank after an explicitly addressed payment
   assert.equal(requests.length, 2);
   assert.match(forms[0], /value="example-only"/);
   assert.match(forms[1], /id="btcTo"[^>]*value=""/);
+});
+
+test("review pins wallet and fee, normalizes small payments and submits once", async () => {
+  const f = form();
+  f.edit("amount", "0,00000001");
+  const requests = [], api = f.api;
+  f.api = async (url, body) => {
+    requests.push([url, body && { ...body }]);
+    return api(url, body);
+  };
+  await Promise.all([f.send(), f.send()]);
+  const posts = requests.filter(([url]) => url === "/api/send");
+  assert.equal(posts.length, 1);
+  const body = posts[0][1];
+  assert.equal(body.wallet_id, "original");
+  assert.equal(body.fee, "0.00002560");
+  assert.equal(body.amount, "0.00000001");
+  assert.ok(requests[0][0].includes("send-plan?amount=0.00000001&fee=2560"));
+  assert.deepEqual(f.draft(), ["", "", ""]);
+});
+
+test("invalid fee, excess precision or missing plan cannot proceed to send", async () => {
+  for (const change of [
+    f => { f.FEE.opts = null; },
+    f => f.edit("amount", "0.000000001"),
+    f => f.edit("amount", "1e-8"),
+    f => { f.FEE.speed="custom"; f.$("feeCustom").value = "0.000000009"; },
+    f => { const api=f.api; f.api=async (url,body) => {
+      if(url.includes("send-plan")) throw Error("not available");
+      return api(url,body);
+    }; }
+  ]) {
+    const f = form();
+    change(f);
+    await f.send();
+    assert.equal(f.calls.length,0);
+    assert.equal(f.events.length,0);
+  }
 });

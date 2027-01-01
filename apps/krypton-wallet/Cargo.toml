@@ -20,6 +20,8 @@ serde.workspace = true
 serde_json.workspace = true
 hex.workspace = true
 tokio.workspace = true
+futures.workspace = true
+tokio-tungstenite = { version = "0.29", default-features = false, features = ["handshake"] }
 axum.workspace = true
 clap.workspace = true
 rand.workspace = true

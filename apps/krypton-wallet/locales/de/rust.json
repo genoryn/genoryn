@@ -754,5 +754,12 @@
  "c7552b1fa5": "Wallet oder Auftrag geändert",
  "bf2f135026": "Kurs geändert. Prüfe den Auftrag erneut.",
  "481da12839": "Angebot geändert oder abgelaufen",
- "07b44ce6ce": "Der Stop-Limit-Verkauf ist nur im Devnet verfügbar"
+ "07b44ce6ce": "Der Stop-Limit-Verkauf ist nur im Devnet verfügbar",
+ "cda04f0e99": "Der Knoten kann hier nur abgefragt werden.",
+ "0913fe545b": "Falsches Netzwerk",
+ "715824e643": "Transaktionspool nicht verfügbar",
+ "eb4e522f8b": "Prüfung des Knotens unterbrochen",
+ "2de45e929a": "Die Wallet wurde gewechselt. Prüfe die Zahlung erneut.",
+ "54a17893c2": "Wallet nicht verfügbar",
+ "284c76cc2f": "Die Wallet wurde gewechselt oder gesperrt. Prüfe die Zahlung erneut."
 }

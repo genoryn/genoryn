@@ -754,5 +754,12 @@
  "c7552b1fa5": "Carteira ou ordem alterada",
  "bf2f135026": "O preço mudou. Confira a ordem novamente.",
  "481da12839": "A oferta mudou ou expirou",
- "07b44ce6ce": "A venda stop-limit está disponível apenas na Devnet"
+ "07b44ce6ce": "A venda stop-limit está disponível apenas na Devnet",
+ "cda04f0e99": "Monitoramento do nó em modo somente leitura",
+ "0913fe545b": "Rede incorreta",
+ "715824e643": "Lista de transações pendentes indisponível",
+ "eb4e522f8b": "Verificação do nó interrompida",
+ "2de45e929a": "A carteira mudou. Revise o pagamento novamente.",
+ "54a17893c2": "Carteira indisponível",
+ "284c76cc2f": "A carteira mudou ou foi bloqueada. Revise o pagamento novamente."
 }

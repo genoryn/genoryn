@@ -59,7 +59,9 @@
 
 [Exchange](https://genoryn.exchange/) and [Quick Swap](https://genoryn.trade/) show the same GNR/BTC market. Browse without an account. You can choose an offer or preview a swap on the web. Your desktop wallet checks the terms and asks you to approve any trade.
 
-**New in 1.0.86** · The desktop wallet keeps funding controls above one order book. Select **All offers** for the detailed view. On the web, Quick Swap lists available orders even when there is no exact match. [See the changes](https://genoryn.io/audits#exchange-86) · [Explore the new hub](https://genoryn.org/)
+**Desktop payments in 1.0.87** · An unlocked wallet connected directly to a local node checks for incoming GNR when a transaction or block arrives. Pending GNR is separate from the spendable balance. The sender still reviews the recipient, amount and fee before authorizing the payment. If the wallet locks or you switch wallets during review, start a new review. [How it works](tools/wallet-preview/README.md) · [Devnet checks](tools/wallet-preview/REVIEW.md) · [Release notes](https://github.com/genoryn/genoryn/releases/tag/v1.0.87)
+
+**Exchange in 1.0.86** · The desktop wallet keeps funding controls above one order book. Select **All offers** for the detailed view. On the web, Quick Swap lists available orders even when there is no exact match. [See the changes](https://genoryn.io/audits#exchange-86) · [Explore the new hub](https://genoryn.org/)
 
 ### Compare offers on Exchange
 
@@ -93,7 +95,7 @@ Enter the GNR amount you want to buy or sell. The preview can combine up to thre
 
 Screenshots use sample orders and balances. Select any market screenshot for a full-size view.
 
-### Trade with the 1.0.86 desktop wallet
+### Trade with the desktop wallet
 
 1. Select **Buy GNR** to review a seller’s ask or **Sell GNR** to review a buyer’s bid. Inspect the amount, price and expiry.
 2. On a compatible Windows installation, choose **Review in wallet → Open on Windows**. You can also paste the offer link into **Exchange → Find**. For **Quick Swap**, check the GNR amount again. The wallet calculates a fresh quote. A web price filter applies only to your search.

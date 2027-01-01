@@ -29,13 +29,8 @@ _TR = {}
 RELEASE = "https://github.com/genoryn/genoryn/releases/download/v{v}/{f}"
 # macOS is published separately. Prefer the same-version signed manifest as
 # soon as it is imported. Never construct a URL for a missing Mac package.
-_MAC_DIR = ROOT.parent / "release" / "macos"
-MAC_VERSION = max((d.name for d in _MAC_DIR.iterdir()
-                   if re.fullmatch(r"\d+\.\d+\.\d+", d.name)
-                   and tuple(map(int, d.name.split("."))) <= tuple(map(int, seo.VERSION.split(".")))
-                   and (d / "SHA256SUMS-macOS").is_file()
-                   and (d / "SHA256SUMS-macOS.sig").is_file()),
-                  key=lambda v: tuple(map(int, v.split("."))))
+_MAC_DIR = seo.MAC_DIR
+MAC_VERSION = seo.MAC_VERSION
 MAC_RELEASE = RELEASE.format(v=MAC_VERSION, f="")
 MAC_KEY = ROOT.parent / "docs" / "macos-release-key.pub"
 MAC_DOWNLOADS = {f"mac-{ext}": f"GenorynKrypton-{MAC_VERSION}-macOS-Universal.{ext}" for ext in ("dmg", "zip")}

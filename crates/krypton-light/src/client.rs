@@ -141,6 +141,24 @@ impl NodeClient {
         Self::with_timeout(base, Duration::from_secs(60))
     }
 
+    /// Short-lived observer of a literal loopback socket. Neither environment
+    /// proxies nor server redirects may send its requests off this computer.
+    pub fn loopback(addr: std::net::SocketAddr) -> Result<Self> {
+        anyhow::ensure!(
+            addr.ip().is_loopback() && addr.port() > 0,
+            "expected loopback"
+        );
+        let mut c = Self::build(
+            &format!("http://{addr}"),
+            reqwest::blocking::Client::builder()
+                .no_proxy()
+                .redirect(reqwest::redirect::Policy::none()),
+            Duration::from_secs(2),
+        )?;
+        c.deadline = Some(std::time::Instant::now() + Duration::from_secs(5));
+        Ok(c)
+    }
+
     /// For quick looks (a node's height now and then): a node that does not answer within a
     /// few seconds is skipped rather than waited for.
     pub fn quick(base: &str) -> Result<Self> {
@@ -164,7 +182,11 @@ impl NodeClient {
     }
 
     fn with_timeout(base: &str, t: Duration) -> Result<Self> {
-        let http = reqwest::blocking::Client::builder()
+        Self::build(base, reqwest::blocking::Client::builder(), t)
+    }
+
+    fn build(base: &str, builder: reqwest::blocking::ClientBuilder, t: Duration) -> Result<Self> {
+        let http = builder
             .timeout(t)
             .user_agent(concat!("krypton-light/", env!("CARGO_PKG_VERSION")))
             .build()?;
@@ -605,11 +627,15 @@ impl NodeClient {
     /// A transaction still in the node's mempool (None if it is not there, or the
     /// node is older than 1.0.9).
     pub fn pending_tx(&self, txid: &Hash32) -> Result<Option<krypton_core::types::Transaction>> {
-        let r = self
+        self.check_route()?;
+        let mut req = self
             .http
-            .get(format!("{}/v1/rawtx/{}", self.base, hex::encode(txid)))
-            .send()
-            .context("node unreachable")?;
+            .get(format!("{}/v1/rawtx/{}", self.base, hex::encode(txid)));
+        if let Some(left) = self.left() {
+            anyhow::ensure!(!left.is_zero(), Deadline);
+            req = req.timeout(left.min(SLOW_REQUEST));
+        }
+        let r = req.send().context("node unreachable")?;
         if r.status().as_u16() == 404 {
             return Ok(None);
         }
@@ -812,6 +838,52 @@ mod retry_tests {
             }
         });
         (url, seen)
+    }
+
+    #[test]
+    fn observer_accepts_only_loopback_and_refuses_redirects() {
+        use std::net::TcpListener;
+        for bad in ["127.0.0.1:0", "192.0.2.1:80", "[::]:5000"] {
+            assert!(NodeClient::loopback(bad.parse().unwrap()).is_err());
+        }
+        let sink = TcpListener::bind("127.0.0.1:0").unwrap();
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}/v1/mempool", sink.local_addr().unwrap());
+        let c = NodeClient::loopback(listener.local_addr().unwrap()).unwrap();
+        let serve = std::thread::spawn(move || {
+            let (mut s, _) = listener.accept().unwrap();
+            let _ = s.read(&mut [0; 2048]);
+            write!(s, "HTTP/1.1 302 Found\r\nLocation: {url}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n").unwrap();
+        });
+        assert!(c.mempool().unwrap_err().to_string().contains("302"));
+        serve.join().unwrap();
+        sink.set_nonblocking(true).unwrap();
+        assert_eq!(
+            sink.accept().unwrap_err().kind(),
+            std::io::ErrorKind::WouldBlock
+        );
+    }
+
+    #[test]
+    fn raw_receipt_fetch_obeys_route_and_deadline_before_connecting() {
+        let sink = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = sink.local_addr().unwrap();
+        let closed = NodeClient::loopback(addr).unwrap().guard_route(|| false);
+        assert!(
+            closed
+                .pending_tx(&[0; 32])
+                .unwrap_err()
+                .to_string()
+                .contains("route changed")
+        );
+        let mut expired = NodeClient::loopback(addr).unwrap();
+        expired.deadline = Some(std::time::Instant::now());
+        assert!(expired.pending_tx(&[0; 32]).unwrap_err().is::<Deadline>());
+        sink.set_nonblocking(true).unwrap();
+        assert_eq!(
+            sink.accept().unwrap_err().kind(),
+            std::io::ErrorKind::WouldBlock
+        );
     }
 
     #[test]

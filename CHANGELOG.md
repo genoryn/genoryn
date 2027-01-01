@@ -4,6 +4,24 @@ Everything that changed in Genoryn Krypton, newest first. The same list, with a 
 [genoryn.io/updates](https://genoryn.io/updates). This file is written by `website/build.py` from
 `website/updates.py`; edit that file, not this one.
 
+## [1.0.87](https://github.com/genoryn/genoryn/releases/tag/v1.0.87) · 2027-01-02: Faster payment alerts on desktop
+
+### Changed
+
+- Incoming payments stay pending until the wallet verifies their block. Confirmation times and network rules are unchanged.
+
+### Fixed
+
+- The wallet distinguishes payments of the same amount and avoids repeating the alert when a pending payment confirms.
+
+### Security
+
+- The wallet checks that the same wallet is still unlocked before sending and uses the fee per transaction shown in the review.
+
+### Performance
+
+- An unlocked desktop wallet can show incoming GNR sooner when connected directly to a local node. Remote and proxy connections keep their usual refresh schedule.
+
 ## [1.0.86](https://github.com/genoryn/genoryn/releases/tag/v1.0.86) · 2026-12-18: Exchange in one window
 
 ### Added

@@ -80,7 +80,7 @@ fn ttl_with(base: Option<Duration>, held: bool) -> Option<Duration> {
 
 /// When a wallet was unlocked. The monotonic clock may stop while the computer sleeps,
 /// so the wall clock is kept too and whichever shows more time wins.
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq)]
 pub struct Since {
     mono: Instant,
     wall: SystemTime,

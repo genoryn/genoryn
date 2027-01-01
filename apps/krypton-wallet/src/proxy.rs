@@ -301,6 +301,11 @@ fn round() -> &'static watch::Sender<u64> {
     GEN.get_or_init(|| watch::channel(0).0)
 }
 
+/// Allows read-only observers to discard work from a previous connection route.
+pub(super) fn generation() -> u64 {
+    *round().borrow()
+}
+
 /// The way out changed: connections open now are closed, the next ones take the new way.
 pub fn reroute() {
     #[cfg(target_os = "macos")]

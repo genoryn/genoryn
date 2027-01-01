@@ -1192,10 +1192,7 @@ pub fn board_url(a: &App) -> String {
     if s.mode == "full" {
         a.local_node()
     } else {
-        s.nodes
-            .first()
-            .cloned()
-            .unwrap_or_else(|| PUBLIC_NODE.to_string())
+        s.nodes.first().cloned().unwrap_or_else(|| a.local_node())
     }
 }
 
@@ -1355,7 +1352,7 @@ pub fn refresh_market(a: &App) {
     }
     let base = board_url(a);
     let mut v = public_display(&base, "/v1/swap/market").unwrap_or(Value::Null);
-    if !cfg!(target_os = "macos") || a.network == Network::Mainnet {
+    if a.network == Network::Mainnet {
         attach_fx(&mut v, &public_fx().unwrap_or(Value::Null));
     }
     *market_cache().lock() = (Some(Instant::now()), v);

@@ -17,6 +17,14 @@ SITE = "https://genoryn.io"
 RELEASES = "https://github.com/genoryn/genoryn/releases/tag/v"
 
 UPDATES = [
+    {"v": "1.0.87", "date": "2027-01-02", "title": "Faster payment alerts on desktop",
+     "tags": ["Wallet"],
+     "items": [
+         ("Performance", "An unlocked desktop wallet can show incoming GNR sooner when connected directly to a local node. Remote and proxy connections keep their usual refresh schedule."),
+         ("Changed", "Incoming payments stay pending until the wallet verifies their block. Confirmation times and network rules are unchanged."),
+         ("Security", "The wallet checks that the same wallet is still unlocked before sending and uses the fee per transaction shown in the review."),
+         ("Fixed", "The wallet distinguishes payments of the same amount and avoids repeating the alert when a pending payment confirms."),
+     ]},
     {"v": "1.0.86", "date": "2026-12-18", "title": "Exchange in one window",
      "tags": ["Wallet", "Android"],
      "items": [

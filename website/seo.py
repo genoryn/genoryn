@@ -7,7 +7,15 @@ import re
 
 SITE = "https://genoryn.io"
 NAME = "Genoryn Krypton"
-VERSION = "1.0.86"
+VERSION = "1.0.87"
+# The download links and structured data must describe the same Mac release.
+MAC_DIR = pathlib.Path(__file__).resolve().parent.parent / "release" / "macos"
+MAC_VERSION = max((d.name for d in MAC_DIR.iterdir()
+                   if re.fullmatch(r"\d+\.\d+\.\d+", d.name)
+                   and tuple(map(int, d.name.split("."))) <= tuple(map(int, VERSION.split(".")))
+                   and (d / "SHA256SUMS-macOS").is_file()
+                   and (d / "SHA256SUMS-macOS.sig").is_file()),
+                  key=lambda v: tuple(map(int, v.split("."))))
 # The first release with the browser extension: older builds neither link nor describe its zip.
 EXTENSION_SINCE = (1, 0, 69)
 ANDROID_SINCE = (1, 0, 72)
@@ -225,13 +233,19 @@ WEBSITE = {"@type": "WebSite", "@id": SITE + "/#website", "name": NAME, "alterna
            "inLanguage": "en", "publisher": {"@id": SITE + "/#org"}}
 APP = {"@type": "SoftwareApplication", "@id": SITE + "/#wallet", "name": "Genoryn Krypton Wallet",
        "applicationCategory": "FinanceApplication", "applicationSubCategory": "Cryptocurrency wallet and miner",
-       "operatingSystem": "Windows 10, Windows 11, Linux, macOS 14+", "softwareVersion": VERSION,
-       "downloadUrl": "https://github.com/genoryn/genoryn/releases/latest", "url": SITE + "/download",
+       "operatingSystem": "Windows 10, Windows 11, Linux", "softwareVersion": VERSION,
+       "downloadUrl": SITE + "/download", "url": SITE + "/download",
        "image": OG, "screenshot": SITE + "/assets/shots/wallet-v1.0.86.png", "license": "https://opensource.org/licenses/MIT",
        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
        "featureList": ["Quantum-resistant zk-STARK shielded transfers", "Hybrid X25519 + ML-KEM-1024 encryption",
                        "GPU and CPU mining on Windows and Linux", "Verified light sync without a full node", "Optional full node"],
        "publisher": {"@id": SITE + "/#org"}}
+MAC = {"@type": "SoftwareApplication", "@id": SITE + "/#mac-wallet", "name": APP["name"],
+       "applicationCategory": APP["applicationCategory"], "operatingSystem": "macOS 14+",
+       "softwareVersion": MAC_VERSION, "url": SITE + "/download#macos",
+       "downloadUrl": f"https://github.com/genoryn/genoryn/releases/download/v{MAC_VERSION}/GenorynKrypton-{MAC_VERSION}-macOS-Universal.dmg",
+       "screenshot": SITE + "/assets/shots/macos-market-v1.0.86.png",
+       "offers": APP["offers"], "publisher": APP["publisher"]}
 ANDROID = {"@type": "MobileApplication", "@id": SITE + "/#android-wallet", "name": "Genoryn Krypton",
            "applicationCategory": "FinanceApplication", "applicationSubCategory": "Cryptocurrency wallet",
            "operatingSystem": "Android 9+", "softwareVersion": VERSION,
@@ -505,7 +519,7 @@ def graph(page, lang="en"):
                    "mentions": [{"@id": APP["@id"]}, {"@id": CODE["@id"]}],
                    "primaryImageOfPage": {"@type": "ImageObject", "url": OG}, "dateModified": modified}]
     elif page == "download":
-        apps = [APP]
+        apps = [APP, MAC]
         if released(ANDROID_SINCE):
             apps.append(ANDROID)
         if released(EXTENSION_SINCE):

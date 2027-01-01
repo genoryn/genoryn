@@ -1331,7 +1331,6 @@
  "c5e87e6316": "ningún nodo accesible",
  "415ed73403": "no se está ejecutando",
  "a7482df2d4": "Pago entrante: +{amount} GNR",
- "73be762676": "pendiente, se confirma con el siguiente bloque",
  "a278f331bf": "Ligera (verificada)",
  "473babdfa5": "{version} disponible",
  "bef6a4bb30": "actualizada",
@@ -2054,5 +2053,6 @@
  "e0ab70ab71": "He abierto el sitio personalmente y el código coincide.",
  "3bd31369ab": "Pega la respuesta cifrada en la misma pestaña del navegador.",
  "344d0bb136": "Vista no disponible. Revisa tu monedero e inicia una nueva solicitud.",
- "2181976934": "Desde"
+ "2181976934": "Desde",
+ "367e8a9784": "Revisa la comisión de red e inténtalo de nuevo."
 }

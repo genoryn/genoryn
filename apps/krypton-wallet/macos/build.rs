@@ -152,7 +152,7 @@ pub fn build() {
         .replace("gnrShort(feeG)", "gnrShort(plan.total_fee)")
         .replace("Math.round(amt*1e8)+feeG", "Math.round(amt*1e8)+plan.total_fee")
         .replace("Math.round(amt*1e8)-feeG", "Math.round(amt*1e8)-plan.total_fee")
-        .replace("sent = await api('/api/send',body);", "sent = await api('/api/send',body); macClearIntent();")
+        .replace("sent = await api('/api/send',body);", "sent = await api('/api/send',body); if(typeof sent?.txid==='string' && sent.txid.trim()) macClearIntent();")
         .replace("catch(e){ toast(e.message,true) }", "catch(e){ macPaymentError(e); }");
     assert!(
         payment.contains("body.max_merges")

@@ -31,7 +31,7 @@ if ((Git-Text @('rev-parse', '--verify', 'refs/heads/main')) -ne $SourceCommit) 
 if (Git-Text @('status', '--porcelain=v1', '--untracked-files=normal')) { throw 'Commit all intended tracked/nonignored work through the project commit script before finalizing.' }
 $manifest = Get-Content -LiteralPath (Join-Path $repo 'Cargo.toml') -Raw
 $version = [regex]::Match($manifest, '(?m)^version = "(\d+\.\d+\.\d+)"').Groups[1].Value
-if ($version -ne '1.0.86') { throw 'This reviewed finalization script is scoped to release 1.0.86.' }
+if ($version -ne '1.0.87') { throw 'This reviewed finalization script is scoped to release 1.0.87.' }
 if ((Git-Text @('show', "${SourceCommit}:Cargo.toml")) -ne $manifest.Replace("`r`n", "`n").Trim()) { throw 'Workspace version manifest does not match the source commit.' }
 $base = Git-Text @('rev-parse', '--verify', '6e7598c^{commit}')
 $protected = @('crates/krypton-crypto', 'crates/krypton-zk', 'crates/krypton-pow', 'crates/krypton-core', 'crates/krypton-store',
@@ -67,7 +67,7 @@ $reviewed = @{
     'crates/krypton-wallet-core/src/tests.rs' = '8c73289ea84c3c4ae5b85a6ba6cd7cfca51026c0'
     'apps/krypton-release/src/lib.rs' = '3d5b7129a898589379094373fef01cebb303af09'
     'apps/krypton-release/src/main.rs' = 'e153a7288378b7101db5f82ae9c180d089c43268'
-    'crates/krypton-light/src/client.rs' = '308416528b3e6a1a1d3a93cb7a1c40e6429cd85f'
+    'crates/krypton-light/src/client.rs' = 'c2ba5bd6e458fc8dc53f03a3a2ea6ea60530cbf6'
     'crates/krypton-light/src/lib.rs' = '938d81f1d2e6dec29c68c799678ebf44fc0643a5'
     'crates/krypton-light/src/public_reads.rs' = '3d74a9f07f1b4ab692376ba13e9aa72802114eed'
     'crates/krypton-wallet-core/src/lib.rs' = '47236a86bd61d72aa300143b4d6cf68e4781ae53'
